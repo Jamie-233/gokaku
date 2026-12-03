@@ -3,6 +3,7 @@
 import { Check, Languages } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
+import { LANGUAGES } from "@/i18n/languages";
 import { routing } from "@/i18n/routing";
 
 export function LocaleMenu() {
@@ -36,7 +37,7 @@ export function LocaleMenu() {
                 aria-current={locale === current ? "true" : undefined}
                 className="flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 text-sm font-medium hover:bg-ink-100 aria-[current]:text-brand-600 dark:hover:bg-white/5 dark:aria-[current]:text-brand-300"
               >
-                {t(locale)}
+                {LANGUAGES[locale].nativeName}
                 {locale === current && <Check className="size-4" aria-hidden />}
               </Link>
             </li>

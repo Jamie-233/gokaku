@@ -11,10 +11,7 @@
     "account": "Tài khoản"
   },
   "localeSwitcher": {
-    "label": "Ngôn ngữ",
-    "vi": "Tiếng Việt",
-    "zh": "中文",
-    "en": "English"
+    "label": "Ngôn ngữ"
   },
   "home": {
     "mark": "合格",

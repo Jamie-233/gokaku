@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import en from "../messages/en.json" with { type: "json" };
 import vi from "../messages/vi.json" with { type: "json" };
 import zh from "../messages/zh.json" with { type: "json" };
+import { LANGUAGES } from "../src/i18n/languages.ts";
 
 const cases = [
   { locale: "vi", prefix: "", messages: vi },
@@ -27,7 +28,7 @@ test("Vietnamese URLs drop the locale prefix", async ({ page }) => {
 test("language menu switches to Chinese", async ({ page }) => {
   await page.goto("/jlpt/n3");
   await page.getByRole("button", { name: vi.localeSwitcher.label }).click();
-  await page.getByRole("link", { name: vi.localeSwitcher.zh }).click();
+  await page.getByRole("link", { name: LANGUAGES.zh.nativeName }).click();
   await expect(page).toHaveURL(/\/zh\/jlpt\/n3$/);
   await expect(page.getByRole("heading", { level: 2, name: zh.level.practiceTitle })).toBeVisible();
 });
