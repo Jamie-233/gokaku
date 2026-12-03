@@ -162,5 +162,19 @@
   "eggs": {
     "sakura": "You found the cherry blossoms!",
     "konami": "Hanko-chan is dancing!"
+  },
+  "seo": {
+    "home": {
+      "title": "gokaku.me · JLPT N5–N1 practice",
+      "description": "Original JLPT N5–N1 practice questions for vocabulary, grammar, reading and listening, with explanations in Vietnamese, Chinese and English."
+    },
+    "jlpt": {
+      "title": "Choose your JLPT level",
+      "description": "Pick a JLPT level from N5 to N1 and practice vocabulary, grammar, reading and listening."
+    },
+    "level": {
+      "title": "JLPT {level} practice",
+      "description": "JLPT {level} practice for vocabulary, grammar, reading and listening, with answers and explanations after you respond."
+    }
   }
 }

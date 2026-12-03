@@ -42,3 +42,18 @@ test.describe("unsupported browser languages", () => {
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
   });
 });
+
+test("public pages carry canonical, language alternates and a share image", async ({ page }) => {
+  await page.goto("/zh/jlpt/n3");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/zh\/jlpt\/n3$/);
+  await expect(page.locator('link[rel="alternate"][hreflang="vi"]')).toHaveAttribute("href", /\/jlpt\/n3$/);
+  await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveCount(1);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /^https:\/\/.+\.jpg$/);
+  expect(await page.locator('script[type="application/ld+json"]').textContent()).toContain('"@type":"Course"');
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+});
+
+test("personal pages are kept out of search", async ({ page }) => {
+  await page.goto("/mistakes");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
+});

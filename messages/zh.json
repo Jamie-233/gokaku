@@ -162,5 +162,19 @@
   "eggs": {
     "sakura": "你发现了樱花！",
     "konami": "ハンコちゃん在跳舞！"
+  },
+  "seo": {
+    "home": {
+      "title": "gokaku.me · JLPT N5–N1 备考练习",
+      "description": "JLPT N5–N1 原创练习题，覆盖文字词汇、语法、阅读和听力，配有越南语、中文和英文解析。"
+    },
+    "jlpt": {
+      "title": "选择 JLPT 级别",
+      "description": "从 N5 到 N1 选择级别，按文字词汇、语法、阅读、听力分项练习。"
+    },
+    "level": {
+      "title": "JLPT {level} 练习题",
+      "description": "JLPT {level} 分项练习：文字词汇、语法、阅读和听力，作答后查看答案和解析。"
+    }
   }
 }

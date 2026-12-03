@@ -4,8 +4,9 @@ import { routing } from "@/i18n/routing";
 
 export const SITE_NAME = "gokaku.me";
 
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://gokaku.me").replace(/\/$/, "");
-
+export const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://gokaku.me"
+).replace(/\/$/, "");
 
 export function localizedPath(locale: Locale, path: string): string {
   if (locale === routing.defaultLocale) return path;
@@ -18,7 +19,12 @@ export function absoluteUrl(locale: Locale, path: string): string {
 
 export function languageAlternates(path: string): Record<string, string> {
   return {
-    ...Object.fromEntries(routing.locales.map((locale) => [LANGUAGES[locale].hreflang, absoluteUrl(locale, path)])),
+    ...Object.fromEntries(
+      routing.locales.map((locale) => [
+        LANGUAGES[locale].hreflang,
+        absoluteUrl(locale, path),
+      ]),
+    ),
     "x-default": absoluteUrl(routing.defaultLocale, path),
   };
 }

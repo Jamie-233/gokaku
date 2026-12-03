@@ -1,3 +1,4 @@
+import { PRIVATE_PAGE } from "@/seo/metadata";
 import { FlaskConical } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -10,14 +11,23 @@ import { Link } from "@/i18n/navigation";
 import { loadPracticeSet } from "@/server/practiceContent";
 
 export function generateStaticParams() {
-  return LEVELS.flatMap((level) => SECTIONS.map((section) => ({ level, section: section.toLowerCase() })));
+  return LEVELS.flatMap((level) =>
+    SECTIONS.map((section) => ({ level, section: section.toLowerCase() })),
+  );
 }
 
-export default async function PracticePage({ params }: PageProps<"/[locale]/jlpt/[level]/practice/[section]">) {
+export const metadata = PRIVATE_PAGE;
+
+export default async function PracticePage({
+  params,
+}: PageProps<"/[locale]/jlpt/[level]/practice/[section]">) {
   const locale = await resolveLocale(params);
   const { level: rawLevel, section: rawSection } = await params;
   const level = parseLevel(rawLevel);
-  const section = rawSection === rawSection.toLowerCase() ? parseSection(rawSection.toUpperCase()) : null;
+  const section =
+    rawSection === rawSection.toLowerCase()
+      ? parseSection(rawSection.toUpperCase())
+      : null;
   if (!level || !section) notFound();
   const t = await getTranslations({ locale, namespace: "practice" });
   const set = await loadPracticeSet(level, section);
@@ -30,7 +40,10 @@ export default async function PracticePage({ params }: PageProps<"/[locale]/jlpt
         title={t("emptyTitle")}
         body={t("emptyBody")}
         action={
-          <Link href={exitHref} className="pressable mt-2 inline-flex h-12 items-center rounded-full bg-brand-500 px-6 font-semibold text-white">
+          <Link
+            href={exitHref}
+            className="pressable mt-2 inline-flex h-12 items-center rounded-full bg-brand-500 px-6 font-semibold text-white"
+          >
             {t("close")}
           </Link>
         }
@@ -55,7 +68,11 @@ export default async function PracticePage({ params }: PageProps<"/[locale]/jlpt
         <FlaskConical className="size-3.5" aria-hidden />
         {t("sample")}
       </p>
-      <PracticeSession questions={questions} exitHref={exitHref} lockedCount={set.lockedCount} />
+      <PracticeSession
+        questions={questions}
+        exitHref={exitHref}
+        lockedCount={set.lockedCount}
+      />
     </div>
   );
 }

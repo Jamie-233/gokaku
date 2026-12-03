@@ -162,5 +162,19 @@
   "eggs": {
     "sakura": "Bạn đã tìm thấy hoa anh đào!",
     "konami": "Hanko-chan đang nhảy múa!"
+  },
+  "seo": {
+    "home": {
+      "title": "gokaku.me · Luyện thi JLPT N5–N1",
+      "description": "Luyện thi JLPT N5–N1 với câu hỏi gốc về từ vựng, ngữ pháp, đọc hiểu và nghe hiểu, có giải thích bằng tiếng Việt, tiếng Trung và tiếng Anh."
+    },
+    "jlpt": {
+      "title": "Chọn cấp độ JLPT",
+      "description": "Chọn cấp độ JLPT từ N5 đến N1 và luyện từng phần: từ vựng, ngữ pháp, đọc hiểu, nghe hiểu."
+    },
+    "level": {
+      "title": "Luyện thi JLPT {level}",
+      "description": "Bài luyện JLPT {level}: từ vựng, ngữ pháp, đọc hiểu và nghe hiểu, có đáp án và giải thích."
+    }
   }
 }

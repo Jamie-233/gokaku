@@ -1,10 +1,25 @@
-import { ChevronLeft, ChevronRight, Clock, ExternalLink, Timer } from "lucide-react";
+import { JsonLd } from "@/seo/JsonLd";
+import { pageMetadata } from "@/seo/metadata";
+import { SITE_NAME, SITE_URL, absoluteUrl } from "@/seo/site";
+import type { Metadata } from "next";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  ExternalLink,
+  Timer,
+} from "lucide-react";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { SECTION_ICONS, SECTION_TINTS } from "@/components/SectionIcon";
 import { LEVELS, SECTIONS, parseLevel } from "@/domain/jlpt";
-import { EXAM_STRUCTURE, EXAM_STRUCTURE_SOURCE, totalMinutes } from "@/domain/jlptExam";
+import {
+  EXAM_STRUCTURE,
+  EXAM_STRUCTURE_SOURCE,
+  totalMinutes,
+} from "@/domain/jlptExam";
 import { LEVEL_GRADIENTS, LEVEL_STAGE } from "@/domain/jlptStage";
+import { LANGUAGES } from "@/i18n/languages";
 import { resolveLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
 
@@ -12,7 +27,25 @@ export function generateStaticParams() {
   return LEVELS.map((level) => ({ level }));
 }
 
-export default async function LevelPage({ params }: PageProps<"/[locale]/jlpt/[level]">) {
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/jlpt/[level]">): Promise<Metadata> {
+  const locale = await resolveLocale(params);
+  const level = parseLevel((await params).level);
+  if (!level) return {};
+  const t = await getTranslations({ locale, namespace: "seo.level" });
+  const name = level.toUpperCase();
+  return pageMetadata({
+    locale,
+    path: `/jlpt/${level}`,
+    title: t("title", { level: name }),
+    description: t("description", { level: name }),
+  });
+}
+
+export default async function LevelPage({
+  params,
+}: PageProps<"/[locale]/jlpt/[level]">) {
   const locale = await resolveLocale(params);
   const level = parseLevel((await params).level);
   if (!level) notFound();
@@ -21,8 +54,21 @@ export default async function LevelPage({ params }: PageProps<"/[locale]/jlpt/[l
   const stages = await getTranslations({ locale, namespace: "stages" });
   const sections = await getTranslations({ locale, namespace: "sections" });
 
+  const seo = await getTranslations({ locale, namespace: "seo.level" });
+  const name = level.toUpperCase();
+
   return (
     <div className="flex flex-col gap-10">
+      <JsonLd
+        data={{
+          "@type": "Course",
+          name: seo("title", { level: name }),
+          description: seo("description", { level: name }),
+          url: absoluteUrl(locale, `/jlpt/${level}`),
+          inLanguage: LANGUAGES[locale].hreflang,
+          provider: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+        }}
+      />
       <header className="flex items-center gap-4">
         <Link
           href="/jlpt"
@@ -38,8 +84,12 @@ export default async function LevelPage({ params }: PageProps<"/[locale]/jlpt/[l
           {level.toUpperCase()}
         </span>
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{jlpt("level", { level: level.toUpperCase() })}</h1>
-          <p className="text-ink-500 dark:text-ink-400">{stages(LEVEL_STAGE[level])}</p>
+          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+            {jlpt("level", { level: level.toUpperCase() })}
+          </h1>
+          <p className="text-ink-500 dark:text-ink-400">
+            {stages(LEVEL_STAGE[level])}
+          </p>
         </div>
       </header>
 
@@ -51,21 +101,35 @@ export default async function LevelPage({ params }: PageProps<"/[locale]/jlpt/[l
           {SECTIONS.map((section, index) => {
             const Icon = SECTION_ICONS[section];
             return (
-              <li key={section} className="animate-rise" style={{ animationDelay: `${index * 50}ms` }}>
+              <li
+                key={section}
+                className="animate-rise"
+                style={{ animationDelay: `${index * 50}ms` }}
+              >
                 <Link
                   href={`/jlpt/${level}/practice/${section.toLowerCase()}`}
                   className="card pressable group flex min-h-20 items-center gap-4 p-4 hover:ring-2 hover:ring-brand-400/50"
                 >
-                  <span className={`grid size-12 shrink-0 place-items-center rounded-2xl ${SECTION_TINTS[section]}`}>
+                  <span
+                    className={`grid size-12 shrink-0 place-items-center rounded-2xl ${SECTION_TINTS[section]}`}
+                  >
                     <Icon className="size-6" aria-hidden />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block font-semibold">{sections(`${section}.name`)}</span>
-                    <span lang="ja" className="text-sm text-ink-500 dark:text-ink-400">
+                    <span className="block font-semibold">
+                      {sections(`${section}.name`)}
+                    </span>
+                    <span
+                      lang="ja"
+                      className="text-sm text-ink-500 dark:text-ink-400"
+                    >
                       {sections(`${section}.official`)}
                     </span>
                   </span>
-                  <ChevronRight className="size-5 text-ink-400 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                  <ChevronRight
+                    className="size-5 text-ink-400 transition-transform group-hover:translate-x-0.5"
+                    aria-hidden
+                  />
                 </Link>
               </li>
             );
@@ -102,8 +166,13 @@ export default async function LevelPage({ params }: PageProps<"/[locale]/jlpt/[l
                 {index + 1}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block font-semibold">{t(`examParts.${part.key}`)}</span>
-                <span lang="ja" className="text-sm text-ink-500 dark:text-ink-400">
+                <span className="block font-semibold">
+                  {t(`examParts.${part.key}`)}
+                </span>
+                <span
+                  lang="ja"
+                  className="text-sm text-ink-500 dark:text-ink-400"
+                >
                   {part.officialName}
                 </span>
               </span>
