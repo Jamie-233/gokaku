@@ -6,7 +6,7 @@ import type { Content, Passage, Question } from "@/content/model";
 import { validateContent } from "@/content/validate";
 import { grants } from "@/domain/access";
 import { pickExplanation, type LanguageCode } from "@/i18n/languages";
-import type { Level, Section } from "@/domain/jlpt";
+import { SECTIONS, type Level, type Section } from "@/domain/jlpt";
 
 export type PracticeQuestion = {
   id: string;
@@ -43,6 +43,15 @@ function toPracticeQuestion(question: Question, passages: Map<string, Passage>):
     passage: passage ? { id: passage.id, body: passage.body } : null,
     audioId: question.audioId ?? passage?.audioId ?? null,
   };
+}
+
+export async function countQuestions(level: Level): Promise<Record<Section, number>> {
+  const content = await loadSampleContent();
+  const counts = Object.fromEntries(SECTIONS.map((section) => [section, 0])) as Record<Section, number>;
+  for (const question of content.questions) {
+    if (question.isActive && question.level === level) counts[question.section] += 1;
+  }
+  return counts;
 }
 
 export async function loadPracticeSet(level: Level, section: Section): Promise<PracticeSet> {

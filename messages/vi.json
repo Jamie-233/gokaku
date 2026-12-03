@@ -69,7 +69,9 @@
       "vocabulary": "Kiến thức ngôn ngữ: từ vựng",
       "grammarReading": "Kiến thức ngôn ngữ: ngữ pháp và đọc hiểu",
       "listening": "Nghe hiểu"
-    }
+    },
+    "questionCount": "{count} câu",
+    "comingSoon": "Sắp ra mắt"
   },
   "practice": {
     "close": "Thoát luyện tập",

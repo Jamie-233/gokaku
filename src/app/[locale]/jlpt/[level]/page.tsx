@@ -22,6 +22,7 @@ import { LEVEL_GRADIENTS, LEVEL_STAGE } from "@/domain/jlptStage";
 import { LANGUAGES } from "@/i18n/languages";
 import { resolveLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
+import { countQuestions } from "@/server/practiceContent";
 
 export function generateStaticParams() {
   return LEVELS.map((level) => ({ level }));
@@ -54,6 +55,7 @@ export default async function LevelPage({
   const stages = await getTranslations({ locale, namespace: "stages" });
   const sections = await getTranslations({ locale, namespace: "sections" });
 
+  const counts = await countQuestions(level);
   const seo = await getTranslations({ locale, namespace: "seo.level" });
   const name = level.toUpperCase();
 
@@ -100,37 +102,63 @@ export default async function LevelPage({
         <ul className="grid gap-3 sm:grid-cols-2">
           {SECTIONS.map((section, index) => {
             const Icon = SECTION_ICONS[section];
+            const count = counts[section];
+            const body = (
+              <>
+                <span
+                  className={`grid size-12 shrink-0 place-items-center rounded-2xl ${count > 0 ? SECTION_TINTS[section] : "bg-ink-100 text-ink-400 dark:bg-white/5 dark:text-ink-500"}`}
+                >
+                  <Icon className="size-6" aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold">
+                    {sections(`${section}.name`)}
+                  </span>
+                  <span
+                    lang="ja"
+                    className="text-sm text-ink-500 dark:text-ink-400"
+                  >
+                    {sections(`${section}.official`)}
+                  </span>
+                </span>
+                {count > 0 ? (
+                  <>
+                    <span className="shrink-0 rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold tabular-nums text-brand-700 dark:bg-brand-500/15 dark:text-brand-200">
+                      {t("questionCount", { count })}
+                    </span>
+                    <ChevronRight
+                      className="size-5 shrink-0 text-ink-400 transition-transform group-hover:translate-x-0.5"
+                      aria-hidden
+                    />
+                  </>
+                ) : (
+                  <span className="shrink-0 rounded-full bg-ink-100 px-2.5 py-1 text-xs font-semibold text-ink-500 dark:bg-white/5 dark:text-ink-400">
+                    {t("comingSoon")}
+                  </span>
+                )}
+              </>
+            );
             return (
               <li
                 key={section}
                 className="animate-rise"
                 style={{ animationDelay: `${index * 50}ms` }}
               >
-                <Link
-                  href={`/jlpt/${level}/practice/${section.toLowerCase()}`}
-                  className="card pressable group flex min-h-20 items-center gap-4 p-4 hover:ring-2 hover:ring-brand-400/50"
-                >
-                  <span
-                    className={`grid size-12 shrink-0 place-items-center rounded-2xl ${SECTION_TINTS[section]}`}
+                {count > 0 ? (
+                  <Link
+                    href={`/jlpt/${level}/practice/${section.toLowerCase()}`}
+                    className="card pressable group flex min-h-20 items-center gap-4 p-4 hover:ring-2 hover:ring-brand-400/50"
                   >
-                    <Icon className="size-6" aria-hidden />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-semibold">
-                      {sections(`${section}.name`)}
-                    </span>
-                    <span
-                      lang="ja"
-                      className="text-sm text-ink-500 dark:text-ink-400"
-                    >
-                      {sections(`${section}.official`)}
-                    </span>
-                  </span>
-                  <ChevronRight
-                    className="size-5 text-ink-400 transition-transform group-hover:translate-x-0.5"
-                    aria-hidden
-                  />
-                </Link>
+                    {body}
+                  </Link>
+                ) : (
+                  <div
+                    aria-disabled="true"
+                    className="card flex min-h-20 items-center gap-4 p-4 opacity-70 shadow-none"
+                  >
+                    {body}
+                  </div>
+                )}
               </li>
             );
           })}

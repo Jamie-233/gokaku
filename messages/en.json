@@ -69,7 +69,9 @@
       "vocabulary": "Language knowledge: vocabulary",
       "grammarReading": "Language knowledge: grammar & reading",
       "listening": "Listening"
-    }
+    },
+    "questionCount": "{count, plural, one {# question} other {# questions}}",
+    "comingSoon": "Coming soon"
   },
   "practice": {
     "close": "Exit practice",

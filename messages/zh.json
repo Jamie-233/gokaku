@@ -69,7 +69,9 @@
       "vocabulary": "语言知识：文字词汇",
       "grammarReading": "语言知识：语法与阅读",
       "listening": "听力"
-    }
+    },
+    "questionCount": "{count} 题",
+    "comingSoon": "即将上线"
   },
   "practice": {
     "close": "退出练习",
