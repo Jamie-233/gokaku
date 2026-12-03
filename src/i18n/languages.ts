@@ -15,7 +15,7 @@ export type LanguageCode = keyof typeof LANGUAGES;
 
 export const LANGUAGE_CODES = Object.keys(LANGUAGES) as LanguageCode[];
 
-export const DEFAULT_LANGUAGE: LanguageCode = "vi";
+export const DEFAULT_LANGUAGE: LanguageCode = "en";
 
 export const EXPLANATION_FALLBACK: LanguageCode = "en";
 
