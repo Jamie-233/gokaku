@@ -1,6 +1,10 @@
 "use client";
 
-import { Mail } from "lucide-react";
+import { LogOut, Mail } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useTransition } from "react";
+import { signOut } from "@/auth/actions";
+import { LoginForm } from "./LoginForm";
 import { FuriganaIcon } from "./FuriganaIcon";
 import { useTranslations } from "next-intl";
 import { Hanko } from "./Hanko";
@@ -25,42 +29,87 @@ function FacebookMark() {
   );
 }
 
-export function AccountPanel() {
+export type AuthState = { kind: "unavailable" } | { kind: "signedOut" } | { kind: "signedIn"; email: string };
+
+function SignInPreview() {
+  const t = useTranslations("account");
+  return (
+    <>
+          <div className="flex w-full flex-col gap-3">
+            <button type="button" disabled className="flex h-12 items-center justify-center gap-3 rounded-2xl bg-white font-semibold ring-1 ring-ink-900/10 disabled:opacity-60 dark:bg-ink-800 dark:ring-white/10">
+              <GoogleMark />
+              {t("google")}
+            </button>
+            <button type="button" disabled className="flex h-12 items-center justify-center gap-3 rounded-2xl bg-white font-semibold ring-1 ring-ink-900/10 disabled:opacity-60 dark:bg-ink-800 dark:ring-white/10">
+              <FacebookMark />
+              {t("facebook")}
+            </button>
+            <div className="flex items-center gap-3 text-xs text-ink-400">
+              <span className="h-px flex-1 bg-ink-200 dark:bg-white/10" />
+              {t("or")}
+              <span className="h-px flex-1 bg-ink-200 dark:bg-white/10" />
+            </div>
+            <label className="flex h-12 items-center gap-3 rounded-2xl bg-ink-100 px-4 dark:bg-white/5">
+              <Mail className="size-5 text-ink-400" aria-hidden />
+              <span className="sr-only">{t("email")}</span>
+              <input type="email" disabled placeholder={t("emailPlaceholder")} className="min-w-0 flex-1 bg-transparent outline-none disabled:cursor-not-allowed" />
+            </label>
+            <button type="button" disabled className="h-12 rounded-2xl bg-brand-500 font-bold text-white disabled:opacity-50">
+              {t("sendCode")}
+            </button>
+          </div>
+          <p className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-200">{t("comingSoon")}</p>
+    </>
+  );
+}
+
+function SignedIn({ email }: { email: string }) {
+  const t = useTranslations("account");
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  return (
+    <>
+      <div className="min-w-0">
+        <h1 className="text-2xl font-extrabold tracking-tight">{t("signedInTitle")}</h1>
+        <p className="mt-1 truncate text-sm text-ink-500 dark:text-ink-400">{email}</p>
+      </div>
+      <button
+        type="button"
+        disabled={pending}
+        onClick={() =>
+          startTransition(async () => {
+            await signOut();
+            router.refresh();
+          })
+        }
+        className="pressable flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-ink-100 font-semibold disabled:opacity-60 dark:bg-white/5"
+      >
+        <LogOut className="size-5" aria-hidden />
+        {t("signOut")}
+      </button>
+    </>
+  );
+}
+
+export function AccountPanel({ auth }: { auth: AuthState }) {
   const t = useTranslations("account");
   const [furiganaVisible, setFuriganaVisible] = useFurigana();
 
   return (
     <div className="mx-auto flex max-w-md flex-col gap-6">
       <section className="card flex flex-col items-center gap-4 p-6 text-center">
-        <Hanko mood="neutral" className="size-20 animate-float text-ink-900 dark:text-white" />
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight">{t("loginTitle")}</h1>
-          <p className="mt-1 text-sm text-ink-500 dark:text-ink-400">{t("loginBody")}</p>
-        </div>
-        <div className="flex w-full flex-col gap-3">
-          <button type="button" disabled className="flex h-12 items-center justify-center gap-3 rounded-2xl bg-white font-semibold ring-1 ring-ink-900/10 disabled:opacity-60 dark:bg-ink-800 dark:ring-white/10">
-            <GoogleMark />
-            {t("google")}
-          </button>
-          <button type="button" disabled className="flex h-12 items-center justify-center gap-3 rounded-2xl bg-white font-semibold ring-1 ring-ink-900/10 disabled:opacity-60 dark:bg-ink-800 dark:ring-white/10">
-            <FacebookMark />
-            {t("facebook")}
-          </button>
-          <div className="flex items-center gap-3 text-xs text-ink-400">
-            <span className="h-px flex-1 bg-ink-200 dark:bg-white/10" />
-            {t("or")}
-            <span className="h-px flex-1 bg-ink-200 dark:bg-white/10" />
-          </div>
-          <label className="flex h-12 items-center gap-3 rounded-2xl bg-ink-100 px-4 dark:bg-white/5">
-            <Mail className="size-5 text-ink-400" aria-hidden />
-            <span className="sr-only">{t("email")}</span>
-            <input type="email" disabled placeholder={t("emailPlaceholder")} className="min-w-0 flex-1 bg-transparent outline-none disabled:cursor-not-allowed" />
-          </label>
-          <button type="button" disabled className="h-12 rounded-2xl bg-brand-500 font-bold text-white disabled:opacity-50">
-            {t("sendCode")}
-          </button>
-        </div>
-        <p className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-200">{t("comingSoon")}</p>
+        <Hanko mood={auth.kind === "signedIn" ? "happy" : "neutral"} className="size-20 animate-float text-ink-900 dark:text-white" />
+        {auth.kind === "signedIn" ? (
+          <SignedIn email={auth.email} />
+        ) : (
+          <>
+            <div>
+              <h1 className="text-2xl font-extrabold tracking-tight">{t("loginTitle")}</h1>
+              <p className="mt-1 text-sm text-ink-500 dark:text-ink-400">{t("loginBody")}</p>
+            </div>
+            {auth.kind === "signedOut" ? <LoginForm /> : <SignInPreview />}
+          </>
+        )}
       </section>
 
       <section className="card divide-y divide-ink-100 dark:divide-white/5">

@@ -153,7 +153,20 @@
     "sendCode": "Gửi mã đăng nhập",
     "comingSoon": "Sắp mở đăng nhập",
     "settings": "Cài đặt",
-    "furigana": "Hiện furigana"
+    "furigana": "Hiện furigana",
+    "code": "Mã xác nhận",
+    "codePlaceholder": "Mã 6 chữ số",
+    "codeSent": "Mã đã được gửi tới {email}. Hãy kiểm tra hộp thư.",
+    "verify": "Đăng nhập",
+    "changeEmail": "Dùng email khác",
+    "signedInTitle": "Đã đăng nhập",
+    "signOut": "Đăng xuất",
+    "errors": {
+      "unavailable": "Hiện chưa thể đăng nhập. Vui lòng thử lại sau.",
+      "invalidEmail": "Vui lòng nhập email hợp lệ.",
+      "invalidCode": "Mã không đúng hoặc đã hết hạn.",
+      "failed": "Không gửi được mã. Vui lòng thử lại sau."
+    }
   },
   "daily": {
     "goal": "Mục tiêu hôm nay",
