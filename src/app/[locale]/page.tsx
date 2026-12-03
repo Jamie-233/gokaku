@@ -1,9 +1,9 @@
 import { ArrowRight } from "lucide-react";
-import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import hero from "@/assets/brand/hero.webp";
 import { DailyCard } from "@/components/DailyCard";
 import { LevelCard } from "@/components/LevelCard";
+import { PassBurst } from "@/components/PassBurst";
 import { SECTION_ICONS, SECTION_TINTS } from "@/components/SectionIcon";
 import { LEVELS, SECTIONS } from "@/domain/jlpt";
 import { resolveLocale } from "@/i18n/locale";
@@ -17,13 +17,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   return (
     <div className="flex flex-col gap-10">
       <section className="relative isolate overflow-hidden rounded-[2rem] bg-[#fdf8f2] text-ink-900 ring-1 ring-stamp-500/10 sm:grid sm:grid-cols-[1fr_1.1fr] sm:items-center">
-        <Image
-          src={hero}
-          alt=""
-          priority
-          sizes="(min-width: 640px) 55vw, 100vw"
-          className="aspect-[2/1] w-full animate-rise object-cover sm:order-2 sm:aspect-auto sm:h-full"
-        />
+        <PassBurst art={hero} mark={t("mark")} replayLabel={t("replay")} />
         <div className="px-6 pt-2 pb-10 sm:px-10 sm:py-14">
           <p className="animate-rise text-sm font-semibold tracking-wide text-stamp-600">{t("eyebrow")}</p>
           <h1 className="mt-3 max-w-xl animate-rise text-3xl leading-tight font-extrabold tracking-tight [animation-delay:60ms] sm:text-4xl lg:text-5xl">

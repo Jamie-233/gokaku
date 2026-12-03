@@ -17,12 +17,14 @@
     "en": "English"
   },
   "home": {
+    "mark": "合格",
     "eyebrow": "JLPT N5–N1",
     "title": "每天专注练习，稳稳通过 JLPT",
     "description": "原创的文字词汇、语法、阅读和听力练习题，配有越南语、中文和英文解析。",
     "cta": "开始练习",
     "levelsTitle": "选择你的级别",
-    "sectionsTitle": "覆盖考试的每个部分"
+    "sectionsTitle": "覆盖考试的每个部分",
+    "replay": "重播动画"
   },
   "stages": {
     "beginner": "初级",

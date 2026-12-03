@@ -17,12 +17,14 @@
     "en": "English"
   },
   "home": {
+    "mark": "合格",
     "eyebrow": "JLPT N5–N1",
     "title": "Pass the JLPT with focused daily practice",
     "description": "Original questions for vocabulary, grammar, reading and listening, with explanations in Vietnamese, Chinese and English.",
     "cta": "Start practising",
     "levelsTitle": "Choose your level",
-    "sectionsTitle": "Every part of the exam"
+    "sectionsTitle": "Every part of the exam",
+    "replay": "Replay animation"
   },
   "stages": {
     "beginner": "Beginner",
