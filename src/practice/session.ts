@@ -1,9 +1,12 @@
+import type { LanguageCode } from "../i18n/languages.ts";
+
 export type AnswerResult = {
   questionId: string;
   choice: number;
   correct: boolean;
   answer: number;
   explanation: string;
+  explanationLanguage: LanguageCode;
 };
 
 export type SessionState =

@@ -25,7 +25,7 @@ content/jlpt/n3/
 | `stem` | 是* | 题干（日语）。*只靠音频出题的听力题可以为空。 |
 | `choice_1` ～ `choice_4` | 1～3 必填 | 选项。只有 3 个选项的题（如即時応答）`choice_4` 留空。 |
 | `answer` | 是 | 正确选项序号 1～4，必须指向非空选项。 |
-| `explanation_vi` / `explanation_zh` / `explanation_en` | 是 | 三种语言的解析。 |
+| `explanation_{语言代码}` | 见说明 | 每种语言一列，例如 `explanation_vi`。`src/i18n/languages.ts` 中 `explanationRequired` 为 true 的语言（目前是 vi、zh、en）必须有这一列且不能为空；其他已登记语言的列可以没有或留空，缺少时网站回退到英语解析。未登记的语言列会被拒绝。 |
 | `audio_id` | 听力题按需 | 音频文件 ID，对应 R2 上的 `{audio_id}.mp3`。为空时使用所属音频组的音频。 |
 | `image_id` | 否 | 配图 ID，对应 R2 上的 `{image_id}.png`。 |
 | `is_free` | 是 | `true` / `false`。免费题未登录也可以看到题干，但作答仍需登录。 |
@@ -92,7 +92,7 @@ content/jlpt/n3/
 
 ## 校验规则（`pnpm validate:content`）
 
-- 表头与本文件一致，必填字段非空。
+- 表头包含所有必需列，没有未知列或重复列；列的顺序不限。必填字段非空。
 - `id` 格式正确，与文件所在级别和 SECTION 一致，在整个 `content/` 中唯一。
 - `question_type` 存在于题型表，并允许用于该级别和 SECTION。
 - `answer` 在 1～4，且对应的选项非空。

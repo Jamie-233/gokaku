@@ -5,13 +5,13 @@ JLPT（日本語能力試験）备考网站。以后会扩展到其他考试（�
 
 ## 产品要点
 - 用户：在日本和海外准备 JLPT（N5～N1）的外国学习者，越南用户占比高。
-- 界面语言：越南语（vi）、中文（zh）、英语（en）。题目本身始终是日语。
+- 界面语言：越南语（vi）、中文（zh）、英语（en）。题目本身始终是日语。语言统一在 `src/i18n/languages.ts` 登记，新增语言按 `docs/ADDING_A_LANGUAGE.md` 操作。
 - 登录必需。付费方式有两种：会员（订阅、有到期日）和单次购买（某套模拟题或某个级别）。
 - 题目和听力 mp3 全部由站长原创提供。**不要生成、抓取或复制任何官方或市售问题集的内容。**
 
 ## 技术栈
 - Next.js（App Router）+ TypeScript（strict）+ Tailwind CSS
-- 多语言：next-intl，路由形如 `/[locale]/jlpt/[level]/...`，locale ∈ `vi | zh | en`
+- 多语言：next-intl，路由形如 `/[locale]/jlpt/[level]/...`，locale 取自 `src/i18n/languages.ts`
 - 数据库和认证：Supabase（Postgres + Auth：Google、Facebook、邮箱验证码）
 - 音频存储：Cloudflare R2。付费音频只通过有时效的签名 URL 提供。
 - 支付：Stripe（Checkout + Webhook）。权限只由 webhook 写入，前端不能直接改。
@@ -51,7 +51,7 @@ JLPT（日本語能力試験）备考网站。以后会扩展到其他考试（�
 - 代码中不要写任何注释（包括行注释、块注释、JSDoc、TODO），配置文件和 workflow 也一样。代码要靠清晰的命名和结构自解释。
 - 不要写与项目无关的描述：代码、文档、提交信息和 PR 里都只写与本项目直接相关的内容，不加示例性说明、闲聊或通用教程式文字。
 - 界面上的所有文字都放进 `messages/{vi,zh,en}.json`，不要写死在组件里。三个语言文件的 key 必须一致。
-- 解析（explanation）按语言分别存字段：`explanation_vi / _zh / _en`。
+- 解析（explanation）每种语言一列 `explanation_{语言代码}`，数据库存在 `question_explanations` 表（每题每种语言一行）。读者语言没有解析时依次回退到英语、任意已有语言，并在界面上标明解析语言。不要在代码里写死语言列表。
 - 日语文字要保证字体能正确显示假名和汉字；振り仮名用 `<ruby>`。
 - 字体必须能正确显示越南语的声调符号。
 - 数据库结构变更一律用 Supabase migration 文件，不要手动改线上库。

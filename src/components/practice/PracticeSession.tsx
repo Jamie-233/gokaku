@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useReducer, useState } from "react";
 import { FuriganaIcon } from "@/components/FuriganaIcon";
 import { Hanko } from "@/components/Hanko";
 import { Markup } from "@/components/Markup";
+import { LANGUAGES } from "@/i18n/languages";
 import { Link } from "@/i18n/navigation";
 import { useFurigana, useProgress } from "@/practice/useLearner";
 import { initialSession, sessionReducer, type AnswerResult } from "@/practice/session";
@@ -67,6 +68,7 @@ export function PracticeSession({ questions: initialQuestions, exitHref, lockedC
           choices: question.choices,
           answer: result.answer,
           explanation: result.explanation,
+          explanationLanguage: result.explanationLanguage,
           passage: question.passage,
         },
       });
@@ -233,7 +235,12 @@ export function PracticeSession({ questions: initialQuestions, exitHref, lockedC
               </div>
             </div>
             <p className="mt-3 max-h-40 overflow-y-auto text-[15px] leading-relaxed text-ink-700 dark:text-ink-200">
-              <Markup text={state.result.explanation} lang={locale} />
+              {state.result.explanationLanguage !== locale && (
+                <span className="mb-1 block text-xs font-semibold text-ink-500 dark:text-ink-400">
+                  {t("explanationIn", { language: LANGUAGES[state.result.explanationLanguage].nativeName })}
+                </span>
+              )}
+              <Markup text={state.result.explanation} lang={state.result.explanationLanguage} />
             </p>
             <button
               type="button"

@@ -5,6 +5,7 @@ import { readWorkingSnapshot } from "@/content/snapshotFs";
 import type { Content, Passage, Question } from "@/content/model";
 import { validateContent } from "@/content/validate";
 import { grants } from "@/domain/access";
+import { pickExplanation, type LanguageCode } from "@/i18n/languages";
 import type { Level, Section } from "@/domain/jlpt";
 
 export type PracticeQuestion = {
@@ -64,17 +65,21 @@ export type GradedAnswer = {
   correct: boolean;
   answer: number;
   explanation: string;
+  explanationLanguage: LanguageCode;
 };
 
 export async function gradeAnswer(questionId: string, choice: number, locale: Locale): Promise<GradedAnswer | null> {
   const content = await loadSampleContent();
   const question = content.questions.find((candidate) => candidate.id === questionId && candidate.isActive);
   if (!question || !canAccess(question, question.level) || choice > question.choices.length) return null;
+  const explanation = pickExplanation(question.explanations, locale);
+  if (!explanation) return null;
   return {
     questionId,
     choice,
     correct: choice === question.answer,
     answer: question.answer,
-    explanation: question.explanations[locale],
+    explanation: explanation.text,
+    explanationLanguage: explanation.language,
   };
 }

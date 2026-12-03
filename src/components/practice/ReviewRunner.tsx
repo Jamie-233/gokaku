@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { EmptyState } from "@/components/EmptyState";
 import { Link } from "@/i18n/navigation";
@@ -13,6 +13,7 @@ export function ReviewRunner() {
   const t = useTranslations("mistakes");
   const [progress] = useProgress();
   const now = useNow();
+  const locale = useLocale();
   const [frozen, setFrozen] = useState<SessionQuestion[] | null>(null);
 
   if (now === null) return null;
@@ -28,7 +29,11 @@ export function ReviewRunner() {
         choices: item.snapshot.choices,
         passage: item.snapshot.passage,
         audioId: null,
-        known: { answer: item.snapshot.answer, explanation: item.snapshot.explanation },
+        known: {
+          answer: item.snapshot.answer,
+          explanation: item.snapshot.explanation,
+          explanationLanguage: item.snapshot.explanationLanguage ?? locale,
+        },
       }),
     );
 

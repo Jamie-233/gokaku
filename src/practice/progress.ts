@@ -1,4 +1,5 @@
 import type { Level, Section } from "../domain/jlpt.ts";
+import type { LanguageCode } from "../i18n/languages.ts";
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
@@ -13,6 +14,7 @@ export type QuestionSnapshot = {
   choices: string[];
   answer: number;
   explanation: string;
+  explanationLanguage?: LanguageCode;
   passage: string | null;
 };
 

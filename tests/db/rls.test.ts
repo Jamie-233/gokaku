@@ -5,7 +5,7 @@ import { asRole, createTestDatabase } from "./pglite";
 const userA = "00000000-0000-4000-8000-00000000000a";
 const userB = "00000000-0000-4000-8000-00000000000b";
 
-const contentTables = ["passages", "questions", "mocks", "mock_questions", "stripe_events"];
+const contentTables = ["passages", "questions", "question_explanations", "mocks", "mock_questions", "stripe_events"];
 const userTables = ["profiles", "attempts", "mock_sessions", "entitlements"];
 
 const insufficientPrivilege = { code: "42501" };
@@ -21,8 +21,9 @@ beforeAll(async () => {
   });
   await db.exec(`
     insert into public.passages (id, level, section, body) values ('N5-REA-G001', 'n5', 'REA', 'ほんぶん');
-    insert into public.questions (id, level, section, question_type, group_id, group_order, stem, choices, answer, explanation_vi, explanation_zh, explanation_en)
-      values ('N5-REA-0001', 'n5', 'REA', 'short_passage', 'N5-REA-G001', 1, 'しつもん', array['あ', 'い', 'う', 'え'], 2, 'vi', 'zh', 'en');
+    insert into public.questions (id, level, section, question_type, group_id, group_order, stem, choices, answer)
+      values ('N5-REA-0001', 'n5', 'REA', 'short_passage', 'N5-REA-G001', 1, 'しつもん', array['あ', 'い', 'う', 'え'], 2);
+    insert into public.question_explanations (question_id, language, body) values ('N5-REA-0001', 'vi', 'giải thích'), ('N5-REA-0001', 'en', 'explanation');
     insert into public.mocks (id, level) values ('n5-01', 'n5');
     insert into public.mock_questions (mock_id, position, question_id) values ('n5-01', 1, 'N5-REA-0001');
     insert into public.stripe_events (id, type) values ('evt_1', 'checkout.session.completed');
@@ -140,6 +141,7 @@ describe("service_role", () => {
     expect(counts).toEqual({
       passages: 1,
       questions: 1,
+      question_explanations: 2,
       mocks: 1,
       mock_questions: 1,
       stripe_events: 1,
@@ -171,8 +173,8 @@ describe("service_role", () => {
   it("upserts questions", async () => {
     const stem = await asRole(db, "service_role", null, async (tx) => {
       await tx.query(`
-        insert into public.questions (id, level, section, question_type, stem, choices, answer, explanation_vi, explanation_zh, explanation_en)
-        values ('N5-REA-0001', 'n5', 'REA', 'short_passage', 'あたらしい', array['あ', 'い', 'う'], 1, 'vi', 'zh', 'en')
+        insert into public.questions (id, level, section, question_type, stem, choices, answer)
+        values ('N5-REA-0001', 'n5', 'REA', 'short_passage', 'あたらしい', array['あ', 'い', 'う'], 1)
         on conflict (id) do update set stem = excluded.stem, choices = excluded.choices, answer = excluded.answer
       `);
       const { rows } = await tx.query<{ stem: string }>("select stem from public.questions where id = 'N5-REA-0001'");
@@ -181,10 +183,26 @@ describe("service_role", () => {
     expect(stem).toBe("あたらしい");
   });
 
-  it.each(["questions", "passages", "mocks", "mock_questions", "attempts", "entitlements"])("cannot delete from %s", async (table) => {
+  it.each(["questions", "question_explanations", "passages", "mocks", "mock_questions", "attempts", "entitlements"])("cannot delete from %s", async (table) => {
     await expect(asRole(db, "service_role", null, (tx) => tx.query(`delete from public.${table}`))).rejects.toMatchObject(
       insufficientPrivilege,
     );
+  });
+});
+
+describe("explanation constraints", () => {
+  const insertExplanation = (language: string, body: string) =>
+    asRole(db, "service_role", null, (tx) =>
+      tx.query("insert into public.question_explanations (question_id, language, body) values ('N5-REA-0001', $1, $2)", [language, body]),
+    );
+
+  it("accepts any well-formed language code without a schema change", async () => {
+    await expect(insertExplanation("ko", "설명")).resolves.toBeDefined();
+    await expect(insertExplanation("pt-BR", "explicação")).resolves.toBeDefined();
+  });
+
+  it.each([["Vietnamese", "x"], ["vi", ""]])("rejects language %j with body %j", async (language, body) => {
+    await expect(insertExplanation(language, body)).rejects.toThrow();
   });
 });
 
@@ -192,8 +210,8 @@ describe("content constraints", () => {
   const insertQuestion = (id: string, choices: string[], answer: number) =>
     asRole(db, "service_role", null, (tx) =>
       tx.query(
-        `insert into public.questions (id, level, section, question_type, stem, choices, answer, explanation_vi, explanation_zh, explanation_en)
-         values ($1, 'n5', 'VOC', 'kanji_reading', 'もんだい', $2, $3, 'vi', 'zh', 'en')`,
+        `insert into public.questions (id, level, section, question_type, stem, choices, answer)
+         values ($1, 'n5', 'VOC', 'kanji_reading', 'もんだい', $2, $3)`,
         [id, choices, answer],
       ),
     );
@@ -229,8 +247,8 @@ describe("content constraints", () => {
   it("swaps two mock positions in one upsert statement", async () => {
     const order = await asRole(db, "service_role", null, async (tx) => {
       await tx.query(`
-        insert into public.questions (id, level, section, question_type, stem, choices, answer, explanation_vi, explanation_zh, explanation_en)
-        values ('N5-VOC-0003', 'n5', 'VOC', 'kanji_reading', 'もんだい', array['あ', 'い', 'う'], 1, 'vi', 'zh', 'en')
+        insert into public.questions (id, level, section, question_type, stem, choices, answer)
+        values ('N5-VOC-0003', 'n5', 'VOC', 'kanji_reading', 'もんだい', array['あ', 'い', 'う'], 1)
       `);
       await tx.query("insert into public.mock_questions (mock_id, position, question_id) values ('n5-01', 2, 'N5-VOC-0003')");
       await tx.query(`
@@ -248,8 +266,8 @@ describe("content constraints", () => {
     const order = await asRole(db, "service_role", null, async (tx) => {
       const upsert = (pairs: [string, number][]) =>
         tx.query(
-          `insert into public.questions (id, level, section, question_type, group_id, group_order, stem, choices, answer, explanation_vi, explanation_zh, explanation_en)
-           select id, 'n5', 'REA', 'short_passage', 'N5-REA-G001', group_order, 'もんだい', array['あ', 'い', 'う'], 1, 'vi', 'zh', 'en'
+          `insert into public.questions (id, level, section, question_type, group_id, group_order, stem, choices, answer)
+           select id, 'n5', 'REA', 'short_passage', 'N5-REA-G001', group_order, 'もんだい', array['あ', 'い', 'う'], 1
            from unnest($1::text[], $2::int[]) as pair (id, group_order)
            on conflict (id) do update set group_order = excluded.group_order`,
           [pairs.map(([id]) => id), pairs.map(([, groupOrder]) => groupOrder)],

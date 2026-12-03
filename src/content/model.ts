@@ -1,4 +1,5 @@
 import { LEVELS, SECTIONS, type Level, type Section } from "../domain/jlpt.ts";
+import { LANGUAGES, LANGUAGE_CODES, type Explanations, type LanguageCode } from "../i18n/languages.ts";
 import { parseCsv } from "./csv.ts";
 import { parseMarkup } from "./markup.ts";
 import { parseQuestionType, questionTypeAllows, type QuestionType } from "./questionTypes.ts";
@@ -53,7 +54,7 @@ export type Question = {
   stem: string;
   choices: string[];
   answer: number;
-  explanations: { vi: string; zh: string; en: string };
+  explanations: Explanations;
   audioId: string | null;
   imageId: string | null;
   isFree: boolean;
@@ -86,7 +87,13 @@ export type Content = {
   mockEntries: MockEntry[];
 };
 
-export const QUESTION_COLUMNS = [
+export type ExplanationColumn = `explanation_${LanguageCode}`;
+
+export function explanationColumn(language: LanguageCode): ExplanationColumn {
+  return `explanation_${language}`;
+}
+
+const QUESTION_BASE_COLUMNS = [
   "id",
   "question_type",
   "group_id",
@@ -97,18 +104,33 @@ export const QUESTION_COLUMNS = [
   "choice_3",
   "choice_4",
   "answer",
-  "explanation_vi",
-  "explanation_zh",
-  "explanation_en",
   "audio_id",
   "image_id",
   "is_free",
   "is_active",
 ] as const;
 
-export const PASSAGE_COLUMNS = ["id", "body", "audio_id", "image_id", "is_active"] as const;
+type QuestionColumn = (typeof QUESTION_BASE_COLUMNS)[number] | ExplanationColumn;
 
-export const MOCK_COLUMNS = ["mock_id", "position", "question_id"] as const;
+const QUESTION_COLUMNS: Columns<QuestionColumn> = {
+  required: [
+    ...QUESTION_BASE_COLUMNS,
+    ...LANGUAGE_CODES.filter((code) => LANGUAGES[code].explanationRequired).map(explanationColumn),
+  ],
+  optional: LANGUAGE_CODES.filter((code) => !LANGUAGES[code].explanationRequired).map(explanationColumn),
+};
+
+type Columns<Column extends string> = { required: readonly Column[]; optional: readonly Column[] };
+
+const PASSAGE_COLUMNS: Columns<"id" | "body" | "audio_id" | "image_id" | "is_active"> = {
+  required: ["id", "body", "audio_id", "image_id", "is_active"],
+  optional: [],
+};
+
+const MOCK_COLUMNS: Columns<"mock_id" | "position" | "question_id"> = {
+  required: ["mock_id", "position", "question_id"],
+  optional: [],
+};
 
 const SECTION_FILES = { voc: "VOC", gra: "GRA", rea: "REA", lis: "LIS" } as const satisfies Record<string, Section>;
 
@@ -195,10 +217,21 @@ class RowReader<Column extends string> {
   }
 }
 
+function headerProblem(header: string[], columns: Columns<string>): string | null {
+  const known = new Set([...columns.required, ...columns.optional]);
+  const duplicate = header.find((column, index) => header.indexOf(column) !== index);
+  if (duplicate) return `duplicate column ${duplicate}`;
+  const unknown = header.filter((column) => !known.has(column));
+  if (unknown.length > 0) return `unknown column ${unknown.join(", ")}`;
+  const missing = columns.required.filter((column) => !header.includes(column));
+  if (missing.length > 0) return `missing column ${missing.join(", ")}`;
+  return null;
+}
+
 function readTable<Column extends string>(
   file: string,
   text: string,
-  columns: readonly Column[],
+  columns: Columns<Column>,
   errors: ContentError[],
 ): Row<Column>[] {
   const parsed = parseCsv(text);
@@ -207,36 +240,34 @@ function readTable<Column extends string>(
     return [];
   }
   const [header, ...body] = parsed.rows;
-  if (!header || header.join(",") !== columns.join(",")) {
-    errors.push({
-      file,
-      row: 1,
-      column: null,
-      code: "header_mismatch",
-      message: `header must be: ${columns.join(",")}`,
-    });
+  const problem = header ? headerProblem(header, columns) : "missing header";
+  if (problem !== null || !header) {
+    errors.push({ file, row: 1, column: null, code: "header_mismatch", message: problem ?? "missing header" });
     return [];
   }
   const rows: Row<Column>[] = [];
   body.forEach((cells, index) => {
     const source = { file, row: index + 2 };
-    if (cells.length !== columns.length) {
+    if (cells.length !== header.length) {
       errors.push({
         ...source,
         column: null,
         code: "column_count",
-        message: `expected ${columns.length} columns, found ${cells.length}`,
+        message: `expected ${header.length} columns, found ${cells.length}`,
       });
       return;
     }
-    const values = Object.fromEntries(columns.map((column, at) => [column, cells[at]])) as Record<Column, string>;
+    const values = Object.fromEntries([...columns.required, ...columns.optional].map((column) => [column, ""])) as Record<Column, string>;
+    header.forEach((column, at) => {
+      values[column as Column] = cells[at];
+    });
     rows.push({ values, source });
   });
   return rows;
 }
 
 function readQuestion(
-  row: Row<(typeof QUESTION_COLUMNS)[number]>,
+  row: Row<QuestionColumn>,
   level: Level,
   section: Section,
   errors: ContentError[],
@@ -284,9 +315,11 @@ function readQuestion(
     );
   }
 
-  const explanationVi = reader.text("explanation_vi", true);
-  const explanationZh = reader.text("explanation_zh", true);
-  const explanationEn = reader.text("explanation_en", true);
+  const explanations: Explanations = {};
+  for (const language of LANGUAGE_CODES) {
+    const text = reader.text(explanationColumn(language), LANGUAGES[language].explanationRequired);
+    if (text !== null) explanations[language] = text;
+  }
   const isFree = reader.boolean("is_free");
   const isActive = reader.boolean("is_active");
 
@@ -300,7 +333,7 @@ function readQuestion(
     stem,
     choices: filledChoices,
     answer: answer!,
-    explanations: { vi: explanationVi!, zh: explanationZh!, en: explanationEn! },
+    explanations,
     audioId: reader.optional("audio_id"),
     imageId: reader.optional("image_id"),
     isFree: isFree!,
@@ -309,7 +342,7 @@ function readQuestion(
   };
 }
 
-function readPassage(row: Row<(typeof PASSAGE_COLUMNS)[number]>, level: Level, errors: ContentError[]): Passage | null {
+function readPassage(row: Row<(typeof PASSAGE_COLUMNS)["required"][number]>, level: Level, errors: ContentError[]): Passage | null {
   const before = errors.length;
   const reader = new RowReader(row, errors);
   const id = reader.required("id");
@@ -338,7 +371,7 @@ function readPassage(row: Row<(typeof PASSAGE_COLUMNS)[number]>, level: Level, e
   };
 }
 
-function readMockEntry(row: Row<(typeof MOCK_COLUMNS)[number]>, level: Level, errors: ContentError[]): MockEntry | null {
+function readMockEntry(row: Row<(typeof MOCK_COLUMNS)["required"][number]>, level: Level, errors: ContentError[]): MockEntry | null {
   const before = errors.length;
   const reader = new RowReader(row, errors);
   const mockId = reader.required("mock_id");

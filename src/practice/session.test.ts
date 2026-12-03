@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { initialSession, scoreOf, sessionReducer, type AnswerResult, type SessionAction, type SessionState } from "./session";
 
-const right = (questionId: string): AnswerResult => ({ questionId, choice: 1, correct: true, answer: 1, explanation: "" });
-const wrong = (questionId: string): AnswerResult => ({ questionId, choice: 2, correct: false, answer: 1, explanation: "" });
+const right = (questionId: string): AnswerResult => ({ questionId, choice: 1, correct: true, answer: 1, explanation: "", explanationLanguage: "en" });
+const wrong = (questionId: string): AnswerResult => ({ questionId, choice: 2, correct: false, answer: 1, explanation: "", explanationLanguage: "en" });
 
 function run(actions: SessionAction[], state: SessionState = initialSession): SessionState {
   return actions.reduce(sessionReducer, state);

@@ -88,7 +88,8 @@
     "error": "Couldn't check your answer. Please try again.",
     "sample": "Sample questions",
     "emptyTitle": "Questions on the way",
-    "emptyBody": "This section doesn't have questions yet. Hanko-chan is getting them ready."
+    "emptyBody": "This section doesn't have questions yet. Hanko-chan is getting them ready.",
+    "explanationIn": "Explanation in {language}"
   },
   "cheers": {
     "correct": [

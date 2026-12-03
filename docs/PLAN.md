@@ -34,7 +34,8 @@
 | 表 | 内容 | 客户端可读 | 写入方 |
 | --- | --- | --- | --- |
 | `profiles` | user_id、role（`user` / `admin`）、界面语言 | 本人 | 本人（role 除外） |
-| `questions` | 题目全部字段 | 否 | 导入脚本 |
+| `questions` | 题目（解析除外） | 否 | 导入脚本 |
+| `question_explanations` | 题目解析，每题每种语言一行 | 否 | 导入脚本 |
 | `passages` | 文章和音频组 | 否 | 导入脚本 |
 | `mocks` / `mock_questions` | 模拟考试组卷 | 否 | 导入脚本 |
 | `attempts` | 每次作答：user_id、question_id、选项、是否正确、mock_session_id | 本人 | 服务端 |

@@ -1,4 +1,5 @@
 import type { Level, Section } from "@/domain/jlpt";
+import type { LanguageCode } from "@/i18n/languages";
 
 export type SessionQuestion = {
   id: string;
@@ -8,5 +9,5 @@ export type SessionQuestion = {
   choices: string[];
   passage: string | null;
   audioId: string | null;
-  known: { answer: number; explanation: string } | null;
+  known: { answer: number; explanation: string; explanationLanguage: LanguageCode } | null;
 };

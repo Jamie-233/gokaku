@@ -88,7 +88,8 @@
     "error": "Không kiểm tra được đáp án. Hãy thử lại.",
     "sample": "Câu hỏi mẫu",
     "emptyTitle": "Câu hỏi đang được chuẩn bị",
-    "emptyBody": "Phần này chưa có câu hỏi. Hanko-chan đang chuẩn bị đây."
+    "emptyBody": "Phần này chưa có câu hỏi. Hanko-chan đang chuẩn bị đây.",
+    "explanationIn": "Giải thích bằng {language}"
   },
   "cheers": {
     "correct": [

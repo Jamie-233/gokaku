@@ -40,9 +40,6 @@ create table public.questions (
   stem text,
   choices text[] not null,
   answer smallint not null,
-  explanation_vi text not null,
-  explanation_zh text not null,
-  explanation_en text not null,
   audio_id text,
   image_id text,
   is_free boolean not null default false,
@@ -54,6 +51,14 @@ create table public.questions (
   constraint questions_answer_range check (answer between 1 and 4 and answer <= array_length(choices, 1)),
   constraint questions_group_order check ((group_id is null) = (group_order is null) and group_order >= 1),
   constraint questions_group_order_unique unique (group_id, group_order) deferrable initially deferred
+);
+
+create table public.question_explanations (
+  question_id text not null references public.questions (id),
+  language text not null check (language ~ '^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$'),
+  body text not null check (body <> ''),
+  updated_at timestamptz not null default now(),
+  primary key (question_id, language)
 );
 
 create table public.mocks (
@@ -77,13 +82,15 @@ create trigger passages_touch_updated_at before update on public.passages
   for each row execute function public.touch_updated_at();
 create trigger questions_touch_updated_at before update on public.questions
   for each row execute function public.touch_updated_at();
+create trigger question_explanations_touch_updated_at before update on public.question_explanations
+  for each row execute function public.touch_updated_at();
 create trigger mocks_touch_updated_at before update on public.mocks
   for each row execute function public.touch_updated_at();
 
 create table public.profiles (
   user_id uuid primary key references auth.users (id) on delete cascade,
   role public.profile_role not null default 'user',
-  locale text check (locale in ('vi', 'zh', 'en')),
+  locale text check (locale ~ '^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$'),
   created_at timestamptz not null default now()
 );
 
@@ -153,6 +160,7 @@ create table public.stripe_events (
 
 alter table public.passages enable row level security;
 alter table public.questions enable row level security;
+alter table public.question_explanations enable row level security;
 alter table public.mocks enable row level security;
 alter table public.mock_questions enable row level security;
 alter table public.profiles enable row level security;
@@ -162,7 +170,7 @@ alter table public.entitlements enable row level security;
 alter table public.stripe_events enable row level security;
 
 revoke all on
-  public.passages, public.questions, public.mocks, public.mock_questions,
+  public.passages, public.questions, public.question_explanations, public.mocks, public.mock_questions,
   public.profiles, public.mock_sessions, public.attempts, public.entitlements, public.stripe_events
 from anon, authenticated, service_role;
 
@@ -172,7 +180,7 @@ revoke execute on function public.touch_updated_at(), public.create_profile_for_
 from public, anon, authenticated, service_role;
 
 grant select, insert, update on
-  public.passages, public.questions, public.mocks, public.mock_questions,
+  public.passages, public.questions, public.question_explanations, public.mocks, public.mock_questions,
   public.profiles, public.mock_sessions, public.attempts, public.entitlements, public.stripe_events
 to service_role;
 

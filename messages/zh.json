@@ -88,7 +88,8 @@
     "error": "无法判定答案，请再试一次。",
     "sample": "示例题",
     "emptyTitle": "题目准备中",
-    "emptyBody": "这个部分还没有题目，ハンコちゃん正在准备。"
+    "emptyBody": "这个部分还没有题目，ハンコちゃん正在准备。",
+    "explanationIn": "解析语言：{language}"
   },
   "cheers": {
     "correct": [

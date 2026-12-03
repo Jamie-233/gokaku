@@ -54,6 +54,7 @@ describe("import:questions against the real schema", () => {
     await importSnapshot(db, snapshot);
     expect(await count(db, "passages")).toBe(2);
     expect(await count(db, "questions")).toBe(6);
+    expect(await count(db, "question_explanations")).toBe(18);
     expect(await count(db, "mocks")).toBe(1);
     expect(await count(db, "mock_questions")).toBe(6);
     const quick = await db.query<{ choices: string[]; answer: number }>(

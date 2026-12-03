@@ -1,6 +1,6 @@
 import type { Content } from "./model.ts";
 
-export type ImportTable = "passages" | "questions" | "mocks" | "mock_questions";
+export type ImportTable = "passages" | "questions" | "question_explanations" | "mocks" | "mock_questions";
 
 export type ImportStep = {
   table: ImportTable;
@@ -43,14 +43,18 @@ export function planImport(content: Content): ImportStep[] {
         stem: question.stem,
         choices: question.choices,
         answer: question.answer,
-        explanation_vi: question.explanations.vi,
-        explanation_zh: question.explanations.zh,
-        explanation_en: question.explanations.en,
         audio_id: question.audioId,
         image_id: question.imageId,
         is_free: question.isFree,
         is_active: question.isActive,
       })),
+    },
+    {
+      table: "question_explanations",
+      onConflict: "question_id,language",
+      rows: content.questions.flatMap((question) =>
+        Object.entries(question.explanations).map(([language, body]) => ({ question_id: question.id, language, body })),
+      ),
     },
     {
       table: "mocks",

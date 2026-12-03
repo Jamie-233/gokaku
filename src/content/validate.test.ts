@@ -1,5 +1,6 @@
 import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
+import { parseCsv } from "./csv.ts";
 import { readWorkingSnapshot } from "./snapshotFs.ts";
 import type { ContentErrorCode, ContentSnapshot } from "./model.ts";
 import { checkAssets, validateContent } from "./validate.ts";
@@ -83,6 +84,33 @@ describe("validateContent", () => {
   ])("rejects %s", (_name, file, from, to, code) => {
     const snapshot = from === "" ? new Map(valid).set(file, to) : edit(file, from, to);
     expect(codes(snapshot)).toContain(code);
+  });
+
+  it("accepts explanation columns in any order", () => {
+    const parsed = parseCsv(valid.get(n5("voc"))!);
+    if (!parsed.ok) throw new Error(parsed.message);
+    const from = parsed.rows[0].indexOf("explanation_vi");
+    const moved = parsed.rows.map((cells) => {
+      const copy = [...cells];
+      const [cell] = copy.splice(from, 1);
+      return [...copy, cell];
+    });
+    const csv = `${moved.map((cells) => cells.map((cell) => `"${cell.replaceAll('"', '""')}"`).join(",")).join("\n")}\n`;
+    const { content, errors } = validateContent(new Map(valid).set(n5("voc"), csv));
+    expect(errors).toEqual([]);
+    expect(content.questions.find((question) => question.id === "N5-VOC-0001")?.explanations.vi).toBeTruthy();
+  });
+
+  it.each([
+    ["a missing required language column", "explanation_zh,", "", "missing column explanation_zh"],
+    ["an unregistered language column", "explanation_en,", "explanation_xx,", "unknown column explanation_xx"],
+    ["a duplicated column", "explanation_en,", "explanation_vi,", "duplicate column explanation_vi"],
+  ])("names %s in the header error", (_name, from, to, message) => {
+    const gra = valid.get(n5("gra"))!;
+    const [header, ...rest] = gra.split("\n");
+    const edited = [header.replace(from, to), ...rest].join("\n");
+    const { errors } = validateContent(new Map(valid).set(n5("gra"), edited));
+    expect(errors).toEqual([expect.objectContaining({ code: "header_mismatch", message })]);
   });
 
   it("rejects a duplicated question id", () => {
