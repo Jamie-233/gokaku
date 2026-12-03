@@ -1,8 +1,9 @@
 "use client";
 
-import { ArrowRight, Eye, EyeOff, Flame, X } from "lucide-react";
+import { ArrowRight, Flame, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useReducer, useState } from "react";
+import { FuriganaIcon } from "@/components/FuriganaIcon";
 import { Hanko } from "@/components/Hanko";
 import { Markup } from "@/components/Markup";
 import { Link } from "@/i18n/navigation";
@@ -175,7 +176,7 @@ export function PracticeSession({ questions: initialQuestions, exitHref, lockedC
           title={furiganaVisible ? t("furiganaHide") : t("furiganaShow")}
           className="pressable grid size-10 shrink-0 place-items-center rounded-full text-ink-500 hover:bg-ink-100 dark:hover:bg-white/5"
         >
-          {furiganaVisible ? <Eye className="size-5" aria-hidden /> : <EyeOff className="size-5" aria-hidden />}
+          <FuriganaIcon visible={furiganaVisible} />
         </button>
       </div>
 

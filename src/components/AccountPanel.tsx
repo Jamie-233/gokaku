@@ -1,6 +1,7 @@
 "use client";
 
-import { Eye, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
+import { FuriganaIcon } from "./FuriganaIcon";
 import { useTranslations } from "next-intl";
 import { Hanko } from "./Hanko";
 import { useFurigana } from "@/practice/useLearner";
@@ -65,16 +66,18 @@ export function AccountPanel() {
       <section className="card divide-y divide-ink-100 dark:divide-white/5">
         <h2 className="px-5 pt-4 pb-3 text-sm font-semibold text-ink-500 dark:text-ink-400">{t("settings")}</h2>
         <label className="flex min-h-14 cursor-pointer items-center gap-3 px-5">
-          <Eye className="size-5 text-ink-500" aria-hidden />
+          <FuriganaIcon visible={furiganaVisible} className="w-5 text-ink-500" />
           <span className="flex-1 font-medium">{t("furigana")}</span>
-          <input
-            type="checkbox"
-            role="switch"
-            checked={furiganaVisible}
-            onChange={(event) => setFuriganaVisible(event.target.checked)}
-            className="peer sr-only"
-          />
-          <span className="relative h-7 w-12 rounded-full bg-ink-200 transition-colors peer-checked:bg-success-500 peer-focus-visible:outline-2 peer-focus-visible:outline-brand-500 after:absolute after:start-0.5 after:top-0.5 after:size-6 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5 dark:bg-white/15" aria-hidden />
+          <span className="relative inline-flex">
+            <input
+              type="checkbox"
+              role="switch"
+              checked={furiganaVisible}
+              onChange={(event) => setFuriganaVisible(event.target.checked)}
+              className="peer absolute inset-0 z-10 size-full cursor-pointer appearance-none rounded-full"
+            />
+            <span className="relative h-7 w-12 rounded-full bg-ink-200 transition-colors peer-checked:bg-success-500 peer-focus-visible:outline-2 peer-focus-visible:outline-brand-500 after:absolute after:start-0.5 after:top-0.5 after:size-6 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5 dark:bg-white/15" aria-hidden />
+          </span>
         </label>
       </section>
     </div>

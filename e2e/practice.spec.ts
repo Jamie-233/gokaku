@@ -41,3 +41,11 @@ test("a section without questions shows the empty state", async ({ page }) => {
   await page.goto("/jlpt/n5/practice/lis");
   await expect(page.getByRole("heading", { level: 1, name: vi.practice.emptyTitle })).toBeVisible();
 });
+
+test("the furigana setting on the account page applies to practice", async ({ page }) => {
+  await page.goto("/account");
+  await page.getByRole("switch", { name: vi.account.furigana }).uncheck();
+  await page.goto("/jlpt/n5/practice/rea");
+  await expect(page.locator("rt").first()).toHaveCSS("opacity", "0");
+  await expect(page.getByRole("button", { name: vi.practice.furiganaShow })).toBeVisible();
+});
