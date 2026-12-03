@@ -1,0 +1,138 @@
+import path from "node:path";
+import { beforeAll, describe, expect, it } from "vitest";
+import { readWorkingSnapshot } from "../../scripts/lib/snapshot.ts";
+import type { ContentErrorCode, ContentSnapshot } from "./model.ts";
+import { checkAssets, validateContent } from "./validate.ts";
+
+const fixtureRoot = path.join(import.meta.dirname, "../../tests/fixtures/content/valid");
+const n5 = (name: string) => `content/jlpt/n5/${name}.csv`;
+
+let valid: ContentSnapshot;
+
+beforeAll(async () => {
+  valid = await readWorkingSnapshot(fixtureRoot);
+});
+
+function edit(file: string, from: string, to: string, snapshot: ContentSnapshot = valid): ContentSnapshot {
+  const text = snapshot.get(file);
+  if (text === undefined || !text.includes(from)) throw new Error(`${from} not found in ${file}`);
+  return new Map(snapshot).set(file, text.replace(from, to));
+}
+
+function codes(snapshot: ContentSnapshot, base: ContentSnapshot | null = null): ContentErrorCode[] {
+  return validateContent(snapshot, base).errors.map((error) => error.code);
+}
+
+describe("validateContent", () => {
+  it("accepts the valid fixture and reads every record", () => {
+    const { content, errors } = validateContent(valid);
+    expect(errors).toEqual([]);
+    expect(content.questions.map((question) => question.id)).toEqual([
+      "N5-GRA-0001",
+      "N5-LIS-0001",
+      "N5-LIS-0002",
+      "N5-REA-0001",
+      "N5-VOC-0001",
+      "N5-VOC-0002",
+    ]);
+    expect(content.questions.find((question) => question.id === "N5-LIS-0002")?.choices).toHaveLength(3);
+    expect(content.passages.find((passage) => passage.id === "N5-REA-G001")?.body).toContain("\n");
+  });
+
+  it("accepts an empty content tree", () => {
+    expect(validateContent(new Map())).toEqual({ content: { questions: [], passages: [], mockEntries: [] }, errors: [] });
+  });
+
+  it("reports file, row and column for a field error", () => {
+    const { errors } = validateContent(edit(n5("voc"), ",1,\"\"\"山\"\"", ",5,\"\"\"山\"\""));
+    expect(errors).toEqual([
+      {
+        file: n5("voc"),
+        row: 2,
+        column: "answer",
+        code: "answer_out_of_range",
+        message: "answer must be 1-4 and point to a filled choice",
+      },
+    ]);
+  });
+
+  it.each<[string, string, string, string, ContentErrorCode]>([
+    ["unknown file", "content/jlpt/n5/extra.csv", "", "", "unknown_file"],
+    ["header mismatch", n5("gra"), "explanation_en,", "explanation_ja,", "header_mismatch"],
+    ["wrong column count", n5("gra"), ",,,false,true", ",,false,true", "column_count"],
+    ["missing required field", n5("gra"), "わたしは まいあさ パン（　　）たべます。", "", "required"],
+    ["id format", n5("gra"), "N5-GRA-0001", "N5-GRA-1", "id_format"],
+    ["id in wrong file", n5("gra"), "N5-GRA-0001", "N5-VOC-0009", "id_location"],
+    ["unknown question type", n5("gra"), "grammar_form", "grammar", "unknown_question_type"],
+    ["question type for another section", n5("gra"), "grammar_form", "kanji_reading", "question_type_not_allowed"],
+    ["question type for another level", n5("voc"), "contextual_definition", "word_formation", "question_type_not_allowed"],
+    ["answer pointing to an empty choice", n5("lis"), "ありがとうございます,,1,", "ありがとうございます,,4,", "answer_out_of_range"],
+    ["boolean field", n5("gra"), ",,,false,true", ",,,no,true", "invalid_value"],
+    ["unbalanced underline", n5("voc"), "[[山]]に", "[[山に", "markup"],
+    ["broken furigana", n5("passages"), "{日曜日|にちようび}", "{日曜日}", "markup"],
+    ["reading question without group", n5("rea"), "N5-REA-G001,1,", ",,", "required"],
+    ["group order without group", n5("gra"), "grammar_form,,,", "grammar_form,,1,", "invalid_value"],
+    ["missing passage", n5("rea"), "N5-REA-G001,1", "N5-REA-G009,1", "missing_group"],
+    ["passage from another section", n5("lis"), "N5-LIS-G001,1", "N5-REA-G001,1", "group_mismatch"],
+    ["listening question without audio", n5("lis"), "N5-LIS-0002,,false", ",,false", "missing_audio"],
+    ["listening group without audio", n5("passages"), "N5-LIS-G001,,N5-LIS-G001", "N5-LIS-G001,,", "required"],
+    ["mock with unknown question", n5("mocks"), "n5-01,6,N5-LIS-0002", "n5-01,6,N5-LIS-0099", "missing_question"],
+    ["mock with a position gap", n5("mocks"), "n5-01,6,", "n5-01,7,", "mock_position"],
+    ["mock repeating a question", n5("mocks"), "n5-01,6,N5-LIS-0002", "n5-01,6,N5-LIS-0001", "mock_duplicate_question"],
+    ["mock id for another level", n5("mocks"), "n5-01,6", "n4-01,6", "id_location"],
+  ])("rejects %s", (_name, file, from, to, code) => {
+    const snapshot = from === "" ? new Map(valid).set(file, to) : edit(file, from, to);
+    expect(codes(snapshot)).toContain(code);
+  });
+
+  it("rejects a duplicated question id", () => {
+    const voc = valid.get(n5("voc"))!;
+    const copied = voc.split("\n")[1];
+    expect(codes(new Map(valid).set(n5("voc"), `${voc}${copied}\n`))).toEqual(["duplicate_id"]);
+  });
+
+  it("rejects a mock question from another level", () => {
+    const n4 = "content/jlpt/n4/gra.csv";
+    const gra = valid.get(n5("gra"))!.replaceAll("N5-GRA-0001", "N4-GRA-0001");
+    const snapshot = edit(n5("mocks"), "n5-01,6,N5-LIS-0002", "n5-01,6,N4-GRA-0001", new Map(valid).set(n4, gra));
+    expect(codes(snapshot)).toContain("mock_level_mismatch");
+  });
+});
+
+describe("validateContent against a base snapshot", () => {
+  it("rejects removing a question that exists at the base", () => {
+    const voc = valid.get(n5("voc"))!.split("\n");
+    const removed = new Map(valid).set(n5("voc"), [voc[0], voc[2], ""].join("\n"));
+    expect(codes(removed, valid)).toEqual(["missing_question", "removed_id"]);
+  });
+
+  it("accepts deactivating a question instead", () => {
+    expect(codes(edit(n5("gra"), ",,,false,true", ",,,false,false"), valid)).toEqual([]);
+  });
+
+  it("rejects shrinking a mock", () => {
+    const mocks = valid.get(n5("mocks"))!.replace("n5-01,6,N5-LIS-0002\n", "");
+    expect(codes(new Map(valid).set(n5("mocks"), mocks), valid)).toEqual(["removed_mock_position"]);
+  });
+});
+
+describe("checkAssets", () => {
+  it("reports every audio file missing from the store with its row", async () => {
+    const { content } = validateContent(valid);
+    const errors = await checkAssets(content, { exists: async (key) => key !== "N5-LIS-0002.mp3" });
+    expect(errors).toEqual([
+      {
+        file: n5("lis"),
+        row: 3,
+        column: "audio_id",
+        code: "missing_asset",
+        message: "N5-LIS-0002.mp3 is not in R2",
+      },
+    ]);
+  });
+
+  it("passes when every asset exists", async () => {
+    const { content } = validateContent(valid);
+    expect(await checkAssets(content, { exists: async () => true })).toEqual([]);
+  });
+});

@@ -1,0 +1,2 @@
+id,question_type,group_id,group_order,stem,choice_1,choice_2,choice_3,choice_4,answer,explanation_vi,explanation_zh,explanation_en,audio_id,image_id,is_free,is_active
+N5-GRA-0001,grammar_form,,,わたしは まいあさ パン（　　）たべます。,を,に,で,へ,1,Trợ từ を chỉ tân ngữ của たべます.,助词を表示たべます的宾语。,The particle を marks the object of たべます.,,,false,true

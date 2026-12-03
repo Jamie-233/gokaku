@@ -102,3 +102,4 @@ content/jlpt/n3/
 - `mocks.csv` 引用的题目存在且属于同一级别，`position` 连续且不重复。
 - 引用的 `audio_id`、`image_id` 在 R2 中存在（需要 R2 凭证。本地没有凭证时跳过这一项并给出提示，CI 中必须检查）。
 - 已经导入过的 `id` 不能从 CSV 中消失（需要 `is_active = false` 而不是删行）。CI 对比 `main` 上的 CSV 检查。
+- 已有的模拟考试不能减少题目数量（position 不能删除，可以替换题目）。
