@@ -47,32 +47,49 @@ function Mouth({ mood }: { mood: HankoMood }) {
   }
 }
 
+const RED = "oklch(0.56 0.21 27)";
+const RED_DARK = "oklch(0.45 0.17 27)";
+const GOLD = "oklch(0.86 0.14 85)";
+const INK = "#2a1a1f";
+
 export function Hanko({ mood = "neutral", className = "size-24" }: HankoProps) {
   return (
     <svg viewBox="0 0 100 112" className={className} aria-hidden>
       <ellipse cx="50" cy="106" rx="30" ry="4" fill="currentColor" opacity="0.12" />
-      <rect x="37" y="6" width="26" height="20" rx="9" fill="oklch(0.5 0.17 28)" />
-      <rect x="42" y="22" width="16" height="8" rx="3" fill="oklch(0.5 0.17 28)" />
-      <rect x="14" y="26" width="72" height="74" rx="30" fill="oklch(0.64 0.2 28)" />
-      <path d="M26 44 q6 -12 20 -14" fill="none" stroke="#fff" strokeOpacity="0.45" strokeWidth="4" strokeLinecap="round" />
-      <ellipse cx="29" cy="66" rx="6" ry="3.6" fill="#ff9fb0" opacity="0.85" />
-      <ellipse cx="71" cy="66" rx="6" ry="3.6" fill="#ff9fb0" opacity="0.85" />
-      <Eyes mood={mood} />
-      <Mouth mood={mood} />
-      <text x="50" y="92" textAnchor="middle" fontSize="13" fontWeight="700" fill="#fff" opacity="0.9" lang="ja">
+      <path d="M50 8 C79 8 94 33 93 61 C92 89 74 103 50 103 C26 103 8 89 7 61 C6 33 21 8 50 8 Z" fill={RED} />
+      <path d="M50 103 C74 103 92 89 93 61 C90 84 72 97 50 97 C28 97 10 84 7 61 C8 89 26 103 50 103 Z" fill={RED_DARK} opacity="0.55" />
+      <path d="M19 40 q5 -18 24 -25" fill="none" stroke="#fff" strokeOpacity="0.4" strokeWidth="4" strokeLinecap="round" />
+      <ellipse cx="50" cy="45" rx="27" ry="22" fill="#fff8f0" stroke={GOLD} strokeWidth="2.5" />
+      <g fill="none" stroke={INK} strokeLinecap="round">
+        <path d="M30 34 q7 -6 15 -1" strokeWidth="4" />
+        <path d="M55 33 q8 -5 15 1" strokeWidth="4" />
+        <path d="M27 47 q-1 7 4 12" strokeWidth="2.2" />
+        <path d="M73 47 q1 7 -4 12" strokeWidth="2.2" />
+      </g>
+      <g transform="translate(0 -10)">
+        <ellipse cx="33" cy="64" rx="4.5" ry="2.8" fill="#ff9fb0" opacity="0.8" />
+        <ellipse cx="67" cy="64" rx="4.5" ry="2.8" fill="#ff9fb0" opacity="0.8" />
+        <Eyes mood={mood} />
+        <Mouth mood={mood} />
+      </g>
+      <g fill="none" stroke={GOLD} strokeWidth="2" strokeLinecap="round" opacity="0.9">
+        <path d="M17 74 q5 8 13 11" />
+        <path d="M83 74 q-5 8 -13 11" />
+      </g>
+      <text x="50" y="93" textAnchor="middle" fontSize="22" fontWeight="900" fill={GOLD} lang="ja">
         合
       </text>
-      {mood === "sad" && <path d="M76 40 q4 7 0 10 q-4 -3 0 -10z" fill="#8fd3ff" />}
+      {mood === "sad" && <path d="M77 36 q4 7 0 10 q-4 -3 0 -10z" fill="#8fd3ff" />}
       {mood === "cheer" && (
         <g fill="oklch(0.85 0.17 90)">
-          <path d="M88 20 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" />
-          <path d="M10 30 l1.5 3.5 3.5 1.5 -3.5 1.5 -1.5 3.5 -1.5 -3.5 -3.5 -1.5 3.5 -1.5z" />
+          <path d="M90 14 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" />
+          <path d="M9 22 l1.5 3.5 3.5 1.5 -3.5 1.5 -1.5 3.5 -1.5 -3.5 -3.5 -1.5 3.5 -1.5z" />
         </g>
       )}
       {mood === "sleepy" && (
         <g fill="currentColor" opacity="0.55" fontWeight="700">
-          <text x="80" y="24" fontSize="12">z</text>
-          <text x="89" y="13" fontSize="9">z</text>
+          <text x="82" y="20" fontSize="12">z</text>
+          <text x="91" y="10" fontSize="9">z</text>
         </g>
       )}
     </svg>
