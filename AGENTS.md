@@ -1,0 +1,111 @@
+# AGENTS.md — gokaku.me
+
+JLPT（日本語能力試験）备考网站。以后会扩展到其他考试（英検、簿記等）。
+详细规划见 `docs/PLAN.md`，题目数据格式见 `docs/QUESTION_FORMAT.md`。
+
+## 产品要点
+- 用户：在日本和海外准备 JLPT（N5～N1）的外国学习者，越南用户占比高。
+- 界面语言：越南语（vi）、中文（zh）、英语（en）。题目本身始终是日语。
+- 登录必需。付费方式有两种：会员（订阅、有到期日）和单次购买（某套模拟题或某个级别）。
+- 题目和听力 mp3 全部由站长原创提供。**不要生成、抓取或复制任何官方或市售问题集的内容。**
+
+## 技术栈
+- Next.js（App Router）+ TypeScript（strict）+ Tailwind CSS
+- 多语言：next-intl，路由形如 `/[locale]/jlpt/[level]/...`，locale ∈ `vi | zh | en`
+- 数据库和认证：Supabase（Postgres + Auth：Google、Facebook、邮箱验证码）
+- 音频存储：Cloudflare R2。付费音频只通过有时效的签名 URL 提供。
+- 支付：Stripe（Checkout + Webhook）。权限只由 webhook 写入，前端不能直接改。
+- 部署：Vercel。DNS 在 Cloudflare，记录设为 DNS only（灰色云朵）。
+
+## URL 和目录约定
+- 考试用子目录区分：`/jlpt/...`，以后是 `/eiken/...`。不要用子域名。
+- 级别统一小写：`n5`～`n1`。
+- 题目 ID 格式：`{LEVEL}-{SECTION}-{NNNN}`，例如 `N3-VOC-0001`。
+  SECTION ∈ `VOC`（文字・語彙）| `GRA`（文法）| `REA`（読解）| `LIS`（聴解）
+- 音频文件名与题目或音频组 ID 一致，例如 `N3-LIS-0001.mp3`。
+- 题目源文件放在 `content/{exam}/{level}/*.csv`，例如 `content/jlpt/n3/voc.csv`。
+
+## 内容流程（题目更新）
+- 题目以仓库中的 CSV 为准。流程：修改 CSV → 提 PR → CI 校验 → 合并到 `main` → 自动导入生产数据库。
+- CI 校验（`pnpm validate:content`）至少检查：必填字段、`answer` 在 1～4、ID 格式和唯一性、`group_id` 指向的 passage 存在、引用的音频在 R2 中存在。校验失败不能合并。
+- 导入（`pnpm import:questions`）按题目 ID 做 upsert，**不能删除后重建**。
+- 题目永不物理删除。不再使用的题设 `is_active = false`，以保证用户的做题记录、错题本和成绩不失效。
+- mp3 不提交到 Git，单独上传到 R2，文件名与 ID 对应。
+- 在 Supabase Studio 里直接改的内容，必须同步回 CSV，否则下次导入会被覆盖。
+- 暂不做管理后台。以后需要时做 `/admin`，仅限 admin 角色访问。
+
+## 权限模型
+- `entitlements` 表：user_id × scope（`all` | `level:n3` | `mock:n3-01` …）× expires_at（单次永久购买为 null）
+- 所有付费内容的访问检查都在服务端做，统一调用 `hasAccess(user, scope)`，不要分散写判断逻辑。
+- 免费题由题目的 `is_free` 字段控制。
+
+## 数据安全
+- Supabase 的**所有表都必须开启 RLS**，新表在同一个 migration 里同时写好 policy。
+- 用户只能读写自己的记录（做题记录、错题、进度、购买记录）。
+- 付费题目的题干、选项、答案和解析不能通过 anon key 直接查询，只能经服务端在 `hasAccess()` 检查后返回。
+- 正确答案和解析在用户作答之前不发送到前端。
+- `entitlements` 只允许 service role（Stripe webhook）写入。
+- 不在日志中输出个人信息、token 或支付信息。
+
+## 编码规则
+- 代码中不要写任何注释（包括行注释、块注释、JSDoc、TODO），配置文件和 workflow 也一样。代码要靠清晰的命名和结构自解释。
+- 不要写与项目无关的描述：代码、文档、提交信息和 PR 里都只写与本项目直接相关的内容，不加示例性说明、闲聊或通用教程式文字。
+- 界面上的所有文字都放进 `messages/{vi,zh,en}.json`，不要写死在组件里。三个语言文件的 key 必须一致。
+- 解析（explanation）按语言分别存字段：`explanation_vi / _zh / _en`。
+- 日语文字要保证字体能正确显示假名和汉字；振り仮名用 `<ruby>`。
+- 字体必须能正确显示越南语的声调符号。
+- 数据库结构变更一律用 Supabase migration 文件，不要手动改线上库。
+- 服务端密钥（Stripe、R2、Supabase service role）只在服务端使用，永远不要以 `NEXT_PUBLIC_` 开头。
+- 不要随意引入新依赖。确实需要时，在 PR 里说明理由以及为什么现有依赖不够用。
+
+## 界面
+- 移动端优先：所有页面先按手机屏幕设计和测试，再适配桌面。
+- 做题和听力页面要能单手操作，按钮足够大。
+- 音频播放器支持暂停、拖动进度和重播。
+
+## 时间和时区
+- 数据库统一存 UTC。
+- 考试日期、报名期限、会员到期时间对用户统一按 JST（Asia/Tokyo）显示，并标明时区。
+
+## 测试
+- 单元测试（必须有）：分数计算和合格判定、`hasAccess()`、Stripe webhook 处理、内容校验和导入。
+- E2E 测试（Playwright）：登录、刷题作答、模拟考试交卷、购买并开通权限（Stripe 测试模式）。
+- 修 bug 时先补一个能复现该 bug 的测试。
+
+## 不确定时
+- 需求不明确时停下来询问，不要自己编造业务规则，例如价格、及格线、题型、考试日期、支付条件。
+- JLPT 的考试结构和计分规则以官方公布的信息为准；没有确认来源的内容不要写进页面。
+
+## 完成标准
+- lint、typecheck、test、build 全部通过。
+- 新增的界面文字三种语言都已补齐。
+- 涉及数据库的改动有 migration 和 RLS policy。
+- 涉及环境变量的改动已同步 `.env.example` 和本文件。
+
+## Git
+- 提交信息用 Conventional Commits（feat / fix / chore / docs / refactor …），简短客观。
+- 以仓库所有者本人的身份提交，不要用 agent 自己的作者信息。
+- 不要直接推到 `main`：开分支 → 提 PR → CI 通过后合并。
+
+## 自动化部署（CI/CD）
+- **Vercel 绑定 GitHub 仓库**：
+  - 推送到 `main` → 自动部署到生产环境（gokaku.me）
+  - 每个 PR → 自动生成预览环境（Preview URL）
+- **GitHub Actions**：
+  - `.github/workflows/ci.yml`：每个 PR 和推送都跑 lint、typecheck、test、内容校验、build，不通过就不能合并（在仓库设置里开启 branch protection）
+  - `.github/workflows/db-migrate.yml`：`supabase/migrations/` 有变更并合并到 `main` 时，自动执行 `supabase db push` 到生产库
+  - `.github/workflows/content-import.yml`：`content/` 有变更并合并到 `main` 时，自动执行 `pnpm import:questions` 导入生产库
+- **环境变量**：
+  - 运行时变量放在 Vercel 的 Environment Variables 里，Production 和 Preview 分开设置
+  - CI 用的密钥放在 GitHub Secrets 里
+  - 仓库里只提交 `.env.example`（列出变量名，不含值）
+- **Preview 环境**用 Stripe 测试模式的密钥，绝不能连生产支付。
+- 新增环境变量时，同步更新 `.env.example` 和本文件。
+
+## 常用命令（搭好项目后补全）
+- `pnpm dev` — 本地开发
+- `pnpm build` — 构建
+- `pnpm lint` / `pnpm typecheck` / `pnpm test` — 提交前必须通过（CI 跑同样的命令）
+- `pnpm test:e2e` — Playwright E2E 测试
+- `pnpm validate:content` — 校验 `content/` 下的题目 CSV
+- `pnpm import:questions` — 把 `content/` 下的题目 upsert 到数据库
