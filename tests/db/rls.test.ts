@@ -244,6 +244,27 @@ describe("content constraints", () => {
     expect(order).toEqual(["N5-VOC-0003", "N5-REA-0001"]);
   });
 
+  it("swaps two group orders in one upsert statement", async () => {
+    const order = await asRole(db, "service_role", null, async (tx) => {
+      const upsert = (pairs: [string, number][]) =>
+        tx.query(
+          `insert into public.questions (id, level, section, question_type, group_id, group_order, stem, choices, answer, explanation_vi, explanation_zh, explanation_en)
+           select id, 'n5', 'REA', 'short_passage', 'N5-REA-G001', group_order, 'もんだい', array['あ', 'い', 'う'], 1, 'vi', 'zh', 'en'
+           from unnest($1::text[], $2::int[]) as pair (id, group_order)
+           on conflict (id) do update set group_order = excluded.group_order`,
+          [pairs.map(([id]) => id), pairs.map(([, groupOrder]) => groupOrder)],
+        );
+      await upsert([["N5-REA-0002", 2]]);
+      await upsert([
+        ["N5-REA-0001", 2],
+        ["N5-REA-0002", 1],
+      ]);
+      const { rows } = await tx.query<{ id: string }>("select id from public.questions where group_id = 'N5-REA-G001' order by group_order");
+      return rows.map((row) => row.id);
+    });
+    expect(order).toEqual(["N5-REA-0002", "N5-REA-0001"]);
+  });
+
   it("moves updated_at only when a row changes", async () => {
     const readUpdatedAt = async () =>
       (await db.query<{ updated_at: Date }>("select updated_at from public.passages where id = 'N5-REA-G001'")).rows[0].updated_at.getTime();

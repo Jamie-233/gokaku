@@ -53,7 +53,7 @@ create table public.questions (
   constraint questions_choices_filled check (array_position(choices, null) is null and array_position(choices, '') is null),
   constraint questions_answer_range check (answer between 1 and 4 and answer <= array_length(choices, 1)),
   constraint questions_group_order check ((group_id is null) = (group_order is null) and group_order >= 1),
-  constraint questions_group_order_unique unique (group_id, group_order)
+  constraint questions_group_order_unique unique (group_id, group_order) deferrable initially deferred
 );
 
 create table public.mocks (
