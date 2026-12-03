@@ -1,5 +1,7 @@
 import { ArrowRight } from "lucide-react";
+import Image from "next/image";
 import { getTranslations } from "next-intl/server";
+import hero from "@/assets/brand/hero.webp";
 import { DailyCard } from "@/components/DailyCard";
 import { LevelCard } from "@/components/LevelCard";
 import { SECTION_ICONS, SECTION_TINTS } from "@/components/SectionIcon";
@@ -14,28 +16,28 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
   return (
     <div className="flex flex-col gap-10">
-      <section className="relative isolate overflow-hidden rounded-[2rem] bg-ink-900 px-6 py-12 text-white sm:px-10 sm:py-16 dark:bg-ink-900/60">
-        <div className="absolute -end-20 -top-24 -z-10 size-72 rounded-full bg-brand-500/40 blur-3xl" aria-hidden />
-        <div className="absolute -bottom-28 -start-16 -z-10 size-72 rounded-full bg-stamp-500/30 blur-3xl" aria-hidden />
-        <span
-          lang="ja"
-          aria-hidden
-          className="absolute end-6 bottom-6 grid size-16 rotate-12 text-xl sm:bottom-auto place-items-center rounded-2xl border-[3px] border-stamp-400/80 font-bold text-stamp-400/90 sm:end-10 sm:top-10 sm:size-24 sm:text-3xl"
-        >
-          {t("mark")}
-        </span>
-        <p className="animate-rise text-sm font-semibold tracking-wide text-brand-200">{t("eyebrow")}</p>
-        <h1 className="mt-3 max-w-xl animate-rise text-3xl leading-tight font-extrabold tracking-tight [animation-delay:60ms] sm:text-5xl">
-          {t("title")}
-        </h1>
-        <p className="mt-4 max-w-lg animate-rise text-base text-ink-300 [animation-delay:120ms] sm:text-lg">{t("description")}</p>
-        <Link
-          href="/jlpt"
-          className="pressable mt-8 inline-flex h-12 animate-rise items-center gap-2 rounded-full bg-white px-6 font-semibold text-ink-900 [animation-delay:180ms] hover:bg-brand-50"
-        >
-          {t("cta")}
-          <ArrowRight className="size-5" aria-hidden />
-        </Link>
+      <section className="relative isolate overflow-hidden rounded-[2rem] bg-[#fdf8f2] text-ink-900 ring-1 ring-stamp-500/10 sm:grid sm:grid-cols-[1fr_1.1fr] sm:items-center">
+        <Image
+          src={hero}
+          alt=""
+          priority
+          sizes="(min-width: 640px) 55vw, 100vw"
+          className="aspect-[2/1] w-full animate-rise object-cover sm:order-2 sm:aspect-auto sm:h-full"
+        />
+        <div className="px-6 pt-2 pb-10 sm:px-10 sm:py-14">
+          <p className="animate-rise text-sm font-semibold tracking-wide text-stamp-600">{t("eyebrow")}</p>
+          <h1 className="mt-3 max-w-xl animate-rise text-3xl leading-tight font-extrabold tracking-tight [animation-delay:60ms] sm:text-4xl lg:text-5xl">
+            {t("title")}
+          </h1>
+          <p className="mt-4 max-w-lg animate-rise text-base text-ink-600 [animation-delay:120ms] sm:text-lg">{t("description")}</p>
+          <Link
+            href="/jlpt"
+            className="pressable mt-8 inline-flex h-12 animate-rise items-center gap-2 rounded-full bg-stamp-600 px-6 font-semibold text-white [animation-delay:180ms] hover:bg-stamp-500"
+          >
+            {t("cta")}
+            <ArrowRight className="size-5" aria-hidden />
+          </Link>
+        </div>
       </section>
 
       <DailyCard />

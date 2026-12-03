@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { BottomNav } from "@/components/BottomNav";
 import { EasterEggs } from "@/components/EasterEggs";
 import { SiteHeader } from "@/components/SiteNav";
+import { SITE_URL } from "@/seo/site";
 import { resolveLocale } from "@/i18n/locale";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
@@ -38,7 +39,11 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Promise<Metadata> {
   const locale = await resolveLocale(params);
   const t = await getTranslations({ locale, namespace: "metadata" });
-  return { title: { default: t("title"), template: "%s · gokaku.me" }, description: t("description") };
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: { default: t("title"), template: "%s · gokaku.me" },
+    description: t("description"),
+  };
 }
 
 export default async function LocaleLayout({ children, params }: LayoutProps<"/[locale]">) {
