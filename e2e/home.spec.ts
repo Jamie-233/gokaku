@@ -31,3 +31,13 @@ test("language menu switches to Chinese", async ({ page }) => {
   await expect(page).toHaveURL(/\/zh\/jlpt\/n3$/);
   await expect(page.getByRole("heading", { level: 2, name: zh.level.practiceTitle })).toBeVisible();
 });
+
+test.describe("unsupported browser languages", () => {
+  test.use({ locale: "ja-JP" });
+
+  test("fall back to English", async ({ page }) => {
+    await page.goto("/");
+    await expect(page).toHaveURL(/\/en$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  });
+});
