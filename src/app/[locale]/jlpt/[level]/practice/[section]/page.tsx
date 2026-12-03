@@ -1,0 +1,61 @@
+import { FlaskConical } from "lucide-react";
+import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import { EmptyState } from "@/components/EmptyState";
+import { PracticeSession } from "@/components/practice/PracticeSession";
+import type { SessionQuestion } from "@/components/practice/types";
+import { LEVELS, SECTIONS, parseLevel, parseSection } from "@/domain/jlpt";
+import { resolveLocale } from "@/i18n/locale";
+import { Link } from "@/i18n/navigation";
+import { loadPracticeSet } from "@/server/practiceContent";
+
+export function generateStaticParams() {
+  return LEVELS.flatMap((level) => SECTIONS.map((section) => ({ level, section: section.toLowerCase() })));
+}
+
+export default async function PracticePage({ params }: PageProps<"/[locale]/jlpt/[level]/practice/[section]">) {
+  const locale = await resolveLocale(params);
+  const { level: rawLevel, section: rawSection } = await params;
+  const level = parseLevel(rawLevel);
+  const section = rawSection === rawSection.toLowerCase() ? parseSection(rawSection.toUpperCase()) : null;
+  if (!level || !section) notFound();
+  const t = await getTranslations({ locale, namespace: "practice" });
+  const set = await loadPracticeSet(level, section);
+  const exitHref = `/jlpt/${level}`;
+
+  if (set.questions.length === 0) {
+    return (
+      <EmptyState
+        mood="sleepy"
+        title={t("emptyTitle")}
+        body={t("emptyBody")}
+        action={
+          <Link href={exitHref} className="pressable mt-2 inline-flex h-12 items-center rounded-full bg-brand-500 px-6 font-semibold text-white">
+            {t("close")}
+          </Link>
+        }
+      />
+    );
+  }
+
+  const questions: SessionQuestion[] = set.questions.map((question) => ({
+    id: question.id,
+    level,
+    section,
+    stem: question.stem,
+    choices: question.choices,
+    passage: question.passage?.body ?? null,
+    audioId: question.audioId,
+    known: null,
+  }));
+
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="mx-auto inline-flex max-w-2xl items-center gap-2 self-center rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-200">
+        <FlaskConical className="size-3.5" aria-hidden />
+        {t("sample")}
+      </p>
+      <PracticeSession questions={questions} exitHref={exitHref} lockedCount={set.lockedCount} />
+    </div>
+  );
+}

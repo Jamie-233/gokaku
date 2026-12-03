@@ -2,7 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { Be_Vietnam_Pro, Noto_Sans_JP } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import { BottomNav, SiteHeader } from "@/components/SiteNav";
+import { BottomNav } from "@/components/BottomNav";
+import { EasterEggs } from "@/components/EasterEggs";
+import { SiteHeader } from "@/components/SiteNav";
 import { resolveLocale } from "@/i18n/locale";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
@@ -48,6 +50,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
           <SiteHeader />
           <main className="mx-auto max-w-5xl px-4 pt-6 pb-28 md:pb-16">{children}</main>
           <BottomNav />
+          <EasterEggs />
         </NextIntlClientProvider>
       </body>
     </html>

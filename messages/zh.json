@@ -72,5 +72,96 @@
       "grammarReading": "语言知识：语法与阅读",
       "listening": "听力"
     }
+  },
+  "practice": {
+    "close": "退出练习",
+    "progress": "已答 {current}/{total} 题",
+    "streak": "连续答对 {count} 题",
+    "furiganaShow": "显示假名注音",
+    "furiganaHide": "隐藏假名注音",
+    "passage": "文章",
+    "choiceLabel": "选项 {number}",
+    "correctTitle": "回答正确。",
+    "wrongTitle": "正确答案是 {number}。",
+    "next": "下一题",
+    "finish": "查看结果",
+    "error": "无法判定答案，请再试一次。",
+    "sample": "示例题",
+    "emptyTitle": "题目准备中",
+    "emptyBody": "这个部分还没有题目，ハンコちゃん正在准备。"
+  },
+  "cheers": {
+    "correct": [
+      "正解！",
+      "すごい！",
+      "いいね！",
+      "その調子！"
+    ],
+    "wrong": [
+      "おしい！",
+      "どんまい！",
+      "次はいける！"
+    ],
+    "streak": "{count}連続正解！"
+  },
+  "results": {
+    "perfect": "满分！",
+    "great": "做得好！",
+    "keepGoing": "继续加油，你可以的",
+    "bestStreak": "最长连对：{count}",
+    "addedToReview": "已将 {count} 道题加入复习列表",
+    "retryWrong": "重做 {count} 道错题",
+    "restart": "从头再来",
+    "back": "返回级别",
+    "locked": "还有 {count} 道会员题。"
+  },
+  "audio": {
+    "play": "播放",
+    "pause": "暂停",
+    "replay": "从头重播",
+    "seek": "拖动进度",
+    "speed": "播放速度 {speed}×",
+    "unavailable": "音频暂不可用。"
+  },
+  "mistakes": {
+    "title": "复习",
+    "description": "答错的题会在 4 小时、1 天、3 天和 7 天后再次出现，每次都答对就算掌握。",
+    "dueTitle": "待复习",
+    "dueCount": "{count} 题",
+    "startReview": "开始复习",
+    "nextDue": "下次复习 {time}",
+    "dueNow": "待复习",
+    "stage": "第 {stage}/{total} 阶段",
+    "misses": "答错 {count} 次",
+    "localNote": "保存在当前浏览器中，登录后会同步到账户。",
+    "emptyTitle": "还没有错题",
+    "emptyBody": "答错的题会出现在这里，在合适的时间提醒你复习。",
+    "startPractice": "开始练习",
+    "nothingDueTitle": "都复习完了",
+    "nothingDueBody": "现在没有需要复习的题，晚点再来吧。",
+    "back": "返回复习"
+  },
+  "account": {
+    "loginTitle": "登录 gokaku",
+    "loginBody": "在所有设备上保存学习进度和复习列表。",
+    "google": "使用 Google 继续",
+    "facebook": "使用 Facebook 继续",
+    "or": "或",
+    "email": "邮箱",
+    "emailPlaceholder": "you@example.com",
+    "sendCode": "发送登录验证码",
+    "comingSoon": "登录即将开放",
+    "settings": "设置",
+    "furigana": "显示假名注音"
+  },
+  "daily": {
+    "goal": "今日目标",
+    "streak": "连续天数",
+    "due": "待复习",
+    "night": "日本已经是深夜了。早点休息吧，睡一觉记得更牢。"
+  },
+  "eggs": {
+    "sakura": "你发现了樱花！",
+    "konami": "ハンコちゃん在跳舞！"
   }
 }

@@ -1,0 +1,122 @@
+"use client";
+
+import { Flame, Lock, NotebookPen, RotateCcw, Undo2 } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { Hanko } from "@/components/Hanko";
+import { Burst } from "@/components/fx/Burst";
+import { Link } from "@/i18n/navigation";
+import { scoreOf, type AnswerResult } from "@/practice/session";
+
+type SessionResultsProps = {
+  results: AnswerResult[];
+  bestStreak: number;
+  lockedCount: number;
+  exitHref: string;
+  onRestart: (onlyWrong: boolean) => void;
+};
+
+function ScoreRing({ ratio }: { ratio: number }) {
+  const circumference = 2 * Math.PI * 52;
+  return (
+    <svg viewBox="0 0 120 120" className="size-40 -rotate-90" aria-hidden>
+      <circle cx="60" cy="60" r="52" fill="none" strokeWidth="12" className="stroke-ink-200 dark:stroke-white/10" />
+      <circle
+        cx="60"
+        cy="60"
+        r="52"
+        fill="none"
+        strokeWidth="12"
+        strokeLinecap="round"
+        strokeDasharray={circumference}
+        strokeDashoffset={circumference * (1 - ratio)}
+        className="stroke-success-500 transition-[stroke-dashoffset] duration-1000 ease-out"
+      />
+    </svg>
+  );
+}
+
+export function SessionResults({ results, bestStreak, lockedCount, exitHref, onRestart }: SessionResultsProps) {
+  const t = useTranslations("results");
+  const { correct, total, ratio } = scoreOf(results);
+  const perfect = total > 0 && correct === total;
+  const wrongCount = total - correct;
+  const mood = perfect ? "cheer" : ratio >= 0.6 ? "happy" : "sad";
+  const headline = perfect ? t("perfect") : ratio >= 0.6 ? t("great") : t("keepGoing");
+
+  return (
+    <div className="mx-auto flex max-w-md animate-rise flex-col items-center gap-6 text-center">
+      <div className="relative grid place-items-center">
+        <ScoreRing ratio={ratio} />
+        <div className="absolute flex flex-col items-center">
+          <span className="text-4xl font-extrabold tabular-nums">{correct}</span>
+          <span className="text-sm font-medium text-ink-500 dark:text-ink-400">/ {total}</span>
+        </div>
+        {perfect && (
+          <>
+            <span
+              lang="ja"
+              aria-hidden
+              className="absolute -end-8 -top-2 grid size-20 animate-slam place-items-center rounded-2xl border-4 border-stamp-500 bg-white/80 text-2xl font-black text-stamp-500 [animation-delay:500ms] dark:bg-ink-950/80"
+            >
+              合格
+            </span>
+            <Burst seed={7} count={40} />
+          </>
+        )}
+      </div>
+      <div className="flex items-center gap-3">
+        <Hanko mood={mood} className="size-16 animate-float" />
+        <div className="text-start">
+          <h1 className="text-2xl font-extrabold tracking-tight">{headline}</h1>
+          <p className="inline-flex items-center gap-1 text-sm font-medium text-ink-500 dark:text-ink-400">
+            <Flame className="size-4 text-orange-500" aria-hidden />
+            {t("bestStreak", { count: bestStreak })}
+          </p>
+        </div>
+      </div>
+      {wrongCount > 0 && (
+        <p className="inline-flex items-center gap-2 rounded-full bg-brand-50 px-4 py-2 text-sm font-medium text-brand-700 dark:bg-brand-500/15 dark:text-brand-200">
+          <NotebookPen className="size-4" aria-hidden />
+          {t("addedToReview", { count: wrongCount })}
+        </p>
+      )}
+      <div className="flex w-full flex-col gap-3">
+        {wrongCount > 0 && (
+          <button
+            type="button"
+            onClick={() => onRestart(true)}
+            className="pressable flex h-14 items-center justify-center gap-2 rounded-2xl bg-brand-500 text-lg font-bold text-white shadow-lg shadow-brand-500/30"
+          >
+            <RotateCcw className="size-5" aria-hidden />
+            {t("retryWrong", { count: wrongCount })}
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => onRestart(false)}
+          className={`pressable flex h-14 items-center justify-center gap-2 rounded-2xl text-lg font-bold ${
+            wrongCount > 0 ? "bg-white ring-1 ring-ink-900/10 dark:bg-ink-900 dark:ring-white/10" : "bg-brand-500 text-white shadow-lg shadow-brand-500/30"
+          }`}
+        >
+          <RotateCcw className="size-5" aria-hidden />
+          {t("restart")}
+        </button>
+        <Link
+          href={exitHref}
+          className="pressable flex h-12 items-center justify-center gap-2 rounded-2xl font-semibold text-ink-600 hover:bg-ink-100 dark:text-ink-300 dark:hover:bg-white/5"
+        >
+          <Undo2 className="size-5" aria-hidden />
+          {t("back")}
+        </Link>
+      </div>
+      {lockedCount > 0 && (
+        <div className="card flex w-full items-center gap-3 p-4 text-start">
+          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-amber-100 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300">
+            <Lock className="size-5" aria-hidden />
+          </span>
+          <p className="text-sm text-ink-600 dark:text-ink-300">{t("locked", { count: lockedCount })}</p>
+        </div>
+      )}
+    </div>
+  );
+}

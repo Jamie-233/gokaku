@@ -1,0 +1,253 @@
+"use client";
+
+import { ArrowRight, Eye, EyeOff, Flame, X } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { useCallback, useEffect, useMemo, useReducer, useState } from "react";
+import { Hanko } from "@/components/Hanko";
+import { Markup } from "@/components/Markup";
+import { Link } from "@/i18n/navigation";
+import { useFurigana, useProgress } from "@/practice/useLearner";
+import { initialSession, sessionReducer, type AnswerResult } from "@/practice/session";
+import { checkAnswer } from "@/server/practiceActions";
+import { AudioPlayer } from "./AudioPlayer";
+import { ChoiceButton, type ChoiceState } from "./ChoiceButton";
+import { SessionResults } from "./SessionResults";
+import type { SessionQuestion } from "./types";
+
+type PracticeSessionProps = {
+  questions: SessionQuestion[];
+  exitHref: string;
+  lockedCount: number;
+};
+
+function pick<T>(items: readonly T[], seed: number): T {
+  return items[seed % items.length];
+}
+
+async function grade(question: SessionQuestion, choice: number, locale: string): Promise<AnswerResult | null> {
+  if (question.known) {
+    return { questionId: question.id, choice, correct: choice === question.known.answer, ...question.known };
+  }
+  return checkAnswer(question.id, choice, locale);
+}
+
+export function PracticeSession({ questions: initialQuestions, exitHref, lockedCount }: PracticeSessionProps) {
+  const t = useTranslations("practice");
+  const cheers = useTranslations("cheers");
+  const locale = useLocale();
+  const [questions, setQuestions] = useState(initialQuestions);
+  const [state, dispatch] = useReducer(sessionReducer, initialSession);
+  const [failed, setFailed] = useState(false);
+  const [furiganaVisible, setFuriganaVisible] = useFurigana();
+  const [, recordProgress] = useProgress();
+
+  const question = state.status === "finished" ? null : questions[state.index];
+  const answeredCount = state.results.length;
+
+  const choose = useCallback(
+    async (choice: number) => {
+      if (!question || state.status !== "answering") return;
+      setFailed(false);
+      dispatch({ type: "choose", choice });
+      const result = await grade(question, choice, locale);
+      if (!result) {
+        setFailed(true);
+        dispatch({ type: "failed" });
+        return;
+      }
+      dispatch({ type: "resolved", result });
+      recordProgress({
+        questionId: question.id,
+        level: question.level,
+        section: question.section,
+        correct: result.correct,
+        snapshot: {
+          stem: question.stem,
+          choices: question.choices,
+          answer: result.answer,
+          explanation: result.explanation,
+          passage: question.passage,
+        },
+      });
+    },
+    [question, state.status, locale, recordProgress],
+  );
+
+  const next = useCallback(() => dispatch({ type: "next", total: questions.length }), [questions.length]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (state.status === "answering" && question && /^[1-4]$/.test(event.key)) {
+        const choice = Number(event.key);
+        if (choice <= question.choices.length) void choose(choice);
+      } else if (state.status === "revealed" && (event.key === "Enter" || event.key === " ")) {
+        event.preventDefault();
+        next();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [state.status, question, choose, next]);
+
+  const restart = useCallback(
+    (onlyWrong: boolean) => {
+      if (onlyWrong) {
+        const wrongIds = new Set(state.results.filter((result) => !result.correct).map((result) => result.questionId));
+        setQuestions(questions.filter((candidate) => wrongIds.has(candidate.id)));
+      } else {
+        setQuestions(initialQuestions);
+      }
+      dispatch({ type: "restart" });
+    },
+    [state.results, questions, initialQuestions],
+  );
+
+  const cheer = useMemo(() => {
+    if (state.status !== "revealed") return null;
+    const seed = state.index + state.results.length;
+    if (state.result.correct) {
+      return state.streak >= 3 ? cheers("streak", { count: state.streak }) : pick(cheers.raw("correct") as string[], seed);
+    }
+    return pick(cheers.raw("wrong") as string[], seed);
+  }, [state, cheers]);
+
+  if (state.status === "finished") {
+    return (
+      <SessionResults
+        results={state.results}
+        bestStreak={state.bestStreak}
+        lockedCount={lockedCount}
+        exitHref={exitHref}
+        onRestart={restart}
+      />
+    );
+  }
+  if (!question) return null;
+
+  const choiceState = (number: number): ChoiceState => {
+    if (state.status === "checking") return state.choice === number ? "checking" : "idle";
+    if (state.status !== "revealed") return "idle";
+    if (number === state.result.answer) return state.result.choice === number ? "correct" : "missed";
+    if (number === state.result.choice) return "wrong";
+    return "dimmed";
+  };
+
+  return (
+    <div className={`mx-auto flex w-full max-w-2xl flex-col gap-5 ${furiganaVisible ? "" : "furigana-hidden"}`}>
+      <div className="flex items-center gap-3">
+        <Link
+          href={exitHref}
+          aria-label={t("close")}
+          title={t("close")}
+          className="pressable grid size-10 shrink-0 place-items-center rounded-full text-ink-500 hover:bg-ink-100 dark:hover:bg-white/5"
+        >
+          <X className="size-5" aria-hidden />
+        </Link>
+        <div
+          role="progressbar"
+          aria-label={t("progress", { current: answeredCount, total: questions.length })}
+          aria-valuemin={0}
+          aria-valuemax={questions.length}
+          aria-valuenow={answeredCount}
+          className="h-3 flex-1 overflow-hidden rounded-full bg-ink-200/70 dark:bg-white/10"
+        >
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-brand-400 to-stamp-400 transition-[width] duration-500 ease-out"
+            style={{ width: `${(answeredCount / questions.length) * 100}%` }}
+          />
+        </div>
+        <span
+          aria-label={t("streak", { count: state.streak })}
+          title={t("streak", { count: state.streak })}
+          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-sm font-bold tabular-nums transition-all ${
+            state.streak >= 2 ? "scale-100 bg-orange-100 text-orange-600 dark:bg-orange-500/15 dark:text-orange-300" : "scale-90 text-ink-300 dark:text-ink-600"
+          }`}
+        >
+          <Flame className="size-4" aria-hidden />
+          {state.streak}
+        </span>
+        <button
+          type="button"
+          onClick={() => setFuriganaVisible(!furiganaVisible)}
+          aria-pressed={furiganaVisible}
+          aria-label={furiganaVisible ? t("furiganaHide") : t("furiganaShow")}
+          title={furiganaVisible ? t("furiganaHide") : t("furiganaShow")}
+          className="pressable grid size-10 shrink-0 place-items-center rounded-full text-ink-500 hover:bg-ink-100 dark:hover:bg-white/5"
+        >
+          {furiganaVisible ? <Eye className="size-5" aria-hidden /> : <EyeOff className="size-5" aria-hidden />}
+        </button>
+      </div>
+
+      <div key={question.id} className="flex animate-rise flex-col gap-5">
+        {question.passage && (
+          <details open className="card group p-4">
+            <summary className="cursor-pointer list-none text-sm font-semibold text-ink-500 dark:text-ink-400">{t("passage")}</summary>
+            <Markup text={question.passage} className="mt-3 block text-lg leading-loose" />
+          </details>
+        )}
+        {question.audioId && <AudioPlayer audioId={question.audioId} />}
+        {question.stem && <Markup text={question.stem} className="block text-xl leading-loose font-medium sm:text-2xl" />}
+        <div className="flex flex-col gap-3">
+          {question.choices.map((choice, index) => {
+            const number = index + 1;
+            const choiceStateValue = choiceState(number);
+            return (
+              <ChoiceButton
+                key={number}
+                number={number}
+                text={choice}
+                state={choiceStateValue}
+                label={t("choiceLabel", { number })}
+                disabled={state.status !== "answering"}
+                burstSeed={choiceStateValue === "correct" ? state.results.length : null}
+                onChoose={() => void choose(number)}
+              />
+            );
+          })}
+        </div>
+        {failed && (
+          <p role="alert" className="rounded-xl bg-danger-50 px-4 py-3 text-sm text-danger-600 dark:bg-danger-500/15">
+            {t("error")}
+          </p>
+        )}
+      </div>
+
+      {state.status === "revealed" && (
+        <div className="fixed inset-x-0 bottom-0 z-50 animate-sheet md:static md:z-auto">
+          <div
+            className={`mx-auto max-w-2xl rounded-t-3xl px-5 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgb(0_0_0/0.08)] md:rounded-3xl md:pb-5 md:shadow-none ${
+              state.result.correct ? "bg-success-50 dark:bg-ink-900" : "bg-danger-50 dark:bg-ink-900"
+            }`}
+          >
+            <div className="flex items-start gap-3">
+              <Hanko mood={state.result.correct ? (state.streak >= 3 ? "cheer" : "happy") : "sad"} className="size-14 shrink-0 animate-hop" />
+              <div className="min-w-0 flex-1" role="status">
+                <p lang="ja" className={`text-xl font-extrabold ${state.result.correct ? "text-success-600" : "text-danger-600"}`}>
+                  {cheer}
+                </p>
+                <p className="text-sm font-medium text-ink-600 dark:text-ink-300">
+                  {state.result.correct ? t("correctTitle") : t("wrongTitle", { number: state.result.answer })}
+                </p>
+              </div>
+            </div>
+            <p className="mt-3 max-h-40 overflow-y-auto text-[15px] leading-relaxed text-ink-700 dark:text-ink-200">
+              <Markup text={state.result.explanation} lang={locale} />
+            </p>
+            <button
+              type="button"
+              onClick={next}
+              autoFocus
+              className={`pressable mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-2xl text-lg font-bold text-white shadow-lg ${
+                state.result.correct ? "bg-success-500 shadow-success-500/30" : "bg-danger-500 shadow-danger-500/30"
+              }`}
+            >
+              {state.index + 1 >= questions.length ? t("finish") : t("next")}
+              <ArrowRight className="size-5" aria-hidden />
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

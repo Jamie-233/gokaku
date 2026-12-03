@@ -72,5 +72,96 @@
       "grammarReading": "Kiến thức ngôn ngữ: ngữ pháp và đọc hiểu",
       "listening": "Nghe hiểu"
     }
+  },
+  "practice": {
+    "close": "Thoát luyện tập",
+    "progress": "Đã làm {current}/{total} câu",
+    "streak": "Đúng liên tiếp {count} câu",
+    "furiganaShow": "Hiện furigana",
+    "furiganaHide": "Ẩn furigana",
+    "passage": "Đoạn văn",
+    "choiceLabel": "Đáp án {number}",
+    "correctTitle": "Chính xác.",
+    "wrongTitle": "Đáp án đúng là {number}.",
+    "next": "Tiếp theo",
+    "finish": "Xem kết quả",
+    "error": "Không kiểm tra được đáp án. Hãy thử lại.",
+    "sample": "Câu hỏi mẫu",
+    "emptyTitle": "Câu hỏi đang được chuẩn bị",
+    "emptyBody": "Phần này chưa có câu hỏi. Hanko-chan đang chuẩn bị đây."
+  },
+  "cheers": {
+    "correct": [
+      "正解！",
+      "すごい！",
+      "いいね！",
+      "その調子！"
+    ],
+    "wrong": [
+      "おしい！",
+      "どんまい！",
+      "次はいける！"
+    ],
+    "streak": "{count}連続正解！"
+  },
+  "results": {
+    "perfect": "Điểm tuyệt đối!",
+    "great": "Làm tốt lắm!",
+    "keepGoing": "Cố lên, bạn làm được mà",
+    "bestStreak": "Chuỗi đúng dài nhất: {count}",
+    "addedToReview": "Đã thêm {count} câu vào danh sách ôn tập",
+    "retryWrong": "Làm lại {count} câu sai",
+    "restart": "Làm lại từ đầu",
+    "back": "Quay lại cấp độ",
+    "locked": "Còn {count} câu dành cho hội viên."
+  },
+  "audio": {
+    "play": "Phát",
+    "pause": "Tạm dừng",
+    "replay": "Nghe lại từ đầu",
+    "seek": "Tua",
+    "speed": "Tốc độ {speed}×",
+    "unavailable": "Chưa có âm thanh."
+  },
+  "mistakes": {
+    "title": "Ôn tập",
+    "description": "Câu làm sai sẽ quay lại sau 4 giờ, 1 ngày, 3 ngày và 7 ngày. Trả lời đúng mỗi lần thì câu đó sẽ hoàn thành.",
+    "dueTitle": "Cần ôn ngay",
+    "dueCount": "{count} câu",
+    "startReview": "Bắt đầu ôn",
+    "nextDue": "Lần ôn tiếp theo {time}",
+    "dueNow": "Cần ôn",
+    "stage": "Giai đoạn {stage}/{total}",
+    "misses": "Sai {count} lần",
+    "localNote": "Được lưu trên trình duyệt này. Sau khi đăng nhập sẽ đồng bộ vào tài khoản.",
+    "emptyTitle": "Chưa có câu sai",
+    "emptyBody": "Câu bạn làm sai sẽ được lưu ở đây để ôn đúng lúc.",
+    "startPractice": "Bắt đầu luyện tập",
+    "nothingDueTitle": "Đã ôn xong",
+    "nothingDueBody": "Hiện chưa có câu cần ôn. Hãy quay lại sau nhé.",
+    "back": "Quay lại ôn tập"
+  },
+  "account": {
+    "loginTitle": "Đăng nhập gokaku",
+    "loginBody": "Lưu tiến độ và danh sách ôn tập trên mọi thiết bị.",
+    "google": "Tiếp tục với Google",
+    "facebook": "Tiếp tục với Facebook",
+    "or": "hoặc",
+    "email": "Email",
+    "emailPlaceholder": "ban@example.com",
+    "sendCode": "Gửi mã đăng nhập",
+    "comingSoon": "Sắp mở đăng nhập",
+    "settings": "Cài đặt",
+    "furigana": "Hiện furigana"
+  },
+  "daily": {
+    "goal": "Mục tiêu hôm nay",
+    "streak": "Ngày liên tiếp",
+    "due": "Cần ôn",
+    "night": "Ở Nhật đã khuya rồi. Ngủ một giấc nhé, não sẽ nhớ tốt hơn sau khi nghỉ ngơi."
+  },
+  "eggs": {
+    "sakura": "Bạn đã tìm thấy hoa anh đào!",
+    "konami": "Hanko-chan đang nhảy múa!"
   }
 }

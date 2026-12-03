@@ -1,0 +1,82 @@
+"use client";
+
+import { Eye, Mail } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { Hanko } from "./Hanko";
+import { useFurigana } from "@/practice/useLearner";
+
+function GoogleMark() {
+  return (
+    <svg viewBox="0 0 48 48" className="size-5" aria-hidden>
+      <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
+      <path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
+      <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z" />
+      <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
+    </svg>
+  );
+}
+
+function FacebookMark() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-5" aria-hidden>
+      <path fill="#1877F2" d="M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z" />
+    </svg>
+  );
+}
+
+export function AccountPanel() {
+  const t = useTranslations("account");
+  const [furiganaVisible, setFuriganaVisible] = useFurigana();
+
+  return (
+    <div className="mx-auto flex max-w-md flex-col gap-6">
+      <section className="card flex flex-col items-center gap-4 p-6 text-center">
+        <Hanko mood="neutral" className="size-20 animate-float text-ink-900 dark:text-white" />
+        <div>
+          <h1 className="text-2xl font-extrabold tracking-tight">{t("loginTitle")}</h1>
+          <p className="mt-1 text-sm text-ink-500 dark:text-ink-400">{t("loginBody")}</p>
+        </div>
+        <div className="flex w-full flex-col gap-3">
+          <button type="button" disabled className="flex h-12 items-center justify-center gap-3 rounded-2xl bg-white font-semibold ring-1 ring-ink-900/10 disabled:opacity-60 dark:bg-ink-800 dark:ring-white/10">
+            <GoogleMark />
+            {t("google")}
+          </button>
+          <button type="button" disabled className="flex h-12 items-center justify-center gap-3 rounded-2xl bg-white font-semibold ring-1 ring-ink-900/10 disabled:opacity-60 dark:bg-ink-800 dark:ring-white/10">
+            <FacebookMark />
+            {t("facebook")}
+          </button>
+          <div className="flex items-center gap-3 text-xs text-ink-400">
+            <span className="h-px flex-1 bg-ink-200 dark:bg-white/10" />
+            {t("or")}
+            <span className="h-px flex-1 bg-ink-200 dark:bg-white/10" />
+          </div>
+          <label className="flex h-12 items-center gap-3 rounded-2xl bg-ink-100 px-4 dark:bg-white/5">
+            <Mail className="size-5 text-ink-400" aria-hidden />
+            <span className="sr-only">{t("email")}</span>
+            <input type="email" disabled placeholder={t("emailPlaceholder")} className="min-w-0 flex-1 bg-transparent outline-none disabled:cursor-not-allowed" />
+          </label>
+          <button type="button" disabled className="h-12 rounded-2xl bg-brand-500 font-bold text-white disabled:opacity-50">
+            {t("sendCode")}
+          </button>
+        </div>
+        <p className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-200">{t("comingSoon")}</p>
+      </section>
+
+      <section className="card divide-y divide-ink-100 dark:divide-white/5">
+        <h2 className="px-5 pt-4 pb-3 text-sm font-semibold text-ink-500 dark:text-ink-400">{t("settings")}</h2>
+        <label className="flex min-h-14 cursor-pointer items-center gap-3 px-5">
+          <Eye className="size-5 text-ink-500" aria-hidden />
+          <span className="flex-1 font-medium">{t("furigana")}</span>
+          <input
+            type="checkbox"
+            role="switch"
+            checked={furiganaVisible}
+            onChange={(event) => setFuriganaVisible(event.target.checked)}
+            className="peer sr-only"
+          />
+          <span className="relative h-7 w-12 rounded-full bg-ink-200 transition-colors peer-checked:bg-success-500 peer-focus-visible:outline-2 peer-focus-visible:outline-brand-500 after:absolute after:start-0.5 after:top-0.5 after:size-6 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5 dark:bg-white/15" aria-hidden />
+        </label>
+      </section>
+    </div>
+  );
+}

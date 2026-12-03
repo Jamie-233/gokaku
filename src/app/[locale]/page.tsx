@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { DailyCard } from "@/components/DailyCard";
 import { LevelCard } from "@/components/LevelCard";
 import { SECTION_ICONS, SECTION_TINTS } from "@/components/SectionIcon";
 import { LEVELS, SECTIONS } from "@/domain/jlpt";
@@ -12,7 +13,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const sections = await getTranslations({ locale, namespace: "sections" });
 
   return (
-    <div className="flex flex-col gap-14">
+    <div className="flex flex-col gap-10">
       <section className="relative isolate overflow-hidden rounded-[2rem] bg-ink-900 px-6 py-12 text-white sm:px-10 sm:py-16 dark:bg-ink-900/60">
         <div className="absolute -end-20 -top-24 -z-10 size-72 rounded-full bg-brand-500/40 blur-3xl" aria-hidden />
         <div className="absolute -bottom-28 -start-16 -z-10 size-72 rounded-full bg-stamp-500/30 blur-3xl" aria-hidden />
@@ -36,6 +37,8 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           <ArrowRight className="size-5" aria-hidden />
         </Link>
       </section>
+
+      <DailyCard />
 
       <section aria-labelledby="levels-title" className="flex flex-col gap-5">
         <h2 id="levels-title" className="text-xl font-bold tracking-tight sm:text-2xl">
