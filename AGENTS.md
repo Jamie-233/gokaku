@@ -97,15 +97,16 @@ JLPT（日本語能力試験）备考网站。以后会扩展到其他考试（�
   - `.github/workflows/content-import.yml`：`content/` 有变更并合并到 `main` 时，自动执行 `pnpm import:questions` 导入生产库
 - **环境变量**：
   - 运行时变量放在 Vercel 的 Environment Variables 里，Production 和 Preview 分开设置
-  - CI 用的密钥放在 GitHub Secrets 里
+  - CI 用的密钥放在 GitHub Secrets 里：`R2_ACCOUNT_ID`、`R2_ACCESS_KEY_ID`、`R2_SECRET_ACCESS_KEY`、`R2_BUCKET`（内容校验）；`SUPABASE_ACCESS_TOKEN`、`SUPABASE_DB_PASSWORD`、`SUPABASE_PROJECT_REF`（migration）；`SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`（内容导入）。migration 和导入的 job 使用 GitHub 的 `production` environment
+  - 运行时变量见 `.env.example`
   - 仓库里只提交 `.env.example`（列出变量名，不含值）
 - **Preview 环境**用 Stripe 测试模式的密钥，绝不能连生产支付。
 - 新增环境变量时，同步更新 `.env.example` 和本文件。
 
-## 常用命令（搭好项目后补全）
+## 常用命令
 - `pnpm dev` — 本地开发
 - `pnpm build` — 构建
 - `pnpm lint` / `pnpm typecheck` / `pnpm test` — 提交前必须通过（CI 跑同样的命令）
 - `pnpm test:e2e` — Playwright E2E 测试
-- `pnpm validate:content` — 校验 `content/` 下的题目 CSV
+- `pnpm validate:content` — 校验 `content/` 下的题目 CSV；`--base <git-ref>` 检查已有 ID 未被删除，`--root <dir>` 指定其他内容目录
 - `pnpm import:questions` — 把 `content/` 下的题目 upsert 到数据库
