@@ -1,11 +1,14 @@
 {
   "metadata": {
-    "title": "gokaku.me",
-    "description": "Luyện thi JLPT N5–N1"
+    "title": "gokaku.me · Luyện thi JLPT",
+    "description": "Luyện thi JLPT N5–N1: từ vựng, ngữ pháp, đọc hiểu và nghe hiểu."
   },
   "nav": {
+    "main": "Điều hướng chính",
     "home": "Trang chủ",
-    "jlpt": "JLPT"
+    "levels": "Cấp độ",
+    "mistakes": "Sổ lỗi sai",
+    "account": "Tài khoản"
   },
   "localeSwitcher": {
     "label": "Ngôn ngữ",
@@ -15,13 +18,59 @@
   },
   "home": {
     "mark": "合格",
-    "title": "Luyện thi JLPT",
-    "description": "Luyện từ vựng, ngữ pháp, đọc hiểu và nghe hiểu từ N5 đến N1.",
-    "cta": "Chọn cấp độ"
+    "eyebrow": "JLPT N5–N1",
+    "title": "Đỗ JLPT nhờ luyện tập đều đặn mỗi ngày",
+    "description": "Câu hỏi biên soạn riêng cho từ vựng, ngữ pháp, đọc hiểu và nghe hiểu, kèm giải thích bằng tiếng Việt, tiếng Trung và tiếng Anh.",
+    "cta": "Bắt đầu luyện tập",
+    "levelsTitle": "Chọn cấp độ của bạn",
+    "sectionsTitle": "Luyện đủ mọi phần thi"
+  },
+  "stages": {
+    "beginner": "Sơ cấp",
+    "intermediate": "Trung cấp",
+    "advanced": "Cao cấp"
+  },
+  "sections": {
+    "VOC": {
+      "name": "Từ vựng",
+      "description": "Cách đọc kanji, cách viết và cách dùng từ",
+      "official": "文字・語彙"
+    },
+    "GRA": {
+      "name": "Ngữ pháp",
+      "description": "Mẫu câu và trợ từ",
+      "official": "文法"
+    },
+    "REA": {
+      "name": "Đọc hiểu",
+      "description": "Đoạn văn ngắn và dài",
+      "official": "読解"
+    },
+    "LIS": {
+      "name": "Nghe hiểu",
+      "description": "Bài nghe có thể tạm dừng, tua và nghe lại",
+      "official": "聴解"
+    }
   },
   "jlpt": {
     "title": "Các cấp độ JLPT",
-    "level": "JLPT {level}",
-    "backToLevels": "Quay lại danh sách cấp độ"
+    "description": "Chọn cấp độ để luyện theo từng phần.",
+    "level": "JLPT {level}"
+  },
+  "level": {
+    "back": "Cấp độ",
+    "practiceTitle": "Luyện theo phần",
+    "mocksTitle": "Đề thi thử",
+    "mocksEmpty": "Đề thi thử cho cấp độ này sắp ra mắt.",
+    "examTitle": "Cấu trúc đề thi",
+    "totalMinutes": "Tổng {minutes} phút",
+    "minutes": "{minutes} phút",
+    "examSource": "Nguồn: {title}",
+    "examParts": {
+      "languageReading": "Kiến thức ngôn ngữ và đọc hiểu",
+      "vocabulary": "Kiến thức ngôn ngữ: từ vựng",
+      "grammarReading": "Kiến thức ngôn ngữ: ngữ pháp và đọc hiểu",
+      "listening": "Nghe hiểu"
+    }
   }
 }

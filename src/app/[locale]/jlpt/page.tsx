@@ -1,27 +1,23 @@
 import { getTranslations } from "next-intl/server";
+import { LevelCard } from "@/components/LevelCard";
 import { LEVELS } from "@/domain/jlpt";
 import { resolveLocale } from "@/i18n/locale";
-import { Link } from "@/i18n/navigation";
 
 export default async function JlptPage({ params }: PageProps<"/[locale]/jlpt">) {
   const locale = await resolveLocale(params);
   const t = await getTranslations({ locale, namespace: "jlpt" });
 
   return (
-    <section className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold">{t("title")}</h1>
-      <ul className="flex flex-col gap-2">
-        {LEVELS.map((level) => (
-          <li key={level}>
-            <Link
-              href={`/jlpt/${level}`}
-              className="flex min-h-12 items-center rounded-lg border border-zinc-300 px-4 font-bold dark:border-zinc-700"
-            >
-              {t("level", { level: level.toUpperCase() })}
-            </Link>
-          </li>
+    <div className="flex flex-col gap-6">
+      <header>
+        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t("title")}</h1>
+        <p className="mt-1 text-ink-500 dark:text-ink-400">{t("description")}</p>
+      </header>
+      <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0">
+        {LEVELS.map((level, index) => (
+          <LevelCard key={level} level={level} index={index} />
         ))}
-      </ul>
-    </section>
+      </div>
+    </div>
   );
 }

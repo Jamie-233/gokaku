@@ -1,11 +1,14 @@
 {
   "metadata": {
-    "title": "gokaku.me",
-    "description": "JLPT N5–N1 备考"
+    "title": "gokaku.me · JLPT 备考",
+    "description": "JLPT N5–N1 备考：文字词汇、语法、阅读和听力练习。"
   },
   "nav": {
+    "main": "主导航",
     "home": "首页",
-    "jlpt": "JLPT"
+    "levels": "级别",
+    "mistakes": "错题本",
+    "account": "账户"
   },
   "localeSwitcher": {
     "label": "语言",
@@ -15,13 +18,59 @@
   },
   "home": {
     "mark": "合格",
-    "title": "JLPT 备考",
-    "description": "从 N5 到 N1，练习文字词汇、语法、阅读和听力。",
-    "cta": "选择级别"
+    "eyebrow": "JLPT N5–N1",
+    "title": "每天专注练习，稳稳通过 JLPT",
+    "description": "原创的文字词汇、语法、阅读和听力练习题，配有越南语、中文和英文解析。",
+    "cta": "开始练习",
+    "levelsTitle": "选择你的级别",
+    "sectionsTitle": "覆盖考试的每个部分"
+  },
+  "stages": {
+    "beginner": "初级",
+    "intermediate": "中级",
+    "advanced": "高级"
+  },
+  "sections": {
+    "VOC": {
+      "name": "文字词汇",
+      "description": "汉字读音、书写和词语用法",
+      "official": "文字・語彙"
+    },
+    "GRA": {
+      "name": "语法",
+      "description": "句型与助词",
+      "official": "文法"
+    },
+    "REA": {
+      "name": "阅读",
+      "description": "短篇和长篇文章",
+      "official": "読解"
+    },
+    "LIS": {
+      "name": "听力",
+      "description": "可暂停、拖动进度和重播",
+      "official": "聴解"
+    }
   },
   "jlpt": {
     "title": "JLPT 级别",
-    "level": "JLPT {level}",
-    "backToLevels": "返回级别列表"
+    "description": "选择级别，按部分练习。",
+    "level": "JLPT {level}"
+  },
+  "level": {
+    "back": "级别",
+    "practiceTitle": "分项练习",
+    "mocksTitle": "模拟考试",
+    "mocksEmpty": "本级别的模拟考试即将上线。",
+    "examTitle": "考试结构",
+    "totalMinutes": "共 {minutes} 分钟",
+    "minutes": "{minutes} 分钟",
+    "examSource": "来源：{title}",
+    "examParts": {
+      "languageReading": "语言知识与阅读",
+      "vocabulary": "语言知识：文字词汇",
+      "grammarReading": "语言知识：语法与阅读",
+      "listening": "听力"
+    }
   }
 }

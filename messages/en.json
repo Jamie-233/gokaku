@@ -1,11 +1,14 @@
 {
   "metadata": {
-    "title": "gokaku.me",
-    "description": "JLPT N5–N1 preparation"
+    "title": "gokaku.me · JLPT practice",
+    "description": "JLPT N5–N1 practice for vocabulary, grammar, reading and listening."
   },
   "nav": {
+    "main": "Main",
     "home": "Home",
-    "jlpt": "JLPT"
+    "levels": "Levels",
+    "mistakes": "Mistakes",
+    "account": "Account"
   },
   "localeSwitcher": {
     "label": "Language",
@@ -15,13 +18,59 @@
   },
   "home": {
     "mark": "合格",
-    "title": "JLPT preparation",
-    "description": "Vocabulary, grammar, reading and listening practice from N5 to N1.",
-    "cta": "Choose a level"
+    "eyebrow": "JLPT N5–N1",
+    "title": "Pass the JLPT with focused daily practice",
+    "description": "Original questions for vocabulary, grammar, reading and listening, with explanations in Vietnamese, Chinese and English.",
+    "cta": "Start practising",
+    "levelsTitle": "Choose your level",
+    "sectionsTitle": "Every part of the exam"
+  },
+  "stages": {
+    "beginner": "Beginner",
+    "intermediate": "Intermediate",
+    "advanced": "Advanced"
+  },
+  "sections": {
+    "VOC": {
+      "name": "Vocabulary",
+      "description": "Kanji readings, spelling and word usage",
+      "official": "文字・語彙"
+    },
+    "GRA": {
+      "name": "Grammar",
+      "description": "Sentence patterns and particles",
+      "official": "文法"
+    },
+    "REA": {
+      "name": "Reading",
+      "description": "Short and long passages",
+      "official": "読解"
+    },
+    "LIS": {
+      "name": "Listening",
+      "description": "Audio you can pause, seek and replay",
+      "official": "聴解"
+    }
   },
   "jlpt": {
     "title": "JLPT levels",
-    "level": "JLPT {level}",
-    "backToLevels": "Back to levels"
+    "description": "Pick a level to practise section by section.",
+    "level": "JLPT {level}"
+  },
+  "level": {
+    "back": "Levels",
+    "practiceTitle": "Practice by section",
+    "mocksTitle": "Mock exams",
+    "mocksEmpty": "Mock exams for this level are coming soon.",
+    "examTitle": "Exam format",
+    "totalMinutes": "{minutes} min total",
+    "minutes": "{minutes} min",
+    "examSource": "Source: {title}",
+    "examParts": {
+      "languageReading": "Language knowledge & reading",
+      "vocabulary": "Language knowledge: vocabulary",
+      "grammarReading": "Language knowledge: grammar & reading",
+      "listening": "Listening"
+    }
   }
 }
