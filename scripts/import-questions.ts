@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { planImport, runImport, type ImportWriter } from "../src/content/importPlan.ts";
 import { formatError, validateContent } from "../src/content/validate.ts";
-import { readWorkingSnapshot } from "./lib/snapshot.ts";
+import { readWorkingSnapshot } from "../src/content/snapshotFs.ts";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;

@@ -1,6 +1,6 @@
 import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { readWorkingSnapshot } from "../../scripts/lib/snapshot.ts";
+import { readWorkingSnapshot } from "./snapshotFs.ts";
 import type { ContentErrorCode, ContentSnapshot } from "./model.ts";
 import { checkAssets, validateContent } from "./validate.ts";
 

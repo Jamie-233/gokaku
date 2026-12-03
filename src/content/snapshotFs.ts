@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import type { ContentSnapshot } from "../../src/content/model.ts";
+import type { ContentSnapshot } from "./model.ts";
 
 export async function readWorkingSnapshot(root: string): Promise<ContentSnapshot> {
   const contentDir = path.join(root, "content");

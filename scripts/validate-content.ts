@@ -1,6 +1,6 @@
 import { parseArgs } from "node:util";
 import { checkAssets, formatError, validateContent } from "../src/content/validate.ts";
-import { readGitSnapshot, readWorkingSnapshot } from "./lib/snapshot.ts";
+import { readGitSnapshot, readWorkingSnapshot } from "../src/content/snapshotFs.ts";
 import { createR2AssetStore, readR2Config } from "./lib/r2.ts";
 
 const { values } = parseArgs({

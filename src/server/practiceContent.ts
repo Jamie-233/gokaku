@@ -1,0 +1,80 @@
+import path from "node:path";
+import { cache } from "react";
+import type { Locale } from "next-intl";
+import { readWorkingSnapshot } from "@/content/snapshotFs";
+import type { Content, Passage, Question } from "@/content/model";
+import { validateContent } from "@/content/validate";
+import { grants } from "@/domain/access";
+import type { Level, Section } from "@/domain/jlpt";
+
+export type PracticeQuestion = {
+  id: string;
+  questionType: string;
+  stem: string;
+  choices: string[];
+  passage: { id: string; body: string | null } | null;
+  audioId: string | null;
+};
+
+export type PracticeSet = {
+  source: "sample";
+  questions: PracticeQuestion[];
+  lockedCount: number;
+};
+
+const loadSampleContent = cache(async (): Promise<Content> => {
+  const { content, errors } = validateContent(await readWorkingSnapshot(path.join(process.cwd(), "samples")));
+  if (errors.length > 0) throw new Error(`sample content is invalid: ${errors.length} errors`);
+  return content;
+});
+
+function canAccess(question: Question, level: Level): boolean {
+  return question.isFree || grants([], `level:${level}`, new Date());
+}
+
+function toPracticeQuestion(question: Question, passages: Map<string, Passage>): PracticeQuestion {
+  const passage = question.group ? passages.get(question.group.id) : undefined;
+  return {
+    id: question.id,
+    questionType: question.questionType,
+    stem: question.stem,
+    choices: question.choices,
+    passage: passage ? { id: passage.id, body: passage.body } : null,
+    audioId: question.audioId ?? passage?.audioId ?? null,
+  };
+}
+
+export async function loadPracticeSet(level: Level, section: Section): Promise<PracticeSet> {
+  const content = await loadSampleContent();
+  const passages = new Map(content.passages.map((passage) => [passage.id, passage]));
+  const candidates = content.questions
+    .filter((question) => question.isActive && question.level === level && question.section === section)
+    .sort((a, b) => a.id.localeCompare(b.id));
+  const open = candidates.filter((question) => canAccess(question, level));
+  return {
+    source: "sample",
+    questions: open.map((question) => toPracticeQuestion(question, passages)),
+    lockedCount: candidates.length - open.length,
+  };
+}
+
+export type GradedAnswer = {
+  questionId: string;
+  choice: number;
+  correct: boolean;
+  answer: number;
+  explanation: string;
+};
+
+export async function gradeAnswer(questionId: string, choice: number, locale: Locale): Promise<GradedAnswer | null> {
+  const content = await loadSampleContent();
+  const question = content.questions.find((candidate) => candidate.id === questionId && candidate.isActive);
+  if (!question || !canAccess(question, question.level) || choice > question.choices.length) return null;
+  return {
+    questionId,
+    choice,
+    correct: choice === question.answer,
+    answer: question.answer,
+    explanation: question.explanations[locale],
+  };
+}

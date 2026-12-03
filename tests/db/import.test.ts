@@ -1,7 +1,7 @@
 import path from "node:path";
 import type { PGlite } from "@electric-sql/pglite";
 import { beforeEach, describe, expect, it } from "vitest";
-import { readWorkingSnapshot } from "../../scripts/lib/snapshot.ts";
+import { readWorkingSnapshot } from "../../src/content/snapshotFs.ts";
 import { planImport, runImport, type ImportWriter } from "../../src/content/importPlan.ts";
 import type { ContentSnapshot } from "../../src/content/model.ts";
 import { validateContent } from "../../src/content/validate.ts";
