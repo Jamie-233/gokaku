@@ -1,0 +1,258 @@
+import type { PGlite } from "@electric-sql/pglite";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { asRole, createTestDatabase } from "./pglite";
+
+const userA = "00000000-0000-4000-8000-00000000000a";
+const userB = "00000000-0000-4000-8000-00000000000b";
+
+const contentTables = ["passages", "questions", "mocks", "mock_questions", "stripe_events"];
+const userTables = ["profiles", "attempts", "mock_sessions", "entitlements"];
+
+const insufficientPrivilege = { code: "42501" };
+const checkViolation = { code: "23514" };
+
+let db: PGlite;
+
+beforeAll(async () => {
+  db = await createTestDatabase();
+  await db.transaction(async (tx) => {
+    await tx.query("set local role supabase_auth_admin");
+    await tx.query("insert into auth.users (id) values ($1), ($2)", [userA, userB]);
+  });
+  await db.exec(`
+    insert into public.passages (id, level, section, body) values ('N5-REA-G001', 'n5', 'REA', 'ほんぶん');
+    insert into public.questions (id, level, section, question_type, group_id, group_order, stem, choices, answer, explanation_vi, explanation_zh, explanation_en)
+      values ('N5-REA-0001', 'n5', 'REA', 'short_passage', 'N5-REA-G001', 1, 'しつもん', array['あ', 'い', 'う', 'え'], 2, 'vi', 'zh', 'en');
+    insert into public.mocks (id, level) values ('n5-01', 'n5');
+    insert into public.mock_questions (mock_id, position, question_id) values ('n5-01', 1, 'N5-REA-0001');
+    insert into public.stripe_events (id, type) values ('evt_1', 'checkout.session.completed');
+  `);
+  for (const [user, scope] of [
+    [userA, "all"],
+    [userB, "level:n5"],
+  ]) {
+    await db.query("insert into public.attempts (user_id, question_id, choice, is_correct) values ($1, 'N5-REA-0001', 2, true)", [user]);
+    await db.query("insert into public.entitlements (user_id, scope) values ($1, $2)", [user, scope]);
+    await db.query("insert into public.mock_sessions (user_id, mock_id) values ($1, 'n5-01')", [user]);
+  }
+});
+
+afterAll(async () => {
+  await db.close();
+});
+
+function userIdsOf(rows: unknown[]): unknown[] {
+  return rows.map((row) => (row as { user_id: unknown }).user_id);
+}
+
+describe("profiles trigger", () => {
+  it("creates a user profile for each new auth user", async () => {
+    const { rows } = await db.query("select user_id, role, locale from public.profiles order by user_id");
+    expect(rows).toEqual([
+      { user_id: userA, role: "user", locale: null },
+      { user_id: userB, role: "user", locale: null },
+    ]);
+  });
+});
+
+describe("anon", () => {
+  it.each([...contentTables, ...userTables])("cannot read %s", async (table) => {
+    await expect(asRole(db, "anon", null, (tx) => tx.query(`select * from public.${table}`))).rejects.toMatchObject(
+      insufficientPrivilege,
+    );
+  });
+});
+
+describe("authenticated", () => {
+  it.each(contentTables)("cannot read %s", async (table) => {
+    await expect(asRole(db, "authenticated", userA, (tx) => tx.query(`select * from public.${table}`))).rejects.toMatchObject(
+      insufficientPrivilege,
+    );
+  });
+
+  it.each(userTables)("sees only its own rows in %s", async (table) => {
+    const rows = await asRole(db, "authenticated", userA, async (tx) => (await tx.query(`select user_id from public.${table}`)).rows);
+    expect(userIdsOf(rows)).toEqual([userA]);
+  });
+
+  it("cannot insert attempts", async () => {
+    await expect(
+      asRole(db, "authenticated", userA, (tx) =>
+        tx.query("insert into public.attempts (user_id, question_id, choice, is_correct) values ($1, 'N5-REA-0001', 1, true)", [userA]),
+      ),
+    ).rejects.toMatchObject(insufficientPrivilege);
+  });
+
+  it("cannot insert entitlements", async () => {
+    await expect(
+      asRole(db, "authenticated", userA, (tx) => tx.query("insert into public.entitlements (user_id, scope) values ($1, 'all')", [userA])),
+    ).rejects.toMatchObject(insufficientPrivilege);
+  });
+
+  it("cannot insert mock sessions", async () => {
+    await expect(
+      asRole(db, "authenticated", userA, (tx) => tx.query("insert into public.mock_sessions (user_id, mock_id) values ($1, 'n5-01')", [userA])),
+    ).rejects.toMatchObject(insufficientPrivilege);
+  });
+
+  it.each(["update public.entitlements set expires_at = null", "delete from public.entitlements", "delete from public.attempts"])(
+    "cannot run %s",
+    async (statement) => {
+      await expect(asRole(db, "authenticated", userA, (tx) => tx.query(statement))).rejects.toMatchObject(insufficientPrivilege);
+    },
+  );
+
+  it("can update its own locale and no one else's", async () => {
+    const result = await asRole(db, "authenticated", userA, async (tx) => {
+      const updated = await tx.query("update public.profiles set locale = 'vi'");
+      const visible = await tx.query("select user_id, locale from public.profiles");
+      await tx.query("reset role");
+      const all = await tx.query("select user_id, locale from public.profiles order by user_id");
+      return { affected: updated.affectedRows, visible: visible.rows, all: all.rows };
+    });
+    expect(result).toEqual({
+      affected: 1,
+      visible: [{ user_id: userA, locale: "vi" }],
+      all: [
+        { user_id: userA, locale: "vi" },
+        { user_id: userB, locale: null },
+      ],
+    });
+  });
+
+  it("cannot change its own role", async () => {
+    await expect(
+      asRole(db, "authenticated", userA, (tx) => tx.query("update public.profiles set role = 'admin' where user_id = $1", [userA])),
+    ).rejects.toMatchObject(insufficientPrivilege);
+  });
+});
+
+describe("service_role", () => {
+  it("reads content and every user's rows", async () => {
+    const counts = await asRole(db, "service_role", null, async (tx) => {
+      const result: Record<string, number> = {};
+      for (const table of [...contentTables, ...userTables]) {
+        const { rows } = await tx.query<{ count: number }>(`select count(*)::int as count from public.${table}`);
+        result[table] = rows[0].count;
+      }
+      return result;
+    });
+    expect(counts).toEqual({
+      passages: 1,
+      questions: 1,
+      mocks: 1,
+      mock_questions: 1,
+      stripe_events: 1,
+      profiles: 2,
+      attempts: 2,
+      mock_sessions: 2,
+      entitlements: 2,
+    });
+  });
+
+  it("writes attempts, entitlements, mock sessions, stripe events and roles", async () => {
+    const written = await asRole(db, "service_role", null, async (tx) => {
+      const session = await tx.query<{ id: string }>("insert into public.mock_sessions (user_id, mock_id) values ($1, 'n5-01') returning id", [userA]);
+      await tx.query(
+        "insert into public.attempts (user_id, question_id, choice, is_correct, mock_session_id) values ($1, 'N5-REA-0001', 3, false, $2)",
+        [userA, session.rows[0].id],
+      );
+      await tx.query("update public.mock_sessions set status = 'submitted', submitted_at = now(), score = '{}' where id = $1", [session.rows[0].id]);
+      await tx.query("insert into public.entitlements (user_id, scope, stripe_subscription_id) values ($1, 'mock:n5-01', 'sub_1')", [userB]);
+      await tx.query("update public.entitlements set expires_at = now() where stripe_subscription_id = 'sub_1'");
+      await tx.query("insert into public.stripe_events (id, type) values ('evt_2', 'invoice.paid')");
+      await tx.query("update public.profiles set role = 'admin' where user_id = $1", [userB]);
+      const { rows } = await tx.query<{ role: string }>("select role from public.profiles where user_id = $1", [userB]);
+      return rows[0].role;
+    });
+    expect(written).toBe("admin");
+  });
+
+  it("upserts questions", async () => {
+    const stem = await asRole(db, "service_role", null, async (tx) => {
+      await tx.query(`
+        insert into public.questions (id, level, section, question_type, stem, choices, answer, explanation_vi, explanation_zh, explanation_en)
+        values ('N5-REA-0001', 'n5', 'REA', 'short_passage', 'あたらしい', array['あ', 'い', 'う'], 1, 'vi', 'zh', 'en')
+        on conflict (id) do update set stem = excluded.stem, choices = excluded.choices, answer = excluded.answer
+      `);
+      const { rows } = await tx.query<{ stem: string }>("select stem from public.questions where id = 'N5-REA-0001'");
+      return rows[0].stem;
+    });
+    expect(stem).toBe("あたらしい");
+  });
+
+  it.each(["questions", "passages", "mocks", "mock_questions", "attempts", "entitlements"])("cannot delete from %s", async (table) => {
+    await expect(asRole(db, "service_role", null, (tx) => tx.query(`delete from public.${table}`))).rejects.toMatchObject(
+      insufficientPrivilege,
+    );
+  });
+});
+
+describe("content constraints", () => {
+  const insertQuestion = (id: string, choices: string[], answer: number) =>
+    asRole(db, "service_role", null, (tx) =>
+      tx.query(
+        `insert into public.questions (id, level, section, question_type, stem, choices, answer, explanation_vi, explanation_zh, explanation_en)
+         values ($1, 'n5', 'VOC', 'kanji_reading', 'もんだい', $2, $3, 'vi', 'zh', 'en')`,
+        [id, choices, answer],
+      ),
+    );
+
+  it("accepts a well-formed question", async () => {
+    await expect(insertQuestion("N5-VOC-0001", ["あ", "い", "う"], 3)).resolves.toBeDefined();
+  });
+
+  it.each([
+    ["N4-VOC-0001", "another level"],
+    ["N5-GRA-0001", "another section"],
+    ["N5-VOC-001", "a short number"],
+  ])("rejects id %s from %s", async (id) => {
+    await expect(insertQuestion(id, ["あ", "い", "う", "え"], 1)).rejects.toMatchObject(checkViolation);
+  });
+
+  it.each([
+    [["あ", "い"], 1],
+    [["あ", "い", "う", "え", "お"], 1],
+    [["あ", "い", "う"], 4],
+    [["あ", "い", "う", "え"], 0],
+    [["あ", "", "う"], 1],
+  ])("rejects choices %j with answer %i", async (choices, answer) => {
+    await expect(insertQuestion("N5-VOC-0002", choices, answer)).rejects.toMatchObject(checkViolation);
+  });
+
+  it.each(["", "level:n6", "level:N3", "mock:n3-1", "mock:n3-01x", "all "])("rejects entitlement scope %j", async (scope) => {
+    await expect(
+      asRole(db, "service_role", null, (tx) => tx.query("insert into public.entitlements (user_id, scope) values ($1, $2)", [userA, scope])),
+    ).rejects.toMatchObject(checkViolation);
+  });
+
+  it("swaps two mock positions in one upsert statement", async () => {
+    const order = await asRole(db, "service_role", null, async (tx) => {
+      await tx.query(`
+        insert into public.questions (id, level, section, question_type, stem, choices, answer, explanation_vi, explanation_zh, explanation_en)
+        values ('N5-VOC-0003', 'n5', 'VOC', 'kanji_reading', 'もんだい', array['あ', 'い', 'う'], 1, 'vi', 'zh', 'en')
+      `);
+      await tx.query("insert into public.mock_questions (mock_id, position, question_id) values ('n5-01', 2, 'N5-VOC-0003')");
+      await tx.query(`
+        insert into public.mock_questions (mock_id, position, question_id)
+        values ('n5-01', 1, 'N5-VOC-0003'), ('n5-01', 2, 'N5-REA-0001')
+        on conflict (mock_id, position) do update set question_id = excluded.question_id
+      `);
+      const { rows } = await tx.query<{ question_id: string }>("select question_id from public.mock_questions where mock_id = 'n5-01' order by position");
+      return rows.map((row) => row.question_id);
+    });
+    expect(order).toEqual(["N5-VOC-0003", "N5-REA-0001"]);
+  });
+
+  it("moves updated_at only when a row changes", async () => {
+    const readUpdatedAt = async () =>
+      (await db.query<{ updated_at: Date }>("select updated_at from public.passages where id = 'N5-REA-G001'")).rows[0].updated_at.getTime();
+    const initial = await readUpdatedAt();
+    await db.query("update public.passages set body = 'ほんぶん' where id = 'N5-REA-G001'");
+    const afterNoop = await readUpdatedAt();
+    await db.query("update public.passages set body = 'あたらしい ほんぶん' where id = 'N5-REA-G001'");
+    const afterChange = await readUpdatedAt();
+    expect(afterNoop).toBe(initial);
+    expect(afterChange).toBeGreaterThan(initial);
+  });
+});
