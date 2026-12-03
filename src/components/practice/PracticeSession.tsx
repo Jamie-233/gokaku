@@ -156,7 +156,7 @@ export function PracticeSession({ questions: initialQuestions, exitHref, lockedC
           className="h-3 flex-1 overflow-hidden rounded-full bg-ink-200/70 dark:bg-white/10"
         >
           <div
-            className="h-full rounded-full bg-gradient-to-r from-brand-400 to-stamp-400 transition-[width] duration-500 ease-out"
+            className="h-full rounded-full bg-gradient-to-r from-amber-400 to-brand-500 transition-[width] duration-500 ease-out"
             style={{ width: `${(answeredCount / questions.length) * 100}%` }}
           />
         </div>

@@ -56,7 +56,7 @@ export function MistakesBoard() {
         <p className="mt-1 text-ink-500 dark:text-ink-400">{t("description")}</p>
       </header>
 
-      <section className="relative overflow-hidden rounded-[var(--radius-card)] bg-gradient-to-br from-brand-500 to-violet-500 p-5 text-white shadow-lg shadow-brand-500/25">
+      <section className="relative overflow-hidden rounded-[var(--radius-card)] bg-gradient-to-br from-brand-500 to-amber-500 p-5 text-white shadow-lg shadow-brand-500/25">
         <div className="absolute -end-10 -top-10 size-40 rounded-full bg-white/10" aria-hidden />
         <p className="text-sm font-semibold text-white/80">{t("dueTitle")}</p>
         <p className="mt-1 text-4xl font-extrabold tabular-nums">{t("dueCount", { count: due.length })}</p>

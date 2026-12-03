@@ -5,8 +5,8 @@ import { Burst } from "@/components/fx/Burst";
 export type ChoiceState = "idle" | "checking" | "correct" | "wrong" | "missed" | "dimmed";
 
 const STYLES: Record<ChoiceState, string> = {
-  idle: "bg-white ring-1 ring-ink-900/8 enabled:hover:-translate-y-0.5 enabled:hover:bg-brand-50/60 enabled:hover:shadow-md enabled:hover:shadow-brand-500/10 enabled:hover:ring-2 enabled:hover:ring-brand-400/70 dark:bg-ink-900 dark:ring-white/10 dark:enabled:hover:bg-brand-500/10",
-  checking: "bg-brand-50 ring-2 ring-brand-400 dark:bg-brand-500/15",
+  idle: "bg-white ring-1 ring-ink-900/8 enabled:hover:-translate-y-0.5 enabled:hover:bg-ink-50 enabled:hover:shadow-md enabled:hover:shadow-ink-900/10 enabled:hover:ring-2 enabled:hover:ring-ink-700/60 dark:bg-ink-900 dark:ring-white/10 dark:enabled:hover:bg-white/5 dark:enabled:hover:ring-white/40",
+  checking: "bg-ink-50 ring-2 ring-ink-800 dark:bg-white/10 dark:ring-white/70",
   correct: "bg-success-50 ring-2 ring-success-500 animate-pop dark:bg-success-500/15",
   wrong: "bg-danger-50 ring-2 ring-danger-500 animate-shake dark:bg-danger-500/15",
   missed: "bg-success-50 ring-2 ring-success-500/70 dark:bg-success-500/10",
@@ -14,8 +14,8 @@ const STYLES: Record<ChoiceState, string> = {
 };
 
 const BADGES: Record<ChoiceState, string> = {
-  idle: "bg-ink-100 text-ink-600 group-enabled:group-hover:bg-brand-500 group-enabled:group-hover:text-white dark:bg-white/10 dark:text-ink-300",
-  checking: "bg-brand-500 text-white",
+  idle: "bg-ink-100 text-ink-600 group-enabled:group-hover:bg-ink-800 group-enabled:group-hover:text-white dark:bg-white/10 dark:text-ink-300",
+  checking: "bg-ink-800 text-white dark:bg-white dark:text-ink-900",
   correct: "bg-success-500 text-white",
   wrong: "bg-danger-500 text-white",
   missed: "bg-success-500 text-white",
