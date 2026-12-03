@@ -1,0 +1,27 @@
+{
+  "metadata": {
+    "title": "gokaku.me",
+    "description": "JLPT N5–N1 备考"
+  },
+  "nav": {
+    "home": "首页",
+    "jlpt": "JLPT"
+  },
+  "localeSwitcher": {
+    "label": "语言",
+    "vi": "Tiếng Việt",
+    "zh": "中文",
+    "en": "English"
+  },
+  "home": {
+    "mark": "合格",
+    "title": "JLPT 备考",
+    "description": "从 N5 到 N1，练习文字词汇、语法、阅读和听力。",
+    "cta": "选择级别"
+  },
+  "jlpt": {
+    "title": "JLPT 级别",
+    "level": "JLPT {level}",
+    "backToLevels": "返回级别列表"
+  }
+}

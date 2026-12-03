@@ -1,0 +1,27 @@
+{
+  "metadata": {
+    "title": "gokaku.me",
+    "description": "JLPT N5–N1 preparation"
+  },
+  "nav": {
+    "home": "Home",
+    "jlpt": "JLPT"
+  },
+  "localeSwitcher": {
+    "label": "Language",
+    "vi": "Tiếng Việt",
+    "zh": "中文",
+    "en": "English"
+  },
+  "home": {
+    "mark": "合格",
+    "title": "JLPT preparation",
+    "description": "Vocabulary, grammar, reading and listening practice from N5 to N1.",
+    "cta": "Choose a level"
+  },
+  "jlpt": {
+    "title": "JLPT levels",
+    "level": "JLPT {level}",
+    "backToLevels": "Back to levels"
+  }
+}

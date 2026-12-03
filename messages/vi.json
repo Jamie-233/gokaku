@@ -1,0 +1,27 @@
+{
+  "metadata": {
+    "title": "gokaku.me",
+    "description": "Luyện thi JLPT N5–N1"
+  },
+  "nav": {
+    "home": "Trang chủ",
+    "jlpt": "JLPT"
+  },
+  "localeSwitcher": {
+    "label": "Ngôn ngữ",
+    "vi": "Tiếng Việt",
+    "zh": "中文",
+    "en": "English"
+  },
+  "home": {
+    "mark": "合格",
+    "title": "Luyện thi JLPT",
+    "description": "Luyện từ vựng, ngữ pháp, đọc hiểu và nghe hiểu từ N5 đến N1.",
+    "cta": "Chọn cấp độ"
+  },
+  "jlpt": {
+    "title": "Các cấp độ JLPT",
+    "level": "JLPT {level}",
+    "backToLevels": "Quay lại danh sách cấp độ"
+  }
+}
