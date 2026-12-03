@@ -26,7 +26,7 @@ async function refreshSession(request: NextRequest): Promise<RefreshedCookie[]> 
       },
     },
   });
-  await supabase.auth.getUser();
+  await supabase.auth.getClaims();
   return refreshed;
 }
 
