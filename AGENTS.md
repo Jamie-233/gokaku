@@ -1,11 +1,11 @@
 # AGENTS.md — gokaku.me
 
-JLPT（日本語能力試験）备考网站。以后会扩展到其他考试（英検、簿記等）。
+多种考试的在线练习网站，从 JLPT（日本語能力試験）开始，之后加入 TOEIC、IT Passport、英検 等考试。不要把网站、文案、SEO 或代码结构写成只服务 JLPT。
 详细规划见 `docs/PLAN.md`，题目数据格式见 `docs/QUESTION_FORMAT.md`。
 
 ## 产品要点
-- 用户：在日本和海外准备 JLPT（N5～N1）的外国学习者，越南用户占比高。
-- 界面语言：越南语（vi）、中文（zh）、英语（en）。题目本身始终是日语。语言统一在 `src/i18n/languages.ts` 登记，新增语言按 `docs/ADDING_A_LANGUAGE.md` 操作。
+- 用户：在日本和海外备考的外国学习者，越南用户占比高。现阶段的内容是 JLPT（N5～N1）。
+- 界面语言：越南语（vi）、中文（zh）、英语（en）。题目语言跟随考试：JLPT、IT Passport 是日语，TOEIC、英検 是英语。语言统一在 `src/i18n/languages.ts` 登记，新增语言按 `docs/ADDING_A_LANGUAGE.md` 操作。
 - 登录必需。付费方式有两种：会员（订阅、有到期日）和单次购买（某套模拟题或某个级别）。
 - 题目是原创内容：由站长编写，或由 Claude 起草。Claude 起草的题以 PR 提交，站长审核通过后才能合并。听力 mp3 由站长提供。
 - **不要抓取、复制或改写任何官方或市售问题集的内容，包括历年真题。**
@@ -16,10 +16,10 @@ JLPT（日本語能力試験）备考网站。以后会扩展到其他考试（�
 - 数据库和认证：Supabase（Postgres + Auth：Google、Facebook、邮箱验证码）
 - 音频存储：Cloudflare R2。付费音频只通过有时效的签名 URL 提供。
 - 支付：Stripe（Checkout + Webhook）。权限只由 webhook 写入，前端不能直接改。
-- 部署：Vercel。DNS 在 Cloudflare，记录设为 DNS only（灰色云朵）。
+- 部署：Vercel。函数区域在 `vercel.json` 固定为 `hnd1`（东京），与 Supabase（ap-northeast-1）同区，不要删除。DNS 在 Cloudflare，记录设为 DNS only（灰色云朵）。
 
 ## URL 和目录约定
-- 考试用子目录区分：`/jlpt/...`，以后是 `/eiken/...`。不要用子域名。
+- 考试用子目录区分：`/jlpt/...`，以后是 `/toeic/...`、`/itpassport/...`、`/eiken/...`。不要用子域名。
 - 级别统一小写：`n5`～`n1`。
 - 题目 ID 格式：`{LEVEL}-{SECTION}-{NNNN}`，例如 `N3-VOC-0001`。
   SECTION ∈ `VOC`（文字・語彙）| `GRA`（文法）| `REA`（読解）| `LIS`（聴解）
@@ -33,7 +33,7 @@ JLPT（日本語能力試験）备考网站。以后会扩展到其他考试（�
 - 题目永不物理删除。不再使用的题设 `is_active = false`，以保证用户的做题记录、错题本和成绩不失效。
 - mp3 不提交到 Git，单独上传到 R2，文件名与 ID 对应。
 - 在 Supabase Studio 里直接改的内容，必须同步回 CSV，否则下次导入会被覆盖。
-- 管理后台 `/[locale]/admin/import`：仅 `profiles.role = admin` 可见，上传同一格式的 CSV，校验通过后按 ID upsert。后台导入的题不在仓库里，ID 不要和 `content/` 中的题重复，否则下次 CI 导入会覆盖。
+- 管理后台 `/admin`（不带语言前缀，界面固定中文；导入在 `/admin/import`）：仅 `profiles.role = admin` 可见，上传同一格式的 CSV，校验通过后按 ID upsert。后台导入的题不在仓库里，ID 不要和 `content/` 中的题重复，否则下次 CI 导入会覆盖。
 
 ## 权限模型
 - `entitlements` 表：user_id × scope（`all` | `level:n3` | `mock:n3-01` …）× expires_at（单次永久购买为 null）
@@ -75,7 +75,7 @@ JLPT（日本語能力試験）备考网站。以后会扩展到其他考试（�
 
 ## 不确定时
 - 需求不明确时停下来询问，不要自己编造业务规则，例如价格、及格线、题型、考试日期、支付条件。
-- JLPT 的考试结构和计分规则以官方公布的信息为准；没有确认来源的内容不要写进页面。
+- 各考试的结构和计分规则以官方公布的信息为准；没有确认来源的内容不要写进页面。
 
 ## 完成标准
 - lint、typecheck、test、build 全部通过。
