@@ -2,13 +2,18 @@ import { createClient } from "@supabase/supabase-js";
 import { createSupabaseServer } from "@/auth/server";
 import { supabaseConfig } from "@/auth/config";
 
+type SupabaseServer = NonNullable<Awaited<ReturnType<typeof createSupabaseServer>>>;
+
+export async function hasAdminRole(supabase: SupabaseServer, userId: string): Promise<boolean> {
+  const { data } = await supabase.from("profiles").select("role").eq("user_id", userId).maybeSingle();
+  return data?.role === "admin";
+}
+
 export async function isAdmin(): Promise<boolean> {
   const supabase = await createSupabaseServer();
   if (!supabase) return false;
   const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) return false;
-  const { data } = await supabase.from("profiles").select("role").eq("user_id", auth.user.id).maybeSingle();
-  return data?.role === "admin";
+  return auth.user ? hasAdminRole(supabase, auth.user.id) : false;
 }
 
 export function createServiceClient() {

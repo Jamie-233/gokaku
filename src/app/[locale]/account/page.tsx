@@ -2,7 +2,7 @@ import { PRIVATE_PAGE } from "@/seo/metadata";
 import { resolveLocale } from "@/i18n/locale";
 import { AccountPanel, type AuthState } from "@/components/AccountPanel";
 import { createSupabaseServer, fetchEnabledProviders } from "@/auth/server";
-import { isAdmin } from "@/server/admin";
+import { hasAdminRole } from "@/server/admin";
 
 export const metadata = PRIVATE_PAGE;
 
@@ -14,7 +14,7 @@ async function readAuthState(loginFailed: boolean): Promise<AuthState> {
   if (user) {
     const metadata = user.user_metadata as { full_name?: unknown; user_name?: unknown };
     const name = [user.email, metadata.full_name, metadata.user_name].find((value) => typeof value === "string" && value);
-    return { kind: "signedIn", name: typeof name === "string" ? name : "", admin: await isAdmin() };
+    return { kind: "signedIn", name: typeof name === "string" ? name : "", admin: await hasAdminRole(supabase, user.id) };
   }
   return { kind: "signedOut", providers: await fetchEnabledProviders(), loginFailed };
 }
