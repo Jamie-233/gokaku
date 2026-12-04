@@ -200,7 +200,7 @@
     },
     "terms": {
       "title": "服务条款 · gokaku.me",
-      "description": "使用 gokaku.me JLPT 练习网站的条款。"
+      "description": "使用 gokaku.me 考试练习网站的条款。"
     }
   },
   "admin": {
@@ -233,7 +233,7 @@
     "updated": "更新日期：{date}",
     "privacy": {
       "title": "隐私政策",
-      "intro": "gokaku.me（下称“我们”）是一个 JLPT 备考练习网站。本政策说明我们收集哪些信息、如何使用，以及你拥有的权利。",
+      "intro": "gokaku.me（下称“我们”）是一个考试备考练习网站。本政策说明我们收集哪些信息、如何使用，以及你拥有的权利。",
       "sections": {
         "collect": {
           "title": "我们收集的信息",
@@ -271,7 +271,7 @@
       "sections": {
         "service": {
           "title": "服务内容",
-          "body": "本服务提供日本语能力测试（JLPT）的练习题、解析和学习记录功能。题目和解析是本站的原创内容。\n\n本服务与国际交流基金、日本国际教育支援协会（JEES）及 JLPT 主办方没有任何关联。“JLPT”和“日本語能力試験”是其各自所有者的名称。"
+          "body": "本服务提供 JLPT、托业（TOEIC）、IT Passport、英検等各类考试的练习题、解析和学习记录功能。题目和解析是本站的原创内容。\n\n本服务与各考试的主办机构没有任何关联。各考试名称归其各自所有者所有。"
         },
         "account": {
           "title": "账户",

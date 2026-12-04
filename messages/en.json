@@ -200,7 +200,7 @@
     },
     "terms": {
       "title": "Terms of Service · gokaku.me",
-      "description": "The terms for using the gokaku.me JLPT practice site."
+      "description": "The terms for using the gokaku.me exam practice site."
     }
   },
   "admin": {
@@ -233,7 +233,7 @@
     "updated": "Last updated: {date}",
     "privacy": {
       "title": "Privacy Policy",
-      "intro": "gokaku.me (\"we\") is a JLPT practice website. This policy explains what we collect, how we use it and what rights you have.",
+      "intro": "gokaku.me (\"we\") is an exam practice website. This policy explains what we collect, how we use it and what rights you have.",
       "sections": {
         "collect": {
           "title": "What we collect",
@@ -271,7 +271,7 @@
       "sections": {
         "service": {
           "title": "The service",
-          "body": "The service offers practice questions, explanations and progress tracking for the Japanese-Language Proficiency Test (JLPT). The questions and explanations are original content of this site.\n\nThe service is not affiliated with the Japan Foundation, Japan Educational Exchanges and Services (JEES) or the organizers of the JLPT. \"JLPT\" and \"日本語能力試験\" are names of their respective owners."
+          "body": "The service offers practice questions, explanations and progress tracking for exams such as the JLPT, TOEIC, IT Passport and Eiken. The questions and explanations are original content of this site.\n\nThe service is not affiliated with the organizers of any exam. Exam names belong to their respective owners."
         },
         "account": {
           "title": "Your account",

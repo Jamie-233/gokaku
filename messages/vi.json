@@ -200,7 +200,7 @@
     },
     "terms": {
       "title": "Điều khoản dịch vụ · gokaku.me",
-      "description": "Điều khoản sử dụng trang luyện thi JLPT gokaku.me."
+      "description": "Điều khoản sử dụng trang luyện thi gokaku.me."
     }
   },
   "admin": {
@@ -233,7 +233,7 @@
     "updated": "Cập nhật: {date}",
     "privacy": {
       "title": "Chính sách bảo mật",
-      "intro": "gokaku.me (\"chúng tôi\") là trang web luyện thi JLPT. Chính sách này giải thích chúng tôi thu thập thông tin gì, sử dụng ra sao và bạn có những quyền gì.",
+      "intro": "gokaku.me (\"chúng tôi\") là trang web luyện thi. Chính sách này giải thích chúng tôi thu thập thông tin gì, sử dụng ra sao và bạn có những quyền gì.",
       "sections": {
         "collect": {
           "title": "Thông tin chúng tôi thu thập",
@@ -271,7 +271,7 @@
       "sections": {
         "service": {
           "title": "Dịch vụ",
-          "body": "Dịch vụ cung cấp câu hỏi luyện tập, lời giải thích và chức năng theo dõi tiến độ cho Kỳ thi Năng lực Nhật ngữ (JLPT). Câu hỏi và lời giải thích là nội dung gốc của trang.\n\nDịch vụ không liên kết với Quỹ Giao lưu Quốc tế Nhật Bản, Hiệp hội Hỗ trợ Giáo dục Quốc tế Nhật Bản (JEES) hay đơn vị tổ chức JLPT. \"JLPT\" và \"日本語能力試験\" là tên thuộc về chủ sở hữu tương ứng."
+          "body": "Dịch vụ cung cấp câu hỏi luyện tập, lời giải thích và chức năng theo dõi tiến độ cho các kỳ thi như JLPT, TOEIC, IT Passport và Eiken. Câu hỏi và lời giải thích là nội dung gốc của trang.\n\nDịch vụ không liên kết với đơn vị tổ chức của bất kỳ kỳ thi nào. Tên các kỳ thi thuộc về chủ sở hữu tương ứng."
         },
         "account": {
           "title": "Tài khoản",
