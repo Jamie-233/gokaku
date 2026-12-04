@@ -191,5 +191,27 @@
       "title": "JLPT {level} practice",
       "description": "JLPT {level} practice for vocabulary, grammar, reading and listening, with answers and explanations after you respond."
     }
+  },
+  "admin": {
+    "title": "Import questions",
+    "intro": "Upload CSV files in the question format. Check them first, then import. Importing adds or updates questions by ID and never deletes existing ones.",
+    "level": "Level",
+    "files": "CSV files",
+    "filesHint": "File names must be one of: {names}. In Excel, save as \"CSV UTF-8\".",
+    "check": "Check",
+    "import": "Import",
+    "working": "Working…",
+    "checkPassed": "Check passed: {questions} questions, {passages} passages or audio groups, {mockEntries} mock entries. Ready to import.",
+    "imported": "Imported {questions} questions, {passages} passages or audio groups, {mockEntries} mock entries.",
+    "errors": {
+      "forbidden": "You need admin access.",
+      "unavailable": "The database is not configured, so nothing can be imported.",
+      "failed": "The import failed. Please try again later.",
+      "noFiles": "Choose at least one CSV file.",
+      "invalidLevel": "Choose a level.",
+      "unknownFile": "Unsupported file name: {file}",
+      "duplicateFile": "The same file was uploaded twice: {file}",
+      "invalid": "Found {count} errors. Nothing was imported."
+    }
   }
 }

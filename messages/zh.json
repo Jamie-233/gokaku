@@ -191,5 +191,27 @@
       "title": "JLPT {level} 练习题",
       "description": "JLPT {level} 分项练习：文字词汇、语法、阅读和听力，作答后查看答案和解析。"
     }
+  },
+  "admin": {
+    "title": "导入题目",
+    "intro": "上传按题目数据格式编写的 CSV。先检查，通过后再导入。导入按题目 ID 新增或更新，不会删除已有题目。",
+    "level": "级别",
+    "files": "CSV 文件",
+    "filesHint": "文件名必须是：{names}。Excel 请另存为「CSV UTF-8」。",
+    "check": "检查",
+    "import": "导入",
+    "working": "处理中…",
+    "checkPassed": "检查通过：{questions} 题、{passages} 个文章或音频组、{mockEntries} 条组卷。可以导入。",
+    "imported": "已导入：{questions} 题、{passages} 个文章或音频组、{mockEntries} 条组卷。",
+    "errors": {
+      "forbidden": "没有管理员权限。",
+      "unavailable": "数据库未配置，无法导入。",
+      "failed": "导入失败，请稍后再试。",
+      "noFiles": "请选择至少一个 CSV 文件。",
+      "invalidLevel": "请选择级别。",
+      "unknownFile": "不支持的文件名：{file}",
+      "duplicateFile": "同一个文件上传了两次：{file}",
+      "invalid": "发现 {count} 个错误，没有导入。"
+    }
   }
 }
