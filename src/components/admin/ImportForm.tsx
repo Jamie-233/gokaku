@@ -70,7 +70,7 @@ export function ImportForm() {
             type="button"
             disabled={pending || !checked}
             onClick={() => run("import")}
-            className="pressable h-12 rounded-2xl bg-brand-500 font-bold text-white disabled:opacity-40"
+            className="pressable pop h-12 rounded-2xl bg-brand-500 font-bold text-white disabled:opacity-40"
           >
             {t("import")}
           </button>

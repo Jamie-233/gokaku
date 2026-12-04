@@ -14,6 +14,7 @@ export function GoalDaruma({ totals }: { totals: Record<Level, number> }) {
   const now = useNow();
   const [picking, setPicking] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [pokes, setPokes] = useState(0);
   if (now === null) return <div className="card h-[248px]" aria-hidden />;
 
   const goal = picking ? null : progress.goal;
@@ -39,9 +40,9 @@ export function GoalDaruma({ totals }: { totals: Record<Level, number> }) {
   };
 
   return (
-    <section aria-labelledby="goal-title" className="card relative flex flex-col items-center gap-4 overflow-hidden p-5 text-center">
+    <section aria-labelledby="goal-title" className="card relative flex flex-col items-center gap-4 overflow-hidden p-6 text-center">
       <div className="flex w-full items-center justify-between">
-        <h2 id="goal-title" className="text-base font-bold">
+        <h2 id="goal-title" className="text-xl font-extrabold">
           {t("title")}
           {goal && <span className="ms-2 text-stamp-600">{label}</span>}
         </h2>
@@ -51,14 +52,19 @@ export function GoalDaruma({ totals }: { totals: Record<Level, number> }) {
         </span>
       </div>
 
-      <div className="relative">
-        <Daruma key={`${goal}-${stage.rightEye}`} {...stage} happy={stage.rightEye} className="size-32 animate-pop" />
+      <button type="button" onClick={() => setPokes(pokes + 1)} aria-label={t("title")} className="relative cursor-pointer">
+        <Daruma
+          key={`${goal}-${stage.rightEye}-${pokes}`}
+          {...stage}
+          happy={stage.rightEye}
+          className={`size-40 origin-bottom sm:size-48 ${pokes > 0 ? "animate-wobble" : "animate-pop"}`}
+        />
         {stage.rightEye && (
-          <span className="absolute -end-6 -top-1 grid size-14 rotate-[-12deg] animate-slam place-items-center rounded-full border-[3px] border-stamp-600 font-serif text-2xl font-bold text-stamp-600">
+          <span className="absolute -end-8 -top-2 grid size-20 rotate-[-12deg] animate-slam place-items-center rounded-full border-4 border-stamp-600 bg-white/70 font-serif text-4xl font-bold text-stamp-600">
             合
           </span>
         )}
-      </div>
+      </button>
 
       {!goal ? (
         <div className="flex w-full flex-col gap-3">
@@ -69,7 +75,7 @@ export function GoalDaruma({ totals }: { totals: Record<Level, number> }) {
                 key={level}
                 type="button"
                 onClick={() => choose(level)}
-                className="pressable h-12 rounded-xl bg-ink-100 font-bold uppercase hover:bg-stamp-600 hover:text-white dark:bg-white/10"
+                className="pressable pop h-12 rounded-xl bg-white font-[family-name:var(--font-heading)] text-lg font-extrabold uppercase hover:bg-pop-yellow"
               >
                 {level}
               </button>
@@ -91,19 +97,19 @@ export function GoalDaruma({ totals }: { totals: Record<Level, number> }) {
                 aria-valuemin={0}
                 aria-valuemax={total}
                 aria-valuenow={solved}
-                className="h-3 overflow-hidden rounded-full bg-ink-200/70 dark:bg-white/10"
+                className="h-4 overflow-hidden rounded-full border-2 border-ink-900 bg-pop-cream"
               >
-                <div className="h-full rounded-full bg-stamp-600 transition-[width] duration-700" style={{ width: `${(solved / total) * 100}%` }} />
+                <div className="h-full bg-brand-500 transition-[width] duration-700" style={{ width: `${(solved / total) * 100}%` }} />
               </div>
               <span className="text-xs tabular-nums text-ink-500">{t("progress", { solved, total })}</span>
             </>
           )}
           <div className="mt-1 flex justify-center gap-2">
-            <button type="button" onClick={() => setPicking(true)} className="pressable h-10 rounded-full px-4 text-sm font-semibold text-ink-600 hover:bg-ink-100 dark:text-ink-300 dark:hover:bg-white/5">
+            <button type="button" onClick={() => setPicking(true)} className="pressable pop h-10 rounded-xl bg-white px-4 text-sm font-bold hover:bg-pop-yellow">
               {t("change")}
             </button>
             {stage.rightEye && (
-              <button type="button" onClick={() => void share()} className="pressable inline-flex h-10 items-center gap-1.5 rounded-full bg-stamp-600 px-4 text-sm font-semibold text-white">
+              <button type="button" onClick={() => void share()} className="pressable pop inline-flex h-10 items-center gap-1.5 rounded-full bg-stamp-600 px-4 text-sm font-semibold text-white">
                 <Share2 className="size-4" aria-hidden />
                 {copied ? t("copied") : t("share")}
               </button>

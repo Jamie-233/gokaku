@@ -4,14 +4,12 @@ import { SITE_NAME, SITE_URL, absoluteUrl } from "@/seo/site";
 import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import hero from "@/assets/brand/hero.webp";
 import { DailyCard } from "@/components/DailyCard";
 import { DojoRow } from "@/components/play/DojoRow";
 import { GoalDaruma } from "@/components/play/GoalDaruma";
 import { OmikujiCard } from "@/components/play/OmikujiCard";
 import { TrialQuestion } from "@/components/play/TrialQuestion";
 import { LevelCard } from "@/components/LevelCard";
-import { PassBurst } from "@/components/PassBurst";
 import { SECTION_ICONS, SECTION_TINTS } from "@/components/SectionIcon";
 import { LEVELS, SECTIONS } from "@/domain/jlpt";
 import { LANGUAGES } from "@/i18n/languages";
@@ -36,10 +34,11 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const locale = await resolveLocale(params);
   const t = await getTranslations({ locale, namespace: "home" });
   const sections = await getTranslations({ locale, namespace: "sections" });
+  const omikuji = await getTranslations({ locale, namespace: "play.omikuji" });
   const [totals, trial] = await Promise.all([countAllQuestions(), loadTrialQuestion()]);
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-12">
       <JsonLd
         data={{
           "@type": "WebSite",
@@ -54,56 +53,73 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           },
         }}
       />
-      <section className="relative isolate overflow-hidden rounded-[2rem] bg-[#fdf8f2] text-ink-900 ring-1 ring-stamp-500/10 sm:grid sm:grid-cols-[1fr_1.1fr] sm:items-center">
-        <PassBurst art={hero} mark={t("mark")} replayLabel={t("replay")} />
-        <div className="px-6 pt-2 pb-10 sm:px-10 sm:py-14">
-          <p className="animate-rise text-sm font-semibold tracking-wide text-stamp-600">
+      <section className="grid items-center gap-8 lg:grid-cols-12">
+        <div className="flex flex-col gap-5 lg:col-span-7">
+          <p className="inline-flex w-fit animate-rise items-center gap-2 rounded-full border-[2.5px] border-ink-900 bg-pop-paper px-3.5 py-1 text-sm font-bold">
+            <span className="size-2 rounded-full bg-pop-teal" aria-hidden />
             {t("eyebrow")}
           </p>
-          <h1 className="mt-3 max-w-xl animate-rise text-3xl leading-tight font-extrabold tracking-tight [animation-delay:60ms] sm:text-4xl lg:text-5xl">
-            {t("title")}
+          <h1 className="max-w-xl animate-rise text-3xl leading-[1.45] font-extrabold tracking-tight [animation-delay:60ms] sm:text-[2.75rem]">
+            {t.rich("title", {
+              mark: (chunks) => (
+                <span className="mx-0.5 inline rounded-lg bg-pop-yellow box-decoration-clone px-1.5 py-0.5 text-ink-900">{chunks}</span>
+              ),
+            })}
           </h1>
-          <p className="mt-4 max-w-lg animate-rise text-base text-ink-600 [animation-delay:120ms] sm:text-lg">
+          <p className="max-w-lg animate-rise text-base leading-relaxed text-ink-600 [animation-delay:120ms] sm:text-lg">
             {t("description")}
           </p>
-          <Link
-            href="/jlpt"
-            className="pressable mt-8 inline-flex h-12 animate-rise items-center gap-2 rounded-full bg-stamp-600 px-6 font-semibold text-white [animation-delay:180ms] hover:bg-stamp-500"
-          >
-            {t("cta")}
-            <ArrowRight className="size-5" aria-hidden />
-          </Link>
+          <div className="flex animate-rise flex-wrap gap-3 [animation-delay:180ms]">
+            <Link
+              href="/jlpt"
+              className="pressable pop inline-flex h-13 items-center gap-2 rounded-2xl bg-brand-500 px-6 text-lg font-bold text-white"
+            >
+              {t("cta")}
+              <ArrowRight className="size-5" aria-hidden />
+            </Link>
+            <a
+              href="#omikuji-title"
+              className="pressable pop inline-flex h-13 items-center gap-2 rounded-2xl bg-white px-5 text-lg font-bold hover:bg-pop-yellow"
+            >
+              {omikuji("title")}
+            </a>
+          </div>
+        </div>
+        <div className="lg:col-span-5">
+          <GoalDaruma totals={totals} />
         </div>
       </section>
 
       <DailyCard />
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <GoalDaruma totals={totals} />
-        <OmikujiCard />
+      <div className="grid items-start gap-6 lg:grid-cols-12">
+        <div className="lg:col-span-8">
+          {trial && (
+            <TrialQuestion
+              question={{
+                id: trial.id,
+                level: trial.level,
+                section: trial.section,
+                stem: trial.stem,
+                choices: trial.choices,
+                passage: null,
+                audioId: null,
+                known: null,
+              }}
+            />
+          )}
+        </div>
+        <div className={trial ? "lg:col-span-4" : "lg:col-span-12"}>
+          <OmikujiCard />
+        </div>
       </div>
-
-      {trial && (
-        <TrialQuestion
-          question={{
-            id: trial.id,
-            level: trial.level,
-            section: trial.section,
-            stem: trial.stem,
-            choices: trial.choices,
-            passage: null,
-            audioId: null,
-            known: null,
-          }}
-        />
-      )}
 
       <DojoRow locale={locale} />
 
       <section aria-labelledby="levels-title" className="flex flex-col gap-5">
         <h2
           id="levels-title"
-          className="text-xl font-bold tracking-tight sm:text-2xl"
+          className="text-2xl font-extrabold tracking-tight sm:text-3xl"
         >
           {t("levelsTitle")}
         </h2>
@@ -117,7 +133,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       <section aria-labelledby="sections-title" className="flex flex-col gap-5">
         <h2
           id="sections-title"
-          className="text-xl font-bold tracking-tight sm:text-2xl"
+          className="text-2xl font-extrabold tracking-tight sm:text-3xl"
         >
           {t("sectionsTitle")}
         </h2>
@@ -127,12 +143,12 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             return (
               <li key={section} className="card flex items-center gap-4 p-4">
                 <span
-                  className={`grid size-12 shrink-0 place-items-center rounded-2xl ${SECTION_TINTS[section]}`}
+                  className={`grid size-12 shrink-0 place-items-center rounded-2xl border-2 border-ink-900 ${SECTION_TINTS[section]}`}
                 >
                   <Icon className="size-6" aria-hidden />
                 </span>
                 <span>
-                  <span className="block font-semibold">
+                  <span className="block font-bold">
                     {sections(`${section}.name`)}
                   </span>
                   <span className="text-sm text-ink-500 dark:text-ink-400">

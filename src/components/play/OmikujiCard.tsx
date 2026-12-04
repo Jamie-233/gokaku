@@ -45,7 +45,7 @@ export function OmikujiCard() {
   return (
     <section aria-labelledby="omikuji-title" className="card relative flex flex-col items-center gap-3 overflow-hidden p-5 text-center">
       <div className="flex w-full items-center justify-between">
-        <h2 id="omikuji-title" className="text-base font-bold">{t("title")}</h2>
+        <h2 id="omikuji-title" className="scroll-mt-24 text-xl font-extrabold">{t("title")}</h2>
         <span className="text-sm text-ink-500">{t("level", { level: level.toUpperCase() })}</span>
       </div>
 
@@ -59,12 +59,12 @@ export function OmikujiCard() {
         </>
       ) : state === "drawn" ? (
         <>
-          <div className="mt-1 flex animate-pop flex-col items-center rounded-xl border-2 border-stamp-600/80 bg-[#fff7ec] px-5 py-3 text-ink-900 [writing-mode:vertical-rl]">
+          <div className="mt-1 flex animate-pop flex-col items-center rounded-xl border-[2.5px] border-ink-900 bg-pop-paper px-5 py-3 text-ink-900 [writing-mode:vertical-rl]">
             <span lang="ja" className="font-serif text-4xl font-bold tracking-widest text-stamp-600">{fortune}</span>
           </div>
           <Link
             href={`/jlpt/${level}/omikuji`}
-            className="pressable mt-1 inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-stamp-600 font-semibold text-white hover:bg-stamp-500"
+            className="pressable pop mt-1 inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-stamp-600 font-semibold text-white hover:bg-stamp-500"
           >
             {t("start", { count: OMIKUJI_SIZE })}
             <ArrowRight className="size-5" aria-hidden />
@@ -80,7 +80,7 @@ export function OmikujiCard() {
             type="button"
             onClick={shake}
             disabled={state === "shaking"}
-            className="pressable h-12 w-full rounded-2xl bg-ink-900 font-semibold text-white disabled:opacity-60 dark:bg-white dark:text-ink-900"
+            className="pressable pop h-12 w-full rounded-2xl bg-white font-bold hover:bg-pop-yellow disabled:opacity-60"
           >
             {t("shake")}
           </button>

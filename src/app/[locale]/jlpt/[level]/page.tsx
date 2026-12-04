@@ -18,7 +18,7 @@ import {
   EXAM_STRUCTURE_SOURCE,
   totalMinutes,
 } from "@/domain/jlptExam";
-import { LEVEL_GRADIENTS, LEVEL_STAGE } from "@/domain/jlptStage";
+import { LEVEL_COLORS, LEVEL_STAGE } from "@/domain/jlptStage";
 import { LANGUAGES } from "@/i18n/languages";
 import { resolveLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
@@ -81,7 +81,7 @@ export default async function LevelPage({
           <ChevronLeft className="size-5" aria-hidden />
         </Link>
         <span
-          className={`grid size-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br text-2xl font-extrabold text-white shadow-lg shadow-ink-900/10 ${LEVEL_GRADIENTS[level]}`}
+          className={`grid size-16 shrink-0 place-items-center rounded-2xl border-[2.5px] border-ink-900 font-[family-name:var(--font-heading)] text-2xl font-extrabold shadow-[0_4px_0_var(--color-ink-900)] ${LEVEL_COLORS[level].tile}`}
         >
           {level.toUpperCase()}
         </span>

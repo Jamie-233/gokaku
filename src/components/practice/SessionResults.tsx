@@ -85,7 +85,7 @@ export function SessionResults({ results, bestStreak, lockedCount, exitHref, onR
           <button
             type="button"
             onClick={() => onRestart(true)}
-            className="pressable flex h-14 items-center justify-center gap-2 rounded-2xl bg-brand-500 text-lg font-bold text-white shadow-lg shadow-brand-500/30"
+            className="pressable pop flex h-14 items-center justify-center gap-2 rounded-2xl bg-brand-500 text-lg font-bold text-white"
           >
             <RotateCcw className="size-5" aria-hidden />
             {t("retryWrong", { count: wrongCount })}

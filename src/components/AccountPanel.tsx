@@ -139,7 +139,7 @@ function SignedIn({ name, admin }: { name: string; admin: boolean }) {
       {admin && (
         <Link
           href={ADMIN_PATH}
-          className="pressable flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-brand-500 font-bold text-white"
+          className="pressable pop flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-brand-500 font-bold text-white"
         >
           <LayoutDashboard className="size-5" aria-hidden />
           {t("adminConsole")}

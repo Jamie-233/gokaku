@@ -26,7 +26,7 @@ export default async function OmikujiPage({ params }: PageProps<"/[locale]/jlpt/
         title={t("title")}
         body={t("empty")}
         action={
-          <Link href="/" className="pressable mt-2 inline-flex h-12 items-center rounded-full bg-brand-500 px-6 font-semibold text-white">
+          <Link href="/" className="pressable pop mt-2 inline-flex h-12 items-center rounded-full bg-brand-500 px-6 font-semibold text-white">
             {t("back")}
           </Link>
         }

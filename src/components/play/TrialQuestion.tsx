@@ -39,10 +39,10 @@ export function TrialQuestion({ question }: { question: SessionQuestion }) {
   if (!result && Object.keys(progress.days).length > 0) return null;
 
   return (
-    <section aria-labelledby="trial-title" className="card flex flex-col gap-4 p-5">
+    <section aria-labelledby="trial-title" className="card flex flex-col gap-4 p-5 sm:p-7">
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <h2 id="trial-title" className="text-base font-bold">{t("title")}</h2>
+          <h2 id="trial-title" className="text-xl font-extrabold">{t("title")}</h2>
           <p className="text-sm text-ink-500 dark:text-ink-400">{t("body")}</p>
         </div>
         <Daruma
@@ -83,11 +83,11 @@ export function TrialQuestion({ question }: { question: SessionQuestion }) {
             <Markup text={result.explanation} lang={result.explanationLanguage} />
           </p>
           <div className="flex flex-col gap-2 sm:flex-row">
-            <Link href="/account" className="pressable inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-stamp-600 font-semibold text-white hover:bg-stamp-500">
+            <Link href="/account" className="pressable pop inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-stamp-600 font-semibold text-white hover:bg-stamp-500">
               {t("cta")}
               <ArrowRight className="size-5" aria-hidden />
             </Link>
-            <Link href={`/jlpt/${question.level}/practice/${question.section.toLowerCase()}`} className="pressable inline-flex h-12 flex-1 items-center justify-center rounded-2xl bg-ink-100 font-semibold dark:bg-white/10">
+            <Link href={`/jlpt/${question.level}/practice/${question.section.toLowerCase()}`} className="pressable pop inline-flex h-12 flex-1 items-center justify-center rounded-2xl bg-white font-bold hover:bg-pop-yellow">
               {t("more")}
             </Link>
           </div>

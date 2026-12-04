@@ -7,8 +7,8 @@ import { NavLink } from "./NavLink";
 export async function SiteHeader() {
   const t = await getTranslations("nav");
   return (
-    <header className="sticky top-0 z-40 border-b border-ink-200/70 bg-ink-50/80 backdrop-blur-xl dark:border-white/5 dark:bg-ink-950/75">
-      <div className="mx-auto flex h-14 max-w-5xl items-center gap-1 px-4">
+    <header className="sticky top-0 z-40 border-b-[2.5px] border-ink-900 bg-pop-cream/92 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-5xl items-center gap-1 px-4">
         <Link href="/" aria-label={t("home")} data-logo className="group me-auto flex items-center">
           <Logo />
         </Link>

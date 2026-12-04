@@ -65,7 +65,7 @@ export function AudioPlayer({ audioId }: { audioId: string }) {
         onClick={toggle}
         aria-label={playing ? t("pause") : t("play")}
         title={playing ? t("pause") : t("play")}
-        className="pressable grid size-14 shrink-0 place-items-center rounded-full bg-brand-500 text-white shadow-lg shadow-brand-500/30"
+        className="pressable pop grid size-14 shrink-0 place-items-center rounded-full bg-brand-500 text-white"
       >
         {playing ? <Pause className="size-6" aria-hidden /> : <Play className="ms-0.5 size-6" aria-hidden />}
       </button>

@@ -44,7 +44,7 @@ export function ReviewRunner() {
         title={t("nothingDueTitle")}
         body={t("nothingDueBody")}
         action={
-          <Link href="/mistakes" className="pressable mt-2 inline-flex h-12 items-center rounded-full bg-brand-500 px-6 font-semibold text-white">
+          <Link href="/mistakes" className="pressable pop mt-2 inline-flex h-12 items-center rounded-full bg-brand-500 px-6 font-semibold text-white">
             {t("back")}
           </Link>
         }

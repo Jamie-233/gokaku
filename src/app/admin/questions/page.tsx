@@ -49,7 +49,7 @@ export default async function AdminQuestionsPage({ searchParams }: PageProps<"/a
             <option key={value} value={value}>{sections(value)}</option>
           ))}
         </select>
-        <button type="submit" className="pressable h-10 rounded-xl bg-brand-500 px-4 text-sm font-bold text-white">{t("filter")}</button>
+        <button type="submit" className="pressable pop h-10 rounded-xl bg-brand-500 px-4 text-sm font-bold text-white">{t("filter")}</button>
       </form>
       {!result ? (
         <Unavailable />

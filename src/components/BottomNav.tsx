@@ -13,7 +13,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label={t("main")}
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-ink-200/70 bg-white/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden dark:border-white/5 dark:bg-ink-950/85"
+      className="fixed inset-x-0 bottom-0 z-40 border-t-[2.5px] border-ink-900 bg-pop-cream/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
     >
       <div className="mx-auto flex max-w-md items-center justify-around px-2 py-1.5">
         <NavLink href="/" label={t("home")} icon="home" variant="bottom" />

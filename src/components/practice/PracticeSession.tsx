@@ -175,10 +175,10 @@ export function PracticeSession({ questions: initialQuestions, exitHref, lockedC
           aria-valuemin={0}
           aria-valuemax={questions.length}
           aria-valuenow={answeredCount}
-          className="h-3 flex-1 overflow-hidden rounded-full bg-ink-200/70 dark:bg-white/10"
+          className="h-4 flex-1 overflow-hidden rounded-full border-2 border-ink-900 bg-white"
         >
           <div
-            className="h-full rounded-full bg-gradient-to-r from-amber-400 to-brand-500 transition-[width] duration-500 ease-out"
+            className="h-full bg-brand-500 transition-[width] duration-500 ease-out"
             style={{ width: `${(answeredCount / questions.length) * 100}%` }}
           />
         </div>
@@ -241,7 +241,7 @@ export function PracticeSession({ questions: initialQuestions, exitHref, lockedC
       {state.status === "revealed" && (
         <div className="fixed inset-x-0 bottom-0 z-50 animate-sheet md:static md:z-auto">
           <div
-            className={`mx-auto max-w-2xl rounded-t-3xl px-5 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgb(0_0_0/0.08)] md:rounded-3xl md:pb-5 md:shadow-none ${
+            className={`mx-auto max-w-2xl rounded-t-3xl border-[2.5px] border-b-0 border-ink-900 px-5 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:rounded-3xl md:border-b-[2.5px] md:pb-5 md:shadow-[0_6px_0_var(--color-ink-900)] ${
               state.result.correct ? "bg-success-50 dark:bg-ink-900" : "bg-amber-50 dark:bg-ink-900"
             }`}
           >
@@ -260,7 +260,7 @@ export function PracticeSession({ questions: initialQuestions, exitHref, lockedC
                 {!state.result.correct && <p className="text-sm text-ink-600 dark:text-ink-300">{play("revival.body")}</p>}
               </div>
               {state.result.correct && gained > 0 && (
-                <span className="inline-flex shrink-0 animate-pop items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-sm font-bold tabular-nums text-amber-700">
+                <span className="inline-flex shrink-0 animate-pop items-center gap-1 rounded-full border-2 border-ink-900 bg-pop-yellow px-2.5 py-1 text-sm font-extrabold tabular-nums text-ink-900">
                   <Sparkles className="size-4" aria-hidden />
                   {gained === REVIVAL_XP && <span>{play("revival.double")}</span>}
                   <span>+{play("goal.xp", { count: gained })}</span>
@@ -279,8 +279,8 @@ export function PracticeSession({ questions: initialQuestions, exitHref, lockedC
               type="button"
               onClick={next}
               autoFocus
-              className={`pressable mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-2xl text-lg font-bold text-white shadow-lg ${
-                state.result.correct ? "bg-success-500 shadow-success-500/30" : "bg-amber-500 shadow-amber-500/30"
+              className={`pressable pop mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-2xl text-lg font-bold text-white ${
+                state.result.correct ? "bg-success-500" : "bg-brand-500"
               }`}
             >
               {state.index + 1 >= questions.length ? t("finish") : t("next")}

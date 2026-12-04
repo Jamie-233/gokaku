@@ -40,7 +40,7 @@ export function MistakesBoard() {
         title={t("emptyTitle")}
         body={t("emptyBody")}
         action={
-          <Link href="/jlpt" className="pressable mt-2 inline-flex h-12 items-center gap-2 rounded-full bg-brand-500 px-6 font-semibold text-white">
+          <Link href="/jlpt" className="pressable pop mt-2 inline-flex h-12 items-center gap-2 rounded-full bg-brand-500 px-6 font-semibold text-white">
             {t("startPractice")}
             <ArrowRight className="size-5" aria-hidden />
           </Link>

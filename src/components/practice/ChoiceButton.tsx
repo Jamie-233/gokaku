@@ -5,21 +5,21 @@ import { Burst } from "@/components/fx/Burst";
 export type ChoiceState = "idle" | "checking" | "correct" | "wrong" | "missed" | "dimmed";
 
 const STYLES: Record<ChoiceState, string> = {
-  idle: "bg-white ring-1 ring-ink-900/8 enabled:hover:-translate-y-0.5 enabled:hover:bg-ink-50 enabled:hover:shadow-md enabled:hover:shadow-ink-900/10 enabled:hover:ring-2 enabled:hover:ring-ink-700/60 dark:bg-ink-900 dark:ring-white/10 dark:enabled:hover:bg-white/5 dark:enabled:hover:ring-white/40",
-  checking: "bg-ink-50 ring-2 ring-ink-800 dark:bg-white/10 dark:ring-white/70",
-  correct: "bg-success-50 ring-2 ring-success-500 animate-pop dark:bg-success-500/15",
-  wrong: "bg-amber-50 ring-2 ring-amber-400 animate-shake dark:bg-amber-500/15",
-  missed: "bg-success-50 ring-2 ring-success-500/70 dark:bg-success-500/10",
-  dimmed: "bg-white opacity-45 ring-1 ring-ink-900/5 dark:bg-ink-900 dark:ring-white/5",
+  idle: "bg-white border-ink-900 shadow-[0_4px_0_var(--color-ink-900)] enabled:hover:bg-pop-yellow enabled:active:translate-y-[3px] enabled:active:shadow-[0_1px_0_var(--color-ink-900)]",
+  checking: "bg-pop-paper border-ink-900 translate-y-[3px] shadow-[0_1px_0_var(--color-ink-900)]",
+  correct: "bg-success-500 text-white border-ink-900 shadow-[0_4px_0_var(--color-ink-900)] animate-pop",
+  wrong: "bg-amber-100 border-ink-900 shadow-[0_4px_0_var(--color-ink-900)] animate-shake",
+  missed: "bg-success-50 border-success-600 border-dashed",
+  dimmed: "bg-white border-ink-900/25 opacity-55",
 };
 
 const BADGES: Record<ChoiceState, string> = {
-  idle: "bg-ink-100 text-ink-600 group-enabled:group-hover:bg-ink-800 group-enabled:group-hover:text-white dark:bg-white/10 dark:text-ink-300",
-  checking: "bg-ink-800 text-white dark:bg-white dark:text-ink-900",
-  correct: "bg-success-500 text-white",
-  wrong: "bg-amber-500 text-white",
-  missed: "bg-success-500 text-white",
-  dimmed: "bg-ink-100 text-ink-400 dark:bg-white/5",
+  idle: "border-2 border-ink-900 bg-pop-cream text-ink-900",
+  checking: "border-2 border-ink-900 bg-ink-900 text-white",
+  correct: "border-2 border-ink-900 bg-white text-success-600",
+  wrong: "border-2 border-ink-900 bg-amber-400 text-ink-900",
+  missed: "border-2 border-success-600 bg-success-500 text-white",
+  dimmed: "border-2 border-ink-900/25 bg-white text-ink-400",
 };
 
 type ChoiceButtonProps = {
@@ -40,9 +40,9 @@ export function ChoiceButton({ number, text, state, label, disabled, burstSeed, 
       disabled={disabled}
       aria-label={label}
       aria-pressed={state === "checking" || state === "correct" || state === "wrong"}
-      className={`pressable group relative flex min-h-16 w-full items-center gap-4 rounded-2xl px-4 py-3 text-start disabled:cursor-default ${STYLES[state]}`}
+      className={`group relative flex min-h-16 w-full items-center gap-4 rounded-2xl border-[2.5px] px-4 py-3 text-start font-medium transition-[transform,box-shadow,background-color] duration-100 disabled:cursor-default ${STYLES[state]}`}
     >
-      <span className={`grid size-9 shrink-0 place-items-center rounded-xl text-sm font-bold transition-colors ${BADGES[state]}`}>
+      <span className={`grid size-9 shrink-0 place-items-center rounded-xl text-sm font-extrabold transition-colors ${BADGES[state]}`}>
         {state === "checking" ? (
           <LoaderCircle className="size-4 animate-spin" aria-hidden />
         ) : state === "correct" || state === "missed" ? (

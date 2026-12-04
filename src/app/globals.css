@@ -1,46 +1,56 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme inline {
   --font-sans:
-    var(--font-vi), var(--font-jp), ui-sans-serif, system-ui, sans-serif;
+    var(--font-round), var(--font-jp), ui-rounded, ui-sans-serif, system-ui, sans-serif;
 }
 
 @theme {
-  --color-ink-50: oklch(0.985 0.003 265);
-  --color-ink-100: oklch(0.965 0.006 265);
-  --color-ink-200: oklch(0.922 0.012 265);
-  --color-ink-300: oklch(0.86 0.018 265);
-  --color-ink-400: oklch(0.7 0.025 265);
-  --color-ink-500: oklch(0.55 0.03 265);
-  --color-ink-600: oklch(0.44 0.035 265);
-  --color-ink-700: oklch(0.36 0.035 265);
-  --color-ink-800: oklch(0.27 0.03 265);
-  --color-ink-900: oklch(0.2 0.025 265);
-  --color-ink-950: oklch(0.14 0.02 265);
+  --color-ink-50: oklch(0.985 0.012 85);
+  --color-ink-100: oklch(0.96 0.018 85);
+  --color-ink-200: oklch(0.91 0.02 250);
+  --color-ink-300: oklch(0.82 0.03 255);
+  --color-ink-400: oklch(0.66 0.045 255);
+  --color-ink-500: oklch(0.52 0.055 255);
+  --color-ink-600: oklch(0.44 0.06 255);
+  --color-ink-700: oklch(0.38 0.065 255);
+  --color-ink-800: oklch(0.33 0.07 255);
+  --color-ink-900: oklch(0.31 0.068 256);
+  --color-ink-950: oklch(0.22 0.05 256);
 
-  --color-brand-50: oklch(0.97 0.02 27);
-  --color-brand-100: oklch(0.93 0.045 27);
-  --color-brand-200: oklch(0.87 0.08 27);
-  --color-brand-300: oklch(0.78 0.12 27);
-  --color-brand-400: oklch(0.68 0.16 27);
-  --color-brand-500: oklch(0.58 0.2 27);
-  --color-brand-600: oklch(0.5 0.21 27);
-  --color-brand-700: oklch(0.43 0.19 27);
-  --color-brand-800: oklch(0.36 0.15 27);
-  --color-brand-900: oklch(0.3 0.11 27);
+  --color-brand-50: oklch(0.97 0.02 22);
+  --color-brand-100: oklch(0.93 0.045 22);
+  --color-brand-200: oklch(0.87 0.08 22);
+  --color-brand-300: oklch(0.78 0.13 22);
+  --color-brand-400: oklch(0.68 0.18 22);
+  --color-brand-500: oklch(0.62 0.21 22);
+  --color-brand-600: oklch(0.56 0.21 22);
+  --color-brand-700: oklch(0.48 0.19 22);
+  --color-brand-800: oklch(0.4 0.15 22);
+  --color-brand-900: oklch(0.32 0.11 22);
 
-  --color-stamp-400: oklch(0.7 0.18 28);
-  --color-stamp-500: oklch(0.62 0.21 28);
-  --color-stamp-600: oklch(0.55 0.2 28);
+  --color-stamp-400: oklch(0.68 0.18 22);
+  --color-stamp-500: oklch(0.62 0.21 22);
+  --color-stamp-600: oklch(0.56 0.21 22);
 
-  --color-success-50: oklch(0.97 0.03 160);
-  --color-success-500: oklch(0.66 0.15 160);
-  --color-success-600: oklch(0.56 0.14 160);
-  --color-danger-50: oklch(0.97 0.02 25);
-  --color-danger-500: oklch(0.63 0.2 25);
-  --color-danger-600: oklch(0.55 0.2 25);
+  --color-pop-yellow: #ffb703;
+  --color-pop-teal: #2a9d8f;
+  --color-pop-blue: #457b9d;
+  --color-pop-cream: #fffdf7;
+  --color-pop-paper: #fff4e0;
 
-  --radius-card: 1.25rem;
+  --color-success-50: oklch(0.96 0.05 165);
+  --color-success-500: oklch(0.63 0.11 180);
+  --color-success-600: oklch(0.53 0.1 180);
+  --color-danger-50: oklch(0.97 0.02 22);
+  --color-danger-500: oklch(0.62 0.21 22);
+  --color-danger-600: oklch(0.56 0.21 22);
+
+  --font-heading: var(--font-round-heading), var(--font-round), var(--font-jp), ui-rounded, system-ui, sans-serif;
+
+  --radius-card: 1.5rem;
 
   --animate-rise: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-pop: pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
@@ -248,15 +258,16 @@
   }
 
   body {
-    background-color: var(--color-ink-50);
+    background-color: var(--color-pop-cream);
+    background-image: radial-gradient(oklch(0.62 0.21 22 / 0.1) 1.5px, transparent 1.5px);
+    background-size: 24px 24px;
     color: var(--color-ink-900);
   }
 
-  @media (prefers-color-scheme: dark) {
-    body {
-      background-color: var(--color-ink-950);
-      color: var(--color-ink-100);
-    }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
   }
 
   ruby rt {
@@ -311,13 +322,21 @@
 @utility card {
   border-radius: var(--radius-card);
   background-color: white;
-  box-shadow:
-    0 1px 2px oklch(0.2 0.025 265 / 0.06),
-    0 0 0 1px oklch(0.2 0.025 265 / 0.06);
+  border: 2.5px solid var(--color-ink-900);
+  box-shadow: 0 6px 0 var(--color-ink-900);
+}
 
-  @media (prefers-color-scheme: dark) {
-    background-color: var(--color-ink-900);
-    box-shadow: 0 0 0 1px oklch(1 0 0 / 0.07);
+@utility pop {
+  border: 2.5px solid var(--color-ink-900);
+  box-shadow: 0 5px 0 var(--color-ink-900);
+
+  &:hover:not(:disabled) {
+    filter: brightness(1.05);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 var(--color-ink-900);
   }
 }
 
