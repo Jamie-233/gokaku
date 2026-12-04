@@ -18,14 +18,14 @@ export function LocaleMenu() {
         popoverTarget="locale-menu"
         aria-label={t("label")}
         title={t("label")}
-        className="pressable grid size-10 place-items-center rounded-full text-ink-500 hover:bg-ink-100 dark:text-ink-400 dark:hover:bg-white/5"
+        className="pressable grid size-10 [anchor-name:--locale-menu] place-items-center rounded-full text-ink-500 hover:bg-ink-100 dark:text-ink-400 dark:hover:bg-white/5"
       >
         <Languages className="size-[22px]" aria-hidden />
       </button>
       <div
         id="locale-menu"
         popover="auto"
-        className="card fixed top-16 right-4 min-w-44 p-1.5"
+        className="card fixed inset-auto m-0 top-16 right-[max(1rem,calc((100vw-64rem)/2+1rem))] min-w-44 p-1.5 supports-[anchor-name:--a]:[position-anchor:--locale-menu] supports-[anchor-name:--a]:top-[calc(anchor(bottom)+0.5rem)] supports-[anchor-name:--a]:right-[anchor(right)]"
       >
         <ul className="flex flex-col">
           {routing.locales.map((locale) => (
