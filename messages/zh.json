@@ -159,6 +159,7 @@
     "changeEmail": "换一个邮箱",
     "signedInTitle": "已登录",
     "signOut": "退出登录",
+    "adminImport": "管理后台：导入题目",
     "errors": {
       "unavailable": "登录暂时不可用，请稍后再试。",
       "invalidEmail": "请输入有效的邮箱地址。",

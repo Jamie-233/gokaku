@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, Mail } from "lucide-react";
+import { LogOut, Mail, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { signOut, startOAuth } from "@/auth/actions";
@@ -9,6 +9,7 @@ import { LoginForm } from "./LoginForm";
 import { FuriganaIcon } from "./FuriganaIcon";
 import { useTranslations } from "next-intl";
 import { Hanko } from "./Hanko";
+import { Link } from "@/i18n/navigation";
 import { useFurigana } from "@/practice/useLearner";
 
 function GoogleMark() {
@@ -33,7 +34,7 @@ function FacebookMark() {
 export type AuthState =
   | { kind: "unavailable" }
   | { kind: "signedOut"; providers: OAuthProvider[]; loginFailed: boolean }
-  | { kind: "signedIn"; name: string };
+  | { kind: "signedIn"; name: string; admin: boolean };
 
 function XMark() {
   return (
@@ -124,7 +125,7 @@ function SignInPreview() {
   );
 }
 
-function SignedIn({ name }: { name: string }) {
+function SignedIn({ name, admin }: { name: string; admin: boolean }) {
   const t = useTranslations("account");
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -134,6 +135,15 @@ function SignedIn({ name }: { name: string }) {
         <h1 className="text-2xl font-extrabold tracking-tight">{t("signedInTitle")}</h1>
         <p className="mt-1 truncate text-sm text-ink-500 dark:text-ink-400">{name}</p>
       </div>
+      {admin && (
+        <Link
+          href="/admin/import"
+          className="pressable flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-brand-500 font-bold text-white"
+        >
+          <Upload className="size-5" aria-hidden />
+          {t("adminImport")}
+        </Link>
+      )}
       <button
         type="button"
         disabled={pending}
@@ -161,7 +171,7 @@ export function AccountPanel({ auth }: { auth: AuthState }) {
       <section className="card flex flex-col items-center gap-4 p-6 text-center">
         <Hanko mood={auth.kind === "signedIn" ? "happy" : "neutral"} className="size-20 animate-float text-ink-900 dark:text-white" />
         {auth.kind === "signedIn" ? (
-          <SignedIn name={auth.name} />
+          <SignedIn name={auth.name} admin={auth.admin} />
         ) : (
           <>
             <div>

@@ -159,6 +159,7 @@
     "changeEmail": "Use a different email",
     "signedInTitle": "Signed in",
     "signOut": "Sign out",
+    "adminImport": "Admin: import questions",
     "errors": {
       "unavailable": "Sign-in is unavailable right now. Please try again later.",
       "invalidEmail": "Enter a valid email address.",

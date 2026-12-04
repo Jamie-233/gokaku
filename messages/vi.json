@@ -159,6 +159,7 @@
     "changeEmail": "Dùng email khác",
     "signedInTitle": "Đã đăng nhập",
     "signOut": "Đăng xuất",
+    "adminImport": "Quản trị: nhập câu hỏi",
     "errors": {
       "unavailable": "Hiện chưa thể đăng nhập. Vui lòng thử lại sau.",
       "invalidEmail": "Vui lòng nhập email hợp lệ.",
