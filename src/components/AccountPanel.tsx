@@ -1,6 +1,7 @@
 "use client";
 
-import { LogOut, Mail, Upload } from "lucide-react";
+import { LayoutDashboard, LogOut, Mail } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { signOut, startOAuth } from "@/auth/actions";
@@ -9,7 +10,7 @@ import { LoginForm } from "./LoginForm";
 import { FuriganaIcon } from "./FuriganaIcon";
 import { useTranslations } from "next-intl";
 import { Hanko } from "./Hanko";
-import { Link } from "@/i18n/navigation";
+import { ADMIN_PATH } from "@/admin/routes";
 import { useFurigana } from "@/practice/useLearner";
 
 function GoogleMark() {
@@ -137,11 +138,11 @@ function SignedIn({ name, admin }: { name: string; admin: boolean }) {
       </div>
       {admin && (
         <Link
-          href="/admin/import"
+          href={ADMIN_PATH}
           className="pressable flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-brand-500 font-bold text-white"
         >
-          <Upload className="size-5" aria-hidden />
-          {t("adminImport")}
+          <LayoutDashboard className="size-5" aria-hidden />
+          {t("adminConsole")}
         </Link>
       )}
       <button

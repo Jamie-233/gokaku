@@ -159,7 +159,7 @@
     "changeEmail": "Dùng email khác",
     "signedInTitle": "Đã đăng nhập",
     "signOut": "Đăng xuất",
-    "adminImport": "Quản trị: nhập câu hỏi",
+    "adminConsole": "Trang quản trị",
     "errors": {
       "unavailable": "Hiện chưa thể đăng nhập. Vui lòng thử lại sau.",
       "invalidEmail": "Vui lòng nhập email hợp lệ.",
@@ -205,25 +205,90 @@
     }
   },
   "admin": {
-    "title": "Nhập câu hỏi",
-    "intro": "Tải lên các tệp CSV theo định dạng câu hỏi. Kiểm tra trước, sau đó mới nhập. Việc nhập sẽ thêm hoặc cập nhật câu hỏi theo ID và không xóa câu hỏi có sẵn.",
-    "level": "Cấp độ",
-    "files": "Tệp CSV",
-    "filesHint": "Tên tệp phải là một trong: {names}. Trong Excel, hãy lưu dưới dạng \"CSV UTF-8\".",
-    "check": "Kiểm tra",
-    "import": "Nhập",
-    "working": "Đang xử lý…",
-    "checkPassed": "Kiểm tra đạt: {questions} câu hỏi, {passages} bài đọc hoặc nhóm âm thanh, {mockEntries} mục đề thi thử. Có thể nhập.",
-    "imported": "Đã nhập {questions} câu hỏi, {passages} bài đọc hoặc nhóm âm thanh, {mockEntries} mục đề thi thử.",
-    "errors": {
-      "forbidden": "Bạn cần quyền quản trị.",
-      "unavailable": "Chưa cấu hình cơ sở dữ liệu nên không thể nhập.",
-      "failed": "Nhập thất bại. Vui lòng thử lại sau.",
-      "noFiles": "Hãy chọn ít nhất một tệp CSV.",
-      "invalidLevel": "Hãy chọn cấp độ.",
-      "unknownFile": "Tên tệp không được hỗ trợ: {file}",
-      "duplicateFile": "Cùng một tệp được tải lên hai lần: {file}",
-      "invalid": "Phát hiện {count} lỗi. Chưa nhập gì."
+    "console": "Quản trị",
+    "backToSite": "Về trang chính",
+    "timezone": "Mọi thời gian đều theo giờ Nhật (JST)",
+    "nav": {
+      "overview": "Tổng quan",
+      "questions": "Câu hỏi",
+      "import": "Nhập",
+      "users": "Người dùng"
+    },
+    "overview": {
+      "title": "Tổng quan",
+      "users": "Người dùng đã đăng ký",
+      "admins": "Quản trị viên",
+      "activeQuestions": "Câu hỏi đang dùng",
+      "inactiveQuestions": "Câu hỏi đã ngừng",
+      "attemptsWeek": "Lượt trả lời 7 ngày qua",
+      "entitlements": "Quyền truy cập còn hiệu lực",
+      "byLevel": "Câu hỏi đang dùng theo cấp độ",
+      "level": "Cấp độ",
+      "total": "Tổng",
+      "sections": {
+        "VOC": "Từ vựng",
+        "GRA": "Ngữ pháp",
+        "REA": "Đọc hiểu",
+        "LIS": "Nghe hiểu"
+      }
+    },
+    "questions": {
+      "title": "Câu hỏi",
+      "intro": "Câu hỏi trong cơ sở dữ liệu. Muốn sửa, hãy sửa CSV rồi nhập lại, đừng sửa trực tiếp ở đây.",
+      "allLevels": "Mọi cấp độ",
+      "allSections": "Mọi phần thi",
+      "filter": "Lọc",
+      "id": "ID",
+      "type": "Dạng",
+      "stem": "Đề bài",
+      "free": "Miễn phí",
+      "active": "Đang dùng",
+      "inactive": "Đã ngừng",
+      "updated": "Cập nhật",
+      "empty": "Không có câu hỏi phù hợp.",
+      "count": "{count} câu"
+    },
+    "users": {
+      "title": "Người dùng",
+      "email": "Email",
+      "provider": "Cách đăng nhập",
+      "role": "Vai trò",
+      "access": "Quyền",
+      "created": "Ngày đăng ký",
+      "lastSignIn": "Đăng nhập gần nhất",
+      "none": "Không có",
+      "admin": "Quản trị viên",
+      "user": "Người dùng",
+      "empty": "Chưa có người dùng.",
+      "count": "{count} người dùng"
+    },
+    "pager": {
+      "previous": "Trang trước",
+      "next": "Trang sau",
+      "page": "Trang {page}"
+    },
+    "unavailable": "Chưa cấu hình cơ sở dữ liệu nên không đọc được dữ liệu.",
+    "import": {
+      "title": "Nhập câu hỏi",
+      "intro": "Tải lên các tệp CSV theo định dạng câu hỏi. Kiểm tra trước, sau đó mới nhập. Việc nhập sẽ thêm hoặc cập nhật câu hỏi theo ID và không xóa câu hỏi có sẵn.",
+      "level": "Cấp độ",
+      "files": "Tệp CSV",
+      "filesHint": "Tên tệp phải là một trong: {names}. Trong Excel, hãy lưu dưới dạng \"CSV UTF-8\".",
+      "check": "Kiểm tra",
+      "import": "Nhập",
+      "working": "Đang xử lý…",
+      "checkPassed": "Kiểm tra đạt: {questions} câu hỏi, {passages} bài đọc hoặc nhóm âm thanh, {mockEntries} mục đề thi thử. Có thể nhập.",
+      "imported": "Đã nhập {questions} câu hỏi, {passages} bài đọc hoặc nhóm âm thanh, {mockEntries} mục đề thi thử.",
+      "errors": {
+        "forbidden": "Bạn cần quyền quản trị.",
+        "unavailable": "Chưa cấu hình cơ sở dữ liệu nên không thể nhập.",
+        "failed": "Nhập thất bại. Vui lòng thử lại sau.",
+        "noFiles": "Hãy chọn ít nhất một tệp CSV.",
+        "invalidLevel": "Hãy chọn cấp độ.",
+        "unknownFile": "Tên tệp không được hỗ trợ: {file}",
+        "duplicateFile": "Cùng một tệp được tải lên hai lần: {file}",
+        "invalid": "Phát hiện {count} lỗi. Chưa nhập gì."
+      }
     }
   },
   "legal": {

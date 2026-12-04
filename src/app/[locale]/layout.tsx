@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Be_Vietnam_Pro, Noto_Sans_JP } from "next/font/google";
 import Script from "next/script";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -11,20 +10,8 @@ import { SHARE_IMAGE } from "@/seo/metadata";
 import { SITE_URL } from "@/seo/site";
 import { resolveLocale } from "@/i18n/locale";
 import { routing } from "@/i18n/routing";
+import { FONT_VARIABLES } from "../fonts";
 import "../globals.css";
-
-const vietnameseFont = Be_Vietnam_Pro({
-  subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-vi",
-});
-
-const japaneseFont = Noto_Sans_JP({
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
-  variable: "--font-jp",
-  preload: false,
-});
 
 export const viewport: Viewport = {
   themeColor: [
@@ -61,7 +48,7 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale}
-      className={`${vietnameseFont.variable} ${japaneseFont.variable}`}
+      className={FONT_VARIABLES}
     >
       <body className="min-h-dvh font-sans antialiased">
         <NextIntlClientProvider>

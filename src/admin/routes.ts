@@ -1,0 +1,23 @@
+import { isLanguageCode } from "@/i18n/languages";
+
+export const ADMIN_PATH = "/admin";
+
+export const ADMIN_SECTIONS = [
+  { key: "overview", href: ADMIN_PATH },
+  { key: "questions", href: `${ADMIN_PATH}/questions` },
+  { key: "import", href: `${ADMIN_PATH}/import` },
+  { key: "users", href: `${ADMIN_PATH}/users` },
+] as const;
+
+export type AdminSection = (typeof ADMIN_SECTIONS)[number]["key"];
+
+export function isAdminPath(pathname: string): boolean {
+  return pathname === ADMIN_PATH || pathname.startsWith(`${ADMIN_PATH}/`);
+}
+
+export function legacyAdminTarget(pathname: string): string | null {
+  const [, locale, ...rest] = pathname.split("/");
+  if (!locale || !isLanguageCode(locale)) return null;
+  const remainder = `/${rest.join("/")}`;
+  return isAdminPath(remainder) ? remainder : null;
+}

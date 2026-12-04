@@ -159,7 +159,7 @@
     "changeEmail": "换一个邮箱",
     "signedInTitle": "已登录",
     "signOut": "退出登录",
-    "adminImport": "管理后台：导入题目",
+    "adminConsole": "管理后台",
     "errors": {
       "unavailable": "登录暂时不可用，请稍后再试。",
       "invalidEmail": "请输入有效的邮箱地址。",
@@ -205,25 +205,90 @@
     }
   },
   "admin": {
-    "title": "导入题目",
-    "intro": "上传按题目数据格式编写的 CSV。先检查，通过后再导入。导入按题目 ID 新增或更新，不会删除已有题目。",
-    "level": "级别",
-    "files": "CSV 文件",
-    "filesHint": "文件名必须是：{names}。Excel 请另存为「CSV UTF-8」。",
-    "check": "检查",
-    "import": "导入",
-    "working": "处理中…",
-    "checkPassed": "检查通过：{questions} 题、{passages} 个文章或音频组、{mockEntries} 条组卷。可以导入。",
-    "imported": "已导入：{questions} 题、{passages} 个文章或音频组、{mockEntries} 条组卷。",
-    "errors": {
-      "forbidden": "没有管理员权限。",
-      "unavailable": "数据库未配置，无法导入。",
-      "failed": "导入失败，请稍后再试。",
-      "noFiles": "请选择至少一个 CSV 文件。",
-      "invalidLevel": "请选择级别。",
-      "unknownFile": "不支持的文件名：{file}",
-      "duplicateFile": "同一个文件上传了两次：{file}",
-      "invalid": "发现 {count} 个错误，没有导入。"
+    "console": "管理后台",
+    "backToSite": "返回网站",
+    "timezone": "时间均为日本时间（JST）",
+    "nav": {
+      "overview": "概览",
+      "questions": "题目",
+      "import": "导入",
+      "users": "用户"
+    },
+    "overview": {
+      "title": "概览",
+      "users": "注册用户",
+      "admins": "管理员",
+      "activeQuestions": "上线题目",
+      "inactiveQuestions": "已停用题目",
+      "attemptsWeek": "近 7 天作答",
+      "entitlements": "有效权限",
+      "byLevel": "各级别上线题目",
+      "level": "级别",
+      "total": "合计",
+      "sections": {
+        "VOC": "文字・語彙",
+        "GRA": "文法",
+        "REA": "読解",
+        "LIS": "聴解"
+      }
+    },
+    "questions": {
+      "title": "题目",
+      "intro": "数据库中的题目。修改请改 CSV 后重新导入，不要在这里直接改。",
+      "allLevels": "全部级别",
+      "allSections": "全部题型",
+      "filter": "筛选",
+      "id": "ID",
+      "type": "题型",
+      "stem": "题干",
+      "free": "免费",
+      "active": "上线",
+      "inactive": "停用",
+      "updated": "更新时间",
+      "empty": "没有符合条件的题目。",
+      "count": "共 {count} 题"
+    },
+    "users": {
+      "title": "用户",
+      "email": "邮箱",
+      "provider": "登录方式",
+      "role": "角色",
+      "access": "权限",
+      "created": "注册时间",
+      "lastSignIn": "最近登录",
+      "none": "无",
+      "admin": "管理员",
+      "user": "普通用户",
+      "empty": "还没有用户。",
+      "count": "共 {count} 人"
+    },
+    "pager": {
+      "previous": "上一页",
+      "next": "下一页",
+      "page": "第 {page} 页"
+    },
+    "unavailable": "数据库未配置，无法读取数据。",
+    "import": {
+      "title": "导入题目",
+      "intro": "上传按题目数据格式编写的 CSV。先检查，通过后再导入。导入按题目 ID 新增或更新，不会删除已有题目。",
+      "level": "级别",
+      "files": "CSV 文件",
+      "filesHint": "文件名必须是：{names}。Excel 请另存为「CSV UTF-8」。",
+      "check": "检查",
+      "import": "导入",
+      "working": "处理中…",
+      "checkPassed": "检查通过：{questions} 题、{passages} 个文章或音频组、{mockEntries} 条组卷。可以导入。",
+      "imported": "已导入：{questions} 题、{passages} 个文章或音频组、{mockEntries} 条组卷。",
+      "errors": {
+        "forbidden": "没有管理员权限。",
+        "unavailable": "数据库未配置，无法导入。",
+        "failed": "导入失败，请稍后再试。",
+        "noFiles": "请选择至少一个 CSV 文件。",
+        "invalidLevel": "请选择级别。",
+        "unknownFile": "不支持的文件名：{file}",
+        "duplicateFile": "同一个文件上传了两次：{file}",
+        "invalid": "发现 {count} 个错误，没有导入。"
+      }
     }
   },
   "legal": {

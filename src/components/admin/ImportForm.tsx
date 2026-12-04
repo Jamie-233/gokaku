@@ -10,7 +10,7 @@ import { LEVELS } from "@/domain/jlpt";
 type Mode = "check" | "import";
 
 export function ImportForm() {
-  const t = useTranslations("admin");
+  const t = useTranslations("admin.import");
   const formRef = useRef<HTMLFormElement>(null);
   const [report, setReport] = useState<ImportReport | null>(null);
   const [checked, setChecked] = useState(false);
@@ -82,7 +82,7 @@ export function ImportForm() {
 }
 
 function ReportView({ report }: { report: ImportReport }) {
-  const t = useTranslations("admin");
+  const t = useTranslations("admin.import");
   if (report.ok) {
     return (
       <div role="status" className="card flex items-start gap-3 p-5">

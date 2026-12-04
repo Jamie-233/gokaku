@@ -159,7 +159,7 @@
     "changeEmail": "Use a different email",
     "signedInTitle": "Signed in",
     "signOut": "Sign out",
-    "adminImport": "Admin: import questions",
+    "adminConsole": "Admin console",
     "errors": {
       "unavailable": "Sign-in is unavailable right now. Please try again later.",
       "invalidEmail": "Enter a valid email address.",
@@ -205,25 +205,90 @@
     }
   },
   "admin": {
-    "title": "Import questions",
-    "intro": "Upload CSV files in the question format. Check them first, then import. Importing adds or updates questions by ID and never deletes existing ones.",
-    "level": "Level",
-    "files": "CSV files",
-    "filesHint": "File names must be one of: {names}. In Excel, save as \"CSV UTF-8\".",
-    "check": "Check",
-    "import": "Import",
-    "working": "Working…",
-    "checkPassed": "Check passed: {questions} questions, {passages} passages or audio groups, {mockEntries} mock entries. Ready to import.",
-    "imported": "Imported {questions} questions, {passages} passages or audio groups, {mockEntries} mock entries.",
-    "errors": {
-      "forbidden": "You need admin access.",
-      "unavailable": "The database is not configured, so nothing can be imported.",
-      "failed": "The import failed. Please try again later.",
-      "noFiles": "Choose at least one CSV file.",
-      "invalidLevel": "Choose a level.",
-      "unknownFile": "Unsupported file name: {file}",
-      "duplicateFile": "The same file was uploaded twice: {file}",
-      "invalid": "Found {count} errors. Nothing was imported."
+    "console": "Admin",
+    "backToSite": "Back to site",
+    "timezone": "All times are Japan time (JST)",
+    "nav": {
+      "overview": "Overview",
+      "questions": "Questions",
+      "import": "Import",
+      "users": "Users"
+    },
+    "overview": {
+      "title": "Overview",
+      "users": "Registered users",
+      "admins": "Admins",
+      "activeQuestions": "Live questions",
+      "inactiveQuestions": "Retired questions",
+      "attemptsWeek": "Answers, last 7 days",
+      "entitlements": "Active entitlements",
+      "byLevel": "Live questions by level",
+      "level": "Level",
+      "total": "Total",
+      "sections": {
+        "VOC": "Vocabulary",
+        "GRA": "Grammar",
+        "REA": "Reading",
+        "LIS": "Listening"
+      }
+    },
+    "questions": {
+      "title": "Questions",
+      "intro": "Questions in the database. To change one, edit the CSV and import it again instead of editing here.",
+      "allLevels": "All levels",
+      "allSections": "All sections",
+      "filter": "Filter",
+      "id": "ID",
+      "type": "Type",
+      "stem": "Stem",
+      "free": "Free",
+      "active": "Live",
+      "inactive": "Retired",
+      "updated": "Updated",
+      "empty": "No questions match.",
+      "count": "{count} questions"
+    },
+    "users": {
+      "title": "Users",
+      "email": "Email",
+      "provider": "Sign-in",
+      "role": "Role",
+      "access": "Access",
+      "created": "Joined",
+      "lastSignIn": "Last sign-in",
+      "none": "None",
+      "admin": "Admin",
+      "user": "User",
+      "empty": "No users yet.",
+      "count": "{count} users"
+    },
+    "pager": {
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {page}"
+    },
+    "unavailable": "The database is not configured, so no data can be read.",
+    "import": {
+      "title": "Import questions",
+      "intro": "Upload CSV files in the question format. Check them first, then import. Importing adds or updates questions by ID and never deletes existing ones.",
+      "level": "Level",
+      "files": "CSV files",
+      "filesHint": "File names must be one of: {names}. In Excel, save as \"CSV UTF-8\".",
+      "check": "Check",
+      "import": "Import",
+      "working": "Working…",
+      "checkPassed": "Check passed: {questions} questions, {passages} passages or audio groups, {mockEntries} mock entries. Ready to import.",
+      "imported": "Imported {questions} questions, {passages} passages or audio groups, {mockEntries} mock entries.",
+      "errors": {
+        "forbidden": "You need admin access.",
+        "unavailable": "The database is not configured, so nothing can be imported.",
+        "failed": "The import failed. Please try again later.",
+        "noFiles": "Choose at least one CSV file.",
+        "invalidLevel": "Choose a level.",
+        "unknownFile": "Unsupported file name: {file}",
+        "duplicateFile": "The same file was uploaded twice: {file}",
+        "invalid": "Found {count} errors. Nothing was imported."
+      }
     }
   },
   "legal": {

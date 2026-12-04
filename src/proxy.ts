@@ -1,6 +1,7 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import createMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
+import { isAdminPath, legacyAdminTarget } from "./admin/routes";
 import { supabaseConfig } from "./auth/config";
 import { routing } from "./i18n/routing";
 
@@ -38,8 +39,14 @@ export default async function proxy(request: NextRequest) {
     url.port = "";
     return NextResponse.redirect(url, 308);
   }
+  const legacyAdmin = legacyAdminTarget(request.nextUrl.pathname);
+  if (legacyAdmin) {
+    const url = request.nextUrl.clone();
+    url.pathname = legacyAdmin;
+    return NextResponse.redirect(url, 308);
+  }
   const refreshed = await refreshSession(request);
-  const response = handleI18nRouting(request);
+  const response = isAdminPath(request.nextUrl.pathname) ? NextResponse.next({ request }) : handleI18nRouting(request);
   for (const { name, value, options } of refreshed) response.cookies.set(name, value, options);
   return response;
 }
