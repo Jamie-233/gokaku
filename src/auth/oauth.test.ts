@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { enabledProviders, parseProvider, safeNextPath } from "./oauth";
+import { enabledProviders, parseProvider, safeNextPath, unreportedProviders } from "./oauth";
 
 describe("enabledProviders", () => {
   it("keeps supported providers that Supabase reports as enabled, in display order", () => {
@@ -15,6 +15,16 @@ describe("enabledProviders", () => {
 
   it.each([null, {}, { external: null }, "x"])("is empty for %j", (settings) => {
     expect(enabledProviders(settings)).toEqual([]);
+  });
+});
+
+describe("unreportedProviders", () => {
+  it("lists supported providers the settings leave out", () => {
+    expect(unreportedProviders({ external: { google: true, facebook: false } })).toEqual(["x"]);
+  });
+
+  it("lists every supported provider when the settings are unreadable", () => {
+    expect(unreportedProviders(null)).toEqual(["google", "facebook", "x"]);
   });
 });
 

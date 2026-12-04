@@ -7,11 +7,20 @@ export function parseProvider(raw: unknown): OAuthProvider | null {
   return OAUTH_PROVIDERS.find((provider) => provider === raw) ?? null;
 }
 
-export function enabledProviders(settings: unknown): OAuthProvider[] {
-  if (typeof settings !== "object" || settings === null) return [];
+function externalSettings(settings: unknown): Record<string, unknown> {
+  if (typeof settings !== "object" || settings === null) return {};
   const external = (settings as { external?: unknown }).external;
-  if (typeof external !== "object" || external === null) return [];
-  return OAUTH_PROVIDERS.filter((provider) => (external as Record<string, unknown>)[provider] === true);
+  return typeof external === "object" && external !== null ? (external as Record<string, unknown>) : {};
+}
+
+export function enabledProviders(settings: unknown): OAuthProvider[] {
+  const external = externalSettings(settings);
+  return OAUTH_PROVIDERS.filter((provider) => external[provider] === true);
+}
+
+export function unreportedProviders(settings: unknown): OAuthProvider[] {
+  const external = externalSettings(settings);
+  return OAUTH_PROVIDERS.filter((provider) => !(provider in external));
 }
 
 export function safeNextPath(raw: unknown): string {
