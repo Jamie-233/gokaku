@@ -1,9 +1,20 @@
 "use server";
 
+import type { AuthError } from "@supabase/supabase-js";
 import { createSupabaseServer } from "./server";
 import { parseCode, parseEmail } from "./input";
+import { parseProvider, safeNextPath } from "./oauth";
+import { headers } from "next/headers";
 
-export type AuthResult = { ok: true } | { ok: false; error: "unavailable" | "invalidEmail" | "invalidCode" | "failed" };
+export type AuthResult =
+  | { ok: true }
+  | { ok: false; error: "unavailable" | "invalidEmail" | "invalidCode" | "rateLimited" | "failed" };
+
+function sendFailure(error: AuthError): AuthResult {
+  if (error.status === 429) return { ok: false, error: "rateLimited" };
+  console.error(`sign-in code request failed: ${error.code ?? "unknown"} (${error.status ?? "no status"})`);
+  return { ok: false, error: "failed" };
+}
 
 export async function sendCode(rawEmail: unknown): Promise<AuthResult> {
   const email = parseEmail(rawEmail);
@@ -11,7 +22,7 @@ export async function sendCode(rawEmail: unknown): Promise<AuthResult> {
   const supabase = await createSupabaseServer();
   if (!supabase) return { ok: false, error: "unavailable" };
   const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
-  return error ? { ok: false, error: "failed" } : { ok: true };
+  return error ? sendFailure(error) : { ok: true };
 }
 
 export async function verifyCode(rawEmail: unknown, rawCode: unknown): Promise<AuthResult> {
@@ -22,10 +33,33 @@ export async function verifyCode(rawEmail: unknown, rawCode: unknown): Promise<A
   const supabase = await createSupabaseServer();
   if (!supabase) return { ok: false, error: "unavailable" };
   const { error } = await supabase.auth.verifyOtp({ email, token: code, type: "email" });
+  if (error?.status === 429) return { ok: false, error: "rateLimited" };
   return error ? { ok: false, error: "invalidCode" } : { ok: true };
 }
 
 export async function signOut(): Promise<void> {
   const supabase = await createSupabaseServer();
   await supabase?.auth.signOut();
+}
+
+export type OAuthStart = { ok: true; url: string } | { ok: false; error: "unavailable" | "failed" };
+
+export async function startOAuth(rawProvider: unknown, rawNext: unknown): Promise<OAuthStart> {
+  const provider = parseProvider(rawProvider);
+  const supabase = await createSupabaseServer();
+  if (!provider || !supabase) return { ok: false, error: "unavailable" };
+  const requestHeaders = await headers();
+  const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
+  const protocol = requestHeaders.get("x-forwarded-proto") ?? "https";
+  const callback = new URL(`${protocol}://${host}/api/auth/callback`);
+  callback.searchParams.set("next", safeNextPath(rawNext));
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider,
+    options: { redirectTo: callback.toString(), skipBrowserRedirect: true },
+  });
+  if (error || !data.url) {
+    console.error(`oauth start failed: ${provider} ${error?.code ?? "no url"}`);
+    return { ok: false, error: "failed" };
+  }
+  return { ok: true, url: data.url };
 }

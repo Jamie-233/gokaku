@@ -155,9 +155,7 @@
     "settings": "Cài đặt",
     "furigana": "Hiện furigana",
     "code": "Mã xác nhận",
-    "codePlaceholder": "Mã 6 chữ số",
     "codeSent": "Mã đã được gửi tới {email}. Hãy kiểm tra hộp thư.",
-    "verify": "Đăng nhập",
     "changeEmail": "Dùng email khác",
     "signedInTitle": "Đã đăng nhập",
     "signOut": "Đăng xuất",
@@ -165,8 +163,12 @@
       "unavailable": "Hiện chưa thể đăng nhập. Vui lòng thử lại sau.",
       "invalidEmail": "Vui lòng nhập email hợp lệ.",
       "invalidCode": "Mã không đúng hoặc đã hết hạn.",
-      "failed": "Không gửi được mã. Vui lòng thử lại sau."
-    }
+      "failed": "Không gửi được mã. Vui lòng thử lại sau.",
+      "rateLimited": "Bạn thao tác quá nhanh. Vui lòng đợi một phút rồi thử lại.",
+      "oauthFailed": "Đăng nhập bằng tài khoản đó chưa hoàn tất. Hãy thử lại hoặc dùng email."
+    },
+    "resend": "Gửi lại mã",
+    "twitter": "Tiếp tục với X"
   },
   "daily": {
     "goal": "Mục tiêu hôm nay",

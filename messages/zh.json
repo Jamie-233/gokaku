@@ -155,9 +155,7 @@
     "settings": "设置",
     "furigana": "显示假名注音",
     "code": "验证码",
-    "codePlaceholder": "6 位数字",
     "codeSent": "验证码已发送到 {email}，请查看邮箱。",
-    "verify": "登录",
     "changeEmail": "换一个邮箱",
     "signedInTitle": "已登录",
     "signOut": "退出登录",
@@ -165,8 +163,12 @@
       "unavailable": "登录暂时不可用，请稍后再试。",
       "invalidEmail": "请输入有效的邮箱地址。",
       "invalidCode": "验证码不正确或已过期。",
-      "failed": "发送失败，请稍后再试。"
-    }
+      "failed": "发送失败，请稍后再试。",
+      "rateLimited": "请求太频繁，请等一分钟再试。",
+      "oauthFailed": "第三方登录没有完成，请重试或使用邮箱登录。"
+    },
+    "resend": "重新发送",
+    "twitter": "使用 X 继续"
   },
   "daily": {
     "goal": "今日目标",
