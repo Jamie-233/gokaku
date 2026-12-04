@@ -3,10 +3,14 @@ import { enabledProviders, parseProvider, safeNextPath } from "./oauth";
 
 describe("enabledProviders", () => {
   it("keeps supported providers that Supabase reports as enabled, in display order", () => {
-    expect(enabledProviders({ external: { twitter: true, google: true, facebook: false, github: true } })).toEqual([
+    expect(enabledProviders({ external: { x: true, google: true, facebook: false, github: true } })).toEqual([
       "google",
-      "twitter",
+      "x",
     ]);
+  });
+
+  it("ignores the deprecated OAuth 1.0a twitter provider", () => {
+    expect(enabledProviders({ external: { twitter: true } })).toEqual([]);
   });
 
   it.each([null, {}, { external: null }, "x"])("is empty for %j", (settings) => {

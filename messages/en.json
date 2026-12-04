@@ -169,7 +169,7 @@
     },
     "resend": "Resend code",
     "resendIn": "Resend in {seconds}s",
-    "twitter": "Continue with X"
+    "x": "Continue with X"
   },
   "daily": {
     "goal": "Today's goal",

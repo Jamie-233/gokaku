@@ -169,7 +169,7 @@
     },
     "resend": "重新发送",
     "resendIn": "{seconds} 秒后可重新发送",
-    "twitter": "使用 X 继续"
+    "x": "使用 X 继续"
   },
   "daily": {
     "goal": "今日目标",

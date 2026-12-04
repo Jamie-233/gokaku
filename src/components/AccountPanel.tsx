@@ -46,7 +46,7 @@ function XMark() {
 const PROVIDER_MARKS: Record<OAuthProvider, () => React.JSX.Element> = {
   google: GoogleMark,
   facebook: FacebookMark,
-  twitter: XMark,
+  x: XMark,
 };
 
 function OAuthButtons({ providers }: { providers: OAuthProvider[] }) {

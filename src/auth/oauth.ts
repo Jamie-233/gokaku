@@ -1,4 +1,4 @@
-export const OAUTH_PROVIDERS = ["google", "facebook", "twitter"] as const;
+export const OAUTH_PROVIDERS = ["google", "facebook", "x"] as const;
 export type OAuthProvider = (typeof OAUTH_PROVIDERS)[number];
 
 const FALLBACK_PATH = "/account";
