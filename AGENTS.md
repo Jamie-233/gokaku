@@ -33,7 +33,7 @@ JLPT（日本語能力試験）备考网站。以后会扩展到其他考试（�
 - 题目永不物理删除。不再使用的题设 `is_active = false`，以保证用户的做题记录、错题本和成绩不失效。
 - mp3 不提交到 Git，单独上传到 R2，文件名与 ID 对应。
 - 在 Supabase Studio 里直接改的内容，必须同步回 CSV，否则下次导入会被覆盖。
-- 暂不做管理后台。以后需要时做 `/admin`，仅限 admin 角色访问。
+- 管理后台 `/[locale]/admin/import`：仅 `profiles.role = admin` 可见，上传同一格式的 CSV，校验通过后按 ID upsert。后台导入的题不在仓库里，ID 不要和 `content/` 中的题重复，否则下次 CI 导入会覆盖。
 
 ## 权限模型
 - `entitlements` 表：user_id × scope（`all` | `level:n3` | `mock:n3-01` …）× expires_at（单次永久购买为 null）
