@@ -193,6 +193,14 @@
     "level": {
       "title": "Luyện thi JLPT {level}",
       "description": "Bài luyện JLPT {level}: từ vựng, ngữ pháp, đọc hiểu và nghe hiểu, có đáp án và giải thích."
+    },
+    "privacy": {
+      "title": "Chính sách bảo mật · gokaku.me",
+      "description": "gokaku.me thu thập thông tin gì, sử dụng và lưu trữ ra sao, và quyền của bạn."
+    },
+    "terms": {
+      "title": "Điều khoản dịch vụ · gokaku.me",
+      "description": "Điều khoản sử dụng trang luyện thi JLPT gokaku.me."
     }
   },
   "admin": {
@@ -215,6 +223,85 @@
       "unknownFile": "Tên tệp không được hỗ trợ: {file}",
       "duplicateFile": "Cùng một tệp được tải lên hai lần: {file}",
       "invalid": "Phát hiện {count} lỗi. Chưa nhập gì."
+    }
+  },
+  "legal": {
+    "footer": {
+      "privacy": "Chính sách bảo mật",
+      "terms": "Điều khoản"
+    },
+    "updated": "Cập nhật: {date}",
+    "privacy": {
+      "title": "Chính sách bảo mật",
+      "intro": "gokaku.me (\"chúng tôi\") là trang web luyện thi JLPT. Chính sách này giải thích chúng tôi thu thập thông tin gì, sử dụng ra sao và bạn có những quyền gì.",
+      "sections": {
+        "collect": {
+          "title": "Thông tin chúng tôi thu thập",
+          "body": "Thông tin tài khoản: khi bạn đăng nhập bằng mã gửi qua email, chúng tôi lưu địa chỉ email của bạn. Khi bạn đăng nhập bằng Google, Facebook hoặc X, chúng tôi nhận địa chỉ email, tên và đường dẫn ảnh đại diện mà dịch vụ đó cung cấp. Chúng tôi không bao giờ nhận mật khẩu của bạn.\n\nDữ liệu học tập: câu trả lời, câu sai và tiến độ ôn tập của bạn. Hiện tại dữ liệu này được lưu trong trình duyệt của bạn. Sau khi bạn đăng nhập, chúng tôi có thể lưu dữ liệu lên máy chủ để đồng bộ giữa các thiết bị.\n\nThống kê truy cập: chúng tôi dùng Vercel Web Analytics để đếm lượt xem trang. Công cụ này không dùng cookie, chỉ cung cấp số liệu tổng hợp và không dùng để nhận diện cá nhân.\n\nThông tin thanh toán: khi các gói trả phí ra mắt, việc thanh toán do Stripe xử lý. Chúng tôi không lưu số thẻ của bạn."
+        },
+        "use": {
+          "title": "Cách chúng tôi sử dụng thông tin",
+          "body": "Chúng tôi dùng thông tin này để cung cấp chức năng đăng nhập và tài khoản, lưu và đồng bộ tiến độ học, gửi mã đăng nhập, cải thiện nội dung và chức năng của trang, và khi các gói trả phí ra mắt, để xử lý thanh toán và quyền hội viên.\n\nChúng tôi không bán thông tin cá nhân của bạn và không dùng nó cho quảng cáo."
+        },
+        "storage": {
+          "title": "Lưu trữ và nhà cung cấp",
+          "body": "Chúng tôi dùng các nhà cung cấp sau để xử lý dữ liệu: Supabase (cơ sở dữ liệu và đăng nhập, máy chủ tại Tokyo, Nhật Bản), Vercel (lưu trữ trang web và thống kê truy cập), Resend (gửi email đăng nhập, máy chủ tại Tokyo, Nhật Bản), và Google, Facebook, X chỉ khi bạn chọn đăng nhập bằng các dịch vụ đó. Khi các gói trả phí ra mắt, Stripe xử lý thanh toán.\n\nDữ liệu được truyền qua kết nối mã hóa. Mỗi bảng trong cơ sở dữ liệu đều bật kiểm soát truy cập theo dòng, nên bạn chỉ đọc được dữ liệu của chính mình."
+        },
+        "cookies": {
+          "title": "Cookie",
+          "body": "Chúng tôi chỉ dùng các cookie cần thiết để trang web hoạt động: cookie phiên giữ trạng thái đăng nhập và cookie ngôn ngữ ghi nhớ ngôn ngữ giao diện bạn chọn. Chúng tôi không dùng cookie quảng cáo hay cookie theo dõi giữa các trang."
+        },
+        "rights": {
+          "title": "Quyền của bạn",
+          "body": "Bạn có thể đăng xuất bất cứ lúc nào và có thể xóa dữ liệu trình duyệt để xóa lịch sử học lưu trên thiết bị.\n\nNếu bạn muốn xem, xuất hoặc xóa tài khoản và dữ liệu trên máy chủ, hãy gửi email tới {email}, chúng tôi sẽ xử lý sớm nhất có thể. Khi xóa tài khoản, chúng tôi xóa thông tin tài khoản và dữ liệu học tập của bạn, trừ các hồ sơ thanh toán mà pháp luật yêu cầu lưu giữ."
+        },
+        "changes": {
+          "title": "Thay đổi chính sách",
+          "body": "Khi chính sách này thay đổi, chúng tôi sẽ cập nhật ngày ở đầu trang. Những thay đổi quan trọng sẽ được thông báo trên trang web."
+        },
+        "contact": {
+          "title": "Liên hệ",
+          "body": "Nếu bạn có câu hỏi về chính sách này, hãy liên hệ {email}."
+        }
+      }
+    },
+    "terms": {
+      "title": "Điều khoản dịch vụ",
+      "intro": "Khi sử dụng gokaku.me (\"dịch vụ\"), bạn đồng ý với các điều khoản sau.",
+      "sections": {
+        "service": {
+          "title": "Dịch vụ",
+          "body": "Dịch vụ cung cấp câu hỏi luyện tập, lời giải thích và chức năng theo dõi tiến độ cho Kỳ thi Năng lực Nhật ngữ (JLPT). Câu hỏi và lời giải thích là nội dung gốc của trang.\n\nDịch vụ không liên kết với Quỹ Giao lưu Quốc tế Nhật Bản, Hiệp hội Hỗ trợ Giáo dục Quốc tế Nhật Bản (JEES) hay đơn vị tổ chức JLPT. \"JLPT\" và \"日本語能力試験\" là tên thuộc về chủ sở hữu tương ứng."
+        },
+        "account": {
+          "title": "Tài khoản",
+          "body": "Bạn có thể đăng nhập bằng địa chỉ email hợp lệ hoặc tài khoản bên thứ ba. Tài khoản chỉ dành cho riêng bạn, không chia sẻ cho người khác. Bạn chịu trách nhiệm về mọi hoạt động diễn ra qua tài khoản của mình."
+        },
+        "use": {
+          "title": "Quy tắc sử dụng",
+          "body": "Không sao chép, thu thập tự động, đăng lại hoặc chia sẻ công khai câu hỏi, lời giải thích và âm thanh của dịch vụ. Không truy cập hàng loạt bằng chương trình tự động, không gây cản trở hoạt động của dịch vụ và không mạo danh người khác.\n\nNếu vi phạm các quy tắc này, chúng tôi có thể tạm ngừng hoặc đóng tài khoản của bạn."
+        },
+        "content": {
+          "title": "Quyền đối với nội dung",
+          "body": "Câu hỏi, lời giải thích, âm thanh, thiết kế và logo trong dịch vụ thuộc về gokaku.me. Bạn có thể dùng chúng cho việc học của cá nhân, nhưng không dùng cho mục đích thương mại hay phân phối lại."
+        },
+        "paid": {
+          "title": "Gói trả phí",
+          "body": "Chúng tôi dự định cung cấp gói hội viên trả phí và mua một lần. Khi các gói trả phí ra mắt, giá cùng quy định gia hạn, hủy và hoàn tiền sẽ được bổ sung vào điều khoản này và hiển thị rõ ràng trước khi bạn mua."
+        },
+        "disclaimer": {
+          "title": "Miễn trừ trách nhiệm",
+          "body": "Chúng tôi cố gắng bảo đảm nội dung chính xác, nhưng không bảo đảm nội dung hoàn toàn không có lỗi hay việc dùng dịch vụ chắc chắn giúp bạn thi đỗ. Điểm và kết quả đỗ/trượt của đề thi thử chỉ mang tính tham khảo, không phải kết quả chính thức.\n\nDịch vụ được cung cấp theo hiện trạng. Trong phạm vi pháp luật cho phép, chúng tôi không chịu trách nhiệm về thiệt hại gián tiếp do việc sử dụng hoặc không thể sử dụng dịch vụ."
+        },
+        "changes": {
+          "title": "Thay đổi điều khoản",
+          "body": "Chúng tôi có thể thay đổi dịch vụ hoặc điều khoản này. Khi điều khoản thay đổi, chúng tôi sẽ cập nhật ngày ở đầu trang và thông báo những thay đổi quan trọng trên trang web. Nếu bạn tiếp tục sử dụng dịch vụ sau khi thay đổi, bạn đồng ý với điều khoản mới."
+        },
+        "contact": {
+          "title": "Liên hệ",
+          "body": "Nếu có câu hỏi, hãy liên hệ {email}."
+        }
+      }
     }
   }
 }

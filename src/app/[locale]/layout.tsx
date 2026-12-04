@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { BottomNav } from "@/components/BottomNav";
 import { EasterEggs } from "@/components/EasterEggs";
 import { SiteHeader } from "@/components/SiteNav";
+import { SiteFooter } from "@/components/SiteFooter";
 import { SHARE_IMAGE } from "@/seo/metadata";
 import { SITE_URL } from "@/seo/site";
 import { resolveLocale } from "@/i18n/locale";
@@ -67,6 +68,7 @@ export default async function LocaleLayout({
           <SiteHeader />
           <main className="mx-auto max-w-5xl px-4 pt-6 pb-28 md:pb-16">
             {children}
+            <SiteFooter />
           </main>
           <BottomNav />
           <EasterEggs />

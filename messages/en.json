@@ -193,6 +193,14 @@
     "level": {
       "title": "JLPT {level} practice",
       "description": "JLPT {level} practice for vocabulary, grammar, reading and listening, with answers and explanations after you respond."
+    },
+    "privacy": {
+      "title": "Privacy Policy · gokaku.me",
+      "description": "What gokaku.me collects, how it is used and stored, and your rights."
+    },
+    "terms": {
+      "title": "Terms of Service · gokaku.me",
+      "description": "The terms for using the gokaku.me JLPT practice site."
     }
   },
   "admin": {
@@ -215,6 +223,85 @@
       "unknownFile": "Unsupported file name: {file}",
       "duplicateFile": "The same file was uploaded twice: {file}",
       "invalid": "Found {count} errors. Nothing was imported."
+    }
+  },
+  "legal": {
+    "footer": {
+      "privacy": "Privacy",
+      "terms": "Terms"
+    },
+    "updated": "Last updated: {date}",
+    "privacy": {
+      "title": "Privacy Policy",
+      "intro": "gokaku.me (\"we\") is a JLPT practice website. This policy explains what we collect, how we use it and what rights you have.",
+      "sections": {
+        "collect": {
+          "title": "What we collect",
+          "body": "Account information: when you sign in with an email code, we store your email address. When you sign in with Google, Facebook or X, we receive the email address, name and avatar link that service provides. We never receive your password.\n\nLearning data: your answers, mistakes and review progress. For now this is stored in your browser. Once you sign in, we may store it on our servers so it syncs across your devices.\n\nUsage statistics: we use Vercel Web Analytics to count page views. It uses no cookies, reports only aggregate numbers and is not used to identify you.\n\nPayment information: once paid plans open, payments are handled by Stripe. We do not store your card number."
+        },
+        "use": {
+          "title": "How we use it",
+          "body": "We use this information to provide sign-in and your account, save and sync your learning progress, send sign-in codes, improve the site and its content, and, once paid plans open, process payments and memberships.\n\nWe do not sell your personal information or use it for advertising."
+        },
+        "storage": {
+          "title": "Storage and providers",
+          "body": "We use these providers to process data: Supabase (database and sign-in, servers in Tokyo, Japan), Vercel (hosting and usage statistics), Resend (sign-in emails, servers in Tokyo, Japan), and Google, Facebook and X only if you choose to sign in with them. Once paid plans open, Stripe handles payments.\n\nData travels over encrypted connections. Every database table has row-level access control, so you can only read your own records."
+        },
+        "cookies": {
+          "title": "Cookies",
+          "body": "We only use cookies the site needs to work: a session cookie that keeps you signed in and a language cookie that remembers your interface language. We do not use advertising or cross-site tracking cookies."
+        },
+        "rights": {
+          "title": "Your rights",
+          "body": "You can sign out at any time, and you can clear your browser data to delete learning records stored on your device.\n\nTo see, export or delete your account and the data on our servers, email {email} and we will handle it as soon as we can. When you delete your account, we delete your account information and learning data, except payment records the law requires us to keep."
+        },
+        "changes": {
+          "title": "Changes",
+          "body": "When this policy changes, we update the date at the top of this page. We announce significant changes on the site."
+        },
+        "contact": {
+          "title": "Contact",
+          "body": "If you have any questions about this policy, contact {email}."
+        }
+      }
+    },
+    "terms": {
+      "title": "Terms of Service",
+      "intro": "By using gokaku.me (\"the service\") you agree to these terms.",
+      "sections": {
+        "service": {
+          "title": "The service",
+          "body": "The service offers practice questions, explanations and progress tracking for the Japanese-Language Proficiency Test (JLPT). The questions and explanations are original content of this site.\n\nThe service is not affiliated with the Japan Foundation, Japan Educational Exchanges and Services (JEES) or the organizers of the JLPT. \"JLPT\" and \"日本語能力試験\" are names of their respective owners."
+        },
+        "account": {
+          "title": "Your account",
+          "body": "You can sign in with a valid email address or a third-party account. Your account is for you alone; do not share it. You are responsible for what happens through your account."
+        },
+        "use": {
+          "title": "Acceptable use",
+          "body": "Do not copy, scrape, republish or publicly share the service's questions, explanations or audio. Do not access the service in bulk with automated programs, interfere with how it runs, or impersonate anyone.\n\nIf you break these rules, we may suspend or close your account."
+        },
+        "content": {
+          "title": "Content rights",
+          "body": "The questions, explanations, audio, design and logos in the service belong to gokaku.me. You may use them for your own study, but not for commercial purposes or redistribution."
+        },
+        "paid": {
+          "title": "Paid plans",
+          "body": "We plan to offer paid memberships and one-time purchases. When paid plans open, the prices and the renewal, cancellation and refund rules will be added to these terms and shown clearly before you buy."
+        },
+        "disclaimer": {
+          "title": "Disclaimer",
+          "body": "We work to keep the content accurate, but we do not guarantee it is free of errors or that using the service will make you pass the exam. Mock exam scores and pass judgments are for reference only and are not official results.\n\nThe service is provided as is. To the extent the law allows, we are not liable for indirect losses from using or being unable to use the service."
+        },
+        "changes": {
+          "title": "Changes",
+          "body": "We may change the service or these terms. When the terms change, we update the date at the top of this page and announce significant changes on the site. If you keep using the service after a change, you accept the new terms."
+        },
+        "contact": {
+          "title": "Contact",
+          "body": "If you have questions, contact {email}."
+        }
+      }
     }
   }
 }

@@ -4,7 +4,7 @@ import sitemap from "./sitemap";
 describe("sitemap", () => {
   it("lists every public page once per locale with English unprefixed", () => {
     const urls = sitemap().map((entry) => entry.url);
-    expect(urls).toHaveLength(7 * 3);
+    expect(urls).toHaveLength(9 * 3);
     expect(new Set(urls).size).toBe(urls.length);
     expect(urls).toContain("https://gokaku.me/jlpt/n3");
     expect(urls).toContain("https://gokaku.me/zh/jlpt/n3");
