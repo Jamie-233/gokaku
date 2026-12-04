@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "title": "gokaku.me · Luyện thi JLPT",
-    "description": "Luyện thi JLPT N5–N1: từ vựng, ngữ pháp, đọc hiểu và nghe hiểu."
+    "title": "gokaku.me · Luyện thi online",
+    "description": "Đề thi thử JLPT N5–N1 online miễn phí, có đáp án và giải thích. Sắp có TOEIC, IT Passport, Eiken và nhiều kỳ thi khác."
   },
   "nav": {
     "main": "Điều hướng chính",
@@ -183,16 +183,16 @@
   },
   "seo": {
     "home": {
-      "title": "gokaku.me · Luyện thi JLPT N5–N1",
-      "description": "Luyện thi JLPT N5–N1 với câu hỏi gốc về từ vựng, ngữ pháp, đọc hiểu và nghe hiểu, có giải thích bằng tiếng Việt, tiếng Trung và tiếng Anh."
+      "title": "gokaku.me · Luyện thi JLPT N5–N1 online, đề thi thử miễn phí",
+      "description": "Đề thi thử JLPT N1–N5 online miễn phí: từ vựng, ngữ pháp, đọc hiểu, nghe hiểu, có đáp án và giải thích tiếng Việt. Sắp có TOEIC, IT Passport, Eiken."
     },
     "jlpt": {
-      "title": "Chọn cấp độ JLPT",
-      "description": "Chọn cấp độ JLPT từ N5 đến N1 và luyện từng phần: từ vựng, ngữ pháp, đọc hiểu, nghe hiểu."
+      "title": "Đề thi thử JLPT N5, N4, N3, N2, N1 online · Chọn cấp độ",
+      "description": "Chọn cấp độ N1, N2, N3, N4, N5 và luyện đề JLPT online theo từng phần: từ vựng, ngữ pháp, đọc hiểu, nghe hiểu. Miễn phí."
     },
     "level": {
-      "title": "Luyện thi JLPT {level}",
-      "description": "Bài luyện JLPT {level}: từ vựng, ngữ pháp, đọc hiểu và nghe hiểu, có đáp án và giải thích."
+      "title": "Đề thi thử JLPT {level} online miễn phí · Luyện thi {level}",
+      "description": "Luyện thi JLPT {level} online: từ vựng, ngữ pháp, đọc hiểu, nghe hiểu {level}, xem đáp án và giải thích tiếng Việt ngay sau khi làm. Miễn phí."
     },
     "privacy": {
       "title": "Chính sách bảo mật · gokaku.me",

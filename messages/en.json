@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "title": "gokaku.me · JLPT practice",
-    "description": "JLPT N5–N1 practice for vocabulary, grammar, reading and listening."
+    "title": "gokaku.me · Online exam practice",
+    "description": "Free JLPT N5–N1 practice tests online with instant answers and explanations. TOEIC, IT Passport, Eiken and more coming soon."
   },
   "nav": {
     "main": "Main",
@@ -183,16 +183,16 @@
   },
   "seo": {
     "home": {
-      "title": "gokaku.me · JLPT N5–N1 practice",
-      "description": "Original JLPT N5–N1 practice questions for vocabulary, grammar, reading and listening, with explanations in Vietnamese, Chinese and English."
+      "title": "gokaku.me · Free JLPT N5–N1 Practice Tests Online",
+      "description": "Free online JLPT N1–N5 practice tests for vocabulary, grammar, reading and listening, with instant answers and explanations. TOEIC, IT Passport and Eiken coming soon."
     },
     "jlpt": {
-      "title": "Choose your JLPT level",
-      "description": "Pick a JLPT level from N5 to N1 and practice vocabulary, grammar, reading and listening."
+      "title": "JLPT N5, N4, N3, N2, N1 Practice Tests · Choose your level",
+      "description": "Pick JLPT N1, N2, N3, N4 or N5 and practice vocabulary, grammar, reading and listening online. Free to start."
     },
     "level": {
-      "title": "JLPT {level} practice",
-      "description": "JLPT {level} practice for vocabulary, grammar, reading and listening, with answers and explanations after you respond."
+      "title": "JLPT {level} Practice Test Online · Free {level} Mock Questions",
+      "description": "Free JLPT {level} practice test online: {level} vocabulary, grammar, reading and listening questions with instant answers and explanations. Works on your phone."
     },
     "privacy": {
       "title": "Privacy Policy · gokaku.me",
