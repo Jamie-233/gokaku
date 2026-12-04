@@ -237,23 +237,23 @@
       "sections": {
         "collect": {
           "title": "Thông tin chúng tôi thu thập",
-          "body": "Thông tin tài khoản: khi bạn đăng nhập bằng mã gửi qua email, chúng tôi lưu địa chỉ email của bạn. Khi bạn đăng nhập bằng Google, Facebook hoặc X, chúng tôi nhận địa chỉ email, tên và đường dẫn ảnh đại diện mà dịch vụ đó cung cấp. Chúng tôi không bao giờ nhận mật khẩu của bạn.\n\nDữ liệu học tập: câu trả lời, câu sai và tiến độ ôn tập của bạn. Hiện tại dữ liệu này được lưu trong trình duyệt của bạn. Sau khi bạn đăng nhập, chúng tôi có thể lưu dữ liệu lên máy chủ để đồng bộ giữa các thiết bị.\n\nThống kê truy cập: chúng tôi dùng Vercel Web Analytics để đếm lượt xem trang. Công cụ này không dùng cookie, chỉ cung cấp số liệu tổng hợp và không dùng để nhận diện cá nhân.\n\nThông tin thanh toán: khi các gói trả phí ra mắt, việc thanh toán do Stripe xử lý. Chúng tôi không lưu số thẻ của bạn."
+          "body": "Thông tin tài khoản: khi bạn đăng nhập bằng email, chúng tôi lưu địa chỉ email của bạn. Khi bạn đăng nhập bằng Google, Facebook hoặc X, chúng tôi nhận email, tên và ảnh đại diện mà dịch vụ đó cung cấp. Chúng tôi không bao giờ nhận mật khẩu của bạn.\n\nDữ liệu học tập: câu trả lời, câu sai và tiến độ ôn tập của bạn.\n\nThống kê truy cập: chúng tôi đếm lượt xem trang ẩn danh, không dùng để nhận diện cá nhân.\n\nThông tin thanh toán: việc thanh toán do đơn vị thanh toán bên thứ ba xử lý. Chúng tôi không lưu số thẻ của bạn."
         },
         "use": {
           "title": "Cách chúng tôi sử dụng thông tin",
-          "body": "Chúng tôi dùng thông tin này để cung cấp chức năng đăng nhập và tài khoản, lưu và đồng bộ tiến độ học, gửi mã đăng nhập, cải thiện nội dung và chức năng của trang, và khi các gói trả phí ra mắt, để xử lý thanh toán và quyền hội viên.\n\nChúng tôi không bán thông tin cá nhân của bạn và không dùng nó cho quảng cáo."
+          "body": "Chúng tôi dùng thông tin này để cung cấp chức năng đăng nhập và học tập, gửi mã đăng nhập, cải thiện trang web, và xử lý thanh toán cùng quyền hội viên.\n\nChúng tôi không bán thông tin cá nhân của bạn và không dùng nó cho quảng cáo."
         },
         "storage": {
           "title": "Lưu trữ và nhà cung cấp",
-          "body": "Chúng tôi dùng các nhà cung cấp sau để xử lý dữ liệu: Supabase (cơ sở dữ liệu và đăng nhập, máy chủ tại Tokyo, Nhật Bản), Vercel (lưu trữ trang web và thống kê truy cập), Resend (gửi email đăng nhập, máy chủ tại Tokyo, Nhật Bản), và Google, Facebook, X chỉ khi bạn chọn đăng nhập bằng các dịch vụ đó. Khi các gói trả phí ra mắt, Stripe xử lý thanh toán.\n\nDữ liệu được truyền qua kết nối mã hóa. Mỗi bảng trong cơ sở dữ liệu đều bật kiểm soát truy cập theo dòng, nên bạn chỉ đọc được dữ liệu của chính mình."
+          "body": "Dữ liệu của bạn được lưu trên các dịch vụ đám mây chúng tôi sử dụng, được truyền qua kết nối mã hóa, và chỉ bạn mới truy cập được dữ liệu của mình."
         },
         "cookies": {
           "title": "Cookie",
-          "body": "Chúng tôi chỉ dùng các cookie cần thiết để trang web hoạt động: cookie phiên giữ trạng thái đăng nhập và cookie ngôn ngữ ghi nhớ ngôn ngữ giao diện bạn chọn. Chúng tôi không dùng cookie quảng cáo hay cookie theo dõi giữa các trang."
+          "body": "Chúng tôi chỉ dùng cookie cần thiết để giữ trạng thái đăng nhập và ghi nhớ ngôn ngữ, không dùng cookie quảng cáo hay theo dõi."
         },
         "rights": {
           "title": "Quyền của bạn",
-          "body": "Bạn có thể đăng xuất bất cứ lúc nào và có thể xóa dữ liệu trình duyệt để xóa lịch sử học lưu trên thiết bị.\n\nNếu bạn muốn xem, xuất hoặc xóa tài khoản và dữ liệu trên máy chủ, hãy gửi email tới {email}, chúng tôi sẽ xử lý sớm nhất có thể. Khi xóa tài khoản, chúng tôi xóa thông tin tài khoản và dữ liệu học tập của bạn, trừ các hồ sơ thanh toán mà pháp luật yêu cầu lưu giữ."
+          "body": "Bạn có thể đăng xuất bất cứ lúc nào. Nếu muốn xem, xuất hoặc xóa tài khoản và dữ liệu, hãy gửi email tới {email}."
         },
         "changes": {
           "title": "Thay đổi chính sách",
@@ -287,7 +287,7 @@
         },
         "paid": {
           "title": "Gói trả phí",
-          "body": "Chúng tôi dự định cung cấp gói hội viên trả phí và mua một lần. Khi các gói trả phí ra mắt, giá cùng quy định gia hạn, hủy và hoàn tiền sẽ được bổ sung vào điều khoản này và hiển thị rõ ràng trước khi bạn mua."
+          "body": "Giá cùng quy định gia hạn và hoàn tiền của các gói trả phí sẽ được hiển thị rõ ràng trước khi bạn mua."
         },
         "disclaimer": {
           "title": "Miễn trừ trách nhiệm",

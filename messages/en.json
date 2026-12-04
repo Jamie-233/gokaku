@@ -237,23 +237,23 @@
       "sections": {
         "collect": {
           "title": "What we collect",
-          "body": "Account information: when you sign in with an email code, we store your email address. When you sign in with Google, Facebook or X, we receive the email address, name and avatar link that service provides. We never receive your password.\n\nLearning data: your answers, mistakes and review progress. For now this is stored in your browser. Once you sign in, we may store it on our servers so it syncs across your devices.\n\nUsage statistics: we use Vercel Web Analytics to count page views. It uses no cookies, reports only aggregate numbers and is not used to identify you.\n\nPayment information: once paid plans open, payments are handled by Stripe. We do not store your card number."
+          "body": "Account information: when you sign in with email, we store your email address. When you sign in with Google, Facebook or X, we receive the email, name and avatar that service provides. We never receive your password.\n\nLearning data: your answers, mistakes and review progress.\n\nUsage statistics: we count anonymous page views. They are not used to identify you.\n\nPayment information: payments are handled by a third-party payment provider. We do not store your card number."
         },
         "use": {
           "title": "How we use it",
-          "body": "We use this information to provide sign-in and your account, save and sync your learning progress, send sign-in codes, improve the site and its content, and, once paid plans open, process payments and memberships.\n\nWe do not sell your personal information or use it for advertising."
+          "body": "We use this information to provide sign-in and learning features, send sign-in codes, improve the site, and handle payments and memberships.\n\nWe do not sell your personal information or use it for advertising."
         },
         "storage": {
           "title": "Storage and providers",
-          "body": "We use these providers to process data: Supabase (database and sign-in, servers in Tokyo, Japan), Vercel (hosting and usage statistics), Resend (sign-in emails, servers in Tokyo, Japan), and Google, Facebook and X only if you choose to sign in with them. Once paid plans open, Stripe handles payments.\n\nData travels over encrypted connections. Every database table has row-level access control, so you can only read your own records."
+          "body": "Your data is stored on the cloud services we use, travels over encrypted connections, and only you can access your own records."
         },
         "cookies": {
           "title": "Cookies",
-          "body": "We only use cookies the site needs to work: a session cookie that keeps you signed in and a language cookie that remembers your interface language. We do not use advertising or cross-site tracking cookies."
+          "body": "We only use cookies the site needs to work, to keep you signed in and remember your language. We do not use advertising or tracking cookies."
         },
         "rights": {
           "title": "Your rights",
-          "body": "You can sign out at any time, and you can clear your browser data to delete learning records stored on your device.\n\nTo see, export or delete your account and the data on our servers, email {email} and we will handle it as soon as we can. When you delete your account, we delete your account information and learning data, except payment records the law requires us to keep."
+          "body": "You can sign out at any time. To see, export or delete your account and data, email {email}."
         },
         "changes": {
           "title": "Changes",
@@ -287,7 +287,7 @@
         },
         "paid": {
           "title": "Paid plans",
-          "body": "We plan to offer paid memberships and one-time purchases. When paid plans open, the prices and the renewal, cancellation and refund rules will be added to these terms and shown clearly before you buy."
+          "body": "Prices and renewal and refund rules for paid plans are shown clearly before you buy."
         },
         "disclaimer": {
           "title": "Disclaimer",
