@@ -7,7 +7,7 @@
     "main": "主导航",
     "home": "首页",
     "levels": "级别",
-    "mistakes": "错题本",
+    "mistakes": "复活道场",
     "account": "账户"
   },
   "localeSwitcher": {
@@ -125,7 +125,7 @@
     "unavailable": "音频暂不可用。"
   },
   "mistakes": {
-    "title": "复习",
+    "title": "复活道场",
     "description": "答错的题会在 4 小时、1 天、3 天和 7 天后再次出现。4 次都答对后，这道题移出复习列表。",
     "dueTitle": "待复习",
     "dueCount": "{count} 题",
@@ -368,6 +368,60 @@
           "body": "有疑问请发邮件到 {email}。"
         }
       }
+    }
+  },
+  "play": {
+    "goal": {
+      "title": "合格达摩",
+      "pick": "选一个目标级别，先给达摩画上左眼。",
+      "progress": "已答对 {solved}/{total} 题",
+      "noQuestions": "这个级别的题还在准备中。",
+      "hint": "答对这个级别的全部题目，就画上右眼。",
+      "done": "两只眼睛都画上了。",
+      "change": "换目标",
+      "share": "分享",
+      "copied": "链接已复制",
+      "shareText": "我在 gokaku.me 给 JLPT {level} 的达摩画上了两只眼睛。",
+      "xp": "{count} XP"
+    },
+    "omikuji": {
+      "title": "今日御神签",
+      "body": "摇一摇签筒，抽今天的 5 道题，大约 2 分钟。",
+      "shake": "摇签",
+      "start": "做今天的 {count} 题",
+      "done": "今天的签做完了",
+      "doneBody": "明天再来抽一支。",
+      "level": "JLPT {level}",
+      "stamped": "今天的「合」已经盖上",
+      "empty": "这个级别还没有可抽的题。",
+      "back": "返回首页"
+    },
+    "dojo": {
+      "title": "考试道场",
+      "soon": "准备中"
+    },
+    "exams": {
+      "jlpt": "JLPT",
+      "jlptSub": "日本语能力测试 N5–N1",
+      "toeic": "TOEIC",
+      "toeicSub": "职场英语",
+      "itpassport": "IT Passport",
+      "itpassportSub": "日本的 IT 国家考试",
+      "eiken": "英検",
+      "eikenSub": "实用英语技能检定"
+    },
+    "trial": {
+      "title": "先试一道题",
+      "body": "不用登录。答完看看达摩的反应。",
+      "correct": "答对了。",
+      "wrong": "正确答案是 {number}。",
+      "cta": "登录后保存进度",
+      "more": "继续做 N5 题"
+    },
+    "revival": {
+      "title": "七転び八起き",
+      "body": "这道题放进了复活道场。之后再答对，经验值翻倍。",
+      "double": "复活 ×2"
     }
   }
 }

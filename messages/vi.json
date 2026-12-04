@@ -7,7 +7,7 @@
     "main": "Điều hướng chính",
     "home": "Trang chủ",
     "levels": "Cấp độ",
-    "mistakes": "Sổ lỗi sai",
+    "mistakes": "Võ đường hồi sinh",
     "account": "Tài khoản"
   },
   "localeSwitcher": {
@@ -125,7 +125,7 @@
     "unavailable": "Chưa có âm thanh."
   },
   "mistakes": {
-    "title": "Ôn tập",
+    "title": "Võ đường hồi sinh",
     "description": "Câu làm sai sẽ quay lại sau 4 giờ, 1 ngày, 3 ngày và 7 ngày. Trả lời đúng cả 4 lần thì câu đó rời khỏi danh sách ôn.",
     "dueTitle": "Cần ôn ngay",
     "dueCount": "{count} câu",
@@ -368,6 +368,60 @@
           "body": "Gửi câu hỏi đến {email}."
         }
       }
+    }
+  },
+  "play": {
+    "goal": {
+      "title": "Daruma mục tiêu",
+      "pick": "Chọn cấp độ mục tiêu và vẽ mắt trái cho Daruma.",
+      "progress": "Đã đúng {solved}/{total} câu",
+      "noQuestions": "Câu hỏi cho cấp độ này đang được biên soạn.",
+      "hint": "Trả lời đúng tất cả câu của cấp độ này để vẽ mắt phải.",
+      "done": "Đã vẽ đủ hai mắt.",
+      "change": "Đổi mục tiêu",
+      "share": "Chia sẻ",
+      "copied": "Đã sao chép liên kết",
+      "shareText": "Mình đã vẽ đủ hai mắt cho Daruma JLPT {level} trên gokaku.me.",
+      "xp": "{count} XP"
+    },
+    "omikuji": {
+      "title": "Omikuji hôm nay",
+      "body": "Lắc hộp để rút 5 câu của hôm nay, khoảng 2 phút.",
+      "shake": "Lắc",
+      "start": "Làm {count} câu hôm nay",
+      "done": "Đã xong quẻ hôm nay",
+      "doneBody": "Ngày mai quay lại rút quẻ mới nhé.",
+      "level": "JLPT {level}",
+      "stamped": "Đã đóng dấu 合 hôm nay",
+      "empty": "Cấp độ này chưa có câu để rút.",
+      "back": "Về trang chủ"
+    },
+    "dojo": {
+      "title": "Võ đường kỳ thi",
+      "soon": "Sắp có"
+    },
+    "exams": {
+      "jlpt": "JLPT",
+      "jlptSub": "Kỳ thi năng lực tiếng Nhật N5–N1",
+      "toeic": "TOEIC",
+      "toeicSub": "Tiếng Anh công việc",
+      "itpassport": "IT Passport",
+      "itpassportSub": "Kỳ thi CNTT quốc gia Nhật Bản",
+      "eiken": "Eiken",
+      "eikenSub": "Kỳ thi năng lực tiếng Anh thực hành"
+    },
+    "trial": {
+      "title": "Thử một câu",
+      "body": "Không cần đăng nhập. Trả lời rồi xem Daruma phản ứng.",
+      "correct": "Đúng rồi.",
+      "wrong": "Đáp án đúng là {number}.",
+      "cta": "Đăng nhập để lưu tiến độ",
+      "more": "Làm thêm câu N5"
+    },
+    "revival": {
+      "title": "七転び八起き",
+      "body": "Câu này đã vào võ đường hồi sinh. Lần sau trả lời đúng được gấp đôi XP.",
+      "double": "Hồi sinh ×2"
     }
   }
 }

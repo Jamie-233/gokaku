@@ -7,7 +7,7 @@
     "main": "Main",
     "home": "Home",
     "levels": "Levels",
-    "mistakes": "Mistakes",
+    "mistakes": "Comeback dojo",
     "account": "Account"
   },
   "localeSwitcher": {
@@ -125,7 +125,7 @@
     "unavailable": "Audio isn't available yet."
   },
   "mistakes": {
-    "title": "Review",
+    "title": "Comeback dojo",
     "description": "Questions you miss come back after 4 hours, 1 day, 3 days and 7 days. Answer one correctly at all four reviews and it leaves the list.",
     "dueTitle": "Due now",
     "dueCount": "{count, plural, one {# question} other {# questions}}",
@@ -368,6 +368,60 @@
           "body": "Send questions to {email}."
         }
       }
+    }
+  },
+  "play": {
+    "goal": {
+      "title": "Goal daruma",
+      "pick": "Pick your target level and paint the daruma's left eye.",
+      "progress": "{solved}/{total} answered correctly",
+      "noQuestions": "Questions for this level are still being written.",
+      "hint": "Answer every question in this level correctly to paint the right eye.",
+      "done": "Both eyes are painted.",
+      "change": "Change goal",
+      "share": "Share",
+      "copied": "Link copied",
+      "shareText": "I painted both eyes of my JLPT {level} daruma on gokaku.me.",
+      "xp": "{count} XP"
+    },
+    "omikuji": {
+      "title": "Today's omikuji",
+      "body": "Shake the box to draw today's 5 questions. About 2 minutes.",
+      "shake": "Shake",
+      "start": "Answer today's {count}",
+      "done": "Today's draw is done",
+      "doneBody": "Come back tomorrow for a new one.",
+      "level": "JLPT {level}",
+      "stamped": "Today's 合 stamp is in",
+      "empty": "There are no questions to draw for this level yet.",
+      "back": "Back to home"
+    },
+    "dojo": {
+      "title": "Exam dojos",
+      "soon": "Coming later"
+    },
+    "exams": {
+      "jlpt": "JLPT",
+      "jlptSub": "Japanese-Language Proficiency Test N5–N1",
+      "toeic": "TOEIC",
+      "toeicSub": "English for work",
+      "itpassport": "IT Passport",
+      "itpassportSub": "Japan's national IT exam",
+      "eiken": "Eiken",
+      "eikenSub": "Test in Practical English Proficiency"
+    },
+    "trial": {
+      "title": "Try one question",
+      "body": "No sign-in needed. Answer it and watch the daruma.",
+      "correct": "Correct.",
+      "wrong": "The answer is {number}.",
+      "cta": "Sign in to save progress",
+      "more": "More N5 questions"
+    },
+    "revival": {
+      "title": "七転び八起き",
+      "body": "This question went to the comeback dojo. Get it right later for double XP.",
+      "double": "Comeback ×2"
     }
   }
 }

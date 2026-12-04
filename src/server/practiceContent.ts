@@ -6,7 +6,9 @@ import type { Content, Passage, Question } from "@/content/model";
 import { validateContent } from "@/content/validate";
 import { grants } from "@/domain/access";
 import { pickExplanation, type LanguageCode } from "@/i18n/languages";
-import { SECTIONS, type Level, type Section } from "@/domain/jlpt";
+import { LEVELS, SECTIONS, type Level, type Section } from "@/domain/jlpt";
+import { OMIKUJI_SIZE, pickDaily } from "@/practice/play";
+import { jstDay } from "@/practice/progress";
 
 export type PracticeQuestion = {
   id: string;
@@ -66,6 +68,34 @@ export async function loadPracticeSet(level: Level, section: Section): Promise<P
     questions: open.map((question) => toPracticeQuestion(question, passages)),
     lockedCount: candidates.length - open.length,
   };
+}
+
+export type DailyQuestion = PracticeQuestion & { level: Level; section: Section };
+
+async function openQuestions(level: Level): Promise<DailyQuestion[]> {
+  const content = await loadSampleContent();
+  const passages = new Map(content.passages.map((passage) => [passage.id, passage]));
+  return content.questions
+    .filter((question) => question.isActive && question.level === level && canAccess(question, level))
+    .map((question) => ({ ...toPracticeQuestion(question, passages), level, section: question.section }));
+}
+
+export async function countAllQuestions(): Promise<Record<Level, number>> {
+  const counts = await Promise.all(
+    LEVELS.map(async (level) => Object.values(await countQuestions(level)).reduce((sum, count) => sum + count, 0)),
+  );
+  return Object.fromEntries(LEVELS.map((level, index) => [level, counts[index]])) as Record<Level, number>;
+}
+
+export async function loadTodaySet(level: Level): Promise<DailyQuestion[]> {
+  const open = await openQuestions(level);
+  const picked = pickDaily(open.map((question) => question.id), jstDay(Date.now()), OMIKUJI_SIZE);
+  return picked.flatMap((id) => open.filter((question) => question.id === id));
+}
+
+export async function loadTrialQuestion(): Promise<DailyQuestion | null> {
+  const plain = (await openQuestions("n5")).filter((question) => !question.passage && !question.audioId);
+  return plain[0] ?? null;
 }
 
 export type GradedAnswer = {

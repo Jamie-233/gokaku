@@ -39,12 +39,15 @@ function notify() {
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
+export function updateProgress(change: (progress: Progress, now: number) => Progress) {
+  window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(change(readProgress(), Date.now())));
+  notify();
+}
+
 export function useProgress(): [Progress, (answered: AnsweredQuestion) => void] {
   const progress = useSyncExternalStore(subscribe, readProgress, () => emptyProgress);
   const record = useCallback((answered: AnsweredQuestion) => {
-    const next = recordAnswer(readProgress(), answered, Date.now());
-    window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(next));
-    notify();
+    updateProgress((current, now) => recordAnswer(current, answered, now));
   }, []);
   return [progress, record];
 }

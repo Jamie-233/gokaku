@@ -6,6 +6,10 @@ import { ArrowRight } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import hero from "@/assets/brand/hero.webp";
 import { DailyCard } from "@/components/DailyCard";
+import { DojoRow } from "@/components/play/DojoRow";
+import { GoalDaruma } from "@/components/play/GoalDaruma";
+import { OmikujiCard } from "@/components/play/OmikujiCard";
+import { TrialQuestion } from "@/components/play/TrialQuestion";
 import { LevelCard } from "@/components/LevelCard";
 import { PassBurst } from "@/components/PassBurst";
 import { SECTION_ICONS, SECTION_TINTS } from "@/components/SectionIcon";
@@ -13,6 +17,7 @@ import { LEVELS, SECTIONS } from "@/domain/jlpt";
 import { LANGUAGES } from "@/i18n/languages";
 import { resolveLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
+import { countAllQuestions, loadTrialQuestion } from "@/server/practiceContent";
 
 export async function generateMetadata({
   params,
@@ -31,6 +36,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const locale = await resolveLocale(params);
   const t = await getTranslations({ locale, namespace: "home" });
   const sections = await getTranslations({ locale, namespace: "sections" });
+  const [totals, trial] = await Promise.all([countAllQuestions(), loadTrialQuestion()]);
 
   return (
     <div className="flex flex-col gap-10">
@@ -71,6 +77,28 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       </section>
 
       <DailyCard />
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <GoalDaruma totals={totals} />
+        <OmikujiCard />
+      </div>
+
+      {trial && (
+        <TrialQuestion
+          question={{
+            id: trial.id,
+            level: trial.level,
+            section: trial.section,
+            stem: trial.stem,
+            choices: trial.choices,
+            passage: null,
+            audioId: null,
+            known: null,
+          }}
+        />
+      )}
+
+      <DojoRow locale={locale} />
 
       <section aria-labelledby="levels-title" className="flex flex-col gap-5">
         <h2

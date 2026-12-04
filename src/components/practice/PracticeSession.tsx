@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Flame, X } from "lucide-react";
+import { ArrowRight, Flame, Sparkles, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useReducer, useState } from "react";
 import { FuriganaIcon } from "@/components/FuriganaIcon";
@@ -8,7 +8,9 @@ import { Hanko } from "@/components/Hanko";
 import { Markup } from "@/components/Markup";
 import { LANGUAGES } from "@/i18n/languages";
 import { Link } from "@/i18n/navigation";
-import { useFurigana, useProgress } from "@/practice/useLearner";
+import { stampOmikuji } from "@/practice/play";
+import { REVIVAL_XP, xpFor } from "@/practice/progress";
+import { updateProgress, useFurigana, useProgress } from "@/practice/useLearner";
 import { initialSession, sessionReducer, type AnswerResult } from "@/practice/session";
 import { checkAnswer } from "@/server/practiceActions";
 import { AudioPlayer } from "./AudioPlayer";
@@ -20,6 +22,7 @@ type PracticeSessionProps = {
   questions: SessionQuestion[];
   exitHref: string;
   lockedCount: number;
+  omikuji?: boolean;
 };
 
 function pick<T>(items: readonly T[], seed: number): T {
@@ -33,15 +36,17 @@ async function grade(question: SessionQuestion, choice: number, locale: string):
   return checkAnswer(question.id, choice, locale);
 }
 
-export function PracticeSession({ questions: initialQuestions, exitHref, lockedCount }: PracticeSessionProps) {
+export function PracticeSession({ questions: initialQuestions, exitHref, lockedCount, omikuji = false }: PracticeSessionProps) {
   const t = useTranslations("practice");
+  const play = useTranslations("play");
   const cheers = useTranslations("cheers");
   const locale = useLocale();
   const [questions, setQuestions] = useState(initialQuestions);
   const [state, dispatch] = useReducer(sessionReducer, initialSession);
   const [failed, setFailed] = useState(false);
   const [furiganaVisible, setFuriganaVisible] = useFurigana();
-  const [, recordProgress] = useProgress();
+  const [progress, recordProgress] = useProgress();
+  const [gained, setGained] = useState(0);
 
   const question = state.status === "finished" ? null : questions[state.index];
   const answeredCount = state.results.length;
@@ -58,7 +63,7 @@ export function PracticeSession({ questions: initialQuestions, exitHref, lockedC
         return;
       }
       dispatch({ type: "resolved", result });
-      recordProgress({
+      const answered = {
         questionId: question.id,
         level: question.level,
         section: question.section,
@@ -71,10 +76,17 @@ export function PracticeSession({ questions: initialQuestions, exitHref, lockedC
           explanationLanguage: result.explanationLanguage,
           passage: question.passage,
         },
-      });
+      };
+      setGained(xpFor(progress, answered));
+      recordProgress(answered);
     },
-    [question, state.status, locale, recordProgress],
+    [question, state.status, locale, recordProgress, progress],
   );
+
+  const finished = state.status === "finished";
+  useEffect(() => {
+    if (finished && omikuji) updateProgress(stampOmikuji);
+  }, [finished, omikuji]);
 
   const next = useCallback(() => dispatch({ type: "next", total: questions.length }), [questions.length]);
 
@@ -117,13 +129,23 @@ export function PracticeSession({ questions: initialQuestions, exitHref, lockedC
 
   if (state.status === "finished") {
     return (
-      <SessionResults
+      <div className="flex flex-col gap-6">
+        {omikuji && (
+          <div className="mx-auto flex w-full max-w-2xl animate-rise items-center gap-4 rounded-3xl bg-[#fff7ec] p-4 text-ink-900">
+            <span className="grid size-16 shrink-0 rotate-[-12deg] animate-slam place-items-center rounded-full border-4 border-stamp-600 font-serif text-3xl font-bold text-stamp-600">
+              合
+            </span>
+            <span className="font-semibold">{play("omikuji.stamped")}</span>
+          </div>
+        )}
+        <SessionResults
         results={state.results}
         bestStreak={state.bestStreak}
         lockedCount={lockedCount}
         exitHref={exitHref}
         onRestart={restart}
-      />
+        />
+      </div>
     );
   }
   if (!question) return null;
@@ -220,19 +242,30 @@ export function PracticeSession({ questions: initialQuestions, exitHref, lockedC
         <div className="fixed inset-x-0 bottom-0 z-50 animate-sheet md:static md:z-auto">
           <div
             className={`mx-auto max-w-2xl rounded-t-3xl px-5 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgb(0_0_0/0.08)] md:rounded-3xl md:pb-5 md:shadow-none ${
-              state.result.correct ? "bg-success-50 dark:bg-ink-900" : "bg-danger-50 dark:bg-ink-900"
+              state.result.correct ? "bg-success-50 dark:bg-ink-900" : "bg-amber-50 dark:bg-ink-900"
             }`}
           >
             <div className="flex items-start gap-3">
-              <Hanko mood={state.result.correct ? (state.streak >= 3 ? "cheer" : "happy") : "sad"} className="size-14 shrink-0 animate-hop" />
+              <Hanko
+                mood={state.result.correct ? (state.streak >= 3 ? "cheer" : "happy") : "neutral"}
+                className={`size-14 shrink-0 origin-bottom ${state.result.correct ? "animate-hop" : "animate-wobble"}`}
+              />
               <div className="min-w-0 flex-1" role="status">
-                <p lang="ja" className={`text-xl font-extrabold ${state.result.correct ? "text-success-600" : "text-danger-600"}`}>
-                  {cheer}
+                <p lang="ja" className={`text-xl font-extrabold ${state.result.correct ? "text-success-600" : "text-amber-700"}`}>
+                  {state.result.correct ? cheer : play("revival.title")}
                 </p>
                 <p className="text-sm font-medium text-ink-600 dark:text-ink-300">
                   {state.result.correct ? t("correctTitle") : t("wrongTitle", { number: state.result.answer })}
                 </p>
+                {!state.result.correct && <p className="text-sm text-ink-600 dark:text-ink-300">{play("revival.body")}</p>}
               </div>
+              {state.result.correct && gained > 0 && (
+                <span className="inline-flex shrink-0 animate-pop items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-sm font-bold tabular-nums text-amber-700">
+                  <Sparkles className="size-4" aria-hidden />
+                  {gained === REVIVAL_XP && <span>{play("revival.double")}</span>}
+                  <span>+{play("goal.xp", { count: gained })}</span>
+                </span>
+              )}
             </div>
             <p className="mt-3 max-h-40 overflow-y-auto text-[15px] leading-relaxed text-ink-700 dark:text-ink-200">
               {state.result.explanationLanguage !== locale && (
@@ -247,7 +280,7 @@ export function PracticeSession({ questions: initialQuestions, exitHref, lockedC
               onClick={next}
               autoFocus
               className={`pressable mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-2xl text-lg font-bold text-white shadow-lg ${
-                state.result.correct ? "bg-success-500 shadow-success-500/30" : "bg-danger-500 shadow-danger-500/30"
+                state.result.correct ? "bg-success-500 shadow-success-500/30" : "bg-amber-500 shadow-amber-500/30"
               }`}
             >
               {state.index + 1 >= questions.length ? t("finish") : t("next")}
