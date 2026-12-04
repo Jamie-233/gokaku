@@ -16,11 +16,11 @@
   "home": {
     "mark": "合格",
     "eyebrow": "JLPT N5–N1",
-    "title": "每天专注练习，稳稳通过 JLPT",
+    "title": "JLPT 分项练习，每道题答完都有解析",
     "description": "原创的文字词汇、语法、阅读和听力练习题，配有越南语、中文和英文解析。",
     "cta": "开始练习",
     "levelsTitle": "选择你的级别",
-    "sectionsTitle": "覆盖考试的每个部分",
+    "sectionsTitle": "考试的四个部分",
     "replay": "重播动画"
   },
   "stages": {
@@ -108,7 +108,7 @@
   "results": {
     "perfect": "满分！",
     "great": "做得好！",
-    "keepGoing": "继续加油，你可以的",
+    "keepGoing": "复习答错的题，再做一遍",
     "bestStreak": "最长连对：{count}",
     "addedToReview": "已将 {count} 道题加入复习列表",
     "retryWrong": "重做 {count} 道错题",
@@ -126,7 +126,7 @@
   },
   "mistakes": {
     "title": "复习",
-    "description": "答错的题会在 4 小时、1 天、3 天和 7 天后再次出现，每次都答对就算掌握。",
+    "description": "答错的题会在 4 小时、1 天、3 天和 7 天后再次出现。4 次都答对后，这道题移出复习列表。",
     "dueTitle": "待复习",
     "dueCount": "{count} 题",
     "startReview": "开始复习",
@@ -136,7 +136,7 @@
     "misses": "答错 {count} 次",
     "localNote": "保存在当前浏览器中，登录后会同步到账户。",
     "emptyTitle": "还没有错题",
-    "emptyBody": "答错的题会出现在这里，在合适的时间提醒你复习。",
+    "emptyBody": "答错的题会出现在这里。",
     "startPractice": "开始练习",
     "nothingDueTitle": "都复习完了",
     "nothingDueBody": "现在没有需要复习的题，晚点再来吧。",
@@ -176,7 +176,7 @@
     "goal": "今日目标",
     "streak": "连续天数",
     "due": "待复习",
-    "night": "日本已经是深夜了。早点休息吧，睡一觉记得更牢。"
+    "night": "日本已经是深夜了。先睡觉，明天再复习。"
   },
   "eggs": {
     "sakura": "你发现了樱花！",
@@ -311,7 +311,7 @@
         },
         "storage": {
           "title": "数据存储和服务商",
-          "body": "你的数据存放在我们使用的云服务上，通过加密连接传输，只有你本人能访问自己的记录。"
+          "body": "你的数据存放在我们使用的云服务上，通过加密连接传输。其他用户看不到你的数据。为了运营网站，管理员能看到你的邮箱、登录方式和购买记录。"
         },
         "cookies": {
           "title": "Cookie",
@@ -327,7 +327,7 @@
         },
         "contact": {
           "title": "联系我们",
-          "body": "如果对本政策有任何疑问，请联系 {email}。"
+          "body": "对本政策有疑问，请发邮件到 {email}。"
         }
       }
     },
@@ -353,7 +353,7 @@
         },
         "paid": {
           "title": "付费方案",
-          "body": "付费方案的价格、续费和退款规则会在购买前清楚显示。"
+          "body": "每个付费方案在购买前都会列出价格、续费规则和退款规则。"
         },
         "disclaimer": {
           "title": "免责声明",
@@ -365,7 +365,7 @@
         },
         "contact": {
           "title": "联系我们",
-          "body": "如有疑问，请联系 {email}。"
+          "body": "有疑问请发邮件到 {email}。"
         }
       }
     }

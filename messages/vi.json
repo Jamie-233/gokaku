@@ -16,11 +16,11 @@
   "home": {
     "mark": "合格",
     "eyebrow": "JLPT N5–N1",
-    "title": "Đỗ JLPT nhờ luyện tập đều đặn mỗi ngày",
+    "title": "Luyện JLPT theo từng phần, có giải thích sau mỗi câu",
     "description": "Câu hỏi biên soạn riêng cho từ vựng, ngữ pháp, đọc hiểu và nghe hiểu, kèm giải thích bằng tiếng Việt, tiếng Trung và tiếng Anh.",
     "cta": "Bắt đầu luyện tập",
     "levelsTitle": "Chọn cấp độ của bạn",
-    "sectionsTitle": "Luyện đủ mọi phần thi",
+    "sectionsTitle": "Bốn phần thi",
     "replay": "Xem lại hiệu ứng"
   },
   "stages": {
@@ -108,7 +108,7 @@
   "results": {
     "perfect": "Điểm tuyệt đối!",
     "great": "Làm tốt lắm!",
-    "keepGoing": "Cố lên, bạn làm được mà",
+    "keepGoing": "Ôn lại các câu sai rồi làm lại",
     "bestStreak": "Chuỗi đúng dài nhất: {count}",
     "addedToReview": "Đã thêm {count} câu vào danh sách ôn tập",
     "retryWrong": "Làm lại {count} câu sai",
@@ -126,7 +126,7 @@
   },
   "mistakes": {
     "title": "Ôn tập",
-    "description": "Câu làm sai sẽ quay lại sau 4 giờ, 1 ngày, 3 ngày và 7 ngày. Trả lời đúng mỗi lần thì câu đó sẽ hoàn thành.",
+    "description": "Câu làm sai sẽ quay lại sau 4 giờ, 1 ngày, 3 ngày và 7 ngày. Trả lời đúng cả 4 lần thì câu đó rời khỏi danh sách ôn.",
     "dueTitle": "Cần ôn ngay",
     "dueCount": "{count} câu",
     "startReview": "Bắt đầu ôn",
@@ -136,7 +136,7 @@
     "misses": "Sai {count} lần",
     "localNote": "Được lưu trên trình duyệt này. Sau khi đăng nhập sẽ đồng bộ vào tài khoản.",
     "emptyTitle": "Chưa có câu sai",
-    "emptyBody": "Câu bạn làm sai sẽ được lưu ở đây để ôn đúng lúc.",
+    "emptyBody": "Câu bạn làm sai sẽ hiện ở đây.",
     "startPractice": "Bắt đầu luyện tập",
     "nothingDueTitle": "Đã ôn xong",
     "nothingDueBody": "Hiện chưa có câu cần ôn. Hãy quay lại sau nhé.",
@@ -176,7 +176,7 @@
     "goal": "Mục tiêu hôm nay",
     "streak": "Ngày liên tiếp",
     "due": "Cần ôn",
-    "night": "Ở Nhật đã khuya rồi. Ngủ một giấc nhé, não sẽ nhớ tốt hơn sau khi nghỉ ngơi."
+    "night": "Ở Nhật đã khuya rồi. Đi ngủ thôi, mai ôn tiếp."
   },
   "eggs": {
     "sakura": "Bạn đã tìm thấy hoa anh đào!",
@@ -311,7 +311,7 @@
         },
         "storage": {
           "title": "Lưu trữ và nhà cung cấp",
-          "body": "Dữ liệu của bạn được lưu trên các dịch vụ đám mây chúng tôi sử dụng, được truyền qua kết nối mã hóa, và chỉ bạn mới truy cập được dữ liệu của mình."
+          "body": "Dữ liệu của bạn được lưu trên các dịch vụ đám mây chúng tôi sử dụng và được truyền qua kết nối mã hóa. Người dùng khác không xem được dữ liệu của bạn. Để vận hành trang, quản trị viên xem được email, cách đăng nhập và các giao dịch mua của bạn."
         },
         "cookies": {
           "title": "Cookie",
@@ -327,7 +327,7 @@
         },
         "contact": {
           "title": "Liên hệ",
-          "body": "Nếu bạn có câu hỏi về chính sách này, hãy liên hệ {email}."
+          "body": "Gửi câu hỏi về chính sách này đến {email}."
         }
       }
     },
@@ -353,7 +353,7 @@
         },
         "paid": {
           "title": "Gói trả phí",
-          "body": "Giá cùng quy định gia hạn và hoàn tiền của các gói trả phí sẽ được hiển thị rõ ràng trước khi bạn mua."
+          "body": "Mỗi gói trả phí đều ghi giá, quy định gia hạn và quy định hoàn tiền trước khi bạn mua."
         },
         "disclaimer": {
           "title": "Miễn trừ trách nhiệm",
@@ -365,7 +365,7 @@
         },
         "contact": {
           "title": "Liên hệ",
-          "body": "Nếu có câu hỏi, hãy liên hệ {email}."
+          "body": "Gửi câu hỏi đến {email}."
         }
       }
     }

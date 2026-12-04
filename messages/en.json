@@ -16,11 +16,11 @@
   "home": {
     "mark": "合格",
     "eyebrow": "JLPT N5–N1",
-    "title": "Pass the JLPT with focused daily practice",
+    "title": "JLPT practice by section, with an explanation after every answer",
     "description": "Original questions for vocabulary, grammar, reading and listening, with explanations in Vietnamese, Chinese and English.",
-    "cta": "Start practising",
+    "cta": "Start practicing",
     "levelsTitle": "Choose your level",
-    "sectionsTitle": "Every part of the exam",
+    "sectionsTitle": "The four exam sections",
     "replay": "Replay animation"
   },
   "stages": {
@@ -52,7 +52,7 @@
   },
   "jlpt": {
     "title": "JLPT levels",
-    "description": "Pick a level to practise section by section.",
+    "description": "Pick a level to practice section by section.",
     "level": "JLPT {level}"
   },
   "level": {
@@ -65,9 +65,9 @@
     "minutes": "{minutes} min",
     "examSource": "Source: {title}",
     "examParts": {
-      "languageReading": "Language knowledge & reading",
+      "languageReading": "Language knowledge and reading",
       "vocabulary": "Language knowledge: vocabulary",
-      "grammarReading": "Language knowledge: grammar & reading",
+      "grammarReading": "Language knowledge: grammar and reading",
       "listening": "Listening"
     },
     "questionCount": "{count, plural, one {# question} other {# questions}}",
@@ -108,7 +108,7 @@
   "results": {
     "perfect": "Perfect score!",
     "great": "Nice work!",
-    "keepGoing": "Keep going, you've got this",
+    "keepGoing": "Review the ones you missed, then try again",
     "bestStreak": "Best streak: {count}",
     "addedToReview": "{count, plural, one {# question} other {# questions}} added to your review list",
     "retryWrong": "Retry the {count, plural, one {# miss} other {# misses}}",
@@ -126,7 +126,7 @@
   },
   "mistakes": {
     "title": "Review",
-    "description": "Questions you missed come back after 4 hours, 1 day, 3 days and 7 days. Get them right each time and they graduate.",
+    "description": "Questions you miss come back after 4 hours, 1 day, 3 days and 7 days. Answer one correctly at all four reviews and it leaves the list.",
     "dueTitle": "Due now",
     "dueCount": "{count, plural, one {# question} other {# questions}}",
     "startReview": "Start review",
@@ -136,8 +136,8 @@
     "misses": "Missed {count}×",
     "localNote": "Saved in this browser. It will sync to your account once you sign in.",
     "emptyTitle": "No mistakes yet",
-    "emptyBody": "Questions you miss will land here so you can review them at the right time.",
-    "startPractice": "Start practising",
+    "emptyBody": "Questions you miss appear here.",
+    "startPractice": "Start practicing",
     "nothingDueTitle": "All caught up",
     "nothingDueBody": "Nothing to review right now. Come back later.",
     "back": "Back to review"
@@ -176,7 +176,7 @@
     "goal": "Today's goal",
     "streak": "Day streak",
     "due": "To review",
-    "night": "It's late in Japan. Get some sleep, your brain remembers better after rest."
+    "night": "It's late in Japan. Sleep now and review tomorrow."
   },
   "eggs": {
     "sakura": "You found the cherry blossoms!",
@@ -311,7 +311,7 @@
         },
         "storage": {
           "title": "Storage and providers",
-          "body": "Your data is stored on the cloud services we use, travels over encrypted connections, and only you can access your own records."
+          "body": "Your data is stored with the cloud services we use and travels over encrypted connections. Other users cannot see your data. To run the site, the administrator can see your email address, sign-in method and purchases."
         },
         "cookies": {
           "title": "Cookies",
@@ -327,7 +327,7 @@
         },
         "contact": {
           "title": "Contact",
-          "body": "If you have any questions about this policy, contact {email}."
+          "body": "Send questions about this policy to {email}."
         }
       }
     },
@@ -353,7 +353,7 @@
         },
         "paid": {
           "title": "Paid plans",
-          "body": "Prices and renewal and refund rules for paid plans are shown clearly before you buy."
+          "body": "Each paid plan shows its price, renewal rules and refund rules before you buy."
         },
         "disclaimer": {
           "title": "Disclaimer",
@@ -365,7 +365,7 @@
         },
         "contact": {
           "title": "Contact",
-          "body": "If you have questions, contact {email}."
+          "body": "Send questions to {email}."
         }
       }
     }
