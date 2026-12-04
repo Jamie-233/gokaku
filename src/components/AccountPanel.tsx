@@ -2,8 +2,9 @@
 
 import { LogOut, Mail } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
-import { signOut } from "@/auth/actions";
+import { useState, useTransition } from "react";
+import { signOut, startOAuth } from "@/auth/actions";
+import type { OAuthProvider } from "@/auth/oauth";
 import { LoginForm } from "./LoginForm";
 import { FuriganaIcon } from "./FuriganaIcon";
 import { useTranslations } from "next-intl";
@@ -29,7 +30,67 @@ function FacebookMark() {
   );
 }
 
-export type AuthState = { kind: "unavailable" } | { kind: "signedOut" } | { kind: "signedIn"; email: string };
+export type AuthState =
+  | { kind: "unavailable" }
+  | { kind: "signedOut"; providers: OAuthProvider[]; loginFailed: boolean }
+  | { kind: "signedIn"; name: string };
+
+function XMark() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-5" aria-hidden>
+      <path fill="currentColor" d="M18.2 2.3h3.4l-7.4 8.4 8.7 11.5h-6.8l-5.3-7-6.1 7H1.3l7.9-9L.9 2.3h7l4.8 6.4 5.5-6.4zm-1.2 17.9h1.9L7 4.2H5z" />
+    </svg>
+  );
+}
+
+const PROVIDER_MARKS: Record<OAuthProvider, () => React.JSX.Element> = {
+  google: GoogleMark,
+  facebook: FacebookMark,
+  twitter: XMark,
+};
+
+function OAuthButtons({ providers }: { providers: OAuthProvider[] }) {
+  const t = useTranslations("account");
+  const [pending, startTransition] = useTransition();
+  const [failed, setFailed] = useState(false);
+  if (providers.length === 0) return null;
+  return (
+    <div className="flex w-full flex-col gap-3">
+      {providers.map((provider) => {
+        const Mark = PROVIDER_MARKS[provider];
+        return (
+          <button
+            key={provider}
+            type="button"
+            disabled={pending}
+            onClick={() =>
+              startTransition(async () => {
+                setFailed(false);
+                const result = await startOAuth(provider, window.location.pathname);
+                if (result.ok) window.location.assign(result.url);
+                else setFailed(true);
+              })
+            }
+            className="pressable flex h-12 items-center justify-center gap-3 rounded-2xl bg-white font-semibold ring-1 ring-ink-900/10 disabled:opacity-60 dark:bg-ink-800 dark:ring-white/10"
+          >
+            <Mark />
+            {t(provider)}
+          </button>
+        );
+      })}
+      {failed && (
+        <p role="alert" className="text-center text-sm font-medium text-brand-700 dark:text-brand-200">
+          {t("errors.oauthFailed")}
+        </p>
+      )}
+      <div className="flex items-center gap-3 text-xs text-ink-400">
+        <span className="h-px flex-1 bg-ink-200 dark:bg-white/10" />
+        {t("or")}
+        <span className="h-px flex-1 bg-ink-200 dark:bg-white/10" />
+      </div>
+    </div>
+  );
+}
 
 function SignInPreview() {
   const t = useTranslations("account");
@@ -63,7 +124,7 @@ function SignInPreview() {
   );
 }
 
-function SignedIn({ email }: { email: string }) {
+function SignedIn({ name }: { name: string }) {
   const t = useTranslations("account");
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -71,7 +132,7 @@ function SignedIn({ email }: { email: string }) {
     <>
       <div className="min-w-0">
         <h1 className="text-2xl font-extrabold tracking-tight">{t("signedInTitle")}</h1>
-        <p className="mt-1 truncate text-sm text-ink-500 dark:text-ink-400">{email}</p>
+        <p className="mt-1 truncate text-sm text-ink-500 dark:text-ink-400">{name}</p>
       </div>
       <button
         type="button"
@@ -100,14 +161,26 @@ export function AccountPanel({ auth }: { auth: AuthState }) {
       <section className="card flex flex-col items-center gap-4 p-6 text-center">
         <Hanko mood={auth.kind === "signedIn" ? "happy" : "neutral"} className="size-20 animate-float text-ink-900 dark:text-white" />
         {auth.kind === "signedIn" ? (
-          <SignedIn email={auth.email} />
+          <SignedIn name={auth.name} />
         ) : (
           <>
             <div>
               <h1 className="text-2xl font-extrabold tracking-tight">{t("loginTitle")}</h1>
               <p className="mt-1 text-sm text-ink-500 dark:text-ink-400">{t("loginBody")}</p>
             </div>
-            {auth.kind === "signedOut" ? <LoginForm /> : <SignInPreview />}
+            {auth.kind === "signedOut" ? (
+              <>
+                {auth.loginFailed && (
+                  <p role="alert" className="text-sm font-medium text-brand-700 dark:text-brand-200">
+                    {t("errors.oauthFailed")}
+                  </p>
+                )}
+                <OAuthButtons providers={auth.providers} />
+                <LoginForm />
+              </>
+            ) : (
+              <SignInPreview />
+            )}
           </>
         )}
       </section>

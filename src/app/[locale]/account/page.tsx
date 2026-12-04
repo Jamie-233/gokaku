@@ -1,20 +1,28 @@
 import { PRIVATE_PAGE } from "@/seo/metadata";
 import { resolveLocale } from "@/i18n/locale";
 import { AccountPanel, type AuthState } from "@/components/AccountPanel";
-import { createSupabaseServer } from "@/auth/server";
+import { createSupabaseServer, fetchEnabledProviders } from "@/auth/server";
 
 export const metadata = PRIVATE_PAGE;
 
-async function readAuthState(): Promise<AuthState> {
+async function readAuthState(loginFailed: boolean): Promise<AuthState> {
   const supabase = await createSupabaseServer();
   if (!supabase) return { kind: "unavailable" };
   const { data } = await supabase.auth.getUser();
-  return data.user?.email ? { kind: "signedIn", email: data.user.email } : { kind: "signedOut" };
+  const user = data.user;
+  if (user) {
+    const metadata = user.user_metadata as { full_name?: unknown; user_name?: unknown };
+    const name = [user.email, metadata.full_name, metadata.user_name].find((value) => typeof value === "string" && value);
+    return { kind: "signedIn", name: typeof name === "string" ? name : "" };
+  }
+  return { kind: "signedOut", providers: await fetchEnabledProviders(), loginFailed };
 }
 
 export default async function AccountPage({
   params,
+  searchParams,
 }: PageProps<"/[locale]/account">) {
   await resolveLocale(params);
-  return <AccountPanel auth={await readAuthState()} />;
+  const { login } = await searchParams;
+  return <AccountPanel auth={await readAuthState(login === "failed")} />;
 }

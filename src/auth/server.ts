@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { supabaseConfig } from "./config";
+import { enabledProviders, type OAuthProvider } from "./oauth";
 
 export async function createSupabaseServer() {
   const config = supabaseConfig();
@@ -16,4 +17,18 @@ export async function createSupabaseServer() {
       },
     },
   });
+}
+
+export async function fetchEnabledProviders(): Promise<OAuthProvider[]> {
+  const config = supabaseConfig();
+  if (!config) return [];
+  try {
+    const response = await fetch(`${config.url}/auth/v1/settings`, {
+      headers: { apikey: config.anonKey },
+      next: { revalidate: 300 },
+    });
+    return response.ok ? enabledProviders(await response.json()) : [];
+  } catch {
+    return [];
+  }
 }
