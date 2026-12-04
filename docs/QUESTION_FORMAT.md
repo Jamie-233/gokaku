@@ -12,7 +12,7 @@ content/jlpt/n3/
   mocks.csv      模拟考试的组卷
 ```
 
-`content/` 只放站长原创题。开发用的示例题放在 `tests/fixtures/content/`，不会导入生产库。
+`content/` 只放原创题（站长编写，或 Claude 起草并经站长审核）。开发用的示例题放在 `tests/fixtures/content/`，不会导入生产库。
 
 ## 题目（voc / gra / rea / lis.csv）
 
