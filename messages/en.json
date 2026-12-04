@@ -8,17 +8,34 @@
     "home": "Home",
     "levels": "Levels",
     "mistakes": "Comeback dojo",
+    "pricing": "Pricing",
     "account": "Account"
   },
   "localeSwitcher": {
     "label": "Language"
   },
+  "themeSwitcher": {
+    "label": "Theme",
+    "zen": {
+      "name": "Washi Paper",
+      "desc": "Calm, crisp study focus"
+    },
+    "pop": {
+      "name": "Daruma Pop",
+      "desc": "Playful bold outlines"
+    },
+    "arcade": {
+      "name": "Night Arcade",
+      "desc": "Sleek dark mode"
+    }
+  },
   "home": {
     "mark": "合格",
     "eyebrow": "JLPT N5–N1",
     "title": "JLPT practice by section, <mark>with an explanation after every answer</mark>",
-    "description": "Original questions for vocabulary, grammar, reading and listening, with explanations in Vietnamese, Chinese and English.",
+    "description": "Original questions for vocabulary, grammar, reading and listening, with explanations in English, Chinese and Vietnamese.",
     "cta": "Start practicing",
+    "continueLevel": "Continue JLPT {level}",
     "levelsTitle": "Choose your level",
     "sectionsTitle": "The four exam sections",
     "replay": "Replay animation"
@@ -89,6 +106,9 @@
     "sample": "Sample questions",
     "emptyTitle": "Questions on the way",
     "emptyBody": "This section doesn't have questions yet. Hanko-chan is getting them ready.",
+    "lockedTitle": "Members-only section",
+    "lockedBody": "Unlock all {count, plural, one {# question} other {# questions}} in this section with an all-access pass.",
+    "unlockCta": "View plans",
     "explanationIn": "Explanation in {language}"
   },
   "cheers": {
@@ -114,7 +134,8 @@
     "retryWrong": "Retry the {count, plural, one {# miss} other {# misses}}",
     "restart": "Start over",
     "back": "Back to the level",
-    "locked": "{count, plural, one {# more question is} other {# more questions are}} for members."
+    "locked": "{count, plural, one {# more question is} other {# more questions are}} for members.",
+    "unlockCta": "Unlock all questions"
   },
   "audio": {
     "play": "Play",
@@ -135,6 +156,9 @@
     "stage": "Stage {stage} of {total}",
     "misses": "Missed {count}×",
     "localNote": "Saved in this browser. It will sync to your account once you sign in.",
+    "cloudNote": "Synced to your account across devices.",
+    "cloudDescription": "Questions whose latest answer was wrong stay here. Answer one correctly to clear it.",
+    "cloudCount": "{count, plural, one {# question to clear} other {# questions to clear}}",
     "emptyTitle": "No mistakes yet",
     "emptyBody": "Questions you miss appear here.",
     "startPractice": "Start practicing",
@@ -153,6 +177,7 @@
     "sendCode": "Send sign-in code",
     "comingSoon": "Sign-in opens soon",
     "settings": "Settings",
+    "theme": "Theme",
     "furigana": "Show furigana",
     "code": "Code",
     "codeSent": "We sent a code to {email}. Check your inbox.",
@@ -170,7 +195,22 @@
     },
     "resend": "Resend code",
     "resendIn": "Resend in {seconds}s",
-    "x": "Continue with X"
+    "x": "Continue with X",
+    "membership": {
+      "title": "Membership",
+      "free": "Free plan",
+      "freeBody": "Upgrade to unlock every question and full mock exams.",
+      "active": "Active pass",
+      "lifetime": "Lifetime Pass",
+      "lifetimeBody": "Permanent access to all exams and questions.",
+      "renewsAt": "Access until {date} JST",
+      "scopeAll": "All-access pass",
+      "scopeLevel": "JLPT {level} pass",
+      "scopeMock": "Mock exam {id}",
+      "upgrade": "View plans",
+      "manageBilling": "Manage billing",
+      "billingError": "Couldn't open billing settings. Please try again."
+    }
   },
   "daily": {
     "goal": "Today's goal",
@@ -202,6 +242,10 @@
     "terms": {
       "title": "Terms of Service · gokaku.me",
       "description": "The terms for using the gokaku.me exam practice site."
+    },
+    "pricing": {
+      "title": "Pricing · gokaku.me",
+      "description": "Simple plans for JLPT, TOEIC, IT Passport and Eiken practice: Monthly Sprint, Annual Pro and Lifetime Pass."
     }
   },
   "admin": {
@@ -212,7 +256,8 @@
       "overview": "Overview",
       "questions": "Questions",
       "import": "Import",
-      "users": "Users"
+      "users": "Users",
+      "social": "Social Studio"
     },
     "overview": {
       "title": "Overview",
@@ -225,6 +270,14 @@
       "byLevel": "Live questions by level",
       "level": "Level",
       "total": "Total",
+      "examsTitle": "Exam dojos",
+      "examLive": "Live",
+      "examSoon": "Planned",
+      "qualityTitle": "Question quality radar",
+      "qualityIntro": "Active questions with 10+ attempts and under 25% accuracy are flagged for review.",
+      "qualityEmpty": "No anomalous questions detected.",
+      "attempts": "Attempts",
+      "accuracy": "Accuracy",
       "sections": {
         "VOC": "Vocabulary",
         "GRA": "Grammar",
@@ -242,6 +295,7 @@
       "type": "Type",
       "stem": "Stem",
       "free": "Free",
+      "paid": "Paid",
       "active": "Live",
       "inactive": "Retired",
       "updated": "Updated",
@@ -260,7 +314,16 @@
       "admin": "Admin",
       "user": "User",
       "empty": "No users yet.",
-      "count": "{count} users"
+      "count": "{count} users",
+      "grantTitle": "Grant manual pass",
+      "grantUser": "User",
+      "grantScope": "Scope",
+      "grantDuration": "Duration",
+      "grantLifetime": "Lifetime",
+      "grantDays": "{days} days",
+      "grantButton": "Grant pass",
+      "granted": "Pass granted.",
+      "grantFailed": "Could not grant pass."
     },
     "pager": {
       "previous": "Previous",
@@ -270,29 +333,53 @@
     "unavailable": "The database is not configured, so no data can be read.",
     "import": {
       "title": "Import questions",
-      "intro": "Upload CSV files in the question format. Check them first, then import. Importing adds or updates questions by ID and never deletes existing ones.",
-      "level": "Level",
-      "files": "CSV files",
-      "filesHint": "File names must be one of: {names}. In Excel, save as \"CSV UTF-8\".",
-      "check": "Check",
+      "intro": "Upload a multi-sheet Excel workbook (.xlsx) or CSV files in the question format. Check and preview first, then upsert by ID without deleting existing rows.",
+      "exam": "Exam",
+      "level": "Default level",
+      "files": "Excel (.xlsx) or CSV files",
+      "filesHint": "Upload one .xlsx workbook (sheets: 题目/文章/模拟考试 or questions/passages/mocks) or CSV files ({names}).",
+      "check": "Check & preview",
       "import": "Import",
       "working": "Working…",
       "checkPassed": "Check passed: {questions} questions, {passages} passages or audio groups, {mockEntries} mock entries. Ready to import.",
       "imported": "Imported {questions} questions, {passages} passages or audio groups, {mockEntries} mock entries.",
+      "previewTitle": "Preview (first {count})",
       "errors": {
         "forbidden": "You need admin access.",
         "unavailable": "The database is not configured, so nothing can be imported.",
         "failed": "The import failed. Please try again later.",
-        "noFiles": "Choose at least one CSV file.",
+        "noFiles": "Choose at least one .xlsx or .csv file.",
         "invalidLevel": "Choose a level.",
+        "unsupportedExam": "Importer for this exam is not enabled yet.",
+        "invalidWorkbook": "Could not parse the Excel workbook. Ensure it has valid sheets and columns.",
         "unknownFile": "Unsupported file name: {file}",
         "duplicateFile": "The same file was uploaded twice: {file}",
         "invalid": "Found {count} errors. Nothing was imported."
       }
+    },
+    "social": {
+      "title": "Social Content Studio",
+      "intro": "Turn original questions into Instagram carousel slides, YouTube Shorts scripts, and .srt subtitles in one click.",
+      "selectQuestion": "Question",
+      "targetLanguage": "Audience language",
+      "igCarousel": "Instagram Carousel (1080×1350)",
+      "ytShorts": "YouTube Shorts / Reels Script",
+      "ytSrt": "YouTube Subtitles (.srt)",
+      "slideQuestion": "Slide 1 · Question",
+      "slideAnswer": "Slide 2 · Answer",
+      "slideCta": "Slide 3 · CTA",
+      "downloadPng": "Download PNG",
+      "downloadSvg": "Download SVG",
+      "copyCaption": "Copy IG caption",
+      "copyScript": "Copy script",
+      "downloadSrt": "Download .srt",
+      "copied": "Copied",
+      "empty": "No questions available yet."
     }
   },
   "legal": {
     "footer": {
+      "pricing": "Pricing",
       "privacy": "Privacy",
       "terms": "Terms"
     },
@@ -378,6 +465,7 @@
       "noQuestions": "Questions for this level are still being written.",
       "hint": "Answer every question in this level correctly to paint the right eye.",
       "done": "Both eyes are painted.",
+      "startLevel": "Practice {level}",
       "change": "Change goal",
       "share": "Share",
       "copied": "Link copied",
@@ -422,6 +510,52 @@
       "title": "七転び八起き",
       "body": "This question went to the comeback dojo. Get it right later for double XP.",
       "double": "Comeback ×2"
+    }
+  },
+  "pricing": {
+    "eyebrow": "All-access pass",
+    "title": "One pass for every exam dojo",
+    "description": "Start free, then unlock every question, explanation and upcoming exam with a single pass.",
+    "badgePopular": "Most popular",
+    "badgeEarlyBird": "Early bird",
+    "earlyBirdRemaining": "{claimed} / {limit} claimed",
+    "perMonth": "/ month",
+    "perYear": "/ year",
+    "oneTime": "one-time",
+    "approxPerMonth": "About {price} / month",
+    "savePercent": "Save {percent}%",
+    "ctaSubscribe": "Choose plan",
+    "ctaLifetime": "Get Lifetime Pass",
+    "ctaSignIn": "Sign in to continue",
+    "ctaActive": "Active pass",
+    "ctaManage": "Manage billing",
+    "previewNotice": "Online checkout opens soon. Launch plans are shown below.",
+    "checkoutSuccess": "Payment received. Your membership is now active.",
+    "checkoutCanceled": "Checkout was canceled. You were not charged.",
+    "checkoutError": "Couldn't start checkout. Please try again.",
+    "note": "Payments are processed securely by Stripe (cards, Apple Pay and Google Pay). Renewal dates are shown in JST.",
+    "plans": {
+      "monthly": {
+        "name": "Monthly Sprint",
+        "tagline": "Flexible short-term exam prep",
+        "feature1": "Full access across all JLPT levels",
+        "feature2": "Cloud-synced comeback dojo",
+        "feature3": "Cancel anytime"
+      },
+      "annual": {
+        "name": "Annual Pro",
+        "tagline": "Built for the full journey to N1",
+        "feature1": "Everything in Monthly Sprint",
+        "feature2": "Best value for steady preparation",
+        "feature3": "Includes upcoming TOEIC, IT Passport & Eiken dojos"
+      },
+      "lifetime": {
+        "name": "Lifetime Pass",
+        "tagline": "Pay once, keep every exam forever",
+        "feature1": "Permanent access to all current and future exams",
+        "feature2": "No recurring charges ever",
+        "feature3": "Early supporter launch offer"
+      }
     }
   }
 }

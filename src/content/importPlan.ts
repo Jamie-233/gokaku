@@ -24,6 +24,7 @@ export function planImport(content: Content): ImportStep[] {
         level: passage.level,
         section: passage.section,
         body: passage.body,
+        ...(passage.transcript !== null ? { transcript: passage.transcript } : {}),
         audio_id: passage.audioId,
         image_id: passage.imageId,
         is_active: passage.isActive,

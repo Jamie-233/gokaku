@@ -1,12 +1,26 @@
+import path from "node:path";
+import { readWorkingSnapshot } from "@/content/snapshotFs";
+import { validateContent } from "@/content/validate";
 import { LEVELS, SECTIONS, type Level, type Section } from "@/domain/jlpt";
+import { isLanguageCode, type Explanations } from "@/i18n/languages";
 import { createServiceClient } from "@/server/admin";
+import type { SocialQuestion } from "./social";
 import { activeScopes, signInProviders, type EntitlementRow } from "./view";
 
 export const ADMIN_PAGE_SIZE = 50;
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+const QUALITY_MIN_ATTEMPTS = 10;
+const QUALITY_MAX_ACCURACY = 0.25;
 
 type ServiceClient = NonNullable<ReturnType<typeof createServiceClient>>;
+
+export type QualityAlert = {
+  questionId: string;
+  attempts: number;
+  accuracy: number;
+  stem: string | null;
+};
 
 export type Overview = {
   users: number;
@@ -16,7 +30,30 @@ export type Overview = {
   attemptsWeek: number;
   entitlements: number;
   byLevel: Record<Level, Record<Section, number>>;
+  alerts: QualityAlert[];
 };
+
+export function detectQualityAlerts(
+  attempts: readonly { question_id: string; is_correct: boolean }[],
+  stems: ReadonlyMap<string, string | null>,
+): QualityAlert[] {
+  const stats = new Map<string, { total: number; correct: number }>();
+  for (const row of attempts) {
+    const current = stats.get(row.question_id) ?? { total: 0, correct: 0 };
+    current.total += 1;
+    if (row.is_correct) current.correct += 1;
+    stats.set(row.question_id, current);
+  }
+  const alerts: QualityAlert[] = [];
+  for (const [questionId, { total, correct }] of stats) {
+    if (total < QUALITY_MIN_ATTEMPTS) continue;
+    const accuracy = correct / total;
+    if (accuracy < QUALITY_MAX_ACCURACY) {
+      alerts.push({ questionId, attempts: total, accuracy, stem: stems.get(questionId) ?? null });
+    }
+  }
+  return alerts.sort((a, b) => a.accuracy - b.accuracy || b.attempts - a.attempts).slice(0, 10);
+}
 
 async function count(query: PromiseLike<{ count: number | null; error: { message: string } | null }>): Promise<number> {
   const { count: total, error } = await query;
@@ -33,22 +70,42 @@ export async function loadOverview(): Promise<Overview | null> {
   if (!service) return null;
   const now = new Date();
   const cells = LEVELS.flatMap((level) => SECTIONS.map((section) => ({ level, section })));
-  const [users, admins, activeQuestions, inactiveQuestions, attemptsWeek, entitlements, cellCounts] = await Promise.all([
-    count(service.from("profiles").select("user_id", { count: "exact", head: true })),
-    count(service.from("profiles").select("user_id", { count: "exact", head: true }).eq("role", "admin")),
-    count(questionCount(service).eq("is_active", true)),
-    count(questionCount(service).eq("is_active", false)),
-    count(service.from("attempts").select("id", { count: "exact", head: true }).gte("answered_at", new Date(now.getTime() - WEEK_MS).toISOString())),
-    count(service.from("entitlements").select("id", { count: "exact", head: true }).or(`expires_at.is.null,expires_at.gt.${now.toISOString()}`)),
-    Promise.all(cells.map(({ level, section }) => count(questionCount(service).eq("is_active", true).eq("level", level).eq("section", section)))),
-  ]);
+  const [users, admins, activeQuestions, inactiveQuestions, attemptsWeek, entitlements, cellCounts, recentAttempts] =
+    await Promise.all([
+      count(service.from("profiles").select("user_id", { count: "exact", head: true })),
+      count(service.from("profiles").select("user_id", { count: "exact", head: true }).eq("role", "admin")),
+      count(questionCount(service).eq("is_active", true)),
+      count(questionCount(service).eq("is_active", false)),
+      count(service.from("attempts").select("id", { count: "exact", head: true }).gte("answered_at", new Date(now.getTime() - WEEK_MS).toISOString())),
+      count(service.from("entitlements").select("id", { count: "exact", head: true }).or(`expires_at.is.null,expires_at.gt.${now.toISOString()}`)),
+      Promise.all(cells.map(({ level, section }) => count(questionCount(service).eq("is_active", true).eq("level", level).eq("section", section)))),
+      service.from("attempts").select("question_id, is_correct").order("answered_at", { ascending: false }).limit(5000),
+    ]);
   const byLevel = Object.fromEntries(
     LEVELS.map((level) => [level, Object.fromEntries(SECTIONS.map((section) => [section, 0]))]),
   ) as Record<Level, Record<Section, number>>;
   cells.forEach(({ level, section }, index) => {
     byLevel[level][section] = cellCounts[index];
   });
-  return { users, admins, activeQuestions, inactiveQuestions, attemptsWeek, entitlements, byLevel };
+
+  const rawAttempts = (recentAttempts.data ?? []) as { question_id: string; is_correct: boolean }[];
+  const prelim = detectQualityAlerts(rawAttempts, new Map());
+  const stemMap = new Map<string, string | null>();
+  if (prelim.length > 0) {
+    const { data: stemRows } = await service
+      .from("questions")
+      .select("id, stem")
+      .in("id", prelim.map((a) => a.questionId))
+      .eq("is_active", true);
+    for (const row of (stemRows ?? []) as { id: string; stem: string | null }[]) {
+      stemMap.set(row.id, row.stem);
+    }
+  }
+  const alerts = prelim
+    .filter((alert) => stemMap.has(alert.questionId))
+    .map((alert) => ({ ...alert, stem: stemMap.get(alert.questionId) ?? null }));
+
+  return { users, admins, activeQuestions, inactiveQuestions, attemptsWeek, entitlements, byLevel, alerts };
 }
 
 export type QuestionRow = {
@@ -120,4 +177,73 @@ export async function loadUsers(page: number): Promise<{ rows: UserRow[]; total:
     lastSignInAt: user.last_sign_in_at ?? null,
   }));
   return { rows, total };
+}
+
+export async function loadSocialQuestions(): Promise<SocialQuestion[]> {
+  const service = createServiceClient();
+  if (service) {
+    const { data: qRows } = await service
+      .from("questions")
+      .select("id, level, section, question_type, group_id, stem, choices, answer")
+      .eq("is_active", true)
+      .order("id")
+      .limit(100);
+    if (qRows && qRows.length > 0) {
+      const ids = qRows.map((row) => String(row.id));
+      const groupIds = [...new Set(qRows.map((row) => row.group_id).filter((v): v is string => typeof v === "string"))];
+      const [{ data: expRows }, { data: passRows }] = await Promise.all([
+        service.from("question_explanations").select("question_id, language, body").in("question_id", ids),
+        groupIds.length
+          ? service.from("passages").select("id, transcript").in("id", groupIds)
+          : Promise.resolve({ data: [] }),
+      ]);
+      const expByQ = new Map<string, Explanations>();
+      for (const row of (expRows ?? []) as { question_id: string; language: string; body: string }[]) {
+        if (!isLanguageCode(row.language)) continue;
+        const current = expByQ.get(row.question_id) ?? {};
+        current[row.language] = row.body;
+        expByQ.set(row.question_id, current);
+      }
+      const transcriptByGroup = new Map<string, string | null>(
+        ((passRows ?? []) as { id: string; transcript?: string | null }[]).map((row) => [row.id, row.transcript ?? null]),
+      );
+      return (qRows as {
+        id: string;
+        level: Level;
+        section: Section;
+        question_type: string;
+        group_id: string | null;
+        stem: string | null;
+        choices: string[];
+        answer: number;
+      }[]).map((row) => ({
+        id: row.id,
+        level: row.level,
+        section: row.section,
+        questionType: row.question_type,
+        stem: row.stem ?? "",
+        choices: row.choices,
+        answer: row.answer,
+        explanations: expByQ.get(row.id) ?? {},
+        transcript: row.group_id ? (transcriptByGroup.get(row.group_id) ?? null) : null,
+      }));
+    }
+  }
+
+  const { content } = validateContent(await readWorkingSnapshot(path.join(process.cwd(), "samples")));
+  const passages = new Map(content.passages.map((p) => [p.id, p]));
+  return content.questions
+    .filter((q) => q.isActive)
+    .slice(0, 100)
+    .map((q) => ({
+      id: q.id,
+      level: q.level,
+      section: q.section,
+      questionType: q.questionType,
+      stem: q.stem,
+      choices: q.choices,
+      answer: q.answer,
+      explanations: q.explanations,
+      transcript: q.group ? (passages.get(q.group.id)?.transcript ?? null) : null,
+    }));
 }

@@ -1,13 +1,17 @@
 "use client";
 
-import { ArrowRight, CalendarClock, HardDrive } from "lucide-react";
+import { ArrowRight, CalendarClock, Cloud, HardDrive } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { useEffect } from "react";
 import { EmptyState } from "@/components/EmptyState";
 import { Markup } from "@/components/Markup";
 import { SECTION_ICONS, SECTION_TINTS } from "@/components/SectionIcon";
 import { Link } from "@/i18n/navigation";
-import { REVIEW_INTERVALS, dueReviews } from "@/practice/progress";
+import { REVIEW_INTERVALS, dueReviews, type Progress } from "@/practice/progress";
 import { useNow, useProgress } from "@/practice/useLearner";
+import type { CloudMistakeItem } from "@/server/attempts";
+import { syncLocalProgress } from "@/server/practiceActions";
 
 const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ["day", 86_400_000],
@@ -21,12 +25,108 @@ function relativeTime(locale: string, target: number, now: number): string {
   return new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(Math.round(diff / size), unit);
 }
 
-export function MistakesBoard() {
+function buildLocalSyncEntries(progress: Progress) {
+  const entries: { questionId: string; choice: number; correct: boolean }[] = [];
+  for (const item of Object.values(progress.reviews)) {
+    const wrongChoice = item.snapshot.answer === 1 ? 2 : 1;
+    entries.push({ questionId: item.questionId, choice: wrongChoice, correct: false });
+  }
+  for (const questionId of Object.keys(progress.solved)) {
+    if (progress.reviews[questionId]) continue;
+    entries.push({ questionId, choice: 1, correct: true });
+  }
+  return entries;
+}
+
+type MistakesBoardProps = {
+  cloudItems: CloudMistakeItem[] | null;
+  userId: string | null;
+};
+
+export function MistakesBoard({ cloudItems, userId }: MistakesBoardProps) {
   const t = useTranslations("mistakes");
   const sections = useTranslations("sections");
   const locale = useLocale();
+  const router = useRouter();
   const [progress] = useProgress();
   const now = useNow();
+
+  useEffect(() => {
+    if (!userId || cloudItems === null) return;
+    const marker = `gokaku:synced:${userId}`;
+    if (window.localStorage.getItem(marker)) return;
+    const entries = buildLocalSyncEntries(progress);
+    window.localStorage.setItem(marker, "1");
+    if (entries.length === 0) return;
+    void syncLocalProgress(entries).then((result) => {
+      if (result.synced > 0) router.refresh();
+    });
+  }, [userId, cloudItems, progress, router]);
+
+  if (cloudItems !== null) {
+    if (cloudItems.length === 0) {
+      return (
+        <EmptyState
+          mood="happy"
+          title={t("emptyTitle")}
+          body={t("emptyBody")}
+          action={
+            <Link href="/jlpt" className="pressable pop mt-2 inline-flex h-12 items-center gap-2 rounded-full bg-brand-500 px-6 font-semibold text-white">
+              {t("startPractice")}
+              <ArrowRight className="size-5" aria-hidden />
+            </Link>
+          }
+        />
+      );
+    }
+
+    return (
+      <div className="mx-auto flex max-w-2xl flex-col gap-6">
+        <header>
+          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t("title")}</h1>
+          <p className="mt-1 text-ink-500 dark:text-ink-400">{t("cloudDescription")}</p>
+        </header>
+
+        <section className="relative overflow-hidden rounded-[var(--radius-card)] border-[2.5px] border-ink-900 bg-gradient-to-br from-brand-500 to-amber-500 p-5 text-white shadow-[0_6px_0_var(--color-ink-900)]">
+          <div className="absolute -end-10 -top-10 size-40 rounded-full bg-white/10" aria-hidden />
+          <p className="text-sm font-semibold text-white/85">{t("dueTitle")}</p>
+          <p className="mt-1 text-4xl font-extrabold tabular-nums">{t("cloudCount", { count: cloudItems.length })}</p>
+          <Link
+            href="/mistakes/review"
+            className="pressable pop relative mt-4 inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 font-bold text-ink-900"
+          >
+            {t("startReview")}
+            <ArrowRight className="size-5" aria-hidden />
+          </Link>
+        </section>
+
+        <ul className="flex flex-col gap-3">
+          {cloudItems.map((item) => {
+            const Icon = SECTION_ICONS[item.section];
+            return (
+              <li key={item.questionId} className="card flex flex-col gap-3 p-4">
+                <div className="flex items-center gap-2 text-xs font-semibold">
+                  <span className={`inline-flex items-center gap-1 rounded-full px-2 py-1 ${SECTION_TINTS[item.section]}`}>
+                    <Icon className="size-3.5" aria-hidden />
+                    {item.level.toUpperCase()} · {sections(`${item.section}.name`)}
+                  </span>
+                  <span className="ms-auto text-xs font-medium text-ink-500 dark:text-ink-400">
+                    {t("misses", { count: item.misses })}
+                  </span>
+                </div>
+                <Markup text={item.stem || item.choices[0] || item.questionId} className="line-clamp-2 text-lg" />
+              </li>
+            );
+          })}
+        </ul>
+
+        <p className="inline-flex items-center gap-2 text-xs text-ink-500 dark:text-ink-400">
+          <Cloud className="size-3.5" aria-hidden />
+          {t("cloudNote")}
+        </p>
+      </div>
+    );
+  }
 
   if (now === null) return null;
 

@@ -1,9 +1,9 @@
 "use client";
 
-import { BookOpen, House, NotebookPen, UserRound } from "lucide-react";
+import { BookOpen, Crown, House, NotebookPen, UserRound } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 
-const NAV_ICONS = { home: House, levels: BookOpen, mistakes: NotebookPen, account: UserRound } as const;
+const NAV_ICONS = { home: House, levels: BookOpen, mistakes: NotebookPen, pricing: Crown, account: UserRound } as const;
 
 type NavLinkProps = {
   href: string;
@@ -19,21 +19,28 @@ function isActive(pathname: string, href: string): boolean {
 export function NavLink({ href, label, icon, variant }: NavLinkProps) {
   const Icon = NAV_ICONS[icon];
   const active = isActive(usePathname(), href);
-  const base =
-    variant === "top"
-      ? "size-10 rounded-xl hover:bg-pop-yellow"
-      : "h-12 w-16 rounded-2xl";
+
+  if (variant === "top") {
+    return (
+      <Link
+        href={href}
+        aria-current={active ? "page" : undefined}
+        className="pressable inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)] aria-[current=page]:bg-[var(--highlight-bg)] aria-[current=page]:text-[var(--highlight-text)]"
+      >
+        <Icon className="size-4 shrink-0" strokeWidth={active ? 2.4 : 2} aria-hidden />
+        <span className="whitespace-nowrap">{label}</span>
+      </Link>
+    );
+  }
+
   return (
     <Link
       href={href}
-      aria-label={label}
-      title={label}
       aria-current={active ? "page" : undefined}
-      className={`pressable grid place-items-center text-ink-600 transition-colors aria-[current=page]:text-brand-600 dark:text-ink-400 dark:aria-[current=page]:text-brand-300 ${base} ${
-        variant === "bottom" ? "aria-[current=page]:border-[2.5px] aria-[current=page]:border-ink-900 aria-[current=page]:bg-pop-yellow aria-[current=page]:text-ink-900 aria-[current=page]:shadow-[0_3px_0_var(--color-ink-900)]" : ""
-      }`}
+      className="pressable flex min-w-16 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1.5 py-1.5 text-[var(--text-muted)] transition-colors aria-[current=page]:bg-[var(--highlight-bg)] aria-[current=page]:text-[var(--highlight-text)]"
     >
-      <Icon className="size-[22px]" strokeWidth={active ? 2.4 : 2} aria-hidden />
+      <Icon className="size-5 shrink-0" strokeWidth={active ? 2.4 : 1.9} aria-hidden />
+      <span className="max-w-full truncate text-[11px] leading-tight font-semibold">{label}</span>
     </Link>
   );
 }

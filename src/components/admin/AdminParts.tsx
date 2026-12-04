@@ -9,7 +9,7 @@ export async function AdminPage({ title, intro, aside, children }: { title: stri
       <header className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight">{title}</h1>
-          {intro && <p className="mt-1 text-sm text-ink-500 dark:text-ink-400">{intro}</p>}
+          {intro && <p className="mt-1 text-sm text-[var(--text-secondary)]">{intro}</p>}
         </div>
         {aside}
       </header>
@@ -25,17 +25,17 @@ export async function Unavailable() {
 
 export async function TimezoneNote() {
   const t = await getTranslations({ locale: ADMIN_LOCALE, namespace: "admin" });
-  return <p className="text-xs text-ink-500 dark:text-ink-400">{t("timezone")}</p>;
+  return <p className="text-xs text-[var(--text-muted)]">{t("timezone")}</p>;
 }
 
 export async function Pager({ page, total, pageSize, href }: { page: number; total: number; pageSize: number; href: (page: number) => string }) {
   const t = await getTranslations({ locale: ADMIN_LOCALE, namespace: "admin.pager" });
   const last = Math.max(1, Math.ceil(total / pageSize));
-  const linkClass = "pressable rounded-full bg-ink-100 px-4 py-2 text-sm font-semibold dark:bg-white/5";
+  const linkClass = "pressable rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-4 py-2 text-sm font-semibold text-[var(--text-primary)]";
   return (
     <nav className="flex items-center justify-center gap-3">
       {page > 1 ? <Link className={linkClass} href={href(page - 1)}>{t("previous")}</Link> : <span className={`${linkClass} opacity-40`}>{t("previous")}</span>}
-      <span className="text-sm tabular-nums text-ink-500 dark:text-ink-400">{t("page", { page })} / {last}</span>
+      <span className="text-sm tabular-nums text-[var(--text-muted)]">{t("page", { page })} / {last}</span>
       {page < last ? <Link className={linkClass} href={href(page + 1)}>{t("next")}</Link> : <span className={`${linkClass} opacity-40`}>{t("next")}</span>}
     </nav>
   );

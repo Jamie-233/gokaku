@@ -38,6 +38,7 @@ async function grade(question: SessionQuestion, choice: number, locale: string):
 
 export function PracticeSession({ questions: initialQuestions, exitHref, lockedCount, omikuji = false }: PracticeSessionProps) {
   const t = useTranslations("practice");
+  const sections = useTranslations("sections");
   const play = useTranslations("play");
   const cheers = useTranslations("cheers");
   const locale = useLocale();
@@ -175,13 +176,16 @@ export function PracticeSession({ questions: initialQuestions, exitHref, lockedC
           aria-valuemin={0}
           aria-valuemax={questions.length}
           aria-valuenow={answeredCount}
-          className="h-4 flex-1 overflow-hidden rounded-full border-2 border-ink-900 bg-white"
+          className="h-3.5 flex-1 overflow-hidden rounded-full border border-[var(--border-strong)] bg-[var(--surface-subtle)]"
         >
           <div
             className="h-full bg-brand-500 transition-[width] duration-500 ease-out"
             style={{ width: `${(answeredCount / questions.length) * 100}%` }}
           />
         </div>
+        <span className="shrink-0 text-xs font-bold tabular-nums text-[var(--text-muted)]">
+          {Math.min(state.index + 1, questions.length)}/{questions.length}
+        </span>
         <span
           aria-label={t("streak", { count: state.streak })}
           title={t("streak", { count: state.streak })}
@@ -205,6 +209,12 @@ export function PracticeSession({ questions: initialQuestions, exitHref, lockedC
       </div>
 
       <div key={question.id} className="flex animate-rise flex-col gap-5">
+        <div className="flex items-center gap-2 text-xs font-bold text-[var(--text-muted)]">
+          <span className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2.5 py-0.5 uppercase text-[var(--text-primary)]">
+            {question.level}
+          </span>
+          <span>{sections(`${question.section}.name`)}</span>
+        </div>
         {question.passage && (
           <details open className="card group p-4">
             <summary className="cursor-pointer list-none text-sm font-semibold text-ink-500 dark:text-ink-400">{t("passage")}</summary>
@@ -241,8 +251,8 @@ export function PracticeSession({ questions: initialQuestions, exitHref, lockedC
       {state.status === "revealed" && (
         <div className="fixed inset-x-0 bottom-0 z-50 animate-sheet md:static md:z-auto">
           <div
-            className={`mx-auto max-w-2xl rounded-t-3xl border-[2.5px] border-b-0 border-ink-900 px-5 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:rounded-3xl md:border-b-[2.5px] md:pb-5 md:shadow-[0_6px_0_var(--color-ink-900)] ${
-              state.result.correct ? "bg-success-50 dark:bg-ink-900" : "bg-amber-50 dark:bg-ink-900"
+            className={`mx-auto max-w-2xl rounded-t-3xl border-[length:var(--card-border-width)] border-b-0 border-[var(--border-strong)] px-5 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:rounded-3xl md:border-b-[length:var(--card-border-width)] md:pb-5 md:shadow-[var(--card-shadow)] ${
+              state.result.correct ? "bg-[var(--sheet-correct)]" : "bg-[var(--sheet-wrong)]"
             }`}
           >
             <div className="flex items-start gap-3">

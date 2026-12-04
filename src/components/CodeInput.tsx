@@ -34,7 +34,7 @@ export function CodeInput({ label, value, disabled, onChange, onComplete }: Code
           return (
             <span
               key={index}
-              className={`grid aspect-[4/5] place-items-center rounded-xl bg-ink-100 text-2xl font-bold tabular-nums transition-shadow dark:bg-white/5 ${active ? "group-focus-within:ring-2 group-focus-within:ring-brand-500" : ""} ${disabled ? "opacity-60" : ""}`}
+              className={`grid aspect-[4/5] place-items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-input)] text-2xl font-bold tabular-nums transition-shadow ${active ? "group-focus-within:ring-2 group-focus-within:ring-brand-500" : ""} ${disabled ? "opacity-60" : ""}`}
             >
               {value[index] ?? (active ? <span className="hidden h-7 w-0.5 animate-pulse rounded bg-brand-500 group-focus-within:block" /> : "")}
             </span>

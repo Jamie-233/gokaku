@@ -76,12 +76,12 @@ export default async function LevelPage({
           href="/jlpt"
           aria-label={t("back")}
           title={t("back")}
-          className="pressable grid size-10 shrink-0 place-items-center rounded-full bg-white shadow-sm ring-1 ring-ink-900/5 dark:bg-ink-900 dark:ring-white/10"
+          className="pressable grid size-10 shrink-0 place-items-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:bg-[var(--surface-subtle)]"
         >
           <ChevronLeft className="size-5" aria-hidden />
         </Link>
         <span
-          className={`grid size-16 shrink-0 place-items-center rounded-2xl border-[2.5px] border-ink-900 font-[family-name:var(--font-heading)] text-2xl font-extrabold shadow-[0_4px_0_var(--color-ink-900)] ${LEVEL_COLORS[level].tile}`}
+          className={`grid size-16 shrink-0 place-items-center rounded-2xl border-[length:var(--pop-border-width)] border-[var(--pop-border-color)] font-[family-name:var(--font-heading)] text-2xl font-extrabold shadow-[var(--pop-shadow)] ${LEVEL_COLORS[level].tile}`}
         >
           {level.toUpperCase()}
         </span>
@@ -89,7 +89,7 @@ export default async function LevelPage({
           <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
             {jlpt("level", { level: level.toUpperCase() })}
           </h1>
-          <p className="text-ink-500 dark:text-ink-400">
+          <p className="text-[var(--text-secondary)]">
             {stages(LEVEL_STAGE[level])}
           </p>
         </div>
@@ -169,11 +169,11 @@ export default async function LevelPage({
         <h2 id="mocks-title" className="text-lg font-bold tracking-tight">
           {t("mocksTitle")}
         </h2>
-        <div className="card flex items-center gap-4 border-2 border-dashed border-ink-200 p-5 shadow-none dark:border-white/10">
-          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-ink-100 text-ink-500 dark:bg-white/5 dark:text-ink-400">
+        <div className="card flex items-center gap-4 border-dashed p-5 shadow-none">
+          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[var(--surface-subtle)] text-[var(--text-muted)]">
             <Timer className="size-6" aria-hidden />
           </span>
-          <p className="text-ink-500 dark:text-ink-400">{t("mocksEmpty")}</p>
+          <p className="text-[var(--text-secondary)]">{t("mocksEmpty")}</p>
         </div>
       </section>
 
@@ -187,10 +187,10 @@ export default async function LevelPage({
             {t("totalMinutes", { minutes: totalMinutes(level) })}
           </span>
         </div>
-        <ol className="card divide-y divide-ink-100 dark:divide-white/5">
+        <ol className="card divide-y divide-[var(--border-nav)]">
           {EXAM_STRUCTURE[level].map((part, index) => (
             <li key={part.key} className="flex items-center gap-4 p-4">
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-50 text-sm font-bold text-brand-700 dark:bg-brand-500/15 dark:text-brand-200">
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-500/15 text-sm font-bold text-brand-500">
                 {index + 1}
               </span>
               <span className="min-w-0 flex-1">
@@ -199,12 +199,12 @@ export default async function LevelPage({
                 </span>
                 <span
                   lang="ja"
-                  className="text-sm text-ink-500 dark:text-ink-400"
+                  className="text-sm text-[var(--text-muted)]"
                 >
                   {part.officialName}
                 </span>
               </span>
-              <span className="shrink-0 rounded-full bg-ink-100 px-3 py-1 text-sm font-semibold tabular-nums dark:bg-white/5">
+              <span className="shrink-0 rounded-full bg-[var(--surface-subtle)] px-3 py-1 text-sm font-semibold tabular-nums">
                 {t("minutes", { minutes: part.minutes })}
               </span>
             </li>

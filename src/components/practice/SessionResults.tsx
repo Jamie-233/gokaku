@@ -110,11 +110,19 @@ export function SessionResults({ results, bestStreak, lockedCount, exitHref, onR
         </Link>
       </div>
       {lockedCount > 0 && (
-        <div className="card flex w-full items-center gap-3 p-4 text-start">
-          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-amber-100 text-amber-600 dark:bg-amber-500/15 dark:text-amber-300">
-            <Lock className="size-5" aria-hidden />
-          </span>
-          <p className="text-sm text-ink-600 dark:text-ink-300">{t("locked", { count: lockedCount })}</p>
+        <div className="card flex w-full flex-col gap-3 p-4 text-start sm:flex-row sm:items-center">
+          <div className="flex items-center gap-3">
+            <span className="grid size-11 shrink-0 place-items-center rounded-2xl border-2 border-ink-900 bg-pop-yellow text-ink-900">
+              <Lock className="size-5" aria-hidden />
+            </span>
+            <p className="text-sm font-medium text-ink-700 dark:text-ink-300">{t("locked", { count: lockedCount })}</p>
+          </div>
+          <Link
+            href="/pricing"
+            className="pressable pop inline-flex h-10 shrink-0 items-center justify-center rounded-xl bg-brand-500 px-4 text-sm font-bold text-white sm:ms-auto"
+          >
+            {t("unlockCta")}
+          </Link>
         </div>
       )}
     </div>

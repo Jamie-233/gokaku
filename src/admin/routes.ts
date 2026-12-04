@@ -7,6 +7,7 @@ export const ADMIN_SECTIONS = [
   { key: "questions", href: `${ADMIN_PATH}/questions` },
   { key: "import", href: `${ADMIN_PATH}/import` },
   { key: "users", href: `${ADMIN_PATH}/users` },
+  { key: "social", href: `${ADMIN_PATH}/social` },
 ] as const;
 
 export type AdminSection = (typeof ADMIN_SECTIONS)[number]["key"];

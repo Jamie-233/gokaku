@@ -2,7 +2,7 @@
 
 ## 第一期范围
 
-1. 骨架：Next.js、next-intl（vi / zh / en）、字体、CI。
+1. 骨架：Next.js、next-intl（en / ja / zh / vi）、字体、CI。
 2. 数据库：Supabase migration，所有表开启 RLS。
 3. 内容：CSV 格式（见 `docs/QUESTION_FORMAT.md`）、`validate:content`、`import:questions`。
 4. 登录：Supabase Auth（Google、Facebook、邮箱验证码）。
@@ -20,10 +20,10 @@
 | `/[locale]/login` | 登录 | 否 |
 | `/[locale]/jlpt` | 级别列表 | 否 |
 | `/[locale]/jlpt/[level]` | 该级别的 SECTION、题型和模拟考试列表 | 否 |
-| `/[locale]/jlpt/[level]/practice/[section]` | 刷题 | 是 |
+| `/[locale]/jlpt/[level]/practice/[section]` | 刷题（免费题可试玩，付费题和云端同步需登录） | 否 / 付费题是 |
 | `/[locale]/jlpt/[level]/mock/[mockId]` | 模拟考试 | 是 |
 | `/[locale]/jlpt/[level]/mock/[mockId]/result/[sessionId]` | 模拟考试成绩 | 是 |
-| `/[locale]/mistakes` | 错题本 | 是 |
+| `/[locale]/mistakes` | 错题本（未登录用本地，登录后读云端） | 否 / 云端是 |
 | `/[locale]/pricing` | 会员和单次购买 | 否 |
 | `/[locale]/account` | 会员状态和购买记录 | 是 |
 
@@ -55,10 +55,14 @@
 
 ## 付费
 
-- 商品和价格只在 Stripe Dashboard 中维护。每个 Price 在 metadata 里写 `scope`（例如 `all`、`level:n3`、`mock:n3-01`），代码不保存价格和 Price ID。
-- 订阅型 Price 对应会员，`expires_at` 取订阅当前周期结束时间，续费和取消由 webhook 更新。一次性 Price 对应单次购买，`expires_at` 为 null。
-- `/pricing` 从 Stripe 读取带 `scope` metadata 的有效 Price 列表来展示。
-- webhook 校验签名，按 event ID 幂等处理。Preview 环境只用测试模式密钥。
+- 商品和价格只在 Stripe Dashboard 中维护，代码不保存 Price ID。每个 Price 在 metadata 里写 `scope`（全站通行证为 `all`，也兼容 `level:n3`、`mock:n3-01`），可选写 `plan`（`monthly` / `annual` / `lifetime`）、`compare_at_amount`（划线原价，最小货币单位）和 `early_bird_limit`（早鸟名额上限）。
+- 推荐三档全站通行证（`scope = all`）：
+  - 月度冲刺（Monthly Sprint）：`$7.99 / 月`（按月自动续费，考前 1～2 个月冲刺，随时取消）。
+  - 年度会员（Annual Pro，推荐）：`$49 / 年`（按年自动续费）。
+  - 终身买断（Lifetime Pass）：原价 `$119`，早鸟价 `$59`（一次性付款，`expires_at` 为 null）。
+- 订阅型 Price 对应会员，`expires_at` 取订阅当前周期结束时间，续费和取消由 webhook 更新；订阅管理通过 Stripe Customer Portal 提供。一次性 Price 对应买断，`expires_at` 为 null。
+- `/pricing` 从 Stripe 读取带有效 `scope` metadata 的有效 Price 列表来展示，并支持 Stripe Checkout（含卡、Apple Pay、Google Pay）。
+- webhook（`/api/stripe/webhook`）校验签名，按 event ID 在 `stripe_events` 表幂等处理。Preview 环境只用测试模式密钥。
 
 ## 模拟考试
 

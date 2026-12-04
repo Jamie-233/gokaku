@@ -67,6 +67,7 @@ export type Passage = {
   level: Level;
   section: Section;
   body: string | null;
+  transcript: string | null;
   audioId: string | null;
   imageId: string | null;
   isActive: boolean;
@@ -122,9 +123,11 @@ const QUESTION_COLUMNS: Columns<QuestionColumn> = {
 
 type Columns<Column extends string> = { required: readonly Column[]; optional: readonly Column[] };
 
-const PASSAGE_COLUMNS: Columns<"id" | "body" | "audio_id" | "image_id" | "is_active"> = {
+type PassageColumn = "id" | "body" | "audio_id" | "image_id" | "is_active" | "transcript";
+
+const PASSAGE_COLUMNS: Columns<PassageColumn> = {
   required: ["id", "body", "audio_id", "image_id", "is_active"],
-  optional: [],
+  optional: ["transcript"],
 };
 
 const MOCK_COLUMNS: Columns<"mock_id" | "position" | "question_id"> = {
@@ -342,7 +345,7 @@ function readQuestion(
   };
 }
 
-function readPassage(row: Row<(typeof PASSAGE_COLUMNS)["required"][number]>, level: Level, errors: ContentError[]): Passage | null {
+function readPassage(row: Row<PassageColumn>, level: Level, errors: ContentError[]): Passage | null {
   const before = errors.length;
   const reader = new RowReader(row, errors);
   const id = reader.required("id");
@@ -355,6 +358,7 @@ function readPassage(row: Row<(typeof PASSAGE_COLUMNS)["required"][number]>, lev
     }
   }
   const body = reader.text("body", section !== null && section !== "LIS");
+  const transcript = reader.text("transcript", false);
   const audioId = section === "LIS" ? reader.required("audio_id") : reader.optional("audio_id");
   const isActive = reader.boolean("is_active");
 
@@ -364,6 +368,7 @@ function readPassage(row: Row<(typeof PASSAGE_COLUMNS)["required"][number]>, lev
     level,
     section: section!,
     body,
+    transcript,
     audioId,
     imageId: reader.optional("image_id"),
     isActive: isActive!,

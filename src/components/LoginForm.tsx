@@ -59,8 +59,8 @@ export function LoginForm() {
   return (
     <form onSubmit={submit} className="flex w-full flex-col gap-3 text-start">
       {step.kind === "email" ? (
-        <label className="flex h-12 items-center gap-3 rounded-2xl bg-ink-100 px-4 focus-within:ring-2 focus-within:ring-brand-400/60 dark:bg-white/5">
-          <Mail className="size-5 shrink-0 text-ink-400" aria-hidden />
+        <label className="flex h-12 items-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-input)] px-4 focus-within:ring-2 focus-within:ring-brand-400/60">
+          <Mail className="size-5 shrink-0 text-[var(--text-muted)]" aria-hidden />
           <span className="sr-only">{t("email")}</span>
           <input
             name="email"
@@ -74,7 +74,7 @@ export function LoginForm() {
         </label>
       ) : (
         <>
-          <p className="text-center text-sm text-ink-500 dark:text-ink-400">{t("codeSent", { email: step.email })}</p>
+          <p className="text-center text-sm text-[var(--text-secondary)]">{t("codeSent", { email: step.email })}</p>
           <CodeInput
             label={t("code")}
             value={code}
@@ -94,7 +94,7 @@ export function LoginForm() {
           {t("sendCode")}
         </button>
       ) : (
-        <div className="flex items-center justify-between gap-3 text-sm font-semibold text-ink-500 dark:text-ink-400">
+        <div className="flex items-center justify-between gap-3 text-sm font-semibold text-[var(--text-secondary)]">
           <button
             type="button"
             onClick={() => {

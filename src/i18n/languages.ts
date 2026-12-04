@@ -6,9 +6,10 @@ export type Language = {
 };
 
 export const LANGUAGES = {
-  vi: { nativeName: "Tiếng Việt", hreflang: "vi", openGraphLocale: "vi_VN", explanationRequired: true },
-  zh: { nativeName: "中文", hreflang: "zh-Hans", openGraphLocale: "zh_CN", explanationRequired: true },
   en: { nativeName: "English", hreflang: "en", openGraphLocale: "en_US", explanationRequired: true },
+  ja: { nativeName: "日本語", hreflang: "ja", openGraphLocale: "ja_JP", explanationRequired: false },
+  zh: { nativeName: "中文", hreflang: "zh-Hans", openGraphLocale: "zh_CN", explanationRequired: true },
+  vi: { nativeName: "Tiếng Việt", hreflang: "vi", openGraphLocale: "vi_VN", explanationRequired: true },
 } as const satisfies Record<string, Language>;
 
 export type LanguageCode = keyof typeof LANGUAGES;

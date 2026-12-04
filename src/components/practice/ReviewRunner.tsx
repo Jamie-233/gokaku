@@ -9,12 +9,34 @@ import { useNow, useProgress } from "@/practice/useLearner";
 import { PracticeSession } from "./PracticeSession";
 import type { SessionQuestion } from "./types";
 
-export function ReviewRunner() {
+type ReviewRunnerProps = {
+  cloudQuestions: SessionQuestion[] | null;
+};
+
+export function ReviewRunner({ cloudQuestions }: ReviewRunnerProps) {
   const t = useTranslations("mistakes");
   const [progress] = useProgress();
   const now = useNow();
   const locale = useLocale();
   const [frozen, setFrozen] = useState<SessionQuestion[] | null>(null);
+
+  if (cloudQuestions !== null) {
+    if (cloudQuestions.length === 0) {
+      return (
+        <EmptyState
+          mood="happy"
+          title={t("nothingDueTitle")}
+          body={t("nothingDueBody")}
+          action={
+            <Link href="/mistakes" className="pressable pop mt-2 inline-flex h-12 items-center rounded-full bg-brand-500 px-6 font-semibold text-white">
+              {t("back")}
+            </Link>
+          }
+        />
+      );
+    }
+    return <PracticeSession questions={cloudQuestions} exitHref="/mistakes" lockedCount={0} />;
+  }
 
   if (now === null) return null;
 

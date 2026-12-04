@@ -13,10 +13,10 @@ const FORTUNE_TEXT = { daikichi: "大吉", chukichi: "中吉", shokichi: "小吉
 function OmikujiBox({ shaking }: { shaking: boolean }) {
   return (
     <svg viewBox="0 0 120 120" className={`size-24 origin-bottom ${shaking ? "animate-jiggle" : ""}`} aria-hidden>
-      <rect x={54} y={6} width={9} height={28} rx={2} fill="#e9b872" stroke="#2b1d1a" strokeWidth={2.5} />
-      <path d="M32 30h56l6 80H26z" fill="#d62b2b" stroke="#2b1d1a" strokeWidth={3} strokeLinejoin="round" />
-      <rect x={47} y={44} width={26} height={52} rx={3} fill="#fff7ec" stroke="#2b1d1a" strokeWidth={2} />
-      <g fontSize={12} fontWeight={700} fill="#2b1d1a" textAnchor="middle">
+      <rect x={54} y={6} width={9} height={28} rx={2} fill="#e9b872" stroke="#1c2333" strokeWidth={2.5} />
+      <path d="M32 30h56l6 80H26z" fill="#e1312f" stroke="#1c2333" strokeWidth={3} strokeLinejoin="round" />
+      <rect x={47} y={44} width={26} height={52} rx={3} fill="#fff8ee" stroke="#1c2333" strokeWidth={2} />
+      <g fontSize={12} fontWeight={700} fill="#1c2333" textAnchor="middle">
         <text x={60} y={60}>御</text>
         <text x={60} y={75}>神</text>
         <text x={60} y={90}>籤</text>
@@ -45,8 +45,10 @@ export function OmikujiCard() {
   return (
     <section aria-labelledby="omikuji-title" className="card relative flex flex-col items-center gap-3 overflow-hidden p-5 text-center">
       <div className="flex w-full items-center justify-between">
-        <h2 id="omikuji-title" className="scroll-mt-24 text-xl font-extrabold">{t("title")}</h2>
-        <span className="text-sm text-ink-500">{t("level", { level: level.toUpperCase() })}</span>
+        <h2 id="omikuji-title" className="scroll-mt-24 text-lg font-extrabold">{t("title")}</h2>
+        <span className="rounded-full bg-[var(--surface-subtle)] px-2.5 py-0.5 text-xs font-bold text-[var(--text-secondary)]">
+          {t("level", { level: level.toUpperCase() })}
+        </span>
       </div>
 
       {stamped ? (
@@ -55,16 +57,16 @@ export function OmikujiCard() {
             合
           </span>
           <p className="font-semibold">{t("done")}</p>
-          <p className="text-sm text-ink-500">{t("doneBody")}</p>
+          <p className="text-sm text-[var(--text-secondary)]">{t("doneBody")}</p>
         </>
       ) : state === "drawn" ? (
         <>
-          <div className="mt-1 flex animate-pop flex-col items-center rounded-xl border-[2.5px] border-ink-900 bg-pop-paper px-5 py-3 text-ink-900 [writing-mode:vertical-rl]">
-            <span lang="ja" className="font-serif text-4xl font-bold tracking-widest text-stamp-600">{fortune}</span>
+          <div className="mt-1 flex animate-pop flex-col items-center rounded-xl border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-5 py-3 text-[var(--text-primary)] [writing-mode:vertical-rl]">
+            <span lang="ja" className="font-serif text-4xl font-bold tracking-widest text-brand-500">{fortune}</span>
           </div>
           <Link
             href={`/jlpt/${level}/omikuji`}
-            className="pressable pop mt-1 inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-stamp-600 font-semibold text-white hover:bg-stamp-500"
+            className="pressable pop mt-1 inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-brand-500 font-bold text-white"
           >
             {t("start", { count: OMIKUJI_SIZE })}
             <ArrowRight className="size-5" aria-hidden />
@@ -75,12 +77,12 @@ export function OmikujiCard() {
           <button type="button" onClick={shake} disabled={state === "shaking"} aria-label={t("shake")} className="cursor-pointer">
             <OmikujiBox shaking={state === "shaking"} />
           </button>
-          <p className="text-sm text-ink-600 dark:text-ink-300">{t("body")}</p>
+          <p className="text-sm text-[var(--text-secondary)]">{t("body")}</p>
           <button
             type="button"
             onClick={shake}
             disabled={state === "shaking"}
-            className="pressable pop h-12 w-full rounded-2xl bg-white font-bold hover:bg-pop-yellow disabled:opacity-60"
+            className="pressable pop h-12 w-full rounded-2xl bg-[var(--surface-card)] font-bold text-[var(--text-primary)] hover:bg-[var(--surface-hover)] disabled:opacity-60"
           >
             {t("shake")}
           </button>

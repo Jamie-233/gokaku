@@ -41,7 +41,7 @@ export function AudioPlayer({ audioId }: { audioId: string }) {
 
   if (unavailable) {
     return (
-      <div className="card flex items-center gap-3 p-4 text-ink-500 dark:text-ink-400">
+      <div className="card flex items-center gap-3 p-4 text-[var(--text-muted)]">
         <VolumeX className="size-5" aria-hidden />
         <span className="text-sm">{t("unavailable")}</span>
       </div>
@@ -83,7 +83,7 @@ export function AudioPlayer({ audioId }: { audioId: string }) {
           }}
           className="h-2 w-full cursor-pointer accent-brand-500"
         />
-        <span className="text-xs font-medium tabular-nums text-ink-500 dark:text-ink-400">
+        <span className="text-xs font-medium tabular-nums text-[var(--text-muted)]">
           {formatTime(current)} / {formatTime(duration)}
         </span>
       </div>
@@ -92,7 +92,7 @@ export function AudioPlayer({ audioId }: { audioId: string }) {
         onClick={() => setSpeedIndex((speedIndex + 1) % SPEEDS.length)}
         aria-label={t("speed", { speed: SPEEDS[speedIndex] })}
         title={t("speed", { speed: SPEEDS[speedIndex] })}
-        className="pressable h-10 min-w-12 rounded-full bg-ink-100 px-2 text-sm font-bold tabular-nums dark:bg-white/10"
+        className="pressable h-10 min-w-12 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2 text-sm font-bold tabular-nums"
       >
         {SPEEDS[speedIndex]}×
       </button>
@@ -101,7 +101,7 @@ export function AudioPlayer({ audioId }: { audioId: string }) {
         onClick={replay}
         aria-label={t("replay")}
         title={t("replay")}
-        className="pressable grid size-10 shrink-0 place-items-center rounded-full text-ink-500 hover:bg-ink-100 dark:hover:bg-white/5"
+        className="pressable grid size-10 shrink-0 place-items-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]"
       >
         <RotateCcw className="size-5" aria-hidden />
       </button>

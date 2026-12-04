@@ -4,9 +4,9 @@
 详细规划见 `docs/PLAN.md`，题目数据格式见 `docs/QUESTION_FORMAT.md`。
 
 ## 产品要点
-- 用户：在日本和海外备考的外国学习者，越南用户占比高。现阶段的内容是 JLPT（N5～N1）。
-- 界面语言：越南语（vi）、中文（zh）、英语（en）。题目语言跟随考试：JLPT、IT Passport 是日语，TOEIC、英検 是英语。语言统一在 `src/i18n/languages.ts` 登记，新增语言按 `docs/ADDING_A_LANGUAGE.md` 操作。
-- 登录必需。付费方式有两种：会员（订阅、有到期日）和单次购买（某套模拟题或某个级别）。
+- 用户：面向全球备考的学习者，英语国家用户占比最高且付费意愿强，其次是日本、中国，最后是越南。现阶段的内容是 JLPT（N5～N1）。
+- 界面语言：英语（en）、日语（ja）、中文（zh）、越南语（vi）。题目语言跟随考试：JLPT、IT Passport 是日语，TOEIC、英検 是英语。语言统一在 `src/i18n/languages.ts` 登记，新增语言按 `docs/ADDING_A_LANGUAGE.md` 操作。
+- 免费与付费：首页试玩题和 `is_free = true` 的免费题可免登录体验；云端做题记录、云端错题本、付费题目和模拟考试需要登录。付费以三档全站通行证为主（月付订阅 $7.99/月、年付订阅 $49/年、终身买断原价 $119 / 早鸟 $59，对应 `scope = all`），同时权限模型兼容单级别或单套模拟题购买。
 - 题目是原创内容：由站长编写，或由 Claude 起草。Claude 起草的题以 PR 提交，站长审核通过后才能合并。听力 mp3 由站长提供。
 - **不要抓取、复制或改写任何官方或市售问题集的内容，包括历年真题。**
 
@@ -51,7 +51,7 @@
 ## 编码规则
 - 代码中不要写任何注释（包括行注释、块注释、JSDoc、TODO），配置文件和 workflow 也一样。代码要靠清晰的命名和结构自解释。
 - 不要写与项目无关的描述：代码、文档、提交信息和 PR 里都只写与本项目直接相关的内容，不加示例性说明、闲聊或通用教程式文字。
-- 界面上的所有文字都放进 `messages/{vi,zh,en}.json`，不要写死在组件里。三个语言文件的 key 必须一致。
+- 界面上的所有文字都放进 `messages/{en,ja,zh,vi}.json`，不要写死在组件里。所有语言文件的 key 必须一致。
 - 解析（explanation）每种语言一列 `explanation_{语言代码}`，数据库存在 `question_explanations` 表（每题每种语言一行）。读者语言没有解析时依次回退到英语、任意已有语言，并在界面上标明解析语言。不要在代码里写死语言列表。
 - 日语文字要保证字体能正确显示假名和汉字；振り仮名用 `<ruby>`。
 - 字体必须能正确显示越南语的声调符号。
@@ -61,6 +61,10 @@
 
 ## 界面
 - 移动端优先：所有页面先按手机屏幕设计和测试，再适配桌面。
+- 主题系统：支持 `zen`（默认，和风手账）、`pop`（达摩波普）、`arcade`（暗夜街机深色）三套可切换主题（配置见 `src/theme/themes.ts`）。所有页面和组件必须使用 `src/app/globals.css` 中的主题语义变量（`--surface-*`、`--text-*`、`--border-*`、`--highlight-*`）和 `card` / `pop` 工具类，禁止写死仅适配浅色或单一风格的 `bg-white`、`text-ink-900`、`border-ink-900`。
+- 导航栏（桌面顶栏和移动端底栏）必须同时展示图标和清晰文字标签，不做纯图标盲猜入口。
+- 品牌图标与吉祥物（`src/app/icon.svg`、`src/components/Logo.tsx`、`src/components/Hanko.tsx`）统一使用轻量手绘矢量 SVG，不引入位图自动描边 SVG。
+- 首页避免向无记录的新用户展示全零的空统计条，进度卡在产生学习记录或夜间提示时再呈现。
 - 做题和听力页面要能单手操作，按钮足够大。
 - 音频播放器支持暂停、拖动进度和重播。
 
@@ -79,7 +83,7 @@
 
 ## 完成标准
 - lint、typecheck、test、build 全部通过。
-- 新增的界面文字三种语言都已补齐。
+- 新增的界面文字所有已登记语言都已补齐。
 - 涉及数据库的改动有 migration 和 RLS policy。
 - 涉及环境变量的改动已同步 `.env.example` 和本文件。
 
@@ -106,7 +110,7 @@
 
 ## 常用命令
 - `pnpm dev` — 本地开发
-- `pnpm build` — 构建
+- `NODE_ENV=production pnpm build` — 生产构建（显式指定 `NODE_ENV=production`，避免 shell 环境变量为 `development` 时构建报错）
 - `pnpm lint` / `pnpm typecheck` / `pnpm test` — 提交前必须通过（CI 跑同样的命令）
 - `pnpm test:e2e` — Playwright E2E 测试
 - `pnpm validate:content` — 校验 `content/` 下的题目 CSV；`--base <git-ref>` 检查已有 ID 未被删除，`--root <dir>` 指定其他内容目录

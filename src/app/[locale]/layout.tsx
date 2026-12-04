@@ -10,6 +10,7 @@ import { SHARE_IMAGE } from "@/seo/metadata";
 import { SITE_URL } from "@/seo/site";
 import { resolveLocale } from "@/i18n/locale";
 import { routing } from "@/i18n/routing";
+import { DEFAULT_THEME, THEME_INIT_SCRIPT } from "@/theme/themes";
 import { FONT_VARIABLES } from "../fonts";
 import "../globals.css";
 
@@ -48,9 +49,12 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale}
+      data-theme={DEFAULT_THEME}
+      suppressHydrationWarning
       className={FONT_VARIABLES}
     >
       <body className="min-h-dvh font-sans antialiased">
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <NextIntlClientProvider>
           <SiteHeader />
           <main className="mx-auto max-w-5xl px-4 pt-6 pb-28 md:pb-16">

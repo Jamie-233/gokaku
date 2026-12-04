@@ -8,17 +8,34 @@
     "home": "首页",
     "levels": "级别",
     "mistakes": "复活道场",
+    "pricing": "价格",
     "account": "账户"
   },
   "localeSwitcher": {
     "label": "语言"
   },
+  "themeSwitcher": {
+    "label": "主题风格",
+    "zen": {
+      "name": "和风手账",
+      "desc": "清爽耐看，专注刷题"
+    },
+    "pop": {
+      "name": "达摩波普",
+      "desc": "粗描边高活力游戏感"
+    },
+    "arcade": {
+      "name": "暗夜街机",
+      "desc": "深色护眼，夜间刷题"
+    }
+  },
   "home": {
     "mark": "合格",
     "eyebrow": "JLPT N5–N1",
     "title": "JLPT 分项练习，<mark>每道题答完都有解析</mark>",
-    "description": "原创的文字词汇、语法、阅读和听力练习题，配有越南语、中文和英文解析。",
+    "description": "原创的文字词汇、语法、阅读和听力练习题，配有英文、中文和越南语解析。",
     "cta": "开始练习",
+    "continueLevel": "继续练 JLPT {level}",
     "levelsTitle": "选择你的级别",
     "sectionsTitle": "考试的四个部分",
     "replay": "重播动画"
@@ -89,6 +106,9 @@
     "sample": "示例题",
     "emptyTitle": "题目准备中",
     "emptyBody": "这个部分还没有题目，ハンコちゃん正在准备。",
+    "lockedTitle": "会员专属题库",
+    "lockedBody": "开通全站通行证，解锁本部分全部 {count} 道题。",
+    "unlockCta": "查看方案",
     "explanationIn": "解析语言：{language}"
   },
   "cheers": {
@@ -114,7 +134,8 @@
     "retryWrong": "重做 {count} 道错题",
     "restart": "从头再来",
     "back": "返回级别",
-    "locked": "还有 {count} 道会员题。"
+    "locked": "还有 {count} 道会员题。",
+    "unlockCta": "解锁全部题目"
   },
   "audio": {
     "play": "播放",
@@ -135,6 +156,9 @@
     "stage": "第 {stage}/{total} 阶段",
     "misses": "答错 {count} 次",
     "localNote": "保存在当前浏览器中，登录后会同步到账户。",
+    "cloudNote": "已同步到你的账户，跨设备保持一致。",
+    "cloudDescription": "最近一次答错的题会留在复活道场，再次答对后自动移出。",
+    "cloudCount": "待攻克 {count} 题",
     "emptyTitle": "还没有错题",
     "emptyBody": "答错的题会出现在这里。",
     "startPractice": "开始练习",
@@ -153,6 +177,7 @@
     "sendCode": "发送登录验证码",
     "comingSoon": "登录即将开放",
     "settings": "设置",
+    "theme": "主题风格",
     "furigana": "显示假名注音",
     "code": "验证码",
     "codeSent": "验证码已发送到 {email}，请查看邮箱。",
@@ -170,7 +195,22 @@
     },
     "resend": "重新发送",
     "resendIn": "{seconds} 秒后可重新发送",
-    "x": "使用 X 继续"
+    "x": "使用 X 继续",
+    "membership": {
+      "title": "会员状态",
+      "free": "免费版",
+      "freeBody": "升级后解锁全部题库和模拟考试。",
+      "active": "已开通会员",
+      "lifetime": "终身通行证",
+      "lifetimeBody": "永久使用全部考试和题库。",
+      "renewsAt": "有效期至 {date} JST",
+      "scopeAll": "全站通行证",
+      "scopeLevel": "JLPT {level} 通行证",
+      "scopeMock": "模拟考试 {id}",
+      "upgrade": "查看价格方案",
+      "manageBilling": "管理订阅与账单",
+      "billingError": "无法打开账单管理页面，请稍后再试。"
+    }
   },
   "daily": {
     "goal": "今日目标",
@@ -202,6 +242,10 @@
     "terms": {
       "title": "服务条款 · gokaku.me",
       "description": "使用 gokaku.me 考试练习网站的条款。"
+    },
+    "pricing": {
+      "title": "价格方案 · gokaku.me",
+      "description": "JLPT、TOEIC、IT Passport、英検全站通行证：月度冲刺、年度会员与早鸟终身买断。"
     }
   },
   "admin": {
@@ -212,7 +256,8 @@
       "overview": "概览",
       "questions": "题目",
       "import": "导入",
-      "users": "用户"
+      "users": "用户",
+      "social": "社媒工坊"
     },
     "overview": {
       "title": "概览",
@@ -225,6 +270,14 @@
       "byLevel": "各级别上线题目",
       "level": "级别",
       "total": "合计",
+      "examsTitle": "多考试道场状态",
+      "examLive": "已上线",
+      "examSoon": "规划中",
+      "qualityTitle": "题库质量雷达",
+      "qualityIntro": "自动标记作答 ≥ 10 次且正确率低于 25% 的上线题目，便于排查题干或答案错误。",
+      "qualityEmpty": "暂未发现异常题目。",
+      "attempts": "作答次数",
+      "accuracy": "正确率",
       "sections": {
         "VOC": "文字・語彙",
         "GRA": "文法",
@@ -242,6 +295,7 @@
       "type": "题型",
       "stem": "题干",
       "free": "免费",
+      "paid": "付费",
       "active": "上线",
       "inactive": "停用",
       "updated": "更新时间",
@@ -260,7 +314,16 @@
       "admin": "管理员",
       "user": "普通用户",
       "empty": "还没有用户。",
-      "count": "共 {count} 人"
+      "count": "共 {count} 人",
+      "grantTitle": "手动发放通行证",
+      "grantUser": "选择用户",
+      "grantScope": "权限范围",
+      "grantDuration": "有效期",
+      "grantLifetime": "永久",
+      "grantDays": "{days} 天",
+      "grantButton": "发放权限",
+      "granted": "已发放权限。",
+      "grantFailed": "发放失败，请重试。"
     },
     "pager": {
       "previous": "上一页",
@@ -269,30 +332,54 @@
     },
     "unavailable": "数据库未配置，无法读取数据。",
     "import": {
-      "title": "导入题目",
-      "intro": "上传按题目数据格式编写的 CSV。先检查，通过后再导入。导入按题目 ID 新增或更新，不会删除已有题目。",
-      "level": "级别",
-      "files": "CSV 文件",
-      "filesHint": "文件名必须是：{names}。Excel 请另存为「CSV UTF-8」。",
-      "check": "检查",
-      "import": "导入",
+      "title": "智能导入中心",
+      "intro": "支持直接上传单个 Excel 工作簿（.xlsx，自动识别题目/文章/模拟考试工作表）或标准 CSV 文件。先校验并预览，再按 ID 幂等导入。",
+      "exam": "考试",
+      "level": "默认级别",
+      "files": "Excel (.xlsx) 或 CSV 文件",
+      "filesHint": "可上传单个 .xlsx（含 题目/文章/模拟考试 或 questions/passages/mocks）或 CSV（{names}）。",
+      "check": "校验并预览",
+      "import": "确认导入",
       "working": "处理中…",
-      "checkPassed": "检查通过：{questions} 题、{passages} 个文章或音频组、{mockEntries} 条组卷。可以导入。",
+      "checkPassed": "校验通过：{questions} 题、{passages} 个文章或音频组、{mockEntries} 条组卷。可以导入。",
       "imported": "已导入：{questions} 题、{passages} 个文章或音频组、{mockEntries} 条组卷。",
+      "previewTitle": "题目预览（前 {count} 题）",
       "errors": {
         "forbidden": "没有管理员权限。",
         "unavailable": "数据库未配置，无法导入。",
         "failed": "导入失败，请稍后再试。",
-        "noFiles": "请选择至少一个 CSV 文件。",
+        "noFiles": "请选择至少一个 .xlsx 或 .csv 文件。",
         "invalidLevel": "请选择级别。",
+        "unsupportedExam": "该考试的导入器尚未启用。",
+        "invalidWorkbook": "无法解析该 Excel 文件，请确认包含有效工作表和表头。",
         "unknownFile": "不支持的文件名：{file}",
         "duplicateFile": "同一个文件上传了两次：{file}",
         "invalid": "发现 {count} 个错误，没有导入。"
       }
+    },
+    "social": {
+      "title": "社媒素材工坊",
+      "intro": "一键把站内原创题生成 Instagram 轮播图（1080×1350）、YouTube Shorts / Reels 30 秒口播脚本与 .srt 字幕文件。",
+      "selectQuestion": "选择题目",
+      "targetLanguage": "受众语言",
+      "igCarousel": "Instagram 轮播图 (1080×1350)",
+      "ytShorts": "YouTube Shorts / Reels 脚本",
+      "ytSrt": "YouTube 字幕 (.srt)",
+      "slideQuestion": "第 1 页 · 抛出题目",
+      "slideAnswer": "第 2 页 · 揭晓解析",
+      "slideCta": "第 3 页 · 引流卡片",
+      "downloadPng": "下载 PNG",
+      "downloadSvg": "下载 SVG",
+      "copyCaption": "复制 IG 文案",
+      "copyScript": "复制脚本",
+      "downloadSrt": "下载 .srt",
+      "copied": "已复制",
+      "empty": "暂无可用题目。"
     }
   },
   "legal": {
     "footer": {
+      "pricing": "价格方案",
       "privacy": "隐私政策",
       "terms": "服务条款"
     },
@@ -378,6 +465,7 @@
       "noQuestions": "这个级别的题还在准备中。",
       "hint": "答对这个级别的全部题目，就画上右眼。",
       "done": "两只眼睛都画上了。",
+      "startLevel": "进入 {level} 练习",
       "change": "换目标",
       "share": "分享",
       "copied": "链接已复制",
@@ -422,6 +510,52 @@
       "title": "七転び八起き",
       "body": "这道题放进了复活道场。之后再答对，经验值翻倍。",
       "double": "复活 ×2"
+    }
+  },
+  "pricing": {
+    "eyebrow": "全站通行证",
+    "title": "一张通行证，练遍所有考试道场",
+    "description": "免费起步，随时升级解锁全部题库、多语解析和后续上线的新考试。",
+    "badgePopular": "最推荐",
+    "badgeEarlyBird": "限时早鸟",
+    "earlyBirdRemaining": "已认领 {claimed} / {limit}",
+    "perMonth": "/ 月",
+    "perYear": "/ 年",
+    "oneTime": "一次性买断",
+    "approxPerMonth": "折合约 {price} / 月",
+    "savePercent": "立省 {percent}%",
+    "ctaSubscribe": "选择方案",
+    "ctaLifetime": "获取终身通行证",
+    "ctaSignIn": "登录后购买",
+    "ctaActive": "当前已开通",
+    "ctaManage": "管理订阅",
+    "previewNotice": "在线支付即将开放，以下为首发定价方案。",
+    "checkoutSuccess": "付款已确认，你的会员权限已生效。",
+    "checkoutCanceled": "已取消结账，未产生任何扣款。",
+    "checkoutError": "无法启动结账流程，请稍后再试。",
+    "note": "支付由 Stripe 安全处理，支持银行卡、Apple Pay 和 Google Pay。到期时间按日本时间（JST）显示。",
+    "plans": {
+      "monthly": {
+        "name": "月度冲刺",
+        "tagline": "适合考前 1–2 个月灵活刷题",
+        "feature1": "解锁 JLPT 全级别题库",
+        "feature2": "复活道场错题云端同步",
+        "feature3": "随时取消，无长期绑定"
+      },
+      "annual": {
+        "name": "年度会员",
+        "tagline": "陪伴从基础一路冲刺到 N1",
+        "feature1": "包含月度冲刺全部权益",
+        "feature2": "长期备考最具性价比",
+        "feature3": "包含后续上线的 TOEIC、IT Passport、英検道场"
+      },
+      "lifetime": {
+        "name": "终身通行证",
+        "tagline": "一次买断，永久畅练全站考试",
+        "feature1": "永久享受现有及未来全部考试题库",
+        "feature2": "无需任何月租或续费",
+        "feature3": "早期支持者首发优惠价"
+      }
     }
   }
 }

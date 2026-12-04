@@ -8,17 +8,34 @@
     "home": "Trang chủ",
     "levels": "Cấp độ",
     "mistakes": "Võ đường hồi sinh",
+    "pricing": "Bảng giá",
     "account": "Tài khoản"
   },
   "localeSwitcher": {
     "label": "Ngôn ngữ"
   },
+  "themeSwitcher": {
+    "label": "Giao diện",
+    "zen": {
+      "name": "Giấy Washi",
+      "desc": "Tối giản, tập trung học"
+    },
+    "pop": {
+      "name": "Daruma Pop",
+      "desc": "Viền đậm, năng động"
+    },
+    "arcade": {
+      "name": "Arcade Tối",
+      "desc": "Chế độ tối dịu mắt"
+    }
+  },
   "home": {
     "mark": "合格",
     "eyebrow": "JLPT N5–N1",
     "title": "Luyện JLPT theo từng phần, <mark>có giải thích sau mỗi câu</mark>",
-    "description": "Câu hỏi biên soạn riêng cho từ vựng, ngữ pháp, đọc hiểu và nghe hiểu, kèm giải thích bằng tiếng Việt, tiếng Trung và tiếng Anh.",
+    "description": "Câu hỏi biên soạn riêng cho từ vựng, ngữ pháp, đọc hiểu và nghe hiểu, kèm giải thích bằng tiếng Anh, tiếng Trung và tiếng Việt.",
     "cta": "Bắt đầu luyện tập",
+    "continueLevel": "Tiếp tục JLPT {level}",
     "levelsTitle": "Chọn cấp độ của bạn",
     "sectionsTitle": "Bốn phần thi",
     "replay": "Xem lại hiệu ứng"
@@ -89,6 +106,9 @@
     "sample": "Câu hỏi mẫu",
     "emptyTitle": "Câu hỏi đang được chuẩn bị",
     "emptyBody": "Phần này chưa có câu hỏi. Hanko-chan đang chuẩn bị đây.",
+    "lockedTitle": "Phần dành cho hội viên",
+    "lockedBody": "Mở khóa toàn bộ {count} câu hỏi của phần này với thẻ toàn quyền.",
+    "unlockCta": "Xem bảng giá",
     "explanationIn": "Giải thích bằng {language}"
   },
   "cheers": {
@@ -114,7 +134,8 @@
     "retryWrong": "Làm lại {count} câu sai",
     "restart": "Làm lại từ đầu",
     "back": "Quay lại cấp độ",
-    "locked": "Còn {count} câu dành cho hội viên."
+    "locked": "Còn {count} câu dành cho hội viên.",
+    "unlockCta": "Mở khóa toàn bộ câu hỏi"
   },
   "audio": {
     "play": "Phát",
@@ -135,6 +156,9 @@
     "stage": "Giai đoạn {stage}/{total}",
     "misses": "Sai {count} lần",
     "localNote": "Được lưu trên trình duyệt này. Sau khi đăng nhập sẽ đồng bộ vào tài khoản.",
+    "cloudNote": "Đã đồng bộ với tài khoản trên mọi thiết bị.",
+    "cloudDescription": "Các câu bạn trả lời sai ở lần gần nhất sẽ ở lại đây cho đến khi bạn trả lời đúng.",
+    "cloudCount": "{count} câu cần vượt qua",
     "emptyTitle": "Chưa có câu sai",
     "emptyBody": "Câu bạn làm sai sẽ hiện ở đây.",
     "startPractice": "Bắt đầu luyện tập",
@@ -153,6 +177,7 @@
     "sendCode": "Gửi mã đăng nhập",
     "comingSoon": "Sắp mở đăng nhập",
     "settings": "Cài đặt",
+    "theme": "Giao diện",
     "furigana": "Hiện furigana",
     "code": "Mã xác nhận",
     "codeSent": "Mã đã được gửi tới {email}. Hãy kiểm tra hộp thư.",
@@ -170,7 +195,22 @@
     },
     "resend": "Gửi lại mã",
     "resendIn": "Gửi lại sau {seconds} giây",
-    "x": "Tiếp tục với X"
+    "x": "Tiếp tục với X",
+    "membership": {
+      "title": "Gói hội viên",
+      "free": "Gói miễn phí",
+      "freeBody": "Nâng cấp để mở khóa toàn bộ câu hỏi và đề thi thử.",
+      "active": "Đang hoạt động",
+      "lifetime": "Thẻ trọn đời",
+      "lifetimeBody": "Truy cập vĩnh viễn mọi kỳ thi và câu hỏi.",
+      "renewsAt": "Hiệu lực đến {date} JST",
+      "scopeAll": "Thẻ toàn quyền",
+      "scopeLevel": "Thẻ JLPT {level}",
+      "scopeMock": "Đề thi thử {id}",
+      "upgrade": "Xem bảng giá",
+      "manageBilling": "Quản lý thanh toán",
+      "billingError": "Không mở được trang quản lý thanh toán. Vui lòng thử lại."
+    }
   },
   "daily": {
     "goal": "Mục tiêu hôm nay",
@@ -202,6 +242,10 @@
     "terms": {
       "title": "Điều khoản dịch vụ · gokaku.me",
       "description": "Điều khoản sử dụng trang luyện thi gokaku.me."
+    },
+    "pricing": {
+      "title": "Bảng giá · gokaku.me",
+      "description": "Gói luyện thi JLPT, TOEIC, IT Passport và Eiken: theo tháng, theo năm và trọn đời."
     }
   },
   "admin": {
@@ -212,7 +256,8 @@
       "overview": "Tổng quan",
       "questions": "Câu hỏi",
       "import": "Nhập",
-      "users": "Người dùng"
+      "users": "Người dùng",
+      "social": "Nội dung MXH"
     },
     "overview": {
       "title": "Tổng quan",
@@ -225,6 +270,14 @@
       "byLevel": "Câu hỏi đang dùng theo cấp độ",
       "level": "Cấp độ",
       "total": "Tổng",
+      "examsTitle": "Các võ đường thi",
+      "examLive": "Đang mở",
+      "examSoon": "Sắp tới",
+      "qualityTitle": "Radar chất lượng câu hỏi",
+      "qualityIntro": "Tự động cảnh báo câu hỏi đang mở có ≥ 10 lượt làm nhưng tỷ lệ đúng dưới 25%.",
+      "qualityEmpty": "Không phát hiện câu hỏi bất thường.",
+      "attempts": "Lượt làm",
+      "accuracy": "Tỷ lệ đúng",
       "sections": {
         "VOC": "Từ vựng",
         "GRA": "Ngữ pháp",
@@ -242,6 +295,7 @@
       "type": "Dạng",
       "stem": "Đề bài",
       "free": "Miễn phí",
+      "paid": "Trả phí",
       "active": "Đang dùng",
       "inactive": "Đã ngừng",
       "updated": "Cập nhật",
@@ -260,7 +314,16 @@
       "admin": "Quản trị viên",
       "user": "Người dùng",
       "empty": "Chưa có người dùng.",
-      "count": "{count} người dùng"
+      "count": "{count} người dùng",
+      "grantTitle": "Cấp quyền thủ công",
+      "grantUser": "Người dùng",
+      "grantScope": "Phạm vi",
+      "grantDuration": "Thời hạn",
+      "grantLifetime": "Trọn đời",
+      "grantDays": "{days} ngày",
+      "grantButton": "Cấp quyền",
+      "granted": "Đã cấp quyền.",
+      "grantFailed": "Không thể cấp quyền."
     },
     "pager": {
       "previous": "Trang trước",
@@ -270,29 +333,53 @@
     "unavailable": "Chưa cấu hình cơ sở dữ liệu nên không đọc được dữ liệu.",
     "import": {
       "title": "Nhập câu hỏi",
-      "intro": "Tải lên các tệp CSV theo định dạng câu hỏi. Kiểm tra trước, sau đó mới nhập. Việc nhập sẽ thêm hoặc cập nhật câu hỏi theo ID và không xóa câu hỏi có sẵn.",
-      "level": "Cấp độ",
-      "files": "Tệp CSV",
-      "filesHint": "Tên tệp phải là một trong: {names}. Trong Excel, hãy lưu dưới dạng \"CSV UTF-8\".",
-      "check": "Kiểm tra",
+      "intro": "Tải lên tệp Excel (.xlsx) hoặc các tệp CSV theo định dạng câu hỏi. Kiểm tra và xem trước rồi nhập theo ID mà không xóa dữ liệu cũ.",
+      "exam": "Kỳ thi",
+      "level": "Cấp độ mặc định",
+      "files": "Tệp Excel (.xlsx) hoặc CSV",
+      "filesHint": "Tải lên 1 tệp .xlsx (các sheet: 题目/文章/模拟考试 hoặc questions/passages/mocks) hoặc CSV ({names}).",
+      "check": "Kiểm tra & xem trước",
       "import": "Nhập",
       "working": "Đang xử lý…",
       "checkPassed": "Kiểm tra đạt: {questions} câu hỏi, {passages} bài đọc hoặc nhóm âm thanh, {mockEntries} mục đề thi thử. Có thể nhập.",
       "imported": "Đã nhập {questions} câu hỏi, {passages} bài đọc hoặc nhóm âm thanh, {mockEntries} mục đề thi thử.",
+      "previewTitle": "Xem trước ({count} câu đầu)",
       "errors": {
         "forbidden": "Bạn cần quyền quản trị.",
         "unavailable": "Chưa cấu hình cơ sở dữ liệu nên không thể nhập.",
         "failed": "Nhập thất bại. Vui lòng thử lại sau.",
-        "noFiles": "Hãy chọn ít nhất một tệp CSV.",
+        "noFiles": "Hãy chọn ít nhất một tệp .xlsx hoặc .csv.",
         "invalidLevel": "Hãy chọn cấp độ.",
+        "unsupportedExam": "Trình nhập cho kỳ thi này chưa mở.",
+        "invalidWorkbook": "Không đọc được tệp Excel. Hãy kiểm tra lại tên sheet và tiêu đề cột.",
         "unknownFile": "Tên tệp không được hỗ trợ: {file}",
         "duplicateFile": "Cùng một tệp được tải lên hai lần: {file}",
         "invalid": "Phát hiện {count} lỗi. Chưa nhập gì."
       }
+    },
+    "social": {
+      "title": "Xưởng nội dung MXH",
+      "intro": "Biến câu hỏi gốc thành slide Instagram (1080×1350), kịch bản YouTube Shorts và phụ đề .srt chỉ với một cú nhấp.",
+      "selectQuestion": "Chọn câu hỏi",
+      "targetLanguage": "Ngôn ngữ khán giả",
+      "igCarousel": "Carousel Instagram (1080×1350)",
+      "ytShorts": "Kịch bản YouTube Shorts / Reels",
+      "ytSrt": "Phụ đề YouTube (.srt)",
+      "slideQuestion": "Slide 1 · Câu hỏi",
+      "slideAnswer": "Slide 2 · Đáp án & giải thích",
+      "slideCta": "Slide 3 · Kêu gọi hành động",
+      "downloadPng": "Tải PNG",
+      "downloadSvg": "Tải SVG",
+      "copyCaption": "Chép caption IG",
+      "copyScript": "Chép kịch bản",
+      "downloadSrt": "Tải .srt",
+      "copied": "Đã sao chép",
+      "empty": "Chưa có câu hỏi nào."
     }
   },
   "legal": {
     "footer": {
+      "pricing": "Bảng giá",
       "privacy": "Chính sách bảo mật",
       "terms": "Điều khoản"
     },
@@ -378,6 +465,7 @@
       "noQuestions": "Câu hỏi cho cấp độ này đang được biên soạn.",
       "hint": "Trả lời đúng tất cả câu của cấp độ này để vẽ mắt phải.",
       "done": "Đã vẽ đủ hai mắt.",
+      "startLevel": "Luyện {level}",
       "change": "Đổi mục tiêu",
       "share": "Chia sẻ",
       "copied": "Đã sao chép liên kết",
@@ -422,6 +510,52 @@
       "title": "七転び八起き",
       "body": "Câu này đã vào võ đường hồi sinh. Lần sau trả lời đúng được gấp đôi XP.",
       "double": "Hồi sinh ×2"
+    }
+  },
+  "pricing": {
+    "eyebrow": "Thẻ toàn quyền",
+    "title": "Một thẻ mở khóa mọi võ đường luyện thi",
+    "description": "Bắt đầu miễn phí, nâng cấp khi bạn sẵn sàng để mở khóa toàn bộ câu hỏi, giải thích và các kỳ thi sắp ra mắt.",
+    "badgePopular": "Phổ biến nhất",
+    "badgeEarlyBird": "Ưu đãi sớm",
+    "earlyBirdRemaining": "Đã đăng ký {claimed} / {limit}",
+    "perMonth": "/ tháng",
+    "perYear": "/ năm",
+    "oneTime": "một lần",
+    "approxPerMonth": "Khoảng {price} / tháng",
+    "savePercent": "Tiết kiệm {percent}%",
+    "ctaSubscribe": "Chọn gói",
+    "ctaLifetime": "Mua thẻ trọn đời",
+    "ctaSignIn": "Đăng nhập để tiếp tục",
+    "ctaActive": "Gói hiện tại",
+    "ctaManage": "Quản lý gói",
+    "previewNotice": "Thanh toán trực tuyến sắp mở. Bảng giá ra mắt được hiển thị bên dưới.",
+    "checkoutSuccess": "Thanh toán thành công. Quyền hội viên của bạn đã được kích hoạt.",
+    "checkoutCanceled": "Đã hủy thanh toán. Bạn chưa bị trừ tiền.",
+    "checkoutError": "Không thể khởi tạo thanh toán. Vui lòng thử lại.",
+    "note": "Thanh toán được xử lý an toàn qua Stripe (thẻ, Apple Pay và Google Pay). Ngày gia hạn hiển thị theo giờ Nhật (JST).",
+    "plans": {
+      "monthly": {
+        "name": "Tăng tốc tháng",
+        "tagline": "Linh hoạt cho giai đoạn ôn gấp trước kỳ thi",
+        "feature1": "Mở khóa toàn bộ các cấp độ JLPT",
+        "feature2": "Đồng bộ võ đường hồi sinh trên đám mây",
+        "feature3": "Hủy bất cứ lúc nào"
+      },
+      "annual": {
+        "name": "Hội viên năm",
+        "tagline": "Đồng hành trọn vẹn hành trình lên N1",
+        "feature1": "Bao gồm toàn bộ quyền lợi gói tháng",
+        "feature2": "Tiết kiệm nhất cho lộ trình dài hạn",
+        "feature3": "Bao gồm các võ đường TOEIC, IT Passport & Eiken sắp ra mắt"
+      },
+      "lifetime": {
+        "name": "Thẻ trọn đời",
+        "tagline": "Trả một lần, dùng mãi mọi kỳ thi",
+        "feature1": "Truy cập vĩnh viễn mọi kỳ thi hiện tại và tương lai",
+        "feature2": "Không bao giờ phát sinh phí định kỳ",
+        "feature3": "Ưu đãi ra mắt dành cho người ủng hộ sớm"
+      }
     }
   }
 }

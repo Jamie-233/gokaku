@@ -1,14 +1,20 @@
 "use client";
 
-import { LayoutDashboard, LogOut, Mail } from "lucide-react";
-import Link from "next/link";
+import { CreditCard, Crown, LayoutDashboard, LogOut, Mail, Palette } from "lucide-react";
+import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { signOut, startOAuth } from "@/auth/actions";
 import type { OAuthProvider } from "@/auth/oauth";
+import { openBillingPortal } from "@/billing/actions";
+import { formatJstDate } from "@/billing/plans";
+import type { Scope } from "@/domain/access";
+import { Link } from "@/i18n/navigation";
+import { THEMES, THEME_SWATCHES } from "@/theme/themes";
+import { useTheme } from "@/theme/useTheme";
 import { LoginForm } from "./LoginForm";
 import { FuriganaIcon } from "./FuriganaIcon";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Hanko } from "./Hanko";
 import { ADMIN_PATH } from "@/admin/routes";
 import { useFurigana } from "@/practice/useLearner";
@@ -32,10 +38,21 @@ function FacebookMark() {
   );
 }
 
+export type ActiveEntitlementSummary = {
+  scope: Scope;
+  expiresAt: string | null;
+};
+
 export type AuthState =
   | { kind: "unavailable" }
   | { kind: "signedOut"; providers: OAuthProvider[]; loginFailed: boolean }
-  | { kind: "signedIn"; name: string; admin: boolean };
+  | {
+      kind: "signedIn";
+      name: string;
+      admin: boolean;
+      entitlements: ActiveEntitlementSummary[];
+      hasBillingCustomer: boolean;
+    };
 
 function XMark() {
   return (
@@ -98,31 +115,120 @@ function SignInPreview() {
   const t = useTranslations("account");
   return (
     <>
-          <div className="flex w-full flex-col gap-3">
-            <button type="button" disabled className="flex h-12 items-center justify-center gap-3 rounded-2xl bg-white font-semibold ring-1 ring-ink-900/10 disabled:opacity-60 dark:bg-ink-800 dark:ring-white/10">
-              <GoogleMark />
-              {t("google")}
-            </button>
-            <button type="button" disabled className="flex h-12 items-center justify-center gap-3 rounded-2xl bg-white font-semibold ring-1 ring-ink-900/10 disabled:opacity-60 dark:bg-ink-800 dark:ring-white/10">
-              <FacebookMark />
-              {t("facebook")}
-            </button>
-            <div className="flex items-center gap-3 text-xs text-ink-400">
-              <span className="h-px flex-1 bg-ink-200 dark:bg-white/10" />
-              {t("or")}
-              <span className="h-px flex-1 bg-ink-200 dark:bg-white/10" />
-            </div>
-            <label className="flex h-12 items-center gap-3 rounded-2xl bg-ink-100 px-4 dark:bg-white/5">
-              <Mail className="size-5 text-ink-400" aria-hidden />
-              <span className="sr-only">{t("email")}</span>
-              <input type="email" disabled placeholder={t("emailPlaceholder")} className="min-w-0 flex-1 bg-transparent outline-none disabled:cursor-not-allowed" />
-            </label>
-            <button type="button" disabled className="h-12 rounded-2xl bg-brand-500 font-bold text-white disabled:opacity-50">
-              {t("sendCode")}
-            </button>
-          </div>
-          <p className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-200">{t("comingSoon")}</p>
+      <div className="flex w-full flex-col gap-3">
+        <button type="button" disabled className="flex h-12 items-center justify-center gap-3 rounded-2xl bg-white font-semibold ring-1 ring-ink-900/10 disabled:opacity-60 dark:bg-ink-800 dark:ring-white/10">
+          <GoogleMark />
+          {t("google")}
+        </button>
+        <button type="button" disabled className="flex h-12 items-center justify-center gap-3 rounded-2xl bg-white font-semibold ring-1 ring-ink-900/10 disabled:opacity-60 dark:bg-ink-800 dark:ring-white/10">
+          <FacebookMark />
+          {t("facebook")}
+        </button>
+        <div className="flex items-center gap-3 text-xs text-ink-400">
+          <span className="h-px flex-1 bg-ink-200 dark:bg-white/10" />
+          {t("or")}
+          <span className="h-px flex-1 bg-ink-200 dark:bg-white/10" />
+        </div>
+        <label className="flex h-12 items-center gap-3 rounded-2xl bg-ink-100 px-4 dark:bg-white/5">
+          <Mail className="size-5 text-ink-400" aria-hidden />
+          <span className="sr-only">{t("email")}</span>
+          <input type="email" disabled placeholder={t("emailPlaceholder")} className="min-w-0 flex-1 bg-transparent outline-none disabled:cursor-not-allowed" />
+        </label>
+        <button type="button" disabled className="h-12 rounded-2xl bg-brand-500 font-bold text-white disabled:opacity-50">
+          {t("sendCode")}
+        </button>
+      </div>
+      <p className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-200">{t("comingSoon")}</p>
     </>
+  );
+}
+
+function scopeLabel(scope: Scope, t: ReturnType<typeof useTranslations<"account.membership">>): string {
+  if (scope === "all") return t("scopeAll");
+  if (scope.startsWith("level:")) return t("scopeLevel", { level: scope.slice("level:".length).toUpperCase() });
+  return t("scopeMock", { id: scope.slice("mock:".length).toUpperCase() });
+}
+
+function MembershipCard({
+  entitlements,
+  hasBillingCustomer,
+}: {
+  entitlements: readonly ActiveEntitlementSummary[];
+  hasBillingCustomer: boolean;
+}) {
+  const t = useTranslations("account.membership");
+  const locale = useLocale();
+  const [pending, startTransition] = useTransition();
+  const [failed, setFailed] = useState(false);
+
+  const hasLifetime = entitlements.some((item) => item.scope === "all" && item.expiresAt === null);
+
+  return (
+    <section className="card flex flex-col gap-4 p-5">
+      <div className="flex items-center gap-2">
+        <span className="grid size-9 place-items-center rounded-xl border-2 border-ink-900 bg-pop-yellow text-ink-900">
+          <Crown className="size-4" aria-hidden />
+        </span>
+        <h2 className="text-base font-extrabold">{t("title")}</h2>
+        <span className="ms-auto rounded-full border-2 border-ink-900 bg-pop-paper px-2.5 py-0.5 text-xs font-bold">
+          {hasLifetime ? t("lifetime") : entitlements.length > 0 ? t("active") : t("free")}
+        </span>
+      </div>
+
+      {entitlements.length === 0 ? (
+        <p className="text-sm text-ink-600">{t("freeBody")}</p>
+      ) : hasLifetime ? (
+        <p className="text-sm text-ink-600">{t("lifetimeBody")}</p>
+      ) : (
+        <ul className="flex flex-col gap-2 text-sm">
+          {entitlements.map((item, index) => (
+            <li key={`${item.scope}-${index}`} className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl bg-pop-paper px-3 py-2">
+              <span className="font-bold">{scopeLabel(item.scope, t)}</span>
+              <span className="text-xs font-semibold text-ink-600">
+                {item.expiresAt
+                  ? t("renewsAt", { date: formatJstDate(item.expiresAt, locale) })
+                  : t("lifetime")}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {failed && (
+        <p role="alert" className="text-sm font-medium text-brand-700">
+          {t("billingError")}
+        </p>
+      )}
+
+      <div className="flex flex-wrap gap-2">
+        {!hasLifetime && (
+          <Link
+            href="/pricing"
+            className="pressable pop flex h-11 flex-1 items-center justify-center rounded-2xl bg-brand-500 px-4 text-sm font-bold text-white"
+          >
+            {t("upgrade")}
+          </Link>
+        )}
+        {hasBillingCustomer && (
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() =>
+              startTransition(async () => {
+                setFailed(false);
+                const result = await openBillingPortal(locale);
+                if (result.ok) window.location.assign(result.url);
+                else setFailed(true);
+              })
+            }
+            className="pressable pop flex h-11 flex-1 items-center justify-center gap-2 rounded-2xl bg-white px-4 text-sm font-bold text-ink-900 disabled:opacity-60"
+          >
+            <CreditCard className="size-4" aria-hidden />
+            {t("manageBilling")}
+          </button>
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -137,13 +243,13 @@ function SignedIn({ name, admin }: { name: string; admin: boolean }) {
         <p className="mt-1 truncate text-sm text-ink-500 dark:text-ink-400">{name}</p>
       </div>
       {admin && (
-        <Link
+        <NextLink
           href={ADMIN_PATH}
           className="pressable pop flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-brand-500 font-bold text-white"
         >
           <LayoutDashboard className="size-5" aria-hidden />
           {t("adminConsole")}
-        </Link>
+        </NextLink>
       )}
       <button
         type="button"
@@ -165,7 +271,9 @@ function SignedIn({ name, admin }: { name: string; admin: boolean }) {
 
 export function AccountPanel({ auth }: { auth: AuthState }) {
   const t = useTranslations("account");
+  const themes = useTranslations("themeSwitcher");
   const [furiganaVisible, setFuriganaVisible] = useFurigana();
+  const [theme, setTheme] = useTheme();
 
   return (
     <div className="mx-auto flex max-w-md flex-col gap-6">
@@ -196,8 +304,49 @@ export function AccountPanel({ auth }: { auth: AuthState }) {
         )}
       </section>
 
-      <section className="card divide-y divide-ink-100 dark:divide-white/5">
-        <h2 className="px-5 pt-4 pb-3 text-sm font-semibold text-ink-500 dark:text-ink-400">{t("settings")}</h2>
+      {auth.kind === "signedIn" && (
+        <MembershipCard
+          entitlements={auth.entitlements}
+          hasBillingCustomer={auth.hasBillingCustomer}
+        />
+      )}
+
+      <section className="card divide-y divide-[var(--border-nav)]">
+        <h2 className="px-5 pt-4 pb-3 text-sm font-semibold text-[var(--text-muted)]">{t("settings")}</h2>
+        <div className="flex flex-col gap-3 px-5 py-4">
+          <div className="flex items-center gap-3">
+            <Palette className="size-5 text-[var(--text-muted)]" aria-hidden />
+            <span className="font-medium">{t("theme")}</span>
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {THEMES.map((candidate) => {
+              const swatch = THEME_SWATCHES[candidate];
+              const active = theme === candidate;
+              return (
+                <button
+                  key={candidate}
+                  type="button"
+                  onClick={() => setTheme(candidate)}
+                  aria-pressed={active}
+                  className={`pressable flex flex-col items-center gap-1.5 rounded-xl border px-2 py-2.5 text-xs font-bold transition-colors ${
+                    active
+                      ? "border-brand-500 bg-[var(--highlight-bg)] text-[var(--highlight-text)]"
+                      : "border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  <span
+                    className="grid size-6 place-items-center rounded-md border"
+                    style={{ backgroundColor: swatch.bg, borderColor: swatch.border }}
+                    aria-hidden
+                  >
+                    <span className="size-2.5 rounded-full" style={{ backgroundColor: swatch.accent }} />
+                  </span>
+                  <span className="truncate">{themes(`${candidate}.name`)}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
         <label className="flex min-h-14 cursor-pointer items-center gap-3 px-5">
           <FuriganaIcon visible={furiganaVisible} className="w-5 text-ink-500" />
           <span className="flex-1 font-medium">{t("furigana")}</span>

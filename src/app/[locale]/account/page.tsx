@@ -3,6 +3,7 @@ import { resolveLocale } from "@/i18n/locale";
 import { AccountPanel, type AuthState } from "@/components/AccountPanel";
 import { createSupabaseServer, fetchEnabledProviders } from "@/auth/server";
 import { hasAdminRole } from "@/server/admin";
+import { listUserEntitlements } from "@/server/access";
 
 export const metadata = PRIVATE_PAGE;
 
@@ -14,7 +15,20 @@ async function readAuthState(loginFailed: boolean): Promise<AuthState> {
   if (user) {
     const metadata = user.user_metadata as { full_name?: unknown; user_name?: unknown };
     const name = [user.email, metadata.full_name, metadata.user_name].find((value) => typeof value === "string" && value);
-    return { kind: "signedIn", name: typeof name === "string" ? name : "", admin: await hasAdminRole(supabase, user.id) };
+    const [admin, entitlements] = await Promise.all([
+      hasAdminRole(supabase, user.id),
+      listUserEntitlements(user.id),
+    ]);
+    const now = Date.now();
+    const active = entitlements.filter((row) => row.expiresAt === null || Date.parse(row.expiresAt) > now);
+    const hasCustomer = entitlements.some((row) => Boolean(row.stripeCustomerId));
+    return {
+      kind: "signedIn",
+      name: typeof name === "string" ? name : "",
+      admin,
+      entitlements: active.map((row) => ({ scope: row.scope, expiresAt: row.expiresAt })),
+      hasBillingCustomer: hasCustomer,
+    };
   }
   return { kind: "signedOut", providers: await fetchEnabledProviders(), loginFailed };
 }

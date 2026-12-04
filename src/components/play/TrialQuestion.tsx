@@ -39,11 +39,11 @@ export function TrialQuestion({ question }: { question: SessionQuestion }) {
   if (!result && Object.keys(progress.days).length > 0) return null;
 
   return (
-    <section aria-labelledby="trial-title" className="card flex flex-col gap-4 p-5 sm:p-7">
+    <section aria-labelledby="trial-title" className="card flex flex-col gap-4 p-5 sm:p-6">
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <h2 id="trial-title" className="text-xl font-extrabold">{t("title")}</h2>
-          <p className="text-sm text-ink-500 dark:text-ink-400">{t("body")}</p>
+          <h2 id="trial-title" className="text-lg font-extrabold">{t("title")}</h2>
+          <p className="text-sm text-[var(--text-secondary)]">{t("body")}</p>
         </div>
         <Daruma
           key={result ? `${result.correct}` : "idle"}
@@ -51,11 +51,11 @@ export function TrialQuestion({ question }: { question: SessionQuestion }) {
           rightEye={result?.correct === true}
           glow={0}
           happy={result?.correct === true}
-          className={`size-16 shrink-0 origin-bottom ${result ? (result.correct ? "animate-hop" : "animate-wobble") : ""}`}
+          className={`size-14 shrink-0 origin-bottom ${result ? (result.correct ? "animate-hop" : "animate-wobble") : ""}`}
         />
       </div>
       <Markup text={question.stem} className="block text-xl leading-loose font-medium" />
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-2.5">
         {question.choices.map((choice, index) => (
           <ChoiceButton
             key={index}
@@ -70,8 +70,8 @@ export function TrialQuestion({ question }: { question: SessionQuestion }) {
         ))}
       </div>
       {result && (
-        <div className="flex animate-rise flex-col gap-3">
-          <p className={`font-semibold ${result.correct ? "text-success-600" : "text-amber-700"}`}>
+        <div className="flex animate-rise flex-col gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-4">
+          <p className={`font-bold ${result.correct ? "text-success-600 dark:text-success-500" : "text-amber-700 dark:text-amber-300"}`}>
             {result.correct ? t("correct") : (
               <>
                 <span lang="ja" className="me-2">七転び八起き</span>
@@ -79,15 +79,15 @@ export function TrialQuestion({ question }: { question: SessionQuestion }) {
               </>
             )}
           </p>
-          <p className="text-[15px] leading-relaxed text-ink-700 dark:text-ink-200">
+          <p className="text-[15px] leading-relaxed text-[var(--text-secondary)]">
             <Markup text={result.explanation} lang={result.explanationLanguage} />
           </p>
           <div className="flex flex-col gap-2 sm:flex-row">
-            <Link href="/account" className="pressable pop inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-stamp-600 font-semibold text-white hover:bg-stamp-500">
+            <Link href="/account" className="pressable pop inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-brand-500 font-bold text-white">
               {t("cta")}
-              <ArrowRight className="size-5" aria-hidden />
+              <ArrowRight className="size-4" aria-hidden />
             </Link>
-            <Link href={`/jlpt/${question.level}/practice/${question.section.toLowerCase()}`} className="pressable pop inline-flex h-12 flex-1 items-center justify-center rounded-2xl bg-white font-bold hover:bg-pop-yellow">
+            <Link href={`/jlpt/${question.level}/practice/${question.section.toLowerCase()}`} className="pressable pop inline-flex h-11 flex-1 items-center justify-center rounded-xl bg-[var(--surface-card)] font-bold text-[var(--text-primary)] hover:bg-[var(--surface-hover)]">
               {t("more")}
             </Link>
           </div>

@@ -3,7 +3,9 @@ import { getTranslations } from "next-intl/server";
 import { ADMIN_PAGE_SIZE, loadQuestions } from "@/admin/data";
 import { ADMIN_LOCALE, requireAdmin } from "@/admin/guard";
 import { formatJst, parsePage } from "@/admin/view";
+import { Markup } from "@/components/Markup";
 import { AdminPage, Pager, TimezoneNote, Unavailable } from "@/components/admin/AdminParts";
+import { QuestionToggle } from "@/components/admin/QuestionToggle";
 import { LEVELS, SECTIONS, parseLevel, parseSection } from "@/domain/jlpt";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -33,9 +35,9 @@ export default async function AdminQuestionsPage({ searchParams }: PageProps<"/a
     query.set("page", String(target));
     return `/admin/questions?${query}`;
   };
-  const selectClass = "h-10 rounded-xl bg-ink-100 px-3 text-sm font-semibold dark:bg-white/5";
+  const selectClass = "h-10 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-input)] px-3 text-sm font-semibold";
   return (
-    <AdminPage title={t("title")} intro={t("intro")} aside={result && <span className="text-sm text-ink-500 tabular-nums dark:text-ink-400">{t("count", { count: result.total })}</span>}>
+    <AdminPage title={t("title")} intro={t("intro")} aside={result && <span className="text-sm text-[var(--text-muted)] tabular-nums">{t("count", { count: result.total })}</span>}>
       <form className="flex flex-wrap gap-2">
         <select name="level" defaultValue={level ?? ""} className={selectClass} aria-label={t("allLevels")}>
           <option value="">{t("allLevels")}</option>
@@ -54,27 +56,33 @@ export default async function AdminQuestionsPage({ searchParams }: PageProps<"/a
       {!result ? (
         <Unavailable />
       ) : result.rows.length === 0 ? (
-        <p className="card p-5 text-ink-500 dark:text-ink-400">{t("empty")}</p>
+        <p className="card p-5 text-[var(--text-muted)]">{t("empty")}</p>
       ) : (
         <>
           <div className="card overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="text-ink-500 dark:text-ink-400">
+              <thead className="text-[var(--text-muted)]">
                 <tr>
                   {[t("id"), t("type"), t("stem"), t("free"), t("active"), t("updated")].map((label) => (
-                    <th key={label} className="px-3 py-2 text-start font-semibold whitespace-nowrap">{label}</th>
+                    <th key={label} className="px-3 py-2.5 text-start font-semibold whitespace-nowrap">{label}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {result.rows.map((row) => (
-                  <tr key={row.id} className="border-t border-ink-200/70 dark:border-white/5">
-                    <td className="px-3 py-2 font-mono whitespace-nowrap">{row.id}</td>
-                    <td className="px-3 py-2 whitespace-nowrap">{row.question_type}</td>
-                    <td lang="ja" className="max-w-md truncate px-3 py-2 font-jp">{row.stem}</td>
-                    <td className="px-3 py-2">{row.is_free ? "✓" : ""}</td>
-                    <td className={`px-3 py-2 whitespace-nowrap ${row.is_active ? "" : "text-ink-400"}`}>{row.is_active ? t("active") : t("inactive")}</td>
-                    <td className="px-3 py-2 whitespace-nowrap tabular-nums">{formatJst(row.updated_at)}</td>
+                  <tr key={row.id} className="border-t border-[var(--border-nav)]">
+                    <td className="px-3 py-2.5 font-mono whitespace-nowrap">{row.id}</td>
+                    <td className="px-3 py-2.5 whitespace-nowrap text-xs text-[var(--text-secondary)]">{row.question_type}</td>
+                    <td lang="ja" className="max-w-md px-3 py-2.5 font-jp">
+                      <Markup text={row.stem ?? ""} className="line-clamp-2 block" />
+                    </td>
+                    <td className="px-3 py-2.5">
+                      <QuestionToggle questionId={row.id} field="is_free" value={row.is_free} onLabel={t("free")} offLabel={t("paid")} />
+                    </td>
+                    <td className="px-3 py-2.5">
+                      <QuestionToggle questionId={row.id} field="is_active" value={row.is_active} onLabel={t("active")} offLabel={t("inactive")} />
+                    </td>
+                    <td className="px-3 py-2.5 whitespace-nowrap tabular-nums text-xs text-[var(--text-muted)]">{formatJst(row.updated_at)}</td>
                   </tr>
                 ))}
               </tbody>

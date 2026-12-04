@@ -10,8 +10,8 @@ export async function LegalPage({ locale, document }: { locale: Locale; document
     <article className="mx-auto flex max-w-2xl flex-col gap-8 leading-relaxed">
       <header className="flex flex-col gap-2">
         <h1 className="text-3xl font-extrabold tracking-tight">{t(`${document}.title`)}</h1>
-        <p className="text-sm text-ink-500 dark:text-ink-400">{t("updated", { date: LEGAL_UPDATED })}</p>
-        <p className="text-ink-700 dark:text-ink-200">{t(`${document}.intro`)}</p>
+        <p className="text-sm text-[var(--text-muted)]">{t("updated", { date: LEGAL_UPDATED })}</p>
+        <p className="text-[var(--text-secondary)]">{t(`${document}.intro`)}</p>
       </header>
       {sections.map(([key, section]) => (
         <section key={key} className="flex flex-col gap-3">
@@ -20,7 +20,7 @@ export async function LegalPage({ locale, document }: { locale: Locale; document
             .replaceAll("{email}", CONTACT_EMAIL)
             .split("\n\n")
             .map((paragraph) => (
-              <p key={paragraph} className="text-ink-700 dark:text-ink-200">
+              <p key={paragraph} className="text-[var(--text-secondary)]">
                 {paragraph}
               </p>
             ))}

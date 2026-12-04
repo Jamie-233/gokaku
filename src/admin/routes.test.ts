@@ -31,6 +31,12 @@ describe("legacyAdminTarget", () => {
 
 describe("ADMIN_SECTIONS", () => {
   it("lists every section under the console path", () => {
-    expect(ADMIN_SECTIONS.map((section) => section.href)).toEqual(["/admin", "/admin/questions", "/admin/import", "/admin/users"]);
+    expect(ADMIN_SECTIONS.map((section) => section.href)).toEqual([
+      "/admin",
+      "/admin/questions",
+      "/admin/import",
+      "/admin/users",
+      "/admin/social",
+    ]);
   });
 });

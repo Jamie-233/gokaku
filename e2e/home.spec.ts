@@ -1,20 +1,22 @@
 import { expect, test } from "@playwright/test";
 import en from "../messages/en.json" with { type: "json" };
+import ja from "../messages/ja.json" with { type: "json" };
 import vi from "../messages/vi.json" with { type: "json" };
 import zh from "../messages/zh.json" with { type: "json" };
 import { LANGUAGES } from "../src/i18n/languages.ts";
 
 const cases = [
-  { locale: "vi", prefix: "/vi", messages: vi },
-  { locale: "zh", prefix: "/zh", messages: zh },
   { locale: "en", prefix: "", messages: en },
+  { locale: "ja", prefix: "/ja", messages: ja },
+  { locale: "zh", prefix: "/zh", messages: zh },
+  { locale: "vi", prefix: "/vi", messages: vi },
 ];
 
 for (const { locale, prefix, messages } of cases) {
   test(`home page renders in ${locale}`, async ({ page }) => {
     await page.goto(prefix || "/en");
     await expect(page.locator("html")).toHaveAttribute("lang", locale);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(messages.home.title);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(messages.home.title.replace(/<\/?mark>/g, ""));
     await expect(page.getByRole("link", { name: messages.home.cta })).toHaveAttribute("href", `${prefix}/jlpt`);
   });
 }
@@ -50,7 +52,7 @@ test("a manual language choice outlasts the browser language", async ({ page }) 
 });
 
 test.describe("unsupported browser languages", () => {
-  test.use({ locale: "ja-JP" });
+  test.use({ locale: "fr-FR" });
 
   test("get English at the root", async ({ page }) => {
     await page.goto("/");
