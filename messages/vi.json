@@ -168,6 +168,7 @@
       "oauthFailed": "Đăng nhập bằng tài khoản đó chưa hoàn tất. Hãy thử lại hoặc dùng email."
     },
     "resend": "Gửi lại mã",
+    "resendIn": "Gửi lại sau {seconds} giây",
     "twitter": "Tiếp tục với X"
   },
   "daily": {

@@ -168,6 +168,7 @@
       "oauthFailed": "第三方登录没有完成，请重试或使用邮箱登录。"
     },
     "resend": "重新发送",
+    "resendIn": "{seconds} 秒后可重新发送",
     "twitter": "使用 X 继续"
   },
   "daily": {

@@ -3,12 +3,14 @@
 import { Mail } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useState, useTransition, type FormEvent } from "react";
+import { useEffect, useState, useTransition, type FormEvent } from "react";
 import { sendCode, verifyCode, type AuthResult } from "@/auth/actions";
 import { CodeInput } from "./CodeInput";
 
 type Step = { kind: "email" } | { kind: "code"; email: string };
 type AuthError = Extract<AuthResult, { ok: false }>["error"];
+
+const RESEND_SECONDS = 60;
 
 const PRIMARY = "pressable h-12 rounded-2xl bg-brand-500 font-bold text-white disabled:opacity-50";
 
@@ -19,6 +21,13 @@ export function LoginForm() {
   const [code, setCode] = useState("");
   const [error, setError] = useState<AuthError | null>(null);
   const [pending, startTransition] = useTransition();
+  const [cooldown, setCooldown] = useState(0);
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = setTimeout(() => setCooldown((seconds) => seconds - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [cooldown]);
 
   function requestCode(rawEmail: FormDataEntryValue | null) {
     setError(null);
@@ -26,6 +35,7 @@ export function LoginForm() {
       const result = await sendCode(rawEmail);
       if (!result.ok) return setError(result.error);
       setCode("");
+      setCooldown(RESEND_SECONDS);
       setStep({ kind: "code", email: String(rawEmail).trim().toLowerCase() });
     });
   }
@@ -95,8 +105,13 @@ export function LoginForm() {
           >
             {t("changeEmail")}
           </button>
-          <button type="button" disabled={pending} onClick={() => requestCode(step.email)} className="pressable h-10 disabled:opacity-50">
-            {t("resend")}
+          <button
+            type="button"
+            disabled={pending || cooldown > 0}
+            onClick={() => requestCode(step.email)}
+            className="pressable h-10 tabular-nums disabled:opacity-50"
+          >
+            {cooldown > 0 ? t("resendIn", { seconds: cooldown }) : t("resend")}
           </button>
         </div>
       )}
