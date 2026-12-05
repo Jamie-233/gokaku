@@ -401,7 +401,13 @@
       "tplGrammar": "语法模板 CSV",
       "tplTextbooks": "教材模板 CSV",
       "tplQuestions": "题目模板 CSV",
-      "rulesTitle": "资料上传格式与命名规则"
+      "rulesTitle": "资料上传格式与命名规则",
+      "audioReady": "本次导入的 {total} 条音频都已就绪。",
+      "audioMissing": "本次导入的 {total} 条音频中有 {missing} 条缺失或需要更新。",
+      "audioGenerate": "生成音频",
+      "audioStarted": "已在 GitHub Actions 开始生成音频，几分钟后完成。",
+      "audioGenerateFailed": "无法开始生成音频，请稍后再试。",
+      "audioCommand": "尚未配置自动生成。请在仓库中运行以下命令："
     },
     "social": {
       "title": "社媒素材工坊",

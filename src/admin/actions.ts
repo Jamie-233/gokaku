@@ -11,6 +11,7 @@ import { parseXlsx } from "@/content/xlsx";
 import { createServiceClient, isAdmin } from "@/server/admin";
 import { uploadR2Object } from "@/server/r2Sign";
 import { planStudyImport, validateStudyCsvFiles, validateStudySheets } from "@/study/validate";
+import { contentAudioSources, dispatchAudioGeneration, readAudioStatus, studyAudioSources, type AudioDispatchResult, type AudioStatus } from "./audio";
 import { uploadSnapshot, type UploadError } from "./upload";
 import { convertWorkbookToSnapshot } from "./workbook";
 
@@ -30,7 +31,7 @@ export type ImportPreviewRow = {
 };
 
 export type ImportReport =
-  | { ok: true; imported: boolean; counts: ImportCounts; preview: ImportPreviewRow[] }
+  | { ok: true; imported: boolean; counts: ImportCounts; preview: ImportPreviewRow[]; audio: AudioStatus | null }
   | { ok: false; reason: "forbidden" | "unavailable" | "failed" | "unsupportedExam" | "invalidWorkbook" }
   | { ok: false; reason: Exclude<UploadError, "noFiles">; file: string }
   | { ok: false; reason: "noFiles" | "invalidLevel" }
@@ -39,6 +40,21 @@ export type ImportReport =
 function countRows(steps: ImportStep[]): ImportCounts {
   const rows = (table: ImportStep["table"]) => steps.find((step) => step.table === table)?.rows.length ?? 0;
   return { questions: rows("questions"), passages: rows("passages"), mockEntries: rows("mock_questions") };
+}
+
+async function readAudioStatusSafely(sources: Parameters<typeof readAudioStatus>[0]): Promise<AudioStatus | null> {
+  try {
+    return await readAudioStatus(sources);
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : "audio status failed");
+    return null;
+  }
+}
+
+export async function generateAudio(audioIds: unknown): Promise<AudioDispatchResult | { ok: false; reason: "forbidden" }> {
+  if (!(await isAdmin())) return { ok: false, reason: "forbidden" };
+  if (!Array.isArray(audioIds) || !audioIds.every((id): id is string => typeof id === "string")) return { ok: false, reason: "invalid" };
+  return dispatchAudioGeneration(audioIds);
 }
 
 export async function importContent(formData: FormData): Promise<ImportReport> {
@@ -101,7 +117,7 @@ export async function importContent(formData: FormData): Promise<ImportReport> {
     isFree: q.isFree,
   }));
 
-  if (formData.get("mode") !== "import") return { ok: true, imported: false, counts, preview };
+  if (formData.get("mode") !== "import") return { ok: true, imported: false, counts, preview, audio: null };
 
   const service = createServiceClient();
   if (!service) return { ok: false, reason: "unavailable" };
@@ -118,7 +134,7 @@ export async function importContent(formData: FormData): Promise<ImportReport> {
   }
   revalidatePath("/admin");
   revalidatePath("/admin/questions");
-  return { ok: true, imported: true, counts, preview };
+  return { ok: true, imported: true, counts, preview, audio: await readAudioStatusSafely(contentAudioSources(content)) };
 }
 
 export async function toggleQuestionFlag(
@@ -195,6 +211,7 @@ export type StudyImportReport =
       imported: boolean;
       counts: { textbooks: number; vocab: number; grammar: number };
       preview: { id: string; kind: string; title: string; tier: string }[];
+      audio: AudioStatus | null;
     }
   | { ok: false; reason: "forbidden" | "unavailable" | "failed" | "noFiles" | "invalidWorkbook" }
   | { ok: false; reason: "invalid"; total: number; errors: string[] };
@@ -264,7 +281,7 @@ export async function importStudyMaterials(formData: FormData): Promise<StudyImp
   ].slice(0, MAX_PREVIEW_ROWS);
 
   if (formData.get("mode") !== "import") {
-    return { ok: true, imported: false, counts, preview };
+    return { ok: true, imported: false, counts, preview, audio: null };
   }
 
   const service = createServiceClient();
@@ -281,7 +298,7 @@ export async function importStudyMaterials(formData: FormData): Promise<StudyImp
   }
 
   revalidatePath("/admin");
-  return { ok: true, imported: true, counts, preview };
+  return { ok: true, imported: true, counts, preview, audio: await readAudioStatusSafely(studyAudioSources(validated.bundle)) };
 }
 
 const VALID_MP3_FILENAME = /^N[1-5]-(VOC|GRA|REA|LIS|WORD)-([0-9]{4}|G[0-9]{3})\.mp3$/i;

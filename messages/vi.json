@@ -401,7 +401,13 @@
       "tplGrammar": "Mẫu ngữ pháp",
       "tplTextbooks": "Mẫu giáo trình",
       "tplQuestions": "Mẫu câu hỏi",
-      "rulesTitle": "Quy tắc định dạng tải lên"
+      "rulesTitle": "Quy tắc định dạng tải lên",
+      "audioReady": "Tất cả {total} tệp âm thanh của lần nhập này đã sẵn sàng.",
+      "audioMissing": "{missing}/{total} tệp âm thanh của lần nhập này còn thiếu hoặc đã cũ.",
+      "audioGenerate": "Tạo âm thanh",
+      "audioStarted": "Đã bắt đầu tạo âm thanh trên GitHub Actions. Sẽ xong sau vài phút.",
+      "audioGenerateFailed": "Không thể bắt đầu tạo âm thanh. Vui lòng thử lại sau.",
+      "audioCommand": "Chưa cấu hình tạo tự động. Hãy chạy lệnh sau trong kho mã:"
     },
     "social": {
       "title": "Xưởng nội dung MXH",
