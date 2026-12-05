@@ -11,9 +11,13 @@ const QUESTION_SHEET_NAMES = new Set(["题目", "questions", "question"]);
 const PASSAGE_SHEET_NAMES = new Set(["文章", "passages", "passage"]);
 const MOCK_SHEET_NAMES = new Set(["模拟考试", "mocks", "mock"]);
 
-const QUESTION_TYPE_BY_LABEL = new Map<string, QuestionType>(
-  Object.entries(QUESTION_TYPES).map(([code, def]) => [def.name, code as QuestionType]),
-);
+const QUESTION_TYPE_BY_LABEL = new Map<string, QuestionType>([
+  ...Object.entries(QUESTION_TYPES).map(([code, def]) => [def.name, code as QuestionType] as const),
+  ["統合理解（読解）", "integrated_reading"],
+  ["統合理解(読解)", "integrated_reading"],
+  ["統合理解（聴解）", "integrated_listening"],
+  ["統合理解(聴解)", "integrated_listening"],
+]);
 
 function escapeCsvCell(value: string): string {
   if (/[",\r\n]/.test(value)) return `"${value.replace(/"/g, '""')}"`;

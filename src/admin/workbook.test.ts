@@ -29,6 +29,10 @@ describe("convertWorkbookToSnapshot", () => {
               "N3-REA-0001", "N3", "内容理解（短文）", "この文の内容は？", "A", "B", "C", "D", "2",
               "选 B。", "Chọn B.", "Pick B.", "否", "N3-REA-G001", "",
             ],
+            [
+              "N2-REA-0001", "N2", "統合理解（読解）", "AとBの共通点は？", "A", "B", "C", "D", "1",
+              "选 A。", "Chọn A.", "Pick A.", "是", "N2-REA-G001", "",
+            ],
           ],
         },
         {
@@ -45,11 +49,17 @@ describe("convertWorkbookToSnapshot", () => {
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.summary).toEqual({ questions: 2, passages: 2, mocks: 2 });
+    expect(result.summary).toEqual({ questions: 3, passages: 2, mocks: 2 });
 
-    const validated = validateContent(result.snapshot);
+    const validated = validateContent(
+      new Map([
+        ...result.snapshot,
+        ["content/jlpt/n2/passages.csv", "id,body,audio_id,image_id,is_active,transcript\nN2-REA-G001,文章Aと文章B。,,,true,"],
+      ]),
+    );
     expect(validated.errors).toEqual([]);
-    expect(validated.content.questions).toHaveLength(2);
+    expect(validated.content.questions).toHaveLength(3);
+    expect(validated.content.questions.find((q) => q.id === "N2-REA-0001")?.questionType).toBe("integrated_reading");
     expect(validated.content.passages.find((p) => p.id === "N3-LIS-G001")?.transcript).toBe("駅のホームで話しています。");
     expect(validated.content.mockEntries).toHaveLength(2);
   });
