@@ -4,6 +4,7 @@ import { AccountPanel, type AuthState } from "@/components/AccountPanel";
 import { createSupabaseServer, fetchEnabledProviders } from "@/auth/server";
 import { hasAdminRole } from "@/server/admin";
 import { listUserEntitlements } from "@/server/access";
+import { loadPersonalStats } from "@/server/studyContent";
 
 export const metadata = PRIVATE_PAGE;
 
@@ -39,5 +40,6 @@ export default async function AccountPage({
 }: PageProps<"/[locale]/account">) {
   await resolveLocale(params);
   const { login } = await searchParams;
-  return <AccountPanel auth={await readAuthState(login === "failed")} />;
+  const [auth, stats] = await Promise.all([readAuthState(login === "failed"), loadPersonalStats()]);
+  return <AccountPanel auth={auth} stats={stats} />;
 }

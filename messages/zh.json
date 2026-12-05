@@ -92,7 +92,14 @@
       "listening": "听力"
     },
     "questionCount": "{count} 题",
-    "comingSoon": "即将上线"
+    "comingSoon": "即将上线",
+    "studyTitle": "词汇与语法精学",
+    "vocabTitle": "高频词汇库（含音频详解）",
+    "vocabDesc": "按高/中/低频分级，含语法符号、使用语境与例句发音",
+    "grammarTitle": "原创语法清单",
+    "grammarDesc": "接续方式、使用语境、近义辨析与原创例句",
+    "itemCount": "{count} 条",
+    "textbooksLink": "教材同步伴学（大家的日语等）"
   },
   "practice": {
     "close": "退出练习",
@@ -254,6 +261,18 @@
     "schedule": {
       "title": "JLPT 官方考试日期与报名期限（JST） · gokaku.me",
       "description": "按日本时间（JST）查看 JEES 官方公布的 JLPT 考试日期、报名时间与查分日程。"
+    },
+    "vocab": {
+      "title": "JLPT {level} 高频词汇库与音频详解 · gokaku.me",
+      "description": "按高频、中频、低频学习 JLPT {level} 核心词汇，包含发音音频、语法符号、使用语境与原创例句。"
+    },
+    "grammar": {
+      "title": "JLPT {level} 原创语法清单 · gokaku.me",
+      "description": "系统梳理 JLPT {level} 语法接续方式、使用语境与多语例句。"
+    },
+    "textbooks": {
+      "title": "日语教材同步伴学 · gokaku.me",
+      "description": "按《大家的日语》等经典教材课次对齐的原创词汇、语法详解与例句伴学。"
     }
   },
   "admin": {
@@ -363,7 +382,23 @@
         "unknownFile": "不支持的文件名：{file}",
         "duplicateFile": "同一个文件上传了两次：{file}",
         "invalid": "发现 {count} 个错误，没有导入。"
-      }
+      },
+      "tabQuestions": "题库与模拟考",
+      "tabStudy": "词汇 / 语法 / 教材",
+      "tabAudio": "MP3 音频上传（R2）",
+      "studyIntro": "上传 Excel（工作表名：词汇 / 语法 / 教材 或 vocab / grammar / textbooks）或 CSV 文件，先校验预览，再按 ID 幂等导入。",
+      "studyChecked": "校验通过：教材 {textbooks} 本，词汇 {vocab} 条，语法 {grammar} 条。",
+      "studyImported": "导入成功：教材 {textbooks} 本，词汇 {vocab} 条，语法 {grammar} 条。",
+      "audioIntro": "批量上传按 ID 命名的 MP3（如 N4-WORD-0001.mp3、N3-LIS-0001.mp3，单个不超过 15 MB）直传 Cloudflare R2。",
+      "audioUpload": "上传 MP3 到 R2",
+      "audioSuccess": "已成功上传 {count} 个 MP3 文件到 R2。",
+      "audioUnconfigured": "服务器尚未配置 Cloudflare R2 凭证（R2_ACCOUNT_ID / R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY / R2_BUCKET）。",
+      "templatesTitle": "一键下载标准 CSV 模板",
+      "tplVocab": "词汇模板 CSV",
+      "tplGrammar": "语法模板 CSV",
+      "tplTextbooks": "教材模板 CSV",
+      "tplQuestions": "题目模板 CSV",
+      "rulesTitle": "资料上传格式与命名规则"
     },
     "social": {
       "title": "社媒素材工坊",
@@ -636,5 +671,73 @@
     "officialJees": "JEES 日本国内官方报名站",
     "officialJlpt": "JLPT 全球官方网站",
     "practiceCta": "立即开始刷题"
+  },
+  "study": {
+    "vocabPageTitle": "JLPT {level} 频次词汇库",
+    "vocabPageDesc": "按高频、中频、低频分类，支持音频点读、详解记忆与掌握标记。",
+    "grammarPageTitle": "JLPT {level} 原创语法清单",
+    "grammarPageDesc": "清晰梳理接续方式、使用语境与原创例句，按频次高效复习。",
+    "modeFlashcard": "闪卡背词",
+    "modeList": "详解清单",
+    "searchPlaceholder": "搜索单词、假名或释义…",
+    "freqAll": "全部频次",
+    "freqHigh": "高频",
+    "freqMedium": "中频",
+    "freqLow": "低频",
+    "rankBadge": "词频 #{rank}",
+    "statusAll": "全部状态",
+    "statusLearning": "待复习",
+    "statusMastered": "已掌握",
+    "markMastered": "标记已掌握",
+    "markLearning": "加入待复习",
+    "masteredBadge": "已掌握",
+    "learningBadge": "复习中",
+    "syntaxLabel": "语法符号",
+    "meaningLabel": "核心释义",
+    "usageLabel": "使用语境",
+    "connectionLabel": "接续方式",
+    "examplesLabel": "例句",
+    "listenWord": "播放单词发音",
+    "listenExample": "播放例句发音",
+    "revealDetails": "展开详解",
+    "hideDetails": "收起详解",
+    "prevCard": "上一词",
+    "nextCard": "下一词",
+    "cardCounter": "{current} / {total}",
+    "lockedBanner": "还有 {count} 条精选词条/语法，开通全站通行证即可全部解锁。",
+    "unlockCta": "解锁全部",
+    "emptyFilter": "当前筛选条件下没有匹配条目。",
+    "lessonBadge": "第 {lesson} 课",
+    "progressSummary": "已掌握 {mastered} · 复习中 {learning}"
+  },
+  "textbooks": {
+    "title": "教材同步伴学",
+    "description": "按经典日语教材课次组织的原创词汇详解、语法清单与例句发音。",
+    "disclaimer": "以下词汇详解、使用语境与例句均为 gokaku.me 原创伴学内容，与各教材出版社无隶属关系。",
+    "lessonsCount": "共 {count} 课",
+    "vocabCount": "词汇 {count} 条",
+    "grammarCount": "语法 {count} 条",
+    "lessonTitle": "第 {lesson} 课",
+    "back": "返回教材列表",
+    "emptyLesson": "该教材暂未发布伴学条目。",
+    "open": "开始伴学"
+  },
+  "stats": {
+    "title": "个人学习统计",
+    "subtitle": "汇总你的刷题正确率、词汇/语法掌握量与近期模拟考成绩。",
+    "totalAttempts": "累计答题",
+    "accuracy": "总正确率",
+    "vocabMastered": "已掌握词汇",
+    "grammarMastered": "已掌握语法",
+    "byLevelTitle": "各级别学习分布",
+    "recentMocksTitle": "近期模拟考试",
+    "empty": "开始刷题或在词汇/语法页标记掌握状态后，这里将展示你的统计数据。",
+    "mockPass": "推定合格",
+    "mockFail": "未达合格线",
+    "viewResult": "查看成绩单",
+    "localHint": "当前展示本机记录，登录后可跨设备同步完整学习统计。",
+    "questionsDone": "{count} 题",
+    "wordsDone": "词汇 {count}",
+    "grammarDone": "语法 {count}"
   }
 }

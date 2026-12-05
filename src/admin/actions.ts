@@ -8,6 +8,8 @@ import { planImport, runImport, type ImportStep } from "@/content/importPlan";
 import { formatError, validateContent } from "@/content/validate";
 import { parseXlsx } from "@/content/xlsx";
 import { createServiceClient, isAdmin } from "@/server/admin";
+import { uploadR2Object } from "@/server/r2Sign";
+import { planStudyImport, validateStudyCsvFiles, validateStudySheets } from "@/study/validate";
 import { uploadSnapshot, type UploadError } from "./upload";
 import { convertWorkbookToSnapshot } from "./workbook";
 
@@ -162,4 +164,138 @@ export async function grantManualEntitlement(
   revalidatePath("/admin");
   revalidatePath("/admin/users");
   return { ok: true };
+}
+
+export type StudyImportReport =
+  | {
+      ok: true;
+      imported: boolean;
+      counts: { textbooks: number; vocab: number; grammar: number };
+      preview: { id: string; kind: string; title: string; tier: string }[];
+    }
+  | { ok: false; reason: "forbidden" | "unavailable" | "failed" | "noFiles" | "invalidWorkbook" }
+  | { ok: false; reason: "invalid"; total: number; errors: string[] };
+
+export async function importStudyMaterials(formData: FormData): Promise<StudyImportReport> {
+  if (!(await isAdmin())) return { ok: false, reason: "forbidden" };
+
+  const rawFiles = formData
+    .getAll("files")
+    .filter((value): value is File => value instanceof File && value.size > 0);
+  if (rawFiles.length === 0) return { ok: false, reason: "noFiles" };
+
+  const level = parseLevel(String(formData.get("level") ?? ""));
+  const xlsxFile = rawFiles.find((file) => file.name.toLowerCase().endsWith(".xlsx"));
+
+  let validated;
+  if (xlsxFile) {
+    try {
+      const sheets = parseXlsx(await xlsxFile.arrayBuffer());
+      validated = validateStudySheets(sheets, level);
+    } catch {
+      return { ok: false, reason: "invalidWorkbook" };
+    }
+  } else {
+    const csvFiles = await Promise.all(
+      rawFiles
+        .filter((file) => file.name.toLowerCase().endsWith(".csv"))
+        .map(async (file) => ({ name: file.name, text: await file.text() })),
+    );
+    if (csvFiles.length === 0) return { ok: false, reason: "invalidWorkbook" };
+    validated = validateStudyCsvFiles(csvFiles, level);
+  }
+
+  if (validated.errors.length > 0) {
+    return {
+      ok: false,
+      reason: "invalid",
+      total: validated.errors.length,
+      errors: validated.errors.slice(0, MAX_LISTED_ERRORS),
+    };
+  }
+
+  const counts = {
+    textbooks: validated.bundle.textbooks.length,
+    vocab: validated.bundle.vocab.length,
+    grammar: validated.bundle.grammar.length,
+  };
+  const preview = [
+    ...validated.bundle.textbooks.slice(0, 3).map((item) => ({
+      id: item.slug,
+      kind: "教材",
+      title: item.title.zh ?? item.title.en ?? item.slug,
+      tier: item.levelRange,
+    })),
+    ...validated.bundle.vocab.slice(0, 5).map((item) => ({
+      id: item.id,
+      kind: "词汇",
+      title: `${item.word} (${item.reading || "-"})`,
+      tier: item.frequencyTier,
+    })),
+    ...validated.bundle.grammar.slice(0, 5).map((item) => ({
+      id: item.id,
+      kind: "语法",
+      title: item.pattern,
+      tier: item.frequencyTier,
+    })),
+  ].slice(0, MAX_PREVIEW_ROWS);
+
+  if (formData.get("mode") !== "import") {
+    return { ok: true, imported: false, counts, preview };
+  }
+
+  const service = createServiceClient();
+  if (!service) return { ok: false, reason: "unavailable" };
+
+  try {
+    for (const step of planStudyImport(validated.bundle)) {
+      const { error } = await service.from(step.table).upsert(step.rows, { onConflict: step.onConflict });
+      if (error) throw new Error(`upsert into ${step.table} failed: ${error.message}`);
+    }
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : "study import failed");
+    return { ok: false, reason: "failed" };
+  }
+
+  revalidatePath("/admin");
+  return { ok: true, imported: true, counts, preview };
+}
+
+const VALID_MP3_FILENAME = /^N[1-5]-(VOC|GRA|REA|LIS|WORD)-([0-9]{4}|G[0-9]{3})\.mp3$/i;
+const MAX_MP3_BYTES = 15 * 1024 * 1024;
+
+export type AudioUploadReport =
+  | { ok: true; uploaded: string[] }
+  | { ok: false; reason: "forbidden" | "unconfigured" | "noFiles" | "failed" }
+  | { ok: false; reason: "invalid"; errors: string[] };
+
+export async function uploadAudioFiles(formData: FormData): Promise<AudioUploadReport> {
+  if (!(await isAdmin())) return { ok: false, reason: "forbidden" };
+
+  const files = formData
+    .getAll("files")
+    .filter((value): value is File => value instanceof File && value.size > 0);
+  if (files.length === 0) return { ok: false, reason: "noFiles" };
+
+  const errors: string[] = [];
+  for (const file of files) {
+    if (!VALID_MP3_FILENAME.test(file.name)) {
+      errors.push(`文件名「${file.name}」不符合规范（需如 N4-WORD-0001.mp3 或 N3-LIS-0001.mp3）`);
+    } else if (file.size > MAX_MP3_BYTES) {
+      errors.push(`文件「${file.name}」超过 15 MB 大小限制`);
+    }
+  }
+  if (errors.length > 0) return { ok: false, reason: "invalid", errors };
+
+  const uploaded: string[] = [];
+  for (const file of files) {
+    const normalizedKey = file.name.replace(/\.mp3$/i, "").toUpperCase() + ".mp3";
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const res = await uploadR2Object(normalizedKey, bytes, "audio/mpeg");
+    if (!res.ok) {
+      return { ok: false, reason: res.reason === "unconfigured" ? "unconfigured" : "failed" };
+    }
+    uploaded.push(normalizedKey);
+  }
+  return { ok: true, uploaded };
 }

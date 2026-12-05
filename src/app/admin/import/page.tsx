@@ -14,7 +14,7 @@ export default async function AdminImportPage() {
   const t = await getTranslations({ locale: ADMIN_LOCALE, namespace: "admin.import" });
   return (
     <AdminPage title={t("title")} intro={t("intro")}>
-      <div className="max-w-xl">
+      <div className="max-w-3xl">
         <ImportForm />
       </div>
     </AdminPage>

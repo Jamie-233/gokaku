@@ -12,7 +12,9 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "validate:content": "node scripts/validate-content.ts",
-    "import:questions": "node scripts/import-questions.ts"
+    "import:questions": "node scripts/import-questions.ts",
+    "validate:study": "node scripts/validate-study.ts",
+    "import:study": "node scripts/import-study.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

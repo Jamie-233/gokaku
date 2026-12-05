@@ -5,18 +5,22 @@ import { getSignedInUser, hasAccess } from "@/server/access";
 import { createServiceClient } from "@/server/admin";
 import { signR2GetUrl } from "@/server/r2Sign";
 
-const AUDIO_ID_PATTERN = /^N([1-5])-(VOC|GRA|REA|LIS)-([0-9]{4}|G[0-9]{3})$/;
+const QUESTION_AUDIO_PATTERN = /^N([1-5])-(VOC|GRA|REA|LIS)-([0-9]{4}|G[0-9]{3})$/;
+const VOCAB_AUDIO_PATTERN = /^N([1-5])-WORD-[0-9]{4}$/;
 
 export async function GET(
   _request: Request,
   context: { params: Promise<{ audioId: string }> },
 ) {
   const { audioId } = await context.params;
-  const match = AUDIO_ID_PATTERN.exec(audioId);
-  if (!match) {
+  const vocabMatch = VOCAB_AUDIO_PATTERN.exec(audioId);
+  const questionMatch = QUESTION_AUDIO_PATTERN.exec(audioId);
+  if (!vocabMatch && !questionMatch) {
     return NextResponse.json({ error: "not_found" }, { status: 404 });
   }
-  const level = parseLevel(`n${match[1]}`);
+
+  const levelDigit = vocabMatch ? vocabMatch[1] : questionMatch![1];
+  const level = parseLevel(`n${levelDigit}`);
   if (!level) {
     return NextResponse.json({ error: "not_found" }, { status: 404 });
   }
@@ -24,6 +28,33 @@ export async function GET(
   const service = createServiceClient();
   if (!service) {
     return NextResponse.json({ error: "unavailable" }, { status: 503 });
+  }
+
+  if (vocabMatch) {
+    const { data: vocabRow } = await service
+      .from("vocab_entries")
+      .select("id, is_free")
+      .eq("audio_id", audioId)
+      .eq("is_active", true)
+      .maybeSingle();
+    if (!vocabRow) {
+      return NextResponse.json({ error: "not_found" }, { status: 404 });
+    }
+    if (!vocabRow.is_free) {
+      const user = await getSignedInUser();
+      if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+      if (!(await hasAccess(user, `level:${level}`))) {
+        return NextResponse.json({ error: "forbidden" }, { status: 403 });
+      }
+    }
+    const signedUrl = await signR2GetUrl(`${audioId}.mp3`, 300);
+    if (!signedUrl) {
+      return NextResponse.json({ error: "audio_unavailable" }, { status: 503 });
+    }
+    return NextResponse.redirect(signedUrl, {
+      status: 302,
+      headers: { "Cache-Control": "private, no-store" },
+    });
   }
 
   const [{ data: directQuestions }, { data: matchingPassages }] = await Promise.all([

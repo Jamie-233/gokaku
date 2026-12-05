@@ -92,7 +92,14 @@
       "listening": "聴解"
     },
     "questionCount": "{count} 問",
-    "comingSoon": "準備中"
+    "comingSoon": "準備中",
+    "studyTitle": "語彙・文法デッキ",
+    "vocabTitle": "頻度別単語帳（音声付き）",
+    "vocabDesc": "発音音声・品詞・使用場面・例文で定着",
+    "grammarTitle": "オリジナル文法リスト",
+    "grammarDesc": "接続・ニュアンス・オリジナル例文",
+    "itemCount": "{count}件",
+    "textbooksLink": "教科書別 伴走ガイド"
   },
   "practice": {
     "close": "練習を終了",
@@ -254,6 +261,18 @@
     "schedule": {
       "title": "JLPT 試験日程・申込期間（JST） · gokaku.me",
       "description": "JLPT 日本語能力試験の公式試験日・申込締切・結果発表日程を日本時間（JST）で確認できます。"
+    },
+    "vocab": {
+      "title": "JLPT {level} 頻度別単語帳・音声付き · gokaku.me",
+      "description": "JLPT {level} の高頻度・中頻度・低頻度単語を音声、品詞、使用場面、例文付きで学習できます。"
+    },
+    "grammar": {
+      "title": "JLPT {level} オリジナル文法リスト · gokaku.me",
+      "description": "JLPT {level} の文法項目を接続、使い分け、オリジナル例文で効率よく復習できます。"
+    },
+    "textbooks": {
+      "title": "日本語教科書 伴走学習 · gokaku.me",
+      "description": "定番教科書の課順に沿ったオリジナル単語・文法ノートで効率よく復習できます。"
     }
   },
   "admin": {
@@ -363,7 +382,23 @@
         "unknownFile": "未対応のファイル名です：{file}",
         "duplicateFile": "同じファイルが重複しています：{file}",
         "invalid": "{count} 件のエラーが見つかりました。インポートは中止されました。"
-      }
+      },
+      "tabQuestions": "問題・模擬試験",
+      "tabStudy": "語彙・文法・教科書",
+      "tabAudio": "MP3 音声（R2）",
+      "studyIntro": "Excel（シート名：词汇/语法/教材 または vocab/grammar/textbooks）または CSV をアップロードして確認後に upsert します。",
+      "studyChecked": "チェック通過：教科書 {textbooks} 件、語彙 {vocab} 件、文法 {grammar} 件。",
+      "studyImported": "インポート完了：教科書 {textbooks} 件、語彙 {vocab} 件、文法 {grammar} 件。",
+      "audioIntro": "ID 名の MP3（例：N4-WORD-0001.mp3、各 15MB 以下）を Cloudflare R2 へ直接アップロードします。",
+      "audioUpload": "MP3 をアップロード",
+      "audioSuccess": "{count} 件の MP3 を R2 にアップロードしました。",
+      "audioUnconfigured": "Cloudflare R2 の環境変数が未設定です。",
+      "templatesTitle": "標準 CSV テンプレートをダウンロード",
+      "tplVocab": "語彙テンプレート",
+      "tplGrammar": "文法テンプレート",
+      "tplTextbooks": "教科書テンプレート",
+      "tplQuestions": "問題テンプレート",
+      "rulesTitle": "アップロード形式ルール"
     },
     "social": {
       "title": "SNS 素材スタジオ",
@@ -636,5 +671,73 @@
     "officialJees": "JEES 日本語能力試験 公式サイト（日本国内）",
     "officialJlpt": "日本語能力試験 公式サイト（海外含む）",
     "practiceCta": "今すぐ練習を始める"
+  },
+  "study": {
+    "vocabPageTitle": "JLPT {level} 頻度別単語帳",
+    "vocabPageDesc": "高頻度〜低頻度まで音声・品詞・使用場面・例文付きで収録。",
+    "grammarPageTitle": "JLPT {level} オリジナル文法リスト",
+    "grammarPageDesc": "接続・使用場面・オリジナル例文を頻度別に整理しています。",
+    "modeFlashcard": "フラッシュカード",
+    "modeList": "詳解リスト",
+    "searchPlaceholder": "単語・読み・意味で検索…",
+    "freqAll": "すべて",
+    "freqHigh": "高頻度",
+    "freqMedium": "中頻度",
+    "freqLow": "低頻度",
+    "rankBadge": "#{rank}",
+    "statusAll": "すべて",
+    "statusLearning": "要復習",
+    "statusMastered": "習得済み",
+    "markMastered": "習得済みにする",
+    "markLearning": "要復習にする",
+    "masteredBadge": "習得済み",
+    "learningBadge": "復習中",
+    "syntaxLabel": "品詞・文法記号",
+    "meaningLabel": "意味",
+    "usageLabel": "使用場面・解説",
+    "connectionLabel": "接続",
+    "examplesLabel": "例文",
+    "listenWord": "単語を発音",
+    "listenExample": "例文を発音",
+    "revealDetails": "詳解を見る",
+    "hideDetails": "詳解を隠す",
+    "prevCard": "前へ",
+    "nextCard": "次へ",
+    "cardCounter": "{current} / {total}",
+    "lockedBanner": "さらに {count} 件はオールアクセスパスで解放されます。",
+    "unlockCta": "すべて解放",
+    "emptyFilter": "条件に合う項目がありません。",
+    "lessonBadge": "第{lesson}課",
+    "progressSummary": "習得済み {mastered} ・ 復習中 {learning}"
+  },
+  "textbooks": {
+    "title": "教科書別 伴走ガイド",
+    "description": "定番教科書の学習順に沿ったオリジナル語彙・文法ノートです。",
+    "disclaimer": "掲載している解説・使用場面・例文はすべて gokaku.me のオリジナル教材であり、各出版社とは無関係です。",
+    "lessonsCount": "全{count}課",
+    "vocabCount": "語彙 {count}件",
+    "grammarCount": "文法 {count}件",
+    "lessonTitle": "第{lesson}課",
+    "back": "教科書一覧へ",
+    "emptyLesson": "この教科書の公開項目はまだありません。",
+    "open": "開く"
+  },
+  "stats": {
+    "title": "個人学習統計",
+    "subtitle": "問題演習・単語・文法・模擬試験の学習状況です。",
+    "totalAttempts": "解答数",
+    "accuracy": "正答率",
+    "vocabMastered": "習得語彙",
+    "grammarMastered": "習得文法",
+    "byLevelTitle": "レベル別の進捗",
+    "recentMocksTitle": "最近の模擬試験",
+    "empty": "演習を始めたり語彙を習得済みにすると、ここに統計が表示されます。",
+    "mockPass": "推定合格",
+    "mockFail": "推定不合格",
+    "viewResult": "成績を見る",
+    "localHint": "このブラウザの記録を表示中です。ログインすると全端末で統計が同期されます。",
+    "questionsDone": "{count}問",
+    "wordsDone": "語彙 {count}",
+    "grammarDone": "文法 {count}"
   }
 }

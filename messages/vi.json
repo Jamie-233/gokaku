@@ -92,7 +92,14 @@
       "listening": "Nghe hiểu"
     },
     "questionCount": "{count} câu",
-    "comingSoon": "Sắp ra mắt"
+    "comingSoon": "Sắp ra mắt",
+    "studyTitle": "Bộ từ vựng & ngữ pháp",
+    "vocabTitle": "Từ vựng theo tần suất (có âm thanh)",
+    "vocabDesc": "Phát âm, ký hiệu ngữ pháp, ngữ cảnh dùng và ví dụ",
+    "grammarTitle": "Danh sách ngữ pháp gốc",
+    "grammarDesc": "Cách kết nối, sắc thái và câu ví dụ",
+    "itemCount": "{count} mục",
+    "textbooksLink": "Học đồng hành theo giáo trình"
   },
   "practice": {
     "close": "Thoát luyện tập",
@@ -254,6 +261,18 @@
     "schedule": {
       "title": "Lịch thi & hạn đăng ký JLPT chính thức (JST) · gokaku.me",
       "description": "Lịch thi, thời hạn đăng ký và ngày công bố điểm JLPT chính thức theo giờ Nhật (JST)."
+    },
+    "vocab": {
+      "title": "Từ vựng JLPT {level} theo tần suất & âm thanh · gokaku.me",
+      "description": "Học từ vựng JLPT {level} tần suất cao, trung bình và thấp kèm âm thanh, ngữ cảnh sử dụng và ví dụ."
+    },
+    "grammar": {
+      "title": "Danh sách ngữ pháp gốc JLPT {level} · gokaku.me",
+      "description": "Nắm vững ngữ pháp JLPT {level} với cấu trúc kết nối, sắc thái và ví dụ gốc."
+    },
+    "textbooks": {
+      "title": "Đồng hành theo giáo trình tiếng Nhật · gokaku.me",
+      "description": "Từ vựng và ngữ pháp gốc bám sát từng bài học của các giáo trình phổ biến."
     }
   },
   "admin": {
@@ -363,7 +382,23 @@
         "unknownFile": "Tên tệp không được hỗ trợ: {file}",
         "duplicateFile": "Cùng một tệp được tải lên hai lần: {file}",
         "invalid": "Phát hiện {count} lỗi. Chưa nhập gì."
-      }
+      },
+      "tabQuestions": "Câu hỏi & đề thi thử",
+      "tabStudy": "Từ vựng / Ngữ pháp / Giáo trình",
+      "tabAudio": "Âm thanh MP3 (R2)",
+      "studyIntro": "Tải lên Excel (sheet: 词汇/语法/教材 hoặc vocab/grammar/textbooks) hoặc CSV để kiểm tra rồi upsert.",
+      "studyChecked": "Hợp lệ: {textbooks} giáo trình, {vocab} từ vựng, {grammar} ngữ pháp.",
+      "studyImported": "Đã nhập: {textbooks} giáo trình, {vocab} từ vựng, {grammar} ngữ pháp.",
+      "audioIntro": "Tải trực tiếp tệp .mp3 đặt tên theo ID (vd: N4-WORD-0001.mp3, tối đa 15 MB) lên Cloudflare R2.",
+      "audioUpload": "Tải MP3 lên R2",
+      "audioSuccess": "Đã tải {count} tệp MP3 lên R2.",
+      "audioUnconfigured": "Chưa cấu hình thông tin xác thực Cloudflare R2.",
+      "templatesTitle": "Tải mẫu CSV chuẩn",
+      "tplVocab": "Mẫu từ vựng",
+      "tplGrammar": "Mẫu ngữ pháp",
+      "tplTextbooks": "Mẫu giáo trình",
+      "tplQuestions": "Mẫu câu hỏi",
+      "rulesTitle": "Quy tắc định dạng tải lên"
     },
     "social": {
       "title": "Xưởng nội dung MXH",
@@ -636,5 +671,73 @@
     "officialJees": "Trang chính thức JEES (Tại Nhật)",
     "officialJlpt": "Trang chính thức JLPT toàn cầu",
     "practiceCta": "Bắt đầu luyện thi ngay"
+  },
+  "study": {
+    "vocabPageTitle": "Từ vựng JLPT {level} theo tần suất",
+    "vocabPageDesc": "Phân loại tần suất cao/trung bình/thấp kèm âm thanh, ký hiệu ngữ pháp và ngữ cảnh.",
+    "grammarPageTitle": "Danh sách ngữ pháp gốc JLPT {level}",
+    "grammarPageDesc": "Cấu trúc kết nối, ngữ cảnh sử dụng và ví dụ gốc phân theo tần suất.",
+    "modeFlashcard": "Thẻ ghi nhớ",
+    "modeList": "Danh sách chi tiết",
+    "searchPlaceholder": "Tìm từ, cách đọc hoặc nghĩa…",
+    "freqAll": "Tất cả",
+    "freqHigh": "Tần suất cao",
+    "freqMedium": "Trung bình",
+    "freqLow": "Tần suất thấp",
+    "rankBadge": "Hạng #{rank}",
+    "statusAll": "Mọi trạng thái",
+    "statusLearning": "Cần ôn",
+    "statusMastered": "Đã thuộc",
+    "markMastered": "Đánh dấu đã thuộc",
+    "markLearning": "Đưa vào ôn tập",
+    "masteredBadge": "Đã thuộc",
+    "learningBadge": "Đang ôn",
+    "syntaxLabel": "Ký hiệu ngữ pháp",
+    "meaningLabel": "Nghĩa chính",
+    "usageLabel": "Ngữ cảnh sử dụng",
+    "connectionLabel": "Cách kết nối",
+    "examplesLabel": "Ví dụ",
+    "listenWord": "Nghe phát âm từ",
+    "listenExample": "Nghe phát âm ví dụ",
+    "revealDetails": "Xem giải thích chi tiết",
+    "hideDetails": "Ẩn chi tiết",
+    "prevCard": "Trước",
+    "nextCard": "Tiếp",
+    "cardCounter": "{current} / {total}",
+    "lockedBanner": "Còn {count} mục dành cho thành viên với gói truy cập toàn trang.",
+    "unlockCta": "Mở khóa tất cả",
+    "emptyFilter": "Không có mục nào khớp với bộ lọc hiện tại.",
+    "lessonBadge": "Bài {lesson}",
+    "progressSummary": "Đã thuộc {mastered} · Đang ôn {learning}"
+  },
+  "textbooks": {
+    "title": "Học đồng hành theo giáo trình",
+    "description": "Từ vựng và ngữ pháp gốc được sắp xếp theo từng bài học của giáo trình phổ biến.",
+    "disclaimer": "Mọi giải thích ngữ cảnh và câu ví dụ đều do gokaku.me biên soạn độc lập, không liên kết với nhà xuất bản.",
+    "lessonsCount": "{count} bài",
+    "vocabCount": "{count} từ",
+    "grammarCount": "{count} ngữ pháp",
+    "lessonTitle": "Bài {lesson}",
+    "back": "Tất cả giáo trình",
+    "emptyLesson": "Giáo trình này chưa có nội dung đồng hành.",
+    "open": "Mở giáo trình"
+  },
+  "stats": {
+    "title": "Thống kê học tập cá nhân",
+    "subtitle": "Tiến độ luyện tập câu hỏi, từ vựng, ngữ pháp và đề thi thử.",
+    "totalAttempts": "Câu đã làm",
+    "accuracy": "Tỉ lệ đúng",
+    "vocabMastered": "Từ đã thuộc",
+    "grammarMastered": "Ngữ pháp đã thuộc",
+    "byLevelTitle": "Theo từng cấp độ JLPT",
+    "recentMocksTitle": "Đề thi thử gần đây",
+    "empty": "Hãy bắt đầu làm bài hoặc đánh dấu từ vựng đã thuộc để xem thống kê tại đây.",
+    "mockPass": "Dự kiến đỗ",
+    "mockFail": "Chưa đạt",
+    "viewResult": "Xem báo cáo",
+    "localHint": "Đang hiển thị dữ liệu trình duyệt. Đăng nhập để đồng bộ thống kê trên mọi thiết bị.",
+    "questionsDone": "{count} câu",
+    "wordsDone": "{count} từ",
+    "grammarDone": "{count} ngữ pháp"
   }
 }

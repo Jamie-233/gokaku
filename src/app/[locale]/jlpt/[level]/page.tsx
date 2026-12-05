@@ -3,11 +3,14 @@ import { pageMetadata } from "@/seo/metadata";
 import { SITE_NAME, SITE_URL, absoluteUrl } from "@/seo/site";
 import type { Metadata } from "next";
 import {
+  BookMarked,
+  BookOpenText,
   CalendarDays,
   ChevronLeft,
   ChevronRight,
   Clock,
   ExternalLink,
+  ListChecks,
   Timer,
 } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -25,6 +28,7 @@ import { resolveLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
 import { listLevelMocks } from "@/server/mockContent";
 import { countQuestions } from "@/server/practiceContent";
+import { countStudyItems } from "@/server/studyContent";
 
 export function generateStaticParams() {
   return LEVELS.map((level) => ({ level }));
@@ -57,7 +61,11 @@ export default async function LevelPage({
   const stages = await getTranslations({ locale, namespace: "stages" });
   const sections = await getTranslations({ locale, namespace: "sections" });
 
-  const [counts, mocks] = await Promise.all([countQuestions(level), listLevelMocks(level)]);
+  const [counts, mocks, studyCounts] = await Promise.all([
+    countQuestions(level),
+    listLevelMocks(level),
+    countStudyItems(level),
+  ]);
   const seo = await getTranslations({ locale, namespace: "seo.level" });
   const name = level.toUpperCase();
 
@@ -96,6 +104,69 @@ export default async function LevelPage({
           </p>
         </div>
       </header>
+
+      <section aria-labelledby="study-title" className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="study-title" className="text-lg font-bold tracking-tight">
+            {t("studyTitle")}
+          </h2>
+          <Link
+            href="/jlpt/textbooks"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-500 underline-offset-4 hover:underline"
+          >
+            <BookMarked className="size-3.5" aria-hidden />
+            {t("textbooksLink")}
+          </Link>
+        </div>
+        <ul className="grid gap-3 sm:grid-cols-2">
+          <li>
+            <Link
+              href={`/jlpt/${level}/vocab`}
+              className="card pressable group flex min-h-20 items-center gap-4 p-4 hover:ring-2 hover:ring-brand-400/50"
+            >
+              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[var(--highlight-bg)] text-[var(--highlight-text)]">
+                <BookOpenText className="size-6" aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold">{t("vocabTitle")}</span>
+                <span className="text-xs text-[var(--text-muted)]">{t("vocabDesc")}</span>
+              </span>
+              {studyCounts.vocab > 0 && (
+                <span className="shrink-0 rounded-full bg-brand-500/15 px-2.5 py-1 text-xs font-semibold tabular-nums text-brand-500">
+                  {t("itemCount", { count: studyCounts.vocab })}
+                </span>
+              )}
+              <ChevronRight
+                className="size-5 shrink-0 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5"
+                aria-hidden
+              />
+            </Link>
+          </li>
+          <li>
+            <Link
+              href={`/jlpt/${level}/grammar`}
+              className="card pressable group flex min-h-20 items-center gap-4 p-4 hover:ring-2 hover:ring-brand-400/50"
+            >
+              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-success-500/15 text-success-600 dark:text-success-500">
+                <ListChecks className="size-6" aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold">{t("grammarTitle")}</span>
+                <span className="text-xs text-[var(--text-muted)]">{t("grammarDesc")}</span>
+              </span>
+              {studyCounts.grammar > 0 && (
+                <span className="shrink-0 rounded-full bg-success-500/15 px-2.5 py-1 text-xs font-semibold tabular-nums text-success-600 dark:text-success-500">
+                  {t("itemCount", { count: studyCounts.grammar })}
+                </span>
+              )}
+              <ChevronRight
+                className="size-5 shrink-0 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5"
+                aria-hidden
+              />
+            </Link>
+          </li>
+        </ul>
+      </section>
 
       <section aria-labelledby="practice-title" className="flex flex-col gap-4">
         <h2 id="practice-title" className="text-lg font-bold tracking-tight">

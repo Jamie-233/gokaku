@@ -18,6 +18,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { Hanko } from "./Hanko";
 import { ADMIN_PATH } from "@/admin/routes";
 import { useFurigana } from "@/practice/useLearner";
+import type { PersonalLearningStats } from "@/server/studyContent";
+import { PersonalStatsCard } from "./PersonalStatsCard";
 
 function GoogleMark() {
   return (
@@ -269,7 +271,13 @@ function SignedIn({ name, admin }: { name: string; admin: boolean }) {
   );
 }
 
-export function AccountPanel({ auth }: { auth: AuthState }) {
+export function AccountPanel({
+  auth,
+  stats,
+}: {
+  auth: AuthState;
+  stats: PersonalLearningStats | null;
+}) {
   const t = useTranslations("account");
   const themes = useTranslations("themeSwitcher");
   const [furiganaVisible, setFuriganaVisible] = useFurigana();
@@ -310,6 +318,8 @@ export function AccountPanel({ auth }: { auth: AuthState }) {
           hasBillingCustomer={auth.hasBillingCustomer}
         />
       )}
+
+      <PersonalStatsCard cloudStats={stats} />
 
       <section className="card divide-y divide-[var(--border-nav)]">
         <h2 className="px-5 pt-4 pb-3 text-sm font-semibold text-[var(--text-muted)]">{t("settings")}</h2>

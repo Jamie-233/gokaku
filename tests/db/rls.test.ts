@@ -5,8 +5,18 @@ import { asRole, createTestDatabase } from "./pglite";
 const userA = "00000000-0000-4000-8000-00000000000a";
 const userB = "00000000-0000-4000-8000-00000000000b";
 
-const contentTables = ["passages", "questions", "question_explanations", "mocks", "mock_questions", "stripe_events"];
-const userTables = ["profiles", "attempts", "mock_sessions", "entitlements"];
+const contentTables = [
+  "passages",
+  "questions",
+  "question_explanations",
+  "mocks",
+  "mock_questions",
+  "stripe_events",
+  "textbooks",
+  "vocab_entries",
+  "grammar_entries",
+];
+const userTables = ["profiles", "attempts", "mock_sessions", "entitlements", "user_study_progress"];
 
 const insufficientPrivilege = { code: "42501" };
 const checkViolation = { code: "23514" };
@@ -27,6 +37,11 @@ beforeAll(async () => {
     insert into public.mocks (id, level) values ('n5-01', 'n5');
     insert into public.mock_questions (mock_id, position, question_id) values ('n5-01', 1, 'N5-REA-0001');
     insert into public.stripe_events (id, type) values ('evt_1', 'checkout.session.completed');
+    insert into public.textbooks (slug, level_range, title) values ('minna-1', 'N5', '{"en":"Minna Companion 1"}'::jsonb);
+    insert into public.vocab_entries (id, level, word, reading, part_of_speech, meaning)
+      values ('N5-WORD-0001', 'n5', '思う', 'おもう', '他動詞', '{"en":"to think"}'::jsonb);
+    insert into public.grammar_entries (id, level, pattern, connection, meaning)
+      values ('N5-GRAM-0001', 'n5', '〜てもいいです', 'て形＋もいいです', '{"en":"may / allowed to"}'::jsonb);
   `);
   for (const [user, scope] of [
     [userA, "all"],
@@ -35,6 +50,7 @@ beforeAll(async () => {
     await db.query("insert into public.attempts (user_id, question_id, choice, is_correct) values ($1, 'N5-REA-0001', 2, true)", [user]);
     await db.query("insert into public.entitlements (user_id, scope) values ($1, $2)", [user, scope]);
     await db.query("insert into public.mock_sessions (user_id, mock_id) values ($1, 'n5-01')", [user]);
+    await db.query("insert into public.user_study_progress (user_id, item_type, item_id, status) values ($1, 'vocab', 'N5-WORD-0001', 'mastered')", [user]);
   }
 });
 
@@ -126,6 +142,24 @@ describe("authenticated", () => {
       asRole(db, "authenticated", userA, (tx) => tx.query("update public.profiles set role = 'admin' where user_id = $1", [userA])),
     ).rejects.toMatchObject(insufficientPrivilege);
   });
+
+  it("can upsert its own study progress but not another user's", async () => {
+    await asRole(db, "authenticated", userA, async (tx) => {
+      await tx.query(
+        "insert into public.user_study_progress (user_id, item_type, item_id, status) values ($1, 'grammar', 'N5-GRAM-0001', 'learning')",
+        [userA],
+      );
+      await tx.query("delete from public.user_study_progress where user_id = $1 and item_id = 'N5-GRAM-0001'", [userA]);
+    });
+    await expect(
+      asRole(db, "authenticated", userA, (tx) =>
+        tx.query(
+          "insert into public.user_study_progress (user_id, item_type, item_id, status) values ($1, 'grammar', 'N5-GRAM-0001', 'learning')",
+          [userB],
+        ),
+      ),
+    ).rejects.toMatchObject(insufficientPrivilege);
+  });
 });
 
 describe("service_role", () => {
@@ -145,10 +179,14 @@ describe("service_role", () => {
       mocks: 1,
       mock_questions: 1,
       stripe_events: 1,
+      textbooks: 1,
+      vocab_entries: 1,
+      grammar_entries: 1,
       profiles: 2,
       attempts: 2,
       mock_sessions: 2,
       entitlements: 2,
+      user_study_progress: 2,
     });
   });
 

@@ -18,6 +18,14 @@ export function readR2SignConfig(env: Record<string, string | undefined> = proce
   };
 }
 
+function objectUrl(config: R2SignConfig, key: string): string {
+  const encodedKey = key
+    .split("/")
+    .map((segment) => encodeURIComponent(segment))
+    .join("/");
+  return `https://${config.accountId}.r2.cloudflarestorage.com/${config.bucket}/${encodedKey}`;
+}
+
 export async function signR2GetUrl(
   key: string,
   expiresSeconds = 300,
@@ -31,14 +39,31 @@ export async function signR2GetUrl(
     service: "s3",
     region: "auto",
   });
-  const encodedKey = key
-    .split("/")
-    .map((segment) => encodeURIComponent(segment))
-    .join("/");
-  const url = new URL(`https://${config.accountId}.r2.cloudflarestorage.com/${config.bucket}/${encodedKey}`);
+  const url = new URL(objectUrl(config, key));
   url.searchParams.set("X-Amz-Expires", String(ttl));
   const signed = await client.sign(new Request(url.toString(), { method: "GET" }), {
     aws: { signQuery: true },
   });
   return signed.url;
+}
+
+export async function uploadR2Object(
+  key: string,
+  body: Uint8Array,
+  contentType: string,
+  config: R2SignConfig | null = readR2SignConfig(),
+): Promise<{ ok: true } | { ok: false; reason: "unconfigured" | "failed" }> {
+  if (!config) return { ok: false, reason: "unconfigured" };
+  const client = new AwsClient({
+    accessKeyId: config.accessKeyId,
+    secretAccessKey: config.secretAccessKey,
+    service: "s3",
+    region: "auto",
+  });
+  const response = await client.fetch(objectUrl(config, key), {
+    method: "PUT",
+    headers: { "Content-Type": contentType },
+    body: Buffer.from(body),
+  });
+  return response.ok ? { ok: true } : { ok: false, reason: "failed" };
 }

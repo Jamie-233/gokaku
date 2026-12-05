@@ -92,7 +92,14 @@
       "listening": "Listening"
     },
     "questionCount": "{count, plural, one {# question} other {# questions}}",
-    "comingSoon": "Coming soon"
+    "comingSoon": "Coming soon",
+    "studyTitle": "Vocabulary & grammar decks",
+    "vocabTitle": "High-frequency vocabulary",
+    "vocabDesc": "Audio, syntax tags, usage context and examples",
+    "grammarTitle": "Original grammar checklist",
+    "grammarDesc": "Connections, nuances and example sentences",
+    "itemCount": "{count, plural, one {# item} other {# items}}",
+    "textbooksLink": "Textbook companion tracks"
   },
   "practice": {
     "close": "Exit practice",
@@ -254,6 +261,18 @@
     "schedule": {
       "title": "JLPT Exam Dates & Registration Deadlines (JST) · gokaku.me",
       "description": "Official JLPT exam dates, registration windows and result schedules in Japan Standard Time (JST)."
+    },
+    "vocab": {
+      "title": "JLPT {level} High-Frequency Vocabulary & Audio · gokaku.me",
+      "description": "Study JLPT {level} high, medium and low frequency vocabulary with audio, syntax tags, usage context and examples."
+    },
+    "grammar": {
+      "title": "JLPT {level} Original Grammar Checklist · gokaku.me",
+      "description": "Master JLPT {level} grammar patterns with connections, usage nuances and original example sentences."
+    },
+    "textbooks": {
+      "title": "JLPT Textbook Study Companions · gokaku.me",
+      "description": "Original lesson-by-lesson vocabulary and grammar companions aligned to popular Japanese textbooks."
     }
   },
   "admin": {
@@ -363,7 +382,23 @@
         "unknownFile": "Unsupported file name: {file}",
         "duplicateFile": "The same file was uploaded twice: {file}",
         "invalid": "Found {count} errors. Nothing was imported."
-      }
+      },
+      "tabQuestions": "Questions & mocks",
+      "tabStudy": "Vocab / Grammar / Textbooks",
+      "tabAudio": "MP3 audio (R2)",
+      "studyIntro": "Upload .xlsx (sheets: 词汇/语法/教材 or vocab/grammar/textbooks) or .csv files. Check first, then upsert by ID.",
+      "studyChecked": "Check passed: {textbooks} textbooks, {vocab} vocab entries, {grammar} grammar entries.",
+      "studyImported": "Imported {textbooks} textbooks, {vocab} vocab entries, {grammar} grammar entries.",
+      "audioIntro": "Upload .mp3 files named by ID (e.g. N4-WORD-0001.mp3 or N3-LIS-0001.mp3, max 15 MB each) directly to Cloudflare R2.",
+      "audioUpload": "Upload MP3s",
+      "audioSuccess": "Uploaded {count} MP3 files to R2.",
+      "audioUnconfigured": "Cloudflare R2 credentials are not configured on the server.",
+      "templatesTitle": "Download standard CSV templates",
+      "tplVocab": "Vocab template",
+      "tplGrammar": "Grammar template",
+      "tplTextbooks": "Textbooks template",
+      "tplQuestions": "Questions template",
+      "rulesTitle": "Upload format rules"
     },
     "social": {
       "title": "Social Content Studio",
@@ -636,5 +671,73 @@
     "officialJees": "JEES Official JLPT Site (Japan)",
     "officialJlpt": "JLPT Worldwide Official Site",
     "practiceCta": "Start practicing now"
+  },
+  "study": {
+    "vocabPageTitle": "JLPT {level} High-Frequency Vocabulary",
+    "vocabPageDesc": "Ranked by frequency with audio, grammar tags, usage context and examples.",
+    "grammarPageTitle": "JLPT {level} Original Grammar Checklist",
+    "grammarPageDesc": "Connections, usage nuances and original example sentences sorted by frequency.",
+    "modeFlashcard": "Flashcards",
+    "modeList": "Study list",
+    "searchPlaceholder": "Search word, reading or meaning…",
+    "freqAll": "All",
+    "freqHigh": "High freq",
+    "freqMedium": "Mid freq",
+    "freqLow": "Low freq",
+    "rankBadge": "#{rank}",
+    "statusAll": "All status",
+    "statusLearning": "Learning",
+    "statusMastered": "Mastered",
+    "markMastered": "Mark mastered",
+    "markLearning": "Need review",
+    "masteredBadge": "Mastered",
+    "learningBadge": "Reviewing",
+    "syntaxLabel": "Grammar tag",
+    "meaningLabel": "Meaning",
+    "usageLabel": "Usage & context",
+    "connectionLabel": "Connection",
+    "examplesLabel": "Examples",
+    "listenWord": "Play word audio",
+    "listenExample": "Play example audio",
+    "revealDetails": "Show details",
+    "hideDetails": "Hide details",
+    "prevCard": "Previous",
+    "nextCard": "Next",
+    "cardCounter": "{current} / {total}",
+    "lockedBanner": "{count, plural, one {# more entry is} other {# more entries are}} available with an all-access pass.",
+    "unlockCta": "Unlock all",
+    "emptyFilter": "No entries match your current filter.",
+    "lessonBadge": "Lesson {lesson}",
+    "progressSummary": "{mastered} mastered · {learning} reviewing"
+  },
+  "textbooks": {
+    "title": "Textbook Study Companions",
+    "description": "Lesson-aligned original vocabulary decks and grammar notes for popular Japanese study tracks.",
+    "disclaimer": "All notes, usage explanations and example sentences are original content by gokaku.me and are not affiliated with any textbook publisher.",
+    "lessonsCount": "{count} lessons",
+    "vocabCount": "{count} words",
+    "grammarCount": "{count} grammar",
+    "lessonTitle": "Lesson {lesson}",
+    "back": "All textbooks",
+    "emptyLesson": "No companion entries published for this textbook yet.",
+    "open": "Open companion"
+  },
+  "stats": {
+    "title": "Learning statistics",
+    "subtitle": "Your study progress across practice, decks and mock exams.",
+    "totalAttempts": "Questions answered",
+    "accuracy": "Accuracy",
+    "vocabMastered": "Words mastered",
+    "grammarMastered": "Grammar mastered",
+    "byLevelTitle": "By JLPT level",
+    "recentMocksTitle": "Recent mock exams",
+    "empty": "Start practicing or mark words as mastered to see your stats here.",
+    "mockPass": "Est. Pass",
+    "mockFail": "Not Passed",
+    "viewResult": "View report",
+    "localHint": "Showing browser progress. Sign in to sync full statistics across devices.",
+    "questionsDone": "{count} Qs",
+    "wordsDone": "{count} words",
+    "grammarDone": "{count} grammar"
   }
 }
