@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
+import { exampleAudioId } from "@/audio/keys";
+import { PlaybackRateButton } from "@/components/audio/PlaybackRateButton";
 import { Markup } from "@/components/Markup";
 import type { LanguageCode } from "@/i18n/languages";
 import { Link } from "@/i18n/navigation";
@@ -111,7 +113,12 @@ export function VocabDeck({ entries, initialProgress, lockedCount, signedIn }: V
                     key={`${entry.id}-ex-${idx}`}
                     className="flex items-start gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3"
                   >
-                    <SpeakButton fallbackText={example.ja} label={t("listenExample")} size="sm" />
+                    <SpeakButton
+                      audioId={exampleAudioId(entry.id, idx)}
+                      fallbackText={example.ja}
+                      label={t("listenExample")}
+                      size="sm"
+                    />
                     <div className="min-w-0 flex-1">
                       <Markup text={example.ja} className="block text-base leading-relaxed font-medium" />
                       {translation && (
@@ -220,19 +227,22 @@ export function VocabDeck({ entries, initialProgress, lockedCount, signedIn }: V
           ))}
         </div>
 
-        <label className="flex h-11 items-center gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3.5">
-          <Search className="size-4 text-[var(--text-muted)]" aria-hidden />
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-              setCardIndex(0);
-            }}
-            placeholder={t("searchPlaceholder")}
-            className="min-w-0 flex-1 bg-transparent text-sm outline-none"
-          />
-        </label>
+        <div className="flex items-center gap-2">
+          <label className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3.5">
+            <Search className="size-4 text-[var(--text-muted)]" aria-hidden />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setCardIndex(0);
+              }}
+              placeholder={t("searchPlaceholder")}
+              className="min-w-0 flex-1 bg-transparent text-sm outline-none"
+            />
+          </label>
+          <PlaybackRateButton />
+        </div>
       </div>
 
       {filtered.length === 0 ? (
@@ -280,7 +290,7 @@ export function VocabDeck({ entries, initialProgress, lockedCount, signedIn }: V
                 </span>
               )}
               <SpeakButton
-                audioId={activeCard.audioId}
+                audioId={activeCard.id}
                 fallbackText={activeCard.reading || activeCard.word}
                 label={t("listenWord")}
               />
@@ -360,7 +370,7 @@ export function VocabDeck({ entries, initialProgress, lockedCount, signedIn }: V
               <li key={entry.id} className="card flex flex-col gap-4 p-5">
                 <div className="flex flex-wrap items-start gap-3">
                   <SpeakButton
-                    audioId={entry.audioId}
+                    audioId={entry.id}
                     fallbackText={entry.reading || entry.word}
                     label={t("listenWord")}
                   />

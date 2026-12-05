@@ -79,6 +79,7 @@ export default async function PracticePage({
     stem: question.stem,
     choices: question.choices,
     passage: question.passage?.body ?? null,
+    readingAudioId: section === "REA" ? (question.passage?.id ?? null) : null,
     audioId: question.audioId,
     audioScript: question.audioScript ?? null,
     known: null,

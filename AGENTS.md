@@ -14,7 +14,7 @@
 - Next.js（App Router）+ TypeScript（strict）+ Tailwind CSS
 - 多语言：next-intl，路由形如 `/[locale]/jlpt/[level]/...`，locale 取自 `src/i18n/languages.ts`
 - 数据库和认证：Supabase（Postgres + Auth：Google、Facebook、邮箱验证码）
-- 音频存储：Cloudflare R2。付费音频只通过有时效的签名 URL 提供。
+- 音频存储：Cloudflare R2。付费音频只通过有时效的签名 URL 提供。`/api/audio/[audioId]` 每次都做权限检查，签名时间按整点对齐（`src/server/audioCache.ts`），同一小时内签出相同的 URL，浏览器缓存 302 到整点、缓存音频 2 小时，重播不重复下载。
 - 支付：Stripe（Checkout + Webhook）。权限只由 webhook 写入，前端不能直接改。
 - 部署：Vercel。函数区域在 `vercel.json` 固定为 `hnd1`（东京），与 Supabase（ap-northeast-1）同区，不要删除。DNS 在 Cloudflare，记录设为 DNS only（灰色云朵）。
 
@@ -23,15 +23,15 @@
 - 级别统一小写：`n5`～`n1`。
 - 题目 ID 格式：`{LEVEL}-{SECTION}-{NNNN}`，例如 `N3-VOC-0001`。
   SECTION ∈ `VOC`（文字・語彙）| `GRA`（文法）| `REA`（読解）| `LIS`（聴解）
-- 音频文件名与题目或音频组 ID 一致，例如 `N3-LIS-0001.mp3`。
+- 音频文件名与题目或音频组 ID 一致，例如 `N3-LIS-0001.mp3`。R2 中按 `audio/{exam}/{level}/{listening|reading|vocabulary|grammar|words|examples}/{ID}.mp3` 分目录存放，路径由 `src/audio/keys.ts` 的 `audioObjectKey()` 统一生成，上传时只按文件名命名。
 - 题目源文件放在 `content/{exam}/{level}/*.csv`，例如 `content/jlpt/n3/voc.csv`。
 
 ## 内容流程（题目更新）
 - 题目以仓库中的 CSV 为准。流程：修改 CSV → 提 PR → CI 校验 → 合并到 `main` → 自动导入生产数据库。
-- CI 校验（`pnpm validate:content`）至少检查：必填字段、`answer` 在 1～4、ID 格式和唯一性、`group_id` 指向的 passage 存在、引用的音频在 R2 中存在。校验失败不能合并。
+- CI 校验（`pnpm validate:content`）至少检查：必填字段、`answer` 在 1～4、ID 格式和唯一性、`group_id` 指向的 passage 存在、引用的音频在 R2 中存在（有 `transcript` 的听力组除外，它们的音频在合并后自动生成）。校验失败不能合并。
 - 导入（`pnpm import:questions`）按题目 ID 做 upsert，**不能删除后重建**。
 - 题目永不物理删除。不再使用的题设 `is_active = false`，以保证用户的做题记录、错题本和成绩不失效。
-- mp3 不提交到 Git，单独上传到 R2，文件名与 ID 对应。
+- mp3 不提交到 Git，单独上传到 R2，文件名与 ID 对应。听力组（`transcript`）、阅读文章（`body`）、单词（读音）和词汇/语法例句的音频由 `pnpm generate:audio` 从数据库自动生成，规则集中在 `src/audio/`（话者标签、各级别停顿、键名）。音频 ID：听力 `{audio_id 或 passage ID}`，阅读 `{passage ID}`，单词 `{词条 ID}`，例句 `{词条 ID}-EX{n}`，例如 `audio/jlpt/n5/examples/N5-WORD-0001-EX1.mp3`。生成的对象带 `fingerprint` 元数据，脚本不变就不重新生成；后台手动上传的 mp3 带 `origin=manual`，不会被覆盖。
 - 在 Supabase Studio 里直接改的内容，必须同步回 CSV，否则下次导入会被覆盖。
 - 管理后台 `/admin`（不带语言前缀，界面固定中文；导入在 `/admin/import`）：仅 `profiles.role = admin` 可见，上传同一格式的 CSV，校验通过后按 ID upsert。后台导入的题不在仓库里，ID 不要和 `content/` 中的题重复，否则下次 CI 导入会覆盖。
 
@@ -100,10 +100,13 @@
   - `.github/workflows/ci.yml`：每个 PR 和推送都跑 lint、typecheck、test、内容校验、build，不通过就不能合并（在仓库设置里开启 branch protection）
   - `.github/workflows/db-migrate.yml`：`supabase/migrations/` 有变更并合并到 `main` 时，自动执行 `supabase db push` 到生产库
   - `.github/workflows/content-import.yml`：`content/` 有变更并合并到 `main` 时，自动执行 `pnpm import:questions` 导入生产库
+  - `.github/workflows/audio-generate.yml`：内容导入成功后、每天一次（UTC 18:30）以及手动触发（可填 ID）时执行 `pnpm generate:audio --upload`，只生成缺失或脚本变化的音频
 - **环境变量**：
   - 运行时变量放在 Vercel 的 Environment Variables 里，Production 和 Preview 分开设置
-  - CI 用的密钥放在 GitHub Secrets 里：`R2_ACCOUNT_ID`、`R2_ACCESS_KEY_ID`、`R2_SECRET_ACCESS_KEY`、`R2_BUCKET`（内容校验）；`SUPABASE_ACCESS_TOKEN`、`SUPABASE_DB_PASSWORD`、`SUPABASE_PROJECT_REF`（migration）；`SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`（内容导入）。migration 和导入的 job 使用 GitHub 的 `production` environment
+  - CI 用的密钥放在 GitHub Secrets 里：`R2_ACCOUNT_ID`、`R2_ACCESS_KEY_ID`、`R2_SECRET_ACCESS_KEY`、`R2_BUCKET`（内容校验）；`SUPABASE_ACCESS_TOKEN`、`SUPABASE_DB_PASSWORD`、`SUPABASE_PROJECT_REF`（migration）；`SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`（内容导入）；`GOOGLE_TTS_API_KEY`（音频生成，另需上面的 R2 和 Supabase 密钥）。migration、导入和音频生成的 job 使用 GitHub 的 `production` environment
   - 运行时变量见 `.env.example`
+  - `GOOGLE_TTS_API_KEY` 只用于生成音频：放在 GitHub 的 `production` environment secret 和本地 `.env.local`，不放进 Vercel
+  - `GITHUB_ACTIONS_TOKEN`（fine-grained token，只授予本仓库的 Actions 读写权限）和 `GITHUB_REPOSITORY`（`owner/repo`）是 Vercel 运行时变量，只在服务端使用：`/admin/import` 导入成功后用它们触发 `audio-generate.yml`。未设置时后台改为显示要运行的命令
   - 仓库里只提交 `.env.example`（列出变量名，不含值）
 - **Preview 环境**用 Stripe 测试模式的密钥，绝不能连生产支付。
 - 新增环境变量时，同步更新 `.env.example` 和本文件。
@@ -115,3 +118,4 @@
 - `pnpm test:e2e` — Playwright E2E 测试
 - `pnpm validate:content` — 校验 `content/` 下的题目 CSV；`--base <git-ref>` 检查已有 ID 未被删除，`--root <dir>` 指定其他内容目录
 - `pnpm import:questions` — 把 `content/` 下的题目 upsert 到数据库
+- `pnpm generate:audio [--kind listening|reading|word|example] [--level n3] [ID ...] [--upload]` — 从数据库读取内容，用 Google Cloud Text-to-Speech（Chirp 3 HD）生成音频。默认写入 `.audio/` 供试听；`--upload` 只生成 R2 中缺失或脚本已变化的音频并上传。ID 可以是音频 ID（如 `N5-WORD-0001-EX1`）或词条/文章 ID（包含其例句）

@@ -401,7 +401,13 @@
       "tplGrammar": "Grammar template",
       "tplTextbooks": "Textbooks template",
       "tplQuestions": "Questions template",
-      "rulesTitle": "Upload format rules"
+      "rulesTitle": "Upload format rules",
+      "audioReady": "All {total} audio files for this import are ready.",
+      "audioMissing": "{missing} of {total} audio files for this import are missing or outdated.",
+      "audioGenerate": "Generate audio",
+      "audioStarted": "Audio generation started on GitHub Actions. It finishes in a few minutes.",
+      "audioGenerateFailed": "Could not start audio generation. Please try again later.",
+      "audioCommand": "Automatic generation is not configured. Run this command in the repository:"
     },
     "social": {
       "title": "Social Content Studio",

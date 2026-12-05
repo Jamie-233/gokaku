@@ -26,7 +26,7 @@ content/jlpt/n3/
 | `choice_1` ～ `choice_4` | 1～3 必填 | 选项。只有 3 个选项的题（如即時応答）`choice_4` 留空。 |
 | `answer` | 是 | 正确选项序号 1～4，必须指向非空选项。 |
 | `explanation_{语言代码}` | 见说明 | 每种语言一列，例如 `explanation_vi`。`src/i18n/languages.ts` 中 `explanationRequired` 为 true 的语言（目前是 vi、zh、en）必须有这一列且不能为空；其他已登记语言的列可以没有或留空，缺少时网站回退到英语解析。未登记的语言列会被拒绝。 |
-| `audio_id` | 听力题按需 | 音频文件 ID，对应 R2 上的 `{audio_id}.mp3`。为空时使用所属音频组的音频。 |
+| `audio_id` | 听力题按需 | 音频文件 ID，对应 R2 上的 `audio/jlpt/{level}/listening/{audio_id}.mp3`。为空时使用所属音频组的音频。 |
 | `image_id` | 否 | 配图 ID，对应 R2 上的 `{image_id}.png`。 |
 | `is_free` | 是 | `true` / `false`。免费题未登录也可以看到题干，但作答仍需登录。 |
 | `is_active` | 是 | `true` / `false`。不再使用的题设为 `false`，不要删除行。 |

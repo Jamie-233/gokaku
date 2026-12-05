@@ -401,7 +401,13 @@
       "tplGrammar": "文法テンプレート",
       "tplTextbooks": "教科書テンプレート",
       "tplQuestions": "問題テンプレート",
-      "rulesTitle": "アップロード形式ルール"
+      "rulesTitle": "アップロード形式ルール",
+      "audioReady": "今回取り込んだ音声 {total} 件はすべて準備済みです。",
+      "audioMissing": "今回取り込んだ音声 {total} 件のうち {missing} 件が未生成か古くなっています。",
+      "audioGenerate": "音声を生成",
+      "audioStarted": "GitHub Actions で音声の生成を開始しました。数分で完了します。",
+      "audioGenerateFailed": "音声の生成を開始できませんでした。しばらくしてから再度お試しください。",
+      "audioCommand": "自動生成が設定されていません。リポジトリで次のコマンドを実行してください："
     },
     "social": {
       "title": "SNS 素材スタジオ",

@@ -3,6 +3,8 @@
 import { Flame, Lock, Search } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
+import { exampleAudioId } from "@/audio/keys";
+import { PlaybackRateButton } from "@/components/audio/PlaybackRateButton";
 import { Markup } from "@/components/Markup";
 import type { LanguageCode } from "@/i18n/languages";
 import { Link } from "@/i18n/navigation";
@@ -100,16 +102,19 @@ export function GrammarList({ entries, initialProgress, lockedCount, signedIn }:
           </p>
         </div>
 
-        <label className="flex h-11 items-center gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3.5">
-          <Search className="size-4 text-[var(--text-muted)]" aria-hidden />
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={t("searchPlaceholder")}
-            className="min-w-0 flex-1 bg-transparent text-sm outline-none"
-          />
-        </label>
+        <div className="flex items-center gap-2">
+          <label className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3.5">
+            <Search className="size-4 text-[var(--text-muted)]" aria-hidden />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={t("searchPlaceholder")}
+              className="min-w-0 flex-1 bg-transparent text-sm outline-none"
+            />
+          </label>
+          <PlaybackRateButton />
+        </div>
       </div>
 
       {filtered.length === 0 ? (
@@ -205,7 +210,12 @@ export function GrammarList({ entries, initialProgress, lockedCount, signedIn }:
                               key={`${entry.id}-ex-${idx}`}
                               className="flex items-start gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3"
                             >
-                              <SpeakButton fallbackText={example.ja} label={t("listenExample")} size="sm" />
+                              <SpeakButton
+                                audioId={exampleAudioId(entry.id, idx)}
+                                fallbackText={example.ja}
+                                label={t("listenExample")}
+                                size="sm"
+                              />
                               <div className="min-w-0 flex-1">
                                 <Markup text={example.ja} className="block text-base leading-relaxed font-medium" />
                                 {translation && (

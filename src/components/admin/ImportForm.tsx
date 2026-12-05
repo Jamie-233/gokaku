@@ -8,10 +8,13 @@ import {
   FileSpreadsheet,
   Info,
   TriangleAlert,
+  Wand2,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
+import type { AudioStatus } from "@/admin/audio";
 import {
+  generateAudio,
   importContent,
   importStudyMaterials,
   uploadAudioFiles,
@@ -389,6 +392,7 @@ function QuestionReportView({ report }: { report: ImportReport }) {
           <CheckCircle2 className="size-6 shrink-0 text-success-500" aria-hidden />
           <p className="font-semibold">{t(report.imported ? "imported" : "checkPassed", report.counts)}</p>
         </div>
+        {report.audio && <AudioStatusView status={report.audio} />}
         {report.preview.length > 0 && (
           <div className="flex flex-col gap-2">
             <p className="text-xs font-bold text-[var(--text-muted)]">{t("previewTitle", { count: report.preview.length })}</p>
@@ -451,6 +455,7 @@ function StudyReportView({ report }: { report: StudyImportReport }) {
           <CheckCircle2 className="size-6 shrink-0 text-success-500" aria-hidden />
           <p className="font-semibold">{t(report.imported ? "studyImported" : "studyChecked", report.counts)}</p>
         </div>
+        {report.audio && <AudioStatusView status={report.audio} />}
         {report.preview.length > 0 && (
           <div className="overflow-x-auto rounded-xl border border-[var(--border-nav)]">
             <table className="w-full text-xs">
@@ -524,6 +529,64 @@ function AudioReportView({ report }: { report: AudioUploadReport }) {
             <li key={error}>{error}</li>
           ))}
         </ul>
+      )}
+    </div>
+  );
+}
+
+function AudioStatusView({ status }: { status: AudioStatus }) {
+  const t = useTranslations("admin.import");
+  const [result, setResult] = useState<Awaited<ReturnType<typeof generateAudio>> | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  if (status.missing.length === 0) {
+    return (
+      <p className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
+        <FileAudio2 className="size-4 shrink-0 text-success-500" aria-hidden />
+        {t("audioReady", { total: status.total })}
+      </p>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-4">
+      <p className="flex items-start gap-2 text-sm font-semibold">
+        <FileAudio2 className="size-4 shrink-0 text-brand-500" aria-hidden />
+        {t("audioMissing", { missing: status.missing.length, total: status.total })}
+      </p>
+      {status.command ? (
+        <div className="flex flex-col gap-2">
+          <p className="text-xs text-[var(--text-secondary)]">{t("audioCommand")}</p>
+          <code className="block max-h-40 overflow-auto rounded-lg bg-[var(--surface-card)] p-3 font-mono text-xs break-all">
+            {status.command}
+          </code>
+        </div>
+      ) : result?.ok ? (
+        <p role="status" className="flex items-center gap-2 text-sm font-semibold text-success-600 dark:text-success-500">
+          <CheckCircle2 className="size-4 shrink-0" aria-hidden />
+          {t("audioStarted")}
+        </p>
+      ) : (
+        <>
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() =>
+              startTransition(async () => {
+                setResult(await generateAudio(status.missing));
+              })
+            }
+            className="pressable pop inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-brand-500 px-5 font-bold text-white disabled:opacity-50 sm:self-start"
+          >
+            <Wand2 className="size-4" aria-hidden />
+            {pending ? t("working") : t("audioGenerate")}
+          </button>
+          {result && !result.ok && (
+            <p role="alert" className="text-sm font-medium text-brand-600 dark:text-brand-300">
+              {t("audioGenerateFailed")}
+            </p>
+          )}
+        </>
       )}
     </div>
   );

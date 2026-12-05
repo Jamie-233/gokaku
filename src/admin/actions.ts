@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { audioObjectKey, parseAudioId } from "@/audio/keys";
+import { MANUAL_AUDIO_METADATA } from "@/audio/targets";
 import { parseScope } from "@/domain/access";
 import { parseExamId } from "@/domain/exams";
 import { parseLevel } from "@/domain/jlpt";
@@ -10,6 +12,7 @@ import { parseXlsx } from "@/content/xlsx";
 import { createServiceClient, isAdmin } from "@/server/admin";
 import { uploadR2Object } from "@/server/r2Sign";
 import { planStudyImport, validateStudyCsvFiles, validateStudySheets } from "@/study/validate";
+import { contentAudioSources, dispatchAudioGeneration, readAudioStatus, studyAudioSources, type AudioDispatchResult, type AudioStatus } from "./audio";
 import { uploadSnapshot, type UploadError } from "./upload";
 import { convertWorkbookToSnapshot } from "./workbook";
 
@@ -29,7 +32,7 @@ export type ImportPreviewRow = {
 };
 
 export type ImportReport =
-  | { ok: true; imported: boolean; counts: ImportCounts; preview: ImportPreviewRow[] }
+  | { ok: true; imported: boolean; counts: ImportCounts; preview: ImportPreviewRow[]; audio: AudioStatus | null }
   | { ok: false; reason: "forbidden" | "unavailable" | "failed" | "unsupportedExam" | "invalidWorkbook" }
   | { ok: false; reason: Exclude<UploadError, "noFiles">; file: string }
   | { ok: false; reason: "noFiles" | "invalidLevel" }
@@ -38,6 +41,21 @@ export type ImportReport =
 function countRows(steps: ImportStep[]): ImportCounts {
   const rows = (table: ImportStep["table"]) => steps.find((step) => step.table === table)?.rows.length ?? 0;
   return { questions: rows("questions"), passages: rows("passages"), mockEntries: rows("mock_questions") };
+}
+
+async function readAudioStatusSafely(sources: Parameters<typeof readAudioStatus>[0]): Promise<AudioStatus | null> {
+  try {
+    return await readAudioStatus(sources);
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : "audio status failed");
+    return null;
+  }
+}
+
+export async function generateAudio(audioIds: unknown): Promise<AudioDispatchResult | { ok: false; reason: "forbidden" }> {
+  if (!(await isAdmin())) return { ok: false, reason: "forbidden" };
+  if (!Array.isArray(audioIds) || !audioIds.every((id): id is string => typeof id === "string")) return { ok: false, reason: "invalid" };
+  return dispatchAudioGeneration(audioIds);
 }
 
 export async function importContent(formData: FormData): Promise<ImportReport> {
@@ -100,7 +118,7 @@ export async function importContent(formData: FormData): Promise<ImportReport> {
     isFree: q.isFree,
   }));
 
-  if (formData.get("mode") !== "import") return { ok: true, imported: false, counts, preview };
+  if (formData.get("mode") !== "import") return { ok: true, imported: false, counts, preview, audio: null };
 
   const service = createServiceClient();
   if (!service) return { ok: false, reason: "unavailable" };
@@ -117,7 +135,7 @@ export async function importContent(formData: FormData): Promise<ImportReport> {
   }
   revalidatePath("/admin");
   revalidatePath("/admin/questions");
-  return { ok: true, imported: true, counts, preview };
+  return { ok: true, imported: true, counts, preview, audio: await readAudioStatusSafely(contentAudioSources(content)) };
 }
 
 export async function toggleQuestionFlag(
@@ -194,6 +212,7 @@ export type StudyImportReport =
       imported: boolean;
       counts: { textbooks: number; vocab: number; grammar: number };
       preview: { id: string; kind: string; title: string; tier: string }[];
+      audio: AudioStatus | null;
     }
   | { ok: false; reason: "forbidden" | "unavailable" | "failed" | "noFiles" | "invalidWorkbook" }
   | { ok: false; reason: "invalid"; total: number; errors: string[] };
@@ -263,7 +282,7 @@ export async function importStudyMaterials(formData: FormData): Promise<StudyImp
   ].slice(0, MAX_PREVIEW_ROWS);
 
   if (formData.get("mode") !== "import") {
-    return { ok: true, imported: false, counts, preview };
+    return { ok: true, imported: false, counts, preview, audio: null };
   }
 
   const service = createServiceClient();
@@ -280,10 +299,9 @@ export async function importStudyMaterials(formData: FormData): Promise<StudyImp
   }
 
   revalidatePath("/admin");
-  return { ok: true, imported: true, counts, preview };
+  return { ok: true, imported: true, counts, preview, audio: await readAudioStatusSafely(studyAudioSources(validated.bundle)) };
 }
 
-const VALID_MP3_FILENAME = /^N[1-5]-(VOC|GRA|REA|LIS|WORD)-([0-9]{4}|G[0-9]{3})\.mp3$/i;
 const MAX_MP3_BYTES = 15 * 1024 * 1024;
 
 export type AudioUploadReport =
@@ -299,9 +317,13 @@ export async function uploadAudioFiles(formData: FormData): Promise<AudioUploadR
     .filter((value): value is File => value instanceof File && value.size > 0);
   if (files.length === 0) return { ok: false, reason: "noFiles" };
 
+  const named = files.map((file) => ({
+    file,
+    ref: /\.mp3$/i.test(file.name) ? parseAudioId(file.name.replace(/\.mp3$/i, "").toUpperCase()) : null,
+  }));
   const errors: string[] = [];
-  for (const file of files) {
-    if (!VALID_MP3_FILENAME.test(file.name)) {
+  for (const { file, ref } of named) {
+    if (!ref) {
       errors.push(`文件名「${file.name}」不符合规范（需如 N4-WORD-0001.mp3 或 N3-LIS-0001.mp3）`);
     } else if (file.size > MAX_MP3_BYTES) {
       errors.push(`文件「${file.name}」超过 15 MB 大小限制`);
@@ -310,10 +332,11 @@ export async function uploadAudioFiles(formData: FormData): Promise<AudioUploadR
   if (errors.length > 0) return { ok: false, reason: "invalid", errors };
 
   const uploaded: string[] = [];
-  for (const file of files) {
-    const normalizedKey = file.name.replace(/\.mp3$/i, "").toUpperCase() + ".mp3";
+  for (const { file, ref } of named) {
+    if (!ref) continue;
+    const normalizedKey = audioObjectKey(ref);
     const bytes = new Uint8Array(await file.arrayBuffer());
-    const res = await uploadR2Object(normalizedKey, bytes, "audio/mpeg");
+    const res = await uploadR2Object(normalizedKey, bytes, "audio/mpeg", MANUAL_AUDIO_METADATA);
     if (!res.ok) {
       return { ok: false, reason: res.reason === "unconfigured" ? "unconfigured" : "failed" };
     }

@@ -3,8 +3,8 @@
 import { Pause, Play, RotateCcw, VolumeX } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-
-const SPEEDS = [1, 1.25, 0.75] as const;
+import { PlaybackRateButton } from "@/components/audio/PlaybackRateButton";
+import { usePlaybackRate } from "@/components/audio/usePlaybackRate";
 
 function formatTime(seconds: number): string {
   if (!Number.isFinite(seconds)) return "0:00";
@@ -30,9 +30,11 @@ function parseSpokenLines(raw: string | null | undefined): string[] {
 export function AudioPlayer({
   audioId,
   audioScript,
+  variant = "practice",
 }: {
   audioId: string;
   audioScript?: string | null;
+  variant?: "practice" | "mock" | "reading";
 }) {
   const t = useTranslations("audio");
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -42,7 +44,8 @@ export function AudioPlayer({
   const [playing, setPlaying] = useState(false);
   const [current, setCurrent] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [speedIndex, setSpeedIndex] = useState(0);
+  const [preferredRate] = usePlaybackRate();
+  const rate = variant === "mock" ? 1 : preferredRate;
   const [mode, setMode] = useState<"audio" | "tts" | "unavailable">("audio");
   const [ttsLine, setTtsLine] = useState(0);
 
@@ -71,9 +74,18 @@ export function AudioPlayer({
     };
   }, [audioId, stopTts]);
 
+  const applyRate = useCallback(
+    (audio: HTMLAudioElement | null) => {
+      if (!audio) return;
+      audio.defaultPlaybackRate = rate;
+      audio.playbackRate = rate;
+    },
+    [rate],
+  );
+
   useEffect(() => {
-    if (audioRef.current) audioRef.current.playbackRate = SPEEDS[speedIndex];
-  }, [speedIndex]);
+    applyRate(audioRef.current);
+  }, [applyRate]);
 
   const speakFrom = useCallback(
     (startIndex: number) => {
@@ -99,7 +111,7 @@ export function AudioPlayer({
         setTtsLine(idx + 1);
         const utterance = new SpeechSynthesisUtterance(spokenLines[idx]);
         utterance.lang = "ja-JP";
-        utterance.rate = SPEEDS[speedIndex];
+        utterance.rate = rate;
         utterance.onend = () => {
           if (ttsActiveRef.current) speakNext(idx + 1);
         };
@@ -112,7 +124,7 @@ export function AudioPlayer({
 
       speakNext(startIndex);
     },
-    [spokenLines, speedIndex],
+    [spokenLines, rate],
   );
 
   const activateFallback = useCallback(
@@ -157,6 +169,7 @@ export function AudioPlayer({
   };
 
   if (mode === "unavailable") {
+    if (variant === "reading") return null;
     return (
       <div className="card flex items-center gap-3 p-4 text-[var(--text-muted)]">
         <VolumeX className="size-5" aria-hidden />
@@ -166,7 +179,7 @@ export function AudioPlayer({
   }
 
   return (
-    <div className="card flex items-center gap-3 p-3">
+    <div className={`card items-center gap-3 p-3 ${variant === "reading" && duration === 0 ? "hidden" : "flex"}`}>
       {mode === "audio" && (
         <audio
           key={audioId}
@@ -176,7 +189,10 @@ export function AudioPlayer({
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
           onTimeUpdate={(event) => setCurrent(event.currentTarget.currentTime)}
-          onLoadedMetadata={(event) => setDuration(event.currentTarget.duration)}
+          onLoadedMetadata={(event) => {
+            applyRate(event.currentTarget);
+            setDuration(event.currentTarget.duration);
+          }}
           onError={() => activateFallback(false)}
         />
       )}
@@ -230,15 +246,7 @@ export function AudioPlayer({
           </>
         )}
       </div>
-      <button
-        type="button"
-        onClick={() => setSpeedIndex((speedIndex + 1) % SPEEDS.length)}
-        aria-label={t("speed", { speed: SPEEDS[speedIndex] })}
-        title={t("speed", { speed: SPEEDS[speedIndex] })}
-        className="pressable h-10 min-w-12 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2 text-sm font-bold tabular-nums"
-      >
-        {SPEEDS[speedIndex]}×
-      </button>
+      {variant !== "mock" && <PlaybackRateButton />}
       <button
         type="button"
         onClick={replay}

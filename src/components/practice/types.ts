@@ -8,6 +8,7 @@ export type SessionQuestion = {
   stem: string;
   choices: string[];
   passage: string | null;
+  readingAudioId?: string | null;
   audioId: string | null;
   audioScript?: string | null;
   known: { answer: number; explanation: string; explanationLanguage: LanguageCode } | null;
