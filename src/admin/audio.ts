@@ -66,7 +66,7 @@ export async function readAudioStatus(sources: readonly AudioSource[]): Promise<
       batch.map(async (target) => (r2 ? isAudioCurrent(audioFingerprint(target), await readR2Metadata(target.key, r2)) : false)),
     );
     batch.forEach((target, index) => {
-      if (!current[index]) missing.push(target.key.replace(/\.mp3$/, ""));
+      if (!current[index]) missing.push(target.audioId);
     });
   }
   return { total: targets.length, missing, command: dispatchConfig() || missing.length === 0 ? null : generateAudioCommand(missing) };

@@ -1,5 +1,6 @@
 import type { Content, ContentError, ContentSnapshot } from "./model.ts";
 import { loadContent } from "./model.ts";
+import { audioObjectKey, parseAudioId } from "../audio/keys.ts";
 
 export type AssetKey = { key: string; file: string; row: number; column: "audio_id" | "image_id" };
 
@@ -24,6 +25,14 @@ function crossCheck(content: Content): ContentError[] {
       });
     } else {
       seen.set(record.id, `${record.source.file}:${record.source.row}`);
+    }
+    if (record.audioId !== null && parseAudioId(record.audioId) === null) {
+      errors.push({
+        ...record.source,
+        column: "audio_id",
+        code: "invalid_value",
+        message: `audio_id ${record.audioId} must look like N3-LIS-0001 or N3-LIS-G001`,
+      });
     }
   }
 
@@ -130,7 +139,8 @@ export function collectAssetKeys(content: Content): AssetKey[] {
   const keys: AssetKey[] = [];
   for (const record of [...content.passages, ...content.questions]) {
     const generated = "transcript" in record && record.transcript !== null;
-    if (record.audioId && !generated) keys.push({ key: `${record.audioId}.mp3`, ...record.source, column: "audio_id" });
+    const audioRef = record.audioId !== null && !generated ? parseAudioId(record.audioId) : null;
+    if (audioRef) keys.push({ key: audioObjectKey(audioRef), ...record.source, column: "audio_id" });
     if (record.imageId) keys.push({ key: `${record.imageId}.png`, ...record.source, column: "image_id" });
   }
   return keys;

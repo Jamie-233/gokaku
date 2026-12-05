@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { exampleAudioId, parseAudioId } from "./keys.ts";
+import { audioObjectKey, exampleAudioId, parseAudioId } from "./keys.ts";
 
 describe("parseAudioId", () => {
   it("recognizes question, listening group and reading passage audio", () => {
@@ -33,5 +33,19 @@ describe("parseAudioId", () => {
     for (const id of ["N6-LIS-0001", "N3-GRAM-0001", "N5-WORD-0001-EX0", "N5-WORD-0001-EX", "../secret", "N3-LIS-0001.mp3"]) {
       expect(parseAudioId(id)).toBeNull();
     }
+  });
+});
+
+describe("audioObjectKey", () => {
+  it("files audio by exam, level and kind", () => {
+    const key = (id: string) => {
+      const ref = parseAudioId(id);
+      return ref && audioObjectKey(ref);
+    };
+    expect(key("N3-LIS-G009")).toBe("audio/jlpt/n3/listening/N3-LIS-G009.mp3");
+    expect(key("N3-LIS-0001")).toBe("audio/jlpt/n3/listening/N3-LIS-0001.mp3");
+    expect(key("N1-REA-G012")).toBe("audio/jlpt/n1/reading/N1-REA-G012.mp3");
+    expect(key("N5-WORD-0001")).toBe("audio/jlpt/n5/words/N5-WORD-0001.mp3");
+    expect(key("N4-GRAM-0002-EX1")).toBe("audio/jlpt/n4/examples/N4-GRAM-0002-EX1.mp3");
   });
 });

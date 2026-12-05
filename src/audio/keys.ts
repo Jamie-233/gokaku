@@ -39,6 +39,25 @@ export function exampleAudioId(entryId: string, exampleIndex: number): string {
   return `${entryId}-EX${exampleIndex + 1}`;
 }
 
-export function audioObjectKey(audioId: string): string {
-  return `${audioId}.mp3`;
+const EXAM_SECTION_FOLDERS: Readonly<Record<string, string>> = {
+  LIS: "listening",
+  REA: "reading",
+  VOC: "vocabulary",
+  GRA: "grammar",
+};
+
+function audioFolder(ref: AudioRef): string {
+  if (ref.kind === "word") return "words";
+  if (ref.kind === "example") return "examples";
+  return EXAM_SECTION_FOLDERS[ref.id.split("-")[1]];
+}
+
+function refAudioId(ref: AudioRef): string {
+  if (ref.kind === "exam") return ref.id;
+  if (ref.kind === "word") return ref.entryId;
+  return exampleAudioId(ref.entryId, ref.exampleIndex);
+}
+
+export function audioObjectKey(ref: AudioRef): string {
+  return `audio/jlpt/${ref.level}/${audioFolder(ref)}/${refAudioId(ref)}.mp3`;
 }

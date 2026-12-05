@@ -147,14 +147,14 @@ describe("validateContent against a base snapshot", () => {
 describe("checkAssets", () => {
   it("reports every audio file missing from the store with its row", async () => {
     const { content } = validateContent(valid);
-    const errors = await checkAssets(content, { exists: async (key) => key !== "N5-LIS-0002.mp3" });
+    const errors = await checkAssets(content, { exists: async (key) => key !== "audio/jlpt/n5/listening/N5-LIS-0002.mp3" });
     expect(errors).toEqual([
       {
         file: n5("lis"),
         row: 3,
         column: "audio_id",
         code: "missing_asset",
-        message: "N5-LIS-0002.mp3 is not in R2",
+        message: "audio/jlpt/n5/listening/N5-LIS-0002.mp3 is not in R2",
       },
     ]);
   });
@@ -180,8 +180,8 @@ describe("checkAssets", () => {
         return true;
       },
     });
-    expect(checked).not.toContain("N5-LIS-G001.mp3");
-    expect(checked).toContain("N5-LIS-0002.mp3");
+    expect(checked).not.toContain("audio/jlpt/n5/listening/N5-LIS-G001.mp3");
+    expect(checked).toContain("audio/jlpt/n5/listening/N5-LIS-0002.mp3");
   });
 
   it("passes when every asset exists", async () => {

@@ -66,7 +66,7 @@ export async function GET(_request: Request, context: { params: Promise<{ audioI
     if (!allowed) return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }
 
-  const signedUrl = await signR2GetUrl(audioObjectKey(audioId), 300);
+  const signedUrl = await signR2GetUrl(audioObjectKey(ref), 300);
   if (!signedUrl) return NextResponse.json({ error: "audio_unavailable" }, { status: 503 });
   return NextResponse.redirect(signedUrl, { status: 302, headers: { "Cache-Control": "private, no-store" } });
 }

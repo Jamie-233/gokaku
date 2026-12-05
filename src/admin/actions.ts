@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { audioObjectKey, parseAudioId } from "@/audio/keys";
 import { MANUAL_AUDIO_METADATA } from "@/audio/targets";
 import { parseScope } from "@/domain/access";
 import { parseExamId } from "@/domain/exams";
@@ -301,7 +302,6 @@ export async function importStudyMaterials(formData: FormData): Promise<StudyImp
   return { ok: true, imported: true, counts, preview, audio: await readAudioStatusSafely(studyAudioSources(validated.bundle)) };
 }
 
-const VALID_MP3_FILENAME = /^N[1-5]-(VOC|GRA|REA|LIS|WORD)-([0-9]{4}|G[0-9]{3})\.mp3$/i;
 const MAX_MP3_BYTES = 15 * 1024 * 1024;
 
 export type AudioUploadReport =
@@ -317,9 +317,13 @@ export async function uploadAudioFiles(formData: FormData): Promise<AudioUploadR
     .filter((value): value is File => value instanceof File && value.size > 0);
   if (files.length === 0) return { ok: false, reason: "noFiles" };
 
+  const named = files.map((file) => ({
+    file,
+    ref: /\.mp3$/i.test(file.name) ? parseAudioId(file.name.replace(/\.mp3$/i, "").toUpperCase()) : null,
+  }));
   const errors: string[] = [];
-  for (const file of files) {
-    if (!VALID_MP3_FILENAME.test(file.name)) {
+  for (const { file, ref } of named) {
+    if (!ref) {
       errors.push(`文件名「${file.name}」不符合规范（需如 N4-WORD-0001.mp3 或 N3-LIS-0001.mp3）`);
     } else if (file.size > MAX_MP3_BYTES) {
       errors.push(`文件「${file.name}」超过 15 MB 大小限制`);
@@ -328,8 +332,9 @@ export async function uploadAudioFiles(formData: FormData): Promise<AudioUploadR
   if (errors.length > 0) return { ok: false, reason: "invalid", errors };
 
   const uploaded: string[] = [];
-  for (const file of files) {
-    const normalizedKey = file.name.replace(/\.mp3$/i, "").toUpperCase() + ".mp3";
+  for (const { file, ref } of named) {
+    if (!ref) continue;
+    const normalizedKey = audioObjectKey(ref);
     const bytes = new Uint8Array(await file.arrayBuffer());
     const res = await uploadR2Object(normalizedKey, bytes, "audio/mpeg", MANUAL_AUDIO_METADATA);
     if (!res.ok) {

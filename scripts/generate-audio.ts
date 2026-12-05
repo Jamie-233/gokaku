@@ -188,7 +188,7 @@ async function publish(target: AudioTarget, fingerprint: string, mp3: string) {
     if (!result.ok) throw new Error(`R2 PUT ${target.key} failed`);
     return;
   }
-  const destination = join(OUTPUT_DIR, target.key);
+  const destination = join(OUTPUT_DIR, `${target.audioId}.mp3`);
   await copyFile(mp3, `${destination}.partial`);
   await rename(`${destination}.partial`, destination);
 }
@@ -210,7 +210,7 @@ const filter = { kind, level, ids: positionals };
 const selected = selectAudioTargets(targets, filter);
 const selectedErrors = selectAudioTargets(errors, filter);
 
-for (const error of selectedErrors) console.error(`${error.key}: ${error.message}`);
+for (const error of selectedErrors) console.error(`${error.audioId}: ${error.message}`);
 if (!r2) await mkdir(OUTPUT_DIR, { recursive: true });
 
 const counts = { unchanged: 0, generated: 0, failed: selectedErrors.length };
