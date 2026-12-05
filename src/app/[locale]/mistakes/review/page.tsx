@@ -22,6 +22,7 @@ export default async function ReviewPage({
         choices: item.choices,
         passage: item.passage,
         audioId: item.audioId,
+        audioScript: item.audioScript ?? null,
         known: null,
       }))
     : null;

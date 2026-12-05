@@ -29,6 +29,7 @@ export type MockQuestionItem = {
   choices: string[];
   passage: string | null;
   audioId: string | null;
+  audioScript?: string | null;
 };
 
 export type MockPart = {
@@ -141,11 +142,11 @@ async function loadInternalMockFromDb(level: Level, mockId: string): Promise<Int
         .filter((value): value is string => typeof value === "string" && value.length > 0),
     ),
   ];
-  const passages = new Map<string, { body: string | null; audio_id: string | null }>();
+  const passages = new Map<string, { body: string | null; audio_id: string | null; transcript: string | null }>();
   if (groupIds.length > 0) {
-    const { data: passageRows } = await service.from("passages").select("id, body, audio_id").in("id", groupIds);
-    for (const row of (passageRows ?? []) as { id: string; body: string | null; audio_id: string | null }[]) {
-      passages.set(row.id, { body: row.body, audio_id: row.audio_id });
+    const { data: passageRows } = await service.from("passages").select("id, body, audio_id, transcript").in("id", groupIds);
+    for (const row of (passageRows ?? []) as { id: string; body: string | null; audio_id: string | null; transcript: string | null }[]) {
+      passages.set(row.id, { body: row.body, audio_id: row.audio_id, transcript: row.transcript });
     }
   }
 
@@ -185,6 +186,7 @@ async function loadInternalMockFromDb(level: Level, mockId: string): Promise<Int
       choices: q.choices,
       passage: passage?.body ?? null,
       audioId: q.audio_id ?? passage?.audio_id ?? null,
+      audioScript: passage?.transcript ?? null,
       answer: q.answer,
       isFree: q.is_free,
       explanations: explanationsMap.get(q.id) ?? {},
@@ -216,6 +218,7 @@ async function loadInternalMockFromSamples(level: Level, mockId: string): Promis
       choices: q.choices,
       passage: passage?.body ?? null,
       audioId: q.audioId ?? passage?.audioId ?? null,
+      audioScript: passage?.transcript ?? null,
       answer: q.answer,
       isFree: q.isFree,
       explanations: q.explanations,
@@ -320,6 +323,7 @@ export async function loadMockExam(level: Level, mockId: string): Promise<MockEx
     choices: question.choices,
     passage: question.passage,
     audioId: question.audioId,
+    audioScript: question.audioScript ?? null,
   }));
 
   return {

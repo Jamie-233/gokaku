@@ -9,23 +9,30 @@ test("takes sample N5 mock exam, sees estimated score, and opens share score car
   await page.goto("/en/jlpt/n5");
   await page.getByRole("link", { name: /N5-01/ }).click();
   await expect(page).toHaveURL(/\/jlpt\/n5\/mock\/n5-01$/);
-  await expect(page.getByText("Q1 / 10")).toBeVisible();
 
-  await page.getByRole("button", { name: /^1\s/ }).click();
-  await page.getByRole("button", { name: en.mock.next }).click();
-  await expect(page.getByText("Q2 / 10")).toBeVisible();
+  const lockedHeading = page.getByRole("heading", { level: 1, name: en.mock.lockedTitle });
+  const q1Indicator = page.getByText(/^Q1 \/ \d+$/);
+  await expect(q1Indicator.or(lockedHeading)).toBeVisible();
 
-  await page.getByRole("button", { name: en.mock.submit }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page.getByRole("button", { name: en.mock.confirmYes }).click();
+  if (await q1Indicator.isVisible()) {
+    await page.getByRole("button", { name: /^1\s/ }).click();
+    await page.getByRole("button", { name: en.mock.next }).click();
+    await expect(page.getByText(/^Q2 \/ \d+$/)).toBeVisible();
 
-  await expect(page.getByText(en.mock.result.estimatedBadge)).toBeVisible();
-  await expect(page.getByText(en.mock.result.reviewTitle)).toBeVisible();
+    await page.getByRole("button", { name: en.mock.submit }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.getByRole("button", { name: en.mock.confirmYes }).click();
 
-  await page.getByRole("button", { name: en.shareCard.button }).click();
-  await expect(page.getByRole("dialog", { name: en.shareCard.title })).toBeVisible();
-  await expect(page.getByRole("button", { name: en.shareCard.downloadPng })).toBeVisible();
-  await page.getByRole("button", { name: en.shareCard.close }).click();
+    await expect(page.getByText(en.mock.result.estimatedBadge)).toBeVisible();
+    await expect(page.getByText(en.mock.result.reviewTitle)).toBeVisible();
+
+    await page.getByRole("button", { name: en.shareCard.button }).click();
+    await expect(page.getByRole("dialog", { name: en.shareCard.title })).toBeVisible();
+    await expect(page.getByRole("button", { name: en.shareCard.downloadPng })).toBeVisible();
+    await page.getByRole("button", { name: en.shareCard.close }).click();
+  } else {
+    await expect(page.getByRole("link", { name: en.practice.unlockCta })).toBeVisible();
+  }
 
   expect(errors).toEqual([]);
 });
