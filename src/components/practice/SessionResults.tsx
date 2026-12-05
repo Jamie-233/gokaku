@@ -126,10 +126,10 @@ export function SessionResults({ results, bestStreak, lockedCount, exitHref, onR
       {lockedCount > 0 && (
         <div className="card flex w-full flex-col gap-3 p-4 text-start sm:flex-row sm:items-center">
           <div className="flex items-center gap-3">
-            <span className="grid size-11 shrink-0 place-items-center rounded-2xl border-2 border-ink-900 bg-pop-yellow text-ink-900">
+            <span className="grid size-11 shrink-0 place-items-center rounded-2xl border border-[var(--border-strong)] bg-[var(--highlight-bg)] text-[var(--highlight-text)]">
               <Lock className="size-5" aria-hidden />
             </span>
-            <p className="text-sm font-medium text-ink-700 dark:text-ink-300">{t("locked", { count: lockedCount })}</p>
+            <p className="text-sm font-medium text-[var(--text-secondary)]">{t("locked", { count: lockedCount })}</p>
           </div>
           <Link
             href="/pricing"

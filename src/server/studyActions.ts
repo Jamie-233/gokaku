@@ -40,3 +40,33 @@ export async function setStudyItemStatus(
   );
   return { ok: !error };
 }
+
+export async function syncLocalStudyProgress(
+  entries: unknown,
+): Promise<{ ok: boolean; count: number }> {
+  if (!Array.isArray(entries) || entries.length === 0) return { ok: true, count: 0 };
+  const user = await getSignedInUser();
+  const service = createServiceClient();
+  if (!user || !service) return { ok: false, count: 0 };
+
+  const rows: { user_id: string; item_type: "vocab" | "grammar"; item_id: string; status: StudyStatus }[] = [];
+  for (const entry of entries.slice(0, 500)) {
+    if (typeof entry !== "object" || entry === null) continue;
+    const candidate = entry as { itemType?: unknown; itemId?: unknown; status?: unknown };
+    if (candidate.itemType !== "vocab" && candidate.itemType !== "grammar") continue;
+    if (typeof candidate.itemId !== "string" || !VALID_ID.test(candidate.itemId)) continue;
+    if (candidate.status !== "learning" && candidate.status !== "mastered") continue;
+    rows.push({
+      user_id: user.id,
+      item_type: candidate.itemType,
+      item_id: candidate.itemId,
+      status: candidate.status,
+    });
+  }
+  if (rows.length === 0) return { ok: true, count: 0 };
+
+  const { error } = await service
+    .from("user_study_progress")
+    .upsert(rows, { onConflict: "user_id,item_type,item_id" });
+  return { ok: !error, count: error ? 0 : rows.length };
+}

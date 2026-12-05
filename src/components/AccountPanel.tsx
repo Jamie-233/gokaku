@@ -168,25 +168,25 @@ function MembershipCard({
   return (
     <section className="card flex flex-col gap-4 p-5">
       <div className="flex items-center gap-2">
-        <span className="grid size-9 place-items-center rounded-xl border-2 border-ink-900 bg-pop-yellow text-ink-900">
+        <span className="grid size-9 place-items-center rounded-xl border border-[var(--border-strong)] bg-[var(--highlight-bg)] text-[var(--highlight-text)]">
           <Crown className="size-4" aria-hidden />
         </span>
         <h2 className="text-base font-extrabold">{t("title")}</h2>
-        <span className="ms-auto rounded-full border-2 border-ink-900 bg-pop-paper px-2.5 py-0.5 text-xs font-bold">
+        <span className="ms-auto rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2.5 py-0.5 text-xs font-bold">
           {hasLifetime ? t("lifetime") : entitlements.length > 0 ? t("active") : t("free")}
         </span>
       </div>
 
       {entitlements.length === 0 ? (
-        <p className="text-sm text-ink-600">{t("freeBody")}</p>
+        <p className="text-sm text-[var(--text-secondary)]">{t("freeBody")}</p>
       ) : hasLifetime ? (
-        <p className="text-sm text-ink-600">{t("lifetimeBody")}</p>
+        <p className="text-sm text-[var(--text-secondary)]">{t("lifetimeBody")}</p>
       ) : (
         <ul className="flex flex-col gap-2 text-sm">
           {entitlements.map((item, index) => (
-            <li key={`${item.scope}-${index}`} className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl bg-pop-paper px-3 py-2">
+            <li key={`${item.scope}-${index}`} className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2">
               <span className="font-bold">{scopeLabel(item.scope, t)}</span>
-              <span className="text-xs font-semibold text-ink-600">
+              <span className="text-xs font-semibold text-[var(--text-muted)]">
                 {item.expiresAt
                   ? t("renewsAt", { date: formatJstDate(item.expiresAt, locale) })
                   : t("lifetime")}
@@ -223,7 +223,7 @@ function MembershipCard({
                 else setFailed(true);
               })
             }
-            className="pressable pop flex h-11 flex-1 items-center justify-center gap-2 rounded-2xl bg-white px-4 text-sm font-bold text-ink-900 disabled:opacity-60"
+            className="pressable pop flex h-11 flex-1 items-center justify-center gap-2 rounded-2xl bg-[var(--surface-card)] px-4 text-sm font-bold text-[var(--text-primary)] disabled:opacity-60"
           >
             <CreditCard className="size-4" aria-hidden />
             {t("manageBilling")}

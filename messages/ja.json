@@ -284,7 +284,8 @@
       "questions": "問題",
       "import": "インポート",
       "users": "ユーザー",
-      "social": "SNS素材"
+      "social": "SNS素材",
+      "study": "語彙・文法"
     },
     "overview": {
       "title": "概要",
@@ -310,7 +311,9 @@
         "GRA": "文法",
         "REA": "読解",
         "LIS": "聴解"
-      }
+      },
+      "vocabCount": "収録語彙",
+      "grammarCount": "収録文法"
     },
     "questions": {
       "title": "問題",
@@ -418,6 +421,17 @@
       "downloadSrt": ".srt をダウンロード",
       "copied": "コピーしました",
       "empty": "利用できる問題がありません。"
+    },
+    "study": {
+      "title": "学習教材管理",
+      "intro": "頻度別語彙・オリジナル文法・教科書伴走データの公開状態と無料設定を管理します。",
+      "tabVocab": "語彙",
+      "tabGrammar": "文法",
+      "wordOrPattern": "項目",
+      "freq": "頻度",
+      "textbook": "教科書",
+      "empty": "データベースに学習教材がありません。インポート画面または pnpm import:study で登録してください。",
+      "count": "{count}件"
     }
   },
   "legal": {
@@ -738,6 +752,9 @@
     "localHint": "このブラウザの記録を表示中です。ログインすると全端末で統計が同期されます。",
     "questionsDone": "{count}問",
     "wordsDone": "語彙 {count}",
-    "grammarDone": "文法 {count}"
+    "grammarDone": "文法 {count}",
+    "last7Days": "直近7日間（JST）",
+    "syncLocal": "端末の {count} 件をアカウントに同期",
+    "synced": "クラウドに同期しました"
   }
 }

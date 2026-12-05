@@ -284,7 +284,8 @@
       "questions": "题目",
       "import": "导入",
       "users": "用户",
-      "social": "社媒工坊"
+      "social": "社媒工坊",
+      "study": "词法教材"
     },
     "overview": {
       "title": "概览",
@@ -310,7 +311,9 @@
         "GRA": "文法",
         "REA": "読解",
         "LIS": "聴解"
-      }
+      },
+      "vocabCount": "词汇条目",
+      "grammarCount": "语法条目"
     },
     "questions": {
       "title": "题目",
@@ -418,6 +421,17 @@
       "downloadSrt": "下载 .srt",
       "copied": "已复制",
       "empty": "暂无可用题目。"
+    },
+    "study": {
+      "title": "学习资料管理",
+      "intro": "管理高频词汇、原创语法清单与教材伴学条目的免费/会员及启用状态。",
+      "tabVocab": "词汇",
+      "tabGrammar": "语法",
+      "wordOrPattern": "词条 / 语法点",
+      "freq": "频次",
+      "textbook": "关联教材",
+      "empty": "数据库中暂无学习资料，可在「导入」页上传或执行 pnpm import:study。",
+      "count": "{count} 条"
     }
   },
   "legal": {
@@ -738,6 +752,9 @@
     "localHint": "当前展示本机记录，登录后可跨设备同步完整学习统计。",
     "questionsDone": "{count} 题",
     "wordsDone": "词汇 {count}",
-    "grammarDone": "语法 {count}"
+    "grammarDone": "语法 {count}",
+    "last7Days": "最近 7 天答题（JST）",
+    "syncLocal": "将本机 {count} 条词法进度同步到账号",
+    "synced": "已同步到云端"
   }
 }

@@ -12,7 +12,16 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") };
 }
 
-const STATS = ["users", "admins", "activeQuestions", "inactiveQuestions", "attemptsWeek", "entitlements"] as const;
+const STATS = [
+  "users",
+  "admins",
+  "activeQuestions",
+  "inactiveQuestions",
+  "vocabCount",
+  "grammarCount",
+  "attemptsWeek",
+  "entitlements",
+] as const;
 
 export default async function AdminOverviewPage() {
   await requireAdmin();

@@ -132,7 +132,7 @@ export function PracticeSession({ questions: initialQuestions, exitHref, lockedC
     return (
       <div className="flex flex-col gap-6">
         {omikuji && (
-          <div className="mx-auto flex w-full max-w-2xl animate-rise items-center gap-4 rounded-3xl bg-[#fff7ec] p-4 text-ink-900">
+          <div className="card mx-auto flex w-full max-w-2xl animate-rise items-center gap-4 p-4">
             <span className="grid size-16 shrink-0 rotate-[-12deg] animate-slam place-items-center rounded-full border-4 border-stamp-600 font-serif text-3xl font-bold text-stamp-600">
               合
             </span>
@@ -270,7 +270,7 @@ export function PracticeSession({ questions: initialQuestions, exitHref, lockedC
                 {!state.result.correct && <p className="text-sm text-ink-600 dark:text-ink-300">{play("revival.body")}</p>}
               </div>
               {state.result.correct && gained > 0 && (
-                <span className="inline-flex shrink-0 animate-pop items-center gap-1 rounded-full border-2 border-ink-900 bg-pop-yellow px-2.5 py-1 text-sm font-extrabold tabular-nums text-ink-900">
+                <span className="inline-flex shrink-0 animate-pop items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--highlight-bg)] px-2.5 py-1 text-sm font-extrabold tabular-nums text-[var(--highlight-text)]">
                   <Sparkles className="size-4" aria-hidden />
                   {gained === REVIVAL_XP && <span>{play("revival.double")}</span>}
                   <span>+{play("goal.xp", { count: gained })}</span>

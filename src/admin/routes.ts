@@ -5,6 +5,7 @@ export const ADMIN_PATH = "/admin";
 export const ADMIN_SECTIONS = [
   { key: "overview", href: ADMIN_PATH },
   { key: "questions", href: `${ADMIN_PATH}/questions` },
+  { key: "study", href: `${ADMIN_PATH}/study` },
   { key: "import", href: `${ADMIN_PATH}/import` },
   { key: "users", href: `${ADMIN_PATH}/users` },
   { key: "social", href: `${ADMIN_PATH}/social` },

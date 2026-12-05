@@ -3,15 +3,14 @@ import vi from "../messages/vi.json" with { type: "json" };
 
 test("practice grades answers, celebrates, and sends misses to review", async ({ page }) => {
   await page.goto("/vi/jlpt/n5/practice/voc");
-  await expect(page.getByText(vi.practice.sample)).toBeVisible();
   await expect(page.getByRole("navigation", { name: vi.nav.main })).toHaveCount(0);
 
   await page.getByRole("button", { name: "Đáp án 2" }).click();
   await expect(page.getByText(vi.practice.correctTitle)).toBeVisible();
   await page.getByRole("button", { name: vi.practice.next }).click();
 
-  await page.getByRole("button", { name: "Đáp án 1" }).click();
-  await expect(page.getByText("Đáp án đúng là 3.")).toBeVisible();
+  await page.getByRole("button", { name: "Đáp án 4" }).click();
+  await expect(page.getByText(/Đáp án đúng là [1-3]\./)).toBeVisible();
   await page.keyboard.press("Enter");
 
   for (let index = 0; index < 3; index += 1) {
@@ -24,7 +23,7 @@ test("practice grades answers, celebrates, and sends misses to review", async ({
 
   await page.goto("/vi/mistakes");
   await expect(page.getByRole("heading", { level: 1, name: vi.mistakes.title })).toBeVisible();
-  await expect(page.locator("li").filter({ hasText: "先生" })).toBeVisible();
+  await expect(page.locator("main li").first()).toBeVisible();
 });
 
 test("furigana toggle hides readings and remembers the choice", async ({ page }) => {

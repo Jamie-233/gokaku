@@ -284,7 +284,8 @@
       "questions": "Câu hỏi",
       "import": "Nhập",
       "users": "Người dùng",
-      "social": "Nội dung MXH"
+      "social": "Nội dung MXH",
+      "study": "Từ vựng & ngữ pháp"
     },
     "overview": {
       "title": "Tổng quan",
@@ -310,7 +311,9 @@
         "GRA": "Ngữ pháp",
         "REA": "Đọc hiểu",
         "LIS": "Nghe hiểu"
-      }
+      },
+      "vocabCount": "Mục từ vựng",
+      "grammarCount": "Mục ngữ pháp"
     },
     "questions": {
       "title": "Câu hỏi",
@@ -418,6 +421,17 @@
       "downloadSrt": "Tải .srt",
       "copied": "Đã sao chép",
       "empty": "Chưa có câu hỏi nào."
+    },
+    "study": {
+      "title": "Quản lý học liệu",
+      "intro": "Quản lý trạng thái miễn phí và hiển thị cho từ vựng theo tần suất, ngữ pháp và giáo trình.",
+      "tabVocab": "Từ vựng",
+      "tabGrammar": "Ngữ pháp",
+      "wordOrPattern": "Mục",
+      "freq": "Tần suất",
+      "textbook": "Giáo trình",
+      "empty": "Chưa có học liệu trong cơ sở dữ liệu. Hãy nhập tại trang Nhập liệu hoặc chạy pnpm import:study.",
+      "count": "{count} mục"
     }
   },
   "legal": {
@@ -738,6 +752,9 @@
     "localHint": "Đang hiển thị dữ liệu trình duyệt. Đăng nhập để đồng bộ thống kê trên mọi thiết bị.",
     "questionsDone": "{count} câu",
     "wordsDone": "{count} từ",
-    "grammarDone": "{count} ngữ pháp"
+    "grammarDone": "{count} ngữ pháp",
+    "last7Days": "7 ngày gần đây (JST)",
+    "syncLocal": "Đồng bộ {count} mục cục bộ lên tài khoản",
+    "synced": "Đã đồng bộ lên đám mây"
   }
 }

@@ -27,6 +27,8 @@ export type Overview = {
   admins: number;
   activeQuestions: number;
   inactiveQuestions: number;
+  vocabCount: number;
+  grammarCount: number;
   attemptsWeek: number;
   entitlements: number;
   byLevel: Record<Level, Record<Section, number>>;
@@ -61,6 +63,13 @@ async function count(query: PromiseLike<{ count: number | null; error: { message
   return total ?? 0;
 }
 
+async function safeCount(
+  query: PromiseLike<{ count: number | null; error: { message: string } | null }>,
+): Promise<number> {
+  const { count: total, error } = await query;
+  return error ? 0 : (total ?? 0);
+}
+
 function questionCount(service: ServiceClient) {
   return service.from("questions").select("id", { count: "exact", head: true });
 }
@@ -70,17 +79,29 @@ export async function loadOverview(): Promise<Overview | null> {
   if (!service) return null;
   const now = new Date();
   const cells = LEVELS.flatMap((level) => SECTIONS.map((section) => ({ level, section })));
-  const [users, admins, activeQuestions, inactiveQuestions, attemptsWeek, entitlements, cellCounts, recentAttempts] =
-    await Promise.all([
-      count(service.from("profiles").select("user_id", { count: "exact", head: true })),
-      count(service.from("profiles").select("user_id", { count: "exact", head: true }).eq("role", "admin")),
-      count(questionCount(service).eq("is_active", true)),
-      count(questionCount(service).eq("is_active", false)),
-      count(service.from("attempts").select("id", { count: "exact", head: true }).gte("answered_at", new Date(now.getTime() - WEEK_MS).toISOString())),
-      count(service.from("entitlements").select("id", { count: "exact", head: true }).or(`expires_at.is.null,expires_at.gt.${now.toISOString()}`)),
-      Promise.all(cells.map(({ level, section }) => count(questionCount(service).eq("is_active", true).eq("level", level).eq("section", section)))),
-      service.from("attempts").select("question_id, is_correct").order("answered_at", { ascending: false }).limit(5000),
-    ]);
+  const [
+    users,
+    admins,
+    activeQuestions,
+    inactiveQuestions,
+    vocabCount,
+    grammarCount,
+    attemptsWeek,
+    entitlements,
+    cellCounts,
+    recentAttempts,
+  ] = await Promise.all([
+    count(service.from("profiles").select("user_id", { count: "exact", head: true })),
+    count(service.from("profiles").select("user_id", { count: "exact", head: true }).eq("role", "admin")),
+    count(questionCount(service).eq("is_active", true)),
+    count(questionCount(service).eq("is_active", false)),
+    safeCount(service.from("vocab_entries").select("id", { count: "exact", head: true }).eq("is_active", true)),
+    safeCount(service.from("grammar_entries").select("id", { count: "exact", head: true }).eq("is_active", true)),
+    count(service.from("attempts").select("id", { count: "exact", head: true }).gte("answered_at", new Date(now.getTime() - WEEK_MS).toISOString())),
+    count(service.from("entitlements").select("id", { count: "exact", head: true }).or(`expires_at.is.null,expires_at.gt.${now.toISOString()}`)),
+    Promise.all(cells.map(({ level, section }) => count(questionCount(service).eq("is_active", true).eq("level", level).eq("section", section)))),
+    service.from("attempts").select("question_id, is_correct").order("answered_at", { ascending: false }).limit(5000),
+  ]);
   const byLevel = Object.fromEntries(
     LEVELS.map((level) => [level, Object.fromEntries(SECTIONS.map((section) => [section, 0]))]),
   ) as Record<Level, Record<Section, number>>;
@@ -105,7 +126,18 @@ export async function loadOverview(): Promise<Overview | null> {
     .filter((alert) => stemMap.has(alert.questionId))
     .map((alert) => ({ ...alert, stem: stemMap.get(alert.questionId) ?? null }));
 
-  return { users, admins, activeQuestions, inactiveQuestions, attemptsWeek, entitlements, byLevel, alerts };
+  return {
+    users,
+    admins,
+    activeQuestions,
+    inactiveQuestions,
+    vocabCount,
+    grammarCount,
+    attemptsWeek,
+    entitlements,
+    byLevel,
+    alerts,
+  };
 }
 
 export type QuestionRow = {

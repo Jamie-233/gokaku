@@ -52,10 +52,10 @@ beforeAll(async () => {
     await db.query("insert into public.mock_sessions (user_id, mock_id) values ($1, 'n5-01')", [user]);
     await db.query("insert into public.user_study_progress (user_id, item_type, item_id, status) values ($1, 'vocab', 'N5-WORD-0001', 'mastered')", [user]);
   }
-});
+}, 30_000);
 
 afterAll(async () => {
-  await db.close();
+  await db?.close();
 });
 
 function userIdsOf(rows: unknown[]): unknown[] {

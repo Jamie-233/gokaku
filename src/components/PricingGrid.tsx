@@ -79,7 +79,7 @@ export function PricingGrid({
       {checkoutStatus === "success" && (
         <p
           role="status"
-          className="mx-auto max-w-xl rounded-2xl border-2 border-ink-900 bg-success-50 px-5 py-3 text-center text-sm font-bold text-success-600"
+          className="mx-auto max-w-xl rounded-2xl border border-success-500/40 bg-success-500/15 px-5 py-3 text-center text-sm font-bold text-success-600 dark:text-success-500"
         >
           {t("checkoutSuccess")}
         </p>
@@ -87,7 +87,7 @@ export function PricingGrid({
       {checkoutStatus === "canceled" && (
         <p
           role="status"
-          className="mx-auto max-w-xl rounded-2xl border-2 border-ink-900 bg-pop-paper px-5 py-3 text-center text-sm font-semibold text-ink-700"
+          className="mx-auto max-w-xl rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-5 py-3 text-center text-sm font-semibold text-[var(--text-secondary)]"
         >
           {t("checkoutCanceled")}
         </p>
@@ -98,7 +98,7 @@ export function PricingGrid({
         </p>
       )}
       {error && (
-        <p role="alert" className="mx-auto max-w-xl rounded-2xl border-2 border-ink-900 bg-danger-50 px-5 py-3 text-center text-sm font-semibold text-danger-600">
+        <p role="alert" className="mx-auto max-w-xl rounded-2xl border border-danger-500/40 bg-danger-500/15 px-5 py-3 text-center text-sm font-semibold text-danger-600 dark:text-danger-400">
           {t("checkoutError")}
         </p>
       )}

@@ -138,6 +138,28 @@ export async function toggleQuestionFlag(
   return { ok: true };
 }
 
+export async function toggleStudyFlag(
+  kind: unknown,
+  itemId: unknown,
+  field: unknown,
+  value: unknown,
+): Promise<{ ok: boolean }> {
+  if (!(await isAdmin())) return { ok: false };
+  if (kind !== "vocab" && kind !== "grammar") return { ok: false };
+  const pattern = kind === "vocab" ? /^N[1-5]-WORD-[0-9]{4}$/ : /^N[1-5]-GRAM-[0-9]{4}$/;
+  if (typeof itemId !== "string" || !pattern.test(itemId)) return { ok: false };
+  if (field !== "is_free" && field !== "is_active") return { ok: false };
+  if (typeof value !== "boolean") return { ok: false };
+  const service = createServiceClient();
+  if (!service) return { ok: false };
+  const table = kind === "vocab" ? "vocab_entries" : "grammar_entries";
+  const { error } = await service.from(table).update({ [field]: value }).eq("id", itemId);
+  if (error) return { ok: false };
+  revalidatePath("/admin");
+  revalidatePath("/admin/study");
+  return { ok: true };
+}
+
 export async function grantManualEntitlement(
   userId: unknown,
   rawScope: unknown,

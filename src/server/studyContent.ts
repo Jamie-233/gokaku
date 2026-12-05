@@ -3,6 +3,7 @@ import path from "node:path";
 import { cache } from "react";
 import { LEVELS, type Level } from "@/domain/jlpt";
 import type { MockScoreResult } from "@/domain/jlptScore";
+import { jstDay } from "@/practice/progress";
 import type {
   FrequencyTier,
   GrammarEntry,
@@ -48,6 +49,7 @@ export type PersonalLearningStats = {
     Level,
     { attempts: number; correct: number; vocabMastered: number; grammarMastered: number }
   >;
+  dailyActivity: { day: string; count: number }[];
   recentMocks: {
     id: string;
     mockId: string;
@@ -289,7 +291,7 @@ export async function loadPersonalStats(): Promise<PersonalLearningStats | null>
   if (!user || !service) return null;
 
   const [{ data: attemptRows }, { data: progressRows }, { data: mockRows }] = await Promise.all([
-    service.from("attempts").select("question_id, is_correct").eq("user_id", user.id),
+    service.from("attempts").select("question_id, is_correct, answered_at").eq("user_id", user.id),
     service.from("user_study_progress").select("item_type, item_id, status").eq("user_id", user.id),
     service
       .from("mock_sessions")
@@ -304,11 +306,14 @@ export async function loadPersonalStats(): Promise<PersonalLearningStats | null>
     LEVELS.map((level) => [level, { attempts: 0, correct: 0, vocabMastered: 0, grammarMastered: 0 }]),
   ) as PersonalLearningStats["byLevel"];
 
+  const dayCounts = new Map<string, number>();
   let totalAttempts = 0;
   let correctAttempts = 0;
-  for (const row of (attemptRows ?? []) as { question_id: string; is_correct: boolean }[]) {
+  for (const row of (attemptRows ?? []) as { question_id: string; is_correct: boolean; answered_at: string }[]) {
     totalAttempts += 1;
     if (row.is_correct) correctAttempts += 1;
+    const dayKey = jstDay(Date.parse(row.answered_at));
+    dayCounts.set(dayKey, (dayCounts.get(dayKey) ?? 0) + 1);
     const match = /^N([1-5])-/i.exec(row.question_id);
     if (match) {
       const level = `n${match[1]}` as Level;
@@ -316,6 +321,12 @@ export async function loadPersonalStats(): Promise<PersonalLearningStats | null>
       if (row.is_correct) byLevel[level].correct += 1;
     }
   }
+
+  const nowMs = Date.now();
+  const dailyActivity = Array.from({ length: 7 }, (_, index) => {
+    const day = jstDay(nowMs - (6 - index) * 86_400_000);
+    return { day, count: dayCounts.get(day) ?? 0 };
+  });
 
   let vocabMastered = 0;
   let vocabLearning = 0;
@@ -364,6 +375,7 @@ export async function loadPersonalStats(): Promise<PersonalLearningStats | null>
     grammarMastered,
     grammarLearning,
     byLevel,
+    dailyActivity,
     recentMocks,
   };
 }

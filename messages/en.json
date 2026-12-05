@@ -284,7 +284,8 @@
       "questions": "Questions",
       "import": "Import",
       "users": "Users",
-      "social": "Social Studio"
+      "social": "Social Studio",
+      "study": "Study decks"
     },
     "overview": {
       "title": "Overview",
@@ -310,7 +311,9 @@
         "GRA": "Grammar",
         "REA": "Reading",
         "LIS": "Listening"
-      }
+      },
+      "vocabCount": "Vocab entries",
+      "grammarCount": "Grammar entries"
     },
     "questions": {
       "title": "Questions",
@@ -418,6 +421,17 @@
       "downloadSrt": "Download .srt",
       "copied": "Copied",
       "empty": "No questions available yet."
+    },
+    "study": {
+      "title": "Study materials",
+      "intro": "Manage frequency-ranked vocabulary, original grammar checklists, and textbook companions.",
+      "tabVocab": "Vocabulary",
+      "tabGrammar": "Grammar",
+      "wordOrPattern": "Entry",
+      "freq": "Frequency",
+      "textbook": "Textbook",
+      "empty": "No study entries in database yet. Import via Admin → Import or run pnpm import:study.",
+      "count": "{count} entries"
     }
   },
   "legal": {
@@ -738,6 +752,9 @@
     "localHint": "Showing browser progress. Sign in to sync full statistics across devices.",
     "questionsDone": "{count} Qs",
     "wordsDone": "{count} words",
-    "grammarDone": "{count} grammar"
+    "grammarDone": "{count} grammar",
+    "last7Days": "Last 7 days (JST)",
+    "syncLocal": "Sync {count} local items to account",
+    "synced": "Synced to cloud"
   }
 }

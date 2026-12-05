@@ -34,6 +34,7 @@ describe("ADMIN_SECTIONS", () => {
     expect(ADMIN_SECTIONS.map((section) => section.href)).toEqual([
       "/admin",
       "/admin/questions",
+      "/admin/study",
       "/admin/import",
       "/admin/users",
       "/admin/social",

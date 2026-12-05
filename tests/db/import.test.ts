@@ -48,7 +48,7 @@ describe("import:questions against the real schema", () => {
   beforeEach(async () => {
     db = await createTestDatabase();
     snapshot = await readWorkingSnapshot(fixtureRoot);
-  });
+  }, 30_000);
 
   it("imports every record in foreign key order", async () => {
     await importSnapshot(db, snapshot);

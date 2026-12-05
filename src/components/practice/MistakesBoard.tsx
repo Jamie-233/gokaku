@@ -87,13 +87,13 @@ export function MistakesBoard({ cloudItems, userId }: MistakesBoardProps) {
           <p className="mt-1 text-ink-500 dark:text-ink-400">{t("cloudDescription")}</p>
         </header>
 
-        <section className="relative overflow-hidden rounded-[var(--radius-card)] border-[2.5px] border-ink-900 bg-gradient-to-br from-brand-500 to-amber-500 p-5 text-white shadow-[0_6px_0_var(--color-ink-900)]">
+        <section className="relative overflow-hidden rounded-[var(--radius-card)] border-[length:var(--pop-border-width)] border-[var(--pop-border-color)] bg-gradient-to-br from-brand-500 to-amber-500 p-5 text-white shadow-[var(--pop-shadow)]">
           <div className="absolute -end-10 -top-10 size-40 rounded-full bg-white/10" aria-hidden />
           <p className="text-sm font-semibold text-white/85">{t("dueTitle")}</p>
           <p className="mt-1 text-4xl font-extrabold tabular-nums">{t("cloudCount", { count: cloudItems.length })}</p>
           <Link
             href="/mistakes/review"
-            className="pressable pop relative mt-4 inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 font-bold text-ink-900"
+            className="pressable pop relative mt-4 inline-flex h-12 items-center gap-2 rounded-full bg-[var(--surface-card)] px-6 font-bold text-[var(--text-primary)]"
           >
             {t("startReview")}
             <ArrowRight className="size-5" aria-hidden />
