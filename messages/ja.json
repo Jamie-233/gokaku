@@ -77,6 +77,10 @@
     "practiceTitle": "分野別に練習",
     "mocksTitle": "模擬試験",
     "mocksEmpty": "このレベルの模擬試験は準備中です。",
+    "mockTitle": "模擬試験 {id}",
+    "mockFree": "無料",
+    "mockMember": "会員限定",
+    "scheduleLink": "公式試験日程（JST）",
     "examTitle": "試験構成",
     "totalMinutes": "合計 {minutes} 分",
     "minutes": "{minutes} 分",
@@ -246,6 +250,10 @@
     "pricing": {
       "title": "料金プラン · gokaku.me",
       "description": "JLPT・TOEIC・ITパスポート・英検のオールアクセスパス：月額スプリント、年額プロ、早期割引の買い切りパス。"
+    },
+    "schedule": {
+      "title": "JLPT 試験日程・申込期間（JST） · gokaku.me",
+      "description": "JLPT 日本語能力試験の公式試験日・申込締切・結果発表日程を日本時間（JST）で確認できます。"
     }
   },
   "admin": {
@@ -557,5 +565,76 @@
         "feature3": "初期サポーター向けの特別価格"
       }
     }
+  },
+  "mock": {
+    "title": "JLPT {level} 模擬試験 {id}",
+    "timeLeft": "残り時間",
+    "answered": "{total} 問中 {answered} 問解答",
+    "submit": "解答を提出する",
+    "submitting": "採点中…",
+    "confirmUnanswered": "未解答の問題が {count} 問あります。このまま提出しますか？",
+    "confirmYes": "このまま提出",
+    "confirmCancel": "解答を続ける",
+    "flag": "あとで見直す",
+    "flagged": "見直しフラグ",
+    "prev": "前の問題",
+    "next": "次の問題",
+    "timeUp": "時間終了です。自動で提出しています…",
+    "lockedTitle": "会員限定の模擬試験",
+    "lockedBody": "オールアクセスパスで全 {count} 問の模擬試験を解放できます。",
+    "error": "提出できませんでした。もう一度お試しください。",
+    "result": {
+      "passed": "合格（推定）",
+      "failed": "不合格（推定）",
+      "estimatedBadge": "推定スコア",
+      "totalScore": "総合得点",
+      "passLine": "合格ライン：{mark} / {max}",
+      "sectionPassLine": "基準点 {mark}",
+      "notAssessed": "サンプル未収録",
+      "disclaimer": "公式の JLPT は尺度得点（等化）で算出されます。ここでの得点は正答率に基づく推定値であり、学習の目安としてご利用ください。",
+      "partialNote": "このサンプル模試は 180 点中 {assessed} 点分（聴解未収録）で推定しています。",
+      "reviewTitle": "解答と解説の振り返り",
+      "unanswered": "未解答",
+      "yourAnswer": "あなたの解答：{choice}",
+      "correctAnswer": "正解：{answer}",
+      "retake": "もう一度受ける",
+      "backToLevel": "JLPT {level} に戻る",
+      "categories": {
+        "language": "言語知識（文字・語彙・文法）",
+        "reading": "読解",
+        "languageReading": "言語知識・読解",
+        "listening": "聴解"
+      }
+    }
+  },
+  "shareCard": {
+    "button": "スコアカードを共有",
+    "title": "成績シェアカード",
+    "downloadPng": "PNG を保存",
+    "share": "画像をシェア",
+    "close": "閉じる",
+    "passedLabel": "合格（推定）",
+    "practiceLabel": "演習クリア",
+    "streakLabel": "最大連続正解：{count}"
+  },
+  "schedule": {
+    "title": "JLPT 公式試験日程",
+    "description": "日本国際教育支援協会（JEES）公表の試験日・申込期間です。日時はすべて日本時間（JST）で表示しています。",
+    "timezoneBadge": "日本時間（JST · Asia/Tokyo）",
+    "session2026_1": "2026年 第1回（日本国内）",
+    "session2026_2": "2026年 第2回（日本国内）",
+    "session2027": "2027年 試験日程",
+    "examDate": "試験日",
+    "registration": "申込期間",
+    "results": "MyJLPT 結果発表",
+    "certificates": "認定書等の送付",
+    "statusCompleted": "実施済み",
+    "statusUpcoming": "実施予定",
+    "statusPending": "未発表",
+    "pendingBody": "2027年の試験日および申込期間は JEES からまだ公式発表されていません。最新情報は公式サイトをご確認ください。",
+    "overseasNote": "海外受験の申込期間は各実施機関によって異なります。",
+    "officialJees": "JEES 日本語能力試験 公式サイト（日本国内）",
+    "officialJlpt": "日本語能力試験 公式サイト（海外含む）",
+    "practiceCta": "今すぐ練習を始める"
   }
 }

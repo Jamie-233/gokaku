@@ -77,6 +77,10 @@
     "practiceTitle": "Practice by section",
     "mocksTitle": "Mock exams",
     "mocksEmpty": "Mock exams for this level are coming soon.",
+    "mockTitle": "Mock exam {id}",
+    "mockFree": "Free",
+    "mockMember": "Member",
+    "scheduleLink": "Official exam dates (JST)",
     "examTitle": "Exam format",
     "totalMinutes": "{minutes} min total",
     "minutes": "{minutes} min",
@@ -246,6 +250,10 @@
     "pricing": {
       "title": "Pricing · gokaku.me",
       "description": "Simple plans for JLPT, TOEIC, IT Passport and Eiken practice: Monthly Sprint, Annual Pro and Lifetime Pass."
+    },
+    "schedule": {
+      "title": "JLPT Exam Dates & Registration Deadlines (JST) · gokaku.me",
+      "description": "Official JLPT exam dates, registration windows and result schedules in Japan Standard Time (JST)."
     }
   },
   "admin": {
@@ -557,5 +565,76 @@
         "feature3": "Early supporter launch offer"
       }
     }
+  },
+  "mock": {
+    "title": "JLPT {level} Mock {id}",
+    "timeLeft": "Time left",
+    "answered": "{answered}/{total} answered",
+    "submit": "Submit exam",
+    "submitting": "Grading…",
+    "confirmUnanswered": "You still have {count} unanswered questions. Submit anyway?",
+    "confirmYes": "Submit now",
+    "confirmCancel": "Keep answering",
+    "flag": "Flag",
+    "flagged": "Flagged",
+    "prev": "Previous",
+    "next": "Next",
+    "timeUp": "Time is up — submitting your answers…",
+    "lockedTitle": "Member mock exam",
+    "lockedBody": "Unlock this {count}-question timed mock exam with an all-access pass.",
+    "error": "Couldn't submit your exam. Please try again.",
+    "result": {
+      "passed": "Estimated Pass",
+      "failed": "Estimated Not Passed",
+      "estimatedBadge": "Estimated score",
+      "totalScore": "Total score",
+      "passLine": "Pass mark: {mark} / {max}",
+      "sectionPassLine": "Min {mark}",
+      "notAssessed": "Not in sample set",
+      "disclaimer": "Official JLPT scores use scaled scoring (IRT). Scores here are proportional estimates for practice reference.",
+      "partialNote": "This sample mock covers {assessed} of 180 points (listening section not yet included).",
+      "reviewTitle": "Answer review",
+      "unanswered": "Unanswered",
+      "yourAnswer": "Your answer: {choice}",
+      "correctAnswer": "Correct: {answer}",
+      "retake": "Retake mock",
+      "backToLevel": "Back to JLPT {level}",
+      "categories": {
+        "language": "Language Knowledge",
+        "reading": "Reading",
+        "languageReading": "Language Knowledge & Reading",
+        "listening": "Listening"
+      }
+    }
+  },
+  "shareCard": {
+    "button": "Share score card",
+    "title": "Score card",
+    "downloadPng": "Download PNG",
+    "share": "Share image",
+    "close": "Close",
+    "passedLabel": "ESTIMATED PASS",
+    "practiceLabel": "PRACTICE COMPLETE",
+    "streakLabel": "Best streak: {count}"
+  },
+  "schedule": {
+    "title": "JLPT Official Exam Dates",
+    "description": "Verified dates and registration deadlines published by JEES. All times are Japan Standard Time (JST).",
+    "timezoneBadge": "Japan Standard Time (JST · Asia/Tokyo)",
+    "session2026_1": "2026 1st Session (Japan)",
+    "session2026_2": "2026 2nd Session (Japan)",
+    "session2027": "2027 Sessions",
+    "examDate": "Exam date",
+    "registration": "Registration window",
+    "results": "MyJLPT online results",
+    "certificates": "Certificates mailed",
+    "statusCompleted": "Completed",
+    "statusUpcoming": "Scheduled",
+    "statusPending": "Not yet announced",
+    "pendingBody": "JEES has not yet officially announced the 2027 exam dates or registration windows. Check the official JEES and JLPT websites for updates.",
+    "overseasNote": "Outside Japan, registration dates vary by local test host institution.",
+    "officialJees": "JEES Official JLPT Site (Japan)",
+    "officialJlpt": "JLPT Worldwide Official Site",
+    "practiceCta": "Start practicing now"
   }
 }

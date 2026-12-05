@@ -3,7 +3,7 @@ import { LEVELS } from "@/domain/jlpt";
 import { routing } from "@/i18n/routing";
 import { absoluteUrl, languageAlternates } from "@/seo/site";
 
-const PUBLIC_PATHS = ["/", "/jlpt", ...LEVELS.map((level) => `/jlpt/${level}`), "/pricing", "/privacy", "/terms"];
+const PUBLIC_PATHS = ["/", "/jlpt", "/jlpt/schedule", ...LEVELS.map((level) => `/jlpt/${level}`), "/pricing", "/privacy", "/terms"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return PUBLIC_PATHS.flatMap((path) =>

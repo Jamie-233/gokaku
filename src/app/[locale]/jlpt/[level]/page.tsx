@@ -3,6 +3,7 @@ import { pageMetadata } from "@/seo/metadata";
 import { SITE_NAME, SITE_URL, absoluteUrl } from "@/seo/site";
 import type { Metadata } from "next";
 import {
+  CalendarDays,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -22,6 +23,7 @@ import { LEVEL_COLORS, LEVEL_STAGE } from "@/domain/jlptStage";
 import { LANGUAGES } from "@/i18n/languages";
 import { resolveLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
+import { listLevelMocks } from "@/server/mockContent";
 import { countQuestions } from "@/server/practiceContent";
 
 export function generateStaticParams() {
@@ -55,7 +57,7 @@ export default async function LevelPage({
   const stages = await getTranslations({ locale, namespace: "stages" });
   const sections = await getTranslations({ locale, namespace: "sections" });
 
-  const counts = await countQuestions(level);
+  const [counts, mocks] = await Promise.all([countQuestions(level), listLevelMocks(level)]);
   const seo = await getTranslations({ locale, namespace: "seo.level" });
   const name = level.toUpperCase();
 
@@ -169,12 +171,50 @@ export default async function LevelPage({
         <h2 id="mocks-title" className="text-lg font-bold tracking-tight">
           {t("mocksTitle")}
         </h2>
-        <div className="card flex items-center gap-4 border-dashed p-5 shadow-none">
-          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[var(--surface-subtle)] text-[var(--text-muted)]">
-            <Timer className="size-6" aria-hidden />
-          </span>
-          <p className="text-[var(--text-secondary)]">{t("mocksEmpty")}</p>
-        </div>
+        {mocks.length > 0 ? (
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {mocks.map((mock) => (
+              <li key={mock.mockId}>
+                <Link
+                  href={`/jlpt/${level}/mock/${mock.mockId}`}
+                  className="card pressable group flex min-h-20 items-center gap-4 p-4 hover:ring-2 hover:ring-brand-400/50"
+                >
+                  <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[var(--highlight-bg)] text-[var(--highlight-text)]">
+                    <Timer className="size-6" aria-hidden />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold">
+                      {t("mockTitle", { id: mock.mockId.toUpperCase() })}
+                    </span>
+                    <span className="text-xs text-[var(--text-muted)]">
+                      {t("questionCount", { count: mock.questionCount })} · {t("minutes", { minutes: mock.totalMinutes })}
+                    </span>
+                  </span>
+                  <span
+                    className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${
+                      mock.isFree
+                        ? "bg-success-500/15 text-success-600 dark:text-success-500"
+                        : "bg-brand-500/15 text-brand-500"
+                    }`}
+                  >
+                    {mock.isFree ? t("mockFree") : t("mockMember")}
+                  </span>
+                  <ChevronRight
+                    className="size-5 shrink-0 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5"
+                    aria-hidden
+                  />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="card flex items-center gap-4 border-dashed p-5 shadow-none">
+            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[var(--surface-subtle)] text-[var(--text-muted)]">
+              <Timer className="size-6" aria-hidden />
+            </span>
+            <p className="text-[var(--text-secondary)]">{t("mocksEmpty")}</p>
+          </div>
+        )}
       </section>
 
       <section aria-labelledby="exam-title" className="flex flex-col gap-4">
@@ -210,15 +250,24 @@ export default async function LevelPage({
             </li>
           ))}
         </ol>
-        <a
-          href={EXAM_STRUCTURE_SOURCE.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 self-start text-sm text-ink-500 underline-offset-4 hover:underline dark:text-ink-400"
-        >
-          <ExternalLink className="size-4" aria-hidden />
-          <span>{t("examSource", { title: EXAM_STRUCTURE_SOURCE.title })}</span>
-        </a>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <Link
+            href="/jlpt/schedule"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-500 underline-offset-4 hover:underline"
+          >
+            <CalendarDays className="size-4" aria-hidden />
+            <span>{t("scheduleLink")}</span>
+          </Link>
+          <a
+            href={EXAM_STRUCTURE_SOURCE.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-sm text-[var(--text-muted)] underline-offset-4 hover:underline"
+          >
+            <ExternalLink className="size-4" aria-hidden />
+            <span>{t("examSource", { title: EXAM_STRUCTURE_SOURCE.title })}</span>
+          </a>
+        </div>
       </section>
     </div>
   );

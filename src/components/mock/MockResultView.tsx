@@ -1,0 +1,196 @@
+"use client";
+
+import { CheckCircle2, Info, RotateCcw, Undo2, XCircle } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { Hanko } from "@/components/Hanko";
+import { Markup } from "@/components/Markup";
+import { ShareCardButton } from "@/components/ShareCardModal";
+import type { MockScoreResult } from "@/domain/jlptScore";
+import { LANGUAGES } from "@/i18n/languages";
+import { Link } from "@/i18n/navigation";
+import type { MockQuestionReview } from "@/server/mockContent";
+
+type MockResultViewProps = {
+  mockId: string;
+  score: MockScoreResult;
+  review: MockQuestionReview[];
+  onRetake?: () => void;
+};
+
+export function MockResultView({ mockId, score, review, onRetake }: MockResultViewProps) {
+  const t = useTranslations("mock.result");
+  const mockT = useTranslations("mock");
+  const practiceT = useTranslations("practice");
+  const shareT = useTranslations("shareCard");
+  const locale = useLocale();
+  const levelName = score.level.toUpperCase();
+  const mockLabel = mockId.toUpperCase();
+
+  const shareData = {
+    eyebrow: score.passed ? shareT("passedLabel") : t("estimatedBadge").toUpperCase(),
+    headline: mockT("title", { level: levelName, id: mockLabel }),
+    scoreText: `${score.totalScore} / ${score.totalMax}`,
+    subline: t("passLine", { mark: score.passMark, max: score.totalMax }),
+    passed: score.passed,
+    details: score.categories
+      .filter((category) => category.assessed)
+      .map((category) => ({
+        label: t(`categories.${category.key}`),
+        value: `${category.score}/${category.maxScore}`,
+      })),
+  };
+
+  return (
+    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+      <section className="card flex flex-col items-center gap-5 p-6 text-center sm:p-8">
+        <span className="rounded-full border border-[var(--border-strong)] bg-[var(--highlight-bg)] px-3 py-1 text-xs font-extrabold text-[var(--highlight-text)]">
+          {t("estimatedBadge")}
+        </span>
+        <div className="flex items-center gap-4">
+          <Hanko mood={score.passed ? "cheer" : "neutral"} className="size-20 shrink-0 animate-float" />
+          <div className="text-start">
+            <h1 className={`text-2xl font-extrabold sm:text-3xl ${score.passed ? "text-success-600 dark:text-success-500" : "text-brand-500"}`}>
+              {score.passed ? t("passed") : t("failed")}
+            </h1>
+            <p className="mt-1 text-sm font-semibold text-[var(--text-secondary)]">
+              {mockT("title", { level: levelName, id: mockLabel })}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-col items-center gap-1">
+          <p className="text-xs font-bold uppercase tracking-wide text-[var(--text-muted)]">{t("totalScore")}</p>
+          <p className="font-[family-name:var(--font-heading)] text-5xl font-extrabold tabular-nums">
+            {score.totalScore}
+            <span className="text-2xl font-bold text-[var(--text-muted)]"> / {score.totalMax}</span>
+          </p>
+          <p className="text-sm font-semibold text-[var(--text-secondary)]">
+            {t("passLine", { mark: score.passMark, max: score.totalMax })}
+          </p>
+        </div>
+
+        <div className="grid w-full gap-3 sm:grid-cols-2 md:grid-cols-3">
+          {score.categories.map((category) => (
+            <div key={category.key} className="flex flex-col gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-4 text-start">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-xs font-bold text-[var(--text-secondary)]">{t(`categories.${category.key}`)}</span>
+                <span className="text-[11px] font-semibold text-[var(--text-muted)]">
+                  {category.assessed ? t("sectionPassLine", { mark: category.passMark }) : t("notAssessed")}
+                </span>
+              </div>
+              {category.assessed ? (
+                <>
+                  <p className="text-2xl font-extrabold tabular-nums">
+                    {category.score}
+                    <span className="text-sm font-semibold text-[var(--text-muted)]"> / {category.maxScore}</span>
+                  </p>
+                  <div className="h-2.5 overflow-hidden rounded-full bg-[var(--surface-card)]">
+                    <div
+                      className={`h-full ${category.passed ? "bg-success-500" : "bg-brand-500"}`}
+                      style={{ width: `${Math.min(100, (category.score / category.maxScore) * 100)}%` }}
+                    />
+                  </div>
+                  <p className="text-xs tabular-nums text-[var(--text-muted)]">
+                    {category.correctCount} / {category.questionCount}
+                  </p>
+                </>
+              ) : (
+                <p className="text-sm text-[var(--text-muted)]">—</p>
+              )}
+            </div>
+          ))}
+        </div>
+
+        {score.partial && (
+          <p className="flex items-start gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-4 py-3 text-start text-xs text-[var(--text-secondary)]">
+            <Info className="mt-0.5 size-4 shrink-0 text-brand-500" aria-hidden />
+            <span>{t("partialNote", { assessed: score.totalMax })}</span>
+          </p>
+        )}
+
+        <p className="max-w-xl text-xs leading-relaxed text-[var(--text-muted)]">{t("disclaimer")}</p>
+
+        <div className="grid w-full max-w-md gap-3 sm:grid-cols-2">
+          <ShareCardButton data={shareData} filename={`gokaku-${mockId}`} />
+          {onRetake ? (
+            <button
+              type="button"
+              onClick={onRetake}
+              className="pressable pop inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-brand-500 px-5 font-bold text-white"
+            >
+              <RotateCcw className="size-4" aria-hidden />
+              {t("retake")}
+            </button>
+          ) : (
+            <Link
+              href={`/jlpt/${score.level}/mock/${mockId}`}
+              className="pressable pop inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-brand-500 px-5 font-bold text-white"
+            >
+              <RotateCcw className="size-4" aria-hidden />
+              {t("retake")}
+            </Link>
+          )}
+        </div>
+        <Link
+          href={`/jlpt/${score.level}`}
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+        >
+          <Undo2 className="size-4" aria-hidden />
+          {t("backToLevel", { level: levelName })}
+        </Link>
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="text-xl font-extrabold">{t("reviewTitle")}</h2>
+        <ul className="flex flex-col gap-3">
+          {review.map((item) => (
+            <li key={item.questionId} className="card flex flex-col gap-3 p-4 sm:p-5">
+              <div className="flex items-center gap-2 text-xs font-bold">
+                <span className="rounded-lg bg-[var(--surface-subtle)] px-2 py-0.5 tabular-nums">#{item.position}</span>
+                <span className="font-mono text-[var(--text-muted)]">{item.questionId}</span>
+                <span className="ms-auto inline-flex items-center gap-1">
+                  {item.correct ? (
+                    <CheckCircle2 className="size-4 text-success-500" aria-hidden />
+                  ) : (
+                    <XCircle className="size-4 text-brand-500" aria-hidden />
+                  )}
+                </span>
+              </div>
+              {item.passage && (
+                <details className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3">
+                  <summary className="cursor-pointer text-xs font-bold text-[var(--text-secondary)]">
+                    {practiceT("passage")}
+                  </summary>
+                  <Markup text={item.passage} className="mt-2 block text-base leading-relaxed" />
+                </details>
+              )}
+              {item.stem && <Markup text={item.stem} className="block text-lg leading-relaxed font-medium" />}
+              <div className="flex flex-wrap gap-3 text-xs font-bold">
+                <span className={item.correct ? "text-success-600 dark:text-success-500" : "text-brand-500"}>
+                  {item.choice === null
+                    ? t("unanswered")
+                    : t("yourAnswer", { choice: `${item.choice}. ${item.choices[item.choice - 1] ?? ""}` })}
+                </span>
+                {!item.correct && (
+                  <span className="text-success-600 dark:text-success-500">
+                    {t("correctAnswer", { answer: `${item.answer}. ${item.choices[item.answer - 1] ?? ""}` })}
+                  </span>
+                )}
+              </div>
+              {item.explanation && (
+                <p className="rounded-xl bg-[var(--surface-subtle)] p-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+                  {item.explanationLanguage !== locale && (
+                    <span className="mb-1 block text-xs font-semibold text-[var(--text-muted)]">
+                      {practiceT("explanationIn", { language: LANGUAGES[item.explanationLanguage].nativeName })}
+                    </span>
+                  )}
+                  <Markup text={item.explanation} lang={item.explanationLanguage} />
+                </p>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}

@@ -77,6 +77,10 @@
     "practiceTitle": "Luyện theo phần",
     "mocksTitle": "Đề thi thử",
     "mocksEmpty": "Đề thi thử cho cấp độ này sắp ra mắt.",
+    "mockTitle": "Đề thi thử {id}",
+    "mockFree": "Miễn phí",
+    "mockMember": "Hội viên",
+    "scheduleLink": "Lịch thi chính thức (JST)",
     "examTitle": "Cấu trúc đề thi",
     "totalMinutes": "Tổng {minutes} phút",
     "minutes": "{minutes} phút",
@@ -246,6 +250,10 @@
     "pricing": {
       "title": "Bảng giá · gokaku.me",
       "description": "Gói luyện thi JLPT, TOEIC, IT Passport và Eiken: theo tháng, theo năm và trọn đời."
+    },
+    "schedule": {
+      "title": "Lịch thi & hạn đăng ký JLPT chính thức (JST) · gokaku.me",
+      "description": "Lịch thi, thời hạn đăng ký và ngày công bố điểm JLPT chính thức theo giờ Nhật (JST)."
     }
   },
   "admin": {
@@ -557,5 +565,76 @@
         "feature3": "Ưu đãi ra mắt dành cho người ủng hộ sớm"
       }
     }
+  },
+  "mock": {
+    "title": "Đề thi thử JLPT {level} {id}",
+    "timeLeft": "Thời gian còn lại",
+    "answered": "Đã làm {answered}/{total} câu",
+    "submit": "Nộp bài",
+    "submitting": "Đang chấm điểm…",
+    "confirmUnanswered": "Bạn còn {count} câu chưa trả lời. Vẫn nộp bài chứ?",
+    "confirmYes": "Nộp bài ngay",
+    "confirmCancel": "Làm tiếp",
+    "flag": "Đánh dấu",
+    "flagged": "Đã đánh dấu",
+    "prev": "Câu trước",
+    "next": "Câu sau",
+    "timeUp": "Hết giờ — đang tự động nộp bài…",
+    "lockedTitle": "Đề thi thử dành cho hội viên",
+    "lockedBody": "Mở khóa đề thi thử bấm giờ {count} câu này bằng thẻ toàn quyền.",
+    "error": "Không thể nộp bài. Vui lòng thử lại.",
+    "result": {
+      "passed": "Dự kiến Đỗ",
+      "failed": "Dự kiến Chưa đỗ",
+      "estimatedBadge": "Điểm ước tính",
+      "totalScore": "Tổng điểm",
+      "passLine": "Điểm đỗ: {mark} / {max}",
+      "sectionPassLine": "Tối thiểu {mark}",
+      "notAssessed": "Chưa có trong đề mẫu",
+      "disclaimer": "Kỳ thi JLPT chính thức dùng thang điểm chuẩn hóa (IRT). Điểm tại đây là ước tính theo tỷ lệ đúng để tham khảo.",
+      "partialNote": "Đề mẫu này tính trên {assessed}/180 điểm (chưa gồm phần nghe).",
+      "reviewTitle": "Xem lại đáp án & giải thích",
+      "unanswered": "Chưa trả lời",
+      "yourAnswer": "Bạn chọn: {choice}",
+      "correctAnswer": "Đáp án đúng: {answer}",
+      "retake": "Làm lại đề này",
+      "backToLevel": "Quay lại JLPT {level}",
+      "categories": {
+        "language": "Kiến thức ngôn ngữ",
+        "reading": "Đọc hiểu",
+        "languageReading": "Kiến thức ngôn ngữ & Đọc hiểu",
+        "listening": "Nghe hiểu"
+      }
+    }
+  },
+  "shareCard": {
+    "button": "Chia sẻ thẻ điểm",
+    "title": "Thẻ kết quả",
+    "downloadPng": "Tải ảnh PNG",
+    "share": "Chia sẻ ảnh",
+    "close": "Đóng",
+    "passedLabel": "DỰ KIẾN ĐỖ",
+    "practiceLabel": "HOÀN THÀNH LUYỆN TẬP",
+    "streakLabel": "Chuỗi đúng dài nhất: {count}"
+  },
+  "schedule": {
+    "title": "Lịch thi JLPT chính thức",
+    "description": "Ngày thi và thời hạn đăng ký do JEES công bố. Mọi mốc thời gian hiển thị theo giờ Nhật Bản (JST).",
+    "timezoneBadge": "Giờ Nhật Bản (JST · Asia/Tokyo)",
+    "session2026_1": "Đợt 1 năm 2026 (Tại Nhật)",
+    "session2026_2": "Đợt 2 năm 2026 (Tại Nhật)",
+    "session2027": "Lịch thi năm 2027",
+    "examDate": "Ngày thi",
+    "registration": "Thời hạn đăng ký",
+    "results": "Xem điểm MyJLPT",
+    "certificates": "Gửi chứng chỉ",
+    "statusCompleted": "Đã kết thúc",
+    "statusUpcoming": "Sắp diễn ra",
+    "statusPending": "Chưa công bố",
+    "pendingBody": "JEES chưa công bố chính thức ngày thi và thời hạn đăng ký năm 2027. Hãy kiểm tra trang chính thức để cập nhật.",
+    "overseasNote": "Ngoài Nhật Bản, hạn đăng ký thay đổi tùy từng đơn vị tổ chức tại địa phương.",
+    "officialJees": "Trang chính thức JEES (Tại Nhật)",
+    "officialJlpt": "Trang chính thức JLPT toàn cầu",
+    "practiceCta": "Bắt đầu luyện thi ngay"
   }
 }

@@ -3,6 +3,7 @@
 import { Flame, Lock, NotebookPen, RotateCcw, Undo2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Hanko } from "@/components/Hanko";
+import { ShareCardButton } from "@/components/ShareCardModal";
 import { Burst } from "@/components/fx/Burst";
 import { Link } from "@/i18n/navigation";
 import { scoreOf, type AnswerResult } from "@/practice/session";
@@ -37,11 +38,21 @@ function ScoreRing({ ratio }: { ratio: number }) {
 
 export function SessionResults({ results, bestStreak, lockedCount, exitHref, onRestart }: SessionResultsProps) {
   const t = useTranslations("results");
+  const shareT = useTranslations("shareCard");
   const { correct, total, ratio } = scoreOf(results);
   const perfect = total > 0 && correct === total;
   const wrongCount = total - correct;
   const mood = perfect ? "cheer" : ratio >= 0.6 ? "happy" : "sad";
   const headline = perfect ? t("perfect") : ratio >= 0.6 ? t("great") : t("keepGoing");
+  const accuracy = total > 0 ? Math.round(ratio * 100) : 0;
+  const shareData = {
+    eyebrow: shareT("practiceLabel"),
+    headline,
+    scoreText: `${correct} / ${total}`,
+    subline: `${accuracy}% · ${shareT("streakLabel", { count: bestStreak })}`,
+    passed: ratio >= 0.6,
+    details: [],
+  };
 
   return (
     <div className="mx-auto flex max-w-md animate-rise flex-col items-center gap-6 text-center">
@@ -95,15 +106,18 @@ export function SessionResults({ results, bestStreak, lockedCount, exitHref, onR
           type="button"
           onClick={() => onRestart(false)}
           className={`pressable flex h-14 items-center justify-center gap-2 rounded-2xl text-lg font-bold ${
-            wrongCount > 0 ? "bg-white ring-1 ring-ink-900/10 dark:bg-ink-900 dark:ring-white/10" : "bg-brand-500 text-white shadow-lg shadow-brand-500/30"
+            wrongCount > 0
+              ? "border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
+              : "pop bg-brand-500 text-white"
           }`}
         >
           <RotateCcw className="size-5" aria-hidden />
           {t("restart")}
         </button>
+        <ShareCardButton data={shareData} filename="gokaku-practice" />
         <Link
           href={exitHref}
-          className="pressable flex h-12 items-center justify-center gap-2 rounded-2xl font-semibold text-ink-600 hover:bg-ink-100 dark:text-ink-300 dark:hover:bg-white/5"
+          className="pressable flex h-12 items-center justify-center gap-2 rounded-2xl font-semibold text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]"
         >
           <Undo2 className="size-5" aria-hidden />
           {t("back")}

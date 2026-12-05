@@ -8,21 +8,24 @@
 - [x] 日语界面（`ja`）与语言优先级顺序（`en` / `ja` / `zh` / `vi`）。
 - [x] 题库读库、服务端 `hasAccess()` 权限检查、做题记录同步（`attempts`）与云端错题本（未登录继续用本地数据）。
 - [x] 付费：`/pricing` 三档定价页、Stripe Checkout、Customer Portal、`/api/stripe/webhook` 幂等写入 `entitlements` 以及账户页会员状态（JST 显示）。
+- [x] 三套主题系统（`zen` / `pop` / `arcade`）、手绘矢量达摩图标与带文字标签的桌面/移动端导航。
+- [x] 管理后台：质量雷达、手动开通权限、Excel (`.xlsx`) 导入以及 IG/YouTube 社媒内容工坊。
+- [x] 模拟考试：按官方科目与时间限时作答、交卷后推定计分（按 `jlpt.jp/guideline/results.html` 核对）及持久化成绩页。
+- [x] 考试日期和报名期限页（`/[locale]/jlpt/schedule`）：以 JEES 官方公告为准，按 JST 显示并标明时区；2027 年未公布时明确标示。
+- [x] 成绩分享卡：刷题结果页与模拟考试成绩页均可生成品牌成绩卡并下载 PNG 或分享。
+- [x] 听力签名音频接口（`/api/audio/[audioId]`）：校验 `hasAccess()` 后返回有时效的 Cloudflare R2 签名 URL。
+- [x] 生产库已执行现有迁移（`supabase/migrations`）。
 
 ## 待做
 
-- [ ] 模拟考试：按官方科目和时间限时作答，交卷后推定计分。
-- [ ] 考试日期和报名期限页：日期以官方公布为准，按 JST 显示并标明时区。
-  2026-12-04 查询 info.jees-jlpt.jp（jlpt.jp 维护中）：2026 年第 2 回 12 月 6 日实施，MyJLPT 成绩 2027 年 1 月下旬可查，2027 年的考试日期和报名期限尚未公布。JEES 公布 2027 年第 1 回日程后再做。
-- [ ] 成绩分享卡：练习或模拟考试结束后生成可分享图片。
+- 暂无阻塞的研发待办（JEES 公布 2027 年第 1 回日程后更新 `src/domain/jlptSchedule.ts`）。
 
 ## 等站长
 
-- [ ] 生产库执行迁移（`supabase/migrations`）。
+- [ ] 在 Stripe Dashboard 提交身份与网站审核材料后切入 Live 支付密钥并写入 Vercel Production。
 - [ ] 在 Supabase 后台轮换旧的 service role key。
 - [ ] Google、Facebook 登录的 OAuth 密钥。
 - [ ] Supabase 后台 Authentication → Email Templates → Magic Link 模板加入 `{{ .Token }}`，否则邮件里只有链接没有验证码。
 - [ ] Supabase 后台配置自定义 SMTP；默认发信每小时只有少量额度。
 - [ ] N3、N2 等级别的原创题目和听力音频。
-- [ ] 推送仓库到 GitHub，绑定 Vercel 与 GitHub 仓库。
 - [ ] 确认是否允许自动部署生产环境。

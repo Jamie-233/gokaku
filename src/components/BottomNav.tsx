@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { usePathname } from "@/i18n/navigation";
 import { NavLink } from "./NavLink";
 
-const FOCUS_ROUTES = [/\/practice\//, /^\/mistakes\/review$/];
+const FOCUS_ROUTES = [/\/practice\//, /\/mock\//, /^\/mistakes\/review$/];
 
 export function BottomNav() {
   const t = useTranslations("nav");

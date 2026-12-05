@@ -77,6 +77,10 @@
     "practiceTitle": "分项练习",
     "mocksTitle": "模拟考试",
     "mocksEmpty": "本级别的模拟考试即将上线。",
+    "mockTitle": "模拟考试 {id}",
+    "mockFree": "免费",
+    "mockMember": "会员",
+    "scheduleLink": "官方考试日程（JST）",
     "examTitle": "考试结构",
     "totalMinutes": "共 {minutes} 分钟",
     "minutes": "{minutes} 分钟",
@@ -246,6 +250,10 @@
     "pricing": {
       "title": "价格方案 · gokaku.me",
       "description": "JLPT、TOEIC、IT Passport、英検全站通行证：月度冲刺、年度会员与早鸟终身买断。"
+    },
+    "schedule": {
+      "title": "JLPT 官方考试日期与报名期限（JST） · gokaku.me",
+      "description": "按日本时间（JST）查看 JEES 官方公布的 JLPT 考试日期、报名时间与查分日程。"
     }
   },
   "admin": {
@@ -557,5 +565,76 @@
         "feature3": "早期支持者首发优惠价"
       }
     }
+  },
+  "mock": {
+    "title": "JLPT {level} 模拟考试 {id}",
+    "timeLeft": "剩余时间",
+    "answered": "已答 {answered}/{total} 题",
+    "submit": "交卷评分",
+    "submitting": "正在判卷…",
+    "confirmUnanswered": "还有 {count} 道题未作答，确定现在交卷吗？",
+    "confirmYes": "确认交卷",
+    "confirmCancel": "继续作答",
+    "flag": "标记复查",
+    "flagged": "已标记",
+    "prev": "上一题",
+    "next": "下一题",
+    "timeUp": "考试时间到，正在自动交卷…",
+    "lockedTitle": "会员专属模拟考试",
+    "lockedBody": "开通全站通行证，解锁本套 {count} 题限时模拟考试。",
+    "error": "交卷失败，请稍后重试。",
+    "result": {
+      "passed": "推定合格",
+      "failed": "推定未合格",
+      "estimatedBadge": "推定成绩",
+      "totalScore": "总分",
+      "passLine": "合格线：{mark} / {max}",
+      "sectionPassLine": "基准点 {mark}",
+      "notAssessed": "示例卷未含",
+      "disclaimer": "官方 JLPT 采用尺度得分等化计分，本页分数按正确率折算推定，仅供备考参考。",
+      "partialNote": "本示例卷包含 180 分中的 {assessed} 分部分（暂未含听力）。",
+      "reviewTitle": "逐题复盘与解析",
+      "unanswered": "未作答",
+      "yourAnswer": "你的选择：{choice}",
+      "correctAnswer": "正确答案：{answer}",
+      "retake": "再考一次",
+      "backToLevel": "返回 JLPT {level}",
+      "categories": {
+        "language": "语言知识（文字・词汇・语法）",
+        "reading": "阅读",
+        "languageReading": "语言知识与阅读",
+        "listening": "听力"
+      }
+    }
+  },
+  "shareCard": {
+    "button": "生成成绩分享卡",
+    "title": "成绩分享卡",
+    "downloadPng": "下载 PNG 图片",
+    "share": "分享图片",
+    "close": "关闭",
+    "passedLabel": "推定合格",
+    "practiceLabel": "刷题完成",
+    "streakLabel": "最长连对：{count}"
+  },
+  "schedule": {
+    "title": "JLPT 官方考试日期",
+    "description": "依据日本国际教育支援协会（JEES）官方公告整理，所有日期与截止时间均按日本时间（JST）显示。",
+    "timezoneBadge": "日本时间（JST · Asia/Tokyo）",
+    "session2026_1": "2026 年第 1 回（日本国内）",
+    "session2026_2": "2026 年第 2 回（日本国内）",
+    "session2027": "2027 年日程",
+    "examDate": "考试日期",
+    "registration": "报名期限",
+    "results": "MyJLPT 查分",
+    "certificates": "证书寄送",
+    "statusCompleted": "已结束",
+    "statusUpcoming": "即将举行",
+    "statusPending": "尚未公布",
+    "pendingBody": "JEES 尚未正式公布 2027 年考试日期和报名期限，请关注官方公告。",
+    "overseasNote": "日本以外考区的报名开放时间以当地考点官方通知为准。",
+    "officialJees": "JEES 日本国内官方报名站",
+    "officialJlpt": "JLPT 全球官方网站",
+    "practiceCta": "立即开始刷题"
   }
 }

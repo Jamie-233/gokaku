@@ -19,6 +19,7 @@
 | `/[locale]` | 首页 | 否 |
 | `/[locale]/login` | 登录 | 否 |
 | `/[locale]/jlpt` | 级别列表 | 否 |
+| `/[locale]/jlpt/schedule` | 官方考试日期与报名期限（JST） | 否 |
 | `/[locale]/jlpt/[level]` | 该级别的 SECTION、题型和模拟考试列表 | 否 |
 | `/[locale]/jlpt/[level]/practice/[section]` | 刷题（免费题可试玩，付费题和云端同步需登录） | 否 / 付费题是 |
 | `/[locale]/jlpt/[level]/mock/[mockId]` | 模拟考试 | 是 |
@@ -79,7 +80,7 @@
 - 模拟考试状态：`in_progress` → `submitted`。服务端记录开始时间，超时后自动按已答部分交卷。
 - 计分按官方的得点区分进行：在每个得点区分内按答对比例折算到该区分的满分，再按总分合格点和各区分基準点判定。官方的实际计分是等化后的尺度得点，模拟成绩页面会标明“推定”。
 
-得点区分、合格点和基準点（**待核对**：jlpt.jp 正在维护，暂时无法从官方页面确认，下表需要站长按 https://www.jlpt.jp/guideline/results.html 核对后才会上线）：
+得点区分、合格点和基準点（已按官方 https://www.jlpt.jp/guideline/results.html 核对）：
 
 | 级别 | 得点区分（满分） | 总分合格点 | 各区分基準点 |
 | --- | --- | --- | --- |
