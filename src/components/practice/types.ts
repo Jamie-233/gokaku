@@ -9,5 +9,6 @@ export type SessionQuestion = {
   choices: string[];
   passage: string | null;
   audioId: string | null;
+  audioScript?: string | null;
   known: { answer: number; explanation: string; explanationLanguage: LanguageCode } | null;
 };

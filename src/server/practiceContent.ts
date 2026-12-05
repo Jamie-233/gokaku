@@ -19,6 +19,7 @@ export type PracticeQuestion = {
   choices: string[];
   passage: { id: string; body: string | null } | null;
   audioId: string | null;
+  audioScript?: string | null;
 };
 
 export type PracticeSet = {
@@ -45,6 +46,7 @@ type DbPassageRow = {
   id: string;
   body: string | null;
   audio_id: string | null;
+  transcript: string | null;
 };
 
 type DbGradeRow = {
@@ -81,6 +83,7 @@ function toSamplePracticeQuestion(question: Question, passages: Map<string, Pass
     choices: question.choices,
     passage: passage ? { id: passage.id, body: passage.body } : null,
     audioId: question.audioId ?? passage?.audioId ?? null,
+    audioScript: passage?.transcript ?? null,
   };
 }
 
@@ -93,6 +96,7 @@ function toDbPracticeQuestion(question: DbQuestionListRow, passages: Map<string,
     choices: question.choices,
     passage: passage ? { id: passage.id, body: passage.body } : null,
     audioId: question.audio_id ?? passage?.audio_id ?? null,
+    audioScript: passage?.transcript ?? null,
   };
 }
 
@@ -101,7 +105,7 @@ async function fetchPassagesMap(groupIds: readonly string[]): Promise<Map<string
   if (groupIds.length === 0) return map;
   const service = createServiceClient();
   if (!service) return map;
-  const { data } = await service.from("passages").select("id, body, audio_id").in("id", [...groupIds]);
+  const { data } = await service.from("passages").select("id, body, audio_id, transcript").in("id", [...groupIds]);
   for (const row of (data ?? []) as DbPassageRow[]) {
     map.set(row.id, row);
   }

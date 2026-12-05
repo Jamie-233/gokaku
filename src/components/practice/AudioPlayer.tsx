@@ -2,7 +2,7 @@
 
 import { Pause, Play, RotateCcw, VolumeX } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 const SPEEDS = [1, 1.25, 0.75] as const;
 
@@ -12,34 +12,151 @@ function formatTime(seconds: number): string {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
 }
 
-export function AudioPlayer({ audioId }: { audioId: string }) {
+function parseSpokenLines(raw: string | null | undefined): string[] {
+  if (!raw) return [];
+  return raw
+    .split(/\r?\n/)
+    .map((line) =>
+      line
+        .replace(/^>\s*/, "")
+        .replace(/^[^：:]{1,12}[：:]/, "")
+        .replace(/\{([^|{}]+)\|([^|{}]+)\}/g, "$2")
+        .replace(/\[\[|\]\]/g, "")
+        .trim(),
+    )
+    .filter((line) => line.length > 0);
+}
+
+export function AudioPlayer({
+  audioId,
+  audioScript,
+}: {
+  audioId: string;
+  audioScript?: string | null;
+}) {
   const t = useTranslations("audio");
   const audioRef = useRef<HTMLAudioElement>(null);
+  const ttsIndexRef = useRef(0);
+  const ttsActiveRef = useRef(false);
+
   const [playing, setPlaying] = useState(false);
   const [current, setCurrent] = useState(0);
   const [duration, setDuration] = useState(0);
   const [speedIndex, setSpeedIndex] = useState(0);
-  const [unavailable, setUnavailable] = useState(false);
+  const [mode, setMode] = useState<"audio" | "tts" | "unavailable">("audio");
+  const [ttsLine, setTtsLine] = useState(0);
+
+  const spokenLines = useMemo(() => parseSpokenLines(audioScript), [audioScript]);
+
+  const stopTts = useCallback(() => {
+    ttsActiveRef.current = false;
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+  }, []);
+
+  useEffect(() => {
+    stopTts();
+    ttsIndexRef.current = 0;
+    const resetTimer = window.setTimeout(() => {
+      setPlaying(false);
+      setCurrent(0);
+      setDuration(0);
+      setTtsLine(0);
+      setMode("audio");
+    }, 0);
+    return () => {
+      window.clearTimeout(resetTimer);
+      stopTts();
+    };
+  }, [audioId, stopTts]);
 
   useEffect(() => {
     if (audioRef.current) audioRef.current.playbackRate = SPEEDS[speedIndex];
   }, [speedIndex]);
 
+  const speakFrom = useCallback(
+    (startIndex: number) => {
+      if (typeof window === "undefined" || !("speechSynthesis" in window) || spokenLines.length === 0) {
+        setMode("unavailable");
+        setPlaying(false);
+        return;
+      }
+      window.speechSynthesis.cancel();
+      ttsActiveRef.current = true;
+      setPlaying(true);
+
+      const speakNext = (idx: number) => {
+        if (!ttsActiveRef.current) return;
+        if (idx >= spokenLines.length) {
+          ttsActiveRef.current = false;
+          ttsIndexRef.current = 0;
+          setTtsLine(spokenLines.length);
+          setPlaying(false);
+          return;
+        }
+        ttsIndexRef.current = idx;
+        setTtsLine(idx + 1);
+        const utterance = new SpeechSynthesisUtterance(spokenLines[idx]);
+        utterance.lang = "ja-JP";
+        utterance.rate = SPEEDS[speedIndex];
+        utterance.onend = () => {
+          if (ttsActiveRef.current) speakNext(idx + 1);
+        };
+        utterance.onerror = () => {
+          ttsActiveRef.current = false;
+          setPlaying(false);
+        };
+        window.speechSynthesis.speak(utterance);
+      };
+
+      speakNext(startIndex);
+    },
+    [spokenLines, speedIndex],
+  );
+
+  const activateFallback = useCallback(
+    (autoPlay: boolean) => {
+      if (spokenLines.length > 0 && typeof window !== "undefined" && "speechSynthesis" in window) {
+        setMode("tts");
+        if (autoPlay) speakFrom(0);
+      } else {
+        setMode("unavailable");
+      }
+    },
+    [spokenLines.length, speakFrom],
+  );
+
   const toggle = () => {
+    if (mode === "tts") {
+      if (playing) {
+        stopTts();
+        setPlaying(false);
+      } else {
+        const startAt = ttsIndexRef.current >= spokenLines.length ? 0 : ttsIndexRef.current;
+        speakFrom(startAt);
+      }
+      return;
+    }
     const audio = audioRef.current;
     if (!audio) return;
-    if (audio.paused) void audio.play().catch(() => setUnavailable(true));
+    if (audio.paused) void audio.play().catch(() => activateFallback(true));
     else audio.pause();
   };
 
   const replay = () => {
+    if (mode === "tts") {
+      ttsIndexRef.current = 0;
+      speakFrom(0);
+      return;
+    }
     const audio = audioRef.current;
     if (!audio) return;
     audio.currentTime = 0;
-    void audio.play().catch(() => setUnavailable(true));
+    void audio.play().catch(() => activateFallback(true));
   };
 
-  if (unavailable) {
+  if (mode === "unavailable") {
     return (
       <div className="card flex items-center gap-3 p-4 text-[var(--text-muted)]">
         <VolumeX className="size-5" aria-hidden />
@@ -50,16 +167,19 @@ export function AudioPlayer({ audioId }: { audioId: string }) {
 
   return (
     <div className="card flex items-center gap-3 p-3">
-      <audio
-        ref={audioRef}
-        src={`/api/audio/${audioId}`}
-        preload="metadata"
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-        onTimeUpdate={(event) => setCurrent(event.currentTarget.currentTime)}
-        onLoadedMetadata={(event) => setDuration(event.currentTarget.duration)}
-        onError={() => setUnavailable(true)}
-      />
+      {mode === "audio" && (
+        <audio
+          key={audioId}
+          ref={audioRef}
+          src={`/api/audio/${audioId}`}
+          preload="metadata"
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          onTimeUpdate={(event) => setCurrent(event.currentTarget.currentTime)}
+          onLoadedMetadata={(event) => setDuration(event.currentTarget.duration)}
+          onError={() => activateFallback(false)}
+        />
+      )}
       <button
         type="button"
         onClick={toggle}
@@ -70,22 +190,45 @@ export function AudioPlayer({ audioId }: { audioId: string }) {
         {playing ? <Pause className="size-6" aria-hidden /> : <Play className="ms-0.5 size-6" aria-hidden />}
       </button>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <input
-          type="range"
-          min={0}
-          max={duration || 0}
-          step={0.1}
-          value={current}
-          aria-label={t("seek")}
-          onChange={(event) => {
-            const audio = audioRef.current;
-            if (audio) audio.currentTime = Number(event.target.value);
-          }}
-          className="h-2 w-full cursor-pointer accent-brand-500"
-        />
-        <span className="text-xs font-medium tabular-nums text-[var(--text-muted)]">
-          {formatTime(current)} / {formatTime(duration)}
-        </span>
+        {mode === "tts" ? (
+          <>
+            <input
+              type="range"
+              min={0}
+              max={spokenLines.length}
+              step={1}
+              value={ttsLine}
+              aria-label={t("seek")}
+              onChange={(event) => {
+                const target = Math.max(0, Math.min(spokenLines.length - 1, Number(event.target.value)));
+                speakFrom(target);
+              }}
+              className="h-2 w-full cursor-pointer accent-brand-500"
+            />
+            <span className="text-xs font-medium tabular-nums text-[var(--text-muted)]">
+              {ttsLine} / {spokenLines.length}
+            </span>
+          </>
+        ) : (
+          <>
+            <input
+              type="range"
+              min={0}
+              max={duration || 0}
+              step={0.1}
+              value={current}
+              aria-label={t("seek")}
+              onChange={(event) => {
+                const audio = audioRef.current;
+                if (audio) audio.currentTime = Number(event.target.value);
+              }}
+              className="h-2 w-full cursor-pointer accent-brand-500"
+            />
+            <span className="text-xs font-medium tabular-nums text-[var(--text-muted)]">
+              {formatTime(current)} / {formatTime(duration)}
+            </span>
+          </>
+        )}
       </div>
       <button
         type="button"

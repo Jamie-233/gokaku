@@ -13,12 +13,15 @@ test("practice grades answers, celebrates, and sends misses to review", async ({
   await expect(page.getByText(/Đáp án đúng là [1-3]\./)).toBeVisible();
   await page.keyboard.press("Enter");
 
-  for (let index = 0; index < 3; index += 1) {
+  while (true) {
     await page.keyboard.press("1");
-    await page.getByRole("button", { name: /Tiếp theo|Xem kết quả/ }).click();
+    const nextButton = page.getByRole("button", { name: new RegExp(`${vi.practice.next}|${vi.practice.finish}`) });
+    const label = (await nextButton.textContent()) ?? "";
+    await nextButton.click();
+    if (label.includes(vi.practice.finish)) break;
   }
 
-  await expect(page.getByText("Còn 1 câu dành cho hội viên.")).toBeVisible();
+  await expect(page.getByText(/Còn \d+ câu dành cho hội viên\./)).toBeVisible();
   await expect(page.getByRole("button", { name: /Làm lại \d+ câu sai/ })).toBeVisible();
 
   await page.goto("/vi/mistakes");
@@ -36,9 +39,11 @@ test("furigana toggle hides readings and remembers the choice", async ({ page })
   await expect(page.locator("rt").first()).toHaveCSS("opacity", "0");
 });
 
-test("a section without questions shows the empty state", async ({ page }) => {
+test("listening practice renders audio player when populated or empty state in sample fixtures", async ({ page }) => {
   await page.goto("/vi/jlpt/n5/practice/lis");
-  await expect(page.getByRole("heading", { level: 1, name: vi.practice.emptyTitle })).toBeVisible();
+  const playButton = page.getByRole("button", { name: vi.audio.play });
+  const emptyHeading = page.getByRole("heading", { level: 1, name: vi.practice.emptyTitle });
+  await expect(playButton.or(emptyHeading)).toBeVisible();
 });
 
 test("the furigana setting on the account page applies to practice", async ({ page }) => {

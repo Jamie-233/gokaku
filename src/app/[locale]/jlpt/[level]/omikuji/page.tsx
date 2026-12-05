@@ -47,6 +47,7 @@ export default async function OmikujiPage({ params }: PageProps<"/[locale]/jlpt/
         choices: question.choices,
         passage: question.passage?.body ?? null,
         audioId: question.audioId,
+        audioScript: question.audioScript ?? null,
         known: null,
       }))}
     />

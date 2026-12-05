@@ -221,7 +221,7 @@ export function PracticeSession({ questions: initialQuestions, exitHref, lockedC
             <Markup text={question.passage} className="mt-3 block text-lg leading-loose" />
           </details>
         )}
-        {question.audioId && <AudioPlayer audioId={question.audioId} />}
+        {question.audioId && <AudioPlayer audioId={question.audioId} audioScript={question.audioScript} />}
         {question.stem && <Markup text={question.stem} className="block text-xl leading-loose font-medium sm:text-2xl" />}
         <div className="flex flex-col gap-3">
           {question.choices.map((choice, index) => {
