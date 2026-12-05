@@ -129,7 +129,8 @@ function baseCheck(content: Content, base: Content): ContentError[] {
 export function collectAssetKeys(content: Content): AssetKey[] {
   const keys: AssetKey[] = [];
   for (const record of [...content.passages, ...content.questions]) {
-    if (record.audioId) keys.push({ key: `${record.audioId}.mp3`, ...record.source, column: "audio_id" });
+    const generated = "transcript" in record && record.transcript !== null;
+    if (record.audioId && !generated) keys.push({ key: `${record.audioId}.mp3`, ...record.source, column: "audio_id" });
     if (record.imageId) keys.push({ key: `${record.imageId}.png`, ...record.source, column: "image_id" });
   }
   return keys;

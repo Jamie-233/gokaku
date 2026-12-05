@@ -28,7 +28,7 @@
 
 ## 内容流程（题目更新）
 - 题目以仓库中的 CSV 为准。流程：修改 CSV → 提 PR → CI 校验 → 合并到 `main` → 自动导入生产数据库。
-- CI 校验（`pnpm validate:content`）至少检查：必填字段、`answer` 在 1～4、ID 格式和唯一性、`group_id` 指向的 passage 存在、引用的音频在 R2 中存在。校验失败不能合并。
+- CI 校验（`pnpm validate:content`）至少检查：必填字段、`answer` 在 1～4、ID 格式和唯一性、`group_id` 指向的 passage 存在、引用的音频在 R2 中存在（有 `transcript` 的听力组除外，它们的音频在合并后自动生成）。校验失败不能合并。
 - 导入（`pnpm import:questions`）按题目 ID 做 upsert，**不能删除后重建**。
 - 题目永不物理删除。不再使用的题设 `is_active = false`，以保证用户的做题记录、错题本和成绩不失效。
 - mp3 不提交到 Git，单独上传到 R2，文件名与 ID 对应。听力组（`transcript`）、阅读文章（`body`）、单词（读音）和词汇/语法例句的音频由 `pnpm generate:audio` 从数据库自动生成，规则集中在 `src/audio/`（话者标签、各级别停顿、键名）。键名：听力 `{audio_id 或 passage ID}.mp3`，阅读 `{passage ID}.mp3`，单词 `{词条 ID}.mp3`，例句 `{词条 ID}-EX{n}.mp3`。生成的对象带 `fingerprint` 元数据，脚本不变就不重新生成；后台手动上传的 mp3 带 `origin=manual`，不会被覆盖。

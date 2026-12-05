@@ -159,6 +159,31 @@ describe("checkAssets", () => {
     ]);
   });
 
+  it("does not require audio that is generated from a listening transcript", async () => {
+    const withTranscript = edit(
+      n5("passages"),
+      "id,body,audio_id,image_id,is_active\n",
+      "id,body,audio_id,image_id,is_active,transcript\n",
+    );
+    const scripted = edit(
+      n5("passages"),
+      ",,,true\nN5-LIS-G001,,N5-LIS-G001,,true",
+      ",,,true,\nN5-LIS-G001,,N5-LIS-G001,,true,男：おはよう。",
+      withTranscript,
+    );
+    const { content, errors } = validateContent(scripted);
+    expect(errors).toEqual([]);
+    const checked: string[] = [];
+    await checkAssets(content, {
+      exists: async (key) => {
+        checked.push(key);
+        return true;
+      },
+    });
+    expect(checked).not.toContain("N5-LIS-G001.mp3");
+    expect(checked).toContain("N5-LIS-0002.mp3");
+  });
+
   it("passes when every asset exists", async () => {
     const { content } = validateContent(valid);
     expect(await checkAssets(content, { exists: async () => true })).toEqual([]);
