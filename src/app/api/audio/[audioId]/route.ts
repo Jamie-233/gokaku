@@ -3,6 +3,7 @@ import { audioObjectKey, parseAudioId, type AudioRef } from "@/audio/keys";
 import { parseScope } from "@/domain/access";
 import { getSignedInUser, hasAccess } from "@/server/access";
 import { createServiceClient } from "@/server/admin";
+import { audioDelivery } from "@/server/audioCache";
 import { examAudioGate, studyAudioGate, type AudioGate } from "@/server/audioAccess";
 import { signR2GetUrl } from "@/server/r2Sign";
 
@@ -66,7 +67,8 @@ export async function GET(_request: Request, context: { params: Promise<{ audioI
     if (!allowed) return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }
 
-  const signedUrl = await signR2GetUrl(audioObjectKey(ref), 300);
+  const delivery = audioDelivery(new Date());
+  const signedUrl = await signR2GetUrl(audioObjectKey(ref), delivery.signed);
   if (!signedUrl) return NextResponse.json({ error: "audio_unavailable" }, { status: 503 });
-  return NextResponse.redirect(signedUrl, { status: 302, headers: { "Cache-Control": "private, no-store" } });
+  return NextResponse.redirect(signedUrl, { status: 302, headers: { "Cache-Control": delivery.redirectCacheControl } });
 }

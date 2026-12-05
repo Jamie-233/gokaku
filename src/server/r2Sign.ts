@@ -26,18 +26,26 @@ function objectUrl(config: R2SignConfig, key: string): string {
   return `https://${config.accountId}.r2.cloudflarestorage.com/${config.bucket}/${encodedKey}`;
 }
 
+export type SignedGet = { signedAt: Date; expiresSeconds: number; cacheControl: string };
+
+const MAX_PRESIGN_SECONDS = 7 * 24 * 3600;
+
+function amzDate(date: Date): string {
+  return date.toISOString().replace(/[:-]|\.\d{3}/g, "");
+}
+
 export async function signR2GetUrl(
   key: string,
-  expiresSeconds = 300,
+  { signedAt, expiresSeconds, cacheControl }: SignedGet,
   config: R2SignConfig | null = readR2SignConfig(),
 ): Promise<string | null> {
   if (!config) return null;
-  const ttl = Math.max(30, Math.min(3600, Math.floor(expiresSeconds)));
-  const client = createClient(config);
+  const ttl = Math.max(30, Math.min(MAX_PRESIGN_SECONDS, Math.floor(expiresSeconds)));
   const url = new URL(objectUrl(config, key));
   url.searchParams.set("X-Amz-Expires", String(ttl));
-  const signed = await client.sign(new Request(url.toString(), { method: "GET" }), {
-    aws: { signQuery: true },
+  url.searchParams.set("response-cache-control", cacheControl);
+  const signed = await createClient(config).sign(new Request(url.toString(), { method: "GET" }), {
+    aws: { signQuery: true, datetime: amzDate(signedAt) },
   });
   return signed.url;
 }

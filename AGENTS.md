@@ -14,7 +14,7 @@
 - Next.js（App Router）+ TypeScript（strict）+ Tailwind CSS
 - 多语言：next-intl，路由形如 `/[locale]/jlpt/[level]/...`，locale 取自 `src/i18n/languages.ts`
 - 数据库和认证：Supabase（Postgres + Auth：Google、Facebook、邮箱验证码）
-- 音频存储：Cloudflare R2。付费音频只通过有时效的签名 URL 提供。
+- 音频存储：Cloudflare R2。付费音频只通过有时效的签名 URL 提供。`/api/audio/[audioId]` 每次都做权限检查，签名时间按整点对齐（`src/server/audioCache.ts`），同一小时内签出相同的 URL，浏览器缓存 302 到整点、缓存音频 2 小时，重播不重复下载。
 - 支付：Stripe（Checkout + Webhook）。权限只由 webhook 写入，前端不能直接改。
 - 部署：Vercel。函数区域在 `vercel.json` 固定为 `hnd1`（东京），与 Supabase（ap-northeast-1）同区，不要删除。DNS 在 Cloudflare，记录设为 DNS only（灰色云朵）。
 
