@@ -147,16 +147,16 @@ export function PricingGrid({
               </div>
 
               <div className="flex flex-col gap-1">
-                <div className="flex items-baseline gap-2">
+                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                   {plan.compareAtAmount && plan.compareAtAmount > plan.amount && (
-                    <span className="text-lg font-bold text-ink-400 line-through tabular-nums">
+                    <span className="text-lg font-bold text-[var(--text-muted)] line-through tabular-nums">
                       {formatMoney(plan.compareAtAmount, plan.currency, locale)}
                     </span>
                   )}
-                  <span className="font-[family-name:var(--font-heading)] text-4xl font-extrabold tabular-nums">
+                  <span className="font-[family-name:var(--font-heading)] text-3xl font-extrabold tabular-nums sm:text-4xl">
                     {formatMoney(plan.amount, plan.currency, locale)}
                   </span>
-                  <span className="text-sm font-semibold text-ink-500">
+                  <span className="text-sm font-semibold text-[var(--text-muted)]">
                     {plan.interval === "month"
                       ? t("perMonth")
                       : plan.interval === "year"
@@ -165,17 +165,17 @@ export function PricingGrid({
                   </span>
                 </div>
                 {perMonthApprox && (
-                  <p className="flex items-center gap-2 text-xs font-semibold text-ink-600">
+                  <p className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[var(--text-secondary)]">
                     <span>{t("approxPerMonth", { price: perMonthApprox })}</span>
                     {savings && (
-                      <span className="rounded-md border border-ink-900 bg-success-50 px-1.5 py-0.5 font-bold text-success-600">
+                      <span className="rounded-md border border-[var(--border-strong)] bg-success-500/15 px-1.5 py-0.5 font-bold text-success-600 dark:text-success-500">
                         {t("savePercent", { percent: savings })}
                       </span>
                     )}
                   </p>
                 )}
                 {isLifetime && plan.earlyBirdLimit && (
-                  <p className="text-xs font-bold text-brand-700">
+                  <p className="text-xs font-bold text-brand-500">
                     {t("earlyBirdRemaining", {
                       claimed: Math.min(lifetimeClaims, plan.earlyBirdLimit),
                       limit: plan.earlyBirdLimit,
@@ -197,7 +197,7 @@ export function PricingGrid({
 
               <div className="mt-auto pt-2">
                 {isCurrentLifetime ? (
-                  <div className="flex h-13 w-full items-center justify-center rounded-2xl border-2 border-ink-900 bg-success-50 font-bold text-success-600">
+                  <div className="flex h-13 w-full items-center justify-center rounded-2xl border border-success-500/40 bg-success-500/15 font-bold text-success-600 dark:text-success-500">
                     {t("ctaActive")}
                   </div>
                 ) : isCurrentSubscription && membership.hasCustomer ? (
@@ -205,7 +205,7 @@ export function PricingGrid({
                     type="button"
                     disabled={isPending}
                     onClick={launchPortal}
-                    className="pressable pop flex h-13 w-full items-center justify-center rounded-2xl bg-white font-bold text-ink-900 disabled:opacity-60"
+                    className="pressable pop flex h-13 w-full items-center justify-center rounded-2xl bg-[var(--surface-card)] font-bold text-[var(--text-primary)] disabled:opacity-60"
                   >
                     {t("ctaManage")}
                   </button>
@@ -213,7 +213,7 @@ export function PricingGrid({
                   <button
                     type="button"
                     disabled
-                    className="flex h-13 w-full items-center justify-center rounded-2xl border-2 border-ink-900 bg-ink-100 font-bold text-ink-500 opacity-70"
+                    className="flex h-13 w-full items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] font-bold text-[var(--text-muted)] opacity-75"
                   >
                     {isLifetime ? t("ctaLifetime") : t("ctaSubscribe")}
                   </button>
@@ -221,7 +221,9 @@ export function PricingGrid({
                   <Link
                     href="/account"
                     className={`pressable pop flex h-13 w-full items-center justify-center rounded-2xl font-bold ${
-                      isAnnual || isLifetime ? "bg-brand-500 text-white" : "bg-white text-ink-900 hover:bg-pop-yellow"
+                      isAnnual || isLifetime
+                        ? "bg-brand-500 text-white"
+                        : "bg-[var(--surface-card)] text-[var(--text-primary)] hover:bg-[var(--highlight-bg)]"
                     }`}
                   >
                     {t("ctaSignIn")}
@@ -232,7 +234,9 @@ export function PricingGrid({
                     disabled={isPending}
                     onClick={() => launchCheckout(plan.priceId!)}
                     className={`pressable pop flex h-13 w-full items-center justify-center rounded-2xl font-bold disabled:opacity-60 ${
-                      isAnnual || isLifetime ? "bg-brand-500 text-white" : "bg-white text-ink-900 hover:bg-pop-yellow"
+                      isAnnual || isLifetime
+                        ? "bg-brand-500 text-white"
+                        : "bg-[var(--surface-card)] text-[var(--text-primary)] hover:bg-[var(--highlight-bg)]"
                     }`}
                   >
                     {pendingId === plan.priceId

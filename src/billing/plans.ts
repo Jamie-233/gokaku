@@ -4,6 +4,8 @@ export type PlanTier = "monthly" | "annual" | "lifetime";
 
 export type BillingMode = "subscription" | "payment";
 
+export type SupportedCurrency = "usd" | "jpy" | "cny" | "vnd";
+
 export type DisplayPlan = {
   id: string;
   priceId: string | null;
@@ -33,48 +35,76 @@ const TIER_ORDER: Record<PlanTier, number> = {
   lifetime: 2,
 };
 
+const LOCALE_CURRENCY: Record<string, SupportedCurrency> = {
+  en: "usd",
+  ja: "jpy",
+  zh: "cny",
+  vi: "vnd",
+};
+
 const ZERO_DECIMAL_CURRENCIES = new Set([
   "bif", "clp", "djf", "gnf", "jpy", "kmf", "krw", "mga", "pyg", "rwf", "ugx", "vnd", "vuv", "xaf", "xof", "xpf",
 ]);
 
-export const PREVIEW_PLANS: readonly DisplayPlan[] = [
-  {
-    id: "preview-monthly",
-    priceId: null,
-    tier: "monthly",
-    scope: "all",
-    mode: "subscription",
-    amount: 799,
-    compareAtAmount: null,
-    currency: "usd",
-    interval: "month",
-    earlyBirdLimit: null,
-  },
-  {
-    id: "preview-annual",
-    priceId: null,
-    tier: "annual",
-    scope: "all",
-    mode: "subscription",
-    amount: 4900,
-    compareAtAmount: null,
-    currency: "usd",
-    interval: "year",
-    earlyBirdLimit: null,
-  },
-  {
-    id: "preview-lifetime",
-    priceId: null,
-    tier: "lifetime",
-    scope: "all",
-    mode: "payment",
-    amount: 5900,
-    compareAtAmount: 11900,
-    currency: "usd",
-    interval: null,
-    earlyBirdLimit: 100,
-  },
-];
+const PREVIEW_CATALOG: Record<
+  SupportedCurrency,
+  { monthly: number; annual: number; lifetime: number; lifetimeCompareAt: number }
+> = {
+  usd: { monthly: 799, annual: 4900, lifetime: 5900, lifetimeCompareAt: 11900 },
+  jpy: { monthly: 1200, annual: 7400, lifetime: 8800, lifetimeCompareAt: 17800 },
+  cny: { monthly: 5800, annual: 34800, lifetime: 42800, lifetimeCompareAt: 85800 },
+  vnd: { monthly: 199000, annual: 1199000, lifetime: 1490000, lifetimeCompareAt: 2990000 },
+};
+
+export function currencyForLocale(locale: string): SupportedCurrency {
+  const base = locale.toLowerCase().split("-")[0] ?? "en";
+  return LOCALE_CURRENCY[base] ?? "usd";
+}
+
+export function previewPlansForLocale(locale: string): DisplayPlan[] {
+  const currency = currencyForLocale(locale);
+  const amounts = PREVIEW_CATALOG[currency];
+  return [
+    {
+      id: `preview-${currency}-monthly`,
+      priceId: null,
+      tier: "monthly",
+      scope: "all",
+      mode: "subscription",
+      amount: amounts.monthly,
+      compareAtAmount: null,
+      currency,
+      interval: "month",
+      earlyBirdLimit: null,
+    },
+    {
+      id: `preview-${currency}-annual`,
+      priceId: null,
+      tier: "annual",
+      scope: "all",
+      mode: "subscription",
+      amount: amounts.annual,
+      compareAtAmount: null,
+      currency,
+      interval: "year",
+      earlyBirdLimit: null,
+    },
+    {
+      id: `preview-${currency}-lifetime`,
+      priceId: null,
+      tier: "lifetime",
+      scope: "all",
+      mode: "payment",
+      amount: amounts.lifetime,
+      compareAtAmount: amounts.lifetimeCompareAt,
+      currency,
+      interval: null,
+      earlyBirdLimit: 100,
+    },
+  ];
+}
+
+export const PREVIEW_PLANS: readonly DisplayPlan[] = previewPlansForLocale("en");
 
 function parsePositiveInt(raw: string | undefined): number | null {
   if (!raw || !/^[1-9][0-9]*$/.test(raw.trim())) return null;
@@ -120,6 +150,26 @@ export function parseStripePrices(rawPrices: readonly RawStripePrice[]): Display
     });
   }
   return plans.sort((a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier] || a.amount - b.amount);
+}
+
+export function selectPlansForLocale(plans: readonly DisplayPlan[], locale: string): DisplayPlan[] {
+  const preferred = currencyForLocale(locale);
+  const byCurrency = (currency: string) => plans.filter((plan) => plan.currency === currency);
+  const candidates = byCurrency(preferred).length > 0
+    ? byCurrency(preferred)
+    : byCurrency("usd").length > 0
+      ? byCurrency("usd")
+      : plans.length > 0
+        ? byCurrency(plans[0].currency)
+        : [];
+  const seen = new Set<PlanTier>();
+  const picked: DisplayPlan[] = [];
+  for (const plan of candidates) {
+    if (seen.has(plan.tier)) continue;
+    seen.add(plan.tier);
+    picked.push(plan);
+  }
+  return picked.sort((a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier]);
 }
 
 export function formatMoney(amount: number, currency: string, locale: string): string {

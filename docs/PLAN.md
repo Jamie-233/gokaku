@@ -57,10 +57,11 @@
 ## 付费
 
 - 商品和价格只在 Stripe Dashboard 中维护，代码不保存 Price ID。每个 Price 在 metadata 里写 `scope`（全站通行证为 `all`，也兼容 `level:n3`、`mock:n3-01`），可选写 `plan`（`monthly` / `annual` / `lifetime`）、`compare_at_amount`（划线原价，最小货币单位）和 `early_bird_limit`（早鸟名额上限）。
-- 推荐三档全站通行证（`scope = all`）：
-  - 月度冲刺（Monthly Sprint）：`$7.99 / 月`（按月自动续费，考前 1～2 个月冲刺，随时取消）。
-  - 年度会员（Annual Pro，推荐）：`$49 / 年`（按年自动续费）。
-  - 终身买断（Lifetime Pass）：原价 `$119`，早鸟价 `$59`（一次性付款，`expires_at` 为 null）。
+- 三档全站通行证（`scope = all`，按界面语言自动切换本地币种并在 Stripe Checkout 按同币种结算，未建币种时回退 USD）：
+  - **USD（en）**：月度冲刺 `$7.99 / 月` · 年度会员 `$49 / 年` · 终身买断早鸟 `$59`（原价 `$119`）。
+  - **JPY（ja）**：月度冲刺 `¥1,200 / 月` · 年度会员 `¥7,400 / 年` · 终身买断早鸟 `¥8,800`（原价 `¥17,800`）。
+  - **CNY（zh）**：月度冲刺 `¥58 / 月` · 年度会员 `¥348 / 年` · 终身买断早鸟 `¥428`（原价 `¥858`）。
+  - **VND（vi）**：月度冲刺 `199,000₫ / 月` · 年度会员 `1,199,000₫ / 年` · 终身买断早鸟 `1,490,000₫`（原价 `2,990,000₫`）。
 - 订阅型 Price 对应会员，`expires_at` 取订阅当前周期结束时间，续费和取消由 webhook 更新；订阅管理通过 Stripe Customer Portal 提供。一次性 Price 对应买断，`expires_at` 为 null。
 - `/pricing` 从 Stripe 读取带有效 `scope` metadata 的有效 Price 列表来展示，并支持 Stripe Checkout（含卡、Apple Pay、Google Pay）。
 - webhook（`/api/stripe/webhook`）校验签名，按 event ID 在 `stripe_events` 表幂等处理。Preview 环境只用测试模式密钥。

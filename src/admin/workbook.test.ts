@@ -63,4 +63,24 @@ describe("convertWorkbookToSnapshot", () => {
     expect(validated.content.passages.find((p) => p.id === "N3-LIS-G001")?.transcript).toBe("駅のホームで話しています。");
     expect(validated.content.mockEntries).toHaveLength(2);
   });
+
+  it("detects single-sheet workbooks named Sheet1 by header columns and normalizes half-width parentheses", () => {
+    const result = convertWorkbookToSnapshot(
+      [
+        {
+          name: "Sheet1",
+          rows: [
+            ["编号", "题型", "题干", "选项1", "选项2", "选项3", "选项4", "答案", "解析(中文)", "解析(越南语)", "解析(英文)", "免费"],
+            ["N2-VOC-0099", "漢字読み", "[[詳細]]を読む。", "しょうさい", "しょさい", "そうさい", "しょうせい", "1", "读しょうさい。", "Đọc là しょうさい.", "Read しょうさい.", "是"],
+          ],
+        },
+      ],
+      "n2",
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const validated = validateContent(result.snapshot);
+    expect(validated.errors).toEqual([]);
+    expect(validated.content.questions).toHaveLength(1);
+  });
 });

@@ -45,10 +45,11 @@ function readZipEntries(buffer: Buffer): Map<string, Buffer> {
     const localExtraLength = buffer.readUInt16LE(localHeaderOffset + 28);
     const dataStart = localHeaderOffset + 30 + localNameLength + localExtraLength;
     const raw = buffer.subarray(dataStart, dataStart + compressedSize);
+    const normalizedName = name.replace(/\\/g, "/").replace(/^\/+/, "").toLowerCase();
     if (method === 0) {
-      entries.set(name, raw);
+      entries.set(normalizedName, raw);
     } else if (method === 8) {
-      entries.set(name, inflateRawSync(raw));
+      entries.set(normalizedName, inflateRawSync(raw));
     } else {
       throw new Error(`unsupported zip compression method ${method}`);
     }
@@ -71,8 +72,9 @@ function decodeXmlEntities(text: string): string {
 
 function readAttr(tag: string, name: string): string | null {
   const escaped = name.replace(":", "\\:");
-  const match = new RegExp(`\\b${escaped}="([^"]*)"`).exec(tag);
-  return match ? decodeXmlEntities(match[1]) : null;
+  const match = new RegExp(`(?:^|\\s)${escaped}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`).exec(tag);
+  if (!match) return null;
+  return decodeXmlEntities(match[1] ?? match[2] ?? "");
 }
 
 function columnLettersToIndex(letters: string): number {
@@ -85,7 +87,7 @@ function columnLettersToIndex(letters: string): number {
 
 function extractTextNodes(xml: string): string {
   const parts: string[] = [];
-  const pattern = /<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g;
+  const pattern = /<(?:[a-zA-Z0-9_]+:)?t(?:\s[^>]*)?>([\s\S]*?)<\/(?:[a-zA-Z0-9_]+:)?t>/g;
   let match: RegExpExecArray | null;
   while ((match = pattern.exec(xml)) !== null) {
     parts.push(decodeXmlEntities(match[1]));
@@ -95,7 +97,7 @@ function extractTextNodes(xml: string): string {
 
 function parseSharedStrings(xml: string): string[] {
   const strings: string[] = [];
-  const pattern = /<si\b[^>]*>([\s\S]*?)<\/si>/g;
+  const pattern = /<(?:[a-zA-Z0-9_]+:)?si\b[^>]*>([\s\S]*?)<\/(?:[a-zA-Z0-9_]+:)?si>/g;
   let match: RegExpExecArray | null;
   while ((match = pattern.exec(xml)) !== null) {
     strings.push(extractTextNodes(match[1]));
@@ -105,12 +107,12 @@ function parseSharedStrings(xml: string): string[] {
 
 function parseSheetRows(xml: string, sharedStrings: readonly string[]): string[][] {
   const rows: string[][] = [];
-  const rowPattern = /<row\b[^>]*>([\s\S]*?)<\/row>/g;
+  const rowPattern = /<(?:[a-zA-Z0-9_]+:)?row\b[^>]*>([\s\S]*?)<\/(?:[a-zA-Z0-9_]+:)?row>/g;
   let rowMatch: RegExpExecArray | null;
 
   while ((rowMatch = rowPattern.exec(xml)) !== null) {
     const cells: string[] = [];
-    const cellPattern = /<c\b([^>]*)(?:\/>|>([\s\S]*?)<\/c>)/g;
+    const cellPattern = /<(?:[a-zA-Z0-9_]+:)?c\b([^>]*)(?:\/>|>([\s\S]*?)<\/(?:[a-zA-Z0-9_]+:)?c>)/g;
     let cellMatch: RegExpExecArray | null;
     let fallbackIndex = 0;
 
@@ -118,7 +120,7 @@ function parseSheetRows(xml: string, sharedStrings: readonly string[]): string[]
       const attrs = cellMatch[1];
       const inner = cellMatch[2] ?? "";
       const ref = readAttr(attrs, "r");
-      const letters = ref ? /^([A-Z]+)/.exec(ref)?.[1] : null;
+      const letters = ref ? /^([A-Z]+)/i.exec(ref)?.[1]?.toUpperCase() : null;
       const colIndex = letters ? columnLettersToIndex(letters) : fallbackIndex;
       fallbackIndex = colIndex + 1;
 
@@ -127,7 +129,7 @@ function parseSheetRows(xml: string, sharedStrings: readonly string[]): string[]
       if (cellType === "inlineStr") {
         value = extractTextNodes(inner);
       } else {
-        const vMatch = /<v>([\s\S]*?)<\/v>/.exec(inner);
+        const vMatch = /<(?:[a-zA-Z0-9_]+:)?v(?:\s[^>]*)?>([\s\S]*?)<\/(?:[a-zA-Z0-9_]+:)?v>/.exec(inner);
         const raw = vMatch ? decodeXmlEntities(vMatch[1]) : "";
         if (cellType === "s") {
           const idx = Number.parseInt(raw, 10);
@@ -151,8 +153,15 @@ function parseSheetRows(xml: string, sharedStrings: readonly string[]): string[]
 }
 
 function resolveSheetPath(target: string): string {
-  const clean = target.replace(/^\/+/, "");
-  return clean.startsWith("xl/") ? clean : `xl/${clean}`;
+  const clean = target.replace(/\\/g, "/").replace(/^\/+/, "");
+  const segments = (clean.startsWith("xl/") ? clean : `xl/${clean}`).split("/");
+  const resolved: string[] = [];
+  for (const segment of segments) {
+    if (!segment || segment === ".") continue;
+    if (segment === "..") resolved.pop();
+    else resolved.push(segment);
+  }
+  return resolved.join("/").toLowerCase();
 }
 
 export function parseXlsx(input: ArrayBuffer | Uint8Array): WorkbookSheet[] {
@@ -163,11 +172,11 @@ export function parseXlsx(input: ArrayBuffer | Uint8Array): WorkbookSheet[] {
   const relsXml = entries.get("xl/_rels/workbook.xml.rels")?.toString("utf8");
   if (!workbookXml || !relsXml) throw new Error("missing workbook metadata");
 
-  const sharedStringsXml = entries.get("xl/sharedStrings.xml")?.toString("utf8");
+  const sharedStringsXml = entries.get("xl/sharedstrings.xml")?.toString("utf8");
   const sharedStrings = sharedStringsXml ? parseSharedStrings(sharedStringsXml) : [];
 
   const relMap = new Map<string, string>();
-  const relPattern = /<Relationship\b([^>]*)\/?>/g;
+  const relPattern = /<(?:[a-zA-Z0-9_]+:)?Relationship\b([^>]*)\/?>/g;
   let relMatch: RegExpExecArray | null;
   while ((relMatch = relPattern.exec(relsXml)) !== null) {
     const id = readAttr(relMatch[1], "Id");
@@ -176,7 +185,7 @@ export function parseXlsx(input: ArrayBuffer | Uint8Array): WorkbookSheet[] {
   }
 
   const sheets: WorkbookSheet[] = [];
-  const sheetPattern = /<sheet\b([^>]*)\/?>/g;
+  const sheetPattern = /<(?:[a-zA-Z0-9_]+:)?sheet\b([^>]*)\/?>/g;
   let sheetMatch: RegExpExecArray | null;
   while ((sheetMatch = sheetPattern.exec(workbookXml)) !== null) {
     const name = readAttr(sheetMatch[1], "name");

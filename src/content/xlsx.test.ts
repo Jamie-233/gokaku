@@ -83,4 +83,15 @@ describe("parseXlsx", () => {
       },
     ]);
   });
+
+  it("parses namespace-prefixed XML and case-insensitive sharedStrings paths", () => {
+    const xlsx = buildTestZip({
+      "xl/workbook.xml": `<x:workbook xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><x:sheets><x:sheet name='Sheet1' sheetId='1' r:id='rId1'/></x:sheets></x:workbook>`,
+      "xl/_rels/workbook.xml.rels": `<Relationships><Relationship Id="rId1" Target="/xl/worksheets/Sheet1.xml"/></Relationships>`,
+      "xl/sharedstrings.xml": `<x:sst><x:si><x:t>题干</x:t></x:si></x:sst>`,
+      "xl/worksheets/Sheet1.xml": `<x:worksheet><x:sheetData><x:row r="1"><x:c r="A1" t="s"><x:v>0</x:v></x:c></x:row></x:sheetData></x:worksheet>`,
+    });
+
+    expect(parseXlsx(xlsx)).toEqual([{ name: "Sheet1", rows: [["题干"]] }]);
+  });
 });

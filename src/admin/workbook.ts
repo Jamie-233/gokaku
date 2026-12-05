@@ -11,11 +11,13 @@ const QUESTION_SHEET_NAMES = new Set(["题目", "questions", "question"]);
 const PASSAGE_SHEET_NAMES = new Set(["文章", "passages", "passage"]);
 const MOCK_SHEET_NAMES = new Set(["模拟考试", "mocks", "mock"]);
 
+function normalizeTypeLabel(value: string): string {
+  return value.trim().replace(/（/g, "(").replace(/）/g, ")").replace(/\s+/g, "");
+}
+
 const QUESTION_TYPE_BY_LABEL = new Map<string, QuestionType>([
-  ...Object.entries(QUESTION_TYPES).map(([code, def]) => [def.name, code as QuestionType] as const),
-  ["統合理解（読解）", "integrated_reading"],
+  ...Object.entries(QUESTION_TYPES).map(([code, def]) => [normalizeTypeLabel(def.name), code as QuestionType] as const),
   ["統合理解(読解)", "integrated_reading"],
-  ["統合理解（聴解）", "integrated_listening"],
   ["統合理解(聴解)", "integrated_listening"],
 ]);
 
@@ -60,7 +62,7 @@ function parseBoolFlag(raw: string, fallback: boolean): string {
 function resolveQuestionType(raw: string): QuestionType | null {
   const direct = parseQuestionType(raw.trim());
   if (direct) return direct;
-  return QUESTION_TYPE_BY_LABEL.get(raw.trim()) ?? null;
+  return QUESTION_TYPE_BY_LABEL.get(normalizeTypeLabel(raw)) ?? null;
 }
 
 function inferLevel(rawLevel: string, id: string, fallback: Level | null): Level | null {
@@ -84,16 +86,30 @@ function normalizeMockId(raw: string, level: Level): string {
   return trimmed;
 }
 
+function looksLikeQuestionSheet(sheet: WorkbookSheet): boolean {
+  const header = sheet.rows[0];
+  if (!header) return false;
+  const hasStem = findColumn(header, ["stem", "题干"]) >= 0;
+  const hasAnswerOrChoice = findColumn(header, ["answer", "答案", "choice_1", "选项1"]) >= 0;
+  return hasStem && hasAnswerOrChoice;
+}
+
 export function convertWorkbookToSnapshot(
   sheets: readonly WorkbookSheet[],
   fallbackLevel: Level | null,
 ): WorkbookConversionResult {
-  const questionSheet = sheets.find((sheet) => QUESTION_SHEET_NAMES.has(sheet.name.trim().toLowerCase()));
   const passageSheet = sheets.find((sheet) => PASSAGE_SHEET_NAMES.has(sheet.name.trim().toLowerCase()));
   const mockSheet = sheets.find((sheet) => MOCK_SHEET_NAMES.has(sheet.name.trim().toLowerCase()));
+  const questionSheet =
+    sheets.find((sheet) => QUESTION_SHEET_NAMES.has(sheet.name.trim().toLowerCase())) ??
+    sheets.find((sheet) => sheet !== passageSheet && sheet !== mockSheet && looksLikeQuestionSheet(sheet));
 
   if (!questionSheet && !passageSheet && !mockSheet) {
-    return { ok: false, error: "missing_sheets" };
+    const names = sheets.map((sheet) => sheet.name).join("、") || "(空)";
+    return {
+      ok: false,
+      error: `未找到有效工作表（当前工作表：${names}；需要「题目 / 文章 / 模拟考试」或含「题干 + 答案」列的表头）`,
+    };
   }
 
   const questionBuckets = new Map<string, string[][]>();
@@ -119,7 +135,7 @@ export function convertWorkbookToSnapshot(
       const id = readCell(row, cId);
       if (!id) continue;
       const level = inferLevel(readCell(row, cLevel), id, fallbackLevel);
-      if (!level) return { ok: false, error: `missing_level:${id}` };
+      if (!level) return { ok: false, error: `文章行 ${id} 缺少级别，请在表单选择默认级别或填写「级别」列` };
       const bucket = passageBuckets.get(level) ?? [];
       bucket.push([
         id,
@@ -160,11 +176,16 @@ export function convertWorkbookToSnapshot(
       const id = readCell(row, cId);
       if (!id) continue;
       const level = inferLevel(readCell(row, cLevel), id, fallbackLevel);
-      if (!level) return { ok: false, error: `missing_level:${id}` };
+      if (!level) return { ok: false, error: `题目行 ${id} 缺少级别，请在表单选择默认级别或填写「级别」列` };
       const rawType = readCell(row, cType);
       const mappedType = resolveQuestionType(rawType);
       const section = inferSection(id, mappedType);
-      if (!section) return { ok: false, error: `missing_section:${id}` };
+      if (!section) {
+        return {
+          ok: false,
+          error: `题目行 ${id} 无法识别题型「${rawType || "(空)"}」或科目（请使用标准题型代码或标准编号如 N2-VOC-0001）`,
+        };
+      }
 
       const groupId = readCell(row, cGroupId);
       let groupOrder = readCell(row, cGroupOrder);
@@ -213,7 +234,7 @@ export function convertWorkbookToSnapshot(
       const rawMockId = readCell(row, cMockId);
       if (!questionId && !rawMockId) continue;
       const level = inferLevel(readCell(row, cLevel), questionId, fallbackLevel);
-      if (!level) return { ok: false, error: `missing_level:${questionId || rawMockId}` };
+      if (!level) return { ok: false, error: `模拟考试行 ${questionId || rawMockId} 缺少级别` };
       const bucket = mockBuckets.get(level) ?? [];
       bucket.push([normalizeMockId(rawMockId, level), readCell(row, cPosition), questionId]);
       mockBuckets.set(level, bucket);
@@ -255,6 +276,6 @@ export function convertWorkbookToSnapshot(
     snapshot.set(`content/jlpt/${level}/mocks.csv`, toCsv(["mock_id", "position", "question_id"], rows));
   }
 
-  if (snapshot.size === 0) return { ok: false, error: "empty_workbook" };
+  if (snapshot.size === 0) return { ok: false, error: "工作表中没有可导入的数据行" };
   return { ok: true, snapshot, summary: { questions: questionCount, passages: passageCount, mocks: mockCount } };
 }

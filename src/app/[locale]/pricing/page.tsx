@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { PREVIEW_PLANS } from "@/billing/plans";
+import { previewPlansForLocale, selectPlansForLocale } from "@/billing/plans";
 import { listStripePlans } from "@/billing/stripe";
 import { PricingGrid, type MembershipSummary } from "@/components/PricingGrid";
 import { resolveLocale } from "@/i18n/locale";
@@ -44,7 +44,7 @@ export default async function PricingPage({
   params,
   searchParams,
 }: PageProps<"/[locale]/pricing">) {
-  await resolveLocale(params);
+  const locale = await resolveLocale(params);
   const { checkout } = await searchParams;
   const [livePlans, user, lifetimeClaims] = await Promise.all([
     listStripePlans(),
@@ -52,8 +52,9 @@ export default async function PricingPage({
     countLifetimeClaims(),
   ]);
   const entitlements = user ? await listUserEntitlements(user.id) : [];
-  const hasLivePlans = Boolean(livePlans && livePlans.length > 0);
-  const plans = hasLivePlans && livePlans ? livePlans : PREVIEW_PLANS;
+  const selectedLive = livePlans ? selectPlansForLocale(livePlans, locale) : [];
+  const hasLivePlans = selectedLive.length > 0;
+  const plans = hasLivePlans ? selectedLive : previewPlansForLocale(locale);
   const checkoutStatus =
     checkout === "success" ? "success" : checkout === "canceled" ? "canceled" : null;
 

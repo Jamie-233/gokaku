@@ -58,7 +58,9 @@ export async function importContent(formData: FormData): Promise<ImportReport> {
     try {
       const sheets = parseXlsx(await xlsxFile.arrayBuffer());
       const converted = convertWorkbookToSnapshot(sheets, level);
-      if (!converted.ok) return { ok: false, reason: "invalidWorkbook" };
+      if (!converted.ok) {
+        return { ok: false, reason: "invalid", total: 1, errors: [converted.error] };
+      }
       snapshot = converted.snapshot;
     } catch {
       return { ok: false, reason: "invalidWorkbook" };
