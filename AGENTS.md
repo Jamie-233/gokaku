@@ -100,11 +100,12 @@
   - `.github/workflows/ci.yml`：每个 PR 和推送都跑 lint、typecheck、test、内容校验、build，不通过就不能合并（在仓库设置里开启 branch protection）
   - `.github/workflows/db-migrate.yml`：`supabase/migrations/` 有变更并合并到 `main` 时，自动执行 `supabase db push` 到生产库
   - `.github/workflows/content-import.yml`：`content/` 有变更并合并到 `main` 时，自动执行 `pnpm import:questions` 导入生产库
+  - `.github/workflows/audio-generate.yml`：内容导入成功后、每天一次（UTC 18:30）以及手动触发（可填 ID）时执行 `pnpm generate:audio --upload`，只生成缺失或脚本变化的音频
 - **环境变量**：
   - 运行时变量放在 Vercel 的 Environment Variables 里，Production 和 Preview 分开设置
-  - CI 用的密钥放在 GitHub Secrets 里：`R2_ACCOUNT_ID`、`R2_ACCESS_KEY_ID`、`R2_SECRET_ACCESS_KEY`、`R2_BUCKET`（内容校验）；`SUPABASE_ACCESS_TOKEN`、`SUPABASE_DB_PASSWORD`、`SUPABASE_PROJECT_REF`（migration）；`SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`（内容导入）。migration 和导入的 job 使用 GitHub 的 `production` environment
+  - CI 用的密钥放在 GitHub Secrets 里：`R2_ACCOUNT_ID`、`R2_ACCESS_KEY_ID`、`R2_SECRET_ACCESS_KEY`、`R2_BUCKET`（内容校验）；`SUPABASE_ACCESS_TOKEN`、`SUPABASE_DB_PASSWORD`、`SUPABASE_PROJECT_REF`（migration）；`SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`（内容导入）；`GOOGLE_TTS_API_KEY`（音频生成，另需上面的 R2 和 Supabase 密钥）。migration、导入和音频生成的 job 使用 GitHub 的 `production` environment
   - 运行时变量见 `.env.example`
-  - `GOOGLE_TTS_API_KEY` 只在本地生成听力音频时使用，不放进 Vercel 和 GitHub Secrets
+  - `GOOGLE_TTS_API_KEY` 只用于生成音频：放在 GitHub 的 `production` environment secret 和本地 `.env.local`，不放进 Vercel
   - 仓库里只提交 `.env.example`（列出变量名，不含值）
 - **Preview 环境**用 Stripe 测试模式的密钥，绝不能连生产支付。
 - 新增环境变量时，同步更新 `.env.example` 和本文件。
