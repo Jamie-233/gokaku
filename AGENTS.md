@@ -31,7 +31,7 @@
 - CI 校验（`pnpm validate:content`）至少检查：必填字段、`answer` 在 1～4、ID 格式和唯一性、`group_id` 指向的 passage 存在、引用的音频在 R2 中存在。校验失败不能合并。
 - 导入（`pnpm import:questions`）按题目 ID 做 upsert，**不能删除后重建**。
 - 题目永不物理删除。不再使用的题设 `is_active = false`，以保证用户的做题记录、错题本和成绩不失效。
-- mp3 不提交到 Git，单独上传到 R2，文件名与 ID 对应。
+- mp3 不提交到 Git，单独上传到 R2，文件名与 ID 对应。听力音频由 `pnpm generate:listening-audio` 根据 `transcript` 自动生成，话者标签需在 `src/content/listeningScript.ts` 中登记。
 - 在 Supabase Studio 里直接改的内容，必须同步回 CSV，否则下次导入会被覆盖。
 - 管理后台 `/admin`（不带语言前缀，界面固定中文；导入在 `/admin/import`）：仅 `profiles.role = admin` 可见，上传同一格式的 CSV，校验通过后按 ID upsert。后台导入的题不在仓库里，ID 不要和 `content/` 中的题重复，否则下次 CI 导入会覆盖。
 
@@ -104,6 +104,7 @@
   - 运行时变量放在 Vercel 的 Environment Variables 里，Production 和 Preview 分开设置
   - CI 用的密钥放在 GitHub Secrets 里：`R2_ACCOUNT_ID`、`R2_ACCESS_KEY_ID`、`R2_SECRET_ACCESS_KEY`、`R2_BUCKET`（内容校验）；`SUPABASE_ACCESS_TOKEN`、`SUPABASE_DB_PASSWORD`、`SUPABASE_PROJECT_REF`（migration）；`SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`（内容导入）。migration 和导入的 job 使用 GitHub 的 `production` environment
   - 运行时变量见 `.env.example`
+  - `GOOGLE_TTS_API_KEY` 只在本地生成听力音频时使用，不放进 Vercel 和 GitHub Secrets
   - 仓库里只提交 `.env.example`（列出变量名，不含值）
 - **Preview 环境**用 Stripe 测试模式的密钥，绝不能连生产支付。
 - 新增环境变量时，同步更新 `.env.example` 和本文件。
@@ -115,3 +116,4 @@
 - `pnpm test:e2e` — Playwright E2E 测试
 - `pnpm validate:content` — 校验 `content/` 下的题目 CSV；`--base <git-ref>` 检查已有 ID 未被删除，`--root <dir>` 指定其他内容目录
 - `pnpm import:questions` — 把 `content/` 下的题目 upsert 到数据库
+- `pnpm generate:listening-audio [--level n3] [ID ...] [--force] [--upload]` — 用 Google Cloud Text-to-Speech（Chirp 3 HD）按听力 passage 的 `transcript` 生成 mp3 到 `.audio/`，`--upload` 上传到 R2
