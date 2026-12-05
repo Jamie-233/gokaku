@@ -1,0 +1,437 @@
+import { LEVELS, SECTIONS, type Level, type Section } from "../domain/jlpt.ts";
+import { LANGUAGES, LANGUAGE_CODES, type Explanations, type LanguageCode } from "../i18n/languages.ts";
+import { parseCsv } from "./csv.ts";
+import { parseMarkup } from "./markup.ts";
+import { parseQuestionType, questionTypeAllows, type QuestionType } from "./questionTypes.ts";
+
+export type ContentSnapshot = ReadonlyMap<string, string>;
+
+export type SourceLocation = { file: string; row: number };
+
+export type ContentErrorCode =
+  | "unknown_file"
+  | "csv_syntax"
+  | "header_mismatch"
+  | "column_count"
+  | "required"
+  | "invalid_value"
+  | "id_format"
+  | "id_location"
+  | "duplicate_id"
+  | "unknown_question_type"
+  | "question_type_not_allowed"
+  | "answer_out_of_range"
+  | "markup"
+  | "missing_group"
+  | "group_mismatch"
+  | "duplicate_group_order"
+  | "missing_audio"
+  | "mock_level_mismatch"
+  | "mock_position"
+  | "mock_duplicate_question"
+  | "missing_question"
+  | "removed_id"
+  | "removed_mock_position"
+  | "missing_asset"
+  | "asset_check_unavailable";
+
+export type ContentError = {
+  file: string;
+  row: number | null;
+  column: string | null;
+  code: ContentErrorCode;
+  message: string;
+};
+
+export type Group = { id: string; order: number };
+
+export type Question = {
+  id: string;
+  level: Level;
+  section: Section;
+  questionType: QuestionType;
+  group: Group | null;
+  stem: string;
+  choices: string[];
+  answer: number;
+  explanations: Explanations;
+  audioId: string | null;
+  imageId: string | null;
+  isFree: boolean;
+  isActive: boolean;
+  tags: string[];
+  source: SourceLocation;
+};
+
+export type Passage = {
+  id: string;
+  level: Level;
+  section: Section;
+  body: string | null;
+  transcript: string | null;
+  audioId: string | null;
+  imageId: string | null;
+  isActive: boolean;
+  source: SourceLocation;
+};
+
+export type MockEntry = {
+  mockId: string;
+  level: Level;
+  position: number;
+  questionId: string;
+  source: SourceLocation;
+};
+
+export type Content = {
+  questions: Question[];
+  passages: Passage[];
+  mockEntries: MockEntry[];
+};
+
+export type ExplanationColumn = `explanation_${LanguageCode}`;
+
+export function explanationColumn(language: LanguageCode): ExplanationColumn {
+  return `explanation_${language}`;
+}
+
+const QUESTION_BASE_COLUMNS = [
+  "id",
+  "question_type",
+  "group_id",
+  "group_order",
+  "stem",
+  "choice_1",
+  "choice_2",
+  "choice_3",
+  "choice_4",
+  "answer",
+  "audio_id",
+  "image_id",
+  "is_free",
+  "is_active",
+] as const;
+
+type QuestionColumn = (typeof QUESTION_BASE_COLUMNS)[number] | ExplanationColumn | "tags";
+
+const QUESTION_COLUMNS: Columns<QuestionColumn> = {
+  required: [
+    ...QUESTION_BASE_COLUMNS,
+    ...LANGUAGE_CODES.filter((code) => LANGUAGES[code].explanationRequired).map(explanationColumn),
+  ],
+  optional: [
+    ...LANGUAGE_CODES.filter((code) => !LANGUAGES[code].explanationRequired).map(explanationColumn),
+    "tags",
+  ],
+};
+
+type Columns<Column extends string> = { required: readonly Column[]; optional: readonly Column[] };
+
+type PassageColumn = "id" | "body" | "audio_id" | "image_id" | "is_active" | "transcript";
+
+const PASSAGE_COLUMNS: Columns<PassageColumn> = {
+  required: ["id", "body", "audio_id", "image_id", "is_active"],
+  optional: ["transcript"],
+};
+
+const MOCK_COLUMNS: Columns<"mock_id" | "position" | "question_id"> = {
+  required: ["mock_id", "position", "question_id"],
+  optional: [],
+};
+
+const SECTION_FILES = { voc: "VOC", gra: "GRA", rea: "REA", lis: "LIS" } as const satisfies Record<string, Section>;
+
+type FileKind =
+  | { kind: "questions"; level: Level; section: Section }
+  | { kind: "passages"; level: Level }
+  | { kind: "mocks"; level: Level };
+
+const contentPathPattern = /^content\/jlpt\/(n[1-5])\/([a-z]+)\.csv$/;
+
+function classifyFile(file: string): FileKind | null {
+  const match = contentPathPattern.exec(file);
+  if (!match) return null;
+  const level = LEVELS.find((candidate) => candidate === match[1]);
+  if (!level) return null;
+  const name = match[2];
+  if (name === "passages") return { kind: "passages", level };
+  if (name === "mocks") return { kind: "mocks", level };
+  if (Object.hasOwn(SECTION_FILES, name)) {
+    return { kind: "questions", level, section: SECTION_FILES[name as keyof typeof SECTION_FILES] };
+  }
+  return null;
+}
+
+type Row<Column extends string> = { values: Record<Column, string>; source: SourceLocation };
+
+class RowReader<Column extends string> {
+  private readonly row: Row<Column>;
+  private readonly errors: ContentError[];
+
+  constructor(row: Row<Column>, errors: ContentError[]) {
+    this.row = row;
+    this.errors = errors;
+  }
+
+  private fail(column: Column, code: ContentErrorCode, message: string) {
+    this.errors.push({ file: this.row.source.file, row: this.row.source.row, column, code, message });
+  }
+
+  optional(column: Column): string | null {
+    const value = this.row.values[column].trim();
+    return value === "" ? null : value;
+  }
+
+  required(column: Column): string | null {
+    const value = this.optional(column);
+    if (value === null) this.fail(column, "required", `${column} is required`);
+    return value;
+  }
+
+  text(column: Column, required: boolean): string | null {
+    const value = required ? this.required(column) : this.optional(column);
+    if (value === null) return null;
+    const parsed = parseMarkup(value);
+    if (!parsed.ok) {
+      this.fail(column, "markup", parsed.message);
+      return null;
+    }
+    return value;
+  }
+
+  boolean(column: Column): boolean | null {
+    const value = this.required(column);
+    if (value === null) return null;
+    if (value === "true") return true;
+    if (value === "false") return false;
+    this.fail(column, "invalid_value", `${column} must be true or false`);
+    return null;
+  }
+
+  positiveInteger(column: Column, required: boolean): number | null {
+    const value = required ? this.required(column) : this.optional(column);
+    if (value === null) return null;
+    if (!/^[1-9][0-9]*$/.test(value)) {
+      this.fail(column, "invalid_value", `${column} must be a positive integer`);
+      return null;
+    }
+    return Number(value);
+  }
+
+  check(column: Column, condition: boolean, code: ContentErrorCode, message: string): boolean {
+    if (!condition) this.fail(column, code, message);
+    return condition;
+  }
+}
+
+function headerProblem(header: string[], columns: Columns<string>): string | null {
+  const known = new Set([...columns.required, ...columns.optional]);
+  const duplicate = header.find((column, index) => header.indexOf(column) !== index);
+  if (duplicate) return `duplicate column ${duplicate}`;
+  const unknown = header.filter((column) => !known.has(column));
+  if (unknown.length > 0) return `unknown column ${unknown.join(", ")}`;
+  const missing = columns.required.filter((column) => !header.includes(column));
+  if (missing.length > 0) return `missing column ${missing.join(", ")}`;
+  return null;
+}
+
+function readTable<Column extends string>(
+  file: string,
+  text: string,
+  columns: Columns<Column>,
+  errors: ContentError[],
+): Row<Column>[] {
+  const parsed = parseCsv(text);
+  if (!parsed.ok) {
+    errors.push({ file, row: parsed.line, column: null, code: "csv_syntax", message: parsed.message });
+    return [];
+  }
+  const [header, ...body] = parsed.rows;
+  const problem = header ? headerProblem(header, columns) : "missing header";
+  if (problem !== null || !header) {
+    errors.push({ file, row: 1, column: null, code: "header_mismatch", message: problem ?? "missing header" });
+    return [];
+  }
+  const rows: Row<Column>[] = [];
+  body.forEach((cells, index) => {
+    const source = { file, row: index + 2 };
+    if (cells.length !== header.length) {
+      errors.push({
+        ...source,
+        column: null,
+        code: "column_count",
+        message: `expected ${header.length} columns, found ${cells.length}`,
+      });
+      return;
+    }
+    const values = Object.fromEntries([...columns.required, ...columns.optional].map((column) => [column, ""])) as Record<Column, string>;
+    header.forEach((column, at) => {
+      values[column as Column] = cells[at];
+    });
+    rows.push({ values, source });
+  });
+  return rows;
+}
+
+function readQuestion(
+  row: Row<QuestionColumn>,
+  level: Level,
+  section: Section,
+  errors: ContentError[],
+): Question | null {
+  const before = errors.length;
+  const reader = new RowReader(row, errors);
+  const id = reader.required("id");
+  if (id !== null && reader.check("id", /^N[1-5]-(VOC|GRA|REA|LIS)-[0-9]{4}$/.test(id), "id_format", "id must look like N3-VOC-0001")) {
+    reader.check("id", id.startsWith(`${level.toUpperCase()}-${section}-`), "id_location", `id must start with ${level.toUpperCase()}-${section}-`);
+  }
+
+  const rawType = reader.required("question_type");
+  let questionType: QuestionType | null = null;
+  if (rawType !== null) {
+    questionType = parseQuestionType(rawType);
+    if (reader.check("question_type", questionType !== null, "unknown_question_type", `unknown question_type ${rawType}`) && questionType) {
+      reader.check(
+        "question_type",
+        questionTypeAllows(questionType, level, section),
+        "question_type_not_allowed",
+        `${rawType} is not used in ${level.toUpperCase()} ${section}`,
+      );
+    }
+  }
+
+  const groupId = reader.optional("group_id");
+  const groupOrder = reader.positiveInteger("group_order", groupId !== null);
+  if (groupId === null) {
+    reader.check("group_order", reader.optional("group_order") === null, "invalid_value", "group_order needs group_id");
+  }
+  if (section === "REA") reader.check("group_id", groupId !== null, "required", "reading questions need group_id");
+
+  const stem = reader.text("stem", section !== "LIS") ?? "";
+  const choiceColumns = ["choice_1", "choice_2", "choice_3", "choice_4"] as const;
+  const choices = choiceColumns.map((column, index) => reader.text(column, index < 3));
+  const filledChoices = choices.filter((choice): choice is string => choice !== null);
+
+  const answer = reader.positiveInteger("answer", true);
+  if (answer !== null) {
+    reader.check(
+      "answer",
+      answer <= 4 && choices[answer - 1] !== null,
+      "answer_out_of_range",
+      "answer must be 1-4 and point to a filled choice",
+    );
+  }
+
+  const explanations: Explanations = {};
+  for (const language of LANGUAGE_CODES) {
+    const text = reader.text(explanationColumn(language), LANGUAGES[language].explanationRequired);
+    if (text !== null) explanations[language] = text;
+  }
+  const isFree = reader.boolean("is_free");
+  const isActive = reader.boolean("is_active");
+  const rawTags = reader.optional("tags");
+  const tags = rawTags
+    ? [...new Set(rawTags.split(/[,，、|;；]/).map((item) => item.trim()).filter(Boolean))]
+    : [];
+
+  if (errors.length > before) return null;
+  return {
+    id: id!,
+    level,
+    section,
+    questionType: questionType!,
+    group: groupId === null ? null : { id: groupId, order: groupOrder! },
+    stem,
+    choices: filledChoices,
+    answer: answer!,
+    explanations,
+    audioId: reader.optional("audio_id"),
+    imageId: reader.optional("image_id"),
+    isFree: isFree!,
+    isActive: isActive!,
+    tags,
+    source: row.source,
+  };
+}
+
+function readPassage(row: Row<PassageColumn>, level: Level, errors: ContentError[]): Passage | null {
+  const before = errors.length;
+  const reader = new RowReader(row, errors);
+  const id = reader.required("id");
+  let section: Section | null = null;
+  if (id !== null) {
+    const match = /^N[1-5]-(VOC|GRA|REA|LIS)-G[0-9]{3}$/.exec(id);
+    if (reader.check("id", match !== null, "id_format", "id must look like N3-REA-G001") && match) {
+      section = SECTIONS.find((candidate) => candidate === match[1]) ?? null;
+      reader.check("id", id.startsWith(`${level.toUpperCase()}-`), "id_location", `id must start with ${level.toUpperCase()}-`);
+    }
+  }
+  const body = reader.text("body", section !== null && section !== "LIS");
+  const transcript = reader.text("transcript", false);
+  const audioId = section === "LIS" ? reader.required("audio_id") : reader.optional("audio_id");
+  const isActive = reader.boolean("is_active");
+
+  if (errors.length > before) return null;
+  return {
+    id: id!,
+    level,
+    section: section!,
+    body,
+    transcript,
+    audioId,
+    imageId: reader.optional("image_id"),
+    isActive: isActive!,
+    source: row.source,
+  };
+}
+
+function readMockEntry(row: Row<(typeof MOCK_COLUMNS)["required"][number]>, level: Level, errors: ContentError[]): MockEntry | null {
+  const before = errors.length;
+  const reader = new RowReader(row, errors);
+  const mockId = reader.required("mock_id");
+  if (mockId !== null && reader.check("mock_id", /^n[1-5]-[0-9]{2}$/.test(mockId), "id_format", "mock_id must look like n3-01")) {
+    reader.check("mock_id", mockId.startsWith(`${level}-`), "id_location", `mock_id must start with ${level}-`);
+  }
+  const position = reader.positiveInteger("position", true);
+  const questionId = reader.required("question_id");
+
+  if (errors.length > before) return null;
+  return { mockId: mockId!, level, position: position!, questionId: questionId!, source: row.source };
+}
+
+export function loadContent(snapshot: ContentSnapshot): { content: Content; errors: ContentError[] } {
+  const errors: ContentError[] = [];
+  const content: Content = { questions: [], passages: [], mockEntries: [] };
+
+  for (const [file, text] of [...snapshot.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+    const kind = classifyFile(file);
+    if (kind === null) {
+      errors.push({
+        file,
+        row: null,
+        column: null,
+        code: "unknown_file",
+        message: "expected content/jlpt/{n5..n1}/{voc,gra,rea,lis,passages,mocks}.csv",
+      });
+      continue;
+    }
+    if (kind.kind === "questions") {
+      for (const row of readTable(file, text, QUESTION_COLUMNS, errors)) {
+        const question = readQuestion(row, kind.level, kind.section, errors);
+        if (question) content.questions.push(question);
+      }
+    } else if (kind.kind === "passages") {
+      for (const row of readTable(file, text, PASSAGE_COLUMNS, errors)) {
+        const passage = readPassage(row, kind.level, errors);
+        if (passage) content.passages.push(passage);
+      }
+    } else {
+      for (const row of readTable(file, text, MOCK_COLUMNS, errors)) {
+        const entry = readMockEntry(row, kind.level, errors);
+        if (entry) content.mockEntries.push(entry);
+      }
+    }
+  }
+
+  return { content, errors };
+}

@@ -1,0 +1,79 @@
+"use client";
+
+import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
+import { EmptyState } from "@/components/EmptyState";
+import { Link } from "@/i18n/navigation";
+import { dueReviews } from "@/practice/progress";
+import { useNow, useProgress } from "@/practice/useLearner";
+import { PracticeSession } from "./PracticeSession";
+import type { SessionQuestion } from "./types";
+
+type ReviewRunnerProps = {
+  cloudQuestions: SessionQuestion[] | null;
+};
+
+export function ReviewRunner({ cloudQuestions }: ReviewRunnerProps) {
+  const t = useTranslations("mistakes");
+  const [progress] = useProgress();
+  const now = useNow();
+  const locale = useLocale();
+  const [frozen, setFrozen] = useState<SessionQuestion[] | null>(null);
+
+  if (cloudQuestions !== null) {
+    if (cloudQuestions.length === 0) {
+      return (
+        <EmptyState
+          mood="happy"
+          title={t("nothingDueTitle")}
+          body={t("nothingDueBody")}
+          action={
+            <Link href="/mistakes" className="pressable pop mt-2 inline-flex h-12 items-center rounded-full bg-brand-500 px-6 font-semibold text-white">
+              {t("back")}
+            </Link>
+          }
+        />
+      );
+    }
+    return <PracticeSession questions={cloudQuestions} exitHref="/mistakes" lockedCount={0} />;
+  }
+
+  if (now === null) return null;
+
+  const due =
+    frozen ??
+    dueReviews(progress, now).map(
+      (item): SessionQuestion => ({
+        id: item.questionId,
+        level: item.level,
+        section: item.section,
+        stem: item.snapshot.stem,
+        choices: item.snapshot.choices,
+        passage: item.snapshot.passage,
+        audioId: null,
+        known: {
+          answer: item.snapshot.answer,
+          explanation: item.snapshot.explanation,
+          explanationLanguage: item.snapshot.explanationLanguage ?? locale,
+        },
+      }),
+    );
+
+  if (due.length === 0) {
+    return (
+      <EmptyState
+        mood="happy"
+        title={t("nothingDueTitle")}
+        body={t("nothingDueBody")}
+        action={
+          <Link href="/mistakes" className="pressable pop mt-2 inline-flex h-12 items-center rounded-full bg-brand-500 px-6 font-semibold text-white">
+            {t("back")}
+          </Link>
+        }
+      />
+    );
+  }
+
+  if (frozen === null) setFrozen(due);
+  return <PracticeSession questions={due} exitHref="/mistakes" lockedCount={0} />;
+}

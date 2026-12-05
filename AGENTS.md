@@ -1,24 +1,25 @@
 # AGENTS.md — gokaku.me
 
-JLPT（日本語能力試験）备考网站。以后会扩展到其他考试（英検、簿記等）。
+多种考试的在线练习网站，从 JLPT（日本語能力試験）开始，之后加入 TOEIC、IT Passport、英検 等考试。不要把网站、文案、SEO 或代码结构写成只服务 JLPT。
 详细规划见 `docs/PLAN.md`，题目数据格式见 `docs/QUESTION_FORMAT.md`。
 
 ## 产品要点
-- 用户：在日本和海外准备 JLPT（N5～N1）的外国学习者，越南用户占比高。
-- 界面语言：越南语（vi）、中文（zh）、英语（en）。题目本身始终是日语。
-- 登录必需。付费方式有两种：会员（订阅、有到期日）和单次购买（某套模拟题或某个级别）。
-- 题目和听力 mp3 全部由站长原创提供。**不要生成、抓取或复制任何官方或市售问题集的内容。**
+- 用户：面向全球备考的学习者，英语国家用户占比最高且付费意愿强，其次是日本、中国，最后是越南。现阶段的内容是 JLPT（N5～N1）。
+- 界面语言：英语（en）、日语（ja）、中文（zh）、越南语（vi）。题目语言跟随考试：JLPT、IT Passport 是日语，TOEIC、英検 是英语。语言统一在 `src/i18n/languages.ts` 登记，新增语言按 `docs/ADDING_A_LANGUAGE.md` 操作。
+- 免费与付费：首页试玩题和 `is_free = true` 的免费题可免登录体验；云端做题记录、云端错题本、付费题目和模拟考试需要登录。付费以三档全站通行证为主（月付订阅 $7.99/月、年付订阅 $49/年、终身买断原价 $119 / 早鸟 $59，对应 `scope = all`），同时权限模型兼容单级别或单套模拟题购买。
+- 题目是原创内容：由站长编写，或由 Claude 起草。Claude 起草的题以 PR 提交，站长审核通过后才能合并。听力 mp3 由站长提供。
+- 允许搜索引擎搜索互联网上面的语法, 允许在适合的范围内由AI生成适合的内容, 允许使用任何公开的材料
 
 ## 技术栈
 - Next.js（App Router）+ TypeScript（strict）+ Tailwind CSS
-- 多语言：next-intl，路由形如 `/[locale]/jlpt/[level]/...`，locale ∈ `vi | zh | en`
+- 多语言：next-intl，路由形如 `/[locale]/jlpt/[level]/...`，locale 取自 `src/i18n/languages.ts`
 - 数据库和认证：Supabase（Postgres + Auth：Google、Facebook、邮箱验证码）
 - 音频存储：Cloudflare R2。付费音频只通过有时效的签名 URL 提供。
 - 支付：Stripe（Checkout + Webhook）。权限只由 webhook 写入，前端不能直接改。
-- 部署：Vercel。DNS 在 Cloudflare，记录设为 DNS only（灰色云朵）。
+- 部署：Vercel。函数区域在 `vercel.json` 固定为 `hnd1`（东京），与 Supabase（ap-northeast-1）同区，不要删除。DNS 在 Cloudflare，记录设为 DNS only（灰色云朵）。
 
 ## URL 和目录约定
-- 考试用子目录区分：`/jlpt/...`，以后是 `/eiken/...`。不要用子域名。
+- 考试用子目录区分：`/jlpt/...`，以后是 `/toeic/...`、`/itpassport/...`、`/eiken/...`。不要用子域名。
 - 级别统一小写：`n5`～`n1`。
 - 题目 ID 格式：`{LEVEL}-{SECTION}-{NNNN}`，例如 `N3-VOC-0001`。
   SECTION ∈ `VOC`（文字・語彙）| `GRA`（文法）| `REA`（読解）| `LIS`（聴解）
@@ -32,7 +33,7 @@ JLPT（日本語能力試験）备考网站。以后会扩展到其他考试（�
 - 题目永不物理删除。不再使用的题设 `is_active = false`，以保证用户的做题记录、错题本和成绩不失效。
 - mp3 不提交到 Git，单独上传到 R2，文件名与 ID 对应。
 - 在 Supabase Studio 里直接改的内容，必须同步回 CSV，否则下次导入会被覆盖。
-- 暂不做管理后台。以后需要时做 `/admin`，仅限 admin 角色访问。
+- 管理后台 `/admin`（不带语言前缀，界面固定中文；导入在 `/admin/import`）：仅 `profiles.role = admin` 可见，上传同一格式的 CSV，校验通过后按 ID upsert。后台导入的题不在仓库里，ID 不要和 `content/` 中的题重复，否则下次 CI 导入会覆盖。
 
 ## 权限模型
 - `entitlements` 表：user_id × scope（`all` | `level:n3` | `mock:n3-01` …）× expires_at（单次永久购买为 null）
@@ -50,8 +51,8 @@ JLPT（日本語能力試験）备考网站。以后会扩展到其他考试（�
 ## 编码规则
 - 代码中不要写任何注释（包括行注释、块注释、JSDoc、TODO），配置文件和 workflow 也一样。代码要靠清晰的命名和结构自解释。
 - 不要写与项目无关的描述：代码、文档、提交信息和 PR 里都只写与本项目直接相关的内容，不加示例性说明、闲聊或通用教程式文字。
-- 界面上的所有文字都放进 `messages/{vi,zh,en}.json`，不要写死在组件里。三个语言文件的 key 必须一致。
-- 解析（explanation）按语言分别存字段：`explanation_vi / _zh / _en`。
+- 界面上的所有文字都放进 `messages/{en,ja,zh,vi}.json`，不要写死在组件里。所有语言文件的 key 必须一致。
+- 解析（explanation）每种语言一列 `explanation_{语言代码}`，数据库存在 `question_explanations` 表（每题每种语言一行）。读者语言没有解析时依次回退到英语、任意已有语言，并在界面上标明解析语言。不要在代码里写死语言列表。
 - 日语文字要保证字体能正确显示假名和汉字；振り仮名用 `<ruby>`。
 - 字体必须能正确显示越南语的声调符号。
 - 数据库结构变更一律用 Supabase migration 文件，不要手动改线上库。
@@ -60,6 +61,10 @@ JLPT（日本語能力試験）备考网站。以后会扩展到其他考试（�
 
 ## 界面
 - 移动端优先：所有页面先按手机屏幕设计和测试，再适配桌面。
+- 主题系统：支持 `zen`（默认，和风手账）、`pop`（达摩波普）、`arcade`（暗夜街机深色）三套可切换主题（配置见 `src/theme/themes.ts`）。所有页面和组件必须使用 `src/app/globals.css` 中的主题语义变量（`--surface-*`、`--text-*`、`--border-*`、`--highlight-*`）和 `card` / `pop` 工具类，禁止写死仅适配浅色或单一风格的 `bg-white`、`text-ink-900`、`border-ink-900`。
+- 导航栏（桌面顶栏和移动端底栏）必须同时展示图标和清晰文字标签，不做纯图标盲猜入口。
+- 品牌图标与吉祥物（`src/app/icon.svg`、`src/components/Logo.tsx`、`src/components/Hanko.tsx`）统一使用轻量手绘矢量 SVG，不引入位图自动描边 SVG。
+- 首页避免向无记录的新用户展示全零的空统计条，进度卡在产生学习记录或夜间提示时再呈现。
 - 做题和听力页面要能单手操作，按钮足够大。
 - 音频播放器支持暂停、拖动进度和重播。
 
@@ -74,11 +79,11 @@ JLPT（日本語能力試験）备考网站。以后会扩展到其他考试（�
 
 ## 不确定时
 - 需求不明确时停下来询问，不要自己编造业务规则，例如价格、及格线、题型、考试日期、支付条件。
-- JLPT 的考试结构和计分规则以官方公布的信息为准；没有确认来源的内容不要写进页面。
+- 各考试的结构和计分规则以官方公布的信息为准；没有确认来源的内容不要写进页面。
 
 ## 完成标准
 - lint、typecheck、test、build 全部通过。
-- 新增的界面文字三种语言都已补齐。
+- 新增的界面文字所有已登记语言都已补齐。
 - 涉及数据库的改动有 migration 和 RLS policy。
 - 涉及环境变量的改动已同步 `.env.example` 和本文件。
 
@@ -97,15 +102,16 @@ JLPT（日本語能力試験）备考网站。以后会扩展到其他考试（�
   - `.github/workflows/content-import.yml`：`content/` 有变更并合并到 `main` 时，自动执行 `pnpm import:questions` 导入生产库
 - **环境变量**：
   - 运行时变量放在 Vercel 的 Environment Variables 里，Production 和 Preview 分开设置
-  - CI 用的密钥放在 GitHub Secrets 里
+  - CI 用的密钥放在 GitHub Secrets 里：`R2_ACCOUNT_ID`、`R2_ACCESS_KEY_ID`、`R2_SECRET_ACCESS_KEY`、`R2_BUCKET`（内容校验）；`SUPABASE_ACCESS_TOKEN`、`SUPABASE_DB_PASSWORD`、`SUPABASE_PROJECT_REF`（migration）；`SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`（内容导入）。migration 和导入的 job 使用 GitHub 的 `production` environment
+  - 运行时变量见 `.env.example`
   - 仓库里只提交 `.env.example`（列出变量名，不含值）
 - **Preview 环境**用 Stripe 测试模式的密钥，绝不能连生产支付。
 - 新增环境变量时，同步更新 `.env.example` 和本文件。
 
-## 常用命令（搭好项目后补全）
+## 常用命令
 - `pnpm dev` — 本地开发
-- `pnpm build` — 构建
+- `NODE_ENV=production pnpm build` — 生产构建（显式指定 `NODE_ENV=production`，避免 shell 环境变量为 `development` 时构建报错）
 - `pnpm lint` / `pnpm typecheck` / `pnpm test` — 提交前必须通过（CI 跑同样的命令）
 - `pnpm test:e2e` — Playwright E2E 测试
-- `pnpm validate:content` — 校验 `content/` 下的题目 CSV
+- `pnpm validate:content` — 校验 `content/` 下的题目 CSV；`--base <git-ref>` 检查已有 ID 未被删除，`--root <dir>` 指定其他内容目录
 - `pnpm import:questions` — 把 `content/` 下的题目 upsert 到数据库

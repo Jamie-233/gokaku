@@ -1,0 +1,760 @@
+{
+  "metadata": {
+    "title": "gokaku.me · Luyện thi online",
+    "description": "Đề thi thử JLPT, TOEIC, IT Passport, Eiken online miễn phí, có đáp án và giải thích."
+  },
+  "nav": {
+    "main": "Điều hướng chính",
+    "home": "Trang chủ",
+    "levels": "Cấp độ",
+    "mistakes": "Võ đường hồi sinh",
+    "pricing": "Bảng giá",
+    "account": "Tài khoản"
+  },
+  "localeSwitcher": {
+    "label": "Ngôn ngữ"
+  },
+  "themeSwitcher": {
+    "label": "Giao diện",
+    "zen": {
+      "name": "Giấy Washi",
+      "desc": "Tối giản, tập trung học"
+    },
+    "pop": {
+      "name": "Daruma Pop",
+      "desc": "Viền đậm, năng động"
+    },
+    "arcade": {
+      "name": "Arcade Tối",
+      "desc": "Chế độ tối dịu mắt"
+    }
+  },
+  "home": {
+    "mark": "合格",
+    "eyebrow": "JLPT N5–N1",
+    "title": "Luyện JLPT theo từng phần, <mark>có giải thích sau mỗi câu</mark>",
+    "description": "Câu hỏi biên soạn riêng cho từ vựng, ngữ pháp, đọc hiểu và nghe hiểu, kèm giải thích bằng tiếng Anh, tiếng Trung và tiếng Việt.",
+    "cta": "Bắt đầu luyện tập",
+    "continueLevel": "Tiếp tục JLPT {level}",
+    "levelsTitle": "Chọn cấp độ của bạn",
+    "sectionsTitle": "Bốn phần thi",
+    "replay": "Xem lại hiệu ứng"
+  },
+  "stages": {
+    "beginner": "Sơ cấp",
+    "intermediate": "Trung cấp",
+    "advanced": "Cao cấp"
+  },
+  "sections": {
+    "VOC": {
+      "name": "Từ vựng",
+      "description": "Cách đọc kanji, cách viết và cách dùng từ",
+      "official": "文字・語彙"
+    },
+    "GRA": {
+      "name": "Ngữ pháp",
+      "description": "Mẫu câu và trợ từ",
+      "official": "文法"
+    },
+    "REA": {
+      "name": "Đọc hiểu",
+      "description": "Đoạn văn ngắn và dài",
+      "official": "読解"
+    },
+    "LIS": {
+      "name": "Nghe hiểu",
+      "description": "Bài nghe có thể tạm dừng, tua và nghe lại",
+      "official": "聴解"
+    }
+  },
+  "jlpt": {
+    "title": "Các cấp độ JLPT",
+    "description": "Chọn cấp độ để luyện theo từng phần.",
+    "level": "JLPT {level}"
+  },
+  "level": {
+    "back": "Cấp độ",
+    "practiceTitle": "Luyện theo phần",
+    "mocksTitle": "Đề thi thử",
+    "mocksEmpty": "Đề thi thử cho cấp độ này sắp ra mắt.",
+    "mockTitle": "Đề thi thử {id}",
+    "mockFree": "Miễn phí",
+    "mockMember": "Hội viên",
+    "scheduleLink": "Lịch thi chính thức (JST)",
+    "examTitle": "Cấu trúc đề thi",
+    "totalMinutes": "Tổng {minutes} phút",
+    "minutes": "{minutes} phút",
+    "examSource": "Nguồn: {title}",
+    "examParts": {
+      "languageReading": "Kiến thức ngôn ngữ và đọc hiểu",
+      "vocabulary": "Kiến thức ngôn ngữ: từ vựng",
+      "grammarReading": "Kiến thức ngôn ngữ: ngữ pháp và đọc hiểu",
+      "listening": "Nghe hiểu"
+    },
+    "questionCount": "{count} câu",
+    "comingSoon": "Sắp ra mắt",
+    "studyTitle": "Bộ từ vựng & ngữ pháp",
+    "vocabTitle": "Từ vựng theo tần suất (có âm thanh)",
+    "vocabDesc": "Phát âm, ký hiệu ngữ pháp, ngữ cảnh dùng và ví dụ",
+    "grammarTitle": "Danh sách ngữ pháp gốc",
+    "grammarDesc": "Cách kết nối, sắc thái và câu ví dụ",
+    "itemCount": "{count} mục",
+    "textbooksLink": "Học đồng hành theo giáo trình"
+  },
+  "practice": {
+    "close": "Thoát luyện tập",
+    "progress": "Đã làm {current}/{total} câu",
+    "streak": "Đúng liên tiếp {count} câu",
+    "furiganaShow": "Hiện furigana",
+    "furiganaHide": "Ẩn furigana",
+    "passage": "Đoạn văn",
+    "choiceLabel": "Đáp án {number}",
+    "correctTitle": "Chính xác.",
+    "wrongTitle": "Đáp án đúng là {number}.",
+    "next": "Tiếp theo",
+    "finish": "Xem kết quả",
+    "error": "Không kiểm tra được đáp án. Hãy thử lại.",
+    "sample": "Câu hỏi mẫu",
+    "emptyTitle": "Câu hỏi đang được chuẩn bị",
+    "emptyBody": "Phần này chưa có câu hỏi. Hanko-chan đang chuẩn bị đây.",
+    "lockedTitle": "Phần dành cho hội viên",
+    "lockedBody": "Mở khóa toàn bộ {count} câu hỏi của phần này với thẻ toàn quyền.",
+    "unlockCta": "Xem bảng giá",
+    "explanationIn": "Giải thích bằng {language}"
+  },
+  "cheers": {
+    "correct": [
+      "正解！",
+      "すごい！",
+      "いいね！",
+      "その調子！"
+    ],
+    "wrong": [
+      "おしい！",
+      "どんまい！",
+      "次はいける！"
+    ],
+    "streak": "{count}連続正解！"
+  },
+  "results": {
+    "perfect": "Điểm tuyệt đối!",
+    "great": "Làm tốt lắm!",
+    "keepGoing": "Ôn lại các câu sai rồi làm lại",
+    "bestStreak": "Chuỗi đúng dài nhất: {count}",
+    "addedToReview": "Đã thêm {count} câu vào danh sách ôn tập",
+    "retryWrong": "Làm lại {count} câu sai",
+    "restart": "Làm lại từ đầu",
+    "back": "Quay lại cấp độ",
+    "locked": "Còn {count} câu dành cho hội viên.",
+    "unlockCta": "Mở khóa toàn bộ câu hỏi"
+  },
+  "audio": {
+    "play": "Phát",
+    "pause": "Tạm dừng",
+    "replay": "Nghe lại từ đầu",
+    "seek": "Tua",
+    "speed": "Tốc độ {speed}×",
+    "unavailable": "Chưa có âm thanh."
+  },
+  "mistakes": {
+    "title": "Võ đường hồi sinh",
+    "description": "Câu làm sai sẽ quay lại sau 4 giờ, 1 ngày, 3 ngày và 7 ngày. Trả lời đúng cả 4 lần thì câu đó rời khỏi danh sách ôn.",
+    "dueTitle": "Cần ôn ngay",
+    "dueCount": "{count} câu",
+    "startReview": "Bắt đầu ôn",
+    "nextDue": "Lần ôn tiếp theo {time}",
+    "dueNow": "Cần ôn",
+    "stage": "Giai đoạn {stage}/{total}",
+    "misses": "Sai {count} lần",
+    "localNote": "Được lưu trên trình duyệt này. Sau khi đăng nhập sẽ đồng bộ vào tài khoản.",
+    "cloudNote": "Đã đồng bộ với tài khoản trên mọi thiết bị.",
+    "cloudDescription": "Các câu bạn trả lời sai ở lần gần nhất sẽ ở lại đây cho đến khi bạn trả lời đúng.",
+    "cloudCount": "{count} câu cần vượt qua",
+    "emptyTitle": "Chưa có câu sai",
+    "emptyBody": "Câu bạn làm sai sẽ hiện ở đây.",
+    "startPractice": "Bắt đầu luyện tập",
+    "nothingDueTitle": "Đã ôn xong",
+    "nothingDueBody": "Hiện chưa có câu cần ôn. Hãy quay lại sau nhé.",
+    "back": "Quay lại ôn tập"
+  },
+  "account": {
+    "loginTitle": "Đăng nhập gokaku",
+    "loginBody": "Lưu tiến độ và danh sách ôn tập trên mọi thiết bị.",
+    "google": "Tiếp tục với Google",
+    "facebook": "Tiếp tục với Facebook",
+    "or": "hoặc",
+    "email": "Email",
+    "emailPlaceholder": "ban@example.com",
+    "sendCode": "Gửi mã đăng nhập",
+    "comingSoon": "Sắp mở đăng nhập",
+    "settings": "Cài đặt",
+    "theme": "Giao diện",
+    "furigana": "Hiện furigana",
+    "code": "Mã xác nhận",
+    "codeSent": "Mã đã được gửi tới {email}. Hãy kiểm tra hộp thư.",
+    "changeEmail": "Dùng email khác",
+    "signedInTitle": "Đã đăng nhập",
+    "signOut": "Đăng xuất",
+    "adminConsole": "Trang quản trị",
+    "errors": {
+      "unavailable": "Hiện chưa thể đăng nhập. Vui lòng thử lại sau.",
+      "invalidEmail": "Vui lòng nhập email hợp lệ.",
+      "invalidCode": "Mã không đúng hoặc đã hết hạn.",
+      "failed": "Không gửi được mã. Vui lòng thử lại sau.",
+      "rateLimited": "Bạn thao tác quá nhanh. Vui lòng đợi một phút rồi thử lại.",
+      "oauthFailed": "Đăng nhập bằng tài khoản đó chưa hoàn tất. Hãy thử lại hoặc dùng email."
+    },
+    "resend": "Gửi lại mã",
+    "resendIn": "Gửi lại sau {seconds} giây",
+    "x": "Tiếp tục với X",
+    "membership": {
+      "title": "Gói hội viên",
+      "free": "Gói miễn phí",
+      "freeBody": "Nâng cấp để mở khóa toàn bộ câu hỏi và đề thi thử.",
+      "active": "Đang hoạt động",
+      "lifetime": "Thẻ trọn đời",
+      "lifetimeBody": "Truy cập vĩnh viễn mọi kỳ thi và câu hỏi.",
+      "renewsAt": "Hiệu lực đến {date} JST",
+      "scopeAll": "Thẻ toàn quyền",
+      "scopeLevel": "Thẻ JLPT {level}",
+      "scopeMock": "Đề thi thử {id}",
+      "upgrade": "Xem bảng giá",
+      "manageBilling": "Quản lý thanh toán",
+      "billingError": "Không mở được trang quản lý thanh toán. Vui lòng thử lại."
+    }
+  },
+  "daily": {
+    "goal": "Mục tiêu hôm nay",
+    "streak": "Ngày liên tiếp",
+    "due": "Cần ôn",
+    "night": "Ở Nhật đã khuya rồi. Đi ngủ thôi, mai ôn tiếp."
+  },
+  "eggs": {
+    "sakura": "Bạn đã tìm thấy hoa anh đào!",
+    "konami": "Hanko-chan đang nhảy múa!"
+  },
+  "seo": {
+    "home": {
+      "title": "gokaku.me · Luyện thi JLPT N5–N1 online, đề thi thử miễn phí",
+      "description": "Đề thi thử JLPT N1–N5, TOEIC, IT Passport, Eiken online miễn phí: luyện theo từng phần, có đáp án và giải thích tiếng Việt ngay sau khi làm."
+    },
+    "jlpt": {
+      "title": "Đề thi thử JLPT N5, N4, N3, N2, N1 online · Chọn cấp độ",
+      "description": "Chọn cấp độ N1, N2, N3, N4, N5 và luyện đề JLPT online theo từng phần: từ vựng, ngữ pháp, đọc hiểu, nghe hiểu. Miễn phí."
+    },
+    "level": {
+      "title": "Đề thi thử JLPT {level} online miễn phí · Luyện thi {level}",
+      "description": "Luyện thi JLPT {level} online: từ vựng, ngữ pháp, đọc hiểu, nghe hiểu {level}, xem đáp án và giải thích tiếng Việt ngay sau khi làm. Miễn phí."
+    },
+    "privacy": {
+      "title": "Chính sách bảo mật · gokaku.me",
+      "description": "gokaku.me thu thập thông tin gì, sử dụng và lưu trữ ra sao, và quyền của bạn."
+    },
+    "terms": {
+      "title": "Điều khoản dịch vụ · gokaku.me",
+      "description": "Điều khoản sử dụng trang luyện thi gokaku.me."
+    },
+    "pricing": {
+      "title": "Bảng giá · gokaku.me",
+      "description": "Gói luyện thi JLPT, TOEIC, IT Passport và Eiken: theo tháng, theo năm và trọn đời."
+    },
+    "schedule": {
+      "title": "Lịch thi & hạn đăng ký JLPT chính thức (JST) · gokaku.me",
+      "description": "Lịch thi, thời hạn đăng ký và ngày công bố điểm JLPT chính thức theo giờ Nhật (JST)."
+    },
+    "vocab": {
+      "title": "Từ vựng JLPT {level} theo tần suất & âm thanh · gokaku.me",
+      "description": "Học từ vựng JLPT {level} tần suất cao, trung bình và thấp kèm âm thanh, ngữ cảnh sử dụng và ví dụ."
+    },
+    "grammar": {
+      "title": "Danh sách ngữ pháp gốc JLPT {level} · gokaku.me",
+      "description": "Nắm vững ngữ pháp JLPT {level} với cấu trúc kết nối, sắc thái và ví dụ gốc."
+    },
+    "textbooks": {
+      "title": "Đồng hành theo giáo trình tiếng Nhật · gokaku.me",
+      "description": "Từ vựng và ngữ pháp gốc bám sát từng bài học của các giáo trình phổ biến."
+    }
+  },
+  "admin": {
+    "console": "Quản trị",
+    "backToSite": "Về trang chính",
+    "timezone": "Mọi thời gian đều theo giờ Nhật (JST)",
+    "nav": {
+      "overview": "Tổng quan",
+      "questions": "Câu hỏi",
+      "import": "Nhập",
+      "users": "Người dùng",
+      "social": "Nội dung MXH",
+      "study": "Từ vựng & ngữ pháp"
+    },
+    "overview": {
+      "title": "Tổng quan",
+      "users": "Người dùng đã đăng ký",
+      "admins": "Quản trị viên",
+      "activeQuestions": "Câu hỏi đang dùng",
+      "inactiveQuestions": "Câu hỏi đã ngừng",
+      "attemptsWeek": "Lượt trả lời 7 ngày qua",
+      "entitlements": "Quyền truy cập còn hiệu lực",
+      "byLevel": "Câu hỏi đang dùng theo cấp độ",
+      "level": "Cấp độ",
+      "total": "Tổng",
+      "examsTitle": "Các võ đường thi",
+      "examLive": "Đang mở",
+      "examSoon": "Sắp tới",
+      "qualityTitle": "Radar chất lượng câu hỏi",
+      "qualityIntro": "Tự động cảnh báo câu hỏi đang mở có ≥ 10 lượt làm nhưng tỷ lệ đúng dưới 25%.",
+      "qualityEmpty": "Không phát hiện câu hỏi bất thường.",
+      "attempts": "Lượt làm",
+      "accuracy": "Tỷ lệ đúng",
+      "sections": {
+        "VOC": "Từ vựng",
+        "GRA": "Ngữ pháp",
+        "REA": "Đọc hiểu",
+        "LIS": "Nghe hiểu"
+      },
+      "vocabCount": "Mục từ vựng",
+      "grammarCount": "Mục ngữ pháp"
+    },
+    "questions": {
+      "title": "Câu hỏi",
+      "intro": "Câu hỏi trong cơ sở dữ liệu. Muốn sửa, hãy sửa CSV rồi nhập lại, đừng sửa trực tiếp ở đây.",
+      "allLevels": "Mọi cấp độ",
+      "allSections": "Mọi phần thi",
+      "filter": "Lọc",
+      "id": "ID",
+      "type": "Dạng",
+      "stem": "Đề bài",
+      "free": "Miễn phí",
+      "paid": "Trả phí",
+      "active": "Đang dùng",
+      "inactive": "Đã ngừng",
+      "updated": "Cập nhật",
+      "empty": "Không có câu hỏi phù hợp.",
+      "count": "{count} câu"
+    },
+    "users": {
+      "title": "Người dùng",
+      "email": "Email",
+      "provider": "Cách đăng nhập",
+      "role": "Vai trò",
+      "access": "Quyền",
+      "created": "Ngày đăng ký",
+      "lastSignIn": "Đăng nhập gần nhất",
+      "none": "Không có",
+      "admin": "Quản trị viên",
+      "user": "Người dùng",
+      "empty": "Chưa có người dùng.",
+      "count": "{count} người dùng",
+      "grantTitle": "Cấp quyền thủ công",
+      "grantUser": "Người dùng",
+      "grantScope": "Phạm vi",
+      "grantDuration": "Thời hạn",
+      "grantLifetime": "Trọn đời",
+      "grantDays": "{days} ngày",
+      "grantButton": "Cấp quyền",
+      "granted": "Đã cấp quyền.",
+      "grantFailed": "Không thể cấp quyền."
+    },
+    "pager": {
+      "previous": "Trang trước",
+      "next": "Trang sau",
+      "page": "Trang {page}"
+    },
+    "unavailable": "Chưa cấu hình cơ sở dữ liệu nên không đọc được dữ liệu.",
+    "import": {
+      "title": "Nhập câu hỏi",
+      "intro": "Tải lên tệp Excel (.xlsx) hoặc các tệp CSV theo định dạng câu hỏi. Kiểm tra và xem trước rồi nhập theo ID mà không xóa dữ liệu cũ.",
+      "exam": "Kỳ thi",
+      "level": "Cấp độ mặc định",
+      "files": "Tệp Excel (.xlsx) hoặc CSV",
+      "filesHint": "Tải lên 1 tệp .xlsx (các sheet: 题目/文章/模拟考试 hoặc questions/passages/mocks) hoặc CSV ({names}).",
+      "check": "Kiểm tra & xem trước",
+      "import": "Nhập",
+      "working": "Đang xử lý…",
+      "checkPassed": "Kiểm tra đạt: {questions} câu hỏi, {passages} bài đọc hoặc nhóm âm thanh, {mockEntries} mục đề thi thử. Có thể nhập.",
+      "imported": "Đã nhập {questions} câu hỏi, {passages} bài đọc hoặc nhóm âm thanh, {mockEntries} mục đề thi thử.",
+      "previewTitle": "Xem trước ({count} câu đầu)",
+      "errors": {
+        "forbidden": "Bạn cần quyền quản trị.",
+        "unavailable": "Chưa cấu hình cơ sở dữ liệu nên không thể nhập.",
+        "failed": "Nhập thất bại. Vui lòng thử lại sau.",
+        "noFiles": "Hãy chọn ít nhất một tệp .xlsx hoặc .csv.",
+        "invalidLevel": "Hãy chọn cấp độ.",
+        "unsupportedExam": "Trình nhập cho kỳ thi này chưa mở.",
+        "invalidWorkbook": "Không đọc được tệp Excel. Hãy kiểm tra lại tên sheet và tiêu đề cột.",
+        "unknownFile": "Tên tệp không được hỗ trợ: {file}",
+        "duplicateFile": "Cùng một tệp được tải lên hai lần: {file}",
+        "invalid": "Phát hiện {count} lỗi. Chưa nhập gì."
+      },
+      "tabQuestions": "Câu hỏi & đề thi thử",
+      "tabStudy": "Từ vựng / Ngữ pháp / Giáo trình",
+      "tabAudio": "Âm thanh MP3 (R2)",
+      "studyIntro": "Tải lên Excel (sheet: 词汇/语法/教材 hoặc vocab/grammar/textbooks) hoặc CSV để kiểm tra rồi upsert.",
+      "studyChecked": "Hợp lệ: {textbooks} giáo trình, {vocab} từ vựng, {grammar} ngữ pháp.",
+      "studyImported": "Đã nhập: {textbooks} giáo trình, {vocab} từ vựng, {grammar} ngữ pháp.",
+      "audioIntro": "Tải trực tiếp tệp .mp3 đặt tên theo ID (vd: N4-WORD-0001.mp3, tối đa 15 MB) lên Cloudflare R2.",
+      "audioUpload": "Tải MP3 lên R2",
+      "audioSuccess": "Đã tải {count} tệp MP3 lên R2.",
+      "audioUnconfigured": "Chưa cấu hình thông tin xác thực Cloudflare R2.",
+      "templatesTitle": "Tải mẫu CSV chuẩn",
+      "tplVocab": "Mẫu từ vựng",
+      "tplGrammar": "Mẫu ngữ pháp",
+      "tplTextbooks": "Mẫu giáo trình",
+      "tplQuestions": "Mẫu câu hỏi",
+      "rulesTitle": "Quy tắc định dạng tải lên"
+    },
+    "social": {
+      "title": "Xưởng nội dung MXH",
+      "intro": "Biến câu hỏi gốc thành slide Instagram (1080×1350), kịch bản YouTube Shorts và phụ đề .srt chỉ với một cú nhấp.",
+      "selectQuestion": "Chọn câu hỏi",
+      "targetLanguage": "Ngôn ngữ khán giả",
+      "igCarousel": "Carousel Instagram (1080×1350)",
+      "ytShorts": "Kịch bản YouTube Shorts / Reels",
+      "ytSrt": "Phụ đề YouTube (.srt)",
+      "slideQuestion": "Slide 1 · Câu hỏi",
+      "slideAnswer": "Slide 2 · Đáp án & giải thích",
+      "slideCta": "Slide 3 · Kêu gọi hành động",
+      "downloadPng": "Tải PNG",
+      "downloadSvg": "Tải SVG",
+      "copyCaption": "Chép caption IG",
+      "copyScript": "Chép kịch bản",
+      "downloadSrt": "Tải .srt",
+      "copied": "Đã sao chép",
+      "empty": "Chưa có câu hỏi nào."
+    },
+    "study": {
+      "title": "Quản lý học liệu",
+      "intro": "Quản lý trạng thái miễn phí và hiển thị cho từ vựng theo tần suất, ngữ pháp và giáo trình.",
+      "tabVocab": "Từ vựng",
+      "tabGrammar": "Ngữ pháp",
+      "wordOrPattern": "Mục",
+      "freq": "Tần suất",
+      "textbook": "Giáo trình",
+      "empty": "Chưa có học liệu trong cơ sở dữ liệu. Hãy nhập tại trang Nhập liệu hoặc chạy pnpm import:study.",
+      "count": "{count} mục"
+    }
+  },
+  "legal": {
+    "footer": {
+      "pricing": "Bảng giá",
+      "privacy": "Chính sách bảo mật",
+      "terms": "Điều khoản"
+    },
+    "updated": "Cập nhật: {date}",
+    "privacy": {
+      "title": "Chính sách bảo mật",
+      "intro": "gokaku.me (\"chúng tôi\") là trang web luyện thi. Chính sách này giải thích chúng tôi thu thập thông tin gì, sử dụng ra sao và bạn có những quyền gì.",
+      "sections": {
+        "collect": {
+          "title": "Thông tin chúng tôi thu thập",
+          "body": "Thông tin tài khoản: khi bạn đăng nhập bằng email, chúng tôi lưu địa chỉ email của bạn. Khi bạn đăng nhập bằng Google, Facebook hoặc X, chúng tôi nhận email, tên và ảnh đại diện mà dịch vụ đó cung cấp. Chúng tôi không bao giờ nhận mật khẩu của bạn.\n\nDữ liệu học tập: câu trả lời, câu sai và tiến độ ôn tập của bạn.\n\nThống kê truy cập: chúng tôi đếm lượt xem trang ẩn danh, không dùng để nhận diện cá nhân.\n\nThông tin thanh toán: việc thanh toán do đơn vị thanh toán bên thứ ba xử lý. Chúng tôi không lưu số thẻ của bạn."
+        },
+        "use": {
+          "title": "Cách chúng tôi sử dụng thông tin",
+          "body": "Chúng tôi dùng thông tin này để cung cấp chức năng đăng nhập và học tập, gửi mã đăng nhập, cải thiện trang web, và xử lý thanh toán cùng quyền hội viên.\n\nChúng tôi không bán thông tin cá nhân của bạn và không dùng nó cho quảng cáo."
+        },
+        "storage": {
+          "title": "Lưu trữ và nhà cung cấp",
+          "body": "Dữ liệu của bạn được lưu trên các dịch vụ đám mây chúng tôi sử dụng và được truyền qua kết nối mã hóa. Người dùng khác không xem được dữ liệu của bạn. Để vận hành trang, quản trị viên xem được email, cách đăng nhập và các giao dịch mua của bạn."
+        },
+        "cookies": {
+          "title": "Cookie",
+          "body": "Chúng tôi chỉ dùng cookie cần thiết để giữ trạng thái đăng nhập và ghi nhớ ngôn ngữ, không dùng cookie quảng cáo hay theo dõi."
+        },
+        "rights": {
+          "title": "Quyền của bạn",
+          "body": "Bạn có thể đăng xuất bất cứ lúc nào. Nếu muốn xem, xuất hoặc xóa tài khoản và dữ liệu, hãy gửi email tới {email}."
+        },
+        "changes": {
+          "title": "Thay đổi chính sách",
+          "body": "Khi chính sách này thay đổi, chúng tôi sẽ cập nhật ngày ở đầu trang. Những thay đổi quan trọng sẽ được thông báo trên trang web."
+        },
+        "contact": {
+          "title": "Liên hệ",
+          "body": "Gửi câu hỏi về chính sách này đến {email}."
+        }
+      }
+    },
+    "terms": {
+      "title": "Điều khoản dịch vụ",
+      "intro": "Khi sử dụng gokaku.me (\"dịch vụ\"), bạn đồng ý với các điều khoản sau.",
+      "sections": {
+        "service": {
+          "title": "Dịch vụ",
+          "body": "Dịch vụ cung cấp câu hỏi luyện tập, lời giải thích và chức năng theo dõi tiến độ cho các kỳ thi như JLPT, TOEIC, IT Passport và Eiken. Câu hỏi và lời giải thích là nội dung gốc của trang.\n\nDịch vụ không liên kết với đơn vị tổ chức của bất kỳ kỳ thi nào. Tên các kỳ thi thuộc về chủ sở hữu tương ứng."
+        },
+        "account": {
+          "title": "Tài khoản",
+          "body": "Bạn có thể đăng nhập bằng địa chỉ email hợp lệ hoặc tài khoản bên thứ ba. Tài khoản chỉ dành cho riêng bạn, không chia sẻ cho người khác. Bạn chịu trách nhiệm về mọi hoạt động diễn ra qua tài khoản của mình."
+        },
+        "use": {
+          "title": "Quy tắc sử dụng",
+          "body": "Không sao chép, thu thập tự động, đăng lại hoặc chia sẻ công khai câu hỏi, lời giải thích và âm thanh của dịch vụ. Không truy cập hàng loạt bằng chương trình tự động, không gây cản trở hoạt động của dịch vụ và không mạo danh người khác.\n\nNếu vi phạm các quy tắc này, chúng tôi có thể tạm ngừng hoặc đóng tài khoản của bạn."
+        },
+        "content": {
+          "title": "Quyền đối với nội dung",
+          "body": "Câu hỏi, lời giải thích, âm thanh, thiết kế và logo trong dịch vụ thuộc về gokaku.me. Bạn có thể dùng chúng cho việc học của cá nhân, nhưng không dùng cho mục đích thương mại hay phân phối lại."
+        },
+        "paid": {
+          "title": "Gói trả phí",
+          "body": "Mỗi gói trả phí đều ghi giá, quy định gia hạn và quy định hoàn tiền trước khi bạn mua."
+        },
+        "disclaimer": {
+          "title": "Miễn trừ trách nhiệm",
+          "body": "Chúng tôi cố gắng bảo đảm nội dung chính xác, nhưng không bảo đảm nội dung hoàn toàn không có lỗi hay việc dùng dịch vụ chắc chắn giúp bạn thi đỗ. Điểm và kết quả đỗ/trượt của đề thi thử chỉ mang tính tham khảo, không phải kết quả chính thức.\n\nDịch vụ được cung cấp theo hiện trạng. Trong phạm vi pháp luật cho phép, chúng tôi không chịu trách nhiệm về thiệt hại gián tiếp do việc sử dụng hoặc không thể sử dụng dịch vụ."
+        },
+        "changes": {
+          "title": "Thay đổi điều khoản",
+          "body": "Chúng tôi có thể thay đổi dịch vụ hoặc điều khoản này. Khi điều khoản thay đổi, chúng tôi sẽ cập nhật ngày ở đầu trang và thông báo những thay đổi quan trọng trên trang web. Nếu bạn tiếp tục sử dụng dịch vụ sau khi thay đổi, bạn đồng ý với điều khoản mới."
+        },
+        "contact": {
+          "title": "Liên hệ",
+          "body": "Gửi câu hỏi đến {email}."
+        }
+      }
+    }
+  },
+  "play": {
+    "goal": {
+      "title": "Daruma mục tiêu",
+      "pick": "Chọn cấp độ mục tiêu và vẽ mắt trái cho Daruma.",
+      "progress": "Đã đúng {solved}/{total} câu",
+      "noQuestions": "Câu hỏi cho cấp độ này đang được biên soạn.",
+      "hint": "Trả lời đúng tất cả câu của cấp độ này để vẽ mắt phải.",
+      "done": "Đã vẽ đủ hai mắt.",
+      "startLevel": "Luyện {level}",
+      "change": "Đổi mục tiêu",
+      "share": "Chia sẻ",
+      "copied": "Đã sao chép liên kết",
+      "shareText": "Mình đã vẽ đủ hai mắt cho Daruma JLPT {level} trên gokaku.me.",
+      "xp": "{count} XP"
+    },
+    "omikuji": {
+      "title": "Omikuji hôm nay",
+      "body": "Lắc hộp để rút 5 câu của hôm nay, khoảng 2 phút.",
+      "shake": "Lắc",
+      "start": "Làm {count} câu hôm nay",
+      "done": "Đã xong quẻ hôm nay",
+      "doneBody": "Ngày mai quay lại rút quẻ mới nhé.",
+      "level": "JLPT {level}",
+      "stamped": "Đã đóng dấu 合 hôm nay",
+      "empty": "Cấp độ này chưa có câu để rút.",
+      "back": "Về trang chủ"
+    },
+    "dojo": {
+      "title": "Võ đường kỳ thi",
+      "soon": "Sắp có"
+    },
+    "exams": {
+      "jlpt": "JLPT",
+      "jlptSub": "Kỳ thi năng lực tiếng Nhật N5–N1",
+      "toeic": "TOEIC",
+      "toeicSub": "Tiếng Anh công việc",
+      "itpassport": "IT Passport",
+      "itpassportSub": "Kỳ thi CNTT quốc gia Nhật Bản",
+      "eiken": "Eiken",
+      "eikenSub": "Kỳ thi năng lực tiếng Anh thực hành"
+    },
+    "trial": {
+      "title": "Thử một câu",
+      "body": "Không cần đăng nhập. Trả lời rồi xem Daruma phản ứng.",
+      "correct": "Đúng rồi.",
+      "wrong": "Đáp án đúng là {number}.",
+      "cta": "Đăng nhập để lưu tiến độ",
+      "more": "Làm thêm câu N5"
+    },
+    "revival": {
+      "title": "七転び八起き",
+      "body": "Câu này đã vào võ đường hồi sinh. Lần sau trả lời đúng được gấp đôi XP.",
+      "double": "Hồi sinh ×2"
+    }
+  },
+  "pricing": {
+    "eyebrow": "Thẻ toàn quyền",
+    "title": "Một thẻ mở khóa mọi võ đường luyện thi",
+    "description": "Bắt đầu miễn phí, nâng cấp khi bạn sẵn sàng để mở khóa toàn bộ câu hỏi, giải thích và các kỳ thi sắp ra mắt.",
+    "badgePopular": "Phổ biến nhất",
+    "badgeEarlyBird": "Ưu đãi sớm",
+    "earlyBirdRemaining": "Đã đăng ký {claimed} / {limit}",
+    "perMonth": "/ tháng",
+    "perYear": "/ năm",
+    "oneTime": "một lần",
+    "approxPerMonth": "Khoảng {price} / tháng",
+    "savePercent": "Tiết kiệm {percent}%",
+    "ctaSubscribe": "Chọn gói",
+    "ctaLifetime": "Mua thẻ trọn đời",
+    "ctaSignIn": "Đăng nhập để tiếp tục",
+    "ctaActive": "Gói hiện tại",
+    "ctaManage": "Quản lý gói",
+    "previewNotice": "Thanh toán trực tuyến sắp mở. Bảng giá ra mắt được hiển thị bên dưới.",
+    "checkoutSuccess": "Thanh toán thành công. Quyền hội viên của bạn đã được kích hoạt.",
+    "checkoutCanceled": "Đã hủy thanh toán. Bạn chưa bị trừ tiền.",
+    "checkoutError": "Không thể khởi tạo thanh toán. Vui lòng thử lại.",
+    "note": "Thanh toán được xử lý an toàn qua Stripe (thẻ, Apple Pay và Google Pay). Ngày gia hạn hiển thị theo giờ Nhật (JST).",
+    "plans": {
+      "monthly": {
+        "name": "Tăng tốc tháng",
+        "tagline": "Linh hoạt cho giai đoạn ôn gấp trước kỳ thi",
+        "feature1": "Mở khóa toàn bộ các cấp độ JLPT",
+        "feature2": "Đồng bộ võ đường hồi sinh trên đám mây",
+        "feature3": "Hủy bất cứ lúc nào"
+      },
+      "annual": {
+        "name": "Hội viên năm",
+        "tagline": "Đồng hành trọn vẹn hành trình lên N1",
+        "feature1": "Bao gồm toàn bộ quyền lợi gói tháng",
+        "feature2": "Tiết kiệm nhất cho lộ trình dài hạn",
+        "feature3": "Bao gồm các võ đường TOEIC, IT Passport & Eiken sắp ra mắt"
+      },
+      "lifetime": {
+        "name": "Thẻ trọn đời",
+        "tagline": "Trả một lần, dùng mãi mọi kỳ thi",
+        "feature1": "Truy cập vĩnh viễn mọi kỳ thi hiện tại và tương lai",
+        "feature2": "Không bao giờ phát sinh phí định kỳ",
+        "feature3": "Ưu đãi ra mắt dành cho người ủng hộ sớm"
+      }
+    }
+  },
+  "mock": {
+    "title": "Đề thi thử JLPT {level} {id}",
+    "timeLeft": "Thời gian còn lại",
+    "answered": "Đã làm {answered}/{total} câu",
+    "submit": "Nộp bài",
+    "submitting": "Đang chấm điểm…",
+    "confirmUnanswered": "Bạn còn {count} câu chưa trả lời. Vẫn nộp bài chứ?",
+    "confirmYes": "Nộp bài ngay",
+    "confirmCancel": "Làm tiếp",
+    "flag": "Đánh dấu",
+    "flagged": "Đã đánh dấu",
+    "prev": "Câu trước",
+    "next": "Câu sau",
+    "timeUp": "Hết giờ — đang tự động nộp bài…",
+    "lockedTitle": "Đề thi thử dành cho hội viên",
+    "lockedBody": "Mở khóa đề thi thử bấm giờ {count} câu này bằng thẻ toàn quyền.",
+    "error": "Không thể nộp bài. Vui lòng thử lại.",
+    "result": {
+      "passed": "Dự kiến Đỗ",
+      "failed": "Dự kiến Chưa đỗ",
+      "estimatedBadge": "Điểm ước tính",
+      "totalScore": "Tổng điểm",
+      "passLine": "Điểm đỗ: {mark} / {max}",
+      "sectionPassLine": "Tối thiểu {mark}",
+      "notAssessed": "Chưa có trong đề mẫu",
+      "disclaimer": "Kỳ thi JLPT chính thức dùng thang điểm chuẩn hóa (IRT). Điểm tại đây là ước tính theo tỷ lệ đúng để tham khảo.",
+      "partialNote": "Đề mẫu này tính trên {assessed}/180 điểm (chưa gồm phần nghe).",
+      "reviewTitle": "Xem lại đáp án & giải thích",
+      "unanswered": "Chưa trả lời",
+      "yourAnswer": "Bạn chọn: {choice}",
+      "correctAnswer": "Đáp án đúng: {answer}",
+      "retake": "Làm lại đề này",
+      "backToLevel": "Quay lại JLPT {level}",
+      "categories": {
+        "language": "Kiến thức ngôn ngữ",
+        "reading": "Đọc hiểu",
+        "languageReading": "Kiến thức ngôn ngữ & Đọc hiểu",
+        "listening": "Nghe hiểu"
+      }
+    }
+  },
+  "shareCard": {
+    "button": "Chia sẻ thẻ điểm",
+    "title": "Thẻ kết quả",
+    "downloadPng": "Tải ảnh PNG",
+    "share": "Chia sẻ ảnh",
+    "close": "Đóng",
+    "passedLabel": "DỰ KIẾN ĐỖ",
+    "practiceLabel": "HOÀN THÀNH LUYỆN TẬP",
+    "streakLabel": "Chuỗi đúng dài nhất: {count}"
+  },
+  "schedule": {
+    "title": "Lịch thi JLPT chính thức",
+    "description": "Ngày thi và thời hạn đăng ký do JEES công bố. Mọi mốc thời gian hiển thị theo giờ Nhật Bản (JST).",
+    "timezoneBadge": "Giờ Nhật Bản (JST · Asia/Tokyo)",
+    "session2026_1": "Đợt 1 năm 2026 (Tại Nhật)",
+    "session2026_2": "Đợt 2 năm 2026 (Tại Nhật)",
+    "session2027": "Lịch thi năm 2027",
+    "examDate": "Ngày thi",
+    "registration": "Thời hạn đăng ký",
+    "results": "Xem điểm MyJLPT",
+    "certificates": "Gửi chứng chỉ",
+    "statusCompleted": "Đã kết thúc",
+    "statusUpcoming": "Sắp diễn ra",
+    "statusPending": "Chưa công bố",
+    "pendingBody": "JEES chưa công bố chính thức ngày thi và thời hạn đăng ký năm 2027. Hãy kiểm tra trang chính thức để cập nhật.",
+    "overseasNote": "Ngoài Nhật Bản, hạn đăng ký thay đổi tùy từng đơn vị tổ chức tại địa phương.",
+    "officialJees": "Trang chính thức JEES (Tại Nhật)",
+    "officialJlpt": "Trang chính thức JLPT toàn cầu",
+    "practiceCta": "Bắt đầu luyện thi ngay"
+  },
+  "study": {
+    "vocabPageTitle": "Từ vựng JLPT {level} theo tần suất",
+    "vocabPageDesc": "Phân loại tần suất cao/trung bình/thấp kèm âm thanh, ký hiệu ngữ pháp và ngữ cảnh.",
+    "grammarPageTitle": "Danh sách ngữ pháp gốc JLPT {level}",
+    "grammarPageDesc": "Cấu trúc kết nối, ngữ cảnh sử dụng và ví dụ gốc phân theo tần suất.",
+    "modeFlashcard": "Thẻ ghi nhớ",
+    "modeList": "Danh sách chi tiết",
+    "searchPlaceholder": "Tìm từ, cách đọc hoặc nghĩa…",
+    "freqAll": "Tất cả",
+    "freqHigh": "Tần suất cao",
+    "freqMedium": "Trung bình",
+    "freqLow": "Tần suất thấp",
+    "rankBadge": "Hạng #{rank}",
+    "statusAll": "Mọi trạng thái",
+    "statusLearning": "Cần ôn",
+    "statusMastered": "Đã thuộc",
+    "markMastered": "Đánh dấu đã thuộc",
+    "markLearning": "Đưa vào ôn tập",
+    "masteredBadge": "Đã thuộc",
+    "learningBadge": "Đang ôn",
+    "syntaxLabel": "Ký hiệu ngữ pháp",
+    "meaningLabel": "Nghĩa chính",
+    "usageLabel": "Ngữ cảnh sử dụng",
+    "connectionLabel": "Cách kết nối",
+    "examplesLabel": "Ví dụ",
+    "listenWord": "Nghe phát âm từ",
+    "listenExample": "Nghe phát âm ví dụ",
+    "revealDetails": "Xem giải thích chi tiết",
+    "hideDetails": "Ẩn chi tiết",
+    "prevCard": "Trước",
+    "nextCard": "Tiếp",
+    "cardCounter": "{current} / {total}",
+    "lockedBanner": "Còn {count} mục dành cho thành viên với gói truy cập toàn trang.",
+    "unlockCta": "Mở khóa tất cả",
+    "emptyFilter": "Không có mục nào khớp với bộ lọc hiện tại.",
+    "lessonBadge": "Bài {lesson}",
+    "progressSummary": "Đã thuộc {mastered} · Đang ôn {learning}"
+  },
+  "textbooks": {
+    "title": "Học đồng hành theo giáo trình",
+    "description": "Từ vựng và ngữ pháp gốc được sắp xếp theo từng bài học của giáo trình phổ biến.",
+    "disclaimer": "Mọi giải thích ngữ cảnh và câu ví dụ đều do gokaku.me biên soạn độc lập, không liên kết với nhà xuất bản.",
+    "lessonsCount": "{count} bài",
+    "vocabCount": "{count} từ",
+    "grammarCount": "{count} ngữ pháp",
+    "lessonTitle": "Bài {lesson}",
+    "back": "Tất cả giáo trình",
+    "emptyLesson": "Giáo trình này chưa có nội dung đồng hành.",
+    "open": "Mở giáo trình"
+  },
+  "stats": {
+    "title": "Thống kê học tập cá nhân",
+    "subtitle": "Tiến độ luyện tập câu hỏi, từ vựng, ngữ pháp và đề thi thử.",
+    "totalAttempts": "Câu đã làm",
+    "accuracy": "Tỉ lệ đúng",
+    "vocabMastered": "Từ đã thuộc",
+    "grammarMastered": "Ngữ pháp đã thuộc",
+    "byLevelTitle": "Theo từng cấp độ JLPT",
+    "recentMocksTitle": "Đề thi thử gần đây",
+    "empty": "Hãy bắt đầu làm bài hoặc đánh dấu từ vựng đã thuộc để xem thống kê tại đây.",
+    "mockPass": "Dự kiến đỗ",
+    "mockFail": "Chưa đạt",
+    "viewResult": "Xem báo cáo",
+    "localHint": "Đang hiển thị dữ liệu trình duyệt. Đăng nhập để đồng bộ thống kê trên mọi thiết bị.",
+    "questionsDone": "{count} câu",
+    "wordsDone": "{count} từ",
+    "grammarDone": "{count} ngữ pháp",
+    "last7Days": "7 ngày gần đây (JST)",
+    "syncLocal": "Đồng bộ {count} mục cục bộ lên tài khoản",
+    "synced": "Đã đồng bộ lên đám mây"
+  }
+}

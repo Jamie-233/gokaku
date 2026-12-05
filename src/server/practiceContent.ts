@@ -1,0 +1,302 @@
+import path from "node:path";
+import { cache } from "react";
+import type { Locale } from "next-intl";
+import { readWorkingSnapshot } from "@/content/snapshotFs";
+import type { Content, Passage, Question } from "@/content/model";
+import { validateContent } from "@/content/validate";
+import { isLanguageCode, pickExplanation, type Explanations, type LanguageCode } from "@/i18n/languages";
+import { LEVELS, SECTIONS, type Level, type Section } from "@/domain/jlpt";
+import { OMIKUJI_SIZE, pickDaily } from "@/practice/play";
+import { jstDay } from "@/practice/progress";
+import { createServiceClient } from "./admin";
+import { getSignedInUser, hasAccess } from "./access";
+import { recordAttempt } from "./attempts";
+
+export type PracticeQuestion = {
+  id: string;
+  questionType: string;
+  stem: string;
+  choices: string[];
+  passage: { id: string; body: string | null } | null;
+  audioId: string | null;
+};
+
+export type PracticeSet = {
+  source: "database" | "sample";
+  questions: PracticeQuestion[];
+  lockedCount: number;
+};
+
+type DbQuestionListRow = {
+  id: string;
+  level: Level;
+  section: Section;
+  question_type: string;
+  group_id: string | null;
+  group_order: number | null;
+  stem: string | null;
+  choices: string[];
+  audio_id: string | null;
+  is_free: boolean;
+  is_active: boolean;
+};
+
+type DbPassageRow = {
+  id: string;
+  body: string | null;
+  audio_id: string | null;
+};
+
+type DbGradeRow = {
+  id: string;
+  level: Level;
+  choices: string[];
+  answer: number;
+  is_free: boolean;
+  is_active: boolean;
+};
+
+const loadSampleContent = cache(async (): Promise<Content> => {
+  const { content, errors } = validateContent(await readWorkingSnapshot(path.join(process.cwd(), "samples")));
+  if (errors.length > 0) throw new Error(`sample content is invalid: ${errors.length} errors`);
+  return content;
+});
+
+async function hasDatabaseQuestions(): Promise<boolean> {
+  const service = createServiceClient();
+  if (!service) return false;
+  const { count, error } = await service
+    .from("questions")
+    .select("id", { count: "exact", head: true })
+    .eq("is_active", true);
+  return !error && typeof count === "number" && count > 0;
+}
+
+function toSamplePracticeQuestion(question: Question, passages: Map<string, Passage>): PracticeQuestion {
+  const passage = question.group ? passages.get(question.group.id) : undefined;
+  return {
+    id: question.id,
+    questionType: question.questionType,
+    stem: question.stem,
+    choices: question.choices,
+    passage: passage ? { id: passage.id, body: passage.body } : null,
+    audioId: question.audioId ?? passage?.audioId ?? null,
+  };
+}
+
+function toDbPracticeQuestion(question: DbQuestionListRow, passages: Map<string, DbPassageRow>): PracticeQuestion {
+  const passage = question.group_id ? passages.get(question.group_id) : undefined;
+  return {
+    id: question.id,
+    questionType: question.question_type,
+    stem: question.stem ?? "",
+    choices: question.choices,
+    passage: passage ? { id: passage.id, body: passage.body } : null,
+    audioId: question.audio_id ?? passage?.audio_id ?? null,
+  };
+}
+
+async function fetchPassagesMap(groupIds: readonly string[]): Promise<Map<string, DbPassageRow>> {
+  const map = new Map<string, DbPassageRow>();
+  if (groupIds.length === 0) return map;
+  const service = createServiceClient();
+  if (!service) return map;
+  const { data } = await service.from("passages").select("id, body, audio_id").in("id", [...groupIds]);
+  for (const row of (data ?? []) as DbPassageRow[]) {
+    map.set(row.id, row);
+  }
+  return map;
+}
+
+export async function countQuestions(level: Level): Promise<Record<Section, number>> {
+  const counts = Object.fromEntries(SECTIONS.map((section) => [section, 0])) as Record<Section, number>;
+  const service = createServiceClient();
+  if (service && (await hasDatabaseQuestions())) {
+    const { data, error } = await service
+      .from("questions")
+      .select("section")
+      .eq("level", level)
+      .eq("is_active", true);
+    if (!error && data) {
+      for (const row of data as { section: Section }[]) {
+        if (row.section in counts) counts[row.section] += 1;
+      }
+      return counts;
+    }
+  }
+  const content = await loadSampleContent();
+  for (const question of content.questions) {
+    if (question.isActive && question.level === level) counts[question.section] += 1;
+  }
+  return counts;
+}
+
+export async function loadPracticeSet(level: Level, section: Section): Promise<PracticeSet> {
+  const user = await getSignedInUser();
+  const unlocked = await hasAccess(user, `level:${level}`);
+
+  const service = createServiceClient();
+  if (service && (await hasDatabaseQuestions())) {
+    const { data, error } = await service
+      .from("questions")
+      .select("id, level, section, question_type, group_id, group_order, stem, choices, audio_id, is_free, is_active")
+      .eq("level", level)
+      .eq("section", section)
+      .eq("is_active", true)
+      .order("id", { ascending: true });
+
+    if (!error && data) {
+      const candidates = data as DbQuestionListRow[];
+      const open = candidates.filter((question) => question.is_free || unlocked);
+      const groupIds = [...new Set(open.map((question) => question.group_id).filter((id): id is string => Boolean(id)))];
+      const passages = await fetchPassagesMap(groupIds);
+      return {
+        source: "database",
+        questions: open.map((question) => toDbPracticeQuestion(question, passages)),
+        lockedCount: candidates.length - open.length,
+      };
+    }
+  }
+
+  const content = await loadSampleContent();
+  const passages = new Map(content.passages.map((passage) => [passage.id, passage]));
+  const candidates = content.questions
+    .filter((question) => question.isActive && question.level === level && question.section === section)
+    .sort((a, b) => a.id.localeCompare(b.id));
+  const open = candidates.filter((question) => question.isFree || unlocked);
+  return {
+    source: "sample",
+    questions: open.map((question) => toSamplePracticeQuestion(question, passages)),
+    lockedCount: candidates.length - open.length,
+  };
+}
+
+export type DailyQuestion = PracticeQuestion & { level: Level; section: Section };
+
+async function openQuestions(level: Level, includeMemberAccess: boolean): Promise<DailyQuestion[]> {
+  const unlocked = includeMemberAccess ? await hasAccess(await getSignedInUser(), `level:${level}`) : false;
+
+  const service = createServiceClient();
+  if (service && (await hasDatabaseQuestions())) {
+    const { data, error } = await service
+      .from("questions")
+      .select("id, level, section, question_type, group_id, group_order, stem, choices, audio_id, is_free, is_active")
+      .eq("level", level)
+      .eq("is_active", true)
+      .order("id", { ascending: true });
+    if (!error && data) {
+      const open = (data as DbQuestionListRow[]).filter((question) => question.is_free || unlocked);
+      const groupIds = [...new Set(open.map((question) => question.group_id).filter((id): id is string => Boolean(id)))];
+      const passages = await fetchPassagesMap(groupIds);
+      return open.map((question) => ({
+        ...toDbPracticeQuestion(question, passages),
+        level,
+        section: question.section,
+      }));
+    }
+  }
+
+  const content = await loadSampleContent();
+  const passages = new Map(content.passages.map((passage) => [passage.id, passage]));
+  return content.questions
+    .filter((question) => question.isActive && question.level === level && (question.isFree || unlocked))
+    .map((question) => ({ ...toSamplePracticeQuestion(question, passages), level, section: question.section }));
+}
+
+export async function countAllQuestions(): Promise<Record<Level, number>> {
+  const counts = Object.fromEntries(LEVELS.map((level) => [level, 0])) as Record<Level, number>;
+  const service = createServiceClient();
+  if (service && (await hasDatabaseQuestions())) {
+    const { data, error } = await service.from("questions").select("level").eq("is_active", true);
+    if (!error && data) {
+      for (const row of data as { level: Level }[]) {
+        if (row.level in counts) counts[row.level] += 1;
+      }
+      return counts;
+    }
+  }
+  const totals = await Promise.all(
+    LEVELS.map(async (level) => Object.values(await countQuestions(level)).reduce((sum, count) => sum + count, 0)),
+  );
+  return Object.fromEntries(LEVELS.map((level, index) => [level, totals[index]])) as Record<Level, number>;
+}
+
+export async function loadTodaySet(level: Level): Promise<DailyQuestion[]> {
+  const open = await openQuestions(level, true);
+  const picked = pickDaily(open.map((question) => question.id), jstDay(Date.now()), OMIKUJI_SIZE);
+  return picked.flatMap((id) => open.filter((question) => question.id === id));
+}
+
+export async function loadTrialQuestion(): Promise<DailyQuestion | null> {
+  const plain = (await openQuestions("n5", false)).filter((question) => !question.passage && !question.audioId);
+  return plain[0] ?? null;
+}
+
+export type GradedAnswer = {
+  questionId: string;
+  choice: number;
+  correct: boolean;
+  answer: number;
+  explanation: string;
+  explanationLanguage: LanguageCode;
+};
+
+export async function gradeAnswer(questionId: string, choice: number, locale: Locale): Promise<GradedAnswer | null> {
+  const user = await getSignedInUser();
+  const service = createServiceClient();
+
+  if (service && (await hasDatabaseQuestions())) {
+    const { data: questionRow, error: questionError } = await service
+      .from("questions")
+      .select("id, level, choices, answer, is_free, is_active")
+      .eq("id", questionId)
+      .eq("is_active", true)
+      .maybeSingle();
+
+    if (!questionError && questionRow) {
+      const question = questionRow as DbGradeRow;
+      if (choice > question.choices.length) return null;
+      if (!question.is_free && !(await hasAccess(user, `level:${question.level}`))) return null;
+
+      const { data: explanationRows } = await service
+        .from("question_explanations")
+        .select("language, body")
+        .eq("question_id", questionId);
+      const explanations: Explanations = {};
+      for (const row of (explanationRows ?? []) as { language: string; body: string }[]) {
+        if (isLanguageCode(row.language)) explanations[row.language] = row.body;
+      }
+      const explanation = pickExplanation(explanations, locale);
+      if (!explanation) return null;
+
+      const correct = choice === question.answer;
+      if (user) {
+        await recordAttempt(user.id, questionId, choice, correct);
+      }
+
+      return {
+        questionId,
+        choice,
+        correct,
+        answer: question.answer,
+        explanation: explanation.text,
+        explanationLanguage: explanation.language,
+      };
+    }
+  }
+
+  const content = await loadSampleContent();
+  const question = content.questions.find((candidate) => candidate.id === questionId && candidate.isActive);
+  if (!question || choice > question.choices.length) return null;
+  if (!question.isFree && !(await hasAccess(user, `level:${question.level}`))) return null;
+  const explanation = pickExplanation(question.explanations, locale);
+  if (!explanation) return null;
+  return {
+    questionId,
+    choice,
+    correct: choice === question.answer,
+    answer: question.answer,
+    explanation: explanation.text,
+    explanationLanguage: explanation.language,
+  };
+}

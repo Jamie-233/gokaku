@@ -1,0 +1,44 @@
+import { expect, test } from "@playwright/test";
+import en from "../messages/en.json" with { type: "json" };
+import ja from "../messages/ja.json" with { type: "json" };
+
+test("takes sample N5 mock exam, sees estimated score, and opens share score card", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+
+  await page.goto("/en/jlpt/n5");
+  await page.getByRole("link", { name: /N5-01/ }).click();
+  await expect(page).toHaveURL(/\/jlpt\/n5\/mock\/n5-01$/);
+  await expect(page.getByText("Q1 / 10")).toBeVisible();
+
+  await page.getByRole("button", { name: /^1\s/ }).click();
+  await page.getByRole("button", { name: en.mock.next }).click();
+  await expect(page.getByText("Q2 / 10")).toBeVisible();
+
+  await page.getByRole("button", { name: en.mock.submit }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.getByRole("button", { name: en.mock.confirmYes }).click();
+
+  await expect(page.getByText(en.mock.result.estimatedBadge)).toBeVisible();
+  await expect(page.getByText(en.mock.result.reviewTitle)).toBeVisible();
+
+  await page.getByRole("button", { name: en.shareCard.button }).click();
+  await expect(page.getByRole("dialog", { name: en.shareCard.title })).toBeVisible();
+  await expect(page.getByRole("button", { name: en.shareCard.downloadPng })).toBeVisible();
+  await page.getByRole("button", { name: en.shareCard.close }).click();
+
+  expect(errors).toEqual([]);
+});
+
+test("JLPT schedule page shows JST badge and no horizontal overflow on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/en/jlpt/schedule");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(en.schedule.title);
+  await expect(page.getByText(en.schedule.timezoneBadge)).toBeVisible();
+  await expect(page.getByText(en.schedule.statusPending)).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  await page.goto("/ja/jlpt/schedule");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ja.schedule.title);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});

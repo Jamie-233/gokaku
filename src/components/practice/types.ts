@@ -1,0 +1,13 @@
+import type { Level, Section } from "@/domain/jlpt";
+import type { LanguageCode } from "@/i18n/languages";
+
+export type SessionQuestion = {
+  id: string;
+  level: Level;
+  section: Section;
+  stem: string;
+  choices: string[];
+  passage: string | null;
+  audioId: string | null;
+  known: { answer: number; explanation: string; explanationLanguage: LanguageCode } | null;
+};

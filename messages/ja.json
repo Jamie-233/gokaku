@@ -1,0 +1,760 @@
+{
+  "metadata": {
+    "title": "gokaku.me · オンライン試験対策",
+    "description": "JLPT・TOEIC・ITパスポート・英検のオリジナル模擬問題。解答直後に解説を確認できます。"
+  },
+  "nav": {
+    "main": "メインナビゲーション",
+    "home": "ホーム",
+    "levels": "レベル",
+    "mistakes": "復活道場",
+    "pricing": "料金",
+    "account": "アカウント"
+  },
+  "localeSwitcher": {
+    "label": "言語"
+  },
+  "themeSwitcher": {
+    "label": "テーマ",
+    "zen": {
+      "name": "和紙ミニマル",
+      "desc": "落ち着いて集中できる白紙風"
+    },
+    "pop": {
+      "name": "だるまポップ",
+      "desc": "くっきり枠線の楽しい配色"
+    },
+    "arcade": {
+      "name": "ナイトアーケード",
+      "desc": "夜でも目に優しいダークモード"
+    }
+  },
+  "home": {
+    "mark": "合格",
+    "eyebrow": "JLPT N5–N1",
+    "title": "JLPT 分野別演習、<mark>1問ごとに解説つき</mark>",
+    "description": "文字・語彙、文法、読解、聴解のオリジナル問題。英語・中国語・ベトナム語の解説つきで学べます。",
+    "cta": "練習を始める",
+    "continueLevel": "JLPT {level} を続ける",
+    "levelsTitle": "レベルを選ぶ",
+    "sectionsTitle": "試験の4分野",
+    "replay": "アニメーションを再生"
+  },
+  "stages": {
+    "beginner": "初級",
+    "intermediate": "中級",
+    "advanced": "上級"
+  },
+  "sections": {
+    "VOC": {
+      "name": "文字・語彙",
+      "description": "漢字の読み・表記と語の用法",
+      "official": "文字・語彙"
+    },
+    "GRA": {
+      "name": "文法",
+      "description": "文型と助詞の使い分け",
+      "official": "文法"
+    },
+    "REA": {
+      "name": "読解",
+      "description": "短文から長文までの内容理解",
+      "official": "読解"
+    },
+    "LIS": {
+      "name": "聴解",
+      "description": "一時停止・シーク・再再生対応の音声",
+      "official": "聴解"
+    }
+  },
+  "jlpt": {
+    "title": "JLPT レベル一覧",
+    "description": "レベルを選んで分野ごとに練習しましょう。",
+    "level": "JLPT {level}"
+  },
+  "level": {
+    "back": "レベル一覧",
+    "practiceTitle": "分野別に練習",
+    "mocksTitle": "模擬試験",
+    "mocksEmpty": "このレベルの模擬試験は準備中です。",
+    "mockTitle": "模擬試験 {id}",
+    "mockFree": "無料",
+    "mockMember": "会員限定",
+    "scheduleLink": "公式試験日程（JST）",
+    "examTitle": "試験構成",
+    "totalMinutes": "合計 {minutes} 分",
+    "minutes": "{minutes} 分",
+    "examSource": "出典：{title}",
+    "examParts": {
+      "languageReading": "言語知識（文字・語彙・文法）・読解",
+      "vocabulary": "言語知識（文字・語彙）",
+      "grammarReading": "言語知識（文法）・読解",
+      "listening": "聴解"
+    },
+    "questionCount": "{count} 問",
+    "comingSoon": "準備中",
+    "studyTitle": "語彙・文法デッキ",
+    "vocabTitle": "頻度別単語帳（音声付き）",
+    "vocabDesc": "発音音声・品詞・使用場面・例文で定着",
+    "grammarTitle": "オリジナル文法リスト",
+    "grammarDesc": "接続・ニュアンス・オリジナル例文",
+    "itemCount": "{count}件",
+    "textbooksLink": "教科書別 伴走ガイド"
+  },
+  "practice": {
+    "close": "練習を終了",
+    "progress": "{total} 問中 {current} 問解答",
+    "streak": "{count} 問連続正解",
+    "furiganaShow": "ふりがなを表示",
+    "furiganaHide": "ふりがなを隠す",
+    "passage": "本文",
+    "choiceLabel": "選択肢 {number}",
+    "correctTitle": "正解です。",
+    "wrongTitle": "正解は {number} です。",
+    "next": "次へ",
+    "finish": "結果を見る",
+    "error": "採点できませんでした。もう一度お試しください。",
+    "sample": "サンプル問題",
+    "emptyTitle": "問題を準備しています",
+    "emptyBody": "この分野の問題はまだありません。ハンコちゃんが準備中です。",
+    "lockedTitle": "会員限定の問題です",
+    "lockedBody": "オールアクセスパスでこの分野の全 {count} 問を解放できます。",
+    "unlockCta": "料金プランを見る",
+    "explanationIn": "解説の言語：{language}"
+  },
+  "cheers": {
+    "correct": [
+      "正解！",
+      "すごい！",
+      "いいね！",
+      "その調子！"
+    ],
+    "wrong": [
+      "おしい！",
+      "どんまい！",
+      "次はいける！"
+    ],
+    "streak": "{count}連続正解！"
+  },
+  "results": {
+    "perfect": "全問正解！",
+    "great": "よくできました！",
+    "keepGoing": "間違えた問題を復習して、もう一度挑戦しよう",
+    "bestStreak": "最大連続正解：{count}",
+    "addedToReview": "{count} 問を復活道場に追加しました",
+    "retryWrong": "間違えた {count} 問をやり直す",
+    "restart": "最初からやり直す",
+    "back": "レベルに戻る",
+    "locked": "さらに {count} 問の会員問題があります。",
+    "unlockCta": "すべての問題を解放"
+  },
+  "audio": {
+    "play": "再生",
+    "pause": "一時停止",
+    "replay": "最初から再生",
+    "seek": "シーク",
+    "speed": "再生速度 {speed}倍",
+    "unavailable": "音声はまだ利用できません。"
+  },
+  "mistakes": {
+    "title": "復活道場",
+    "description": "間違えた問題は4時間後・1日後・3日後・7日後に再出題されます。4回すべて正解するとリストから外れます。",
+    "dueTitle": "今すぐ復習",
+    "dueCount": "{count} 問",
+    "startReview": "復習を始める",
+    "nextDue": "次の復習：{time}",
+    "dueNow": "復習タイミング",
+    "stage": "ステージ {stage}/{total}",
+    "misses": "{count} 回ミス",
+    "localNote": "このブラウザに保存されています。ログインするとアカウントに同期されます。",
+    "cloudNote": "アカウントに同期され、すべての端末で共有されます。",
+    "cloudDescription": "直近で間違えた問題がここに残ります。正解すると自動でクリアされます。",
+    "cloudCount": "残り {count} 問",
+    "emptyTitle": "まだ間違いはありません",
+    "emptyBody": "間違えた問題がここに集まります。",
+    "startPractice": "練習を始める",
+    "nothingDueTitle": "復習完了！",
+    "nothingDueBody": "いま復習する問題はありません。また後で挑戦しましょう。",
+    "back": "復活道場に戻る"
+  },
+  "account": {
+    "loginTitle": "gokaku にログイン",
+    "loginBody": "すべての端末で学習履歴と復活道場を同期できます。",
+    "google": "Google で続行",
+    "facebook": "Facebook で続行",
+    "or": "または",
+    "email": "メールアドレス",
+    "emailPlaceholder": "you@example.com",
+    "sendCode": "ログインコードを送信",
+    "comingSoon": "ログイン機能はまもなく公開されます",
+    "settings": "設定",
+    "theme": "テーマ",
+    "furigana": "ふりがなを表示",
+    "code": "認証コード",
+    "codeSent": "{email} にコードを送信しました。受信トレイを確認してください。",
+    "changeEmail": "別のメールアドレスを使う",
+    "signedInTitle": "ログイン中",
+    "signOut": "ログアウト",
+    "adminConsole": "管理画面",
+    "errors": {
+      "unavailable": "現在ログインできません。しばらくしてからお試しください。",
+      "invalidEmail": "有効なメールアドレスを入力してください。",
+      "invalidCode": "コードが正しくないか、有効期限が切れています。",
+      "failed": "コードを送信できませんでした。しばらくしてからお試しください。",
+      "rateLimited": "リクエストが多すぎます。1分ほど待ってから再度お試しください。",
+      "oauthFailed": "外部アカウントでのログインが完了しませんでした。もう一度お試しいただくか、メールでログインしてください。"
+    },
+    "resend": "コードを再送信",
+    "resendIn": "{seconds} 秒後に再送信できます",
+    "x": "X で続行",
+    "membership": {
+      "title": "メンバーシップ",
+      "free": "無料プラン",
+      "freeBody": "アップグレードすると全問題と模擬試験が解放されます。",
+      "active": "有効なパス",
+      "lifetime": "買い切りパス（永久会員）",
+      "lifetimeBody": "すべての試験・問題を永久に利用できます。",
+      "renewsAt": "{date} JST まで有効",
+      "scopeAll": "オールアクセスパス",
+      "scopeLevel": "JLPT {level} パス",
+      "scopeMock": "模擬試験 {id}",
+      "upgrade": "料金プランを見る",
+      "manageBilling": "契約・請求を管理",
+      "billingError": "請求管理ページを開けませんでした。もう一度お試しください。"
+    }
+  },
+  "daily": {
+    "goal": "今日の目標",
+    "streak": "連続日数",
+    "due": "復習待ち",
+    "night": "日本はもう深夜です。今夜は休んで明日復習しましょう。"
+  },
+  "eggs": {
+    "sakura": "桜を見つけました！",
+    "konami": "ハンコちゃんが踊っています！"
+  },
+  "seo": {
+    "home": {
+      "title": "gokaku.me · JLPT N5–N1・TOEIC・ITパスポート・英検 オンライン問題演習",
+      "description": "JLPT N1–N5、TOEIC、ITパスポート、英検のオリジナル練習問題。解答直後に解説を表示。スマホ対応で無料から始められます。"
+    },
+    "jlpt": {
+      "title": "JLPT N5〜N1 練習問題 · レベルを選ぶ",
+      "description": "JLPT N1・N2・N3・N4・N5 の文字語彙・文法・読解・聴解を分野別にオンライン演習。無料から始められます。"
+    },
+    "level": {
+      "title": "JLPT {level} オンライン練習問題 · 無料模擬問題",
+      "description": "JLPT {level} の文字語彙・文法・読解・聴解をスマホで演習。解答後すぐに正解と解説を確認できます。"
+    },
+    "privacy": {
+      "title": "プライバシーポリシー · gokaku.me",
+      "description": "gokaku.me が収集する情報、利用目的、保管方法およびお客様の権利について。"
+    },
+    "terms": {
+      "title": "利用規約 · gokaku.me",
+      "description": "試験対策サイト gokaku.me の利用規約。"
+    },
+    "pricing": {
+      "title": "料金プラン · gokaku.me",
+      "description": "JLPT・TOEIC・ITパスポート・英検のオールアクセスパス：月額スプリント、年額プロ、早期割引の買い切りパス。"
+    },
+    "schedule": {
+      "title": "JLPT 試験日程・申込期間（JST） · gokaku.me",
+      "description": "JLPT 日本語能力試験の公式試験日・申込締切・結果発表日程を日本時間（JST）で確認できます。"
+    },
+    "vocab": {
+      "title": "JLPT {level} 頻度別単語帳・音声付き · gokaku.me",
+      "description": "JLPT {level} の高頻度・中頻度・低頻度単語を音声、品詞、使用場面、例文付きで学習できます。"
+    },
+    "grammar": {
+      "title": "JLPT {level} オリジナル文法リスト · gokaku.me",
+      "description": "JLPT {level} の文法項目を接続、使い分け、オリジナル例文で効率よく復習できます。"
+    },
+    "textbooks": {
+      "title": "日本語教科書 伴走学習 · gokaku.me",
+      "description": "定番教科書の課順に沿ったオリジナル単語・文法ノートで効率よく復習できます。"
+    }
+  },
+  "admin": {
+    "console": "管理画面",
+    "backToSite": "サイトに戻る",
+    "timezone": "日時はすべて日本時間（JST）です",
+    "nav": {
+      "overview": "概要",
+      "questions": "問題",
+      "import": "インポート",
+      "users": "ユーザー",
+      "social": "SNS素材",
+      "study": "語彙・文法"
+    },
+    "overview": {
+      "title": "概要",
+      "users": "登録ユーザー",
+      "admins": "管理者",
+      "activeQuestions": "公開中の問題",
+      "inactiveQuestions": "非公開の問題",
+      "attemptsWeek": "過去7日間の解答数",
+      "entitlements": "有効な権限",
+      "byLevel": "レベル別の公開問題数",
+      "level": "レベル",
+      "total": "合計",
+      "examsTitle": "試験道場",
+      "examLive": "公開中",
+      "examSoon": "準備中",
+      "qualityTitle": "問題品質レーダー",
+      "qualityIntro": "解答数10回以上かつ正答率25%未満の公開問題を自動検出します。",
+      "qualityEmpty": "異常な問題は見つかりませんでした。",
+      "attempts": "解答数",
+      "accuracy": "正答率",
+      "sections": {
+        "VOC": "文字・語彙",
+        "GRA": "文法",
+        "REA": "読解",
+        "LIS": "聴解"
+      },
+      "vocabCount": "収録語彙",
+      "grammarCount": "収録文法"
+    },
+    "questions": {
+      "title": "問題",
+      "intro": "データベース内の問題です。修正する場合はここで編集せず、CSVを修正して再インポートしてください。",
+      "allLevels": "すべてのレベル",
+      "allSections": "すべての分野",
+      "filter": "絞り込み",
+      "id": "ID",
+      "type": "形式",
+      "stem": "問題文",
+      "free": "無料",
+      "paid": "有料",
+      "active": "公開中",
+      "inactive": "非公開",
+      "updated": "更新日時",
+      "empty": "該当する問題はありません。",
+      "count": "{count} 問"
+    },
+    "users": {
+      "title": "ユーザー",
+      "email": "メール",
+      "provider": "ログイン方法",
+      "role": "ロール",
+      "access": "権限",
+      "created": "登録日時",
+      "lastSignIn": "最終ログイン",
+      "none": "なし",
+      "admin": "管理者",
+      "user": "一般ユーザー",
+      "empty": "まだユーザーはいません。",
+      "count": "{count} 名",
+      "grantTitle": "手動パス付与",
+      "grantUser": "ユーザー",
+      "grantScope": "対象範囲",
+      "grantDuration": "有効期間",
+      "grantLifetime": "永久",
+      "grantDays": "{days} 日間",
+      "grantButton": "権限を付与",
+      "granted": "権限を付与しました。",
+      "grantFailed": "付与に失敗しました。"
+    },
+    "pager": {
+      "previous": "前へ",
+      "next": "次へ",
+      "page": "{page} ページ"
+    },
+    "unavailable": "データベースが未設定のため読み込めません。",
+    "import": {
+      "title": "問題のインポート",
+      "intro": "Excel (.xlsx) またはフォーマット準拠の CSV をアップロードしてチェック・プレビュー後に ID 単位でインポートします。",
+      "exam": "試験",
+      "level": "既定レベル",
+      "files": "Excel (.xlsx) または CSV ファイル",
+      "filesHint": "1つの .xlsx（シート：题目/文章/模拟考试 または questions/passages/mocks）か CSV（{names}）をアップロードしてください。",
+      "check": "チェック・プレビュー",
+      "import": "インポート",
+      "working": "処理中…",
+      "checkPassed": "チェック通過：{questions} 問、本文・音声グループ {passages} 件、模擬試験構成 {mockEntries} 件。インポート可能です。",
+      "imported": "インポート完了：{questions} 問、本文・音声グループ {passages} 件、模擬試験構成 {mockEntries} 件。",
+      "previewTitle": "プレビュー（先頭 {count} 問）",
+      "errors": {
+        "forbidden": "管理者権限が必要です。",
+        "unavailable": "データベースが未設定のためインポートできません。",
+        "failed": "インポートに失敗しました。しばらくしてからお試しください。",
+        "noFiles": ".xlsx または .csv ファイルを1つ以上選択してください。",
+        "invalidLevel": "レベルを選択してください。",
+        "unsupportedExam": "この試験のインポートはまだ準備中です。",
+        "invalidWorkbook": "Excel ファイルを解析できませんでした。シート名と列を確認してください。",
+        "unknownFile": "未対応のファイル名です：{file}",
+        "duplicateFile": "同じファイルが重複しています：{file}",
+        "invalid": "{count} 件のエラーが見つかりました。インポートは中止されました。"
+      },
+      "tabQuestions": "問題・模擬試験",
+      "tabStudy": "語彙・文法・教科書",
+      "tabAudio": "MP3 音声（R2）",
+      "studyIntro": "Excel（シート名：词汇/语法/教材 または vocab/grammar/textbooks）または CSV をアップロードして確認後に upsert します。",
+      "studyChecked": "チェック通過：教科書 {textbooks} 件、語彙 {vocab} 件、文法 {grammar} 件。",
+      "studyImported": "インポート完了：教科書 {textbooks} 件、語彙 {vocab} 件、文法 {grammar} 件。",
+      "audioIntro": "ID 名の MP3（例：N4-WORD-0001.mp3、各 15MB 以下）を Cloudflare R2 へ直接アップロードします。",
+      "audioUpload": "MP3 をアップロード",
+      "audioSuccess": "{count} 件の MP3 を R2 にアップロードしました。",
+      "audioUnconfigured": "Cloudflare R2 の環境変数が未設定です。",
+      "templatesTitle": "標準 CSV テンプレートをダウンロード",
+      "tplVocab": "語彙テンプレート",
+      "tplGrammar": "文法テンプレート",
+      "tplTextbooks": "教科書テンプレート",
+      "tplQuestions": "問題テンプレート",
+      "rulesTitle": "アップロード形式ルール"
+    },
+    "social": {
+      "title": "SNS 素材スタジオ",
+      "intro": "オリジナル問題から Instagram カルーセル画像、YouTube Shorts 台本、.srt 字幕をワンクリック生成します。",
+      "selectQuestion": "問題を選ぶ",
+      "targetLanguage": "対象言語",
+      "igCarousel": "Instagram カルーセル (1080×1350)",
+      "ytShorts": "YouTube Shorts / Reels 台本",
+      "ytSrt": "YouTube 字幕 (.srt)",
+      "slideQuestion": "1枚目 · 問題",
+      "slideAnswer": "2枚目 · 正解と解説",
+      "slideCta": "3枚目 · 誘導カード",
+      "downloadPng": "PNG 保存",
+      "downloadSvg": "SVG 保存",
+      "copyCaption": "キャプションをコピー",
+      "copyScript": "台本をコピー",
+      "downloadSrt": ".srt をダウンロード",
+      "copied": "コピーしました",
+      "empty": "利用できる問題がありません。"
+    },
+    "study": {
+      "title": "学習教材管理",
+      "intro": "頻度別語彙・オリジナル文法・教科書伴走データの公開状態と無料設定を管理します。",
+      "tabVocab": "語彙",
+      "tabGrammar": "文法",
+      "wordOrPattern": "項目",
+      "freq": "頻度",
+      "textbook": "教科書",
+      "empty": "データベースに学習教材がありません。インポート画面または pnpm import:study で登録してください。",
+      "count": "{count}件"
+    }
+  },
+  "legal": {
+    "footer": {
+      "pricing": "料金プラン",
+      "privacy": "プライバシー",
+      "terms": "利用規約"
+    },
+    "updated": "最終更新日：{date}",
+    "privacy": {
+      "title": "プライバシーポリシー",
+      "intro": "gokaku.me（以下「当サービス」）は試験対策ウェブサイトです。本ポリシーでは、収集する情報、利用方法、およびお客様の権利について説明します。",
+      "sections": {
+        "collect": {
+          "title": "収集する情報",
+          "body": "アカウント情報：メールでログインする場合、メールアドレスを保存します。Google・Facebook・Xでログインする場合、各サービスから提供されるメールアドレス・氏名・アイコンを受け取ります。パスワードは受け取りません。\n\n学習データ：解答履歴、間違い記録、復習の進捗。\n\nアクセス統計：匿名化されたページ閲覧数を集計します。個人を特定する目的では使用しません。\n\n決済情報：決済は外部の決済事業者によって処理されます。当サービスはカード番号を保存しません。"
+        },
+        "use": {
+          "title": "情報の利用目的",
+          "body": "これらの情報は、ログインおよび学習機能の提供、ログインコードの送信、サービスの改善、決済および会員権限の管理のために利用します。\n\n個人情報を第三者に販売したり、広告配信に利用したりすることはありません。"
+        },
+        "storage": {
+          "title": "保管と外部サービス",
+          "body": "データは当サービスが利用するクラウド環境に保管され、暗号化された通信で送受信されます。他のユーザーがあなたのデータを閲覧することはありません。運営上、管理者はメールアドレス、ログイン方法、購入履歴を確認できます。"
+        },
+        "cookies": {
+          "title": "Cookie について",
+          "body": "ログイン状態の維持と言語設定の記憶など、サイト動作に必要な Cookie のみを使用します。広告や追跡目的の Cookie は使用しません。"
+        },
+        "rights": {
+          "title": "お客様の権利",
+          "body": "いつでもログアウトできます。アカウントやデータの開示・エクスポート・削除をご希望の場合は、{email} までご連絡ください。"
+        },
+        "changes": {
+          "title": "ポリシーの変更",
+          "body": "本ポリシーを変更する場合は、ページ上部の更新日を更新します。重要な変更がある場合はサイト上でお知らせします。"
+        },
+        "contact": {
+          "title": "お問い合わせ",
+          "body": "本ポリシーに関するお問い合わせは {email} までお送りください。"
+        }
+      }
+    },
+    "terms": {
+      "title": "利用規約",
+      "intro": "gokaku.me（以下「本サービス」）をご利用いただくことで、本規約に同意したものとみなされます。",
+      "sections": {
+        "service": {
+          "title": "サービス内容",
+          "body": "本サービスは、JLPT・TOEIC・ITパスポート・英検などの試験に向けた練習問題・解説・進捗管理を提供します。問題および解説は当サイトのオリジナルコンテンツです。\n\n本サービスはいずれの試験主催団体とも提携・関係はありません。各試験名はそれぞれの権利者に帰属します。"
+        },
+        "account": {
+          "title": "アカウント",
+          "body": "有効なメールアドレスまたは外部アカウントでログインできます。アカウントはご本人のみ利用でき、共有は禁止します。アカウントを通じた行為についてはご本人が責任を負います。"
+        },
+        "use": {
+          "title": "禁止事項",
+          "body": "本サービスの問題・解説・音声の複製、スクレイピング、転載、公開共有を禁止します。自動化ツールによる大量アクセス、運営妨害、なりすましを行わないでください。\n\n規約違反があった場合、アカウントの停止または削除を行うことがあります。"
+        },
+        "content": {
+          "title": "コンテンツの権利",
+          "body": "本サービス内の問題、解説、音声、デザイン、ロゴの権利は gokaku.me に帰属します。個人学習の範囲でのみ利用でき、商用利用や再配布はできません。"
+        },
+        "paid": {
+          "title": "有料プラン",
+          "body": "各有料プランの価格、更新ルール、解約・返金ルールは購入前に表示されます。"
+        },
+        "disclaimer": {
+          "title": "免責事項",
+          "body": "内容の正確性に努めていますが、誤りがないことや試験の合格を保証するものではありません。模擬試験のスコアや合否判定は推定値であり、公式結果ではありません。\n\n本サービスは現状有姿で提供されます。法令で認められる範囲において、利用または利用不能による間接損害について責任を負いません。"
+        },
+        "changes": {
+          "title": "規約の変更",
+          "body": "本サービスまたは本規約は変更される場合があります。変更時はページ上部の更新日を更新し、重要な変更はサイト上でお知らせします。変更後に継続利用された場合、新しい規約に同意したものとみなされます。"
+        },
+        "contact": {
+          "title": "お問い合わせ",
+          "body": "お問い合わせは {email} までお送りください。"
+        }
+      }
+    }
+  },
+  "play": {
+    "goal": {
+      "title": "目標だるま",
+      "pick": "目標レベルを選んで、だるまの左目を入れよう。",
+      "progress": "{solved}/{total} 問クリア",
+      "noQuestions": "このレベルの問題は現在制作中です。",
+      "hint": "このレベルの全問題に正解すると右目が入ります。",
+      "done": "両目が入りました！",
+      "startLevel": "{level} を練習する",
+      "change": "目標を変える",
+      "share": "シェア",
+      "copied": "リンクをコピーしました",
+      "shareText": "gokaku.me で JLPT {level} のだるまに両目を入れました！",
+      "xp": "{count} XP"
+    },
+    "omikuji": {
+      "title": "今日のおみくじ",
+      "body": "箱を振って今日の5問を引こう。約2分で完了します。",
+      "shake": "振る",
+      "start": "今日の {count} 問に挑戦",
+      "done": "今日のおみくじ完了",
+      "doneBody": "また明日新しいおみくじを引けます。",
+      "level": "JLPT {level}",
+      "stamped": "今日の「合」スタンプを押しました",
+      "empty": "このレベルにはまだ出題できる問題がありません。",
+      "back": "ホームに戻る"
+    },
+    "dojo": {
+      "title": "試験道場",
+      "soon": "近日公開"
+    },
+    "exams": {
+      "jlpt": "JLPT",
+      "jlptSub": "日本語能力試験 N5–N1",
+      "toeic": "TOEIC",
+      "toeicSub": "ビジネス英語試験",
+      "itpassport": "ITパスポート",
+      "itpassportSub": "国家試験（IT基礎）",
+      "eiken": "英検",
+      "eikenSub": "実用英語技能検定"
+    },
+    "trial": {
+      "title": "1問ためしてみる",
+      "body": "ログイン不要。答えてだるまの反応を見てみよう。",
+      "correct": "正解！",
+      "wrong": "正解は {number} です。",
+      "cta": "ログインして記録を保存",
+      "more": "N5 の問題をもっと解く"
+    },
+    "revival": {
+      "title": "七転び八起き",
+      "body": "この問題は復活道場へ入りました。後で正解すると経験値2倍！",
+      "double": "復活 ×2"
+    }
+  },
+  "pricing": {
+    "eyebrow": "オールアクセスパス",
+    "title": "ひとつのパスで、すべての試験道場へ",
+    "description": "まずは無料で体験。いつでもアップグレードして全問題・解説・これから追加される試験を解放できます。",
+    "badgePopular": "一番人気",
+    "badgeEarlyBird": "早期割引",
+    "earlyBirdRemaining": "残り枠 {claimed} / {limit} 申込済",
+    "perMonth": "/ 月",
+    "perYear": "/ 年",
+    "oneTime": "買い切り",
+    "approxPerMonth": "月あたり約 {price}",
+    "savePercent": "{percent}% お得",
+    "ctaSubscribe": "プランを選ぶ",
+    "ctaLifetime": "買い切りパスを取得",
+    "ctaSignIn": "ログインして続行",
+    "ctaActive": "利用中のパス",
+    "ctaManage": "契約を管理",
+    "previewNotice": "オンライン決済はまもなく公開されます。ローンチ予定の料金を表示しています。",
+    "checkoutSuccess": "お支払いが完了しました。メンバーシップが有効になりました。",
+    "checkoutCanceled": "決済はキャンセルされました。請求は発生していません。",
+    "checkoutError": "決済画面を開けませんでした。もう一度お試しください。",
+    "note": "決済は Stripe により安全に処理されます（クレジットカード・Apple Pay・Google Pay 対応）。更新日時は日本時間（JST）で表示されます。",
+    "plans": {
+      "monthly": {
+        "name": "月額スプリント",
+        "tagline": "試験直前1〜2ヶ月の短期集中に",
+        "feature1": "JLPT 全レベルの問題を無制限に演習",
+        "feature2": "復活道場のクラウド同期",
+        "feature3": "いつでもワンクリックで解約可能"
+      },
+      "annual": {
+        "name": "年額プロ",
+        "tagline": "基礎から N1 合格までじっくり対策",
+        "feature1": "月額スプリントの全機能を含む",
+        "feature2": "長期学習で最もお得な料金",
+        "feature3": "今後追加される TOEIC・ITパスポート・英検道場も対象"
+      },
+      "lifetime": {
+        "name": "買い切りパス",
+        "tagline": "一度の支払いで、すべての試験を永久に",
+        "feature1": "現在および今後のすべての試験に永久アクセス",
+        "feature2": "月額・年額の自動課金なし",
+        "feature3": "初期サポーター向けの特別価格"
+      }
+    }
+  },
+  "mock": {
+    "title": "JLPT {level} 模擬試験 {id}",
+    "timeLeft": "残り時間",
+    "answered": "{total} 問中 {answered} 問解答",
+    "submit": "解答を提出する",
+    "submitting": "採点中…",
+    "confirmUnanswered": "未解答の問題が {count} 問あります。このまま提出しますか？",
+    "confirmYes": "このまま提出",
+    "confirmCancel": "解答を続ける",
+    "flag": "あとで見直す",
+    "flagged": "見直しフラグ",
+    "prev": "前の問題",
+    "next": "次の問題",
+    "timeUp": "時間終了です。自動で提出しています…",
+    "lockedTitle": "会員限定の模擬試験",
+    "lockedBody": "オールアクセスパスで全 {count} 問の模擬試験を解放できます。",
+    "error": "提出できませんでした。もう一度お試しください。",
+    "result": {
+      "passed": "合格（推定）",
+      "failed": "不合格（推定）",
+      "estimatedBadge": "推定スコア",
+      "totalScore": "総合得点",
+      "passLine": "合格ライン：{mark} / {max}",
+      "sectionPassLine": "基準点 {mark}",
+      "notAssessed": "サンプル未収録",
+      "disclaimer": "公式の JLPT は尺度得点（等化）で算出されます。ここでの得点は正答率に基づく推定値であり、学習の目安としてご利用ください。",
+      "partialNote": "このサンプル模試は 180 点中 {assessed} 点分（聴解未収録）で推定しています。",
+      "reviewTitle": "解答と解説の振り返り",
+      "unanswered": "未解答",
+      "yourAnswer": "あなたの解答：{choice}",
+      "correctAnswer": "正解：{answer}",
+      "retake": "もう一度受ける",
+      "backToLevel": "JLPT {level} に戻る",
+      "categories": {
+        "language": "言語知識（文字・語彙・文法）",
+        "reading": "読解",
+        "languageReading": "言語知識・読解",
+        "listening": "聴解"
+      }
+    }
+  },
+  "shareCard": {
+    "button": "スコアカードを共有",
+    "title": "成績シェアカード",
+    "downloadPng": "PNG を保存",
+    "share": "画像をシェア",
+    "close": "閉じる",
+    "passedLabel": "合格（推定）",
+    "practiceLabel": "演習クリア",
+    "streakLabel": "最大連続正解：{count}"
+  },
+  "schedule": {
+    "title": "JLPT 公式試験日程",
+    "description": "日本国際教育支援協会（JEES）公表の試験日・申込期間です。日時はすべて日本時間（JST）で表示しています。",
+    "timezoneBadge": "日本時間（JST · Asia/Tokyo）",
+    "session2026_1": "2026年 第1回（日本国内）",
+    "session2026_2": "2026年 第2回（日本国内）",
+    "session2027": "2027年 試験日程",
+    "examDate": "試験日",
+    "registration": "申込期間",
+    "results": "MyJLPT 結果発表",
+    "certificates": "認定書等の送付",
+    "statusCompleted": "実施済み",
+    "statusUpcoming": "実施予定",
+    "statusPending": "未発表",
+    "pendingBody": "2027年の試験日および申込期間は JEES からまだ公式発表されていません。最新情報は公式サイトをご確認ください。",
+    "overseasNote": "海外受験の申込期間は各実施機関によって異なります。",
+    "officialJees": "JEES 日本語能力試験 公式サイト（日本国内）",
+    "officialJlpt": "日本語能力試験 公式サイト（海外含む）",
+    "practiceCta": "今すぐ練習を始める"
+  },
+  "study": {
+    "vocabPageTitle": "JLPT {level} 頻度別単語帳",
+    "vocabPageDesc": "高頻度〜低頻度まで音声・品詞・使用場面・例文付きで収録。",
+    "grammarPageTitle": "JLPT {level} オリジナル文法リスト",
+    "grammarPageDesc": "接続・使用場面・オリジナル例文を頻度別に整理しています。",
+    "modeFlashcard": "フラッシュカード",
+    "modeList": "詳解リスト",
+    "searchPlaceholder": "単語・読み・意味で検索…",
+    "freqAll": "すべて",
+    "freqHigh": "高頻度",
+    "freqMedium": "中頻度",
+    "freqLow": "低頻度",
+    "rankBadge": "#{rank}",
+    "statusAll": "すべて",
+    "statusLearning": "要復習",
+    "statusMastered": "習得済み",
+    "markMastered": "習得済みにする",
+    "markLearning": "要復習にする",
+    "masteredBadge": "習得済み",
+    "learningBadge": "復習中",
+    "syntaxLabel": "品詞・文法記号",
+    "meaningLabel": "意味",
+    "usageLabel": "使用場面・解説",
+    "connectionLabel": "接続",
+    "examplesLabel": "例文",
+    "listenWord": "単語を発音",
+    "listenExample": "例文を発音",
+    "revealDetails": "詳解を見る",
+    "hideDetails": "詳解を隠す",
+    "prevCard": "前へ",
+    "nextCard": "次へ",
+    "cardCounter": "{current} / {total}",
+    "lockedBanner": "さらに {count} 件はオールアクセスパスで解放されます。",
+    "unlockCta": "すべて解放",
+    "emptyFilter": "条件に合う項目がありません。",
+    "lessonBadge": "第{lesson}課",
+    "progressSummary": "習得済み {mastered} ・ 復習中 {learning}"
+  },
+  "textbooks": {
+    "title": "教科書別 伴走ガイド",
+    "description": "定番教科書の学習順に沿ったオリジナル語彙・文法ノートです。",
+    "disclaimer": "掲載している解説・使用場面・例文はすべて gokaku.me のオリジナル教材であり、各出版社とは無関係です。",
+    "lessonsCount": "全{count}課",
+    "vocabCount": "語彙 {count}件",
+    "grammarCount": "文法 {count}件",
+    "lessonTitle": "第{lesson}課",
+    "back": "教科書一覧へ",
+    "emptyLesson": "この教科書の公開項目はまだありません。",
+    "open": "開く"
+  },
+  "stats": {
+    "title": "個人学習統計",
+    "subtitle": "問題演習・単語・文法・模擬試験の学習状況です。",
+    "totalAttempts": "解答数",
+    "accuracy": "正答率",
+    "vocabMastered": "習得語彙",
+    "grammarMastered": "習得文法",
+    "byLevelTitle": "レベル別の進捗",
+    "recentMocksTitle": "最近の模擬試験",
+    "empty": "演習を始めたり語彙を習得済みにすると、ここに統計が表示されます。",
+    "mockPass": "推定合格",
+    "mockFail": "推定不合格",
+    "viewResult": "成績を見る",
+    "localHint": "このブラウザの記録を表示中です。ログインすると全端末で統計が同期されます。",
+    "questionsDone": "{count}問",
+    "wordsDone": "語彙 {count}",
+    "grammarDone": "文法 {count}",
+    "last7Days": "直近7日間（JST）",
+    "syncLocal": "端末の {count} 件をアカウントに同期",
+    "synced": "クラウドに同期しました"
+  }
+}

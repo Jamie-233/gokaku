@@ -1,0 +1,20 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { safeNextPath } from "@/auth/oauth";
+import { createSupabaseServer } from "@/auth/server";
+
+export async function GET(request: NextRequest) {
+  const next = safeNextPath(request.nextUrl.searchParams.get("next"));
+  const code = request.nextUrl.searchParams.get("code");
+  const supabase = await createSupabaseServer();
+  let target = next;
+  if (!code || !supabase) {
+    target = `${next}?login=failed`;
+  } else {
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if (error) {
+      console.error(`oauth callback failed: ${error.code ?? "unknown"}`);
+      target = `${next}?login=failed`;
+    }
+  }
+  return NextResponse.redirect(new URL(target, request.nextUrl.origin));
+}

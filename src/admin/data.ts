@@ -1,0 +1,281 @@
+import path from "node:path";
+import { readWorkingSnapshot } from "@/content/snapshotFs";
+import { validateContent } from "@/content/validate";
+import { LEVELS, SECTIONS, type Level, type Section } from "@/domain/jlpt";
+import { isLanguageCode, type Explanations } from "@/i18n/languages";
+import { createServiceClient } from "@/server/admin";
+import type { SocialQuestion } from "./social";
+import { activeScopes, signInProviders, type EntitlementRow } from "./view";
+
+export const ADMIN_PAGE_SIZE = 50;
+
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+const QUALITY_MIN_ATTEMPTS = 10;
+const QUALITY_MAX_ACCURACY = 0.25;
+
+type ServiceClient = NonNullable<ReturnType<typeof createServiceClient>>;
+
+export type QualityAlert = {
+  questionId: string;
+  attempts: number;
+  accuracy: number;
+  stem: string | null;
+};
+
+export type Overview = {
+  users: number;
+  admins: number;
+  activeQuestions: number;
+  inactiveQuestions: number;
+  vocabCount: number;
+  grammarCount: number;
+  attemptsWeek: number;
+  entitlements: number;
+  byLevel: Record<Level, Record<Section, number>>;
+  alerts: QualityAlert[];
+};
+
+export function detectQualityAlerts(
+  attempts: readonly { question_id: string; is_correct: boolean }[],
+  stems: ReadonlyMap<string, string | null>,
+): QualityAlert[] {
+  const stats = new Map<string, { total: number; correct: number }>();
+  for (const row of attempts) {
+    const current = stats.get(row.question_id) ?? { total: 0, correct: 0 };
+    current.total += 1;
+    if (row.is_correct) current.correct += 1;
+    stats.set(row.question_id, current);
+  }
+  const alerts: QualityAlert[] = [];
+  for (const [questionId, { total, correct }] of stats) {
+    if (total < QUALITY_MIN_ATTEMPTS) continue;
+    const accuracy = correct / total;
+    if (accuracy < QUALITY_MAX_ACCURACY) {
+      alerts.push({ questionId, attempts: total, accuracy, stem: stems.get(questionId) ?? null });
+    }
+  }
+  return alerts.sort((a, b) => a.accuracy - b.accuracy || b.attempts - a.attempts).slice(0, 10);
+}
+
+async function count(query: PromiseLike<{ count: number | null; error: { message: string } | null }>): Promise<number> {
+  const { count: total, error } = await query;
+  if (error) throw new Error(error.message);
+  return total ?? 0;
+}
+
+async function safeCount(
+  query: PromiseLike<{ count: number | null; error: { message: string } | null }>,
+): Promise<number> {
+  const { count: total, error } = await query;
+  return error ? 0 : (total ?? 0);
+}
+
+function questionCount(service: ServiceClient) {
+  return service.from("questions").select("id", { count: "exact", head: true });
+}
+
+export async function loadOverview(): Promise<Overview | null> {
+  const service = createServiceClient();
+  if (!service) return null;
+  const now = new Date();
+  const cells = LEVELS.flatMap((level) => SECTIONS.map((section) => ({ level, section })));
+  const [
+    users,
+    admins,
+    activeQuestions,
+    inactiveQuestions,
+    vocabCount,
+    grammarCount,
+    attemptsWeek,
+    entitlements,
+    cellCounts,
+    recentAttempts,
+  ] = await Promise.all([
+    count(service.from("profiles").select("user_id", { count: "exact", head: true })),
+    count(service.from("profiles").select("user_id", { count: "exact", head: true }).eq("role", "admin")),
+    count(questionCount(service).eq("is_active", true)),
+    count(questionCount(service).eq("is_active", false)),
+    safeCount(service.from("vocab_entries").select("id", { count: "exact", head: true }).eq("is_active", true)),
+    safeCount(service.from("grammar_entries").select("id", { count: "exact", head: true }).eq("is_active", true)),
+    count(service.from("attempts").select("id", { count: "exact", head: true }).gte("answered_at", new Date(now.getTime() - WEEK_MS).toISOString())),
+    count(service.from("entitlements").select("id", { count: "exact", head: true }).or(`expires_at.is.null,expires_at.gt.${now.toISOString()}`)),
+    Promise.all(cells.map(({ level, section }) => count(questionCount(service).eq("is_active", true).eq("level", level).eq("section", section)))),
+    service.from("attempts").select("question_id, is_correct").order("answered_at", { ascending: false }).limit(5000),
+  ]);
+  const byLevel = Object.fromEntries(
+    LEVELS.map((level) => [level, Object.fromEntries(SECTIONS.map((section) => [section, 0]))]),
+  ) as Record<Level, Record<Section, number>>;
+  cells.forEach(({ level, section }, index) => {
+    byLevel[level][section] = cellCounts[index];
+  });
+
+  const rawAttempts = (recentAttempts.data ?? []) as { question_id: string; is_correct: boolean }[];
+  const prelim = detectQualityAlerts(rawAttempts, new Map());
+  const stemMap = new Map<string, string | null>();
+  if (prelim.length > 0) {
+    const { data: stemRows } = await service
+      .from("questions")
+      .select("id, stem")
+      .in("id", prelim.map((a) => a.questionId))
+      .eq("is_active", true);
+    for (const row of (stemRows ?? []) as { id: string; stem: string | null }[]) {
+      stemMap.set(row.id, row.stem);
+    }
+  }
+  const alerts = prelim
+    .filter((alert) => stemMap.has(alert.questionId))
+    .map((alert) => ({ ...alert, stem: stemMap.get(alert.questionId) ?? null }));
+
+  return {
+    users,
+    admins,
+    activeQuestions,
+    inactiveQuestions,
+    vocabCount,
+    grammarCount,
+    attemptsWeek,
+    entitlements,
+    byLevel,
+    alerts,
+  };
+}
+
+export type QuestionRow = {
+  id: string;
+  level: Level;
+  section: Section;
+  question_type: string;
+  stem: string | null;
+  is_free: boolean;
+  is_active: boolean;
+  updated_at: string;
+};
+
+export type QuestionFilter = { level: Level | null; section: Section | null; page: number };
+
+export async function loadQuestions(filter: QuestionFilter): Promise<{ rows: QuestionRow[]; total: number } | null> {
+  const service = createServiceClient();
+  if (!service) return null;
+  let query = service
+    .from("questions")
+    .select("id, level, section, question_type, stem, is_free, is_active, updated_at", { count: "exact" })
+    .order("id");
+  if (filter.level) query = query.eq("level", filter.level);
+  if (filter.section) query = query.eq("section", filter.section);
+  const from = (filter.page - 1) * ADMIN_PAGE_SIZE;
+  const { data, count: total, error } = await query.range(from, from + ADMIN_PAGE_SIZE - 1);
+  if (error) throw new Error(error.message);
+  return { rows: (data ?? []) as QuestionRow[], total: total ?? 0 };
+}
+
+export type UserRow = {
+  id: string;
+  email: string | null;
+  providers: string[];
+  role: string;
+  scopes: string[];
+  createdAt: string;
+  lastSignInAt: string | null;
+};
+
+export async function loadUsers(page: number): Promise<{ rows: UserRow[]; total: number } | null> {
+  const service = createServiceClient();
+  if (!service) return null;
+  const { data, error } = await service.auth.admin.listUsers({ page, perPage: ADMIN_PAGE_SIZE });
+  if (error) throw new Error(error.message);
+  const ids = data.users.map((user) => user.id);
+  const [profiles, entitlements, total] = await Promise.all([
+    ids.length ? service.from("profiles").select("user_id, role").in("user_id", ids) : Promise.resolve({ data: [], error: null }),
+    ids.length
+      ? service.from("entitlements").select("user_id, scope, expires_at").in("user_id", ids)
+      : Promise.resolve({ data: [], error: null }),
+    count(service.from("profiles").select("user_id", { count: "exact", head: true })),
+  ]);
+  if (profiles.error) throw new Error(profiles.error.message);
+  if (entitlements.error) throw new Error(entitlements.error.message);
+  const roles = new Map((profiles.data ?? []).map((row) => [row.user_id as string, row.role as string]));
+  const grants = new Map<string, EntitlementRow[]>();
+  for (const row of (entitlements.data ?? []) as (EntitlementRow & { user_id: string })[]) {
+    grants.set(row.user_id, [...(grants.get(row.user_id) ?? []), row]);
+  }
+  const now = new Date();
+  const rows = data.users.map((user) => ({
+    id: user.id,
+    email: user.email ?? null,
+    providers: signInProviders(user.app_metadata),
+    role: roles.get(user.id) ?? "user",
+    scopes: activeScopes(grants.get(user.id) ?? [], now),
+    createdAt: user.created_at,
+    lastSignInAt: user.last_sign_in_at ?? null,
+  }));
+  return { rows, total };
+}
+
+export async function loadSocialQuestions(): Promise<SocialQuestion[]> {
+  const service = createServiceClient();
+  if (service) {
+    const { data: qRows } = await service
+      .from("questions")
+      .select("id, level, section, question_type, group_id, stem, choices, answer")
+      .eq("is_active", true)
+      .order("id")
+      .limit(100);
+    if (qRows && qRows.length > 0) {
+      const ids = qRows.map((row) => String(row.id));
+      const groupIds = [...new Set(qRows.map((row) => row.group_id).filter((v): v is string => typeof v === "string"))];
+      const [{ data: expRows }, { data: passRows }] = await Promise.all([
+        service.from("question_explanations").select("question_id, language, body").in("question_id", ids),
+        groupIds.length
+          ? service.from("passages").select("id, transcript").in("id", groupIds)
+          : Promise.resolve({ data: [] }),
+      ]);
+      const expByQ = new Map<string, Explanations>();
+      for (const row of (expRows ?? []) as { question_id: string; language: string; body: string }[]) {
+        if (!isLanguageCode(row.language)) continue;
+        const current = expByQ.get(row.question_id) ?? {};
+        current[row.language] = row.body;
+        expByQ.set(row.question_id, current);
+      }
+      const transcriptByGroup = new Map<string, string | null>(
+        ((passRows ?? []) as { id: string; transcript?: string | null }[]).map((row) => [row.id, row.transcript ?? null]),
+      );
+      return (qRows as {
+        id: string;
+        level: Level;
+        section: Section;
+        question_type: string;
+        group_id: string | null;
+        stem: string | null;
+        choices: string[];
+        answer: number;
+      }[]).map((row) => ({
+        id: row.id,
+        level: row.level,
+        section: row.section,
+        questionType: row.question_type,
+        stem: row.stem ?? "",
+        choices: row.choices,
+        answer: row.answer,
+        explanations: expByQ.get(row.id) ?? {},
+        transcript: row.group_id ? (transcriptByGroup.get(row.group_id) ?? null) : null,
+      }));
+    }
+  }
+
+  const { content } = validateContent(await readWorkingSnapshot(path.join(process.cwd(), "samples")));
+  const passages = new Map(content.passages.map((p) => [p.id, p]));
+  return content.questions
+    .filter((q) => q.isActive)
+    .slice(0, 100)
+    .map((q) => ({
+      id: q.id,
+      level: q.level,
+      section: q.section,
+      questionType: q.questionType,
+      stem: q.stem,
+      choices: q.choices,
+      answer: q.answer,
+      explanations: q.explanations,
+      transcript: q.group ? (passages.get(q.group.id)?.transcript ?? null) : null,
+    }));
+}

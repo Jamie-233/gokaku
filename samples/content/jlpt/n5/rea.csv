@@ -1,0 +1,3 @@
+id,question_type,group_id,group_order,stem,choice_1,choice_2,choice_3,choice_4,answer,explanation_vi,explanation_zh,explanation_en,audio_id,image_id,is_free,is_active
+N5-REA-0001,short_passage,N5-REA-G001,1,この 人は どうやって がっこうへ いきますか。,バスで,でんしゃで,あるいて,じてんしゃで,2,Bài viết: でんしゃで がっこうへ いきます.,文中说：でんしゃで がっこうへ いきます。,The text says でんしゃで がっこうへ いきます.,,,true,true
+N5-REA-0002,short_passage,N5-REA-G001,2,この 人は ひるごはんを どこで たべますか。,いえで,きょうしつで,しょくどうで,こうえんで,3,Bài viết: しょくどうで たべます.,文中说：しょくどうで たべます。,The text says しょくどうで たべます.,,,false,true

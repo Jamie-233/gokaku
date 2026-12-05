@@ -1,0 +1,260 @@
+"use client";
+
+import { Check, Crown, Flame, Sparkles } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { useState, useTransition } from "react";
+import { openBillingPortal, startCheckout } from "@/billing/actions";
+import { annualSavingsPercent, formatMoney, type DisplayPlan } from "@/billing/plans";
+import { Link } from "@/i18n/navigation";
+
+export type MembershipSummary =
+  | { kind: "none" }
+  | { kind: "lifetime"; hasCustomer: boolean }
+  | { kind: "subscription"; expiresAt: string; hasCustomer: boolean };
+
+type PricingGridProps = {
+  plans: readonly DisplayPlan[];
+  live: boolean;
+  signedIn: boolean;
+  membership: MembershipSummary;
+  lifetimeClaims: number;
+  checkoutStatus: "success" | "canceled" | null;
+};
+
+export function PricingGrid({
+  plans,
+  live,
+  signedIn,
+  membership,
+  lifetimeClaims,
+  checkoutStatus,
+}: PricingGridProps) {
+  const t = useTranslations("pricing");
+  const locale = useLocale();
+  const [pendingId, setPendingId] = useState<string | null>(null);
+  const [error, setError] = useState(false);
+  const [isPending, startTransition] = useTransition();
+
+  const monthlyPlan = plans.find((plan) => plan.tier === "monthly");
+
+  const launchCheckout = (priceId: string) => {
+    setError(false);
+    setPendingId(priceId);
+    startTransition(async () => {
+      const result = await startCheckout(priceId, locale);
+      if (result.ok) {
+        window.location.assign(result.url);
+        return;
+      }
+      setPendingId(null);
+      setError(true);
+    });
+  };
+
+  const launchPortal = () => {
+    setError(false);
+    setPendingId("portal");
+    startTransition(async () => {
+      const result = await openBillingPortal(locale);
+      if (result.ok) {
+        window.location.assign(result.url);
+        return;
+      }
+      setPendingId(null);
+      setError(true);
+    });
+  };
+
+  return (
+    <div className="flex flex-col gap-8">
+      <header className="mx-auto flex max-w-2xl flex-col items-center gap-3 text-center">
+        <p className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--highlight-bg)] px-3.5 py-1 text-sm font-bold text-[var(--highlight-text)]">
+          <Crown className="size-4" aria-hidden />
+          {t("eyebrow")}
+        </p>
+        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t("title")}</h1>
+        <p className="text-base text-[var(--text-secondary)] sm:text-lg">{t("description")}</p>
+      </header>
+
+      {checkoutStatus === "success" && (
+        <p
+          role="status"
+          className="mx-auto max-w-xl rounded-2xl border border-success-500/40 bg-success-500/15 px-5 py-3 text-center text-sm font-bold text-success-600 dark:text-success-500"
+        >
+          {t("checkoutSuccess")}
+        </p>
+      )}
+      {checkoutStatus === "canceled" && (
+        <p
+          role="status"
+          className="mx-auto max-w-xl rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-5 py-3 text-center text-sm font-semibold text-[var(--text-secondary)]"
+        >
+          {t("checkoutCanceled")}
+        </p>
+      )}
+      {!live && (
+        <p className="mx-auto max-w-xl rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-subtle)] px-5 py-3 text-center text-sm font-semibold text-[var(--text-secondary)]">
+          {t("previewNotice")}
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="mx-auto max-w-xl rounded-2xl border border-danger-500/40 bg-danger-500/15 px-5 py-3 text-center text-sm font-semibold text-danger-600 dark:text-danger-400">
+          {t("checkoutError")}
+        </p>
+      )}
+
+      <div className="grid gap-5 md:grid-cols-3 md:items-stretch">
+        {plans.map((plan) => {
+          const isAnnual = plan.tier === "annual";
+          const isLifetime = plan.tier === "lifetime";
+          const savings =
+            isAnnual && monthlyPlan && monthlyPlan.currency === plan.currency
+              ? annualSavingsPercent(monthlyPlan.amount, plan.amount)
+              : null;
+          const perMonthApprox = isAnnual
+            ? formatMoney(Math.round(plan.amount / 12), plan.currency, locale)
+            : null;
+          const features = [
+            t(`plans.${plan.tier}.feature1`),
+            t(`plans.${plan.tier}.feature2`),
+            t(`plans.${plan.tier}.feature3`),
+          ];
+          const isCurrentLifetime = membership.kind === "lifetime";
+          const isCurrentSubscription = membership.kind === "subscription" && plan.mode === "subscription";
+
+          return (
+            <section
+              key={plan.id}
+              className={`card relative flex flex-col gap-5 p-6 ${isAnnual ? "ring-2 ring-brand-500/40" : ""}`}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h2 className="text-xl font-extrabold tracking-tight">{t(`plans.${plan.tier}.name`)}</h2>
+                  <p className="mt-1 text-sm text-[var(--text-secondary)]">{t(`plans.${plan.tier}.tagline`)}</p>
+                </div>
+                {isAnnual && (
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--highlight-bg)] px-2.5 py-1 text-xs font-extrabold text-[var(--highlight-text)]">
+                    <Flame className="size-3.5" aria-hidden />
+                    {t("badgePopular")}
+                  </span>
+                )}
+                {isLifetime && plan.compareAtAmount && (
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-brand-500 px-2.5 py-1 text-xs font-extrabold text-white">
+                    <Sparkles className="size-3.5" aria-hidden />
+                    {t("badgeEarlyBird")}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex flex-col gap-1">
+                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                  {plan.compareAtAmount && plan.compareAtAmount > plan.amount && (
+                    <span className="text-lg font-bold text-[var(--text-muted)] line-through tabular-nums">
+                      {formatMoney(plan.compareAtAmount, plan.currency, locale)}
+                    </span>
+                  )}
+                  <span className="font-[family-name:var(--font-heading)] text-3xl font-extrabold tabular-nums sm:text-4xl">
+                    {formatMoney(plan.amount, plan.currency, locale)}
+                  </span>
+                  <span className="text-sm font-semibold text-[var(--text-muted)]">
+                    {plan.interval === "month"
+                      ? t("perMonth")
+                      : plan.interval === "year"
+                        ? t("perYear")
+                        : t("oneTime")}
+                  </span>
+                </div>
+                {perMonthApprox && (
+                  <p className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[var(--text-secondary)]">
+                    <span>{t("approxPerMonth", { price: perMonthApprox })}</span>
+                    {savings && (
+                      <span className="rounded-md border border-[var(--border-strong)] bg-success-500/15 px-1.5 py-0.5 font-bold text-success-600 dark:text-success-500">
+                        {t("savePercent", { percent: savings })}
+                      </span>
+                    )}
+                  </p>
+                )}
+                {isLifetime && plan.earlyBirdLimit && (
+                  <p className="text-xs font-bold text-brand-500">
+                    {t("earlyBirdRemaining", {
+                      claimed: Math.min(lifetimeClaims, plan.earlyBirdLimit),
+                      limit: plan.earlyBirdLimit,
+                    })}
+                  </p>
+                )}
+              </div>
+
+              <ul className="flex flex-1 flex-col gap-2.5 text-sm text-[var(--text-secondary)]">
+                {features.map((feature) => (
+                  <li key={feature} className="flex items-start gap-2.5">
+                    <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-success-500/15 text-success-600 dark:text-success-500">
+                      <Check className="size-3.5" strokeWidth={3} aria-hidden />
+                    </span>
+                    <span>{feature}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-auto pt-2">
+                {isCurrentLifetime ? (
+                  <div className="flex h-13 w-full items-center justify-center rounded-2xl border border-success-500/40 bg-success-500/15 font-bold text-success-600 dark:text-success-500">
+                    {t("ctaActive")}
+                  </div>
+                ) : isCurrentSubscription && membership.hasCustomer ? (
+                  <button
+                    type="button"
+                    disabled={isPending}
+                    onClick={launchPortal}
+                    className="pressable pop flex h-13 w-full items-center justify-center rounded-2xl bg-[var(--surface-card)] font-bold text-[var(--text-primary)] disabled:opacity-60"
+                  >
+                    {t("ctaManage")}
+                  </button>
+                ) : !live || !plan.priceId ? (
+                  <button
+                    type="button"
+                    disabled
+                    className="flex h-13 w-full items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] font-bold text-[var(--text-muted)] opacity-75"
+                  >
+                    {isLifetime ? t("ctaLifetime") : t("ctaSubscribe")}
+                  </button>
+                ) : !signedIn ? (
+                  <Link
+                    href={`/login?next=/${locale}/pricing`}
+                    className={`pressable pop flex h-13 w-full items-center justify-center rounded-2xl font-bold ${
+                      isAnnual || isLifetime
+                        ? "bg-brand-500 text-white"
+                        : "bg-[var(--surface-card)] text-[var(--text-primary)] hover:bg-[var(--highlight-bg)]"
+                    }`}
+                  >
+                    {t("ctaSignIn")}
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={isPending}
+                    onClick={() => launchCheckout(plan.priceId!)}
+                    className={`pressable pop flex h-13 w-full items-center justify-center rounded-2xl font-bold disabled:opacity-60 ${
+                      isAnnual || isLifetime
+                        ? "bg-brand-500 text-white"
+                        : "bg-[var(--surface-card)] text-[var(--text-primary)] hover:bg-[var(--highlight-bg)]"
+                    }`}
+                  >
+                    {pendingId === plan.priceId
+                      ? "…"
+                      : isLifetime
+                        ? t("ctaLifetime")
+                        : t("ctaSubscribe")}
+                  </button>
+                )}
+              </div>
+            </section>
+          );
+        })}
+      </div>
+
+      <p className="mx-auto max-w-2xl text-center text-xs leading-relaxed text-[var(--text-muted)]">
+        {t("note")}
+      </p>
+    </div>
+  );
+}

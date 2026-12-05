@@ -1,0 +1,2 @@
+id,question_type,group_id,group_order,stem,choice_1,choice_2,choice_3,choice_4,answer,explanation_vi,explanation_zh,explanation_en,audio_id,image_id,is_free,is_active
+N5-REA-0001,short_passage,N5-REA-G001,1,わたしは きょう なにを しましたか。,テニスを しました,えいがを みました,ほんを よみました,りょうりを しました,1,Bài viết nói đã chơi tennis ở công viên.,文中说在公园打了网球。,The text says they played tennis in the park.,,,true,true

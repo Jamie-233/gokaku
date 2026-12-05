@@ -1,0 +1,6 @@
+id,question_type,group_id,group_order,stem,choice_1,choice_2,choice_3,choice_4,answer,explanation_vi,explanation_zh,explanation_en,audio_id,image_id,is_free,is_active
+N5-GRA-0001,grammar_form,,,わたしは まいあさ パン（　　）たべます。,に,を,で,へ,2,を đánh dấu tân ngữ của động từ たべます.,を表示动词たべます的宾语。,を marks the object of the verb たべます.,,,true,true
+N5-GRA-0002,grammar_form,,,としょかん（　　）ほんを よみます。,を,が,で,に,3,で chỉ nơi diễn ra hành động (đọc sách ở thư viện).,で表示动作发生的场所（在图书馆看书）。,で marks where an action happens (reading at the library).,,,true,true
+N5-GRA-0003,grammar_form,,,きのうは あめ（　　）。,です,でした,だ,じゃない,2,Nói về hôm qua nên dùng thể quá khứ でした.,说的是昨天，所以用过去式でした。,"It is about yesterday, so use the past form でした.",,,true,true
+N5-GRA-0004,grammar_form,,,これは だれ（　　）かさですか。,が,を,の,に,3,の nối danh từ: だれの かさ = cái ô của ai.,の连接名词：だれの かさ＝谁的伞。,"の links nouns: だれの かさ means ""whose umbrella"".",,,true,true
+N5-GRA-0005,grammar_form,,,あした ともだちと えいがを（　　）。,みました,みて,みる,みます,4,"あした là tương lai, câu lịch sự dùng みます.",あした表示将来，礼貌体用みます。,"あした points to the future, and the polite form is みます.",,,false,true

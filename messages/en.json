@@ -1,0 +1,760 @@
+{
+  "metadata": {
+    "title": "gokaku.me · Online exam practice",
+    "description": "Free online practice tests for the JLPT, TOEIC, IT Passport and Eiken, with instant answers and explanations."
+  },
+  "nav": {
+    "main": "Main",
+    "home": "Home",
+    "levels": "Levels",
+    "mistakes": "Comeback dojo",
+    "pricing": "Pricing",
+    "account": "Account"
+  },
+  "localeSwitcher": {
+    "label": "Language"
+  },
+  "themeSwitcher": {
+    "label": "Theme",
+    "zen": {
+      "name": "Washi Paper",
+      "desc": "Calm, crisp study focus"
+    },
+    "pop": {
+      "name": "Daruma Pop",
+      "desc": "Playful bold outlines"
+    },
+    "arcade": {
+      "name": "Night Arcade",
+      "desc": "Sleek dark mode"
+    }
+  },
+  "home": {
+    "mark": "合格",
+    "eyebrow": "JLPT N5–N1",
+    "title": "JLPT practice by section, <mark>with an explanation after every answer</mark>",
+    "description": "Original questions for vocabulary, grammar, reading and listening, with explanations in English, Chinese and Vietnamese.",
+    "cta": "Start practicing",
+    "continueLevel": "Continue JLPT {level}",
+    "levelsTitle": "Choose your level",
+    "sectionsTitle": "The four exam sections",
+    "replay": "Replay animation"
+  },
+  "stages": {
+    "beginner": "Beginner",
+    "intermediate": "Intermediate",
+    "advanced": "Advanced"
+  },
+  "sections": {
+    "VOC": {
+      "name": "Vocabulary",
+      "description": "Kanji readings, spelling and word usage",
+      "official": "文字・語彙"
+    },
+    "GRA": {
+      "name": "Grammar",
+      "description": "Sentence patterns and particles",
+      "official": "文法"
+    },
+    "REA": {
+      "name": "Reading",
+      "description": "Short and long passages",
+      "official": "読解"
+    },
+    "LIS": {
+      "name": "Listening",
+      "description": "Audio you can pause, seek and replay",
+      "official": "聴解"
+    }
+  },
+  "jlpt": {
+    "title": "JLPT levels",
+    "description": "Pick a level to practice section by section.",
+    "level": "JLPT {level}"
+  },
+  "level": {
+    "back": "Levels",
+    "practiceTitle": "Practice by section",
+    "mocksTitle": "Mock exams",
+    "mocksEmpty": "Mock exams for this level are coming soon.",
+    "mockTitle": "Mock exam {id}",
+    "mockFree": "Free",
+    "mockMember": "Member",
+    "scheduleLink": "Official exam dates (JST)",
+    "examTitle": "Exam format",
+    "totalMinutes": "{minutes} min total",
+    "minutes": "{minutes} min",
+    "examSource": "Source: {title}",
+    "examParts": {
+      "languageReading": "Language knowledge and reading",
+      "vocabulary": "Language knowledge: vocabulary",
+      "grammarReading": "Language knowledge: grammar and reading",
+      "listening": "Listening"
+    },
+    "questionCount": "{count, plural, one {# question} other {# questions}}",
+    "comingSoon": "Coming soon",
+    "studyTitle": "Vocabulary & grammar decks",
+    "vocabTitle": "High-frequency vocabulary",
+    "vocabDesc": "Audio, syntax tags, usage context and examples",
+    "grammarTitle": "Original grammar checklist",
+    "grammarDesc": "Connections, nuances and example sentences",
+    "itemCount": "{count, plural, one {# item} other {# items}}",
+    "textbooksLink": "Textbook companion tracks"
+  },
+  "practice": {
+    "close": "Exit practice",
+    "progress": "{current} of {total} answered",
+    "streak": "{count} correct in a row",
+    "furiganaShow": "Show furigana",
+    "furiganaHide": "Hide furigana",
+    "passage": "Passage",
+    "choiceLabel": "Answer {number}",
+    "correctTitle": "That's right.",
+    "wrongTitle": "The answer is {number}.",
+    "next": "Next",
+    "finish": "See results",
+    "error": "Couldn't check your answer. Please try again.",
+    "sample": "Sample questions",
+    "emptyTitle": "Questions on the way",
+    "emptyBody": "This section doesn't have questions yet. Hanko-chan is getting them ready.",
+    "lockedTitle": "Members-only section",
+    "lockedBody": "Unlock all {count, plural, one {# question} other {# questions}} in this section with an all-access pass.",
+    "unlockCta": "View plans",
+    "explanationIn": "Explanation in {language}"
+  },
+  "cheers": {
+    "correct": [
+      "正解！",
+      "すごい！",
+      "いいね！",
+      "その調子！"
+    ],
+    "wrong": [
+      "おしい！",
+      "どんまい！",
+      "次はいける！"
+    ],
+    "streak": "{count}連続正解！"
+  },
+  "results": {
+    "perfect": "Perfect score!",
+    "great": "Nice work!",
+    "keepGoing": "Review the ones you missed, then try again",
+    "bestStreak": "Best streak: {count}",
+    "addedToReview": "{count, plural, one {# question} other {# questions}} added to your review list",
+    "retryWrong": "Retry the {count, plural, one {# miss} other {# misses}}",
+    "restart": "Start over",
+    "back": "Back to the level",
+    "locked": "{count, plural, one {# more question is} other {# more questions are}} for members.",
+    "unlockCta": "Unlock all questions"
+  },
+  "audio": {
+    "play": "Play",
+    "pause": "Pause",
+    "replay": "Replay from the start",
+    "seek": "Seek",
+    "speed": "Playback speed {speed}×",
+    "unavailable": "Audio isn't available yet."
+  },
+  "mistakes": {
+    "title": "Comeback dojo",
+    "description": "Questions you miss come back after 4 hours, 1 day, 3 days and 7 days. Answer one correctly at all four reviews and it leaves the list.",
+    "dueTitle": "Due now",
+    "dueCount": "{count, plural, one {# question} other {# questions}}",
+    "startReview": "Start review",
+    "nextDue": "Next review {time}",
+    "dueNow": "Due now",
+    "stage": "Stage {stage} of {total}",
+    "misses": "Missed {count}×",
+    "localNote": "Saved in this browser. It will sync to your account once you sign in.",
+    "cloudNote": "Synced to your account across devices.",
+    "cloudDescription": "Questions whose latest answer was wrong stay here. Answer one correctly to clear it.",
+    "cloudCount": "{count, plural, one {# question to clear} other {# questions to clear}}",
+    "emptyTitle": "No mistakes yet",
+    "emptyBody": "Questions you miss appear here.",
+    "startPractice": "Start practicing",
+    "nothingDueTitle": "All caught up",
+    "nothingDueBody": "Nothing to review right now. Come back later.",
+    "back": "Back to review"
+  },
+  "account": {
+    "loginTitle": "Sign in to gokaku",
+    "loginBody": "Keep your progress and review list on every device.",
+    "google": "Continue with Google",
+    "facebook": "Continue with Facebook",
+    "or": "or",
+    "email": "Email",
+    "emailPlaceholder": "you@example.com",
+    "sendCode": "Send sign-in code",
+    "comingSoon": "Sign-in opens soon",
+    "settings": "Settings",
+    "theme": "Theme",
+    "furigana": "Show furigana",
+    "code": "Code",
+    "codeSent": "We sent a code to {email}. Check your inbox.",
+    "changeEmail": "Use a different email",
+    "signedInTitle": "Signed in",
+    "signOut": "Sign out",
+    "adminConsole": "Admin console",
+    "errors": {
+      "unavailable": "Sign-in is unavailable right now. Please try again later.",
+      "invalidEmail": "Enter a valid email address.",
+      "invalidCode": "That code is wrong or has expired.",
+      "failed": "We couldn't send the code. Please try again later.",
+      "rateLimited": "Too many requests. Please wait a minute and try again.",
+      "oauthFailed": "Sign-in with that account didn't finish. Try again or use your email."
+    },
+    "resend": "Resend code",
+    "resendIn": "Resend in {seconds}s",
+    "x": "Continue with X",
+    "membership": {
+      "title": "Membership",
+      "free": "Free plan",
+      "freeBody": "Upgrade to unlock every question and full mock exams.",
+      "active": "Active pass",
+      "lifetime": "Lifetime Pass",
+      "lifetimeBody": "Permanent access to all exams and questions.",
+      "renewsAt": "Access until {date} JST",
+      "scopeAll": "All-access pass",
+      "scopeLevel": "JLPT {level} pass",
+      "scopeMock": "Mock exam {id}",
+      "upgrade": "View plans",
+      "manageBilling": "Manage billing",
+      "billingError": "Couldn't open billing settings. Please try again."
+    }
+  },
+  "daily": {
+    "goal": "Today's goal",
+    "streak": "Day streak",
+    "due": "To review",
+    "night": "It's late in Japan. Sleep now and review tomorrow."
+  },
+  "eggs": {
+    "sakura": "You found the cherry blossoms!",
+    "konami": "Hanko-chan is dancing!"
+  },
+  "seo": {
+    "home": {
+      "title": "gokaku.me · Free JLPT N5–N1 Practice Tests Online",
+      "description": "Free online practice tests for JLPT N1–N5, TOEIC, IT Passport and Eiken, with instant answers and explanations. Works on your phone."
+    },
+    "jlpt": {
+      "title": "JLPT N5, N4, N3, N2, N1 Practice Tests · Choose your level",
+      "description": "Pick JLPT N1, N2, N3, N4 or N5 and practice vocabulary, grammar, reading and listening online. Free to start."
+    },
+    "level": {
+      "title": "JLPT {level} Practice Test Online · Free {level} Mock Questions",
+      "description": "Free JLPT {level} practice test online: {level} vocabulary, grammar, reading and listening questions with instant answers and explanations. Works on your phone."
+    },
+    "privacy": {
+      "title": "Privacy Policy · gokaku.me",
+      "description": "What gokaku.me collects, how it is used and stored, and your rights."
+    },
+    "terms": {
+      "title": "Terms of Service · gokaku.me",
+      "description": "The terms for using the gokaku.me exam practice site."
+    },
+    "pricing": {
+      "title": "Pricing · gokaku.me",
+      "description": "Simple plans for JLPT, TOEIC, IT Passport and Eiken practice: Monthly Sprint, Annual Pro and Lifetime Pass."
+    },
+    "schedule": {
+      "title": "JLPT Exam Dates & Registration Deadlines (JST) · gokaku.me",
+      "description": "Official JLPT exam dates, registration windows and result schedules in Japan Standard Time (JST)."
+    },
+    "vocab": {
+      "title": "JLPT {level} High-Frequency Vocabulary & Audio · gokaku.me",
+      "description": "Study JLPT {level} high, medium and low frequency vocabulary with audio, syntax tags, usage context and examples."
+    },
+    "grammar": {
+      "title": "JLPT {level} Original Grammar Checklist · gokaku.me",
+      "description": "Master JLPT {level} grammar patterns with connections, usage nuances and original example sentences."
+    },
+    "textbooks": {
+      "title": "JLPT Textbook Study Companions · gokaku.me",
+      "description": "Original lesson-by-lesson vocabulary and grammar companions aligned to popular Japanese textbooks."
+    }
+  },
+  "admin": {
+    "console": "Admin",
+    "backToSite": "Back to site",
+    "timezone": "All times are Japan time (JST)",
+    "nav": {
+      "overview": "Overview",
+      "questions": "Questions",
+      "import": "Import",
+      "users": "Users",
+      "social": "Social Studio",
+      "study": "Study decks"
+    },
+    "overview": {
+      "title": "Overview",
+      "users": "Registered users",
+      "admins": "Admins",
+      "activeQuestions": "Live questions",
+      "inactiveQuestions": "Retired questions",
+      "attemptsWeek": "Answers, last 7 days",
+      "entitlements": "Active entitlements",
+      "byLevel": "Live questions by level",
+      "level": "Level",
+      "total": "Total",
+      "examsTitle": "Exam dojos",
+      "examLive": "Live",
+      "examSoon": "Planned",
+      "qualityTitle": "Question quality radar",
+      "qualityIntro": "Active questions with 10+ attempts and under 25% accuracy are flagged for review.",
+      "qualityEmpty": "No anomalous questions detected.",
+      "attempts": "Attempts",
+      "accuracy": "Accuracy",
+      "sections": {
+        "VOC": "Vocabulary",
+        "GRA": "Grammar",
+        "REA": "Reading",
+        "LIS": "Listening"
+      },
+      "vocabCount": "Vocab entries",
+      "grammarCount": "Grammar entries"
+    },
+    "questions": {
+      "title": "Questions",
+      "intro": "Questions in the database. To change one, edit the CSV and import it again instead of editing here.",
+      "allLevels": "All levels",
+      "allSections": "All sections",
+      "filter": "Filter",
+      "id": "ID",
+      "type": "Type",
+      "stem": "Stem",
+      "free": "Free",
+      "paid": "Paid",
+      "active": "Live",
+      "inactive": "Retired",
+      "updated": "Updated",
+      "empty": "No questions match.",
+      "count": "{count} questions"
+    },
+    "users": {
+      "title": "Users",
+      "email": "Email",
+      "provider": "Sign-in",
+      "role": "Role",
+      "access": "Access",
+      "created": "Joined",
+      "lastSignIn": "Last sign-in",
+      "none": "None",
+      "admin": "Admin",
+      "user": "User",
+      "empty": "No users yet.",
+      "count": "{count} users",
+      "grantTitle": "Grant manual pass",
+      "grantUser": "User",
+      "grantScope": "Scope",
+      "grantDuration": "Duration",
+      "grantLifetime": "Lifetime",
+      "grantDays": "{days} days",
+      "grantButton": "Grant pass",
+      "granted": "Pass granted.",
+      "grantFailed": "Could not grant pass."
+    },
+    "pager": {
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {page}"
+    },
+    "unavailable": "The database is not configured, so no data can be read.",
+    "import": {
+      "title": "Import questions",
+      "intro": "Upload a multi-sheet Excel workbook (.xlsx) or CSV files in the question format. Check and preview first, then upsert by ID without deleting existing rows.",
+      "exam": "Exam",
+      "level": "Default level",
+      "files": "Excel (.xlsx) or CSV files",
+      "filesHint": "Upload one .xlsx workbook (sheets: 题目/文章/模拟考试 or questions/passages/mocks) or CSV files ({names}).",
+      "check": "Check & preview",
+      "import": "Import",
+      "working": "Working…",
+      "checkPassed": "Check passed: {questions} questions, {passages} passages or audio groups, {mockEntries} mock entries. Ready to import.",
+      "imported": "Imported {questions} questions, {passages} passages or audio groups, {mockEntries} mock entries.",
+      "previewTitle": "Preview (first {count})",
+      "errors": {
+        "forbidden": "You need admin access.",
+        "unavailable": "The database is not configured, so nothing can be imported.",
+        "failed": "The import failed. Please try again later.",
+        "noFiles": "Choose at least one .xlsx or .csv file.",
+        "invalidLevel": "Choose a level.",
+        "unsupportedExam": "Importer for this exam is not enabled yet.",
+        "invalidWorkbook": "Could not parse the Excel workbook. Ensure it has valid sheets and columns.",
+        "unknownFile": "Unsupported file name: {file}",
+        "duplicateFile": "The same file was uploaded twice: {file}",
+        "invalid": "Found {count} errors. Nothing was imported."
+      },
+      "tabQuestions": "Questions & mocks",
+      "tabStudy": "Vocab / Grammar / Textbooks",
+      "tabAudio": "MP3 audio (R2)",
+      "studyIntro": "Upload .xlsx (sheets: 词汇/语法/教材 or vocab/grammar/textbooks) or .csv files. Check first, then upsert by ID.",
+      "studyChecked": "Check passed: {textbooks} textbooks, {vocab} vocab entries, {grammar} grammar entries.",
+      "studyImported": "Imported {textbooks} textbooks, {vocab} vocab entries, {grammar} grammar entries.",
+      "audioIntro": "Upload .mp3 files named by ID (e.g. N4-WORD-0001.mp3 or N3-LIS-0001.mp3, max 15 MB each) directly to Cloudflare R2.",
+      "audioUpload": "Upload MP3s",
+      "audioSuccess": "Uploaded {count} MP3 files to R2.",
+      "audioUnconfigured": "Cloudflare R2 credentials are not configured on the server.",
+      "templatesTitle": "Download standard CSV templates",
+      "tplVocab": "Vocab template",
+      "tplGrammar": "Grammar template",
+      "tplTextbooks": "Textbooks template",
+      "tplQuestions": "Questions template",
+      "rulesTitle": "Upload format rules"
+    },
+    "social": {
+      "title": "Social Content Studio",
+      "intro": "Turn original questions into Instagram carousel slides, YouTube Shorts scripts, and .srt subtitles in one click.",
+      "selectQuestion": "Question",
+      "targetLanguage": "Audience language",
+      "igCarousel": "Instagram Carousel (1080×1350)",
+      "ytShorts": "YouTube Shorts / Reels Script",
+      "ytSrt": "YouTube Subtitles (.srt)",
+      "slideQuestion": "Slide 1 · Question",
+      "slideAnswer": "Slide 2 · Answer",
+      "slideCta": "Slide 3 · CTA",
+      "downloadPng": "Download PNG",
+      "downloadSvg": "Download SVG",
+      "copyCaption": "Copy IG caption",
+      "copyScript": "Copy script",
+      "downloadSrt": "Download .srt",
+      "copied": "Copied",
+      "empty": "No questions available yet."
+    },
+    "study": {
+      "title": "Study materials",
+      "intro": "Manage frequency-ranked vocabulary, original grammar checklists, and textbook companions.",
+      "tabVocab": "Vocabulary",
+      "tabGrammar": "Grammar",
+      "wordOrPattern": "Entry",
+      "freq": "Frequency",
+      "textbook": "Textbook",
+      "empty": "No study entries in database yet. Import via Admin → Import or run pnpm import:study.",
+      "count": "{count} entries"
+    }
+  },
+  "legal": {
+    "footer": {
+      "pricing": "Pricing",
+      "privacy": "Privacy",
+      "terms": "Terms"
+    },
+    "updated": "Last updated: {date}",
+    "privacy": {
+      "title": "Privacy Policy",
+      "intro": "gokaku.me (\"we\") is an exam practice website. This policy explains what we collect, how we use it and what rights you have.",
+      "sections": {
+        "collect": {
+          "title": "What we collect",
+          "body": "Account information: when you sign in with email, we store your email address. When you sign in with Google, Facebook or X, we receive the email, name and avatar that service provides. We never receive your password.\n\nLearning data: your answers, mistakes and review progress.\n\nUsage statistics: we count anonymous page views. They are not used to identify you.\n\nPayment information: payments are handled by a third-party payment provider. We do not store your card number."
+        },
+        "use": {
+          "title": "How we use it",
+          "body": "We use this information to provide sign-in and learning features, send sign-in codes, improve the site, and handle payments and memberships.\n\nWe do not sell your personal information or use it for advertising."
+        },
+        "storage": {
+          "title": "Storage and providers",
+          "body": "Your data is stored with the cloud services we use and travels over encrypted connections. Other users cannot see your data. To run the site, the administrator can see your email address, sign-in method and purchases."
+        },
+        "cookies": {
+          "title": "Cookies",
+          "body": "We only use cookies the site needs to work, to keep you signed in and remember your language. We do not use advertising or tracking cookies."
+        },
+        "rights": {
+          "title": "Your rights",
+          "body": "You can sign out at any time. To see, export or delete your account and data, email {email}."
+        },
+        "changes": {
+          "title": "Changes",
+          "body": "When this policy changes, we update the date at the top of this page. We announce significant changes on the site."
+        },
+        "contact": {
+          "title": "Contact",
+          "body": "Send questions about this policy to {email}."
+        }
+      }
+    },
+    "terms": {
+      "title": "Terms of Service",
+      "intro": "By using gokaku.me (\"the service\") you agree to these terms.",
+      "sections": {
+        "service": {
+          "title": "The service",
+          "body": "The service offers practice questions, explanations and progress tracking for exams such as the JLPT, TOEIC, IT Passport and Eiken. The questions and explanations are original content of this site.\n\nThe service is not affiliated with the organizers of any exam. Exam names belong to their respective owners."
+        },
+        "account": {
+          "title": "Your account",
+          "body": "You can sign in with a valid email address or a third-party account. Your account is for you alone; do not share it. You are responsible for what happens through your account."
+        },
+        "use": {
+          "title": "Acceptable use",
+          "body": "Do not copy, scrape, republish or publicly share the service's questions, explanations or audio. Do not access the service in bulk with automated programs, interfere with how it runs, or impersonate anyone.\n\nIf you break these rules, we may suspend or close your account."
+        },
+        "content": {
+          "title": "Content rights",
+          "body": "The questions, explanations, audio, design and logos in the service belong to gokaku.me. You may use them for your own study, but not for commercial purposes or redistribution."
+        },
+        "paid": {
+          "title": "Paid plans",
+          "body": "Each paid plan shows its price, renewal rules and refund rules before you buy."
+        },
+        "disclaimer": {
+          "title": "Disclaimer",
+          "body": "We work to keep the content accurate, but we do not guarantee it is free of errors or that using the service will make you pass the exam. Mock exam scores and pass judgments are for reference only and are not official results.\n\nThe service is provided as is. To the extent the law allows, we are not liable for indirect losses from using or being unable to use the service."
+        },
+        "changes": {
+          "title": "Changes",
+          "body": "We may change the service or these terms. When the terms change, we update the date at the top of this page and announce significant changes on the site. If you keep using the service after a change, you accept the new terms."
+        },
+        "contact": {
+          "title": "Contact",
+          "body": "Send questions to {email}."
+        }
+      }
+    }
+  },
+  "play": {
+    "goal": {
+      "title": "Goal daruma",
+      "pick": "Pick your target level and paint the daruma's left eye.",
+      "progress": "{solved}/{total} answered correctly",
+      "noQuestions": "Questions for this level are still being written.",
+      "hint": "Answer every question in this level correctly to paint the right eye.",
+      "done": "Both eyes are painted.",
+      "startLevel": "Practice {level}",
+      "change": "Change goal",
+      "share": "Share",
+      "copied": "Link copied",
+      "shareText": "I painted both eyes of my JLPT {level} daruma on gokaku.me.",
+      "xp": "{count} XP"
+    },
+    "omikuji": {
+      "title": "Today's omikuji",
+      "body": "Shake the box to draw today's 5 questions. About 2 minutes.",
+      "shake": "Shake",
+      "start": "Answer today's {count}",
+      "done": "Today's draw is done",
+      "doneBody": "Come back tomorrow for a new one.",
+      "level": "JLPT {level}",
+      "stamped": "Today's 合 stamp is in",
+      "empty": "There are no questions to draw for this level yet.",
+      "back": "Back to home"
+    },
+    "dojo": {
+      "title": "Exam dojos",
+      "soon": "Coming later"
+    },
+    "exams": {
+      "jlpt": "JLPT",
+      "jlptSub": "Japanese-Language Proficiency Test N5–N1",
+      "toeic": "TOEIC",
+      "toeicSub": "English for work",
+      "itpassport": "IT Passport",
+      "itpassportSub": "Japan's national IT exam",
+      "eiken": "Eiken",
+      "eikenSub": "Test in Practical English Proficiency"
+    },
+    "trial": {
+      "title": "Try one question",
+      "body": "No sign-in needed. Answer it and watch the daruma.",
+      "correct": "Correct.",
+      "wrong": "The answer is {number}.",
+      "cta": "Sign in to save progress",
+      "more": "More N5 questions"
+    },
+    "revival": {
+      "title": "七転び八起き",
+      "body": "This question went to the comeback dojo. Get it right later for double XP.",
+      "double": "Comeback ×2"
+    }
+  },
+  "pricing": {
+    "eyebrow": "All-access pass",
+    "title": "One pass for every exam dojo",
+    "description": "Start free, then unlock every question, explanation and upcoming exam with a single pass.",
+    "badgePopular": "Most popular",
+    "badgeEarlyBird": "Early bird",
+    "earlyBirdRemaining": "{claimed} / {limit} claimed",
+    "perMonth": "/ month",
+    "perYear": "/ year",
+    "oneTime": "one-time",
+    "approxPerMonth": "About {price} / month",
+    "savePercent": "Save {percent}%",
+    "ctaSubscribe": "Choose plan",
+    "ctaLifetime": "Get Lifetime Pass",
+    "ctaSignIn": "Sign in to continue",
+    "ctaActive": "Active pass",
+    "ctaManage": "Manage billing",
+    "previewNotice": "Online checkout opens soon. Launch plans are shown below.",
+    "checkoutSuccess": "Payment received. Your membership is now active.",
+    "checkoutCanceled": "Checkout was canceled. You were not charged.",
+    "checkoutError": "Couldn't start checkout. Please try again.",
+    "note": "Payments are processed securely by Stripe (cards, Apple Pay and Google Pay). Renewal dates are shown in JST.",
+    "plans": {
+      "monthly": {
+        "name": "Monthly Sprint",
+        "tagline": "Flexible short-term exam prep",
+        "feature1": "Full access across all JLPT levels",
+        "feature2": "Cloud-synced comeback dojo",
+        "feature3": "Cancel anytime"
+      },
+      "annual": {
+        "name": "Annual Pro",
+        "tagline": "Built for the full journey to N1",
+        "feature1": "Everything in Monthly Sprint",
+        "feature2": "Best value for steady preparation",
+        "feature3": "Includes upcoming TOEIC, IT Passport & Eiken dojos"
+      },
+      "lifetime": {
+        "name": "Lifetime Pass",
+        "tagline": "Pay once, keep every exam forever",
+        "feature1": "Permanent access to all current and future exams",
+        "feature2": "No recurring charges ever",
+        "feature3": "Early supporter launch offer"
+      }
+    }
+  },
+  "mock": {
+    "title": "JLPT {level} Mock {id}",
+    "timeLeft": "Time left",
+    "answered": "{answered}/{total} answered",
+    "submit": "Submit exam",
+    "submitting": "Grading…",
+    "confirmUnanswered": "You still have {count} unanswered questions. Submit anyway?",
+    "confirmYes": "Submit now",
+    "confirmCancel": "Keep answering",
+    "flag": "Flag",
+    "flagged": "Flagged",
+    "prev": "Previous",
+    "next": "Next",
+    "timeUp": "Time is up — submitting your answers…",
+    "lockedTitle": "Member mock exam",
+    "lockedBody": "Unlock this {count}-question timed mock exam with an all-access pass.",
+    "error": "Couldn't submit your exam. Please try again.",
+    "result": {
+      "passed": "Estimated Pass",
+      "failed": "Estimated Not Passed",
+      "estimatedBadge": "Estimated score",
+      "totalScore": "Total score",
+      "passLine": "Pass mark: {mark} / {max}",
+      "sectionPassLine": "Min {mark}",
+      "notAssessed": "Not in sample set",
+      "disclaimer": "Official JLPT scores use scaled scoring (IRT). Scores here are proportional estimates for practice reference.",
+      "partialNote": "This sample mock covers {assessed} of 180 points (listening section not yet included).",
+      "reviewTitle": "Answer review",
+      "unanswered": "Unanswered",
+      "yourAnswer": "Your answer: {choice}",
+      "correctAnswer": "Correct: {answer}",
+      "retake": "Retake mock",
+      "backToLevel": "Back to JLPT {level}",
+      "categories": {
+        "language": "Language Knowledge",
+        "reading": "Reading",
+        "languageReading": "Language Knowledge & Reading",
+        "listening": "Listening"
+      }
+    }
+  },
+  "shareCard": {
+    "button": "Share score card",
+    "title": "Score card",
+    "downloadPng": "Download PNG",
+    "share": "Share image",
+    "close": "Close",
+    "passedLabel": "ESTIMATED PASS",
+    "practiceLabel": "PRACTICE COMPLETE",
+    "streakLabel": "Best streak: {count}"
+  },
+  "schedule": {
+    "title": "JLPT Official Exam Dates",
+    "description": "Verified dates and registration deadlines published by JEES. All times are Japan Standard Time (JST).",
+    "timezoneBadge": "Japan Standard Time (JST · Asia/Tokyo)",
+    "session2026_1": "2026 1st Session (Japan)",
+    "session2026_2": "2026 2nd Session (Japan)",
+    "session2027": "2027 Sessions",
+    "examDate": "Exam date",
+    "registration": "Registration window",
+    "results": "MyJLPT online results",
+    "certificates": "Certificates mailed",
+    "statusCompleted": "Completed",
+    "statusUpcoming": "Scheduled",
+    "statusPending": "Not yet announced",
+    "pendingBody": "JEES has not yet officially announced the 2027 exam dates or registration windows. Check the official JEES and JLPT websites for updates.",
+    "overseasNote": "Outside Japan, registration dates vary by local test host institution.",
+    "officialJees": "JEES Official JLPT Site (Japan)",
+    "officialJlpt": "JLPT Worldwide Official Site",
+    "practiceCta": "Start practicing now"
+  },
+  "study": {
+    "vocabPageTitle": "JLPT {level} High-Frequency Vocabulary",
+    "vocabPageDesc": "Ranked by frequency with audio, grammar tags, usage context and examples.",
+    "grammarPageTitle": "JLPT {level} Original Grammar Checklist",
+    "grammarPageDesc": "Connections, usage nuances and original example sentences sorted by frequency.",
+    "modeFlashcard": "Flashcards",
+    "modeList": "Study list",
+    "searchPlaceholder": "Search word, reading or meaning…",
+    "freqAll": "All",
+    "freqHigh": "High freq",
+    "freqMedium": "Mid freq",
+    "freqLow": "Low freq",
+    "rankBadge": "#{rank}",
+    "statusAll": "All status",
+    "statusLearning": "Learning",
+    "statusMastered": "Mastered",
+    "markMastered": "Mark mastered",
+    "markLearning": "Need review",
+    "masteredBadge": "Mastered",
+    "learningBadge": "Reviewing",
+    "syntaxLabel": "Grammar tag",
+    "meaningLabel": "Meaning",
+    "usageLabel": "Usage & context",
+    "connectionLabel": "Connection",
+    "examplesLabel": "Examples",
+    "listenWord": "Play word audio",
+    "listenExample": "Play example audio",
+    "revealDetails": "Show details",
+    "hideDetails": "Hide details",
+    "prevCard": "Previous",
+    "nextCard": "Next",
+    "cardCounter": "{current} / {total}",
+    "lockedBanner": "{count, plural, one {# more entry is} other {# more entries are}} available with an all-access pass.",
+    "unlockCta": "Unlock all",
+    "emptyFilter": "No entries match your current filter.",
+    "lessonBadge": "Lesson {lesson}",
+    "progressSummary": "{mastered} mastered · {learning} reviewing"
+  },
+  "textbooks": {
+    "title": "Textbook Study Companions",
+    "description": "Lesson-aligned original vocabulary decks and grammar notes for popular Japanese study tracks.",
+    "disclaimer": "All notes, usage explanations and example sentences are original content by gokaku.me and are not affiliated with any textbook publisher.",
+    "lessonsCount": "{count} lessons",
+    "vocabCount": "{count} words",
+    "grammarCount": "{count} grammar",
+    "lessonTitle": "Lesson {lesson}",
+    "back": "All textbooks",
+    "emptyLesson": "No companion entries published for this textbook yet.",
+    "open": "Open companion"
+  },
+  "stats": {
+    "title": "Learning statistics",
+    "subtitle": "Your study progress across practice, decks and mock exams.",
+    "totalAttempts": "Questions answered",
+    "accuracy": "Accuracy",
+    "vocabMastered": "Words mastered",
+    "grammarMastered": "Grammar mastered",
+    "byLevelTitle": "By JLPT level",
+    "recentMocksTitle": "Recent mock exams",
+    "empty": "Start practicing or mark words as mastered to see your stats here.",
+    "mockPass": "Est. Pass",
+    "mockFail": "Not Passed",
+    "viewResult": "View report",
+    "localHint": "Showing browser progress. Sign in to sync full statistics across devices.",
+    "questionsDone": "{count} Qs",
+    "wordsDone": "{count} words",
+    "grammarDone": "{count} grammar",
+    "last7Days": "Last 7 days (JST)",
+    "syncLocal": "Sync {count} local items to account",
+    "synced": "Synced to cloud"
+  }
+}

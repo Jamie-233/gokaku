@@ -1,0 +1,124 @@
+"use client";
+
+import { Mail } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, useTransition, type FormEvent } from "react";
+import { sendCode, verifyCode, type AuthResult } from "@/auth/actions";
+import { CodeInput } from "./CodeInput";
+
+type Step = { kind: "email" } | { kind: "code"; email: string };
+type AuthError = Extract<AuthResult, { ok: false }>["error"];
+
+const RESEND_SECONDS = 60;
+
+const PRIMARY = "pressable h-12 rounded-2xl bg-brand-500 font-bold text-white disabled:opacity-50";
+
+export function LoginForm({ redirectTo }: { redirectTo?: string } = {}) {
+  const t = useTranslations("account");
+  const router = useRouter();
+  const [step, setStep] = useState<Step>({ kind: "email" });
+  const [code, setCode] = useState("");
+  const [error, setError] = useState<AuthError | null>(null);
+  const [pending, startTransition] = useTransition();
+  const [cooldown, setCooldown] = useState(0);
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = setTimeout(() => setCooldown((seconds) => seconds - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [cooldown]);
+
+  function requestCode(rawEmail: FormDataEntryValue | null) {
+    setError(null);
+    startTransition(async () => {
+      const result = await sendCode(rawEmail);
+      if (!result.ok) return setError(result.error);
+      setCode("");
+      setCooldown(RESEND_SECONDS);
+      setStep({ kind: "code", email: String(rawEmail).trim().toLowerCase() });
+    });
+  }
+
+  function verify(email: string, value: string) {
+    setError(null);
+    startTransition(async () => {
+      const result = await verifyCode(email, value);
+      if (result.ok) {
+        if (redirectTo) router.push(redirectTo);
+        else router.refresh();
+        return;
+      }
+      setError(result.error);
+      setCode("");
+    });
+  }
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (step.kind === "email") requestCode(new FormData(event.currentTarget).get("email"));
+    else verify(step.email, code);
+  }
+
+  return (
+    <form onSubmit={submit} className="flex w-full flex-col gap-3 text-start">
+      {step.kind === "email" ? (
+        <label className="flex h-12 items-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-input)] px-4 focus-within:ring-2 focus-within:ring-brand-400/60">
+          <Mail className="size-5 shrink-0 text-[var(--text-muted)]" aria-hidden />
+          <span className="sr-only">{t("email")}</span>
+          <input
+            name="email"
+            type="email"
+            required
+            autoComplete="email"
+            inputMode="email"
+            placeholder={t("emailPlaceholder")}
+            className="min-w-0 flex-1 bg-transparent text-base outline-none"
+          />
+        </label>
+      ) : (
+        <>
+          <p className="text-center text-sm text-[var(--text-secondary)]">{t("codeSent", { email: step.email })}</p>
+          <CodeInput
+            label={t("code")}
+            value={code}
+            disabled={pending}
+            onChange={setCode}
+            onComplete={(value) => verify(step.email, value)}
+          />
+        </>
+      )}
+      {error && (
+        <p role="alert" className="text-center text-sm font-medium text-brand-700 dark:text-brand-200">
+          {t(`errors.${error}`)}
+        </p>
+      )}
+      {step.kind === "email" ? (
+        <button type="submit" disabled={pending} className={PRIMARY}>
+          {t("sendCode")}
+        </button>
+      ) : (
+        <div className="flex items-center justify-between gap-3 text-sm font-semibold text-[var(--text-secondary)]">
+          <button
+            type="button"
+            onClick={() => {
+              setError(null);
+              setStep({ kind: "email" });
+            }}
+            className="pressable h-10"
+          >
+            {t("changeEmail")}
+          </button>
+          <button
+            type="button"
+            disabled={pending || cooldown > 0}
+            onClick={() => requestCode(step.email)}
+            className="pressable h-10 tabular-nums disabled:opacity-50"
+          >
+            {cooldown > 0 ? t("resendIn", { seconds: cooldown }) : t("resend")}
+          </button>
+        </div>
+      )}
+    </form>
+  );
+}

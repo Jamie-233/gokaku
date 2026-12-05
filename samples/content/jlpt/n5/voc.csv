@@ -1,0 +1,7 @@
+id,question_type,group_id,group_order,stem,choice_1,choice_2,choice_3,choice_4,answer,explanation_vi,explanation_zh,explanation_en,audio_id,image_id,is_free,is_active
+N5-VOC-0001,kanji_reading,,,つめたい [[水]]を のみます。,すい,みず,みつ,もず,2,"""水"" đọc là みず (nước). すい là âm On, dùng trong từ ghép như 水曜日.",“水”单独使用时读みず（水）。すい是音读，用于水曜日等词。,"""水"" on its own is read みず (water). すい is the on-reading used in compounds like 水曜日.",,,true,true
+N5-VOC-0002,kanji_reading,,,[[先生]]は きょうしつに います。,せんせ,さきせい,せんせい,せいせん,3,"""先生"" đọc là せんせい (giáo viên). Chú ý âm dài い ở cuối.",“先生”读作せんせい（老师），注意结尾的长音い。,"""先生"" is read せんせい (teacher). Mind the long vowel い at the end.",,,true,true
+N5-VOC-0003,orthography,,,あした [[がっこう]]へ いきます。,学校,学交,字校,学技,1,がっこう viết là 学校 (trường học).,がっこう写作学校。,がっこう is written 学校 (school).,,,true,true
+N5-VOC-0004,contextual_definition,,,さむいので、（　　）を きます。,ノート,テレビ,プール,コート,4,Trời lạnh nên mặc áo khoác: コートを きます.,因为冷，所以穿大衣：コートを きます。,"It is cold, so you put on a coat: コートを きます.",,,true,true
+N5-VOC-0005,paraphrase,,,[[この へやは しずかです。]],この へやは ひろいです。,この へやは うるさくないです。,この へやは あかるいです。,この へやは あたらしいです。,2,しずか (yên tĩnh) có nghĩa là うるさくない (không ồn).,しずか（安静）就是うるさくない（不吵）。,しずか (quiet) means うるさくない (not noisy).,,,true,true
+N5-VOC-0006,contextual_definition,,,まいばん 11時に （　　）。,おきます,はしります,ねます,およぎます,3,Mỗi tối 11 giờ đi ngủ: ねます.,每天晚上11点睡觉：ねます。,Every night at 11 you go to bed: ねます.,,,false,true

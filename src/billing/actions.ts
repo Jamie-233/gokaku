@@ -1,0 +1,72 @@
+"use server";
+
+import { hasLocale } from "next-intl";
+import { headers } from "next/headers";
+import { routing } from "@/i18n/routing";
+import { localizedPath, SITE_URL } from "@/seo/site";
+import { getSignedInUser, listUserEntitlements } from "@/server/access";
+import { createBillingPortalSession, createCheckoutSession, listStripePlans, stripeConfigured } from "./stripe";
+
+async function currentOrigin(): Promise<string> {
+  const headerList = await headers();
+  const origin = headerList.get("origin");
+  if (origin && /^https?:\/\//.test(origin)) return origin;
+  const host = headerList.get("x-forwarded-host") ?? headerList.get("host");
+  const proto = headerList.get("x-forwarded-proto") ?? "https";
+  if (host) return `${proto}://${host}`;
+  return SITE_URL;
+}
+
+export type CheckoutActionResult =
+  | { ok: true; url: string }
+  | { ok: false; reason: "unauthenticated" | "unavailable" | "invalidPrice" | "failed" };
+
+export async function startCheckout(priceId: unknown, rawLocale: unknown): Promise<CheckoutActionResult> {
+  if (typeof priceId !== "string" || !priceId.startsWith("price_")) {
+    return { ok: false, reason: "invalidPrice" };
+  }
+  const locale = typeof rawLocale === "string" && hasLocale(routing.locales, rawLocale) ? rawLocale : routing.defaultLocale;
+  const user = await getSignedInUser();
+  if (!user) return { ok: false, reason: "unauthenticated" };
+  if (!stripeConfigured()) return { ok: false, reason: "unavailable" };
+
+  const plans = await listStripePlans();
+  const plan = plans?.find((candidate) => candidate.priceId === priceId);
+  if (!plan || !plan.priceId) return { ok: false, reason: "invalidPrice" };
+
+  const entitlements = await listUserEntitlements(user.id);
+  const customerId = entitlements.find((item) => item.stripeCustomerId)?.stripeCustomerId ?? null;
+  const origin = await currentOrigin();
+  const pricingPath = localizedPath(locale, "/pricing");
+  const url = await createCheckoutSession({
+    priceId: plan.priceId,
+    mode: plan.mode,
+    userId: user.id,
+    email: user.email,
+    scope: plan.scope,
+    customerId,
+    successUrl: `${origin}${pricingPath}?checkout=success`,
+    cancelUrl: `${origin}${pricingPath}?checkout=canceled`,
+  });
+  return url ? { ok: true, url } : { ok: false, reason: "failed" };
+}
+
+export type PortalActionResult =
+  | { ok: true; url: string }
+  | { ok: false; reason: "unauthenticated" | "unavailable" | "noCustomer" | "failed" };
+
+export async function openBillingPortal(rawLocale: unknown): Promise<PortalActionResult> {
+  const locale = typeof rawLocale === "string" && hasLocale(routing.locales, rawLocale) ? rawLocale : routing.defaultLocale;
+  const user = await getSignedInUser();
+  if (!user) return { ok: false, reason: "unauthenticated" };
+  if (!stripeConfigured()) return { ok: false, reason: "unavailable" };
+
+  const entitlements = await listUserEntitlements(user.id);
+  const customerId = entitlements.find((item) => item.stripeCustomerId)?.stripeCustomerId ?? null;
+  if (!customerId) return { ok: false, reason: "noCustomer" };
+
+  const origin = await currentOrigin();
+  const returnUrl = `${origin}${localizedPath(locale, "/account")}`;
+  const url = await createBillingPortalSession(customerId, returnUrl);
+  return url ? { ok: true, url } : { ok: false, reason: "failed" };
+}
