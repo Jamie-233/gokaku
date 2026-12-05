@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { MANUAL_AUDIO_METADATA } from "@/audio/targets";
 import { parseScope } from "@/domain/access";
 import { parseExamId } from "@/domain/exams";
 import { parseLevel } from "@/domain/jlpt";
@@ -313,7 +314,7 @@ export async function uploadAudioFiles(formData: FormData): Promise<AudioUploadR
   for (const file of files) {
     const normalizedKey = file.name.replace(/\.mp3$/i, "").toUpperCase() + ".mp3";
     const bytes = new Uint8Array(await file.arrayBuffer());
-    const res = await uploadR2Object(normalizedKey, bytes, "audio/mpeg");
+    const res = await uploadR2Object(normalizedKey, bytes, "audio/mpeg", MANUAL_AUDIO_METADATA);
     if (!res.ok) {
       return { ok: false, reason: res.reason === "unconfigured" ? "unconfigured" : "failed" };
     }

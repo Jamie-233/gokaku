@@ -31,7 +31,7 @@
 - CI 校验（`pnpm validate:content`）至少检查：必填字段、`answer` 在 1～4、ID 格式和唯一性、`group_id` 指向的 passage 存在、引用的音频在 R2 中存在。校验失败不能合并。
 - 导入（`pnpm import:questions`）按题目 ID 做 upsert，**不能删除后重建**。
 - 题目永不物理删除。不再使用的题设 `is_active = false`，以保证用户的做题记录、错题本和成绩不失效。
-- mp3 不提交到 Git，单独上传到 R2，文件名与 ID 对应。听力音频由 `pnpm generate:listening-audio` 根据 `transcript` 自动生成，话者标签需在 `src/content/listeningScript.ts` 中登记。
+- mp3 不提交到 Git，单独上传到 R2，文件名与 ID 对应。听力组（`transcript`）、阅读文章（`body`）、单词（读音）和词汇/语法例句的音频由 `pnpm generate:audio` 从数据库自动生成，规则集中在 `src/audio/`（话者标签、各级别停顿、键名）。键名：听力 `{audio_id 或 passage ID}.mp3`，阅读 `{passage ID}.mp3`，单词 `{词条 ID}.mp3`，例句 `{词条 ID}-EX{n}.mp3`。生成的对象带 `fingerprint` 元数据，脚本不变就不重新生成；后台手动上传的 mp3 带 `origin=manual`，不会被覆盖。
 - 在 Supabase Studio 里直接改的内容，必须同步回 CSV，否则下次导入会被覆盖。
 - 管理后台 `/admin`（不带语言前缀，界面固定中文；导入在 `/admin/import`）：仅 `profiles.role = admin` 可见，上传同一格式的 CSV，校验通过后按 ID upsert。后台导入的题不在仓库里，ID 不要和 `content/` 中的题重复，否则下次 CI 导入会覆盖。
 
@@ -116,4 +116,4 @@
 - `pnpm test:e2e` — Playwright E2E 测试
 - `pnpm validate:content` — 校验 `content/` 下的题目 CSV；`--base <git-ref>` 检查已有 ID 未被删除，`--root <dir>` 指定其他内容目录
 - `pnpm import:questions` — 把 `content/` 下的题目 upsert 到数据库
-- `pnpm generate:listening-audio [--level n3] [ID ...] [--force] [--upload]` — 用 Google Cloud Text-to-Speech（Chirp 3 HD）按听力 passage 的 `transcript` 生成 mp3 到 `.audio/`，`--upload` 上传到 R2
+- `pnpm generate:audio [--kind listening|reading|word|example] [--level n3] [ID ...] [--upload]` — 从数据库读取内容，用 Google Cloud Text-to-Speech（Chirp 3 HD）生成音频。默认写入 `.audio/` 供试听；`--upload` 只生成 R2 中缺失或脚本已变化的音频并上传。ID 可以是音频 ID（如 `N5-WORD-0001-EX1`）或词条/文章 ID（包含其例句）

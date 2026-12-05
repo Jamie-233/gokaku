@@ -18,7 +18,7 @@
     "import:questions": "node scripts/import-questions.ts",
     "validate:study": "node scripts/validate-study.ts",
     "import:study": "node scripts/import-study.ts",
-    "generate:listening-audio": "node scripts/generate-listening-audio.ts"
+    "generate:audio": "node scripts/generate-audio.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
