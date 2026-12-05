@@ -70,8 +70,8 @@ describe("convertWorkbookToSnapshot", () => {
         {
           name: "Sheet1",
           rows: [
-            ["编号", "题型", "题干", "选项1", "选项2", "选项3", "选项4", "答案", "解析(中文)", "解析(越南语)", "解析(英文)", "免费"],
-            ["N2-VOC-0099", "漢字読み", "[[詳細]]を読む。", "しょうさい", "しょさい", "そうさい", "しょうせい", "1", "读しょうさい。", "Đọc là しょうさい.", "Read しょうさい.", "是"],
+            ["编号", "题型", "题干", "选项1", "选项2", "选项3", "选项4", "答案", "解析(中文)", "解析(越南语)", "解析(英文)", "免费", "归类"],
+            ["N2-VOC-0099", "漢字読み", "[[詳細]]を読む。", "しょうさい", "しょさい", "そうさい", "しょうせい", "1", "读しょうさい。", "Đọc là しょうさい.", "Read しょうさい.", "是", "2023-07,N2真题,ビジネス"],
           ],
         },
       ],
@@ -82,5 +82,6 @@ describe("convertWorkbookToSnapshot", () => {
     const validated = validateContent(result.snapshot);
     expect(validated.errors).toEqual([]);
     expect(validated.content.questions).toHaveLength(1);
+    expect(validated.content.questions[0]?.tags).toEqual(["2023-07", "N2真题", "ビジネス"]);
   });
 });

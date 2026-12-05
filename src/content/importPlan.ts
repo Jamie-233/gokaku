@@ -48,6 +48,7 @@ export function planImport(content: Content): ImportStep[] {
         image_id: question.imageId,
         is_free: question.isFree,
         is_active: question.isActive,
+        tags: question.tags,
       })),
     },
     {

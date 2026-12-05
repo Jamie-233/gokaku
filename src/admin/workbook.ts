@@ -171,6 +171,7 @@ export function convertWorkbookToSnapshot(
     const cImage = findColumn(header, ["image_id", "图片文件名", "配图id"]);
     const cFree = findColumn(header, ["is_free", "免费"]);
     const cActive = findColumn(header, ["is_active", "启用", "状态"]);
+    const cTags = findColumn(header, ["tags", "标签", "归类", "分类"]);
 
     for (const row of body) {
       const id = readCell(row, cId);
@@ -216,6 +217,7 @@ export function convertWorkbookToSnapshot(
         stripAssetExtension(readCell(row, cImage)),
         parseBoolFlag(readCell(row, cFree), false),
         parseBoolFlag(readCell(row, cActive), true),
+        readCell(row, cTags),
       ]);
       questionBuckets.set(key, bucket);
       questionCount += 1;
@@ -262,6 +264,7 @@ export function convertWorkbookToSnapshot(
     "image_id",
     "is_free",
     "is_active",
+    "tags",
   ];
   for (const [file, rows] of questionBuckets) {
     snapshot.set(file, toCsv(questionHeaders, rows));

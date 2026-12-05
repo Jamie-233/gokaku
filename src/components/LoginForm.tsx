@@ -14,7 +14,7 @@ const RESEND_SECONDS = 60;
 
 const PRIMARY = "pressable h-12 rounded-2xl bg-brand-500 font-bold text-white disabled:opacity-50";
 
-export function LoginForm() {
+export function LoginForm({ redirectTo }: { redirectTo?: string } = {}) {
   const t = useTranslations("account");
   const router = useRouter();
   const [step, setStep] = useState<Step>({ kind: "email" });
@@ -44,7 +44,11 @@ export function LoginForm() {
     setError(null);
     startTransition(async () => {
       const result = await verifyCode(email, value);
-      if (result.ok) return router.refresh();
+      if (result.ok) {
+        if (redirectTo) router.push(redirectTo);
+        else router.refresh();
+        return;
+      }
       setError(result.error);
       setCode("");
     });

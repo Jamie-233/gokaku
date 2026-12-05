@@ -59,6 +59,7 @@ export type Question = {
   imageId: string | null;
   isFree: boolean;
   isActive: boolean;
+  tags: string[];
   source: SourceLocation;
 };
 
@@ -111,14 +112,17 @@ const QUESTION_BASE_COLUMNS = [
   "is_active",
 ] as const;
 
-type QuestionColumn = (typeof QUESTION_BASE_COLUMNS)[number] | ExplanationColumn;
+type QuestionColumn = (typeof QUESTION_BASE_COLUMNS)[number] | ExplanationColumn | "tags";
 
 const QUESTION_COLUMNS: Columns<QuestionColumn> = {
   required: [
     ...QUESTION_BASE_COLUMNS,
     ...LANGUAGE_CODES.filter((code) => LANGUAGES[code].explanationRequired).map(explanationColumn),
   ],
-  optional: LANGUAGE_CODES.filter((code) => !LANGUAGES[code].explanationRequired).map(explanationColumn),
+  optional: [
+    ...LANGUAGE_CODES.filter((code) => !LANGUAGES[code].explanationRequired).map(explanationColumn),
+    "tags",
+  ],
 };
 
 type Columns<Column extends string> = { required: readonly Column[]; optional: readonly Column[] };
@@ -325,6 +329,10 @@ function readQuestion(
   }
   const isFree = reader.boolean("is_free");
   const isActive = reader.boolean("is_active");
+  const rawTags = reader.optional("tags");
+  const tags = rawTags
+    ? [...new Set(rawTags.split(/[,，、|;；]/).map((item) => item.trim()).filter(Boolean))]
+    : [];
 
   if (errors.length > before) return null;
   return {
@@ -341,6 +349,7 @@ function readQuestion(
     imageId: reader.optional("image_id"),
     isFree: isFree!,
     isActive: isActive!,
+    tags,
     source: row.source,
   };
 }

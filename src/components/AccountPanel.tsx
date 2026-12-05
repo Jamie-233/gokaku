@@ -70,7 +70,7 @@ const PROVIDER_MARKS: Record<OAuthProvider, () => React.JSX.Element> = {
   x: XMark,
 };
 
-function OAuthButtons({ providers }: { providers: OAuthProvider[] }) {
+function OAuthButtons({ providers, nextPath }: { providers: OAuthProvider[]; nextPath?: string }) {
   const t = useTranslations("account");
   const [pending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
@@ -87,12 +87,12 @@ function OAuthButtons({ providers }: { providers: OAuthProvider[] }) {
             onClick={() =>
               startTransition(async () => {
                 setFailed(false);
-                const result = await startOAuth(provider, window.location.pathname);
+                const result = await startOAuth(provider, nextPath ?? window.location.pathname);
                 if (result.ok) window.location.assign(result.url);
                 else setFailed(true);
               })
             }
-            className="pressable flex h-12 items-center justify-center gap-3 rounded-2xl bg-white font-semibold ring-1 ring-ink-900/10 disabled:opacity-60 dark:bg-ink-800 dark:ring-white/10"
+            className="pressable flex h-12 items-center justify-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] font-semibold text-[var(--text-primary)] disabled:opacity-60"
           >
             <Mark />
             {t(provider)}
@@ -100,14 +100,14 @@ function OAuthButtons({ providers }: { providers: OAuthProvider[] }) {
         );
       })}
       {failed && (
-        <p role="alert" className="text-center text-sm font-medium text-brand-700 dark:text-brand-200">
+        <p role="alert" className="text-center text-sm font-medium text-brand-700">
           {t("errors.oauthFailed")}
         </p>
       )}
-      <div className="flex items-center gap-3 text-xs text-ink-400">
-        <span className="h-px flex-1 bg-ink-200 dark:bg-white/10" />
+      <div className="flex items-center gap-3 text-xs text-[var(--text-muted)]">
+        <span className="h-px flex-1 bg-[var(--border-subtle)]" />
         {t("or")}
-        <span className="h-px flex-1 bg-ink-200 dark:bg-white/10" />
+        <span className="h-px flex-1 bg-[var(--border-subtle)]" />
       </div>
     </div>
   );
@@ -118,21 +118,21 @@ function SignInPreview() {
   return (
     <>
       <div className="flex w-full flex-col gap-3">
-        <button type="button" disabled className="flex h-12 items-center justify-center gap-3 rounded-2xl bg-white font-semibold ring-1 ring-ink-900/10 disabled:opacity-60 dark:bg-ink-800 dark:ring-white/10">
+        <button type="button" disabled className="flex h-12 items-center justify-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] font-semibold text-[var(--text-primary)] disabled:opacity-60">
           <GoogleMark />
           {t("google")}
         </button>
-        <button type="button" disabled className="flex h-12 items-center justify-center gap-3 rounded-2xl bg-white font-semibold ring-1 ring-ink-900/10 disabled:opacity-60 dark:bg-ink-800 dark:ring-white/10">
+        <button type="button" disabled className="flex h-12 items-center justify-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] font-semibold text-[var(--text-primary)] disabled:opacity-60">
           <FacebookMark />
           {t("facebook")}
         </button>
-        <div className="flex items-center gap-3 text-xs text-ink-400">
-          <span className="h-px flex-1 bg-ink-200 dark:bg-white/10" />
+        <div className="flex items-center gap-3 text-xs text-[var(--text-muted)]">
+          <span className="h-px flex-1 bg-[var(--border-subtle)]" />
           {t("or")}
-          <span className="h-px flex-1 bg-ink-200 dark:bg-white/10" />
+          <span className="h-px flex-1 bg-[var(--border-subtle)]" />
         </div>
-        <label className="flex h-12 items-center gap-3 rounded-2xl bg-ink-100 px-4 dark:bg-white/5">
-          <Mail className="size-5 text-ink-400" aria-hidden />
+        <label className="flex h-12 items-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-input)] px-4">
+          <Mail className="size-5 text-[var(--text-muted)]" aria-hidden />
           <span className="sr-only">{t("email")}</span>
           <input type="email" disabled placeholder={t("emailPlaceholder")} className="min-w-0 flex-1 bg-transparent outline-none disabled:cursor-not-allowed" />
         </label>
@@ -140,7 +140,7 @@ function SignInPreview() {
           {t("sendCode")}
         </button>
       </div>
-      <p className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-200">{t("comingSoon")}</p>
+      <p className="rounded-full border border-[var(--border-subtle)] bg-[var(--highlight-bg)] px-3 py-1 text-xs font-semibold text-[var(--highlight-text)]">{t("comingSoon")}</p>
     </>
   );
 }
@@ -271,7 +271,42 @@ function SignedIn({ name, admin }: { name: string; admin: boolean }) {
   );
 }
 
+export function LoginCard({
+  auth,
+  redirectTo,
+}: {
+  auth: Extract<AuthState, { kind: "signedOut" | "unavailable" }>;
+  redirectTo: string;
+}) {
+  const t = useTranslations("account");
+  return (
+    <div className="mx-auto flex max-w-md flex-col gap-6 py-4">
+      <section className="card flex flex-col items-center gap-4 p-6 text-center">
+        <Hanko mood="neutral" className="size-20 animate-float text-[var(--text-primary)]" />
+        <div>
+          <h1 className="text-2xl font-extrabold tracking-tight">{t("loginTitle")}</h1>
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">{t("loginBody")}</p>
+        </div>
+        {auth.kind === "signedOut" ? (
+          <>
+            {auth.loginFailed && (
+              <p role="alert" className="text-sm font-medium text-brand-700">
+                {t("errors.oauthFailed")}
+              </p>
+            )}
+            <OAuthButtons providers={auth.providers} nextPath={redirectTo} />
+            <LoginForm redirectTo={redirectTo} />
+          </>
+        ) : (
+          <SignInPreview />
+        )}
+      </section>
+    </div>
+  );
+}
+
 export function AccountPanel({
+
   auth,
   stats,
 }: {
@@ -286,19 +321,19 @@ export function AccountPanel({
   return (
     <div className="mx-auto flex max-w-md flex-col gap-6">
       <section className="card flex flex-col items-center gap-4 p-6 text-center">
-        <Hanko mood={auth.kind === "signedIn" ? "happy" : "neutral"} className="size-20 animate-float text-ink-900 dark:text-white" />
+        <Hanko mood={auth.kind === "signedIn" ? "happy" : "neutral"} className="size-20 animate-float text-[var(--text-primary)]" />
         {auth.kind === "signedIn" ? (
           <SignedIn name={auth.name} admin={auth.admin} />
         ) : (
           <>
             <div>
               <h1 className="text-2xl font-extrabold tracking-tight">{t("loginTitle")}</h1>
-              <p className="mt-1 text-sm text-ink-500 dark:text-ink-400">{t("loginBody")}</p>
+              <p className="mt-1 text-sm text-[var(--text-secondary)]">{t("loginBody")}</p>
             </div>
             {auth.kind === "signedOut" ? (
               <>
                 {auth.loginFailed && (
-                  <p role="alert" className="text-sm font-medium text-brand-700 dark:text-brand-200">
+                  <p role="alert" className="text-sm font-medium text-brand-700">
                     {t("errors.oauthFailed")}
                   </p>
                 )}

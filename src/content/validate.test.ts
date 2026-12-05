@@ -163,4 +163,21 @@ describe("checkAssets", () => {
     const { content } = validateContent(valid);
     expect(await checkAssets(content, { exists: async () => true })).toEqual([]);
   });
+
+  it("parses optional tags column into deduplicated arrays", () => {
+    const tagged = new Map(valid);
+    const vocLines = tagged.get(n5("voc"))!.trimEnd().split("\n");
+    vocLines[0] = `${vocLines[0]},tags`;
+    vocLines[1] = `${vocLines[1]},"2023-07, N2真题、ビジネス, N2真题"`;
+    vocLines[2] = `${vocLines[2]},`;
+    tagged.set(n5("voc"), `${vocLines.join("\n")}\n`);
+    const result = validateContent(tagged);
+    expect(result.errors).toEqual([]);
+    expect(result.content.questions.find((q) => q.id === "N5-VOC-0001")?.tags).toEqual([
+      "2023-07",
+      "N2真题",
+      "ビジネス",
+    ]);
+    expect(result.content.questions.find((q) => q.id === "N5-VOC-0002")?.tags).toEqual([]);
+  });
 });

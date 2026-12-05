@@ -219,7 +219,7 @@ export function PricingGrid({
                   </button>
                 ) : !signedIn ? (
                   <Link
-                    href="/account"
+                    href={`/login?next=/${locale}/pricing`}
                     className={`pressable pop flex h-13 w-full items-center justify-center rounded-2xl font-bold ${
                       isAnnual || isLifetime
                         ? "bg-brand-500 text-white"
@@ -252,7 +252,7 @@ export function PricingGrid({
         })}
       </div>
 
-      <p className="mx-auto max-w-2xl text-center text-xs leading-relaxed text-ink-500">
+      <p className="mx-auto max-w-2xl text-center text-xs leading-relaxed text-[var(--text-muted)]">
         {t("note")}
       </p>
     </div>

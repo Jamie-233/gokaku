@@ -90,4 +90,28 @@ describe("import:questions against the real schema", () => {
     );
     expect(first.rows[0].question_id).toBe("N5-VOC-0002");
   });
+
+  it("imports mixed tagged and untagged questions in the same batch without null tag violations", async () => {
+    const vocPath = "content/jlpt/n5/voc.csv";
+    const lines = snapshot.get(vocPath)!.trimEnd().split("\n");
+    lines[0] = `${lines[0]},tags`;
+    lines[1] = `${lines[1]},"2023-07,核心"`;
+    lines[2] = `${lines[2]},`;
+    const mixed = new Map(snapshot).set(vocPath, `${lines.join("\n")}\n`);
+
+    const { content, errors } = validateContent(mixed);
+    expect(errors).toEqual([]);
+    const steps = planImport(content);
+    const questionRows = steps.find((step) => step.table === "questions")!.rows;
+    expect(questionRows.every((row) => Array.isArray(row.tags))).toBe(true);
+
+    await runImport(steps, pgliteWriter(db), 10);
+    const saved = await db.query<{ id: string; tags: string[] }>(
+      "select id, tags from public.questions where id in ('N5-VOC-0001', 'N5-VOC-0002') order by id",
+    );
+    expect(saved.rows).toEqual([
+      { id: "N5-VOC-0001", tags: ["2023-07", "核心"] },
+      { id: "N5-VOC-0002", tags: [] },
+    ]);
+  });
 });

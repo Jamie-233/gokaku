@@ -15,6 +15,9 @@
 - [x] 成绩分享卡：刷题结果页与模拟考试成绩页均可生成品牌成绩卡并下载 PNG 或分享。
 - [x] 听力签名音频接口（`/api/audio/[audioId]`）：校验 `hasAccess()` 后返回有时效的 Cloudflare R2 签名 URL。
 - [x] 生产库已执行现有迁移（`supabase/migrations`）。
+- [x] 独立登录页（`/[locale]/login`）、Node 版本约束（`.nvmrc` + `package.json` `engines`）以及认证/计费 E2E 测试（`e2e/auth.spec.ts`、`e2e/billing.spec.ts`）。
+- [x] 学习资料体系（高频词汇、原创语法清单、教材分课、个人学习统计、R2 MP3 音频上传与后台管理）。
+- [x] 题库与模拟卷扩充：N5–N1 合计 680 题、35 篇阅读/语法文章、21 套模拟卷（含 2016–2024 年 N2 真题归类标签 `tags`）及标准 CSV 归档。
 
 ## 待做
 
