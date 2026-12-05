@@ -274,7 +274,7 @@ export function MockExamRunner({ level, mockId, totalMinutes, parts }: MockExamR
           </details>
         )}
 
-        {question.audioId && <AudioPlayer audioId={question.audioId} audioScript={question.audioScript} />}
+        {question.audioId && <AudioPlayer audioId={question.audioId} audioScript={question.audioScript} variant="mock" />}
         {question.stem && <Markup text={question.stem} className="block text-xl leading-loose font-medium" />}
 
         <div className="flex flex-col gap-2.5">
