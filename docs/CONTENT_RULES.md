@@ -96,6 +96,6 @@ pnpm build:mocks --sets 3 --check 只报告，不写文件
 
 1. `pnpm validate:content` 通过。
 2. `pnpm build:mocks --check` 显示每级都是完整套数。
-3. 盲答复核：另一位作答者（人或另一个 agent）只看题干、文章、脚本和选项作答，不看答案和解析。答案不一致的题，要么改题，要么在 PR 里说明为什么原答案成立。
+3. 盲答复核：另一位作答者（人或另一个 agent）只看题干、文章、脚本和选项作答，不看答案和解析。`pnpm blind:review sheet --mock n3-01 --out sheet.md` 生成不含答案的答卷，作答者交回 `{"题目 ID": 选项序号}` 的 JSON 后，`pnpm blind:review grade --mock n3-01 --answers answers.json` 列出与答案不一致的题。不一致的题要么改题，要么在 PR 里说明为什么原答案成立。
 4. 新的听力组用 `pnpm generate:audio <组 ID>` 在本地生成 `.audio/` 试听至少一段，确认说话人和停顿正确。
 5. PR 说明里列出新增题数（按级别和题型）和盲答复核的结果。

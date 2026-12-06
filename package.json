@@ -17,6 +17,7 @@
     "validate:content": "node scripts/validate-content.ts",
     "import:questions": "node scripts/import-questions.ts",
     "build:mocks": "node scripts/build-mocks.ts",
+    "blind:review": "node scripts/blind-review.ts",
     "validate:study": "node scripts/validate-study.ts",
     "import:study": "node scripts/import-study.ts",
     "generate:audio": "node scripts/generate-audio.ts"
