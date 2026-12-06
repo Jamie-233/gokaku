@@ -64,42 +64,43 @@ content/jlpt/n3/
 
 ## 题型表
 
-| 代码 | 名称 | SECTION | 级别 |
-| --- | --- | --- | --- |
-| `kanji_reading` | 漢字読み | VOC | N5～N1 |
-| `orthography` | 表記 | VOC | N5～N2 |
-| `word_formation` | 語形成 | VOC | N3、N2 |
-| `contextual_definition` | 文脈規定 | VOC | N5～N1 |
-| `paraphrase` | 言い換え類義 | VOC | N5～N1 |
-| `usage` | 用法 | VOC | N4～N1 |
-| `grammar_form` | 文法形式の判断 | GRA | N5～N1 |
-| `sentence_composition` | 文の組み立て | GRA | N5～N1 |
-| `text_grammar` | 文章の文法 | GRA | N5～N1 |
-| `short_passage` | 内容理解（短文） | REA | N5～N1 |
-| `mid_passage` | 内容理解（中文） | REA | N5～N1 |
-| `long_passage` | 内容理解（長文） | REA | N3～N1 |
-| `integrated_reading` | 統合理解 | REA | N2、N1 |
-| `thematic_reading` | 主張理解（長文） | REA | N2、N1 |
-| `information_retrieval` | 情報検索 | REA | N5～N1 |
-| `task_listening` | 課題理解 | LIS | N5～N1 |
-| `point_listening` | ポイント理解 | LIS | N5～N1 |
-| `summary_listening` | 概要理解 | LIS | N3～N1 |
-| `verbal_expression` | 発話表現 | LIS | N5～N3 |
-| `quick_response` | 即時応答 | LIS | N5～N1 |
-| `integrated_listening` | 統合理解 | LIS | N2、N1 |
+| 代码 | 名称 | SECTION | N1 | N2 | N3 | N4 | N5 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `kanji_reading` | 漢字読み | VOC | 6 | 5 | 8 | 7 | 7 |
+| `orthography` | 表記 | VOC | | 5 | 6 | 5 | 5 |
+| `word_formation` | 語形成 | VOC | | 5 | | | |
+| `contextual_definition` | 文脈規定 | VOC | 7 | 7 | 11 | 8 | 6 |
+| `paraphrase` | 言い換え類義 | VOC | 6 | 5 | 5 | 4 | 3 |
+| `usage` | 用法 | VOC | 6 | 5 | 5 | 4 | |
+| `grammar_form` | 文法形式の判断 | GRA | 10 | 12 | 13 | 13 | 9 |
+| `sentence_composition` | 文の組み立て | GRA | 5 | 5 | 5 | 4 | 4 |
+| `text_grammar` | 文章の文法 | GRA | 5 | 5 | 5 | 4 | 4 |
+| `short_passage` | 内容理解（短文） | REA | 4 | 5 | 4 | 3 | 2 |
+| `mid_passage` | 内容理解（中文） | REA | 9 | 9 | 6 | 3 | 2 |
+| `long_passage` | 内容理解（長文） | REA | 4 | | 4 | | |
+| `integrated_reading` | 統合理解 | REA | 3 | 2 | | | |
+| `thematic_reading` | 主張理解（長文） | REA | 4 | 3 | | | |
+| `information_retrieval` | 情報検索 | REA | 2 | 2 | 2 | 2 | 1 |
+| `task_listening` | 課題理解 | LIS | 5 | 5 | 6 | 8 | 7 |
+| `point_listening` | ポイント理解 | LIS | 6 | 6 | 6 | 7 | 6 |
+| `summary_listening` | 概要理解 | LIS | 5 | 5 | 3 | | |
+| `verbal_expression` | 発話表現 | LIS | | | 4 | 5 | 5 |
+| `quick_response` | 即時応答 | LIS | 11 | 12 | 9 | 8 | 6 |
+| `integrated_listening` | 統合理解 | LIS | 3 | 4 | | | |
 
-题型和适用级别需要站长按官方资料核对后再定稿。
+数字是一套考试中该题型的小题数（官方"小問数の目安"），空格表示该级别不考这个题型。数据和出处在 `src/content/examBlueprint.ts`，规则见 `docs/CONTENT_RULES.md`。某级别不考的题型只能出现在 `is_active = false` 的题里。
 
 ## 校验规则（`pnpm validate:content`）
 
 - 表头包含所有必需列，没有未知列或重复列；列的顺序不限。必填字段非空。
 - `id` 格式正确，与文件所在级别和 SECTION 一致，在整个 `content/` 中唯一。
-- `question_type` 存在于题型表，并允许用于该级别和 SECTION。
+- `question_type` 存在于题型表；`is_active = true` 的题，题型必须属于该级别和该 SECTION 的官方构成。
 - `answer` 在 1～4，且对应的选项非空。
 - `group_id` 指向存在的 passage，同组 `group_order` 不重复。
 - `is_free`、`is_active` 只能是 `true` / `false`。
 - 标记成对闭合。
 - `mocks.csv` 引用的题目存在且属于同一级别，`position` 连续且不重复。
+- 每套模拟考试与官方构成完全一致：题目都是 `is_active = true`，每个题型的题数等于题型表中的数字，按官方大问顺序排列；同一组（文章或音频组）的题全部收录、连续且按 `group_order` 排列；同一级别的两套模拟考试不共用题目。
 - 引用的 `audio_id`、`image_id` 在 R2 中存在（需要 R2 凭证。本地没有凭证时跳过这一项并给出提示，CI 中必须检查）。
 - 已经导入过的 `id` 不能从 CSV 中消失（需要 `is_active = false` 而不是删行）。CI 对比 `main` 上的 CSV 检查。
-- 已有的模拟考试不能减少题目数量（position 不能删除，可以替换题目）。
+- `mocks.csv` 由 `pnpm build:mocks` 生成，导入时每套模拟考试整体替换（一次事务）。从 `mocks.csv` 中拿掉的模拟考试要在同一个 PR 里写 migration 把 `mocks.is_active` 设为 `false`。

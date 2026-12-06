@@ -3,12 +3,19 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { parseCsv } from "./csv.ts";
 import { readWorkingSnapshot } from "./snapshotFs.ts";
 import type { ContentErrorCode, ContentSnapshot } from "./model.ts";
-import { checkAssets, validateContent } from "./validate.ts";
+import { FIXTURE_BLUEPRINT } from "../../tests/fixtures/content/blueprint.ts";
+import { checkAssets, validateContent as validateWithBlueprint } from "./validate.ts";
 
 const fixtureRoot = path.join(import.meta.dirname, "../../tests/fixtures/content/valid");
 const n5 = (name: string) => `content/jlpt/n5/${name}.csv`;
 
 let valid: ContentSnapshot;
+
+const fixtureBlueprint = FIXTURE_BLUEPRINT;
+
+function validateContent(snapshot: ContentSnapshot, base: ContentSnapshot | null = null) {
+  return validateWithBlueprint(snapshot, base, fixtureBlueprint);
+}
 
 beforeAll(async () => {
   valid = await readWorkingSnapshot(fixtureRoot);
@@ -67,6 +74,7 @@ describe("validateContent", () => {
     ["unknown question type", n5("gra"), "grammar_form", "grammar", "unknown_question_type"],
     ["question type for another section", n5("gra"), "grammar_form", "kanji_reading", "question_type_not_allowed"],
     ["question type for another level", n5("voc"), "contextual_definition", "word_formation", "question_type_not_allowed"],
+    ["mock breaking the official composition", n5("mocks"), "n5-01,6,N5-LIS-0002", "n5-01,6,N5-VOC-0001", "mock_composition"],
     ["answer pointing to an empty choice", n5("lis"), "ありがとうございます,,1,", "ありがとうございます,,4,", "answer_out_of_range"],
     ["boolean field", n5("gra"), ",,,false,true", ",,,no,true", "invalid_value"],
     ["unbalanced underline", n5("voc"), "[[山]]に", "[[山に", "markup"],
@@ -84,6 +92,18 @@ describe("validateContent", () => {
   ])("rejects %s", (_name, file, from, to, code) => {
     const snapshot = from === "" ? new Map(valid).set(file, to) : edit(file, from, to);
     expect(codes(snapshot)).toContain(code);
+  });
+
+  it("rejects a listening script the audio generator cannot read", () => {
+    const passages = valid
+      .get(n5("passages"))!
+      .replace("id,body,audio_id,image_id,is_active", "id,body,audio_id,image_id,is_active,transcript")
+      .replace(/,true(\r?\n|$)/g, ",true,$1")
+      .replace("N5-LIS-G001,,N5-LIS-G001,,true,", "N5-LIS-G001,,N5-LIS-G001,,true,店長：いらっしゃいませ。");
+    const { errors } = validateContent(new Map(valid).set(n5("passages"), passages));
+    expect(errors).toEqual([
+      expect.objectContaining({ code: "audio_script", column: "transcript", message: 'N5-LIS-G001 cannot be turned into audio: line 1: unknown speaker "店長"' }),
+    ]);
   });
 
   it("accepts explanation columns in any order", () => {
@@ -131,16 +151,24 @@ describe("validateContent against a base snapshot", () => {
   it("rejects removing a question that exists at the base", () => {
     const voc = valid.get(n5("voc"))!.split("\n");
     const removed = new Map(valid).set(n5("voc"), [voc[0], voc[2], ""].join("\n"));
-    expect(codes(removed, valid)).toEqual(["missing_question", "removed_id"]);
+    expect(codes(removed, valid)).toEqual(["missing_question", "mock_composition", "removed_id"]);
   });
 
-  it("accepts deactivating a question instead", () => {
-    expect(codes(edit(n5("gra"), ",,,false,true", ",,,false,false"), valid)).toEqual([]);
+  it("accepts deactivating a question instead, and asks for it to leave its mock", () => {
+    expect(codes(edit(n5("gra"), ",,,false,true", ",,,false,false"), valid)).toEqual(["mock_composition"]);
   });
 
-  it("rejects shrinking a mock", () => {
+  it("keeps an inactive question whose type the level no longer tests", () => {
+    const retired = edit(n5("voc"), "contextual_definition", "word_formation");
+    expect(codes(edit(n5("mocks"), "n5-01,2,N5-VOC-0002\n", "", retired))).toContain("question_type_not_allowed");
+    const inactive = edit(n5("voc"), ",,,false,true", ",,,false,false", retired);
+    expect(codes(inactive)).not.toContain("question_type_not_allowed");
+  });
+
+  it("accepts rebuilding a mock with fewer positions", () => {
     const mocks = valid.get(n5("mocks"))!.replace("n5-01,6,N5-LIS-0002\n", "");
-    expect(codes(new Map(valid).set(n5("mocks"), mocks), valid)).toEqual(["removed_mock_position"]);
+    const shrunk = new Map(valid).set(n5("mocks"), mocks);
+    expect(validateWithBlueprint(shrunk, valid, { ...fixtureBlueprint, n5: fixtureBlueprint.n5.slice(0, 5) }).errors).toEqual([]);
   });
 });
 

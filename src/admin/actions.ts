@@ -6,7 +6,7 @@ import { MANUAL_AUDIO_METADATA } from "@/audio/targets";
 import { parseScope } from "@/domain/access";
 import { parseExamId } from "@/domain/exams";
 import { parseLevel } from "@/domain/jlpt";
-import { planImport, runImport, type ImportStep } from "@/content/importPlan";
+import { planImport, runImport, supabaseImportWriter, type ImportStep, type ImportTable } from "@/content/importPlan";
 import { formatError, validateContent } from "@/content/validate";
 import { parseXlsx } from "@/content/xlsx";
 import { createServiceClient, isAdmin } from "@/server/admin";
@@ -39,8 +39,10 @@ export type ImportReport =
   | { ok: false; reason: "invalid"; total: number; errors: string[] };
 
 function countRows(steps: ImportStep[]): ImportCounts {
-  const rows = (table: ImportStep["table"]) => steps.find((step) => step.table === table)?.rows.length ?? 0;
-  return { questions: rows("questions"), passages: rows("passages"), mockEntries: rows("mock_questions") };
+  const rows = (table: ImportTable) =>
+    steps.reduce((sum, step) => sum + (step.kind === "upsert" && step.table === table ? step.rows.length : 0), 0);
+  const mockEntries = steps.reduce((sum, step) => sum + (step.kind === "replaceMock" ? step.questionIds.length : 0), 0);
+  return { questions: rows("questions"), passages: rows("passages"), mockEntries };
 }
 
 async function readAudioStatusSafely(sources: Parameters<typeof readAudioStatus>[0]): Promise<AudioStatus | null> {
@@ -123,12 +125,7 @@ export async function importContent(formData: FormData): Promise<ImportReport> {
   const service = createServiceClient();
   if (!service) return { ok: false, reason: "unavailable" };
   try {
-    await runImport(steps, {
-      async upsert({ table, onConflict, rows }) {
-        const { error } = await service.from(table).upsert(rows, { onConflict });
-        if (error) throw new Error(`upsert into ${table} failed: ${error.message}`);
-      },
-    });
+    await runImport(steps, supabaseImportWriter(service));
   } catch (error) {
     console.error(error instanceof Error ? error.message : "import failed");
     return { ok: false, reason: "failed" };

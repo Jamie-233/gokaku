@@ -27,6 +27,7 @@
 - 题目源文件放在 `content/{exam}/{level}/*.csv`，例如 `content/jlpt/n3/voc.csv`。
 
 ## 内容流程（题目更新）
+- 写题、改题和组模拟考试按 `docs/CONTENT_RULES.md`（题库生成规则）。每套模拟考试必须与官方构成一致（`src/content/examBlueprint.ts`），`mocks.csv` 由 `pnpm build:mocks` 生成。
 - 题目以仓库中的 CSV 为准。流程：修改 CSV → 提 PR → CI 校验 → 合并到 `main` → 自动导入生产数据库。
 - CI 校验（`pnpm validate:content`）至少检查：必填字段、`answer` 在 1～4、ID 格式和唯一性、`group_id` 指向的 passage 存在、引用的音频在 R2 中存在（有 `transcript` 的听力组除外，它们的音频在合并后自动生成）。校验失败不能合并。
 - 导入（`pnpm import:questions`）按题目 ID 做 upsert，**不能删除后重建**。
@@ -118,4 +119,5 @@
 - `pnpm test:e2e` — Playwright E2E 测试
 - `pnpm validate:content` — 校验 `content/` 下的题目 CSV；`--base <git-ref>` 检查已有 ID 未被删除，`--root <dir>` 指定其他内容目录
 - `pnpm import:questions` — 把 `content/` 下的题目 upsert 到数据库
+- `pnpm build:mocks [--sets 3] [--check]` — 按官方构成从题库组出每级的模拟考试并写入 `mocks.csv`；`--check` 只报告每个题型还缺多少题
 - `pnpm generate:audio [--kind listening|reading|word|example] [--level n3] [ID ...] [--upload]` — 从数据库读取内容，用 Google Cloud Text-to-Speech（Chirp 3 HD）生成音频。默认写入 `.audio/` 供试听；`--upload` 只生成 R2 中缺失或脚本已变化的音频并上传。ID 可以是音频 ID（如 `N5-WORD-0001-EX1`）或词条/文章 ID（包含其例句）

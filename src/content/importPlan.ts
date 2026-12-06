@@ -1,21 +1,30 @@
-import type { Content } from "./model.ts";
+import type { Content, MockEntry } from "./model.ts";
 
-export type ImportTable = "passages" | "questions" | "question_explanations" | "mocks" | "mock_questions";
+export type ImportTable = "passages" | "questions" | "question_explanations" | "mocks";
 
-export type ImportStep = {
+export type UpsertStep = {
+  kind: "upsert";
   table: ImportTable;
   onConflict: string;
   rows: Record<string, string | number | boolean | string[] | null>[];
 };
 
+export type ReplaceMockStep = { kind: "replaceMock"; mockId: string; questionIds: string[] };
+
+export type ImportStep = UpsertStep | ReplaceMockStep;
+
 export interface ImportWriter {
-  upsert(step: ImportStep): Promise<void>;
+  upsert(step: UpsertStep): Promise<void>;
+  replaceMock(step: ReplaceMockStep): Promise<void>;
 }
 
 export function planImport(content: Content): ImportStep[] {
   const mocks = new Map(content.mockEntries.map((entry) => [entry.mockId, entry.level]));
+  const mockQuestions = new Map<string, MockEntry[]>();
+  for (const entry of content.mockEntries) mockQuestions.set(entry.mockId, [...(mockQuestions.get(entry.mockId) ?? []), entry]);
   return [
     {
+      kind: "upsert",
       table: "passages",
       onConflict: "id",
       rows: content.passages.map((passage) => ({
@@ -31,6 +40,7 @@ export function planImport(content: Content): ImportStep[] {
       })),
     },
     {
+      kind: "upsert",
       table: "questions",
       onConflict: "id",
       rows: content.questions.map((question) => ({
@@ -52,6 +62,7 @@ export function planImport(content: Content): ImportStep[] {
       })),
     },
     {
+      kind: "upsert",
       table: "question_explanations",
       onConflict: "question_id,language",
       rows: content.questions.flatMap((question) =>
@@ -59,26 +70,47 @@ export function planImport(content: Content): ImportStep[] {
       ),
     },
     {
+      kind: "upsert",
       table: "mocks",
       onConflict: "id",
       rows: [...mocks].map(([id, level]) => ({ id, exam: "jlpt", level, is_active: true })),
     },
-    {
-      table: "mock_questions",
-      onConflict: "mock_id,position",
-      rows: content.mockEntries.map((entry) => ({
-        mock_id: entry.mockId,
-        position: entry.position,
-        question_id: entry.questionId,
-      })),
-    },
+    ...[...mockQuestions].map(
+      ([mockId, entries]): ReplaceMockStep => ({
+        kind: "replaceMock",
+        mockId,
+        questionIds: [...entries].sort((a, b) => a.position - b.position).map((entry) => entry.questionId),
+      }),
+    ),
   ];
 }
 
 export async function runImport(steps: ImportStep[], writer: ImportWriter, batchSize = 500): Promise<void> {
   for (const step of steps) {
+    if (step.kind === "replaceMock") {
+      await writer.replaceMock(step);
+      continue;
+    }
     for (let start = 0; start < step.rows.length; start += batchSize) {
       await writer.upsert({ ...step, rows: step.rows.slice(start, start + batchSize) });
     }
   }
+}
+
+type ImportClient = {
+  from(table: ImportTable): { upsert(rows: UpsertStep["rows"], options: { onConflict: string }): PromiseLike<{ error: { message: string } | null }> };
+  rpc(fn: "replace_mock_questions", args: { p_mock_id: string; p_question_ids: string[] }): PromiseLike<{ error: { message: string } | null }>;
+};
+
+export function supabaseImportWriter(client: ImportClient): ImportWriter {
+  return {
+    async upsert({ table, onConflict, rows }) {
+      const { error } = await client.from(table).upsert(rows, { onConflict });
+      if (error) throw new Error(`upsert into ${table} failed: ${error.message}`);
+    },
+    async replaceMock({ mockId, questionIds }) {
+      const { error } = await client.rpc("replace_mock_questions", { p_mock_id: mockId, p_question_ids: questionIds });
+      if (error) throw new Error(`replacing ${mockId} failed: ${error.message}`);
+    },
+  };
 }
