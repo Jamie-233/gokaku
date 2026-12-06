@@ -78,6 +78,7 @@ describe("validateContent", () => {
     ["answer pointing to an empty choice", n5("lis"), "ありがとうございます,,1,", "ありがとうございます,,4,", "answer_out_of_range"],
     ["boolean field", n5("gra"), ",,,false,true", ",,,no,true", "invalid_value"],
     ["unbalanced underline", n5("voc"), "[[山]]に", "[[山に", "markup"],
+    ["kanji reading without a marked word", n5("voc"), "[[山]]に", "山に", "markup"],
     ["broken furigana", n5("passages"), "{日曜日|にちようび}", "{日曜日}", "markup"],
     ["reading question without group", n5("rea"), "N5-REA-G001,1,", ",,", "required"],
     ["group order without group", n5("gra"), "grammar_form,,,", "grammar_form,,1,", "invalid_value"],

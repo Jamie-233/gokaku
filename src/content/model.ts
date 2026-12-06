@@ -140,6 +140,8 @@ const MOCK_COLUMNS: Columns<"mock_id" | "position" | "question_id"> = {
   optional: [],
 };
 
+const UNDERLINED_TYPES: ReadonlySet<QuestionType> = new Set(["kanji_reading", "orthography", "paraphrase", "usage"]);
+
 const SECTION_FILES = { voc: "VOC", gra: "GRA", rea: "REA", lis: "LIS" } as const satisfies Record<string, Section>;
 
 type FileKind =
@@ -302,6 +304,9 @@ function readQuestion(
   if (section === "REA") reader.check("group_id", groupId !== null, "required", "reading questions need group_id");
 
   const stem = reader.text("stem", section !== "LIS") ?? "";
+  if (questionType !== null && UNDERLINED_TYPES.has(questionType)) {
+    reader.check("stem", stem.includes("[["), "markup", `${questionType} stems must mark the tested word with [[ ]]`);
+  }
   const choiceColumns = ["choice_1", "choice_2", "choice_3", "choice_4"] as const;
   const choices = choiceColumns.map((column, index) => reader.text(column, index < 3));
   const filledChoices = choices.filter((choice): choice is string => choice !== null);
