@@ -5,11 +5,13 @@ import { audioObjectKey, parseAudioId } from "@/audio/keys";
 import { MANUAL_AUDIO_METADATA } from "@/audio/targets";
 import { parseScope } from "@/domain/access";
 import { parseExamId } from "@/domain/exams";
-import { parseLevel } from "@/domain/jlpt";
+import { parseLevel, parseSection } from "@/domain/jlpt";
+import { normalizePracticeMixConfig, type PracticeMixConfig } from "@/practice/mixMode";
 import { planImport, runImport, type ImportStep } from "@/content/importPlan";
 import { formatError, validateContent } from "@/content/validate";
 import { parseXlsx } from "@/content/xlsx";
 import { createServiceClient, isAdmin } from "@/server/admin";
+import { savePracticeMixConfig } from "@/server/practiceSettings";
 import { uploadR2Object } from "@/server/r2Sign";
 import { planStudyImport, validateStudyCsvFiles, validateStudySheets } from "@/study/validate";
 import { contentAudioSources, dispatchAudioGeneration, readAudioStatus, studyAudioSources, type AudioDispatchResult, type AudioStatus } from "./audio";
@@ -343,4 +345,141 @@ export async function uploadAudioFiles(formData: FormData): Promise<AudioUploadR
     uploaded.push(normalizedKey);
   }
   return { ok: true, uploaded };
+}
+
+export type PracticeMixActionResult =
+  | { ok: true; config: PracticeMixConfig }
+  | { ok: false; reason: "forbidden" | "unavailable" | "failed" };
+
+export async function updatePracticeMix(raw: PracticeMixConfig): Promise<PracticeMixActionResult> {
+  if (!(await isAdmin())) return { ok: false, reason: "forbidden" };
+  const normalized = normalizePracticeMixConfig(raw);
+  const saved = await savePracticeMixConfig(normalized);
+  if (!saved.ok) return saved;
+  revalidatePath("/admin");
+  revalidatePath("/[locale]/jlpt/[level]/practice/[section]", "page");
+  return saved;
+}
+
+export type BulkQuestionAction = "setFree" | "setPaid" | "keepFirstFree" | "setActive" | "setInactive";
+
+export type BulkActionResult =
+  | { ok: true; updated: number }
+  | { ok: false; reason: "forbidden" | "unavailable" | "failed" | "invalid" };
+
+export async function bulkUpdateQuestions(input: {
+  level: string | null;
+  section: string | null;
+  action: BulkQuestionAction;
+  freeCount?: number;
+}): Promise<BulkActionResult> {
+  if (!(await isAdmin())) return { ok: false, reason: "forbidden" };
+  const service = createServiceClient();
+  if (!service) return { ok: false, reason: "unavailable" };
+
+  const level = input.level ? parseLevel(input.level) : null;
+  const section = input.section ? parseSection(input.section) : null;
+  if (input.level && !level) return { ok: false, reason: "invalid" };
+  if (input.section && !section) return { ok: false, reason: "invalid" };
+
+  let selectQuery = service.from("questions").select("id, level, section, is_active").order("id", { ascending: true });
+  if (level) selectQuery = selectQuery.eq("level", level);
+  if (section) selectQuery = selectQuery.eq("section", section);
+  const { data: rows, error: loadError } = await selectQuery;
+  if (loadError || !rows) return { ok: false, reason: "failed" };
+  if (rows.length === 0) return { ok: true, updated: 0 };
+
+  const typedRows = rows as { id: string; level: string; section: string; is_active: boolean }[];
+
+  if (input.action === "keepFirstFree") {
+    const keepCount = Math.max(0, Math.min(200, Math.round(Number(input.freeCount ?? 5))));
+    const grouped = new Map<string, string[]>();
+    for (const row of typedRows) {
+      if (!row.is_active) continue;
+      const key = `${row.level}:${row.section}`;
+      const list = grouped.get(key) ?? [];
+      list.push(row.id);
+      grouped.set(key, list);
+    }
+    const freeIds: string[] = [];
+    const paidIds: string[] = [];
+    for (const ids of grouped.values()) {
+      freeIds.push(...ids.slice(0, keepCount));
+      paidIds.push(...ids.slice(keepCount));
+    }
+    for (let i = 0; i < freeIds.length; i += 200) {
+      const { error } = await service.from("questions").update({ is_free: true }).in("id", freeIds.slice(i, i + 200));
+      if (error) return { ok: false, reason: "failed" };
+    }
+    for (let i = 0; i < paidIds.length; i += 200) {
+      const { error } = await service.from("questions").update({ is_free: false }).in("id", paidIds.slice(i, i + 200));
+      if (error) return { ok: false, reason: "failed" };
+    }
+    revalidatePath("/admin");
+    revalidatePath("/admin/questions");
+    revalidatePath("/[locale]/jlpt/[level]", "page");
+    revalidatePath("/[locale]/jlpt/[level]/practice/[section]", "page");
+    return { ok: true, updated: freeIds.length + paidIds.length };
+  }
+
+  const patch =
+    input.action === "setFree"
+      ? { is_free: true }
+      : input.action === "setPaid"
+        ? { is_free: false }
+        : input.action === "setActive"
+          ? { is_active: true }
+          : { is_active: false };
+
+  const allIds = typedRows.map((row) => row.id);
+  for (let i = 0; i < allIds.length; i += 200) {
+    const { error } = await service.from("questions").update(patch).in("id", allIds.slice(i, i + 200));
+    if (error) return { ok: false, reason: "failed" };
+  }
+
+  revalidatePath("/admin");
+  revalidatePath("/admin/questions");
+  revalidatePath("/[locale]/jlpt/[level]", "page");
+  revalidatePath("/[locale]/jlpt/[level]/practice/[section]", "page");
+  return { ok: true, updated: allIds.length };
+}
+
+export async function bulkUpdateStudy(input: {
+  table: "vocab_entries" | "grammar_entries";
+  level: string | null;
+  action: "setFree" | "setPaid" | "setActive" | "setInactive";
+}): Promise<BulkActionResult> {
+  if (!(await isAdmin())) return { ok: false, reason: "forbidden" };
+  const service = createServiceClient();
+  if (!service) return { ok: false, reason: "unavailable" };
+
+  const level = input.level ? parseLevel(input.level) : null;
+  if (input.level && !level) return { ok: false, reason: "invalid" };
+
+  let selectQuery = service.from(input.table).select("id");
+  if (level) selectQuery = selectQuery.eq("level", level);
+  const { data: rows, error: loadError } = await selectQuery;
+  if (loadError || !rows) return { ok: false, reason: "failed" };
+  if (rows.length === 0) return { ok: true, updated: 0 };
+
+  const patch =
+    input.action === "setFree"
+      ? { is_free: true }
+      : input.action === "setPaid"
+        ? { is_free: false }
+        : input.action === "setActive"
+          ? { is_active: true }
+          : { is_active: false };
+
+  const ids = (rows as { id: string }[]).map((row) => row.id);
+  for (let i = 0; i < ids.length; i += 200) {
+    const { error } = await service.from(input.table).update(patch).in("id", ids.slice(i, i + 200));
+    if (error) return { ok: false, reason: "failed" };
+  }
+
+  revalidatePath("/admin");
+  revalidatePath("/admin/study");
+  revalidatePath("/[locale]/jlpt/[level]/vocab", "page");
+  revalidatePath("/[locale]/jlpt/[level]/grammar", "page");
+  return { ok: true, updated: ids.length };
 }

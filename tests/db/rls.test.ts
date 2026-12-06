@@ -15,6 +15,7 @@ const contentTables = [
   "textbooks",
   "vocab_entries",
   "grammar_entries",
+  "app_settings",
 ];
 const userTables = ["profiles", "attempts", "mock_sessions", "entitlements", "user_study_progress"];
 
@@ -42,6 +43,8 @@ beforeAll(async () => {
       values ('N5-WORD-0001', 'n5', '思う', 'おもう', '他動詞', '{"en":"to think"}'::jsonb);
     insert into public.grammar_entries (id, level, pattern, connection, meaning)
       values ('N5-GRAM-0001', 'n5', '〜てもいいです', 'て形＋もいいです', '{"en":"may / allowed to"}'::jsonb);
+    insert into public.app_settings (key, value)
+      values ('practice_mix', '{"mode":"normal","lowerPercent":20,"upperPercent":0}'::jsonb);
   `);
   for (const [user, scope] of [
     [userA, "all"],
@@ -182,6 +185,7 @@ describe("service_role", () => {
       textbooks: 1,
       vocab_entries: 1,
       grammar_entries: 1,
+      app_settings: 1,
       profiles: 2,
       attempts: 2,
       mock_sessions: 2,

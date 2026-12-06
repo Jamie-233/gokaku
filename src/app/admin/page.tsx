@@ -4,8 +4,10 @@ import { getTranslations } from "next-intl/server";
 import { loadOverview } from "@/admin/data";
 import { ADMIN_LOCALE, requireAdmin } from "@/admin/guard";
 import { AdminPage, Unavailable } from "@/components/admin/AdminParts";
+import { PracticeModeCard } from "@/components/admin/PracticeModeCard";
 import { EXAM_IDS, EXAMS } from "@/domain/exams";
 import { LEVELS, SECTIONS } from "@/domain/jlpt";
+import { loadPracticeMixConfig } from "@/server/practiceSettings";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations({ locale: ADMIN_LOCALE, namespace: "admin.overview" });
@@ -29,9 +31,11 @@ export default async function AdminOverviewPage() {
     getTranslations({ locale: ADMIN_LOCALE, namespace: "admin.overview" }),
     getTranslations({ locale: ADMIN_LOCALE, namespace: "play.exams" }),
   ]);
-  const overview = await loadOverview();
+  const [overview, mixConfig] = await Promise.all([loadOverview(), loadPracticeMixConfig()]);
   return (
     <AdminPage title={t("title")}>
+      <PracticeModeCard initial={mixConfig} />
+
       <section className="flex flex-col gap-3">
         <h2 className="text-sm font-bold text-[var(--text-muted)]">{t("examsTitle")}</h2>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">

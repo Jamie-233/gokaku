@@ -5,6 +5,7 @@ import { ADMIN_LOCALE, requireAdmin } from "@/admin/guard";
 import { formatJst, parsePage } from "@/admin/view";
 import { Markup } from "@/components/Markup";
 import { AdminPage, Pager, TimezoneNote, Unavailable } from "@/components/admin/AdminParts";
+import { BulkAccessBar } from "@/components/admin/BulkAccessBar";
 import { QuestionToggle } from "@/components/admin/QuestionToggle";
 import { LEVELS, SECTIONS, parseLevel, parseSection } from "@/domain/jlpt";
 
@@ -53,6 +54,12 @@ export default async function AdminQuestionsPage({ searchParams }: PageProps<"/a
         </select>
         <button type="submit" className="pressable pop h-10 rounded-xl bg-brand-500 px-4 text-sm font-bold text-white">{t("filter")}</button>
       </form>
+      <BulkAccessBar
+        kind="questions"
+        level={level}
+        section={section}
+        scopeLabel={[level ? level.toUpperCase() : null, section ? sections(section) : null].filter(Boolean).join(" · ") || null}
+      />
       {!result ? (
         <Unavailable />
       ) : result.rows.length === 0 ? (

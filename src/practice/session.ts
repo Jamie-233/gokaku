@@ -19,10 +19,26 @@ export type SessionAction =
   | { type: "choose"; choice: number }
   | { type: "resolved"; result: AnswerResult }
   | { type: "failed" }
-  | { type: "next"; total: number }
+  | { type: "next"; total: number; questionIds?: readonly string[] }
+  | { type: "navigate"; targetIndex: number; questionIds: readonly string[] }
   | { type: "restart" };
 
 export const initialSession: SessionState = { status: "answering", index: 0, streak: 0, bestStreak: 0, results: [] };
+
+function stateAtIndex(
+  targetIndex: number,
+  questionIds: readonly string[] | undefined,
+  streak: number,
+  bestStreak: number,
+  results: AnswerResult[],
+): SessionState {
+  const questionId = questionIds?.[targetIndex];
+  const saved = questionId ? results.find((item) => item.questionId === questionId) : undefined;
+  if (saved) {
+    return { status: "revealed", index: targetIndex, result: saved, streak, bestStreak, results };
+  }
+  return { status: "answering", index: targetIndex, streak, bestStreak, results };
+}
 
 export function sessionReducer(state: SessionState, action: SessionAction): SessionState {
   switch (action.type) {
@@ -35,13 +51,14 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
     case "resolved": {
       if (state.status !== "checking") return state;
       const streak = action.result.correct ? state.streak + 1 : 0;
+      const deduped = state.results.filter((item) => item.questionId !== action.result.questionId);
       return {
         status: "revealed",
         index: state.index,
         result: action.result,
         streak,
         bestStreak: Math.max(state.bestStreak, streak),
-        results: [...state.results, action.result],
+        results: [...deduped, action.result],
       };
     }
     case "next": {
@@ -50,7 +67,13 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
       if (index >= action.total) {
         return { status: "finished", streak: state.streak, bestStreak: state.bestStreak, results: state.results };
       }
-      return { status: "answering", index, streak: state.streak, bestStreak: state.bestStreak, results: state.results };
+      return stateAtIndex(index, action.questionIds, state.streak, state.bestStreak, state.results);
+    }
+    case "navigate": {
+      if (state.status === "checking" || state.status === "finished") return state;
+      if (action.targetIndex < 0 || action.targetIndex >= action.questionIds.length) return state;
+      if (action.targetIndex === state.index) return state;
+      return stateAtIndex(action.targetIndex, action.questionIds, state.streak, state.bestStreak, state.results);
     }
     case "restart":
       return initialSession;

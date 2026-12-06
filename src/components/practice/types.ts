@@ -5,6 +5,7 @@ export type SessionQuestion = {
   id: string;
   level: Level;
   section: Section;
+  questionType?: string;
   stem: string;
   choices: string[];
   passage: string | null;
