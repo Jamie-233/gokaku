@@ -1,0 +1,96 @@
+"use client";
+
+import { BookOpen, Compass, Headphones, Hourglass, Timer, type LucideIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { MOCK_MODES, type MockMode } from "@/domain/mockMode";
+import type { MockPart } from "@/server/mockContent";
+
+type MockModePickerProps = {
+  title: string;
+  parts: MockPart[];
+  busy: MockMode | null;
+  failed: boolean;
+  onChoose: (mode: MockMode) => void;
+};
+
+const MODE_ICON: Record<MockMode, LucideIcon> = { study: BookOpen, exam: Timer };
+const POINT_ICONS: { key: "pointTime" | "pointNav" | "pointAudio"; icon: LucideIcon }[] = [
+  { key: "pointTime", icon: Hourglass },
+  { key: "pointNav", icon: Compass },
+  { key: "pointAudio", icon: Headphones },
+];
+
+export function MockModePicker({ title, parts, busy, failed, onChoose }: MockModePickerProps) {
+  const t = useTranslations("mock");
+  const levelT = useTranslations("level");
+  const totalMinutes = parts.reduce((sum, part) => sum + part.minutes, 0);
+
+  return (
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
+      <header className="flex flex-col gap-1.5 text-center">
+        <p className="text-sm font-bold text-[var(--text-secondary)]">{title}</p>
+        <h1 className="text-2xl font-extrabold sm:text-3xl">{t("chooseTitle")}</h1>
+        <p className="text-sm text-[var(--text-muted)]">{t("chooseBody")}</p>
+      </header>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        {MOCK_MODES.map((mode) => {
+          const Icon = MODE_ICON[mode];
+          return (
+            <section key={mode} className="card flex flex-col gap-4 p-5">
+              <div className="flex items-center gap-3">
+                <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[var(--highlight-bg)] text-[var(--highlight-text)]">
+                  <Icon className="size-6" aria-hidden />
+                </span>
+                <div className="min-w-0">
+                  <h2 className="text-lg font-extrabold">{t(`modes.${mode}.name`)}</h2>
+                  <p className="text-sm text-[var(--text-secondary)]">{t(`modes.${mode}.summary`)}</p>
+                </div>
+              </div>
+              <ul className="flex flex-col gap-2.5 text-sm">
+                {POINT_ICONS.map(({ key, icon: PointIcon }) => (
+                  <li key={key} className="flex items-start gap-2.5">
+                    <PointIcon className="mt-0.5 size-4 shrink-0 text-brand-500" aria-hidden />
+                    <span>{t(`modes.${mode}.${key}`)}</span>
+                  </li>
+                ))}
+              </ul>
+              {mode === "exam" && (
+                <ol className="flex flex-col gap-1.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3 text-xs">
+                  {parts.map((part) => (
+                    <li key={part.key} className="flex items-center justify-between gap-3">
+                      <span className="font-semibold text-[var(--text-secondary)]">{levelT(`examParts.${part.key}`)}</span>
+                      <span className="shrink-0 font-bold whitespace-nowrap tabular-nums">{levelT("minutes", { minutes: part.minutes })}</span>
+                    </li>
+                  ))}
+                  <li className="mt-1 border-t border-[var(--border-subtle)] pt-1.5 text-end font-bold tabular-nums">
+                    {t("totalTime", { minutes: totalMinutes })}
+                  </li>
+                </ol>
+              )}
+              <button
+                type="button"
+                disabled={busy !== null}
+                onClick={() => onChoose(mode)}
+                className={`pressable pop mt-auto inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl px-5 font-bold disabled:opacity-60 ${
+                  mode === "exam"
+                    ? "bg-brand-500 text-white"
+                    : "border border-[var(--border-strong)] bg-[var(--surface-card)] text-[var(--text-primary)]"
+                }`}
+              >
+                <Icon className="size-4" aria-hidden />
+                {t(`modes.${mode}.start`)}
+              </button>
+            </section>
+          );
+        })}
+      </div>
+
+      {failed && (
+        <p role="alert" className="rounded-xl bg-danger-50 px-4 py-3 text-center text-sm font-semibold text-danger-600">
+          {t("startError")}
+        </p>
+      )}
+    </div>
+  );
+}

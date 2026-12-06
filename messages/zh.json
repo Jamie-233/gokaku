@@ -731,12 +731,52 @@
         "reading": "阅读",
         "languageReading": "语言知识与阅读",
         "listening": "听力"
+      },
+      "mode": "模式",
+      "breakdownTitle": "你在哪里丢分",
+      "breakdownBody": "按正确率从低到高排列题型，点按即可练习该科目。",
+      "typeScore": "{correct} / {total}",
+      "practiceSection": "练习{section}"
+    },
+    "questionMap": "题号卡",
+    "chooseTitle": "选择这次模考的方式",
+    "chooseBody": "两种模式使用相同的题目和相同的 JLPT 估分规则。",
+    "totalTime": "共 {minutes} 分钟",
+    "startError": "无法开始模考，请重试。",
+    "elapsed": "已用时间",
+    "partTimeLeft": "本科目剩余时间",
+    "finishPart": "完成本科目",
+    "confirmFinishPart": "确定完成{part}吗？完成后无法返回。",
+    "confirmFinishExam": "确定交卷吗？交卷后无法修改答案。",
+    "confirmUnansweredCount": "{count, plural, =0 {所有题目都已作答。} other {还有 # 道题未作答。}}",
+    "partTimeUp": "{part}时间到。现在进入：{next}。",
+    "partDone": "已完成",
+    "partLocked": "当前科目结束后开放",
+    "modes": {
+      "study": {
+        "name": "学习模式",
+        "summary": "按自己的节奏学习。",
+        "pointTime": "不限时，显示已用时间",
+        "pointNav": "可以在所有科目之间自由切换",
+        "pointAudio": "音频可暂停、拖动、重播和调速",
+        "start": "开始学习模式"
+      },
+      "exam": {
+        "name": "实战模式",
+        "summary": "按真实考试条件测出真实分数。",
+        "pointTime": "每个科目按官方时间单独计时",
+        "pointNav": "完成的科目会锁定，最后自动交卷",
+        "pointAudio": "听力音频只播放一次，不能暂停或重播",
+        "start": "开始实战模式"
       }
     },
-    "modeTimed": "真考计时",
-    "modeStudy": "自由练习",
-    "untimed": "不限时",
-    "questionMap": "题号卡"
+    "examAudio": {
+      "play": "播放音频",
+      "resume": "继续播放",
+      "playing": "播放中…",
+      "played": "音频已播放完毕",
+      "onceNote": "和正式考试一样只播放一次。"
+    }
   },
   "shareCard": {
     "button": "生成成绩分享卡",
