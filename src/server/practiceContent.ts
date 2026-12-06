@@ -59,7 +59,7 @@ type DbGradeRow = {
 };
 
 const loadSampleContent = cache(async (): Promise<Content> => {
-  const { content, errors } = validateContent(await readWorkingSnapshot(path.join(process.cwd(), "samples")));
+  const { content, errors } = validateContent(await readWorkingSnapshot(path.join(process.cwd(), "samples")), null, null);
   if (errors.length > 0) throw new Error(`sample content is invalid: ${errors.length} errors`);
   return content;
 });

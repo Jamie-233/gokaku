@@ -169,11 +169,11 @@ export async function checkAssets(content: Content, store: AssetStore): Promise<
 export function validateContent(
   snapshot: ContentSnapshot,
   baseSnapshot: ContentSnapshot | null = null,
-  blueprint: Blueprint = EXAM_BLUEPRINT,
+  blueprint: Blueprint | null = EXAM_BLUEPRINT,
 ): { content: Content; errors: ContentError[] } {
   const { content, errors } = loadContent(snapshot);
   if (errors.length > 0) return { content, errors };
-  const allErrors = [...crossCheck(content), ...checkMockComposition(content, blueprint)];
+  const allErrors = [...crossCheck(content), ...(blueprint === null ? [] : checkMockComposition(content, blueprint))];
   if (baseSnapshot) {
     allErrors.push(...baseCheck(content, loadContent(baseSnapshot).content));
   }
