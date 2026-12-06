@@ -99,7 +99,10 @@
     "grammarTitle": "オリジナル文法リスト",
     "grammarDesc": "接続・ニュアンス・オリジナル例文",
     "itemCount": "{count}件",
-    "textbooksLink": "教科書別 伴走ガイド"
+    "textbooksLink": "教科書別 伴走ガイド",
+    "passMarkLabel": "合格点",
+    "sectionalMinLabel": "区分別基準点",
+    "durationLabel": "試験時間"
   },
   "practice": {
     "close": "練習を終了",
@@ -120,7 +123,41 @@
     "lockedTitle": "会員限定の問題です",
     "lockedBody": "オールアクセスパスでこの分野の全 {count} 問を解放できます。",
     "unlockCta": "料金プランを見る",
-    "explanationIn": "解説の言語：{language}"
+    "explanationIn": "解説の言語：{language}",
+    "prev": "前の問題",
+    "nextQuestion": "次の問題",
+    "navHint": "← / → で問題切替・Enter で次へ",
+    "questionGrid": "問題一覧",
+    "flag": "見直す",
+    "flagged": "マーク済",
+    "transcript": "聴解スクリプトを見る",
+    "allTypes": "すべて",
+    "shuffle": "ランダム",
+    "shuffled": "ランダム順",
+    "fontSize": "文字サイズ",
+    "types": {
+      "kanji_reading": "漢字読み",
+      "orthography": "表記",
+      "word_formation": "語形成",
+      "contextual_definition": "文脈規定",
+      "paraphrase": "言い換え類義",
+      "usage": "用法",
+      "grammar_form": "文法形式",
+      "sentence_composition": "文の組み立て",
+      "text_grammar": "文章の文法",
+      "short_passage": "短文読解",
+      "mid_passage": "中文読解",
+      "long_passage": "長文読解",
+      "integrated_reading": "統合理解",
+      "thematic_reading": "主張理解",
+      "information_retrieval": "情報検索",
+      "task_listening": "課題理解",
+      "point_listening": "ポイント理解",
+      "summary_listening": "概要理解",
+      "verbal_expression": "発話表現",
+      "quick_response": "即時応答",
+      "integrated_listening": "統合理解"
+    }
   },
   "cheers": {
     "correct": [
@@ -438,6 +475,41 @@
       "textbook": "教科書",
       "empty": "データベースに学習教材がありません。インポート画面または pnpm import:study で登録してください。",
       "count": "{count}件"
+    },
+    "mixMode": {
+      "title": "練習モード設定",
+      "intro": "通常モード（単一レベル）と隣接レベル混合モードを切り替えられます。",
+      "normal": "通常モード",
+      "normalDesc": "各レベルは該当レベルの問題のみ出題します（N1 は N1 のみ）。",
+      "mixed": "混合モード",
+      "mixedDesc": "下位レベルの復習問題や上位レベルの挑戦問題を比率指定で混在させます。",
+      "lowerLabel": "下位レベル混合（復習）",
+      "lowerDesc": "N1 に N2、N2 に N3、N3 に N4、N4 に N5 を混合",
+      "upperLabel": "上位レベル混合（応用）",
+      "upperDesc": "N5 に N4、N4 に N3、N3 に N2、N2 に N1 を混合",
+      "previewTitle": "レベル別適用プレビュー",
+      "previewNormal": "{level} のみ",
+      "previewLower": "+ {percent}% {level}",
+      "previewUpper": "+ {percent}% {level}",
+      "save": "設定を保存",
+      "saving": "保存中…",
+      "saved": "練習モードを保存しました。",
+      "failed": "保存に失敗しました。DB接続を確認してください。"
+    },
+    "bulk": {
+      "title": "一括操作",
+      "scopeAll": "対象：全件",
+      "scopeFiltered": "対象：{scope}",
+      "setFree": "すべて無料にする",
+      "setPaid": "すべて有料にする",
+      "setActive": "すべて有効化",
+      "setInactive": "すべて無効化",
+      "keepFirstPrefix": "各科目先頭",
+      "keepFirstSuffix": "問を無料、残りは有料",
+      "keepFirstApply": "適用",
+      "working": "更新中…",
+      "done": "{count} 件を更新しました。",
+      "failed": "一括更新に失敗しました。"
     }
   },
   "legal": {
@@ -660,7 +732,11 @@
         "languageReading": "言語知識・読解",
         "listening": "聴解"
       }
-    }
+    },
+    "modeTimed": "本番モード",
+    "modeStudy": "学習モード",
+    "untimed": "時間無制限",
+    "questionMap": "問題番号"
   },
   "shareCard": {
     "button": "スコアカードを共有",

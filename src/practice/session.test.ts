@@ -54,4 +54,23 @@ describe("sessionReducer", () => {
     const state = run([{ type: "choose", choice: 1 }, { type: "resolved", result: right("a") }, { type: "restart" }]);
     expect(state).toEqual(initialSession);
   });
+
+  it("navigates left and right across questions and restores saved answers", () => {
+    const ids = ["a", "b", "c"];
+    const afterFirst = run([
+      { type: "choose", choice: 1 },
+      { type: "resolved", result: right("a") },
+      { type: "next", total: 3, questionIds: ids },
+    ]);
+    expect(afterFirst).toMatchObject({ status: "answering", index: 1 });
+
+    const skippedToThird = sessionReducer(afterFirst, { type: "navigate", targetIndex: 2, questionIds: ids });
+    expect(skippedToThird).toMatchObject({ status: "answering", index: 2 });
+
+    const backToFirst = sessionReducer(skippedToThird, { type: "navigate", targetIndex: 0, questionIds: ids });
+    expect(backToFirst).toMatchObject({ status: "revealed", index: 0, result: right("a") });
+
+    const outOfBounds = sessionReducer(backToFirst, { type: "navigate", targetIndex: -1, questionIds: ids });
+    expect(outOfBounds).toBe(backToFirst);
+  });
 });

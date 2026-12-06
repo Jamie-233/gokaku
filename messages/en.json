@@ -99,7 +99,10 @@
     "grammarTitle": "Original grammar checklist",
     "grammarDesc": "Connections, nuances and example sentences",
     "itemCount": "{count, plural, one {# item} other {# items}}",
-    "textbooksLink": "Textbook companion tracks"
+    "textbooksLink": "Textbook companion tracks",
+    "passMarkLabel": "Official pass mark",
+    "sectionalMinLabel": "Sectional minimums",
+    "durationLabel": "Exam duration"
   },
   "practice": {
     "close": "Exit practice",
@@ -120,7 +123,41 @@
     "lockedTitle": "Members-only section",
     "lockedBody": "Unlock all {count, plural, one {# question} other {# questions}} in this section with an all-access pass.",
     "unlockCta": "View plans",
-    "explanationIn": "Explanation in {language}"
+    "explanationIn": "Explanation in {language}",
+    "prev": "Previous",
+    "nextQuestion": "Next",
+    "navHint": "Use ← / → to switch questions · Enter for next",
+    "questionGrid": "Question map",
+    "flag": "Flag",
+    "flagged": "Flagged",
+    "transcript": "Listening transcript",
+    "allTypes": "All types",
+    "shuffle": "Shuffle",
+    "shuffled": "Shuffled",
+    "fontSize": "Text size",
+    "types": {
+      "kanji_reading": "Kanji reading",
+      "orthography": "Orthography",
+      "word_formation": "Word formation",
+      "contextual_definition": "Context vocab",
+      "paraphrase": "Paraphrase",
+      "usage": "Usage",
+      "grammar_form": "Grammar form",
+      "sentence_composition": "Sentence order",
+      "text_grammar": "Text grammar",
+      "short_passage": "Short passage",
+      "mid_passage": "Mid passage",
+      "long_passage": "Long passage",
+      "integrated_reading": "Integrated",
+      "thematic_reading": "Thematic",
+      "information_retrieval": "Info search",
+      "task_listening": "Task listening",
+      "point_listening": "Key points",
+      "summary_listening": "Summary",
+      "verbal_expression": "Expressions",
+      "quick_response": "Quick response",
+      "integrated_listening": "Integrated"
+    }
   },
   "cheers": {
     "correct": [
@@ -438,6 +475,41 @@
       "textbook": "Textbook",
       "empty": "No study entries in database yet. Import via Admin → Import or run pnpm import:study.",
       "count": "{count} entries"
+    },
+    "mixMode": {
+      "title": "Practice question mode",
+      "intro": "Choose between standard single-level practice and cross-level mixed practice.",
+      "normal": "Normal mode",
+      "normalDesc": "Each level only shows questions from that level (N1 → N1, N5 → N5).",
+      "mixed": "Mixed mode",
+      "mixedDesc": "Blend adjacent lower and/or higher level questions into practice sessions.",
+      "lowerLabel": "Lower level mix (review)",
+      "lowerDesc": "N1 + N2, N2 + N3, N3 + N4, N4 + N5",
+      "upperLabel": "Upper level mix (stretch)",
+      "upperDesc": "N5 + N4, N4 + N3, N3 + N2, N2 + N1",
+      "previewTitle": "Effective mix per level",
+      "previewNormal": "Only {level}",
+      "previewLower": "+ {percent}% {level}",
+      "previewUpper": "+ {percent}% {level}",
+      "save": "Save mode",
+      "saving": "Saving…",
+      "saved": "Saved practice mode.",
+      "failed": "Failed to save. Check database connection."
+    },
+    "bulk": {
+      "title": "Bulk actions",
+      "scopeAll": "Scope: all items",
+      "scopeFiltered": "Scope: {scope}",
+      "setFree": "Set all free",
+      "setPaid": "Set all paid",
+      "setActive": "Enable all",
+      "setInactive": "Disable all",
+      "keepFirstPrefix": "First",
+      "keepFirstSuffix": "free per section, rest paid",
+      "keepFirstApply": "Apply",
+      "working": "Updating…",
+      "done": "Updated {count} items.",
+      "failed": "Bulk update failed."
     }
   },
   "legal": {
@@ -660,7 +732,11 @@
         "languageReading": "Language Knowledge & Reading",
         "listening": "Listening"
       }
-    }
+    },
+    "modeTimed": "Exam mode",
+    "modeStudy": "Study mode",
+    "untimed": "Untimed",
+    "questionMap": "Questions"
   },
   "shareCard": {
     "button": "Share score card",

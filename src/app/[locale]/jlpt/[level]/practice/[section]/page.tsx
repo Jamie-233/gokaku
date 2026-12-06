@@ -74,8 +74,9 @@ export default async function PracticePage({
 
   const questions: SessionQuestion[] = set.questions.map((question) => ({
     id: question.id,
-    level,
+    level: question.level,
     section,
+    questionType: question.questionType,
     stem: question.stem,
     choices: question.choices,
     passage: question.passage?.body ?? null,
@@ -88,7 +89,7 @@ export default async function PracticePage({
   return (
     <div className="flex flex-col gap-4">
       {set.source === "sample" && (
-        <p className="mx-auto inline-flex max-w-2xl items-center gap-2 self-center rounded-full border-2 border-ink-900 bg-pop-yellow px-3 py-1 text-xs font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-200">
+        <p className="mx-auto inline-flex max-w-2xl items-center gap-2 self-center rounded-full border-2 border-[var(--border-strong)] bg-[var(--highlight-bg)] px-3 py-1 text-xs font-semibold text-[var(--highlight-text)]">
           <FlaskConical className="size-3.5" aria-hidden />
           {t("sample")}
         </p>

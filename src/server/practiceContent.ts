@@ -8,12 +8,15 @@ import { isLanguageCode, pickExplanation, type Explanations, type LanguageCode }
 import { LEVELS, SECTIONS, type Level, type Section } from "@/domain/jlpt";
 import { OMIKUJI_SIZE, pickDaily } from "@/practice/play";
 import { jstDay } from "@/practice/progress";
+import { lowerAdjacentLevel, mixPracticeQuestions, upperAdjacentLevel } from "@/practice/mixMode";
 import { createServiceClient } from "./admin";
 import { getSignedInUser, hasAccess } from "./access";
 import { recordAttempt } from "./attempts";
+import { loadPracticeMixConfig } from "./practiceSettings";
 
 export type PracticeQuestion = {
   id: string;
+  level: Level;
   questionType: string;
   stem: string;
   choices: string[];
@@ -78,6 +81,7 @@ function toSamplePracticeQuestion(question: Question, passages: Map<string, Pass
   const passage = question.group ? passages.get(question.group.id) : undefined;
   return {
     id: question.id,
+    level: question.level,
     questionType: question.questionType,
     stem: question.stem,
     choices: question.choices,
@@ -91,6 +95,7 @@ function toDbPracticeQuestion(question: DbQuestionListRow, passages: Map<string,
   const passage = question.group_id ? passages.get(question.group_id) : undefined;
   return {
     id: question.id,
+    level: question.level,
     questionType: question.question_type,
     stem: question.stem ?? "",
     choices: question.choices,
@@ -136,42 +141,73 @@ export async function countQuestions(level: Level): Promise<Record<Section, numb
 }
 
 export async function loadPracticeSet(level: Level, section: Section): Promise<PracticeSet> {
-  const user = await getSignedInUser();
+  const [user, mixConfig] = await Promise.all([getSignedInUser(), loadPracticeMixConfig()]);
   const unlocked = await hasAccess(user, `level:${level}`);
+  const lowerLevel = mixConfig.mode === "mixed" && mixConfig.lowerPercent > 0 ? lowerAdjacentLevel(level) : null;
+  const upperLevel = mixConfig.mode === "mixed" && mixConfig.upperPercent > 0 ? upperAdjacentLevel(level) : null;
+  const seed = `${jstDay(Date.now())}:${level}:${section}`;
 
   const service = createServiceClient();
   if (service && (await hasDatabaseQuestions())) {
-    const { data, error } = await service
-      .from("questions")
-      .select("id, level, section, question_type, group_id, group_order, stem, choices, audio_id, is_free, is_active")
-      .eq("level", level)
-      .eq("section", section)
-      .eq("is_active", true)
-      .order("id", { ascending: true });
+    const queryLevels = [level, ...(lowerLevel ? [lowerLevel] : []), ...(upperLevel ? [upperLevel] : [])];
+    const [{ data, error }, lowerUnlocked, upperUnlocked] = await Promise.all([
+      service
+        .from("questions")
+        .select("id, level, section, question_type, group_id, group_order, stem, choices, audio_id, is_free, is_active")
+        .in("level", queryLevels)
+        .eq("section", section)
+        .eq("is_active", true)
+        .order("id", { ascending: true }),
+      lowerLevel ? hasAccess(user, `level:${lowerLevel}`) : Promise.resolve(false),
+      upperLevel ? hasAccess(user, `level:${upperLevel}`) : Promise.resolve(false),
+    ]);
 
     if (!error && data) {
-      const candidates = data as DbQuestionListRow[];
-      const open = candidates.filter((question) => question.is_free || unlocked);
-      const groupIds = [...new Set(open.map((question) => question.group_id).filter((id): id is string => Boolean(id)))];
+      const allRows = data as DbQuestionListRow[];
+      const candidates = allRows.filter((question) => question.level === level);
+      const openPrimary = candidates.filter((question) => question.is_free || unlocked);
+      const openLower = lowerLevel
+        ? allRows.filter((question) => question.level === lowerLevel && (question.is_free || lowerUnlocked))
+        : [];
+      const openUpper = upperLevel
+        ? allRows.filter((question) => question.level === upperLevel && (question.is_free || upperUnlocked))
+        : [];
+      const combined = mixPracticeQuestions(openPrimary, openLower, openUpper, mixConfig, seed);
+      const groupIds = [...new Set(combined.map((question) => question.group_id).filter((id): id is string => Boolean(id)))];
       const passages = await fetchPassagesMap(groupIds);
       return {
         source: "database",
-        questions: open.map((question) => toDbPracticeQuestion(question, passages)),
-        lockedCount: candidates.length - open.length,
+        questions: combined.map((question) => toDbPracticeQuestion(question, passages)),
+        lockedCount: candidates.length - openPrimary.length,
       };
     }
   }
 
   const content = await loadSampleContent();
   const passages = new Map(content.passages.map((passage) => [passage.id, passage]));
+  const [lowerUnlocked, upperUnlocked] = await Promise.all([
+    lowerLevel ? hasAccess(user, `level:${lowerLevel}`) : Promise.resolve(false),
+    upperLevel ? hasAccess(user, `level:${upperLevel}`) : Promise.resolve(false),
+  ]);
   const candidates = content.questions
     .filter((question) => question.isActive && question.level === level && question.section === section)
     .sort((a, b) => a.id.localeCompare(b.id));
-  const open = candidates.filter((question) => question.isFree || unlocked);
+  const openPrimary = candidates.filter((question) => question.isFree || unlocked);
+  const openLower = lowerLevel
+    ? content.questions
+        .filter((question) => question.isActive && question.level === lowerLevel && question.section === section && (question.isFree || lowerUnlocked))
+        .sort((a, b) => a.id.localeCompare(b.id))
+    : [];
+  const openUpper = upperLevel
+    ? content.questions
+        .filter((question) => question.isActive && question.level === upperLevel && question.section === section && (question.isFree || upperUnlocked))
+        .sort((a, b) => a.id.localeCompare(b.id))
+    : [];
+  const combined = mixPracticeQuestions(openPrimary, openLower, openUpper, mixConfig, seed);
   return {
     source: "sample",
-    questions: open.map((question) => toSamplePracticeQuestion(question, passages)),
-    lockedCount: candidates.length - open.length,
+    questions: combined.map((question) => toSamplePracticeQuestion(question, passages)),
+    lockedCount: candidates.length - openPrimary.length,
   };
 }
 

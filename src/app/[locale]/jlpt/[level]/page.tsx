@@ -22,6 +22,7 @@ import {
   EXAM_STRUCTURE_SOURCE,
   totalMinutes,
 } from "@/domain/jlptExam";
+import { SCORING_RULES } from "@/domain/jlptScore";
 import { LEVEL_COLORS, LEVEL_STAGE } from "@/domain/jlptStage";
 import { LANGUAGES } from "@/i18n/languages";
 import { resolveLocale } from "@/i18n/locale";
@@ -104,6 +105,27 @@ export default async function LevelPage({
           </p>
         </div>
       </header>
+
+      <section className="card grid grid-cols-1 gap-3 p-4 sm:grid-cols-3">
+        <div className="flex flex-col gap-0.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3.5 py-2.5">
+          <span className="text-xs font-semibold text-[var(--text-muted)]">{t("passMarkLabel")}</span>
+          <span className="text-lg font-extrabold tabular-nums">
+            {SCORING_RULES[level].totalPassMark} / {SCORING_RULES[level].totalMax}
+          </span>
+        </div>
+        <div className="flex flex-col gap-0.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3.5 py-2.5">
+          <span className="text-xs font-semibold text-[var(--text-muted)]">{t("sectionalMinLabel")}</span>
+          <span className="text-sm font-extrabold tabular-nums">
+            {SCORING_RULES[level].categories.map((cat) => `${cat.passMark}/${cat.maxScore}`).join(" · ")}
+          </span>
+        </div>
+        <div className="flex flex-col gap-0.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3.5 py-2.5">
+          <span className="text-xs font-semibold text-[var(--text-muted)]">{t("durationLabel")}</span>
+          <span className="text-sm font-extrabold tabular-nums">
+            {EXAM_STRUCTURE[level].map((part) => t("minutes", { minutes: part.minutes })).join(" + ")}
+          </span>
+        </div>
+      </section>
 
       <section aria-labelledby="study-title" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">

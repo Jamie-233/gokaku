@@ -99,7 +99,10 @@
     "grammarTitle": "原创语法清单",
     "grammarDesc": "接续方式、使用语境、近义辨析与原创例句",
     "itemCount": "{count} 条",
-    "textbooksLink": "教材同步伴学（大家的日语等）"
+    "textbooksLink": "教材同步伴学（大家的日语等）",
+    "passMarkLabel": "官方及格线",
+    "sectionalMinLabel": "单项最低基准分",
+    "durationLabel": "官方考试时长"
   },
   "practice": {
     "close": "退出练习",
@@ -120,7 +123,41 @@
     "lockedTitle": "会员专属题库",
     "lockedBody": "开通全站通行证，解锁本部分全部 {count} 道题。",
     "unlockCta": "查看方案",
-    "explanationIn": "解析语言：{language}"
+    "explanationIn": "解析语言：{language}",
+    "prev": "上一题",
+    "nextQuestion": "下一题",
+    "navHint": "支持 ← / → 切换题目 · 回车下一题",
+    "questionGrid": "题号跳转",
+    "flag": "标记难题",
+    "flagged": "已标记",
+    "transcript": "查看听力原文",
+    "allTypes": "全部题型",
+    "shuffle": "随机顺序",
+    "shuffled": "已随机",
+    "fontSize": "字号",
+    "types": {
+      "kanji_reading": "汉字读音",
+      "orthography": "汉字书写",
+      "word_formation": "词形构成",
+      "contextual_definition": "语境选词",
+      "paraphrase": "近义替换",
+      "usage": "词汇用法",
+      "grammar_form": "语法形式",
+      "sentence_composition": "句子排序",
+      "text_grammar": "文章语法",
+      "short_passage": "短篇阅读",
+      "mid_passage": "中篇阅读",
+      "long_passage": "长篇阅读",
+      "integrated_reading": "综合理解",
+      "thematic_reading": "主张理解",
+      "information_retrieval": "信息检索",
+      "task_listening": "课题理解",
+      "point_listening": "要点理解",
+      "summary_listening": "概要理解",
+      "verbal_expression": "发话表现",
+      "quick_response": "即时应答",
+      "integrated_listening": "综合理解"
+    }
   },
   "cheers": {
     "correct": [
@@ -438,6 +475,41 @@
       "textbook": "关联教材",
       "empty": "数据库中暂无学习资料，可在「导入」页上传或执行 pnpm import:study。",
       "count": "{count} 条"
+    },
+    "mixMode": {
+      "title": "刷题出题模式（正常 / 混合）",
+      "intro": "无需改文件，后台一键切换单级别正常模式或跨级别混合出题比例。",
+      "normal": "正常模式",
+      "normalDesc": "每个级别只出本级别题目（N1 只出 N1，N5 只出 N5）。",
+      "mixed": "混合模式",
+      "mixedDesc": "按所选百分比自动混入相邻低级别巩固题或相邻高级别进阶题。",
+      "lowerLabel": "向下混入比例（低一级巩固）",
+      "lowerDesc": "N1 混入 N2、N2 混入 N3、N3 混入 N4、N4 混入 N5",
+      "upperLabel": "向上混入比例（高一级进阶）",
+      "upperDesc": "N5 混入 N4、N4 混入 N3、N3 混入 N2、N2 混入 N1",
+      "previewTitle": "各级别生效预览",
+      "previewNormal": "仅 {level}",
+      "previewLower": "+ {percent}% {level}",
+      "previewUpper": "+ {percent}% {level}",
+      "save": "保存模式设置",
+      "saving": "保存中…",
+      "saved": "刷题模式已保存并立即生效。",
+      "failed": "保存失败，请检查数据库连接。"
+    },
+    "bulk": {
+      "title": "快捷批量管理（无需改 CSV）",
+      "scopeAll": "作用范围：全部",
+      "scopeFiltered": "作用范围：{scope}",
+      "setFree": "全部设为免费",
+      "setPaid": "全部设为付费",
+      "setActive": "全部启用",
+      "setInactive": "全部停用",
+      "keepFirstPrefix": "每科前",
+      "keepFirstSuffix": "题免费，其余付费",
+      "keepFirstApply": "应用",
+      "working": "批量更新中…",
+      "done": "已更新 {count} 条记录。",
+      "failed": "批量更新失败，请重试。"
     }
   },
   "legal": {
@@ -660,7 +732,11 @@
         "languageReading": "语言知识与阅读",
         "listening": "听力"
       }
-    }
+    },
+    "modeTimed": "真考计时",
+    "modeStudy": "自由练习",
+    "untimed": "不限时",
+    "questionMap": "题号卡"
   },
   "shareCard": {
     "button": "生成成绩分享卡",
