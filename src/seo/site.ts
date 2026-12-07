@@ -6,7 +6,7 @@ export const SITE_NAME = "gokaku.me";
 
 export const BRAND_NAME = "Gokaku";
 
-export const OFFICIAL_PROFILES = ["https://www.youtube.com/@gokakume", "https://x.com/gokakume"] as const;
+export const OFFICIAL_PROFILES = ["https://www.youtube.com/@gokakume", "https://x.com/gokakume", "https://www.reddit.com/user/gokakume/"] as const;
 
 export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://gokaku.me"

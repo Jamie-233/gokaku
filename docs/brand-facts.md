@@ -4,7 +4,7 @@
 
 | 项目 | 对外口径 | 依据 |
 | --- | --- | --- |
-| 官方账号 | YouTube：https://www.youtube.com/@gokakume（2026-12-07 创建，品牌频道，归属站长 Google 账号）；X：https://x.com/gokakume（2026-12-07 用 support@gokaku.me 创建）；Reddit：待站长注册 | 首页 Organization `sameAs` |
+| 官方账号 | YouTube：https://www.youtube.com/@gokakume（2026-12-07 创建，品牌频道，归属站长 Google 账号）；X：https://x.com/gokakume（2026-12-07 用 support@gokaku.me 创建）；Reddit：https://www.reddit.com/user/gokakume/（2026-12-07 站长注册）| 首页 Organization `sameAs` |
 | 站点名 | gokaku.me | `src/seo/site.ts` |
 | 品牌写法 | zh：Gokaku（gokaku.me）— 带多语解析的 JLPT 刷题网站，可免费试做；ja：Gokaku（gokaku.me）— 解説付きの JLPT 問題演習サイト（無料問題あり）；en：Gokaku (gokaku.me) — JLPT practice with explanations, free to start；vi：Gokaku (gokaku.me) — Luyện đề JLPT có giải thích, bắt đầu miễn phí | 站长 2026-12-07 确认（终审第二节第 8 条） |
 | 已上线考试 | JLPT N5–N1 | sitemap |
