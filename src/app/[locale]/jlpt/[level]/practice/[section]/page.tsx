@@ -82,7 +82,6 @@ export default async function PracticePage({
     passage: question.passage?.body ?? null,
     readingAudioId: section === "REA" ? (question.passage?.id ?? null) : null,
     audioId: question.audioId,
-    audioScript: question.audioScript ?? null,
     known: null,
   }));
 

@@ -2,94 +2,37 @@
 
 import { CheckCircle2, Headphones, Play, VolumeX } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { OnceAudioProgress } from "@/practice/mockDraft";
-import { parseSpokenLines } from "@/components/practice/AudioPlayer";
 
 type ExamAudioPlayerProps = {
   audioId: string;
-  audioScript?: string | null;
   progress: OnceAudioProgress | undefined;
   onProgress: (progress: OnceAudioProgress) => void;
 };
 
-export function ExamAudioPlayer({ audioId, audioScript, progress, onProgress }: ExamAudioPlayerProps) {
+export function ExamAudioPlayer({ audioId, progress, onProgress }: ExamAudioPlayerProps) {
   const t = useTranslations("mock.examAudio");
   const audioT = useTranslations("audio");
   const audioRef = useRef<HTMLAudioElement>(null);
-  const ttsActiveRef = useRef(false);
   const onProgressRef = useRef(onProgress);
-  const [source, setSource] = useState<"audio" | "tts" | "unavailable">("audio");
+  const [unavailable, setUnavailable] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [fraction, setFraction] = useState(0);
-
-  const spokenLines = useMemo(() => parseSpokenLines(audioScript), [audioScript]);
 
   useEffect(() => {
     onProgressRef.current = onProgress;
   }, [onProgress]);
 
-  useEffect(
-    () => () => {
-      ttsActiveRef.current = false;
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-    },
-    [],
-  );
-
-  const speakFrom = (startLine: number) => {
-    if (!("speechSynthesis" in window) || spokenLines.length === 0) {
-      setSource("unavailable");
-      return;
-    }
-    window.speechSynthesis.cancel();
-    ttsActiveRef.current = true;
-    setPlaying(true);
-    const speakLine = (line: number) => {
-      if (!ttsActiveRef.current) return;
-      if (line >= spokenLines.length) {
-        ttsActiveRef.current = false;
-        setPlaying(false);
-        setFraction(1);
-        onProgressRef.current("done");
-        return;
-      }
-      setFraction(line / spokenLines.length);
-      onProgressRef.current(line);
-      const utterance = new SpeechSynthesisUtterance(spokenLines[line]);
-      utterance.lang = "ja-JP";
-      utterance.onend = () => speakLine(line + 1);
-      utterance.onerror = () => {
-        ttsActiveRef.current = false;
-        setPlaying(false);
-      };
-      window.speechSynthesis.speak(utterance);
-    };
-    speakLine(startLine);
-  };
-
-  const fallBackToSpeech = (autoPlay: boolean) => {
-    if (spokenLines.length === 0 || !("speechSynthesis" in window)) {
-      setSource("unavailable");
-      return;
-    }
-    setSource("tts");
-    if (autoPlay) speakFrom(typeof progress === "number" ? Math.floor(progress) : 0);
-  };
-
   const start = () => {
     const resumeAt = typeof progress === "number" ? progress : 0;
-    if (source === "tts") {
-      speakFrom(Math.floor(resumeAt));
-      return;
-    }
     const audio = audioRef.current;
     if (!audio) return;
     audio.currentTime = resumeAt;
-    void audio.play().catch(() => fallBackToSpeech(true));
+    void audio.play().catch(() => setUnavailable(true));
   };
 
-  if (source === "unavailable") {
+  if (unavailable) {
     return (
       <div className="card flex items-center gap-3 p-4 text-[var(--text-muted)]">
         <VolumeX className="size-5" aria-hidden />
@@ -103,26 +46,24 @@ export function ExamAudioPlayer({ audioId, audioScript, progress, onProgress }: 
 
   return (
     <div className="card flex items-center gap-3 p-3">
-      {source === "audio" && (
-        <audio
-          ref={audioRef}
-          src={`/api/audio/${audioId}`}
-          preload="metadata"
-          onPlay={() => setPlaying(true)}
-          onPause={() => setPlaying(false)}
-          onTimeUpdate={(event) => {
-            const audio = event.currentTarget;
-            if (audio.duration > 0) setFraction(audio.currentTime / audio.duration);
-            onProgressRef.current(Math.floor(audio.currentTime));
-          }}
-          onEnded={() => {
-            setPlaying(false);
-            setFraction(1);
-            onProgressRef.current("done");
-          }}
-          onError={() => fallBackToSpeech(false)}
-        />
-      )}
+      <audio
+        ref={audioRef}
+        src={`/api/audio/${audioId}`}
+        preload="metadata"
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onTimeUpdate={(event) => {
+          const audio = event.currentTarget;
+          if (audio.duration > 0) setFraction(audio.currentTime / audio.duration);
+          onProgressRef.current(Math.floor(audio.currentTime));
+        }}
+        onEnded={() => {
+          setPlaying(false);
+          setFraction(1);
+          onProgressRef.current("done");
+        }}
+        onError={() => setUnavailable(true)}
+      />
       <button
         type="button"
         onClick={start}

@@ -22,7 +22,6 @@ export type PracticeQuestion = {
   choices: string[];
   passage: { id: string; body: string | null } | null;
   audioId: string | null;
-  audioScript?: string | null;
 };
 
 export type PracticeSet = {
@@ -49,12 +48,12 @@ type DbPassageRow = {
   id: string;
   body: string | null;
   audio_id: string | null;
-  transcript: string | null;
 };
 
 type DbGradeRow = {
   id: string;
   level: Level;
+  group_id: string | null;
   choices: string[];
   answer: number;
   is_free: boolean;
@@ -87,7 +86,6 @@ function toSamplePracticeQuestion(question: Question, passages: Map<string, Pass
     choices: question.choices,
     passage: passage ? { id: passage.id, body: passage.body } : null,
     audioId: question.audioId ?? passage?.audioId ?? null,
-    audioScript: passage?.transcript ?? null,
   };
 }
 
@@ -101,7 +99,6 @@ function toDbPracticeQuestion(question: DbQuestionListRow, passages: Map<string,
     choices: question.choices,
     passage: passage ? { id: passage.id, body: passage.body } : null,
     audioId: question.audio_id ?? passage?.audio_id ?? null,
-    audioScript: passage?.transcript ?? null,
   };
 }
 
@@ -110,7 +107,7 @@ async function fetchPassagesMap(groupIds: readonly string[]): Promise<Map<string
   if (groupIds.length === 0) return map;
   const service = createServiceClient();
   if (!service) return map;
-  const { data } = await service.from("passages").select("id, body, audio_id, transcript").in("id", [...groupIds]);
+  const { data } = await service.from("passages").select("id, body, audio_id").in("id", [...groupIds]);
   for (const row of (data ?? []) as DbPassageRow[]) {
     map.set(row.id, row);
   }
@@ -335,6 +332,7 @@ export type GradedAnswer = {
   answer: number;
   explanation: string;
   explanationLanguage: LanguageCode;
+  transcript: string | null;
 };
 
 export async function gradeAnswer(questionId: string, choice: number, locale: Locale): Promise<GradedAnswer | null> {
@@ -344,7 +342,7 @@ export async function gradeAnswer(questionId: string, choice: number, locale: Lo
   if (service && (await hasDatabaseQuestions())) {
     const { data: questionRow, error: questionError } = await service
       .from("questions")
-      .select("id, level, choices, answer, is_free, is_active")
+      .select("id, level, group_id, choices, answer, is_free, is_active")
       .eq("id", questionId)
       .eq("is_active", true)
       .maybeSingle();
@@ -354,10 +352,12 @@ export async function gradeAnswer(questionId: string, choice: number, locale: Lo
       if (choice > question.choices.length) return null;
       if (!question.is_free && !(await hasAccess(user, `level:${question.level}`))) return null;
 
-      const { data: explanationRows } = await service
-        .from("question_explanations")
-        .select("language, body")
-        .eq("question_id", questionId);
+      const [{ data: explanationRows }, { data: passageRow }] = await Promise.all([
+        service.from("question_explanations").select("language, body").eq("question_id", questionId),
+        question.group_id
+          ? service.from("passages").select("transcript").eq("id", question.group_id).maybeSingle()
+          : Promise.resolve({ data: null }),
+      ]);
       const explanations: Explanations = {};
       for (const row of (explanationRows ?? []) as { language: string; body: string }[]) {
         if (isLanguageCode(row.language)) explanations[row.language] = row.body;
@@ -377,6 +377,7 @@ export async function gradeAnswer(questionId: string, choice: number, locale: Lo
         answer: question.answer,
         explanation: explanation.text,
         explanationLanguage: explanation.language,
+        transcript: (passageRow as { transcript: string | null } | null)?.transcript ?? null,
       };
     }
   }
@@ -394,5 +395,6 @@ export async function gradeAnswer(questionId: string, choice: number, locale: Lo
     answer: question.answer,
     explanation: explanation.text,
     explanationLanguage: explanation.language,
+    transcript: content.passages.find((passage) => passage.id === question.group?.id)?.transcript ?? null,
   };
 }

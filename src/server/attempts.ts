@@ -23,7 +23,6 @@ export type CloudMistakeItem = {
   choices: string[];
   passage: string | null;
   audioId: string | null;
-  audioScript?: string | null;
   misses: number;
   lastAnsweredAt: string;
 };
@@ -144,7 +143,6 @@ type DbPassageRow = {
   id: string;
   body: string | null;
   audio_id: string | null;
-  transcript: string | null;
 };
 
 export async function loadCloudMistakes(userId: string): Promise<CloudMistakeItem[] | null> {
@@ -181,7 +179,7 @@ export async function loadCloudMistakes(userId: string): Promise<CloudMistakeIte
 
   const passages = new Map<string, DbPassageRow>();
   if (groupIds.length > 0) {
-    const { data: passageRows } = await service.from("passages").select("id, body, audio_id, transcript").in("id", groupIds);
+    const { data: passageRows } = await service.from("passages").select("id, body, audio_id").in("id", groupIds);
     for (const passage of (passageRows ?? []) as DbPassageRow[]) {
       passages.set(passage.id, passage);
     }
@@ -209,7 +207,6 @@ export async function loadCloudMistakes(userId: string): Promise<CloudMistakeIte
       choices: question.choices,
       passage: passage?.body ?? null,
       audioId: question.audio_id ?? passage?.audio_id ?? null,
-      audioScript: passage?.transcript ?? null,
       misses: summary.misses,
       lastAnsweredAt: summary.lastAnsweredAt,
     });
