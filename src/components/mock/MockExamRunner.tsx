@@ -233,6 +233,7 @@ export function MockExamRunner({ level, mockId, access, parts }: MockExamRunnerP
     setStartingMode(null);
     if (started.kind !== "started") {
       setStartError(started.kind === "denied" ? "denied" : "failed");
+      if (started.kind === "denied") router.refresh();
       return;
     }
     const { clock } = started;
