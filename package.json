@@ -20,7 +20,8 @@
     "blind:review": "node scripts/blind-review.ts",
     "validate:study": "node scripts/validate-study.ts",
     "import:study": "node scripts/import-study.ts",
-    "generate:audio": "node scripts/generate-audio.ts"
+    "generate:audio": "node scripts/generate-audio.ts",
+    "social:daily": "node --env-file-if-exists=.env.local scripts/social-daily.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

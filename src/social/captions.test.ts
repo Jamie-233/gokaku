@@ -1,0 +1,149 @@
+import { describe, expect, it } from "vitest";
+import { content, passage, question } from "../../tests/fixtures/social.ts";
+import { captionsMarkdown, cardCaptions, oneLine, practiceUrl, videoCaptions, X_LIMIT, xLength, type Caption } from "./captions.ts";
+import { planDaily, type CardQuestion, type VideoQuestion } from "./pick.ts";
+
+const kanji = question({ id: "N3-VOC-0001" }) as CardQuestion;
+
+const longUsage = question({
+  id: "N2-VOC-0100",
+  questionType: "usage",
+  stem: "[[見合わせる]]",
+  choices: [
+    "{強風|きょうふう}のため、{電車|でんしゃ}は{現在|げんざい}{運転|うんてん}を見合わせている。この区間は午後まで動かない見込みだと駅員が説明していた。",
+    "{駅|えき}の{改札口|かいさつぐち}で{友達|ともだち}と{三時|さんじ}に見合わせることにした。待ち合わせの場所は前と同じにした。",
+    "{二|ふた}つの{資料|しりょう}を見合わせて、{違|ちが}うところを{探|さが}した。思ったより時間がかかってしまった。",
+    "{出|で}かける{前|まえ}に、{鏡|かがみ}で{自分|じぶん}の{顔|かお}を見合わせた。いつもより少し疲れているように見えた。",
+  ],
+  explanations: {
+    en: "見合わせる means to postpone or suspend, as in 運転を見合わせる. The other sentences need 待ち合わせる, 見比べる and 見る, which describe meeting, comparing and looking.",
+    ja: "「見合わせる」は、予定していたことを一時やめるという意味です。ほかの文は「待ち合わせる」「見比べる」「見る」が合います。",
+    zh: "見合わせる表示暂停、推迟。",
+  },
+}) as CardQuestion;
+
+const quickResponse = question({
+  id: "N3-LIS-0001",
+  questionType: "quick_response",
+  group: { id: "N3-LIS-G001", order: 1 },
+  stem: "（なし。音声のみ）",
+  choices: ["ごめん、ちょっと用事があって。", "うん、行ってきたよ。", "あしたは飲み会だよ。"],
+}) as VideoQuestion;
+
+function find(captions: Caption[], platform: Caption["platform"], language: Caption["language"], phase: Caption["phase"]): Caption[] {
+  return captions.filter((caption) => caption.platform === platform && caption.language === language && caption.phase === phase);
+}
+
+describe("practiceUrl", () => {
+  it("links to the level and section practice page with the daily UTM tags", () => {
+    expect(practiceUrl("en", kanji, "x")).toBe(
+      "https://gokaku.me/jlpt/n3/practice/voc?utm_source=x&utm_medium=social&utm_campaign=daily",
+    );
+    expect(practiceUrl("ja", kanji, "x")).toBe(
+      "https://gokaku.me/ja/jlpt/n3/practice/voc?utm_source=x&utm_medium=social&utm_campaign=daily",
+    );
+  });
+});
+
+describe("xLength", () => {
+  it("counts CJK as two, Latin as one and any URL as 23", () => {
+    expect(xLength("ab")).toBe(2);
+    expect(xLength("漢字")).toBe(4);
+    expect(xLength("あ https://gokaku.me/jlpt/n3/practice/voc?utm_source=x")).toBe(2 + 1 + 23);
+  });
+});
+
+describe("X captions", () => {
+  for (const item of [kanji, longUsage]) {
+    it(`fit in ${X_LIMIT} characters for ${item.id}`, () => {
+      for (const caption of cardCaptions(item).filter((entry) => entry.platform === "x")) {
+        expect(xLength(caption.text)).toBeLessThanOrEqual(X_LIMIT);
+      }
+    });
+  }
+
+  it("asks for A to D in the post and gives the answer and practice link only in the reply", () => {
+    const captions = cardCaptions(kanji);
+    for (const language of ["en", "ja"] as const) {
+      const post = find(captions, "x", language, "post").map((caption) => caption.text).join("\n");
+      const reply = find(captions, "x", language, "answer")[0].text;
+      expect(post).toMatch(/A[^]*B[^]*C[^]*D/);
+      expect(post).not.toMatch(/Answer:|正解：|https?:/);
+      expect(reply).toContain("A) きょり");
+      expect(reply).toContain(practiceUrl(language, kanji, "x"));
+    }
+  });
+});
+
+describe("post captions never reveal the answer", () => {
+  it("keeps explanations and answer words out of every post-phase caption", () => {
+    const posts = [...cardCaptions(kanji), ...cardCaptions(longUsage), ...videoCaptions(quickResponse)].filter(
+      (caption) => caption.phase === "post",
+    );
+    for (const caption of posts) {
+      expect(caption.text).not.toMatch(/Answer:|正解|答案是|Đáp án là/);
+      expect(caption.text).not.toContain("is read きょり");
+      expect(caption.text).not.toContain("读作");
+    }
+  });
+});
+
+describe("小红书 captions", () => {
+  const captions = find(cardCaptions(kanji), "xiaohongshu", "zh", "post");
+
+  it("points to the profile instead of an external link", () => {
+    const text = captions.map((caption) => caption.text).join("\n");
+    expect(text).not.toMatch(/https?:|gokaku\.me/);
+    expect(text).toContain("主页简介有网址");
+  });
+
+  it("ends with five to eight hashtags and keeps the title within 20 characters", () => {
+    const body = captions.find((caption) => caption.label === "正文")?.text ?? "";
+    const tags = body.split("\n").at(-1)?.match(/#\S+/g) ?? [];
+    expect(tags.length).toBeGreaterThanOrEqual(5);
+    expect(tags.length).toBeLessThanOrEqual(8);
+    const title = captions.find((caption) => caption.label === "标题")?.text ?? "";
+    expect([...title].length).toBeLessThanOrEqual(20);
+  });
+});
+
+describe("short video captions", () => {
+  const captions = videoCaptions(quickResponse);
+
+  it("covers TikTok, Shorts and Reels in English, Chinese and Vietnamese", () => {
+    for (const platform of ["tiktok", "youtube_shorts", "instagram_reels"] as const) {
+      for (const language of ["en", "zh", "vi"] as const) expect(find(captions, platform, language, "post").length).toBeGreaterThan(0);
+    }
+  });
+
+  it("puts a tagged link only in the Shorts description", () => {
+    const withLinks = captions.filter((caption) => /https?:/.test(caption.text));
+    expect(withLinks.every((caption) => caption.platform === "youtube_shorts" && caption.label === "Description")).toBe(true);
+    expect(withLinks.map((caption) => caption.text).join("\n")).toContain("utm_source=youtube&utm_medium=social&utm_campaign=daily");
+  });
+});
+
+describe("oneLine", () => {
+  it("keeps the first sentence of an explanation without markup", () => {
+    expect(oneLine("{距離|きょり}は[[きょり]]と読む。ほかは誤り。")).toBe("距離は【きょり】と読む。");
+    expect(oneLine("It means X. Then more.")).toBe("It means X.");
+  });
+
+  it("avoids cutting an English word in half when truncating", () => {
+    expect(oneLine("Verb た-form + まま means leaving a state unchanged: slept with the light still online", 82)).toBe(
+      "Verb た-form + まま means leaving a state unchanged: slept with the light still…",
+    );
+  });
+});
+
+describe("captionsMarkdown", () => {
+  it("lists every asset path and caption block for the day", () => {
+    const bank = content({ questions: [kanji, quickResponse], passages: [passage({ id: "N3-LIS-G001" })] });
+    const markdown = captionsMarkdown(planDaily(bank, "2026-12-07"));
+    expect(markdown).toContain("n3/xiaohongshu/1-cover.png");
+    expect(markdown).toContain("n3/instagram/3-answer.png");
+    expect(markdown).toContain("listening/N3-LIS-0001.mp4");
+    expect(markdown).toContain("### 小红书（zh）");
+    expect(markdown).toContain("### YouTube Shorts（vi）");
+  });
+});
