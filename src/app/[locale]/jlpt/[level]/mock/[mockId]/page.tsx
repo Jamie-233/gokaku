@@ -68,7 +68,6 @@ export default async function MockExamPage({
       <MockExamRunner
         level={loaded.level}
         mockId={loaded.mockId}
-        totalMinutes={loaded.totalMinutes}
         parts={loaded.parts}
       />
     </div>

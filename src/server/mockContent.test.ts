@@ -45,6 +45,7 @@ describe("mockContent", () => {
       level: "n5",
       mockId: "n5-01",
       answers: perfectAnswers,
+      mode: "exam",
       locale: "en",
       sessionId: null,
     });
@@ -54,5 +55,7 @@ describe("mockContent", () => {
     expect(graded!.score.partial).toBe(true);
     expect(graded!.review).toHaveLength(10);
     expect(graded!.review.every((item) => item.correct)).toBe(true);
+    expect(graded!.mode).toBe("exam");
+    expect(graded!.review.every((item) => item.questionType !== null)).toBe(true);
   });
 });

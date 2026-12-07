@@ -742,12 +742,52 @@
         "reading": "Reading",
         "languageReading": "Language Knowledge & Reading",
         "listening": "Listening"
+      },
+      "mode": "Mode",
+      "breakdownTitle": "Where you lose points",
+      "breakdownBody": "Question types from weakest to strongest. Tap one to practise that section.",
+      "typeScore": "{correct} / {total}",
+      "practiceSection": "Practise {section}"
+    },
+    "questionMap": "Questions",
+    "chooseTitle": "How do you want to take this mock?",
+    "chooseBody": "Both modes use the same questions and the same estimated JLPT scoring.",
+    "totalTime": "{minutes} min in total",
+    "startError": "Couldn't start the mock. Please try again.",
+    "elapsed": "Elapsed time",
+    "partTimeLeft": "Time left in this part",
+    "finishPart": "Finish part",
+    "confirmFinishPart": "Finish {part}? You can't go back to it.",
+    "confirmFinishExam": "Submit the exam? You can't change your answers afterwards.",
+    "confirmUnansweredCount": "{count, plural, =0 {Every question is answered.} one {# question is still unanswered.} other {# questions are still unanswered.}}",
+    "partTimeUp": "Time is up for {part}. Now: {next}.",
+    "partDone": "Finished",
+    "partLocked": "Opens after the current part",
+    "modes": {
+      "study": {
+        "name": "Study mode",
+        "summary": "Learn at your own pace.",
+        "pointTime": "No time limit; elapsed time is shown",
+        "pointNav": "Move freely between all parts",
+        "pointAudio": "Pause, seek, replay and change audio speed",
+        "start": "Start studying"
+      },
+      "exam": {
+        "name": "Exam mode",
+        "summary": "Real JLPT conditions and a real score.",
+        "pointTime": "Each part has its official time limit",
+        "pointNav": "Finished parts lock, and the exam submits itself at the end",
+        "pointAudio": "Listening audio plays once, with no pause or replay",
+        "start": "Start the exam"
       }
     },
-    "modeTimed": "Exam mode",
-    "modeStudy": "Study mode",
-    "untimed": "Untimed",
-    "questionMap": "Questions"
+    "examAudio": {
+      "play": "Play audio",
+      "resume": "Continue audio",
+      "playing": "Playing…",
+      "played": "Audio finished",
+      "onceNote": "Plays once, as in the real test."
+    }
   },
   "shareCard": {
     "button": "Share score card",
