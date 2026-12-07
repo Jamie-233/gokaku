@@ -72,3 +72,57 @@ export async function scoringFaq(locale: Locale): Promise<FaqItem[]> {
     { question: t("scoringScaledQ"), answer: t("scoringScaledA") },
   ];
 }
+
+export async function vocabFaq(locale: Locale, level: Level): Promise<FaqItem[]> {
+  const [t, categories] = await Promise.all([
+    getTranslations({ locale, namespace: "faq" }),
+    getTranslations({ locale, namespace: "mock.result.categories" }),
+  ]);
+  const name = level.toUpperCase();
+  const rule = SCORING_RULES[level];
+  const category = rule.categories[0];
+
+  return [
+    { question: t("vocabScopeQ", { level: name }), answer: t("vocabScopeA", { level: name }) },
+    { question: t("vocabStudyQ", { level: name }), answer: t("vocabStudyA", { level: name }) },
+    {
+      question: t("vocabScoreQ", { level: name }),
+      answer: t("vocabScoreA", {
+        level: name,
+        section: categories(category.key),
+        sectionMark: category.passMark,
+        sectionMax: category.maxScore,
+        totalMark: rule.totalPassMark,
+        totalMax: rule.totalMax,
+      }),
+    },
+    { question: t("vocabFreeQ", { level: name }), answer: t("vocabFreeA", { level: name }) },
+  ];
+}
+
+export async function grammarFaq(locale: Locale, level: Level): Promise<FaqItem[]> {
+  const [t, categories] = await Promise.all([
+    getTranslations({ locale, namespace: "faq" }),
+    getTranslations({ locale, namespace: "mock.result.categories" }),
+  ]);
+  const name = level.toUpperCase();
+  const rule = SCORING_RULES[level];
+  const category = rule.categories[0];
+
+  return [
+    { question: t("grammarScopeQ", { level: name }), answer: t("grammarScopeA", { level: name }) },
+    { question: t("grammarStudyQ", { level: name }), answer: t("grammarStudyA", { level: name }) },
+    {
+      question: t("grammarScoreQ", { level: name }),
+      answer: t("grammarScoreA", {
+        level: name,
+        section: categories(category.key),
+        sectionMark: category.passMark,
+        sectionMax: category.maxScore,
+        totalMark: rule.totalPassMark,
+        totalMax: rule.totalMax,
+      }),
+    },
+    { question: t("grammarFreeQ", { level: name }), answer: t("grammarFreeA", { level: name }) },
+  ];
+}
