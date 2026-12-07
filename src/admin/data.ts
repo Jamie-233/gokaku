@@ -4,6 +4,7 @@ import { validateContent } from "@/content/validate";
 import { LEVELS, SECTIONS, type Level, type Section } from "@/domain/jlpt";
 import { isLanguageCode, type Explanations } from "@/i18n/languages";
 import { createServiceClient } from "@/server/admin";
+import { buildGrowthFunnel, cohortStart, type GrowthFunnel, type GrowthInput } from "./growth";
 import type { SocialQuestion } from "./social";
 import { activeScopes, signInProviders, type EntitlementRow } from "./view";
 
@@ -138,6 +139,42 @@ export async function loadOverview(): Promise<Overview | null> {
     byLevel,
     alerts,
   };
+}
+
+const GROWTH_PAGE_SIZE = 1000;
+
+async function readAllPages<T>(
+  page: (from: number, to: number) => PromiseLike<{ data: unknown[] | null; error: { message: string } | null }>,
+): Promise<T[]> {
+  const rows: T[] = [];
+  for (let from = 0; ; from += GROWTH_PAGE_SIZE) {
+    const { data, error } = await page(from, from + GROWTH_PAGE_SIZE - 1);
+    if (error) throw new Error(error.message);
+    const chunk = (data ?? []) as T[];
+    rows.push(...chunk);
+    if (chunk.length < GROWTH_PAGE_SIZE) return rows;
+  }
+}
+
+export async function loadGrowthFunnel(now: Date): Promise<GrowthFunnel | null> {
+  const service = createServiceClient();
+  if (!service) return null;
+  const since = cohortStart(now);
+  const [signups, attempts, mockSubmissions, purchases] = await Promise.all([
+    readAllPages<GrowthInput["signups"][number]>((from, to) =>
+      service.from("profiles").select("user_id, created_at").neq("role", "admin").gte("created_at", since).order("user_id").range(from, to),
+    ),
+    readAllPages<GrowthInput["attempts"][number]>((from, to) =>
+      service.from("attempts").select("user_id, answered_at").gte("answered_at", since).order("id").range(from, to),
+    ),
+    readAllPages<GrowthInput["mockSubmissions"][number]>((from, to) =>
+      service.from("mock_sessions").select("user_id, mode").eq("status", "submitted").gte("submitted_at", since).order("id").range(from, to),
+    ),
+    readAllPages<GrowthInput["purchases"][number]>((from, to) =>
+      service.from("entitlements").select("user_id").not("stripe_checkout_session_id", "is", null).gte("created_at", since).order("id").range(from, to),
+    ),
+  ]);
+  return buildGrowthFunnel({ signups, attempts, mockSubmissions, purchases }, now);
 }
 
 export type QuestionRow = {

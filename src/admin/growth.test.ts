@@ -1,0 +1,124 @@
+import { describe, expect, it } from "vitest";
+import { buildGrowthFunnel, cohortStart, cohortWeeks, formedHabit, jstWeekStart, type GrowthInput } from "./growth";
+
+const NOW = new Date("2026-12-07T03:00:00Z");
+
+function input(partial: Partial<GrowthInput>): GrowthInput {
+  return { signups: [], attempts: [], mockSubmissions: [], purchases: [], ...partial };
+}
+
+describe("jstWeekStart", () => {
+  it("starts weeks on Monday 00:00 in Japan time", () => {
+    expect(jstWeekStart("2026-11-29T14:59:59Z")).toBe("2026-11-23");
+    expect(jstWeekStart("2026-11-29T15:00:00Z")).toBe("2026-11-30");
+    expect(jstWeekStart("2026-12-06T14:59:59Z")).toBe("2026-11-30");
+  });
+});
+
+describe("cohortWeeks", () => {
+  it("lists the last eight weeks ending with the current one", () => {
+    expect(cohortWeeks(NOW)).toEqual([
+      "2026-10-19",
+      "2026-10-26",
+      "2026-11-02",
+      "2026-11-09",
+      "2026-11-16",
+      "2026-11-23",
+      "2026-11-30",
+      "2026-12-07",
+    ]);
+  });
+
+  it("starts the query window at the first cohort Monday in Japan time", () => {
+    expect(cohortStart(NOW)).toBe("2026-10-18T15:00:00.000Z");
+  });
+});
+
+describe("formedHabit", () => {
+  const at = (iso: string) => Date.parse(iso);
+
+  it("needs answers on three Japan dates within seven days of the first answer", () => {
+    expect(formedHabit([at("2026-12-01T01:00:00Z"), at("2026-12-03T01:00:00Z"), at("2026-12-07T23:00:00Z")])).toBe(true);
+  });
+
+  it("ignores answers seven days or more after the first", () => {
+    expect(formedHabit([at("2026-12-01T01:00:00Z"), at("2026-12-03T01:00:00Z"), at("2026-12-08T01:00:00Z")])).toBe(false);
+  });
+
+  it("counts Japan dates, not UTC dates", () => {
+    expect(formedHabit([at("2026-12-01T14:00:00Z"), at("2026-12-01T16:00:00Z"), at("2026-12-02T16:00:00Z")])).toBe(true);
+    expect(formedHabit([at("2026-12-01T15:30:00Z"), at("2026-12-01T20:00:00Z"), at("2026-12-02T14:00:00Z")])).toBe(false);
+  });
+
+  it("is false for users who never answered", () => {
+    expect(formedHabit([])).toBe(false);
+  });
+});
+
+describe("buildGrowthFunnel", () => {
+  it("counts each stage per signup week and in total", () => {
+    const funnel = buildGrowthFunnel(
+      input({
+        signups: [
+          { user_id: "a", created_at: "2026-11-30T00:00:00Z" },
+          { user_id: "b", created_at: "2026-12-01T00:00:00Z" },
+          { user_id: "c", created_at: "2026-12-06T16:00:00Z" },
+          { user_id: "old", created_at: "2026-10-01T00:00:00Z" },
+        ],
+        attempts: [
+          { user_id: "a", answered_at: "2026-11-30T01:00:00Z" },
+          { user_id: "a", answered_at: "2026-12-01T01:00:00Z" },
+          { user_id: "a", answered_at: "2026-12-02T01:00:00Z" },
+          { user_id: "b", answered_at: "2026-12-01T01:00:00Z" },
+          { user_id: "c", answered_at: "2026-12-06T17:00:00Z" },
+          { user_id: "old", answered_at: "2026-11-30T01:00:00Z" },
+        ],
+        mockSubmissions: [
+          { user_id: "a", mode: "study" },
+          { user_id: "a", mode: "exam" },
+          { user_id: "b", mode: "exam" },
+          { user_id: "c", mode: null },
+        ],
+        purchases: [{ user_id: "a" }, { user_id: "a" }, { user_id: "old" }],
+      }),
+      NOW,
+    );
+
+    const lastWeek = funnel.weeks.find((week) => week.weekStart === "2026-11-30");
+    const thisWeek = funnel.weeks.find((week) => week.weekStart === "2026-12-07");
+    expect(lastWeek?.counts).toEqual({
+      signups: 2,
+      activated: 2,
+      habit: 1,
+      measured: 2,
+      measuredStudy: 1,
+      measuredExam: 2,
+      converted: 1,
+    });
+    expect(thisWeek?.counts).toEqual({
+      signups: 1,
+      activated: 1,
+      habit: 0,
+      measured: 1,
+      measuredStudy: 0,
+      measuredExam: 0,
+      converted: 0,
+    });
+    expect(funnel.total).toEqual({
+      signups: 3,
+      activated: 3,
+      habit: 1,
+      measured: 3,
+      measuredStudy: 1,
+      measuredExam: 2,
+      converted: 1,
+    });
+  });
+
+  it("returns all eight weeks with zeros when nobody signed up", () => {
+    const funnel = buildGrowthFunnel(input({}), NOW);
+    expect(funnel.weeks).toHaveLength(8);
+    expect(funnel.weeks.every((week) => week.counts.signups === 0)).toBe(true);
+    expect(funnel.total.signups).toBe(0);
+  });
+});
