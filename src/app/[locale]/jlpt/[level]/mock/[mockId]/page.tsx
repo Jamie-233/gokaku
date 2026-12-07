@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/EmptyState";
 import { MockExamRunner } from "@/components/mock/MockExamRunner";
 import { parseLevel } from "@/domain/jlpt";
+import { freeMockId } from "@/domain/mockAccess";
 import { resolveLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
 import { PRIVATE_PAGE } from "@/seo/metadata";
@@ -31,26 +32,45 @@ export default async function MockExamPage({
 
   if (loaded.kind === "locked") {
     const t = await getTranslations({ locale, namespace: "mock" });
+    const sampleId = freeMockId(loaded.mockId);
     return (
       <EmptyState
         mood="neutral"
         title={t("lockedTitle")}
-        body={t("lockedBody", { count: loaded.questionCount })}
+        body={t("lockedBody")}
         action={
-          <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              href="/pricing"
-              className="pressable pop inline-flex h-12 items-center gap-2 rounded-full bg-brand-500 px-6 font-bold text-white"
-            >
-              <Lock className="size-4" aria-hidden />
-              {practiceT("unlockCta")}
-            </Link>
-            <Link
-              href={exitHref}
-              className="pressable inline-flex h-12 items-center rounded-full px-5 font-semibold text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]"
-            >
-              {practiceT("close")}
-            </Link>
+          <div className="mt-2 flex flex-col items-center gap-3">
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <Link
+                href="/pricing"
+                className="pressable pop inline-flex h-12 items-center gap-2 rounded-full bg-brand-500 px-6 font-bold text-white"
+              >
+                <Lock className="size-4" aria-hidden />
+                {practiceT("unlockCta")}
+              </Link>
+              <Link
+                href={`/jlpt/${loaded.level}/mock/${sampleId}`}
+                className="pressable inline-flex h-12 items-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-card)] px-5 font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-subtle)]"
+              >
+                {t("tryFreeMock", { id: sampleId.toUpperCase() })}
+              </Link>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-4 text-sm">
+              {!loaded.signedIn && (
+                <Link
+                  href={`/login?next=/${locale}/jlpt/${loaded.level}/mock/${loaded.mockId}`}
+                  className="font-semibold text-brand-500 underline-offset-4 hover:underline"
+                >
+                  {t("signInLink")}
+                </Link>
+              )}
+              <Link
+                href={exitHref}
+                className="font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              >
+                {practiceT("close")}
+              </Link>
+            </div>
           </div>
         }
       />
@@ -68,6 +88,7 @@ export default async function MockExamPage({
       <MockExamRunner
         level={loaded.level}
         mockId={loaded.mockId}
+        access={loaded.access}
         parts={loaded.parts}
       />
     </div>

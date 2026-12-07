@@ -747,7 +747,9 @@
     "next": "Câu sau",
     "timeUp": "Hết giờ — đang tự động nộp bài…",
     "lockedTitle": "Đề thi thử dành cho hội viên",
-    "lockedBody": "Mở khóa đề thi thử bấm giờ {count} câu này bằng thẻ toàn quyền.",
+    "lockedBody": "Đề số 01 của mỗi cấp độ đều miễn phí. Mở khóa đề thi thử này và chế độ thi thật không giới hạn với thẻ toàn quyền.",
+    "tryFreeMock": "Thử đề miễn phí {id}",
+    "signInLink": "Đã có thẻ? Đăng nhập",
     "error": "Không thể nộp bài. Vui lòng thử lại.",
     "result": {
       "passed": "Dự kiến Đỗ",
@@ -774,6 +776,7 @@
       "mode": "Chế độ",
       "breakdownTitle": "Bạn mất điểm ở đâu",
       "breakdownBody": "Các dạng câu hỏi xếp từ yếu nhất đến mạnh nhất. Chạm để luyện phần đó.",
+      "breakdownLockedBody": "Đề thi này gồm {count} dạng câu hỏi chính thức. Mở khóa thẻ toàn quyền để xem tỷ lệ đúng theo từng dạng và luyện ngay phần yếu.",
       "typeScore": "{correct} / {total}",
       "practiceSection": "Luyện {section}"
     },
@@ -782,6 +785,14 @@
     "chooseBody": "Cả hai chế độ dùng cùng bộ câu hỏi và cùng cách ước tính điểm JLPT.",
     "totalTime": "Tổng {minutes} phút",
     "startError": "Không thể bắt đầu đề thi thử. Vui lòng thử lại.",
+    "startDenied": "Gói hiện tại không hỗ trợ chế độ này. Hãy chuyển sang chế độ học hoặc mở khóa thẻ.",
+    "examAccess": {
+      "freeLeft": "Còn {remaining} / {total} lượt thi thật miễn phí cho cấp độ này.",
+      "signInNote": "Đăng nhập để nhận {total} lượt thi thật bấm giờ miễn phí mỗi cấp độ.",
+      "signInCta": "Đăng nhập để thi thật",
+      "usedUpNote": "Bạn đã dùng hết {total} lượt thi thật miễn phí cho cấp độ này. Chế độ học vẫn miễn phí, hoặc mở khóa không giới hạn.",
+      "unlockCta": "Mở khóa thi thật không giới hạn"
+    },
     "elapsed": "Thời gian đã làm",
     "partTimeLeft": "Thời gian còn lại của phần này",
     "finishPart": "Kết thúc phần",
