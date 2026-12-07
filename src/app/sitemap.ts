@@ -7,6 +7,7 @@ const PUBLIC_PATHS = [
   "/",
   "/jlpt",
   "/jlpt/schedule",
+  "/jlpt/scoring",
   "/jlpt/textbooks",
   ...LEVELS.flatMap((level) => [`/jlpt/${level}`, `/jlpt/${level}/vocab`, `/jlpt/${level}/grammar`]),
   "/pricing",
