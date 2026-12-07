@@ -1,6 +1,6 @@
 import { JsonLd } from "@/seo/JsonLd";
 import { pageMetadata } from "@/seo/metadata";
-import { SITE_NAME, SITE_URL, absoluteUrl } from "@/seo/site";
+import { BRAND_NAME, SITE_NAME, SITE_URL, absoluteUrl } from "@/seo/site";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { DailyCard } from "@/components/DailyCard";
@@ -34,6 +34,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const locale = await resolveLocale(params);
   const t = await getTranslations({ locale, namespace: "home" });
   const sections = await getTranslations({ locale, namespace: "sections" });
+  const seo = await getTranslations({ locale, namespace: "seo.home" });
   const [totals, trial] = await Promise.all([countAllQuestions(), loadTrialQuestion()]);
 
   return (
@@ -47,6 +48,8 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           publisher: {
             "@type": "Organization",
             name: SITE_NAME,
+            alternateName: BRAND_NAME,
+            description: seo("organization"),
             url: SITE_URL,
             logo: `${SITE_URL}/icons/icon-512.png`,
           },

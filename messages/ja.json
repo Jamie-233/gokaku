@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "gokaku.me · オンライン試験対策",
-    "description": "JLPT・TOEIC・ITパスポート・英検のオリジナル模擬問題。解答直後に解説を確認できます。"
+    "description": "JLPT N5〜N1 のオリジナル練習問題。解答直後に解説を確認でき、無料問題から始められます。TOEIC・ITパスポート・英検は近日公開予定です。"
   },
   "nav": {
     "main": "メインナビゲーション",
@@ -279,15 +279,16 @@
   },
   "seo": {
     "home": {
-      "title": "gokaku.me · JLPT N5–N1・TOEIC・ITパスポート・英検 オンライン問題演習",
-      "description": "JLPT N1–N5、TOEIC、ITパスポート、英検のオリジナル練習問題。解答直後に解説を表示。スマホ対応で無料から始められます。"
+      "title": "gokaku.me · JLPT N5–N1 オンライン問題演習・解説付き",
+      "description": "JLPT N1–N5 のオリジナル練習問題。解答直後に解説を表示。スマホ対応で無料から始められます。TOEIC・ITパスポート・英検は近日公開予定です。",
+      "organization": "Gokaku（gokaku.me）— 解説付きの JLPT 問題演習サイト（無料問題あり）"
     },
     "jlpt": {
-      "title": "JLPT N5〜N1 練習問題 · レベルを選ぶ",
+      "title": "JLPT N5〜N1 練習問題 · レベルを選ぶ · gokaku.me",
       "description": "JLPT N1・N2・N3・N4・N5 の文字語彙・文法・読解・聴解を分野別にオンライン演習。無料から始められます。"
     },
     "level": {
-      "title": "JLPT {level} 練習問題・合格点・試験時間",
+      "title": "JLPT {level} 練習問題・合格点・試験時間 · gokaku.me",
       "description": "JLPT {level} の練習問題を解説付きで無料公開。{level} の合格点は 180 点中 {mark} 点で、得点区分ごとに基準点があります。試験時間は合計 {minutes} 分です。"
     },
     "privacy": {
@@ -319,7 +320,7 @@
       "description": "定番教科書の課順に沿ったオリジナル単語・文法ノートで効率よく復習できます。"
     },
     "scoring": {
-      "title": "JLPT の合格点・基準点と得点の仕組み（N1～N5）",
+      "title": "JLPT の合格点・基準点と得点の仕組み（N1～N5） · gokaku.me",
       "description": "日本語能力試験の得点の仕組みを解説。0～180 点の総合得点、得点区分、N1～N5 の合格点と基準点を公式情報へのリンク付きで確認できます。"
     }
   },

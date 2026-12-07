@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "gokaku.me · Online exam practice",
-    "description": "Free online practice tests for the JLPT, TOEIC, IT Passport and Eiken, with instant answers and explanations."
+    "description": "JLPT N5–N1 practice tests online with instant answers and explanations, free to start. TOEIC, IT Passport and Eiken are coming later."
   },
   "nav": {
     "main": "Main",
@@ -279,15 +279,16 @@
   },
   "seo": {
     "home": {
-      "title": "gokaku.me · Free JLPT N5–N1 Practice Tests Online",
-      "description": "Free online practice tests for JLPT N1–N5, TOEIC, IT Passport and Eiken, with instant answers and explanations. Works on your phone."
+      "title": "gokaku.me · JLPT N5–N1 Practice Tests Online, Free to Start",
+      "description": "JLPT N1–N5 practice tests online with instant answers and explanations. Free to start and works on your phone. TOEIC, IT Passport and Eiken are coming later.",
+      "organization": "Gokaku (gokaku.me) — JLPT practice with explanations, free to start"
     },
     "jlpt": {
-      "title": "JLPT N5, N4, N3, N2, N1 Practice Tests · Choose your level",
+      "title": "JLPT N5, N4, N3, N2, N1 Practice Tests · Choose your level · gokaku.me",
       "description": "Pick JLPT N1, N2, N3, N4 or N5 and practice vocabulary, grammar, reading and listening online. Free to start."
     },
     "level": {
-      "title": "JLPT {level} Practice Test, Pass Mark & Exam Format",
+      "title": "JLPT {level} Practice Test, Pass Mark & Exam Format · gokaku.me",
       "description": "Free JLPT {level} practice questions with explanations. The {level} pass mark is {mark}/180 with a minimum in every scoring section, and the test takes {minutes} minutes."
     },
     "privacy": {
@@ -319,7 +320,7 @@
       "description": "Original lesson-by-lesson vocabulary and grammar companions aligned to popular Japanese textbooks."
     },
     "scoring": {
-      "title": "JLPT Scoring & Pass Marks for N1–N5 Explained",
+      "title": "JLPT Scoring & Pass Marks for N1–N5 Explained · gokaku.me",
       "description": "How JLPT scores work: the 0–180 scale, scoring sections and sectional pass marks for N1, N2, N3, N4 and N5, with a link to the official source."
     }
   },
