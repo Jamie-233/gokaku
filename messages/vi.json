@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "gokaku.me · Luyện thi online",
-    "description": "Đề thi thử JLPT, TOEIC, IT Passport, Eiken online miễn phí, có đáp án và giải thích."
+    "description": "Đề thi thử JLPT N5–N1 online, có đáp án và giải thích ngay, bắt đầu miễn phí. TOEIC, IT Passport, Eiken sẽ ra mắt sau."
   },
   "nav": {
     "main": "Điều hướng chính",
@@ -279,15 +279,16 @@
   },
   "seo": {
     "home": {
-      "title": "gokaku.me · Luyện thi JLPT N5–N1 online, đề thi thử miễn phí",
-      "description": "Đề thi thử JLPT N1–N5, TOEIC, IT Passport, Eiken online miễn phí: luyện theo từng phần, có đáp án và giải thích tiếng Việt ngay sau khi làm."
+      "title": "gokaku.me · Luyện thi JLPT N5–N1 online, bắt đầu miễn phí",
+      "description": "Đề thi thử JLPT N1–N5 online: luyện theo từng phần, có đáp án và giải thích tiếng Việt ngay sau khi làm, bắt đầu miễn phí. TOEIC, IT Passport, Eiken sẽ ra mắt sau.",
+      "organization": "Gokaku (gokaku.me) — Luyện đề JLPT có giải thích, bắt đầu miễn phí"
     },
     "jlpt": {
-      "title": "Đề thi thử JLPT N5, N4, N3, N2, N1 online · Chọn cấp độ",
+      "title": "Đề thi thử JLPT N5, N4, N3, N2, N1 online · Chọn cấp độ · gokaku.me",
       "description": "Chọn cấp độ N1, N2, N3, N4, N5 và luyện đề JLPT online theo từng phần: từ vựng, ngữ pháp, đọc hiểu, nghe hiểu. Miễn phí."
     },
     "level": {
-      "title": "Đề thi thử JLPT {level}, điểm đỗ và cấu trúc đề",
+      "title": "Đề thi thử JLPT {level}, điểm đỗ và cấu trúc đề · gokaku.me",
       "description": "Luyện đề JLPT {level} miễn phí có giải thích. Điểm đỗ {level} là {mark}/180 và mỗi phần tính điểm phải đạt điểm sàn; thời gian thi {minutes} phút."
     },
     "privacy": {
@@ -319,7 +320,7 @@
       "description": "Từ vựng và ngữ pháp gốc bám sát từng bài học của các giáo trình phổ biến."
     },
     "scoring": {
-      "title": "Cách tính điểm JLPT và điểm đỗ N1–N5",
+      "title": "Cách tính điểm JLPT và điểm đỗ N1–N5 · gokaku.me",
       "description": "Cách chấm điểm JLPT: thang 0–180, các phần tính điểm và điểm sàn từng phần của N1, N2, N3, N4, N5, kèm liên kết nguồn chính thức."
     }
   },

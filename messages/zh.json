@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "gokaku.me · 考试在线刷题",
-    "description": "JLPT 日语能力考、托业（TOEIC）、IT Passport、英検在线模拟题，免费刷题，即时看答案和解析。"
+    "description": "JLPT 日语能力考 N5–N1 在线模拟题，即时看答案和解析，可免费试做。托业（TOEIC）、IT Passport、英検即将上线。"
   },
   "nav": {
     "main": "主导航",
@@ -279,15 +279,16 @@
   },
   "seo": {
     "home": {
-      "title": "gokaku.me · JLPT 日语能力考 N5–N1 模拟题在线免费刷题",
-      "description": "JLPT 日语能力考 N1–N5、托业（TOEIC）、IT Passport、英検在线模拟题：分项刷题，立即看答案和中文解析，手机也能练。"
+      "title": "gokaku.me · JLPT 日语能力考 N5–N1 模拟题在线刷题，可免费试做",
+      "description": "JLPT 日语能力考 N1–N5 在线模拟题：分项刷题，立即看答案和中文解析，手机也能练，可免费试做。托业（TOEIC）、IT Passport、英検即将上线。",
+      "organization": "Gokaku（gokaku.me）— 带多语解析的 JLPT 刷题网站，可免费试做"
     },
     "jlpt": {
-      "title": "JLPT N5–N1 模拟题 · 日语能力考在线刷题 选择级别",
+      "title": "JLPT N5–N1 模拟题 · 日语能力考在线刷题 选择级别 · gokaku.me",
       "description": "选择 N1、N2、N3、N4、N5 级别，在线刷日语能力考模拟题：文字词汇、语法、阅读、听力分项练习，免费开始。"
     },
     "level": {
-      "title": "JLPT {level} 模拟题・合格线・考试时间 | 日语能力考 {level}",
+      "title": "JLPT {level} 模拟题・合格线・考试时间 | 日语能力考 {level} · gokaku.me",
       "description": "免费在线练习日语能力考 {level}，作答后即看解析。{level} 合格线为 180 分中 {mark} 分，且每个得分项目都要达到基准分；考试共 {minutes} 分钟。"
     },
     "privacy": {
@@ -319,7 +320,7 @@
       "description": "按《大家的日语》等经典教材课次对齐的原创词汇、语法详解与例句伴学。"
     },
     "scoring": {
-      "title": "JLPT 合格线与计分方式详解（N1–N5）",
+      "title": "JLPT 合格线与计分方式详解（N1–N5） · gokaku.me",
       "description": "日语能力考怎么计分：0–180 分总分、得分项目，以及 N1 到 N5 的合格线和各项基准分，附官方来源链接。"
     }
   },
