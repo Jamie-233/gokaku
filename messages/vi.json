@@ -655,10 +655,17 @@
       "title": "Omikuji hôm nay",
       "body": "Lắc hộp để rút 5 câu của hôm nay, khoảng 2 phút.",
       "shake": "Lắc",
+      "close": "Đóng",
       "start": "Làm {count} câu hôm nay",
       "done": "Đã xong quẻ hôm nay",
       "doneBody": "Ngày mai quay lại rút quẻ mới nhé.",
       "level": "JLPT {level}",
+      "fortunes": {
+        "daikichi": "Đại cát",
+        "chukichi": "Trung cát",
+        "shokichi": "Tiểu cát",
+        "kichi": "Cát"
+      },
       "stamped": "Đã đóng dấu 合 hôm nay",
       "empty": "Cấp độ này chưa có câu để rút.",
       "back": "Về trang chủ"
@@ -683,7 +690,6 @@
       "correct": "Đúng rồi.",
       "wrong": "Đáp án đúng là {number}.",
       "cta": "Đăng nhập để lưu tiến độ",
-      "more": "Làm thêm câu N5",
       "moreLevel": "Làm thêm câu {level}"
     },
     "revival": {
@@ -774,7 +780,6 @@
       "retake": "Làm lại đề này",
       "backToLevel": "Quay lại JLPT {level}",
       "focusTitle": "Phần nên ưu tiên ôn tập",
-      "practiceSection": "Luyện {section}",
       "categories": {
         "language": "Kiến thức ngôn ngữ",
         "reading": "Đọc hiểu",
@@ -855,7 +860,6 @@
     "overseasNote": "Ngoài Nhật Bản, hạn đăng ký thay đổi tùy từng đơn vị tổ chức tại địa phương.",
     "officialJees": "Trang chính thức JEES (Tại Nhật)",
     "officialJlpt": "Trang chính thức JLPT toàn cầu",
-    "countdown": "{days, plural, =0 {Hôm nay (JST)} other {Còn # ngày (JST)}} · {session}",
     "quickLevels": "Chọn cấp độ luyện ngay",
     "practiceCta": "Bắt đầu luyện thi ngay"
   },
@@ -939,8 +943,6 @@
     "daysLeft": "Còn {count} ngày",
     "date": "{date} (JST)",
     "today": "Hôm nay là ngày thi",
-    "pending": "Chưa công bố ngày thi tiếp theo",
-    "pendingBody": "Ngày mới sẽ hiện ở đây khi JEES công bố.",
     "scheduleLink": "Lịch thi",
     "scoringLink": "Cách tính điểm"
   },

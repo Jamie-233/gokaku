@@ -655,10 +655,17 @@
       "title": "Today's omikuji",
       "body": "Shake the box to draw today's 5 questions. About 2 minutes.",
       "shake": "Shake",
+      "close": "Close",
       "start": "Answer today's {count}",
       "done": "Today's draw is done",
       "doneBody": "Come back tomorrow for a new one.",
       "level": "JLPT {level}",
+      "fortunes": {
+        "daikichi": "Great blessing",
+        "chukichi": "Middle blessing",
+        "shokichi": "Small blessing",
+        "kichi": "Blessing"
+      },
       "stamped": "Today's 合 stamp is in",
       "empty": "There are no questions to draw for this level yet.",
       "back": "Back to home"
@@ -683,7 +690,6 @@
       "correct": "Correct.",
       "wrong": "The answer is {number}.",
       "cta": "Sign in to save progress",
-      "more": "More N5 questions",
       "moreLevel": "More {level} questions"
     },
     "revival": {
@@ -774,7 +780,6 @@
       "retake": "Retake mock",
       "backToLevel": "Back to JLPT {level}",
       "focusTitle": "Recommended focus areas",
-      "practiceSection": "Practice {section}",
       "categories": {
         "language": "Language Knowledge",
         "reading": "Reading",
@@ -855,7 +860,6 @@
     "overseasNote": "Outside Japan, registration dates vary by local test host institution.",
     "officialJees": "JEES Official JLPT Site (Japan)",
     "officialJlpt": "JLPT Worldwide Official Site",
-    "countdown": "{days, plural, =0 {Today in JST} one {# day left} other {# days left}} · {session}",
     "quickLevels": "Jump straight into practice",
     "practiceCta": "Start practicing now"
   },
@@ -939,8 +943,6 @@
     "daysLeft": "{count, plural, one {# day} other {# days}} left",
     "date": "{date} (JST)",
     "today": "Test day is today",
-    "pending": "Next test date not announced yet",
-    "pendingBody": "New dates appear here once JEES announces them.",
     "scheduleLink": "Exam dates",
     "scoringLink": "How scoring works"
   },

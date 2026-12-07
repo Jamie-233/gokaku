@@ -116,7 +116,7 @@ export function PricingGrid({
         </p>
       )}
       {error && (
-        <p role="alert" className="mx-auto max-w-xl rounded-2xl border border-danger-500/40 bg-danger-500/15 px-5 py-3 text-center text-sm font-semibold text-danger-600 dark:text-brand-200">
+        <p role="alert" className="mx-auto max-w-xl rounded-2xl border border-danger-500/40 bg-danger-500/15 px-5 py-3 text-center text-sm font-semibold text-[var(--text-danger)]">
           {t("checkoutError")}
         </p>
       )}

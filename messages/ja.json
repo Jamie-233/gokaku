@@ -655,10 +655,17 @@
       "title": "今日のおみくじ",
       "body": "箱を振って今日の5問を引こう。約2分で完了します。",
       "shake": "振る",
+      "close": "閉じる",
       "start": "今日の {count} 問に挑戦",
       "done": "今日のおみくじ完了",
       "doneBody": "また明日新しいおみくじを引けます。",
       "level": "JLPT {level}",
+      "fortunes": {
+        "daikichi": "大吉",
+        "chukichi": "中吉",
+        "shokichi": "小吉",
+        "kichi": "吉"
+      },
       "stamped": "今日の「合」スタンプを押しました",
       "empty": "このレベルにはまだ出題できる問題がありません。",
       "back": "ホームに戻る"
@@ -683,7 +690,6 @@
       "correct": "正解！",
       "wrong": "正解は {number} です。",
       "cta": "ログインして記録を保存",
-      "more": "N5 の問題をもっと解く",
       "moreLevel": "{level} の問題をもっと解く"
     },
     "revival": {
@@ -774,7 +780,6 @@
       "retake": "もう一度受ける",
       "backToLevel": "JLPT {level} に戻る",
       "focusTitle": "優先して強化したい分野",
-      "practiceSection": "{section}を練習",
       "categories": {
         "language": "言語知識（文字・語彙・文法）",
         "reading": "読解",
@@ -855,7 +860,6 @@
     "overseasNote": "海外受験の申込期間は各実施機関によって異なります。",
     "officialJees": "JEES 日本語能力試験 公式サイト（日本国内）",
     "officialJlpt": "日本語能力試験 公式サイト（海外含む）",
-    "countdown": "{days, plural, =0 {本日開催（JST）} other {あと # 日（JST）}} · {session}",
     "quickLevels": "レベル別にすぐ練習",
     "practiceCta": "今すぐ練習を始める"
   },
@@ -939,8 +943,6 @@
     "daysLeft": "あと {count} 日",
     "date": "{date}（JST）",
     "today": "本日が試験日です",
-    "pending": "次回の試験日は未発表です",
-    "pendingBody": "JEES が発表したらここに表示します。",
     "scheduleLink": "試験日程",
     "scoringLink": "得点の仕組み"
   },

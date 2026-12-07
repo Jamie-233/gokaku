@@ -316,6 +316,23 @@ export async function listTextbooks(): Promise<TextbookSummary[]> {
     }));
 }
 
+export async function listTextbookSlugs(): Promise<string[]> {
+  const service = createServiceClient();
+  if (service) {
+    const { data, error } = await service
+      .from("textbooks")
+      .select("slug")
+      .eq("is_active", true)
+      .order("sort_order", { ascending: true })
+      .order("slug", { ascending: true });
+    if (!error && data && data.length > 0) return data.map((row) => String(row.slug));
+  }
+  return loadLocalStudyBundle()
+    .textbooks.filter((tb) => tb.isActive)
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .map((tb) => tb.slug);
+}
+
 export const loadTextbookDetail = cache(async (slug: string): Promise<TextbookDetail | null> => {
   const [{ bundle }, user] = await Promise.all([loadAllStudyBundle(), getSignedInUser()]);
   const textbook = bundle.textbooks.find((item) => item.slug === slug);

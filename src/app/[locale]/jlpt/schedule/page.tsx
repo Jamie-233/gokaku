@@ -1,6 +1,7 @@
 import { ArrowRight, CalendarDays, Clock, ExternalLink, Globe } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { ExamCountdown } from "@/components/ExamCountdown";
 import { LEVELS } from "@/domain/jlpt";
 import { LEVEL_COLORS } from "@/domain/jlptStage";
 import {
@@ -9,14 +10,11 @@ import {
   formatJstDate,
   formatJstMonth,
   isPastJstDate,
-  nextUpcomingJlptSession,
 } from "@/domain/jlptSchedule";
 import { LANGUAGES } from "@/i18n/languages";
 import { resolveLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
-import { JsonLd } from "@/seo/JsonLd";
 import { pageMetadata } from "@/seo/metadata";
-import { absoluteUrl } from "@/seo/site";
 
 export async function generateMetadata({
   params,
@@ -37,47 +35,19 @@ export default async function JlptSchedulePage({
   const locale = await resolveLocale(params);
   const t = await getTranslations({ locale, namespace: "schedule" });
   const dateLocale = LANGUAGES[locale].hreflang;
-  const upcoming = nextUpcomingJlptSession();
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-8">
-      {JLPT_2026_SESSIONS.map((session) => (
-        <JsonLd
-          key={session.id}
-          data={{
-            "@type": "Event",
-            name: `JLPT · ${t(session.messageKey)}`,
-            startDate: `${session.examDateIso}T09:00:00+09:00`,
-            eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-            url: absoluteUrl(locale, "/jlpt/schedule"),
-            inLanguage: LANGUAGES[locale].hreflang,
-            organizer: {
-              "@type": "Organization",
-              name: "JEES / JLPT",
-              url: JLPT_OFFICIAL_SOURCES.jlptGlobal,
-            },
-          }}
-        />
-      ))}
       <header className="flex flex-col gap-3">
         <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--highlight-bg)] px-3 py-1 text-xs font-extrabold text-[var(--highlight-text)]">
           <Clock className="size-3.5" aria-hidden />
           {t("timezoneBadge")}
         </span>
-        {upcoming && (
-          <div className="inline-flex w-fit items-center gap-2 rounded-2xl border border-[var(--border-strong)] bg-[var(--highlight-bg)] px-4 py-2 text-sm font-extrabold text-[var(--highlight-text)]">
-            <CalendarDays className="size-4 shrink-0" aria-hidden />
-            <span>
-              {t("countdown", {
-                days: upcoming.daysLeft,
-                session: t(upcoming.session.messageKey),
-              })}
-            </span>
-          </div>
-        )}
         <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t("title")}</h1>
         <p className="text-[var(--text-secondary)]">{t("description")}</p>
       </header>
+
+      <ExamCountdown />
 
       <div className="grid gap-4">
         {JLPT_2026_SESSIONS.map((session) => {

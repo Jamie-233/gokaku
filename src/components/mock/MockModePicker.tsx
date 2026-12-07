@@ -87,7 +87,7 @@ export function MockModePicker({ title, parts, busy, failed, onChoose }: MockMod
       </div>
 
       {failed && (
-        <p role="alert" className="rounded-xl bg-danger-50 px-4 py-3 text-center text-sm font-semibold text-danger-600">
+        <p role="alert" className="rounded-xl bg-danger-500/15 px-4 py-3 text-center text-sm font-semibold text-[var(--text-danger)]">
           {t("startError")}
         </p>
       )}

@@ -99,7 +99,7 @@ export function TrialQuestion({ question, onAnswered }: { question: SessionQuest
         ))}
       </div>
       {failed && (
-        <p role="alert" className="rounded-xl bg-danger-50 px-4 py-3 text-sm text-danger-600 dark:bg-danger-500/15 dark:text-brand-200">
+        <p role="alert" className="rounded-xl bg-danger-500/15 px-4 py-3 text-sm text-[var(--text-danger)]">
           {practice("error")}
         </p>
       )}

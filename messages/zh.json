@@ -655,10 +655,17 @@
       "title": "今日御神签",
       "body": "摇一摇签筒，抽今天的 5 道题，大约 2 分钟。",
       "shake": "摇签",
+      "close": "关闭",
       "start": "做今天的 {count} 题",
       "done": "今天的签做完了",
       "doneBody": "明天再来抽一支。",
       "level": "JLPT {level}",
+      "fortunes": {
+        "daikichi": "大吉",
+        "chukichi": "中吉",
+        "shokichi": "小吉",
+        "kichi": "吉"
+      },
       "stamped": "今天的「合」已经盖上",
       "empty": "这个级别还没有可抽的题。",
       "back": "返回首页"
@@ -683,7 +690,6 @@
       "correct": "答对了。",
       "wrong": "正确答案是 {number}。",
       "cta": "登录后保存进度",
-      "more": "继续做 N5 题",
       "moreLevel": "继续做 {level} 题"
     },
     "revival": {
@@ -774,7 +780,6 @@
       "retake": "再考一次",
       "backToLevel": "返回 JLPT {level}",
       "focusTitle": "建议优先强化",
-      "practiceSection": "去练{section}",
       "categories": {
         "language": "语言知识（文字・词汇・语法）",
         "reading": "阅读",
@@ -855,7 +860,6 @@
     "overseasNote": "日本以外考区的报名开放时间以当地考点官方通知为准。",
     "officialJees": "JEES 日本国内官方报名站",
     "officialJlpt": "JLPT 全球官方网站",
-    "countdown": "{days, plural, =0 {今日开考（JST）} other {距开考还有 # 天（JST）}} · {session}",
     "quickLevels": "按级别立即开练",
     "practiceCta": "立即开始刷题"
   },
@@ -898,7 +902,7 @@
     "progressSummary": "已掌握 {mastered} · 复习中 {learning}",
     "practiceVocabCta": "去刷 {level} 文字词汇题",
     "practiceGrammarCta": "去刷 {level} 语法题",
-    "practiceLevelCta": "去刷 {level} 真题型练习"
+    "practiceLevelCta": "去刷 {level} 练习题"
   },
   "textbooks": {
     "title": "教材同步伴学",
@@ -939,8 +943,6 @@
     "daysLeft": "还有 {count} 天",
     "date": "{date}（JST）",
     "today": "今天就是考试日",
-    "pending": "下一次考试日期尚未公布",
-    "pendingBody": "JEES 公布后会显示在这里。",
     "scheduleLink": "考试日程",
     "scoringLink": "计分方式"
   },

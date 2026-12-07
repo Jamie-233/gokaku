@@ -2,7 +2,7 @@
 
 import { ArrowRight, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type KeyboardEvent as ReactKeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Burst } from "@/components/fx/Burst";
 import { Link } from "@/i18n/navigation";
@@ -11,6 +11,7 @@ import { jstDay } from "@/practice/progress";
 import { useNow, useProgress } from "@/practice/useLearner";
 
 const FORTUNE_TEXT = { daikichi: "大吉", chukichi: "中吉", shokichi: "小吉", kichi: "吉" } as const;
+const FOCUSABLE = "a[href], button:not([disabled])";
 const STICK_NUMBERS = ["第一番", "第二番", "第三番", "第四番", "第五番", "第六番", "第七番", "第八番", "第九番", "第十番", "第十一番", "第十二番"] as const;
 
 type DrawPhase = "closed" | "shaking" | "dropping" | "revealed";
@@ -88,6 +89,7 @@ function BambooStick({ numberLabel }: { numberLabel: string }) {
 type OmikujiStageProps = {
   phase: Exclude<DrawPhase, "closed">;
   fortune: string;
+  fortuneLabel: string;
   stickNumber: string;
   level: string;
   title: string;
@@ -100,6 +102,7 @@ type OmikujiStageProps = {
 function OmikujiStage({
   phase,
   fortune,
+  fortuneLabel,
   stickNumber,
   level,
   title,
@@ -108,17 +111,48 @@ function OmikujiStage({
   levelLabel,
   onClose,
 }: OmikujiStageProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (phase === "revealed") closeRef.current?.focus();
+    else dialogRef.current?.focus();
+  }, [phase]);
+
+  const keepFocusInside = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== "Tab") return;
+    const focusable = Array.from(dialogRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []);
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (!first || !last) {
+      event.preventDefault();
+      return;
+    }
+    const active = document.activeElement;
+    if (event.shiftKey && (active === first || active === dialogRef.current)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && active === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+
   return createPortal(
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label={title}
+      tabIndex={-1}
+      onKeyDown={keepFocusInside}
       onClick={phase === "revealed" ? onClose : undefined}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/55 p-6 backdrop-blur-[4px]"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/55 p-6 outline-none backdrop-blur-[4px]"
       style={{ animation: "omikuji-backdrop 0.22s ease-out both" }}
     >
       {phase === "revealed" && (
         <button
+          ref={closeRef}
           type="button"
           onClick={onClose}
           aria-label={closeLabel}
@@ -159,27 +193,22 @@ function OmikujiStage({
           >
             <div className="pointer-events-none absolute inset-2.5 border border-[#e1312f]/70" aria-hidden />
             <div className="relative flex w-full items-center justify-between text-[11px] font-bold text-[#8c3b38]">
-              <span lang="ja">{stickNumber}</span>
+              <span lang="ja" aria-hidden>{stickNumber}</span>
               <span>{levelLabel}</span>
             </div>
             <div className="relative flex flex-col items-center py-4">
-              <span lang="ja" className="mb-3 text-xs font-bold tracking-[0.35em] text-[#b91c1c]">
+              <span lang="ja" aria-hidden className="mb-3 text-xs font-bold tracking-[0.35em] text-[#b91c1c]">
                 御神籤
               </span>
               <span
                 lang="ja"
+                aria-hidden
                 className="font-serif text-6xl font-black tracking-[0.22em] text-[#d62422] [writing-mode:vertical-rl] sm:text-7xl"
               >
                 {fortune}
               </span>
+              <span className="sr-only">{fortuneLabel}</span>
             </div>
-            <span
-              lang="ja"
-              aria-hidden
-              className="relative grid size-14 rotate-[-12deg] animate-slam place-items-center rounded-full border-[3px] border-[#d62422] bg-[#fff9ef] font-serif text-2xl font-black text-[#d62422] [animation-delay:260ms]"
-            >
-              合
-            </span>
           </div>
           <Link
             href={`/jlpt/${level}/omikuji`}
@@ -198,12 +227,13 @@ function OmikujiStage({
 
 export function OmikujiCard({ expanded = false }: { expanded?: boolean } = {}) {
   const t = useTranslations("play.omikuji");
-  const practiceT = useTranslations("practice");
   const [progress] = useProgress();
   const now = useNow();
   const [drawn, setDrawn] = useState(false);
   const [phase, setPhase] = useState<DrawPhase>("closed");
   const timersRef = useRef<number[]>([]);
+  const triggerRef = useRef<HTMLElement | null>(null);
+  const redrawRef = useRef<HTMLButtonElement>(null);
 
   const clearTimers = useCallback(() => {
     for (const id of timersRef.current) {
@@ -218,6 +248,14 @@ export function OmikujiCard({ expanded = false }: { expanded?: boolean } = {}) {
   }, [clearTimers]);
 
   useEffect(() => clearTimers, [clearTimers]);
+
+  useEffect(() => {
+    if (phase !== "closed") return;
+    const trigger = triggerRef.current;
+    triggerRef.current = null;
+    if (!trigger) return;
+    (trigger.isConnected ? trigger : redrawRef.current)?.focus();
+  }, [phase]);
 
   useEffect(() => {
     if (phase === "closed") return;
@@ -238,11 +276,13 @@ export function OmikujiCard({ expanded = false }: { expanded?: boolean } = {}) {
   const day = jstDay(now);
   const level = progress.goal ?? "n5";
   const stamped = progress.stamps[day] === true;
-  const fortune = FORTUNE_TEXT[dailyFortune(day)];
+  const fortuneKey = dailyFortune(day);
+  const fortune = FORTUNE_TEXT[fortuneKey];
   const stickNumber = stickNumberForDay(day);
 
   const startDraw = () => {
     clearTimers();
+    if (document.activeElement instanceof HTMLElement) triggerRef.current = document.activeElement;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reducedMotion) {
       setDrawn(true);
@@ -270,7 +310,7 @@ export function OmikujiCard({ expanded = false }: { expanded?: boolean } = {}) {
 
         {stamped ? (
           <div className={`flex w-full flex-col items-center gap-3 ${expanded ? "sm:flex-row sm:justify-center sm:gap-5 sm:text-start" : ""}`}>
-            <span className="mt-2 grid size-24 shrink-0 rotate-[-12deg] animate-slam place-items-center rounded-full border-4 border-stamp-600 font-serif text-5xl font-bold text-stamp-600 sm:mt-0">
+            <span aria-hidden className="mt-2 grid size-24 shrink-0 rotate-[-12deg] animate-slam place-items-center rounded-full border-4 border-stamp-600 font-serif text-5xl font-bold text-stamp-600 sm:mt-0">
               合
             </span>
             <div className="flex flex-col gap-1">
@@ -281,6 +321,7 @@ export function OmikujiCard({ expanded = false }: { expanded?: boolean } = {}) {
         ) : drawn ? (
           <div className={`flex w-full flex-col items-center gap-3 ${expanded ? "sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:text-start" : ""}`}>
             <button
+              ref={redrawRef}
               type="button"
               onClick={startDraw}
               aria-label={t("shake")}
@@ -319,11 +360,12 @@ export function OmikujiCard({ expanded = false }: { expanded?: boolean } = {}) {
         <OmikujiStage
           phase={phase}
           fortune={fortune}
+          fortuneLabel={t(`fortunes.${fortuneKey}`)}
           stickNumber={stickNumber}
           level={level}
           title={t("title")}
           startLabel={t("start", { count: OMIKUJI_SIZE })}
-          closeLabel={practiceT("close")}
+          closeLabel={t("close")}
           levelLabel={t("level", { level: level.toUpperCase() })}
           onClose={closeStage}
         />

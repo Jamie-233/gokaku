@@ -589,7 +589,7 @@ export function MockExamRunner({ level, mockId, parts }: MockExamRunnerProps) {
         </div>
 
         {failed && (
-          <p role="alert" className="rounded-xl bg-danger-50 px-4 py-3 text-sm font-semibold text-danger-600 dark:bg-danger-500/15 dark:text-brand-200">
+          <p role="alert" className="rounded-xl bg-danger-500/15 px-4 py-3 text-sm font-semibold text-[var(--text-danger)]">
             {t("error")}
           </p>
         )}
