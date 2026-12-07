@@ -5,14 +5,15 @@ import { readWorkingSnapshot } from "@/content/snapshotFs";
 import type { Content } from "@/content/model";
 import { parseQuestionType, type QuestionType } from "@/content/questionTypes";
 import { validateContent } from "@/content/validate";
-import { parseScope } from "@/domain/access";
 import type { Level, Section } from "@/domain/jlpt";
 import { EXAM_STRUCTURE, totalMinutes, type ExamPartKey } from "@/domain/jlptExam";
+import { isFreeMock, type MockAccess } from "@/domain/mockAccess";
 import { answersCountedAtSubmit, parseMockMode, type MockMode, type TimedSession } from "@/domain/mockMode";
 import { scoreMockExam, type MockScoreResult } from "@/domain/jlptScore";
+import { breakdownView, type BreakdownView } from "@/domain/questionTypeBreakdown";
 import { isLanguageCode, pickExplanation, type Explanations, type LanguageCode } from "@/i18n/languages";
 import { createServiceClient } from "./admin";
-import { getSignedInUser, hasAccess } from "./access";
+import { resolveMockAccess } from "./mockAccess";
 
 export type MockSummary = {
   mockId: string;
@@ -43,14 +44,14 @@ export type MockPart = {
 
 export type MockExamLoad =
   | { kind: "notFound" }
-  | { kind: "locked"; mockId: string; level: Level; questionCount: number; totalMinutes: number }
+  | { kind: "locked"; mockId: string; level: Level; signedIn: boolean }
   | {
       kind: "ready";
       source: "database" | "sample";
       mockId: string;
       level: Level;
       totalMinutes: number;
-      isFree: boolean;
+      access: MockAccess;
       parts: MockPart[];
     };
 
@@ -58,7 +59,6 @@ export type MockQuestionReview = {
   position: number;
   questionId: string;
   section: Section;
-  questionType: QuestionType | null;
   stem: string;
   choices: string[];
   passage: string | null;
@@ -76,12 +76,12 @@ export type MockResultDetail = {
   mode: MockMode | null;
   score: MockScoreResult;
   review: MockQuestionReview[];
+  breakdown: BreakdownView;
 };
 
 type InternalMockQuestion = MockQuestionItem & {
   questionType: QuestionType | null;
   answer: number;
-  isFree: boolean;
   explanations: Explanations;
 };
 
@@ -133,7 +133,7 @@ async function loadInternalMockFromDb(level: Level, mockId: string): Promise<Int
   const [{ data: questionRows }, { data: explanationRows }] = await Promise.all([
     service
       .from("questions")
-      .select("id, section, question_type, group_id, stem, choices, answer, audio_id, is_free, is_active")
+      .select("id, section, question_type, group_id, stem, choices, answer, audio_id")
       .in("id", questionIds)
       .eq("is_active", true),
     service.from("question_explanations").select("question_id, language, body").in("question_id", questionIds),
@@ -174,7 +174,6 @@ async function loadInternalMockFromDb(level: Level, mockId: string): Promise<Int
         choices: string[];
         answer: number;
         audio_id: string | null;
-        is_free: boolean;
       }[]
     ).map((row) => [row.id, row]),
   );
@@ -195,7 +194,6 @@ async function loadInternalMockFromDb(level: Level, mockId: string): Promise<Int
       audioId: q.audio_id ?? passage?.audio_id ?? null,
       audioScript: passage?.transcript ?? null,
       answer: q.answer,
-      isFree: q.is_free,
       explanations: explanationsMap.get(q.id) ?? {},
     });
   }
@@ -228,7 +226,6 @@ async function loadInternalMockFromSamples(level: Level, mockId: string): Promis
       audioId: q.audioId ?? passage?.audioId ?? null,
       audioScript: passage?.transcript ?? null,
       answer: q.answer,
-      isFree: q.isFree,
       explanations: q.explanations,
     });
   }
@@ -258,12 +255,12 @@ export async function listLevelMocks(level: Level): Promise<MockSummary[]> {
         .in("mock_id", mockIds);
       const qIds = [...new Set((mqRows ?? []).map((row) => String(row.question_id)))];
       const { data: qRows } = qIds.length
-        ? await service.from("questions").select("id, is_free").in("id", qIds).eq("is_active", true)
+        ? await service.from("questions").select("id").in("id", qIds).eq("is_active", true)
         : { data: [] };
-      const freeById = new Map(((qRows ?? []) as { id: string; is_free: boolean }[]).map((row) => [row.id, row.is_free]));
+      const activeIds = new Set(((qRows ?? []) as { id: string }[]).map((row) => row.id));
       const byMock = new Map<string, string[]>();
       for (const row of (mqRows ?? []) as { mock_id: string; question_id: string }[]) {
-        if (!freeById.has(row.question_id)) continue;
+        if (!activeIds.has(row.question_id)) continue;
         byMock.set(row.mock_id, [...(byMock.get(row.mock_id) ?? []), row.question_id]);
       }
       const minutes = totalMinutes(level);
@@ -276,7 +273,7 @@ export async function listLevelMocks(level: Level): Promise<MockSummary[]> {
             level,
             questionCount: ids.length,
             totalMinutes: minutes,
-            isFree: ids.every((id) => freeById.get(id) === true),
+            isFree: isFreeMock(mockId),
             source: "database" as const,
           };
         });
@@ -285,9 +282,9 @@ export async function listLevelMocks(level: Level): Promise<MockSummary[]> {
 
   const content = await loadSampleContent();
   const byMock = new Map<string, string[]>();
-  const activeQuestions = new Map(content.questions.filter((q) => q.isActive).map((q) => [q.id, q]));
+  const activeIds = new Set(content.questions.filter((q) => q.isActive).map((q) => q.id));
   for (const entry of content.mockEntries) {
-    if (entry.level !== level || !activeQuestions.has(entry.questionId)) continue;
+    if (entry.level !== level || !activeIds.has(entry.questionId)) continue;
     byMock.set(entry.mockId, [...(byMock.get(entry.mockId) ?? []), entry.questionId]);
   }
   const minutes = totalMinutes(level);
@@ -298,7 +295,7 @@ export async function listLevelMocks(level: Level): Promise<MockSummary[]> {
       level,
       questionCount: ids.length,
       totalMinutes: minutes,
-      isFree: ids.every((id) => activeQuestions.get(id)?.isFree === true),
+      isFree: isFreeMock(mockId),
       source: "sample" as const,
     }));
 }
@@ -307,21 +304,8 @@ export async function loadMockExam(level: Level, mockId: string): Promise<MockEx
   const mock = await loadInternalMock(level, mockId);
   if (!mock) return { kind: "notFound" };
 
-  const isFree = mock.questions.every((question) => question.isFree);
-  if (!isFree) {
-    const user = await getSignedInUser();
-    const scope = parseScope(`mock:${mockId}`);
-    const allowed = scope ? await hasAccess(user, scope) : false;
-    if (!allowed) {
-      return {
-        kind: "locked",
-        mockId,
-        level,
-        questionCount: mock.questions.length,
-        totalMinutes: totalMinutes(level),
-      };
-    }
-  }
+  const { user, access } = await resolveMockAccess(level, mockId);
+  if (!access.study) return { kind: "locked", mockId, level, signedIn: user !== null };
 
   const sanitized: MockQuestionItem[] = mock.questions.map((question) => ({
     position: question.position,
@@ -340,7 +324,7 @@ export async function loadMockExam(level: Level, mockId: string): Promise<MockEx
     mockId,
     level,
     totalMinutes: totalMinutes(level),
-    isFree,
+    access,
     parts: groupIntoParts(level, sanitized),
   };
 }
@@ -373,7 +357,15 @@ export type GradedMockExam = {
   mode: MockMode;
   score: MockScoreResult;
   review: MockQuestionReview[];
+  breakdown: BreakdownView;
 };
+
+function breakdownFor(visible: boolean, questions: readonly InternalMockQuestion[], review: readonly MockQuestionReview[]): BreakdownView {
+  return breakdownView(
+    visible,
+    questions.map((question, index) => ({ questionType: question.questionType, correct: review[index]?.correct ?? false })),
+  );
+}
 
 export async function gradeAndSaveMockExam(input: {
   level: Level;
@@ -386,10 +378,8 @@ export async function gradeAndSaveMockExam(input: {
   const mock = await loadInternalMock(input.level, input.mockId);
   if (!mock) return null;
 
-  const isFree = mock.questions.every((question) => question.isFree);
-  const user = !isFree || mock.source === "database" ? await getSignedInUser() : null;
-  const scope = parseScope(`mock:${input.mockId}`);
-  if (!isFree && (!scope || !(await hasAccess(user, scope)))) return null;
+  const { user, access } = await resolveMockAccess(input.level, input.mockId);
+  if (!access.study) return null;
 
   const service = mock.source === "database" && user ? createServiceClient() : null;
   const session = service && user && input.sessionId ? await loadOpenMockSession(user.id, input.mockId, input.sessionId) : null;
@@ -408,7 +398,6 @@ export async function gradeAndSaveMockExam(input: {
       position: question.position,
       questionId: question.id,
       section: question.section,
-      questionType: question.questionType,
       stem: question.stem,
       choices: question.choices,
       passage: question.passage,
@@ -425,9 +414,10 @@ export async function gradeAndSaveMockExam(input: {
     review.map((item) => ({ section: item.section, correct: item.correct })),
   );
   const submittedAt = new Date(now).toISOString();
+  const breakdown = breakdownFor(access.breakdown, mock.questions, review);
 
   if (!service || !user) {
-    return { sessionId: null, submittedAt, mode: input.mode, score, review };
+    return { sessionId: null, submittedAt, mode: input.mode, score, review, breakdown };
   }
 
   let persistedSessionId: string | null = null;
@@ -471,7 +461,7 @@ export async function gradeAndSaveMockExam(input: {
     }
   }
 
-  return { sessionId: persistedSessionId, submittedAt, mode: session?.mode ?? "study", score, review };
+  return { sessionId: persistedSessionId, submittedAt, mode: session?.mode ?? "study", score, review, breakdown };
 }
 
 export async function loadMockResult(
@@ -481,7 +471,7 @@ export async function loadMockResult(
   locale: Locale,
 ): Promise<MockResultDetail | null> {
   if (!/^[0-9a-f-]{36}$/i.test(sessionId)) return null;
-  const user = await getSignedInUser();
+  const { user, access } = await resolveMockAccess(level, mockId);
   const service = createServiceClient();
   if (!user || !service) return null;
 
@@ -514,7 +504,6 @@ export async function loadMockResult(
       position: question.position,
       questionId: question.id,
       section: question.section,
-      questionType: question.questionType,
       stem: question.stem,
       choices: question.choices,
       passage: question.passage,
@@ -533,5 +522,6 @@ export async function loadMockResult(
     mode: parseMockMode(session.mode),
     score: session.score as MockScoreResult,
     review,
+    breakdown: breakdownFor(access.breakdown, mock.questions, review),
   };
 }

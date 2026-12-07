@@ -719,7 +719,9 @@
     "next": "次の問題",
     "timeUp": "時間終了です。自動で提出しています…",
     "lockedTitle": "会員限定の模擬試験",
-    "lockedBody": "オールアクセスパスで全 {count} 問の模擬試験を解放できます。",
+    "lockedBody": "各レベルの第1回は無料です。オールアクセスパスで本模擬試験と無制限の本番モードを解放できます。",
+    "tryFreeMock": "無料模試 {id} を試す",
+    "signInLink": "パスをお持ちの方はログイン",
     "error": "提出できませんでした。もう一度お試しください。",
     "result": {
       "passed": "合格（推定）",
@@ -746,6 +748,7 @@
       "mode": "モード",
       "breakdownTitle": "失点しやすい問題",
       "breakdownBody": "正答率の低い大問から順に並べています。タップするとその科目を練習できます。",
+      "breakdownLockedBody": "この模擬試験では {count} 種類の公式出題形式を測定しました。オールアクセスパスを解放すると、大問別の正答率と弱点を確認できます。",
       "typeScore": "{correct} / {total}",
       "practiceSection": "{section}を練習"
     },
@@ -754,6 +757,14 @@
     "chooseBody": "どちらのモードも同じ問題、同じJLPT推定採点です。",
     "totalTime": "合計 {minutes} 分",
     "startError": "模擬試験を開始できませんでした。もう一度お試しください。",
+    "startDenied": "現在のプランではこのモードを開始できません。学習モードに切り替えるか、パスを解放してください。",
+    "examAccess": {
+      "freeLeft": "このレベルの無料本番モードは残り {remaining} / {total} 回です。",
+      "signInNote": "ログインすると各レベル {total} 回まで無料で本番モードを試せます。",
+      "signInCta": "ログインして本番モードへ",
+      "usedUpNote": "このレベルの無料本番モード（{total} 回）は使用済みです。学習モードは引き続き無料で利用できます。",
+      "unlockCta": "本番モードを無制限で解放"
+    },
     "elapsed": "経過時間",
     "partTimeLeft": "この科目の残り時間",
     "finishPart": "この科目を終える",

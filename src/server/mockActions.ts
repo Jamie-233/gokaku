@@ -1,13 +1,13 @@
 "use server";
 
 import { hasLocale } from "next-intl";
-import { parseScope } from "@/domain/access";
 import { parseLevel, type Level } from "@/domain/jlpt";
 import { totalMinutes } from "@/domain/jlptExam";
+import { canStartMode } from "@/domain/mockAccess";
 import { examAcceptsAnswers, parseMockMode, type MockMode } from "@/domain/mockMode";
 import { routing } from "@/i18n/routing";
 import { createServiceClient } from "./admin";
-import { getSignedInUser, hasAccess } from "./access";
+import { getSignedInUser } from "./access";
 import { gradeAndSaveMockExam, loadMockExam, loadOpenMockSession } from "./mockContent";
 
 const MOCK_ID_PATTERN = /^n[1-5]-[0-9]{2}$/;
@@ -20,6 +20,8 @@ export type MockSessionClock = {
   startedAt: number;
   serverNow: number;
 };
+
+export type MockSessionStart = { kind: "started"; clock: MockSessionClock } | { kind: "denied" } | { kind: "failed" };
 
 export type MockSessionResume = { kind: "open"; clock: MockSessionClock } | { kind: "closed" };
 
@@ -46,21 +48,20 @@ function parseAnswers(raw: unknown): Record<string, number> | null {
   return clean;
 }
 
-export async function startMockSession(rawLevel: unknown, rawMockId: unknown, rawMode: unknown): Promise<MockSessionClock | null> {
+export async function startMockSession(rawLevel: unknown, rawMockId: unknown, rawMode: unknown): Promise<MockSessionStart> {
   const target = parseMockTarget(rawLevel, rawMockId);
   const mode = parseMockMode(rawMode);
-  if (!target || !mode) return null;
+  if (!target || !mode) return { kind: "failed" };
   const now = Date.now();
-  const unrecorded = { sessionId: null, mode, startedAt: now, serverNow: now };
+  const unrecorded: MockSessionStart = { kind: "started", clock: { sessionId: null, mode, startedAt: now, serverNow: now } };
 
   const loaded = await loadMockExam(target.level, target.mockId);
-  if (loaded.kind !== "ready") return null;
+  if (loaded.kind === "notFound") return { kind: "failed" };
+  if (loaded.kind === "locked" || !canStartMode(loaded.access, mode)) return { kind: "denied" };
   if (loaded.source !== "database") return unrecorded;
 
   const user = await getSignedInUser();
   if (!user) return unrecorded;
-  const scope = parseScope(`mock:${target.mockId}`);
-  if (!loaded.isFree && (!scope || !(await hasAccess(user, scope)))) return null;
 
   const service = createServiceClient();
   if (!service) return unrecorded;
@@ -70,7 +71,10 @@ export async function startMockSession(rawLevel: unknown, rawMockId: unknown, ra
     .select("id, started_at")
     .single();
   if (!data?.id) return unrecorded;
-  return { sessionId: String(data.id), mode, startedAt: Date.parse(String(data.started_at)), serverNow: Date.now() };
+  return {
+    kind: "started",
+    clock: { sessionId: String(data.id), mode, startedAt: Date.parse(String(data.started_at)), serverNow: Date.now() },
+  };
 }
 
 export async function resumeMockSession(rawLevel: unknown, rawMockId: unknown, rawSessionId: unknown): Promise<MockSessionResume> {

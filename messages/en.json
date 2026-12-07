@@ -719,7 +719,9 @@
     "next": "Next",
     "timeUp": "Time is up — submitting your answers…",
     "lockedTitle": "Member mock exam",
-    "lockedBody": "Unlock this {count}-question timed mock exam with an all-access pass.",
+    "lockedBody": "Set 01 of every level is free. Unlock this mock exam and unlimited timed runs with an all-access pass.",
+    "tryFreeMock": "Try free mock {id}",
+    "signInLink": "Already have a pass? Sign in",
     "error": "Couldn't submit your exam. Please try again.",
     "result": {
       "passed": "Estimated Pass",
@@ -746,6 +748,7 @@
       "mode": "Mode",
       "breakdownTitle": "Where you lose points",
       "breakdownBody": "Question types from weakest to strongest. Tap one to practise that section.",
+      "breakdownLockedBody": "This mock covered {count} official question types. Unlock an all-access pass to see your accuracy by question type and jump straight to weak areas.",
       "typeScore": "{correct} / {total}",
       "practiceSection": "Practise {section}"
     },
@@ -754,6 +757,14 @@
     "chooseBody": "Both modes use the same questions and the same estimated JLPT scoring.",
     "totalTime": "{minutes} min in total",
     "startError": "Couldn't start the mock. Please try again.",
+    "startDenied": "This mode isn't available on your current plan. Switch to study mode or unlock a pass.",
+    "examAccess": {
+      "freeLeft": "{remaining} of {total} free exam run left for this level.",
+      "signInNote": "Sign in to get {total} free timed exam run per level.",
+      "signInCta": "Sign in for exam mode",
+      "usedUpNote": "You've used your {total} free exam run for this level. Study mode stays free, or unlock unlimited exam runs.",
+      "unlockCta": "Unlock unlimited exam mode"
+    },
     "elapsed": "Elapsed time",
     "partTimeLeft": "Time left in this part",
     "finishPart": "Finish part",
