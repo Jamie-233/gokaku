@@ -9,6 +9,7 @@ import { AudioPlayer } from "@/components/practice/AudioPlayer";
 import type { Level } from "@/domain/jlpt";
 import type { ExamPartKey } from "@/domain/jlptExam";
 import type { MockScoreResult } from "@/domain/jlptScore";
+import { canStartMode, type MockAccess } from "@/domain/mockAccess";
 import {
   examDeadline,
   examPartEndsAt,
@@ -17,6 +18,7 @@ import {
   type ExamProgress,
   type MockMode,
 } from "@/domain/mockMode";
+import type { BreakdownView } from "@/domain/questionTypeBreakdown";
 import { Link, useRouter } from "@/i18n/navigation";
 import { mockDraftKey, parseMockDraft, type MockDraft, type OnceAudioProgress } from "@/practice/mockDraft";
 import { useFurigana } from "@/practice/useLearner";
@@ -29,12 +31,13 @@ import { MockResultView } from "./MockResultView";
 type MockExamRunnerProps = {
   level: Level;
   mockId: string;
+  access: MockAccess;
   parts: MockPart[];
 };
 
 type Phase = "loading" | "choosing" | "running" | "result";
 
-type GradedResult = { score: MockScoreResult; review: MockQuestionReview[]; mode: MockMode };
+type GradedResult = { score: MockScoreResult; review: MockQuestionReview[]; mode: MockMode; breakdown: BreakdownView };
 
 type PartNotice = { part: ExamPartKey; next: ExamPartKey };
 
@@ -52,7 +55,7 @@ function formatClock(seconds: number): string {
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 
-export function MockExamRunner({ level, mockId, parts }: MockExamRunnerProps) {
+export function MockExamRunner({ level, mockId, access, parts }: MockExamRunnerProps) {
   const t = useTranslations("mock");
   const levelT = useTranslations("level");
   const practiceT = useTranslations("practice");
@@ -74,7 +77,7 @@ export function MockExamRunner({ level, mockId, parts }: MockExamRunnerProps) {
   const [now, setNow] = useState(0);
   const [mapOpen, setMapOpen] = useState(allQuestions.length <= MAP_AUTO_OPEN_LIMIT);
   const [startingMode, setStartingMode] = useState<MockMode | null>(null);
-  const [startFailed, setStartFailed] = useState(false);
+  const [startError, setStartError] = useState<"denied" | "failed" | null>(null);
   const [notice, setNotice] = useState<PartNotice | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -136,7 +139,7 @@ export function MockExamRunner({ level, mockId, parts }: MockExamRunnerProps) {
     }
     draftRef.current = null;
     setDraft(null);
-    setResult({ score: graded.score, review: graded.review, mode: graded.mode });
+    setResult({ score: graded.score, review: graded.review, mode: graded.mode, breakdown: graded.breakdown });
     setPhase("result");
   }, [level, mockId, locale, router, storageKey]);
 
@@ -201,14 +204,17 @@ export function MockExamRunner({ level, mockId, parts }: MockExamRunnerProps) {
       }
       await Promise.resolve();
       if (!active) return;
-      if (saved) begin(saved, Date.now());
-      else setPhase("choosing");
+      if (saved && canStartMode(access, saved.mode)) begin(saved, Date.now());
+      else {
+        if (saved) window.localStorage.removeItem(storageKey);
+        setPhase("choosing");
+      }
     };
     void restore();
     return () => {
       active = false;
     };
-  }, [allQuestions, begin, level, mockId, parts.length, storageKey]);
+  }, [access, allQuestions, begin, level, mockId, parts.length, storageKey]);
 
   useEffect(() => {
     if (phase !== "running") return;
@@ -222,13 +228,15 @@ export function MockExamRunner({ level, mockId, parts }: MockExamRunnerProps) {
 
   const start = async (mode: MockMode) => {
     setStartingMode(mode);
-    setStartFailed(false);
-    const clock = await startMockSession(level, mockId, mode);
+    setStartError(null);
+    const started = await startMockSession(level, mockId, mode);
     setStartingMode(null);
-    if (!clock) {
-      setStartFailed(true);
+    if (started.kind !== "started") {
+      setStartError(started.kind === "denied" ? "denied" : "failed");
+      if (started.kind === "denied") router.refresh();
       return;
     }
+    const { clock } = started;
     setNotice(null);
     begin(
       {
@@ -309,7 +317,18 @@ export function MockExamRunner({ level, mockId, parts }: MockExamRunnerProps) {
   }
 
   if (phase === "choosing") {
-    return <MockModePicker title={title} parts={parts} busy={startingMode} failed={startFailed} onChoose={(mode) => void start(mode)} />;
+    return (
+      <MockModePicker
+        level={level}
+        mockId={mockId}
+        title={title}
+        parts={parts}
+        examAccess={access.exam}
+        busy={startingMode}
+        error={startError}
+        onChoose={(mode) => void start(mode)}
+      />
+    );
   }
 
   if (phase === "result" && result) {
@@ -319,6 +338,7 @@ export function MockExamRunner({ level, mockId, parts }: MockExamRunnerProps) {
         mode={result.mode}
         score={result.score}
         review={result.review}
+        breakdown={result.breakdown}
         onRetake={() => {
           setResult(null);
           setPhase("choosing");

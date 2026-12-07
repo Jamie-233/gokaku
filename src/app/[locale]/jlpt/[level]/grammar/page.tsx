@@ -2,10 +2,14 @@ import { ChevronLeft } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { Faq } from "@/components/Faq";
 import { GrammarList } from "@/components/study/GrammarList";
 import { LEVELS, parseLevel } from "@/domain/jlpt";
 import { resolveLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
+import { grammarDefinedTermSet } from "@/seo/definedTermSet";
+import { grammarFaq } from "@/seo/jlptFaq";
+import { JsonLd } from "@/seo/JsonLd";
 import { pageMetadata } from "@/seo/metadata";
 import { loadGrammarDeck } from "@/server/studyContent";
 
@@ -35,14 +39,27 @@ export default async function LevelGrammarPage({
   const locale = await resolveLocale(params);
   const level = parseLevel((await params).level);
   if (!level) notFound();
-  const [t, levelT, deck] = await Promise.all([
+  const [t, levelT, seo, faq, deck, faqItems] = await Promise.all([
     getTranslations({ locale, namespace: "study" }),
     getTranslations({ locale, namespace: "level" }),
+    getTranslations({ locale, namespace: "seo.grammar" }),
+    getTranslations({ locale, namespace: "faq" }),
     loadGrammarDeck(level),
+    grammarFaq(locale, level),
   ]);
+  const name = level.toUpperCase();
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
+      <JsonLd
+        data={grammarDefinedTermSet({
+          locale,
+          level,
+          name: seo("title", { level: name }),
+          description: seo("description", { level: name }),
+          entries: deck.entries,
+        })}
+      />
       <header className="flex items-start gap-3">
         <Link
           href={`/jlpt/${level}`}
@@ -53,17 +70,26 @@ export default async function LevelGrammarPage({
         </Link>
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-            {t("grammarPageTitle", { level: level.toUpperCase() })}
+            {t("grammarPageTitle", { level: name })}
           </h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">{t("grammarPageDesc")}</p>
         </div>
       </header>
+      <section aria-labelledby="grammar-aeo-title" className="card flex flex-col gap-1.5 p-4 sm:p-5">
+        <h2 id="grammar-aeo-title" className="text-base font-bold tracking-tight text-[var(--text-primary)]">
+          {t("grammarAeoTitle", { level: name })}
+        </h2>
+        <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+          {t("grammarAeoAnswer", { level: name })}
+        </p>
+      </section>
       <GrammarList
         entries={deck.entries}
         initialProgress={deck.progress}
         lockedCount={deck.lockedCount}
         signedIn={deck.signedIn}
       />
+      <Faq title={faq("title")} items={faqItems} />
     </div>
   );
 }

@@ -254,7 +254,7 @@
     "membership": {
       "title": "メンバーシップ",
       "free": "無料プラン",
-      "freeBody": "アップグレードすると全問題と模擬試験が解放されます。",
+      "freeBody": "練習問題・解説・復活道場・模擬試験第1回は無料です。パスを購入すると、第2回・第3回、実戦モードの無制限利用、問題形式別の弱点分析が加わります。",
       "active": "有効なパス",
       "lifetime": "買い切りパス（永久会員）",
       "lifetimeBody": "すべての試験・問題を永久に利用できます。",
@@ -689,7 +689,12 @@
   "pricing": {
     "eyebrow": "オールアクセスパス",
     "title": "ひとつのパスで、すべての試験道場へ",
-    "description": "まずは無料で体験。いつでもアップグレードして全問題・解説・これから追加される試験を解放できます。",
+    "description": "練習問題・解説・復活道場はすべて無料です。パスを購入すると、模擬試験の第2回・第3回、実戦モードの無制限利用、問題形式別の弱点分析が加わります。",
+    "freeTitle": "パスなしで無料",
+    "freeItem1": "すべての練習問題と解説",
+    "freeItem2": "間違えた問題を復習する復活道場",
+    "freeItem3": "各レベルの模擬試験第1回（学習モード、ログイン不要）",
+    "freeItem4": "ログインすると各レベル1回の実戦モード",
     "badgePopular": "一番人気",
     "badgeEarlyBird": "早期割引",
     "earlyBirdRemaining": "残り枠 {claimed} / {limit} 申込済",
@@ -707,27 +712,27 @@
     "checkoutSuccess": "お支払いが完了しました。メンバーシップが有効になりました。",
     "checkoutCanceled": "決済はキャンセルされました。請求は発生していません。",
     "checkoutError": "決済画面を開けませんでした。もう一度お試しください。",
-    "note": "決済は Stripe により安全に処理されます（クレジットカード・Apple Pay・Google Pay 対応）。更新日時は日本時間（JST）で表示されます。",
+    "note": "決済は Stripe により安全に処理されます（クレジットカード・Apple Pay・Google Pay 対応）。月額・年額プランは解約するまで自動更新されます。更新日時は日本時間（JST）で表示されます。",
     "plans": {
       "monthly": {
         "name": "月額スプリント",
         "tagline": "試験直前1〜2ヶ月の短期集中に",
-        "feature1": "JLPT 全レベルの問題を無制限に演習",
-        "feature2": "復活道場のクラウド同期",
-        "feature3": "いつでもワンクリックで解約可能"
+        "feature1": "全レベルの模擬試験 第2回・第3回",
+        "feature2": "実戦モード無制限と問題形式別の弱点分析",
+        "feature3": "解約するまで毎月自動更新"
       },
       "annual": {
         "name": "年額プロ",
         "tagline": "基礎から N1 合格までじっくり対策",
         "feature1": "月額スプリントの全機能を含む",
-        "feature2": "長期学習で最もお得な料金",
-        "feature3": "今後追加される TOEIC・ITパスポート・英検道場も対象"
+        "feature2": "今後追加される TOEIC・ITパスポート・英検道場も対象",
+        "feature3": "解約するまで毎年自動更新"
       },
       "lifetime": {
         "name": "買い切りパス",
         "tagline": "一度の支払いで、すべての試験を永久に",
         "feature1": "現在および今後のすべての試験に永久アクセス",
-        "feature2": "月額・年額の自動課金なし",
+        "feature2": "一度の支払いのみ、自動更新なし",
         "feature3": "初期サポーター向けの特別価格"
       }
     }
@@ -747,7 +752,9 @@
     "next": "次の問題",
     "timeUp": "時間終了です。自動で提出しています…",
     "lockedTitle": "会員限定の模擬試験",
-    "lockedBody": "オールアクセスパスで全 {count} 問の模擬試験を解放できます。",
+    "lockedBody": "各レベルの第1回は無料です。オールアクセスパスで本模擬試験と無制限の実戦モードを解放できます。",
+    "tryFreeMock": "無料模試 {id} を試す",
+    "signInLink": "パスをお持ちの方はログイン",
     "error": "提出できませんでした。もう一度お試しください。",
     "result": {
       "passed": "合格（推定）",
@@ -774,6 +781,7 @@
       "mode": "モード",
       "breakdownTitle": "失点しやすい問題",
       "breakdownBody": "正答率の低い大問から順に並べています。タップするとその科目を練習できます。",
+      "breakdownLockedBody": "この模擬試験では {count} 種類の公式出題形式を測定しました。オールアクセスパスを解放すると、大問別の正答率と弱点を確認できます。",
       "typeScore": "{correct} / {total}",
       "practiceSection": "{section}を練習"
     },
@@ -782,6 +790,14 @@
     "chooseBody": "どちらのモードも同じ問題、同じJLPT推定採点です。",
     "totalTime": "合計 {minutes} 分",
     "startError": "模擬試験を開始できませんでした。もう一度お試しください。",
+    "startDenied": "現在のプランではこのモードを開始できません。学習モードに切り替えるか、パスを解放してください。",
+    "examAccess": {
+      "freeLeft": "このレベルの無料実戦モードは残り {remaining} / {total} 回です。",
+      "signInNote": "ログインすると各レベル {total} 回まで無料で実戦モードを試せます。",
+      "signInCta": "ログインして実戦モードへ",
+      "usedUpNote": "このレベルの無料実戦モード（{total} 回）は使用済みです。学習モードは引き続き無料で利用できます。",
+      "unlockCta": "実戦モードを無制限で解放"
+    },
     "elapsed": "経過時間",
     "partTimeLeft": "この科目の残り時間",
     "finishPart": "この科目を終える",
@@ -852,6 +868,10 @@
     "vocabPageDesc": "高頻度〜低頻度まで音声・品詞・使用場面・例文付きで収録。",
     "grammarPageTitle": "JLPT {level} オリジナル文法リスト",
     "grammarPageDesc": "接続・使用場面・オリジナル例文を頻度別に整理しています。",
+    "vocabAeoTitle": "JLPT {level}の単語とは？",
+    "vocabAeoAnswer": "JLPT {level}の単語は、言語知識（文字・語彙）で問われる重要な語彙です。gokaku.me では頻度別に読み・品詞・用法・例文・音声を整理しており、すべての項目を登録なしで無料で学習できます。",
+    "grammarAeoTitle": "JLPT {level}の文法とは？",
+    "grammarAeoAnswer": "JLPT {level}の文法は、言語知識（文法）で問われる文型や表現です。gokaku.me では接続・意味・使い分け・オリジナル例文を頻度別にまとめており、すべての項目を登録なしで無料で確認できます。",
     "modeFlashcard": "フラッシュカード",
     "modeList": "詳解リスト",
     "searchPlaceholder": "単語・読み・意味で検索…",
@@ -941,7 +961,7 @@
     "levelPassQ": "JLPT {level} の合格点は何点ですか？",
     "levelPassA": "総合得点が {max} 点中 {mark} 点以上で、さらにすべての得点区分で基準点以上が必要です：{sections}。",
     "levelFreeQ": "JLPT {level} の練習は無料でできますか？",
-    "levelFreeA": "はい。トップページの試し問題と「無料」の問題は登録なしで解けます。会員向けの問題と会員向けの模擬試験には通行証が必要です。ログインすると学習記録と間違えた問題がクラウドに保存されます。",
+    "levelFreeA": "はい。すべての練習問題と解説、復活道場、模擬試験第1回（学習モード）は登録なしで無料で使えます。ログインすると学習記録がクラウドに保存され、各レベル1回まで実戦モードを無料で受けられます。パスを購入すると、模擬試験の第2回・第3回、実戦モードの無制限利用、問題形式別の得点分析が使えます。",
     "scoringScaleQ": "JLPT はどのように採点されますか？",
     "scoringScaleA": "どのレベルも 0～180 点です。N1・N2・N3 は「言語知識」「読解」「聴解」の 3 つの得点区分（各 60 点）、N4・N5 は「言語知識・読解」（120 点）と「聴解」（60 点）の 2 つの得点区分です。",
     "scoringSectionalQ": "基準点とは何ですか？",
@@ -949,7 +969,23 @@
     "scoringMarksQ": "N1～N5 の合格点は何点ですか？",
     "scoringMarksA": "総合得点の合格点（180 点満点）：{marks}。基準点は 60 点の得点区分で 19 点、N4・N5 の 120 点の得点区分で 38 点です。",
     "scoringScaledQ": "JLPT の得点は正解数ですか？",
-    "scoringScaledA": "いいえ。公式の得点は尺度得点で、正解数そのものではありません。gokaku.me の模擬試験の得点は、得点区分ごとの正答率から出した推定値です。"
+    "scoringScaledA": "いいえ。公式の得点は尺度得点で、正解数そのものではありません。gokaku.me の模擬試験の得点は、得点区分ごとの正答率から出した推定値です。",
+    "vocabScopeQ": "JLPT {level} の公式単語リストはありますか？",
+    "vocabScopeA": "いいえ、JLPT 公式サイトでは {level} の語彙リストは公開されていません。gokaku.me では {level} の重要語彙を高・中・低頻度に整理し、読み・品詞・用法・例文・音声つきで学べます。",
+    "vocabStudyQ": "gokaku.me で JLPT {level} の単語をどう学習できますか？",
+    "vocabStudyA": "一覧表示と単語カードを切り替えて、頻度や習得状況で絞り込みながら単語・例文の音声を確認できます。ログインすると「学習中」「習得済み」の記録がクラウドに保存されます。",
+    "vocabScoreQ": "JLPT {level} の単語はどの得点区分に含まれますか？",
+    "vocabScoreA": "JLPT {level} の文字・語彙は「{section}」（満点 {sectionMax} 点・基準点 {sectionMark} 点）に含まれます。合格には各区分の基準点以上と、総合 {totalMax} 点中 {totalMark} 点以上が必要です。",
+    "vocabFreeQ": "JLPT {level} の単語帳は無料で使えますか？",
+    "vocabFreeA": "はい。JLPT {level} の単語はすべてログインなしで無料で学習できます。ログインすると習得状況がクラウドに同期されます。",
+    "grammarScopeQ": "JLPT {level} の公式文法リストはありますか？",
+    "grammarScopeA": "いいえ、JLPT 公式の出題文法リストは非公開です。この一覧では {level} の重要文型を頻度別に整理し、接続・用法のポイント・オリジナル例文・音声をまとめています。",
+    "grammarStudyQ": "gokaku.me で JLPT {level} の文法をどう復習できますか？",
+    "grammarStudyA": "接続と使い分けを確認しながらオリジナル例文の音声を聞き、頻度や習得状況で絞り込んで復習できます。ログインすると進捗がクラウドに保存されます。",
+    "grammarScoreQ": "JLPT {level} の文法はどの得点区分に含まれますか？",
+    "grammarScoreA": "JLPT {level} の文法は「{section}」（満点 {sectionMax} 点・基準点 {sectionMark} 点）に含まれます。すべての得点区分で基準点以上を取り、総合 {totalMax} 点中 {totalMark} 点以上で合格です。",
+    "grammarFreeQ": "JLPT {level} の文法一覧は無料で使えますか？",
+    "grammarFreeA": "はい。JLPT {level} の文法項目はすべて登録なしで無料で確認できます。ログインすると学習状況がクラウドに保存されます。"
   },
   "scoring": {
     "title": "JLPT の得点と合格点",

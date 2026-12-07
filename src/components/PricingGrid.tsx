@@ -12,6 +12,8 @@ export type MembershipSummary =
   | { kind: "lifetime"; hasCustomer: boolean }
   | { kind: "subscription"; expiresAt: string; hasCustomer: boolean };
 
+const FREE_ITEMS = ["freeItem1", "freeItem2", "freeItem3", "freeItem4"] as const;
+
 type PricingGridProps = {
   plans: readonly DisplayPlan[];
   live: boolean;
@@ -102,6 +104,20 @@ export function PricingGrid({
           {t("checkoutError")}
         </p>
       )}
+
+      <section className="card mx-auto flex w-full max-w-3xl flex-col gap-3 p-5">
+        <h2 className="text-lg font-extrabold tracking-tight">{t("freeTitle")}</h2>
+        <ul className="grid gap-2.5 text-sm text-[var(--text-secondary)] sm:grid-cols-2">
+          {FREE_ITEMS.map((key) => (
+            <li key={key} className="flex items-start gap-2.5">
+              <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-success-500/15 text-success-600 dark:text-success-500">
+                <Check className="size-3.5" strokeWidth={3} aria-hidden />
+              </span>
+              <span>{t(key)}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <div className="grid gap-5 md:grid-cols-3 md:items-stretch">
         {plans.map((plan) => {
