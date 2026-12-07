@@ -6,8 +6,8 @@ import en from "../../messages/en.json" with { type: "json" };
 import vi from "../../messages/vi.json" with { type: "json" };
 import zh from "../../messages/zh.json" with { type: "json" };
 import { CARD_COPY, SECTION_TAGS, VIDEO_COPY } from "./copy.ts";
-import { CAROUSEL_PLATFORMS, SLIDES, slidePath, videoPath } from "./files.ts";
-import type { CardQuestion, DailyPlan, VideoQuestion } from "./pick.ts";
+import { IMAGE_SETS, slidePath, videoPath, type ImageSet } from "./files.ts";
+import type { CardQuestion, DailyPlan, VideoPlan, VideoQuestion } from "./pick.ts";
 
 export const SITE_ORIGIN = "https://gokaku.me";
 
@@ -273,28 +273,40 @@ function captionSections(captions: readonly Caption[]): string[] {
   return lines;
 }
 
-export function captionsMarkdown(plan: DailyPlan): string {
+function imageList(question: CardQuestion, set: ImageSet): string {
+  return IMAGE_SETS[set].slides.map((slide) => slidePath(question.level, set, slide)).join("、");
+}
+
+function xThreadLine(question: CardQuestion, set: ImageSet, label: string): string {
+  return `- ${label}：Post 1 配 ${slidePath(question.level, set, "question")}；几小时后 Reply 配 ${slidePath(question.level, set, "answer")}`;
+}
+
+function videoSection(video: VideoPlan): string[] {
+  if (video.kind === "skipped") return ["## 听力短视频", "", `今天不发视频：${video.reason}`, ""];
+  const { question } = video.listening;
+  return [
+    `## 听力短视频 · JLPT ${levelTag(question)} · ${QUESTION_TYPES[question.questionType].name} · ${question.id}`,
+    "",
+    `- TikTok / YouTube Shorts / Instagram Reels：${videoPath(question.id)}`,
+    "",
+    ...captionSections(videoCaptions(question)),
+  ];
+}
+
+export function captionsMarkdown(plan: DailyPlan, video: VideoPlan): string {
   const lines = [`# 每日一题 ${plan.date}`, ""];
   for (const question of plan.cards) {
-    lines.push(`## JLPT ${levelTag(question)} · ${QUESTION_TYPES[question.questionType].name} · ${question.id}`, "");
-    for (const platform of CAROUSEL_PLATFORMS) {
-      lines.push(`- ${PLATFORM_HEADINGS[platform]}：${SLIDES.map((slide) => slidePath(question.level, platform, slide)).join("、")}`);
-    }
     lines.push(
-      `- X：${slidePath(question.level, "instagram", "question")}（Post 1），${slidePath(question.level, "instagram", "answer")}（Reply）`,
+      `## JLPT ${levelTag(question)} · ${QUESTION_TYPES[question.questionType].name} · ${question.id}`,
+      "",
+      `- 小红书（图文，按顺序上传）：${imageList(question, "xiaohongshu")}`,
+      `- Instagram（轮播，按顺序上传）：${imageList(question, "instagram")}`,
+      xThreadLine(question, "instagram", "X（en）"),
+      xThreadLine(question, "x-ja", "X（ja）"),
       "",
       ...captionSections(cardCaptions(question)),
     );
   }
-  if (plan.listening) {
-    const { question } = plan.listening;
-    lines.push(
-      `## 听力短视频 · JLPT ${levelTag(question)} · ${QUESTION_TYPES[question.questionType].name} · ${question.id}`,
-      "",
-      `- TikTok / YouTube Shorts / Instagram Reels：${videoPath(question.id)}`,
-      "",
-      ...captionSections(videoCaptions(question)),
-    );
-  }
+  lines.push(...videoSection(video));
   return lines.join("\n");
 }

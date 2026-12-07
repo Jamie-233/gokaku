@@ -2,6 +2,7 @@ import { audioObjectKey, parseAudioId } from "../audio/keys.ts";
 import { LEVELS, type Level } from "../domain/jlpt.ts";
 import type { Content, Passage, Question } from "../content/model.ts";
 import type { QuestionType } from "../content/questionTypes.ts";
+import { VIDEO_COPY } from "./copy.ts";
 
 export const CARD_TYPES = [
   "kanji_reading",
@@ -24,9 +25,11 @@ export type CardQuestion = Question & { questionType: CardType };
 
 export type VideoQuestion = Question & { questionType: VideoType };
 
-export type DailyListening = { question: VideoQuestion; audioKey: string };
+export type DailyListening = { question: VideoQuestion; audioKey: string; spokenPrompt: string | null };
 
-export type DailyPlan = { date: string; cards: CardQuestion[]; listening: DailyListening | null };
+export type DailyPlan = { date: string; cards: CardQuestion[] };
+
+export type VideoPlan = { kind: "ready"; listening: DailyListening } | { kind: "skipped"; reason: string };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -97,11 +100,20 @@ export function cardCandidates(content: Content, level: Level): CardQuestion[] {
   );
 }
 
-function listeningAudioId(question: Question, passages: ReadonlyMap<string, Passage>): string | null {
+function listeningAudioId(question: Question, passage: Passage | undefined): string | null {
   if (question.audioId) return question.audioId;
-  const passage = question.group ? passages.get(question.group.id) : undefined;
   if (!passage || !passage.isActive || passage.imageId !== null) return null;
   return passage.audioId ?? (passage.transcript ? passage.id : null);
+}
+
+const CHOICE_LINE = /^[1-4][.．、]/;
+
+export function firstSpokenLine(transcript: string): string | null {
+  const line = transcript
+    .split(/\r?\n/)
+    .map((raw) => raw.trim())
+    .find((raw) => raw !== "" && !raw.startsWith("（") && !raw.startsWith("(") && !CHOICE_LINE.test(raw) && !/[：:]$/.test(raw));
+  return line ?? null;
 }
 
 export function listeningCandidates(content: Content, levels: readonly Level[]): DailyListening[] {
@@ -110,10 +122,13 @@ export function listeningCandidates(content: Content, levels: readonly Level[]):
   return content.questions.flatMap((question) => {
     if (!levels.includes(question.level) || !isOneOf(VIDEO_TYPES, question.questionType) || !isPublic(question, paid)) return [];
     if (question.choices.length < 3 || question.choices.some((choice) => choice === "")) return [];
-    const audioId = listeningAudioId(question, passages);
+    const passage = question.group ? passages.get(question.group.id) : undefined;
+    const audioId = listeningAudioId(question, passage);
     const ref = audioId ? parseAudioId(audioId) : null;
     if (!ref) return [];
-    return [{ question: question as VideoQuestion, audioKey: audioObjectKey(ref) }];
+    const video = question as VideoQuestion;
+    const spokenPrompt = VIDEO_COPY[video.questionType].showsStem || !passage?.transcript ? null : firstSpokenLine(passage.transcript);
+    return [{ question: video, audioKey: audioObjectKey(ref), spokenPrompt }];
   });
 }
 
@@ -134,9 +149,9 @@ function pickCard(content: Content, level: Level, day: number): CardQuestion | n
   return rotate(pool, Math.floor(day / types.length));
 }
 
-function pickListening(content: Content, levels: readonly Level[], day: number): DailyListening | null {
-  const candidates = listeningCandidates(content, levels);
-  const levelsWithAudio = levels.filter((level) => candidates.some((item) => item.question.level === level));
+export function pickListening(candidates: readonly DailyListening[], date: string): DailyListening | null {
+  const day = dayNumber(date);
+  const levelsWithAudio = LEVELS.filter((level) => candidates.some((item) => item.question.level === level));
   if (levelsWithAudio.length === 0) return null;
   const level = rotate(levelsWithAudio, day);
   const pool = shuffled(
@@ -149,6 +164,5 @@ function pickListening(content: Content, levels: readonly Level[], day: number):
 
 export function planDaily(content: Content, date: string, levels: readonly Level[] = LEVELS): DailyPlan {
   const day = dayNumber(date);
-  const cards = levels.flatMap((level) => pickCard(content, level, day) ?? []);
-  return { date, cards, listening: pickListening(content, levels, day) };
+  return { date, cards: levels.flatMap((level) => pickCard(content, level, day) ?? []) };
 }

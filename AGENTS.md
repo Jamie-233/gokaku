@@ -122,4 +122,5 @@
 - `pnpm import:questions` — 把 `content/` 下的题目 upsert 到数据库
 - `pnpm build:mocks [--sets 3] [--check]` — 按官方构成从题库组出每级的模拟考试并写入 `mocks.csv`；`--check` 只报告每个题型还缺多少题
 - `pnpm blind:review sheet|grade --mock n3-01` — 生成不含答案的模拟考试答卷供盲答复核，或把盲答结果与答案对比
+- `pnpm social:daily [--date YYYY-MM-DD] [--level n3] [--out .social]` — 生成当天的社媒素材：小红书、Instagram、X 的题目图片，≤ 20 秒的听力短视频和各平台文案，写入 `.social/{日期}/`。需要 ffmpeg、Playwright Chromium、R2 凭据和网络（Google Fonts），用法和发布顺序见 `docs/SOCIAL_DAILY.md`
 - `pnpm generate:audio [--kind listening|reading|word|example] [--level n3] [ID ...] [--upload]` — 从数据库读取内容，用 Google Cloud Text-to-Speech（Chirp 3 HD）生成音频。默认写入 `.audio/` 供试听；`--upload` 只生成 R2 中缺失或脚本已变化的音频并上传。ID 可以是音频 ID（如 `N5-WORD-0001-EX1`）或词条/文章 ID（包含其例句）
