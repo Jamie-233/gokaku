@@ -1,14 +1,13 @@
 "use client";
 
-import { CheckCircle2, ChevronRight, Info, RotateCcw, Undo2, XCircle } from "lucide-react";
+import { CheckCircle2, ChevronRight, Info, Lock, RotateCcw, Undo2, XCircle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useMemo } from "react";
 import { Hanko } from "@/components/Hanko";
 import { Markup } from "@/components/Markup";
 import { ShareCardButton } from "@/components/ShareCardModal";
 import type { MockScoreResult } from "@/domain/jlptScore";
 import type { MockMode } from "@/domain/mockMode";
-import { breakdownByQuestionType } from "@/domain/questionTypeBreakdown";
+import type { BreakdownView } from "@/domain/questionTypeBreakdown";
 import { LANGUAGES } from "@/i18n/languages";
 import { Link } from "@/i18n/navigation";
 import type { MockQuestionReview } from "@/server/mockContent";
@@ -18,23 +17,17 @@ type MockResultViewProps = {
   mode: MockMode | null;
   score: MockScoreResult;
   review: MockQuestionReview[];
+  breakdown: BreakdownView;
   onRetake?: () => void;
 };
 
-export function MockResultView({ mockId, mode, score, review, onRetake }: MockResultViewProps) {
+export function MockResultView({ mockId, mode, score, review, breakdown, onRetake }: MockResultViewProps) {
   const t = useTranslations("mock.result");
   const mockT = useTranslations("mock");
   const practiceT = useTranslations("practice");
   const shareT = useTranslations("shareCard");
   const sectionsT = useTranslations("sections");
   const locale = useLocale();
-  const breakdown = useMemo(
-    () =>
-      breakdownByQuestionType(
-        review.flatMap((item) => (item.questionType ? [{ questionType: item.questionType, correct: item.correct }] : [])),
-      ),
-    [review],
-  );
   const levelName = score.level.toUpperCase();
   const mockLabel = mockId.toUpperCase();
 
@@ -159,7 +152,7 @@ export function MockResultView({ mockId, mode, score, review, onRetake }: MockRe
         </Link>
       </section>
 
-      {breakdown.length > 0 && (
+      {breakdown.kind === "full" && breakdown.rows.length > 0 && (
         <section aria-labelledby="breakdown-title" className="flex flex-col gap-3">
           <div className="flex flex-col gap-1">
             <h2 id="breakdown-title" className="text-xl font-extrabold">
@@ -168,7 +161,7 @@ export function MockResultView({ mockId, mode, score, review, onRetake }: MockRe
             <p className="text-sm text-[var(--text-secondary)]">{t("breakdownBody")}</p>
           </div>
           <ul className="card flex flex-col divide-y divide-[var(--border-subtle)] overflow-hidden p-0">
-            {breakdown.map((row) => {
+            {breakdown.rows.map((row) => {
               const ratio = row.correct / row.total;
               const sectionName = sectionsT(`${row.section}.name`);
               return (
@@ -210,6 +203,27 @@ export function MockResultView({ mockId, mode, score, review, onRetake }: MockRe
         </section>
       )}
 
+      {breakdown.kind === "teaser" && breakdown.typeCount > 0 && (
+        <section aria-labelledby="breakdown-title" className="card flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-1.5">
+            <h2 id="breakdown-title" className="inline-flex items-center gap-2 text-lg font-extrabold">
+              <Lock className="size-4 text-brand-500" aria-hidden />
+              {t("breakdownTitle")}
+            </h2>
+            <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+              {t("breakdownLockedBody", { count: breakdown.typeCount })}
+            </p>
+          </div>
+          <Link
+            href="/pricing"
+            className="pressable pop inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-2xl bg-brand-500 px-5 text-sm font-bold text-white"
+          >
+            <Lock className="size-4" aria-hidden />
+            {practiceT("unlockCta")}
+          </Link>
+        </section>
+      )}
+
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-extrabold">{t("reviewTitle")}</h2>
         <ul className="flex flex-col gap-3">
@@ -232,6 +246,14 @@ export function MockResultView({ mockId, mode, score, review, onRetake }: MockRe
                     {practiceT("passage")}
                   </summary>
                   <Markup text={item.passage} className="mt-2 block text-base leading-relaxed" />
+                </details>
+              )}
+              {item.transcript && (
+                <details className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3">
+                  <summary className="cursor-pointer text-xs font-bold text-[var(--text-secondary)]">
+                    {practiceT("transcript")}
+                  </summary>
+                  <Markup text={item.transcript} lang="ja" className="mt-2 block whitespace-pre-line font-jp text-sm leading-relaxed" />
                 </details>
               )}
               {item.stem && <Markup text={item.stem} className="block text-lg leading-relaxed font-medium" />}

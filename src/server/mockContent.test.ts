@@ -20,6 +20,7 @@ describe("mockContent", () => {
     const loaded = await loadMockExam("n5", "n5-01");
     expect(loaded.kind).toBe("ready");
     if (loaded.kind !== "ready") return;
+    expect(loaded.access).toEqual({ study: true, exam: { kind: "signIn", total: 1 }, breakdown: false });
     const questions = loaded.parts.flatMap((part) => part.questions);
     expect(questions).toHaveLength(10);
     for (const question of questions) {
@@ -56,6 +57,10 @@ describe("mockContent", () => {
     expect(graded!.review).toHaveLength(10);
     expect(graded!.review.every((item) => item.correct)).toBe(true);
     expect(graded!.mode).toBe("exam");
-    expect(graded!.review.every((item) => item.questionType !== null)).toBe(true);
+    expect(graded!.review.every((item) => !("questionType" in item))).toBe(true);
+    expect(graded!.breakdown.kind).toBe("teaser");
+    if (graded!.breakdown.kind === "teaser") {
+      expect(graded!.breakdown.typeCount).toBeGreaterThan(0);
+    }
   });
 });

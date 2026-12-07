@@ -2,10 +2,14 @@ import { ChevronLeft } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { Faq } from "@/components/Faq";
 import { VocabDeck } from "@/components/study/VocabDeck";
 import { LEVELS, parseLevel } from "@/domain/jlpt";
 import { resolveLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
+import { vocabDefinedTermSet } from "@/seo/definedTermSet";
+import { vocabFaq } from "@/seo/jlptFaq";
+import { JsonLd } from "@/seo/JsonLd";
 import { pageMetadata } from "@/seo/metadata";
 import { loadVocabDeck } from "@/server/studyContent";
 
@@ -35,14 +39,27 @@ export default async function LevelVocabPage({
   const locale = await resolveLocale(params);
   const level = parseLevel((await params).level);
   if (!level) notFound();
-  const [t, levelT, deck] = await Promise.all([
+  const [t, levelT, seo, faq, deck, faqItems] = await Promise.all([
     getTranslations({ locale, namespace: "study" }),
     getTranslations({ locale, namespace: "level" }),
+    getTranslations({ locale, namespace: "seo.vocab" }),
+    getTranslations({ locale, namespace: "faq" }),
     loadVocabDeck(level),
+    vocabFaq(locale, level),
   ]);
+  const name = level.toUpperCase();
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
+      <JsonLd
+        data={vocabDefinedTermSet({
+          locale,
+          level,
+          name: seo("title", { level: name }),
+          description: seo("description", { level: name }),
+          entries: deck.entries,
+        })}
+      />
       <header className="flex items-start gap-3">
         <Link
           href={`/jlpt/${level}`}
@@ -53,17 +70,26 @@ export default async function LevelVocabPage({
         </Link>
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-            {t("vocabPageTitle", { level: level.toUpperCase() })}
+            {t("vocabPageTitle", { level: name })}
           </h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">{t("vocabPageDesc")}</p>
         </div>
       </header>
+      <section aria-labelledby="vocab-aeo-title" className="card flex flex-col gap-1.5 p-4 sm:p-5">
+        <h2 id="vocab-aeo-title" className="text-base font-bold tracking-tight text-[var(--text-primary)]">
+          {t("vocabAeoTitle", { level: name })}
+        </h2>
+        <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+          {t("vocabAeoAnswer", { level: name })}
+        </p>
+      </section>
       <VocabDeck
         entries={deck.entries}
         initialProgress={deck.progress}
         lockedCount={deck.lockedCount}
         signedIn={deck.signedIn}
       />
+      <Faq title={faq("title")} items={faqItems} />
     </div>
   );
 }

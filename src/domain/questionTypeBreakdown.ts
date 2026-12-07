@@ -34,3 +34,16 @@ export function breakdownByQuestionType(
       (OFFICIAL_ORDER.get(a.type) ?? 0) - (OFFICIAL_ORDER.get(b.type) ?? 0),
   );
 }
+
+export type BreakdownView =
+  | { kind: "full"; rows: QuestionTypeResult[] }
+  | { kind: "teaser"; typeCount: number };
+
+export function breakdownView(
+  visible: boolean,
+  items: readonly { questionType: QuestionType | null; correct: boolean }[],
+): BreakdownView {
+  const typed = items.flatMap((item) => (item.questionType ? [{ questionType: item.questionType, correct: item.correct }] : []));
+  if (visible) return { kind: "full", rows: breakdownByQuestionType(typed) };
+  return { kind: "teaser", typeCount: new Set(typed.map((item) => item.questionType)).size };
+}

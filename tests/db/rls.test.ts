@@ -364,3 +364,55 @@ describe("content constraints", () => {
     expect(afterChange).toBeGreaterThan(initial);
   });
 });
+
+describe("free_exam_runs", () => {
+  const claim = "insert into public.free_exam_runs (user_id, level) values ($1, $2) on conflict do nothing returning user_id";
+
+  it("lets the service role claim one free exam run per user and level", async () => {
+    const claimed = await asRole(db, "service_role", null, async (tx) => {
+      const results = [];
+      for (const [user, level] of [
+        [userA, "n5"],
+        [userA, "n5"],
+        [userA, "n4"],
+        [userB, "n5"],
+      ]) {
+        results.push((await tx.query(claim, [user, level])).rows.length);
+      }
+      return results;
+    });
+    expect(claimed).toEqual([1, 0, 1, 1]);
+  });
+
+  it("rejects a second plain insert for the same user and level", async () => {
+    await expect(
+      asRole(db, "service_role", null, async (tx) => {
+        await tx.query("insert into public.free_exam_runs (user_id, level) values ($1, 'n5')", [userA]);
+        await tx.query("insert into public.free_exam_runs (user_id, level) values ($1, 'n5')", [userA]);
+      }),
+    ).rejects.toMatchObject({ code: "23505" });
+  });
+
+  it.each([
+    ["anon", null],
+    ["authenticated", userA],
+  ] as const)("is closed to %s", async (role, userId) => {
+    await expect(asRole(db, role, userId, (tx) => tx.query("select * from public.free_exam_runs"))).rejects.toMatchObject(
+      insufficientPrivilege,
+    );
+    await expect(asRole(db, role, userId, (tx) => tx.query(claim, [userA, "n3"]))).rejects.toMatchObject(insufficientPrivilege);
+  });
+
+  it("has row level security enabled", async () => {
+    const { rows } = await db.query<{ relrowsecurity: boolean }>(
+      "select relrowsecurity from pg_class where oid = 'public.free_exam_runs'::regclass",
+    );
+    expect(rows[0].relrowsecurity).toBe(true);
+  });
+
+  it("cannot be deleted by the service role", async () => {
+    await expect(asRole(db, "service_role", null, (tx) => tx.query("delete from public.free_exam_runs"))).rejects.toMatchObject(
+      insufficientPrivilege,
+    );
+  });
+});
