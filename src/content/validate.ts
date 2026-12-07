@@ -1,6 +1,9 @@
 import type { Content, ContentError, ContentSnapshot } from "./model.ts";
 import { loadContent } from "./model.ts";
 import { audioObjectKey, parseAudioId } from "../audio/keys.ts";
+import { listeningSegments, readingSegments } from "../audio/script.ts";
+import { EXAM_BLUEPRINT } from "./examBlueprint.ts";
+import { checkMockComposition, type Blueprint } from "./mockComposition.ts";
 
 export type AssetKey = { key: string; file: string; row: number; column: "audio_id" | "image_id" };
 
@@ -32,6 +35,19 @@ function crossCheck(content: Content): ContentError[] {
         column: "audio_id",
         code: "invalid_value",
         message: `audio_id ${record.audioId} must look like N3-LIS-0001 or N3-LIS-G001`,
+      });
+    }
+  }
+
+  for (const passage of content.passages) {
+    if (!passage.isActive) continue;
+    const script = passage.transcript !== null ? listeningSegments(passage.transcript, passage.level) : passage.body !== null ? readingSegments(passage.body) : null;
+    if (script !== null && !script.ok) {
+      errors.push({
+        ...passage.source,
+        column: passage.transcript !== null ? "transcript" : "body",
+        code: "audio_script",
+        message: `${passage.id} cannot be turned into audio: ${script.message}`,
       });
     }
   }
@@ -116,22 +132,6 @@ function baseCheck(content: Content, base: Content): ContentError[] {
       });
     }
   }
-  const countPositions = (entries: Content["mockEntries"]) =>
-    entries.reduce((counts, entry) => counts.set(entry.mockId, (counts.get(entry.mockId) ?? 0) + 1), new Map<string, number>());
-  const currentCounts = countPositions(content.mockEntries);
-  for (const [mockId, baseCount] of countPositions(base.mockEntries)) {
-    const currentCount = currentCounts.get(mockId) ?? 0;
-    if (currentCount < baseCount) {
-      const file = base.mockEntries.find((entry) => entry.mockId === mockId)!.source.file;
-      errors.push({
-        file,
-        row: null,
-        column: "position",
-        code: "removed_mock_position",
-        message: `${mockId} had ${baseCount} positions and now has ${currentCount}; positions cannot be removed`,
-      });
-    }
-  }
   return errors;
 }
 
@@ -169,10 +169,11 @@ export async function checkAssets(content: Content, store: AssetStore): Promise<
 export function validateContent(
   snapshot: ContentSnapshot,
   baseSnapshot: ContentSnapshot | null = null,
+  blueprint: Blueprint | null = EXAM_BLUEPRINT,
 ): { content: Content; errors: ContentError[] } {
   const { content, errors } = loadContent(snapshot);
   if (errors.length > 0) return { content, errors };
-  const allErrors = crossCheck(content);
+  const allErrors = [...crossCheck(content), ...(blueprint === null ? [] : checkMockComposition(content, blueprint))];
   if (baseSnapshot) {
     allErrors.push(...baseCheck(content, loadContent(baseSnapshot).content));
   }

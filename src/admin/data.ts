@@ -262,7 +262,7 @@ export async function loadSocialQuestions(): Promise<SocialQuestion[]> {
     }
   }
 
-  const { content } = validateContent(await readWorkingSnapshot(path.join(process.cwd(), "samples")));
+  const { content } = validateContent(await readWorkingSnapshot(path.join(process.cwd(), "samples")), null, null);
   const passages = new Map(content.passages.map((p) => [p.id, p]));
   return content.questions
     .filter((q) => q.isActive)

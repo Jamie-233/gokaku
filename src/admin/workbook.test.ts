@@ -11,7 +11,7 @@ describe("convertWorkbookToSnapshot", () => {
           rows: [
             ["文章编号", "级别", "类型", "正文", "音频文件名", "听力原文"],
             ["N3-REA-G001", "N3", "REA", "短い文章です。", "", ""],
-            ["N3-LIS-G001", "N3", "LIS", "", "N3-LIS-G001.mp3", "駅のホームで話しています。"],
+            ["N3-LIS-G001", "N3", "LIS", "", "N3-LIS-G001.mp3", "ナレーター：駅のホームで話しています。"],
           ],
         },
         {
@@ -56,11 +56,13 @@ describe("convertWorkbookToSnapshot", () => {
         ...result.snapshot,
         ["content/jlpt/n2/passages.csv", "id,body,audio_id,image_id,is_active,transcript\nN2-REA-G001,文章Aと文章B。,,,true,"],
       ]),
+      null,
+      null,
     );
     expect(validated.errors).toEqual([]);
     expect(validated.content.questions).toHaveLength(3);
     expect(validated.content.questions.find((q) => q.id === "N2-REA-0001")?.questionType).toBe("integrated_reading");
-    expect(validated.content.passages.find((p) => p.id === "N3-LIS-G001")?.transcript).toBe("駅のホームで話しています。");
+    expect(validated.content.passages.find((p) => p.id === "N3-LIS-G001")?.transcript).toBe("ナレーター：駅のホームで話しています。");
     expect(validated.content.mockEntries).toHaveLength(2);
   });
 

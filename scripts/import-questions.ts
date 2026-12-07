@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { planImport, runImport, type ImportWriter } from "../src/content/importPlan.ts";
+import { planImport, runImport, supabaseImportWriter } from "../src/content/importPlan.ts";
 import { formatError, validateContent } from "../src/content/validate.ts";
 import { readWorkingSnapshot } from "../src/content/snapshotFs.ts";
 
@@ -18,13 +18,8 @@ if (errors.length > 0) {
 }
 
 const supabase = createClient(url, serviceRoleKey, { auth: { persistSession: false } });
-const writer: ImportWriter = {
-  async upsert({ table, onConflict, rows }) {
-    const { error } = await supabase.from(table).upsert(rows, { onConflict });
-    if (error) throw new Error(`upsert into ${table} failed: ${error.message}`);
-  },
-};
+const writer = supabaseImportWriter(supabase);
 
 const steps = planImport(content);
 await runImport(steps, writer);
-console.log(steps.map((step) => `${step.table}: ${step.rows.length}`).join(", "));
+console.log(steps.map((step) => (step.kind === "upsert" ? `${step.table}: ${step.rows.length}` : `${step.mockId}: ${step.questionIds.length}`)).join(", "));

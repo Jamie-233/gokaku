@@ -31,7 +31,8 @@ export type ContentErrorCode =
   | "mock_duplicate_question"
   | "missing_question"
   | "removed_id"
-  | "removed_mock_position"
+  | "mock_composition"
+  | "audio_script"
   | "missing_asset"
   | "asset_check_unavailable";
 
@@ -138,6 +139,8 @@ const MOCK_COLUMNS: Columns<"mock_id" | "position" | "question_id"> = {
   required: ["mock_id", "position", "question_id"],
   optional: [],
 };
+
+const UNDERLINED_TYPES: ReadonlySet<QuestionType> = new Set(["kanji_reading", "orthography", "paraphrase", "usage"]);
 
 const SECTION_FILES = { voc: "VOC", gra: "GRA", rea: "REA", lis: "LIS" } as const satisfies Record<string, Section>;
 
@@ -290,14 +293,7 @@ function readQuestion(
   let questionType: QuestionType | null = null;
   if (rawType !== null) {
     questionType = parseQuestionType(rawType);
-    if (reader.check("question_type", questionType !== null, "unknown_question_type", `unknown question_type ${rawType}`) && questionType) {
-      reader.check(
-        "question_type",
-        questionTypeAllows(questionType, level, section),
-        "question_type_not_allowed",
-        `${rawType} is not used in ${level.toUpperCase()} ${section}`,
-      );
-    }
+    reader.check("question_type", questionType !== null, "unknown_question_type", `unknown question_type ${rawType}`);
   }
 
   const groupId = reader.optional("group_id");
@@ -308,6 +304,9 @@ function readQuestion(
   if (section === "REA") reader.check("group_id", groupId !== null, "required", "reading questions need group_id");
 
   const stem = reader.text("stem", section !== "LIS") ?? "";
+  if (questionType !== null && UNDERLINED_TYPES.has(questionType)) {
+    reader.check("stem", stem.includes("[["), "markup", `${questionType} stems must mark the tested word with [[ ]]`);
+  }
   const choiceColumns = ["choice_1", "choice_2", "choice_3", "choice_4"] as const;
   const choices = choiceColumns.map((column, index) => reader.text(column, index < 3));
   const filledChoices = choices.filter((choice): choice is string => choice !== null);
@@ -329,6 +328,14 @@ function readQuestion(
   }
   const isFree = reader.boolean("is_free");
   const isActive = reader.boolean("is_active");
+  if (questionType !== null && isActive === true) {
+    reader.check(
+      "question_type",
+      questionTypeAllows(questionType, level, section),
+      "question_type_not_allowed",
+      `${questionType} is not part of the official ${level.toUpperCase()} ${section} composition; set is_active to false to keep it`,
+    );
+  }
   const rawTags = reader.optional("tags");
   const tags = rawTags
     ? [...new Set(rawTags.split(/[,，、|;；]/).map((item) => item.trim()).filter(Boolean))]
