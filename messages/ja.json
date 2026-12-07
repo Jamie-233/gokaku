@@ -742,12 +742,52 @@
         "reading": "読解",
         "languageReading": "言語知識・読解",
         "listening": "聴解"
+      },
+      "mode": "モード",
+      "breakdownTitle": "失点しやすい問題",
+      "breakdownBody": "正答率の低い大問から順に並べています。タップするとその科目を練習できます。",
+      "typeScore": "{correct} / {total}",
+      "practiceSection": "{section}を練習"
+    },
+    "questionMap": "問題番号",
+    "chooseTitle": "受験モードを選んでください",
+    "chooseBody": "どちらのモードも同じ問題、同じJLPT推定採点です。",
+    "totalTime": "合計 {minutes} 分",
+    "startError": "模擬試験を開始できませんでした。もう一度お試しください。",
+    "elapsed": "経過時間",
+    "partTimeLeft": "この科目の残り時間",
+    "finishPart": "この科目を終える",
+    "confirmFinishPart": "{part}を終えますか？終えた科目には戻れません。",
+    "confirmFinishExam": "試験を提出しますか？提出後は解答を変更できません。",
+    "confirmUnansweredCount": "{count, plural, =0 {すべての問題に解答済みです。} other {未解答の問題が#問あります。}}",
+    "partTimeUp": "{part}の時間が終了しました。次は{next}です。",
+    "partDone": "終了",
+    "partLocked": "前の科目が終わると始まります",
+    "modes": {
+      "study": {
+        "name": "学習モード",
+        "summary": "自分のペースで学ぶ。",
+        "pointTime": "制限時間なし。経過時間を表示します",
+        "pointNav": "すべての科目を自由に行き来できます",
+        "pointAudio": "音声は一時停止・シーク・再再生・速度変更ができます",
+        "start": "学習モードで始める"
+      },
+      "exam": {
+        "name": "実戦モード",
+        "summary": "本番と同じ条件で実力を測る。",
+        "pointTime": "科目ごとに公式の試験時間があります",
+        "pointNav": "終えた科目には戻れず、最後に自動で提出されます",
+        "pointAudio": "聴解の音声は一度だけ流れ、止めたり戻したりできません",
+        "start": "実戦モードで始める"
       }
     },
-    "modeTimed": "本番モード",
-    "modeStudy": "学習モード",
-    "untimed": "時間無制限",
-    "questionMap": "問題番号"
+    "examAudio": {
+      "play": "音声を再生",
+      "resume": "音声を続ける",
+      "playing": "再生中…",
+      "played": "音声は終了しました",
+      "onceNote": "本番と同じく一度だけ流れます。"
+    }
   },
   "shareCard": {
     "button": "スコアカードを共有",

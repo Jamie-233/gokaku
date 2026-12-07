@@ -12,7 +12,7 @@ function formatTime(seconds: number): string {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
 }
 
-function parseSpokenLines(raw: string | null | undefined): string[] {
+export function parseSpokenLines(raw: string | null | undefined): string[] {
   if (!raw) return [];
   return raw
     .split(/\r?\n/)
@@ -34,7 +34,7 @@ export function AudioPlayer({
 }: {
   audioId: string;
   audioScript?: string | null;
-  variant?: "practice" | "mock" | "reading";
+  variant?: "practice" | "reading";
 }) {
   const t = useTranslations("audio");
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -44,8 +44,7 @@ export function AudioPlayer({
   const [playing, setPlaying] = useState(false);
   const [current, setCurrent] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [preferredRate] = usePlaybackRate();
-  const rate = variant === "mock" ? 1 : preferredRate;
+  const [rate] = usePlaybackRate();
   const [mode, setMode] = useState<"audio" | "tts" | "unavailable">("audio");
   const [ttsLine, setTtsLine] = useState(0);
 
@@ -246,7 +245,7 @@ export function AudioPlayer({
           </>
         )}
       </div>
-      {variant !== "mock" && <PlaybackRateButton />}
+      <PlaybackRateButton />
       <button
         type="button"
         onClick={replay}

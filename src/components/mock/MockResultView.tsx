@@ -1,28 +1,40 @@
 "use client";
 
-import { CheckCircle2, Info, RotateCcw, Undo2, XCircle } from "lucide-react";
+import { CheckCircle2, ChevronRight, Info, RotateCcw, Undo2, XCircle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { useMemo } from "react";
 import { Hanko } from "@/components/Hanko";
 import { Markup } from "@/components/Markup";
 import { ShareCardButton } from "@/components/ShareCardModal";
 import type { MockScoreResult } from "@/domain/jlptScore";
+import type { MockMode } from "@/domain/mockMode";
+import { breakdownByQuestionType } from "@/domain/questionTypeBreakdown";
 import { LANGUAGES } from "@/i18n/languages";
 import { Link } from "@/i18n/navigation";
 import type { MockQuestionReview } from "@/server/mockContent";
 
 type MockResultViewProps = {
   mockId: string;
+  mode: MockMode | null;
   score: MockScoreResult;
   review: MockQuestionReview[];
   onRetake?: () => void;
 };
 
-export function MockResultView({ mockId, score, review, onRetake }: MockResultViewProps) {
+export function MockResultView({ mockId, mode, score, review, onRetake }: MockResultViewProps) {
   const t = useTranslations("mock.result");
   const mockT = useTranslations("mock");
   const practiceT = useTranslations("practice");
   const shareT = useTranslations("shareCard");
+  const sectionsT = useTranslations("sections");
   const locale = useLocale();
+  const breakdown = useMemo(
+    () =>
+      breakdownByQuestionType(
+        review.flatMap((item) => (item.questionType ? [{ questionType: item.questionType, correct: item.correct }] : [])),
+      ),
+    [review],
+  );
   const levelName = score.level.toUpperCase();
   const mockLabel = mockId.toUpperCase();
 
@@ -43,9 +55,16 @@ export function MockResultView({ mockId, score, review, onRetake }: MockResultVi
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <section className="card flex flex-col items-center gap-5 p-6 text-center sm:p-8">
-        <span className="rounded-full border border-[var(--border-strong)] bg-[var(--highlight-bg)] px-3 py-1 text-xs font-extrabold text-[var(--highlight-text)]">
-          {t("estimatedBadge")}
-        </span>
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <span className="rounded-full border border-[var(--border-strong)] bg-[var(--highlight-bg)] px-3 py-1 text-xs font-extrabold text-[var(--highlight-text)]">
+            {t("estimatedBadge")}
+          </span>
+          {mode && (
+            <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-1 text-xs font-extrabold text-[var(--text-secondary)]">
+              {t("mode")}: {mockT(`modes.${mode}.name`)}
+            </span>
+          )}
+        </div>
         <div className="flex items-center gap-4">
           <Hanko mood={score.passed ? "cheer" : "neutral"} className="size-20 shrink-0 animate-float" />
           <div className="text-start">
@@ -139,6 +158,57 @@ export function MockResultView({ mockId, score, review, onRetake }: MockResultVi
           {t("backToLevel", { level: levelName })}
         </Link>
       </section>
+
+      {breakdown.length > 0 && (
+        <section aria-labelledby="breakdown-title" className="flex flex-col gap-3">
+          <div className="flex flex-col gap-1">
+            <h2 id="breakdown-title" className="text-xl font-extrabold">
+              {t("breakdownTitle")}
+            </h2>
+            <p className="text-sm text-[var(--text-secondary)]">{t("breakdownBody")}</p>
+          </div>
+          <ul className="card flex flex-col divide-y divide-[var(--border-subtle)] overflow-hidden p-0">
+            {breakdown.map((row) => {
+              const ratio = row.correct / row.total;
+              const sectionName = sectionsT(`${row.section}.name`);
+              return (
+                <li key={row.type}>
+                  <Link
+                    href={`/jlpt/${score.level}/practice/${row.section.toLowerCase()}`}
+                    aria-label={`${row.name} · ${t("typeScore", { correct: row.correct, total: row.total })} · ${t("practiceSection", { section: sectionName })}`}
+                    className="flex min-h-16 items-center gap-3 px-4 py-3 hover:bg-[var(--surface-subtle)]"
+                  >
+                    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="truncate font-bold" lang="ja">
+                          {row.name}
+                        </span>
+                        <span
+                          className={`shrink-0 text-sm font-extrabold tabular-nums ${
+                            row.correct === row.total ? "text-success-600 dark:text-success-500" : "text-brand-500"
+                          }`}
+                        >
+                          {t("typeScore", { correct: row.correct, total: row.total })}
+                        </span>
+                      </div>
+                      <div className="h-2 overflow-hidden rounded-full bg-[var(--surface-subtle)]">
+                        <div
+                          className={`h-full ${row.correct === row.total ? "bg-success-500" : "bg-brand-500"}`}
+                          style={{ width: `${ratio * 100}%` }}
+                        />
+                      </div>
+                      <span className="text-xs font-semibold text-[var(--text-muted)]">
+                        {t("practiceSection", { section: sectionName })}
+                      </span>
+                    </div>
+                    <ChevronRight className="size-5 shrink-0 text-[var(--text-muted)]" aria-hidden />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-extrabold">{t("reviewTitle")}</h2>

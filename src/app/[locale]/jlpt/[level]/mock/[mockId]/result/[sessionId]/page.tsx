@@ -22,5 +22,5 @@ export default async function MockResultPage({
   const detail = await loadMockResult(level, mockId, sessionId, locale);
   if (!detail) notFound();
 
-  return <MockResultView mockId={detail.mockId} score={detail.score} review={detail.review} />;
+  return <MockResultView mockId={detail.mockId} mode={detail.mode} score={detail.score} review={detail.review} />;
 }

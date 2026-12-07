@@ -11,13 +11,15 @@ test("takes sample N5 mock exam, sees estimated score, and opens share score car
   await expect(page).toHaveURL(/\/jlpt\/n5\/mock\/n5-01$/);
 
   const lockedHeading = page.getByRole("heading", { level: 1, name: en.mock.lockedTitle });
-  const q1Indicator = page.getByText(/Q1 \/ \d+/);
-  await expect(q1Indicator.or(lockedHeading)).toBeVisible();
+  const chooseHeading = page.getByRole("heading", { level: 1, name: en.mock.chooseTitle });
+  await expect(chooseHeading.or(lockedHeading)).toBeVisible();
 
-  if (await q1Indicator.isVisible()) {
+  if (await chooseHeading.isVisible()) {
+    await page.getByRole("button", { name: en.mock.modes.study.start }).click();
+    await expect(page.getByText(/^Q1 \/ \d+ · /)).toBeVisible();
     await page.getByRole("button", { name: /^1\s/ }).click();
-    await page.getByRole("button", { name: en.mock.next }).click();
-    await expect(page.getByText(/Q2 \/ \d+/)).toBeVisible();
+    await page.getByRole("button", { name: en.mock.next, exact: true }).click();
+    await expect(page.getByText(/^Q2 \/ \d+ · /)).toBeVisible();
 
     await page.getByRole("button", { name: en.mock.submit }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
@@ -25,6 +27,8 @@ test("takes sample N5 mock exam, sees estimated score, and opens share score car
 
     await expect(page.getByText(en.mock.result.estimatedBadge)).toBeVisible();
     await expect(page.getByText(en.mock.result.reviewTitle)).toBeVisible();
+    await expect(page.getByText(`${en.mock.result.mode}: ${en.mock.modes.study.name}`)).toBeVisible();
+    await expect(page.getByRole("heading", { name: en.mock.result.breakdownTitle })).toBeVisible();
 
     await page.getByRole("button", { name: en.shareCard.button }).click();
     await expect(page.getByRole("dialog", { name: en.shareCard.title })).toBeVisible();

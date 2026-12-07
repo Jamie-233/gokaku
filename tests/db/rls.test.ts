@@ -212,6 +212,33 @@ describe("service_role", () => {
     expect(written).toBe("admin");
   });
 
+  it("records the mock mode and exam checkpoint answers on a session", async () => {
+    const saved = await asRole(db, "service_role", null, async (tx) => {
+      const session = await tx.query<{ id: string }>(
+        "insert into public.mock_sessions (user_id, mock_id, mode) values ($1, 'n5-01', 'exam') returning id",
+        [userA],
+      );
+      await tx.query("update public.mock_sessions set checkpoint_answers = $2 where id = $1", [
+        session.rows[0].id,
+        JSON.stringify({ "N5-REA-0001": 2 }),
+      ]);
+      const { rows } = await tx.query<{ mode: string; checkpoint_answers: unknown }>(
+        "select mode, checkpoint_answers from public.mock_sessions where id = $1",
+        [session.rows[0].id],
+      );
+      return rows[0];
+    });
+    expect(saved).toEqual({ mode: "exam", checkpoint_answers: { "N5-REA-0001": 2 } });
+  });
+
+  it("rejects unknown mock modes", async () => {
+    await expect(
+      asRole(db, "service_role", null, (tx) =>
+        tx.query("insert into public.mock_sessions (user_id, mock_id, mode) values ($1, 'n5-01', 'speedrun')", [userA]),
+      ),
+    ).rejects.toMatchObject({ code: "22P02" });
+  });
+
   it("upserts questions", async () => {
     const stem = await asRole(db, "service_role", null, async (tx) => {
       await tx.query(`

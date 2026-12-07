@@ -742,12 +742,52 @@
         "reading": "Đọc hiểu",
         "languageReading": "Kiến thức ngôn ngữ & Đọc hiểu",
         "listening": "Nghe hiểu"
+      },
+      "mode": "Chế độ",
+      "breakdownTitle": "Bạn mất điểm ở đâu",
+      "breakdownBody": "Các dạng câu hỏi xếp từ yếu nhất đến mạnh nhất. Chạm để luyện phần đó.",
+      "typeScore": "{correct} / {total}",
+      "practiceSection": "Luyện {section}"
+    },
+    "questionMap": "Bảng câu hỏi",
+    "chooseTitle": "Bạn muốn làm đề thi thử này theo cách nào?",
+    "chooseBody": "Cả hai chế độ dùng cùng bộ câu hỏi và cùng cách ước tính điểm JLPT.",
+    "totalTime": "Tổng {minutes} phút",
+    "startError": "Không thể bắt đầu đề thi thử. Vui lòng thử lại.",
+    "elapsed": "Thời gian đã làm",
+    "partTimeLeft": "Thời gian còn lại của phần này",
+    "finishPart": "Kết thúc phần",
+    "confirmFinishPart": "Kết thúc {part}? Bạn sẽ không thể quay lại phần này.",
+    "confirmFinishExam": "Nộp bài? Sau khi nộp bạn không thể đổi đáp án.",
+    "confirmUnansweredCount": "{count, plural, =0 {Bạn đã trả lời tất cả câu hỏi.} other {Còn # câu chưa trả lời.}}",
+    "partTimeUp": "Đã hết giờ cho {part}. Tiếp theo: {next}.",
+    "partDone": "Đã xong",
+    "partLocked": "Mở sau khi phần hiện tại kết thúc",
+    "modes": {
+      "study": {
+        "name": "Chế độ luyện tập",
+        "summary": "Học theo nhịp độ của bạn.",
+        "pointTime": "Không giới hạn thời gian, hiển thị thời gian đã làm",
+        "pointNav": "Di chuyển tự do giữa tất cả các phần",
+        "pointAudio": "Âm thanh có thể tạm dừng, tua, nghe lại và đổi tốc độ",
+        "start": "Bắt đầu luyện tập"
+      },
+      "exam": {
+        "name": "Chế độ thi thật",
+        "summary": "Điều kiện như kỳ thi JLPT thật, điểm số thật.",
+        "pointTime": "Mỗi phần có thời gian chính thức riêng",
+        "pointNav": "Phần đã xong sẽ bị khóa, bài tự nộp khi hết giờ",
+        "pointAudio": "Âm thanh nghe hiểu chỉ phát một lần, không tạm dừng hay nghe lại",
+        "start": "Bắt đầu thi"
       }
     },
-    "modeTimed": "Thi bấm giờ",
-    "modeStudy": "Luyện tự do",
-    "untimed": "Không giới hạn",
-    "questionMap": "Bảng câu hỏi"
+    "examAudio": {
+      "play": "Phát âm thanh",
+      "resume": "Phát tiếp",
+      "playing": "Đang phát…",
+      "played": "Đã phát xong",
+      "onceNote": "Chỉ phát một lần, như trong kỳ thi thật."
+    }
   },
   "shareCard": {
     "button": "Chia sẻ thẻ điểm",

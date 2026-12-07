@@ -3,10 +3,12 @@ import { cache } from "react";
 import type { Locale } from "next-intl";
 import { readWorkingSnapshot } from "@/content/snapshotFs";
 import type { Content } from "@/content/model";
+import { parseQuestionType, type QuestionType } from "@/content/questionTypes";
 import { validateContent } from "@/content/validate";
 import { parseScope } from "@/domain/access";
 import type { Level, Section } from "@/domain/jlpt";
 import { EXAM_STRUCTURE, totalMinutes, type ExamPartKey } from "@/domain/jlptExam";
+import { answersCountedAtSubmit, parseMockMode, type MockMode, type TimedSession } from "@/domain/mockMode";
 import { scoreMockExam, type MockScoreResult } from "@/domain/jlptScore";
 import { isLanguageCode, pickExplanation, type Explanations, type LanguageCode } from "@/i18n/languages";
 import { createServiceClient } from "./admin";
@@ -56,6 +58,7 @@ export type MockQuestionReview = {
   position: number;
   questionId: string;
   section: Section;
+  questionType: QuestionType | null;
   stem: string;
   choices: string[];
   passage: string | null;
@@ -70,11 +73,13 @@ export type MockResultDetail = {
   mockId: string;
   level: Level;
   submittedAt: string;
+  mode: MockMode | null;
   score: MockScoreResult;
   review: MockQuestionReview[];
 };
 
 type InternalMockQuestion = MockQuestionItem & {
+  questionType: QuestionType | null;
   answer: number;
   isFree: boolean;
   explanations: Explanations;
@@ -128,7 +133,7 @@ async function loadInternalMockFromDb(level: Level, mockId: string): Promise<Int
   const [{ data: questionRows }, { data: explanationRows }] = await Promise.all([
     service
       .from("questions")
-      .select("id, section, group_id, stem, choices, answer, audio_id, is_free, is_active")
+      .select("id, section, question_type, group_id, stem, choices, answer, audio_id, is_free, is_active")
       .in("id", questionIds)
       .eq("is_active", true),
     service.from("question_explanations").select("question_id, language, body").in("question_id", questionIds),
@@ -163,6 +168,7 @@ async function loadInternalMockFromDb(level: Level, mockId: string): Promise<Int
       questionRows as {
         id: string;
         section: Section;
+        question_type: string;
         group_id: string | null;
         stem: string | null;
         choices: string[];
@@ -182,6 +188,7 @@ async function loadInternalMockFromDb(level: Level, mockId: string): Promise<Int
       position: entry.position,
       id: q.id,
       section: q.section,
+      questionType: parseQuestionType(q.question_type),
       stem: q.stem ?? "",
       choices: q.choices,
       passage: passage?.body ?? null,
@@ -214,6 +221,7 @@ async function loadInternalMockFromSamples(level: Level, mockId: string): Promis
       position: entry.position,
       id: q.id,
       section: q.section,
+      questionType: q.questionType,
       stem: q.stem,
       choices: q.choices,
       passage: passage?.body ?? null,
@@ -337,13 +345,44 @@ export async function loadMockExam(level: Level, mockId: string): Promise<MockEx
   };
 }
 
+export type OpenMockSession = TimedSession & { id: string };
+
+export async function loadOpenMockSession(userId: string, mockId: string, sessionId: string): Promise<OpenMockSession | null> {
+  const service = createServiceClient();
+  if (!service) return null;
+  const { data } = await service
+    .from("mock_sessions")
+    .select("id, mode, started_at, checkpoint_answers")
+    .eq("id", sessionId)
+    .eq("user_id", userId)
+    .eq("mock_id", mockId)
+    .eq("status", "in_progress")
+    .maybeSingle();
+  if (!data) return null;
+  return {
+    id: String(data.id),
+    mode: parseMockMode(data.mode) ?? "study",
+    startedAt: Date.parse(String(data.started_at)),
+    checkpointAnswers: (data.checkpoint_answers ?? {}) as Record<string, number>,
+  };
+}
+
+export type GradedMockExam = {
+  sessionId: string | null;
+  submittedAt: string;
+  mode: MockMode;
+  score: MockScoreResult;
+  review: MockQuestionReview[];
+};
+
 export async function gradeAndSaveMockExam(input: {
   level: Level;
   mockId: string;
   answers: Record<string, number>;
+  mode: MockMode;
   locale: Locale;
   sessionId: string | null;
-}): Promise<{ sessionId: string | null; submittedAt: string; score: MockScoreResult; review: MockQuestionReview[] } | null> {
+}): Promise<GradedMockExam | null> {
   const mock = await loadInternalMock(input.level, input.mockId);
   if (!mock) return null;
 
@@ -352,8 +391,13 @@ export async function gradeAndSaveMockExam(input: {
   const scope = parseScope(`mock:${input.mockId}`);
   if (!isFree && (!scope || !(await hasAccess(user, scope)))) return null;
 
+  const service = mock.source === "database" && user ? createServiceClient() : null;
+  const session = service && user && input.sessionId ? await loadOpenMockSession(user.id, input.mockId, input.sessionId) : null;
+  const now = Date.now();
+  const answers = answersCountedAtSubmit(session, input.answers, totalMinutes(input.level), now);
+
   const review: MockQuestionReview[] = mock.questions.map((question) => {
-    const rawChoice = input.answers[question.id];
+    const rawChoice = answers[question.id];
     const choice =
       typeof rawChoice === "number" && Number.isInteger(rawChoice) && rawChoice >= 1 && rawChoice <= question.choices.length
         ? rawChoice
@@ -364,6 +408,7 @@ export async function gradeAndSaveMockExam(input: {
       position: question.position,
       questionId: question.id,
       section: question.section,
+      questionType: question.questionType,
       stem: question.stem,
       choices: question.choices,
       passage: question.passage,
@@ -379,56 +424,54 @@ export async function gradeAndSaveMockExam(input: {
     input.level,
     review.map((item) => ({ section: item.section, correct: item.correct })),
   );
-  const submittedAt = new Date().toISOString();
-  let persistedSessionId: string | null = null;
+  const submittedAt = new Date(now).toISOString();
 
-  if (mock.source === "database" && user) {
-    const service = createServiceClient();
-    if (service) {
-      if (input.sessionId) {
-        const { data: updated } = await service
-          .from("mock_sessions")
-          .update({ status: "submitted", submitted_at: submittedAt, score })
-          .eq("id", input.sessionId)
-          .eq("user_id", user.id)
-          .eq("mock_id", input.mockId)
-          .select("id")
-          .maybeSingle();
-        if (updated?.id) persistedSessionId = String(updated.id);
-      }
-      if (!persistedSessionId) {
-        const { data: created } = await service
-          .from("mock_sessions")
-          .insert({
-            user_id: user.id,
-            mock_id: input.mockId,
-            status: "submitted",
-            submitted_at: submittedAt,
-            score,
-          })
-          .select("id")
-          .single();
-        if (created?.id) persistedSessionId = String(created.id);
-      }
-      if (persistedSessionId) {
-        const attemptRows = review
-          .filter((item): item is MockQuestionReview & { choice: number } => item.choice !== null)
-          .map((item) => ({
-            user_id: user.id,
-            question_id: item.questionId,
-            choice: item.choice,
-            is_correct: item.correct,
-            mock_session_id: persistedSessionId,
-            answered_at: submittedAt,
-          }));
-        if (attemptRows.length > 0) {
-          await service.from("attempts").insert(attemptRows);
-        }
-      }
+  if (!service || !user) {
+    return { sessionId: null, submittedAt, mode: input.mode, score, review };
+  }
+
+  let persistedSessionId: string | null = null;
+  if (session) {
+    const { data: updated } = await service
+      .from("mock_sessions")
+      .update({ status: "submitted", submitted_at: submittedAt, score })
+      .eq("id", session.id)
+      .eq("status", "in_progress")
+      .select("id")
+      .maybeSingle();
+    if (updated?.id) persistedSessionId = String(updated.id);
+  } else {
+    const { data: created } = await service
+      .from("mock_sessions")
+      .insert({
+        user_id: user.id,
+        mock_id: input.mockId,
+        mode: "study",
+        status: "submitted",
+        submitted_at: submittedAt,
+        score,
+      })
+      .select("id")
+      .single();
+    if (created?.id) persistedSessionId = String(created.id);
+  }
+  if (persistedSessionId) {
+    const attemptRows = review
+      .filter((item): item is MockQuestionReview & { choice: number } => item.choice !== null)
+      .map((item) => ({
+        user_id: user.id,
+        question_id: item.questionId,
+        choice: item.choice,
+        is_correct: item.correct,
+        mock_session_id: persistedSessionId,
+        answered_at: submittedAt,
+      }));
+    if (attemptRows.length > 0) {
+      await service.from("attempts").insert(attemptRows);
     }
   }
 
-  return { sessionId: persistedSessionId, submittedAt, score, review };
+  return { sessionId: persistedSessionId, submittedAt, mode: session?.mode ?? "study", score, review };
 }
 
 export async function loadMockResult(
@@ -444,7 +487,7 @@ export async function loadMockResult(
 
   const { data: session } = await service
     .from("mock_sessions")
-    .select("id, mock_id, status, submitted_at, score")
+    .select("id, mock_id, mode, status, submitted_at, score")
     .eq("id", sessionId)
     .eq("user_id", user.id)
     .eq("mock_id", mockId)
@@ -471,6 +514,7 @@ export async function loadMockResult(
       position: question.position,
       questionId: question.id,
       section: question.section,
+      questionType: question.questionType,
       stem: question.stem,
       choices: question.choices,
       passage: question.passage,
@@ -486,6 +530,7 @@ export async function loadMockResult(
     mockId,
     level,
     submittedAt: String(session.submitted_at),
+    mode: parseMockMode(session.mode),
     score: session.score as MockScoreResult,
     review,
   };
