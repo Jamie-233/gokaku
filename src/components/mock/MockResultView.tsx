@@ -248,6 +248,14 @@ export function MockResultView({ mockId, mode, score, review, breakdown, onRetak
                   <Markup text={item.passage} className="mt-2 block text-base leading-relaxed" />
                 </details>
               )}
+              {item.transcript && (
+                <details className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3">
+                  <summary className="cursor-pointer text-xs font-bold text-[var(--text-secondary)]">
+                    {practiceT("transcript")}
+                  </summary>
+                  <Markup text={item.transcript} lang="ja" className="mt-2 block whitespace-pre-line font-jp text-sm leading-relaxed" />
+                </details>
+              )}
               {item.stem && <Markup text={item.stem} className="block text-lg leading-relaxed font-medium" />}
               <div className="flex flex-wrap gap-3 text-xs font-bold">
                 <span className={item.correct ? "text-success-600 dark:text-success-500" : "text-brand-500"}>

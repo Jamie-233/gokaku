@@ -84,7 +84,7 @@ function shuffleItems<T>(items: readonly T[]): T[] {
 
 async function grade(question: SessionQuestion, choice: number, locale: string): Promise<AnswerResult | null> {
   if (question.known) {
-    return { questionId: question.id, choice, correct: choice === question.known.answer, ...question.known };
+    return { questionId: question.id, choice, correct: choice === question.known.answer, transcript: null, ...question.known };
   }
   return checkAnswer(question.id, choice, locale);
 }
@@ -488,7 +488,7 @@ export function PracticeSession({ questions: initialQuestions, exitHref, lockedC
           </details>
         )}
         {question.readingAudioId && <AudioPlayer audioId={question.readingAudioId} variant="reading" />}
-        {question.audioId && <AudioPlayer audioId={question.audioId} audioScript={question.audioScript} />}
+        {question.audioId && <AudioPlayer audioId={question.audioId} />}
         {question.stem && (
           <Markup
             text={question.stem}
@@ -580,14 +580,14 @@ export function PracticeSession({ questions: initialQuestions, exitHref, lockedC
               )}
               <Markup text={state.result.explanation} lang={state.result.explanationLanguage} />
             </p>
-            {question.section === "LIS" && question.audioScript && (
+            {state.result.transcript && (
               <details className="mt-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3.5 py-2.5">
                 <summary className="flex cursor-pointer list-none items-center gap-2 text-xs font-bold text-[var(--text-secondary)]">
                   <FileText className="size-3.5 text-brand-500" aria-hidden />
                   {t("transcript")}
                 </summary>
                 <Markup
-                  text={question.audioScript}
+                  text={state.result.transcript}
                   lang="ja"
                   className="mt-2 block max-h-44 overflow-y-auto whitespace-pre-line font-jp text-sm leading-relaxed text-[var(--text-primary)]"
                 />
