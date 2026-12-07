@@ -23,8 +23,7 @@ vi.mock("@/content/snapshotFs", async (importOriginal) => {
     ...original,
     readWorkingSnapshot: async (root: string) => {
       const snapshot = await original.readWorkingSnapshot(root);
-      for (const [file, body] of Object.entries(LISTENING_FILES)) snapshot.set(file, body);
-      return snapshot;
+      return new Map([...snapshot, ...Object.entries(LISTENING_FILES)]);
     },
   };
 });

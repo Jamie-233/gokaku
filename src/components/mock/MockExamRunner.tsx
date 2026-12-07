@@ -511,12 +511,11 @@ export function MockExamRunner({ level, mockId, parts }: MockExamRunnerProps) {
           <ExamAudioPlayer
             key={question.audioId}
             audioId={question.audioId}
-            audioScript={question.audioScript}
             progress={draft.audio[question.audioId]}
             onProgress={(progress) => recordAudio(question.audioId as string, progress)}
           />
         ) : (
-          <AudioPlayer key={question.audioId} audioId={question.audioId} audioScript={question.audioScript} />
+          <AudioPlayer key={question.audioId} audioId={question.audioId} />
         ))}
 
       <article key={question.id} className="card flex flex-col gap-5 p-5 sm:p-6">
