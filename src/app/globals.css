@@ -614,3 +614,109 @@
     transform: scale(1) rotate(8deg);
   }
 }
+
+@keyframes omikuji-backdrop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes omikuji-shake {
+  0% {
+    opacity: 0;
+    transform: translateY(36px) scale(0.75) rotate(0deg);
+  }
+  14% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(138deg);
+  }
+  26% {
+    transform: translate(-10px, -22px) rotate(148deg);
+  }
+  38% {
+    transform: translate(10px, 18px) rotate(134deg);
+  }
+  50% {
+    transform: translate(-11px, -24px) rotate(150deg);
+  }
+  62% {
+    transform: translate(11px, 20px) rotate(133deg);
+  }
+  74% {
+    transform: translate(-8px, -18px) rotate(146deg);
+  }
+  86% {
+    transform: translate(8px, 14px) rotate(137deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(145deg);
+  }
+}
+
+@keyframes omikuji-tip {
+  0% {
+    transform: translate(0, 0) rotate(145deg);
+  }
+  28% {
+    transform: translate(6px, 14px) rotate(152deg);
+  }
+  60% {
+    transform: translate(0, -6px) rotate(146deg);
+  }
+  100% {
+    transform: translate(-6px, -14px) rotate(144deg);
+  }
+}
+
+@keyframes omikuji-stick {
+  0% {
+    opacity: 0;
+    transform: translateY(-48px) rotate(0deg);
+  }
+  22% {
+    opacity: 1;
+    transform: translateY(-10px) rotate(2deg);
+  }
+  75% {
+    opacity: 1;
+    transform: translateY(72px) rotate(-4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(90px) rotate(-6deg);
+  }
+}
+
+@keyframes omikuji-unfurl {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scaleY(0.12) scaleX(0.92);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-4px) scaleY(1.03) scaleX(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scaleY(1) scaleX(1);
+  }
+}
+
+@keyframes omikuji-glow {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) rotate(0deg);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1) rotate(18deg);
+  }
+  100% {
+    opacity: 0.45;
+    transform: scale(1.08) rotate(36deg);
+  }
+}
