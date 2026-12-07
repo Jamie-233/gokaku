@@ -52,7 +52,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             description: seo("organization"),
             url: SITE_URL,
             logo: `${SITE_URL}/icons/icon-512.png`,
-            sameAs: OFFICIAL_PROFILES,
+            sameAs: [...OFFICIAL_PROFILES],
           },
         }}
       />
