@@ -84,6 +84,17 @@ describe("readingSegments", () => {
     ]);
   });
 
+  it("ends a sentence at each full-width space that separates fields in a notice", () => {
+    const body = "【A】バス1{日|にち}パス　{料金|りょうきん}：600{円|えん}　{内容|ないよう}：{乗|の}り{放題|ほうだい}。\n※{現金|げんきん}のみ。　{予約|よやく}{不要|ふよう}";
+    expect(timeline(readingSegments(body))).toEqual([
+      0.3,
+      "narrator:【A】バス1日パス。料金：600円。内容：乗り放題。",
+      1,
+      "narrator:※現金のみ。予約不要",
+      0.5,
+    ]);
+  });
+
   it("rejects an empty passage", () => {
     expect(readingSegments("\n \n")).toEqual({ ok: false, message: "passage has no text" });
   });
