@@ -333,7 +333,8 @@
       "import": "Nhập",
       "users": "Người dùng",
       "social": "Nội dung MXH",
-      "study": "Từ vựng & ngữ pháp"
+      "study": "Từ vựng & ngữ pháp",
+      "growth": "Tăng trưởng"
     },
     "overview": {
       "title": "Tổng quan",
@@ -521,6 +522,32 @@
       "working": "Đang cập nhật…",
       "done": "Đã cập nhật {count} mục.",
       "failed": "Cập nhật hàng loạt thất bại."
+    },
+    "growth": {
+      "title": "Phễu tăng trưởng",
+      "intro": "Người dùng đăng ký trong từng tuần của 8 tuần gần nhất và số người đi tới từng bước. Tỷ lệ tính trên số đăng ký của tuần đó.",
+      "week": "Tuần đăng ký (từ thứ Hai, JST)",
+      "currentWeek": "Tuần này",
+      "total": "Tổng 8 tuần",
+      "noSignups": "—",
+      "stages": {
+        "signups": "Đăng ký",
+        "activated": "Kích hoạt",
+        "habit": "Thói quen",
+        "measured": "Hoàn thành đề thi thử",
+        "measuredStudy": "Chế độ luyện tập",
+        "measuredExam": "Chế độ thi",
+        "converted": "Trả phí"
+      },
+      "readTitle": "Cách đọc",
+      "read": {
+        "activated": "Kích hoạt: đã trả lời ít nhất 1 câu sau khi đăng ký.",
+        "habit": "Thói quen: trả lời vào 3 ngày khác nhau (giờ Nhật) trong 7 ngày kể từ câu trả lời đầu tiên.",
+        "measured": "Hoàn thành đề thi thử: đã nộp ít nhất 1 đề thi thử. Chế độ luyện tập và chế độ thi được đếm riêng, một người có thể nằm ở cả hai; các lần nộp trước khi ghi nhận chế độ chỉ tính vào tổng.",
+        "converted": "Trả phí: đã mua bất kỳ quyền truy cập nào qua Stripe. Quyền cấp thủ công trong trang quản trị không được tính.",
+        "compare": "Khi so sánh trước và sau một bản phát hành, hãy dùng các tuần đăng ký đã đủ 7 ngày; thói quen và các bước sau của hai tuần gần nhất vẫn đang tăng. Khi mỗi tuần có ít đăng ký, chênh lệch có thể chỉ là ngẫu nhiên.",
+        "scope": "Không tính tài khoản quản trị. Chỉ hiển thị số lượng, không hiển thị thông tin người dùng."
+      }
     }
   },
   "legal": {
