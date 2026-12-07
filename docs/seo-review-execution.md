@@ -17,11 +17,14 @@
 
 - P0-4（R8）：main 上的日程页本来就没有 Event JSON-LD。终审看到的 `schedule/page.tsx L45-60` 来自本地未推送的分支 `feat/growth-ux-perf-optimization`（提交 26610c5），该提交不在 main 里，也不在任何已开 PR 里。所以本 PR 不删代码，只加了上面的回归测试：那个分支以后合入时如果仍带 Event JSON-LD，`pnpm test` 会失败。日期继续作为页面可见文本，级别页 FAQ 的 `levelDatesQ` 未动。
 
+## P0-1 GSC / Bing 基线（已完成）
+
+GSC 网域资源已验证，2026-12-07 重新提交 sitemap（92 个 URL）；Bing Webmaster Tools 从 GSC 导入 gokaku.me 并提交 sitemap。基线数字和复查方法见 `docs/seo-baseline.md`：已编入 37，未编入 204（已抓取未编入 175、noindex 27、重定向 2）。
+
 ## 未做（阻塞或不属于代码）
 
 | 项 | 原因 |
 | --- | --- |
-| P0-1 GSC / Bing 基线 | 需要站长的验证权限 |
 | P0-5 `sameAs` | 官方社媒和目录账号清单未到位 |
 | R5 社区措辞 | 是执行规范，不进代码 |
 | R6 / P1 对比页 | 竞品事实核验表未建立，按终审不做 |
