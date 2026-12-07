@@ -1,6 +1,6 @@
 import { JsonLd } from "@/seo/JsonLd";
 import { pageMetadata } from "@/seo/metadata";
-import { BRAND_NAME, SITE_NAME, SITE_URL, absoluteUrl } from "@/seo/site";
+import { BRAND_NAME, OFFICIAL_PROFILES, SITE_NAME, SITE_URL, absoluteUrl } from "@/seo/site";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { DailyCard } from "@/components/DailyCard";
@@ -52,6 +52,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             description: seo("organization"),
             url: SITE_URL,
             logo: `${SITE_URL}/icons/icon-512.png`,
+            sameAs: OFFICIAL_PROFILES,
           },
         }}
       />
