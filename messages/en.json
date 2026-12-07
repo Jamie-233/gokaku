@@ -81,7 +81,6 @@
     "mockFree": "Free",
     "mockMember": "Member",
     "scheduleLink": "Official exam dates (JST)",
-    "examTitle": "Exam format",
     "totalMinutes": "{minutes} min total",
     "minutes": "{minutes} min",
     "examSource": "Source: {title}",
@@ -99,7 +98,18 @@
     "grammarTitle": "Original grammar checklist",
     "grammarDesc": "Connections, nuances and example sentences",
     "itemCount": "{count, plural, one {# item} other {# items}}",
-    "textbooksLink": "Textbook companion tracks"
+    "textbooksLink": "Textbook companion tracks",
+    "passMarkLabel": "Official pass mark",
+    "sectionalMinLabel": "Sectional minimums",
+    "durationLabel": "Exam duration",
+    "aboutTitle": "About JLPT {level}",
+    "partsTitle": "Test parts and time",
+    "passTitle": "Pass marks",
+    "passOverall": "Overall",
+    "passScore": "{mark}+ of {max}",
+    "passRule": "You pass with at least {mark} of {max} overall and at least the sectional pass mark in every scoring section.",
+    "scoringLink": "How JLPT scoring works",
+    "mockLink": "Take a mock exam"
   },
   "practice": {
     "close": "Exit practice",
@@ -120,7 +130,41 @@
     "lockedTitle": "Members-only section",
     "lockedBody": "Unlock all {count, plural, one {# question} other {# questions}} in this section with an all-access pass.",
     "unlockCta": "View plans",
-    "explanationIn": "Explanation in {language}"
+    "explanationIn": "Explanation in {language}",
+    "prev": "Previous",
+    "nextQuestion": "Next",
+    "navHint": "Use ← / → to switch questions · Enter for next",
+    "questionGrid": "Question map",
+    "flag": "Flag",
+    "flagged": "Flagged",
+    "transcript": "Listening transcript",
+    "allTypes": "All types",
+    "shuffle": "Shuffle",
+    "shuffled": "Shuffled",
+    "fontSize": "Text size",
+    "types": {
+      "kanji_reading": "Kanji reading",
+      "orthography": "Orthography",
+      "word_formation": "Word formation",
+      "contextual_definition": "Context vocab",
+      "paraphrase": "Paraphrase",
+      "usage": "Usage",
+      "grammar_form": "Grammar form",
+      "sentence_composition": "Sentence order",
+      "text_grammar": "Text grammar",
+      "short_passage": "Short passage",
+      "mid_passage": "Mid passage",
+      "long_passage": "Long passage",
+      "integrated_reading": "Integrated",
+      "thematic_reading": "Thematic",
+      "information_retrieval": "Info search",
+      "task_listening": "Task listening",
+      "point_listening": "Key points",
+      "summary_listening": "Summary",
+      "verbal_expression": "Expressions",
+      "quick_response": "Quick response",
+      "integrated_listening": "Integrated"
+    }
   },
   "cheers": {
     "correct": [
@@ -243,8 +287,8 @@
       "description": "Pick JLPT N1, N2, N3, N4 or N5 and practice vocabulary, grammar, reading and listening online. Free to start."
     },
     "level": {
-      "title": "JLPT {level} Practice Test Online · Free {level} Mock Questions",
-      "description": "Free JLPT {level} practice test online: {level} vocabulary, grammar, reading and listening questions with instant answers and explanations. Works on your phone."
+      "title": "JLPT {level} Practice Test, Pass Mark & Exam Format",
+      "description": "Free JLPT {level} practice questions with explanations. The {level} pass mark is {mark}/180 with a minimum in every scoring section, and the test takes {minutes} minutes."
     },
     "privacy": {
       "title": "Privacy Policy · gokaku.me",
@@ -273,6 +317,10 @@
     "textbooks": {
       "title": "JLPT Textbook Study Companions · gokaku.me",
       "description": "Original lesson-by-lesson vocabulary and grammar companions aligned to popular Japanese textbooks."
+    },
+    "scoring": {
+      "title": "JLPT Scoring & Pass Marks for N1–N5 Explained",
+      "description": "How JLPT scores work: the 0–180 scale, scoring sections and sectional pass marks for N1, N2, N3, N4 and N5, with a link to the official source."
     }
   },
   "admin": {
@@ -438,6 +486,41 @@
       "textbook": "Textbook",
       "empty": "No study entries in database yet. Import via Admin → Import or run pnpm import:study.",
       "count": "{count} entries"
+    },
+    "mixMode": {
+      "title": "Practice question mode",
+      "intro": "Choose between standard single-level practice and cross-level mixed practice.",
+      "normal": "Normal mode",
+      "normalDesc": "Each level only shows questions from that level (N1 → N1, N5 → N5).",
+      "mixed": "Mixed mode",
+      "mixedDesc": "Blend adjacent lower and/or higher level questions into practice sessions.",
+      "lowerLabel": "Lower level mix (review)",
+      "lowerDesc": "N1 + N2, N2 + N3, N3 + N4, N4 + N5",
+      "upperLabel": "Upper level mix (stretch)",
+      "upperDesc": "N5 + N4, N4 + N3, N3 + N2, N2 + N1",
+      "previewTitle": "Effective mix per level",
+      "previewNormal": "Only {level}",
+      "previewLower": "+ {percent}% {level}",
+      "previewUpper": "+ {percent}% {level}",
+      "save": "Save mode",
+      "saving": "Saving…",
+      "saved": "Saved practice mode.",
+      "failed": "Failed to save. Check database connection."
+    },
+    "bulk": {
+      "title": "Bulk actions",
+      "scopeAll": "Scope: all items",
+      "scopeFiltered": "Scope: {scope}",
+      "setFree": "Set all free",
+      "setPaid": "Set all paid",
+      "setActive": "Enable all",
+      "setInactive": "Disable all",
+      "keepFirstPrefix": "First",
+      "keepFirstSuffix": "free per section, rest paid",
+      "keepFirstApply": "Apply",
+      "working": "Updating…",
+      "done": "Updated {count} items.",
+      "failed": "Bulk update failed."
     }
   },
   "legal": {
@@ -660,7 +743,11 @@
         "languageReading": "Language Knowledge & Reading",
         "listening": "Listening"
       }
-    }
+    },
+    "modeTimed": "Exam mode",
+    "modeStudy": "Study mode",
+    "untimed": "Untimed",
+    "questionMap": "Questions"
   },
   "shareCard": {
     "button": "Share score card",
@@ -762,5 +849,52 @@
     "last7Days": "Last 7 days (JST)",
     "syncLocal": "Sync {count} local items to account",
     "synced": "Synced to cloud"
+  },
+  "countdown": {
+    "title": "Next JLPT test",
+    "dayUnit": "{count, plural, one {day} other {days}}",
+    "daysLeft": "{count, plural, one {# day} other {# days}} left",
+    "date": "{date} (JST)",
+    "today": "Test day is today",
+    "pending": "Next test date not announced yet",
+    "pendingBody": "New dates appear here once JEES announces them.",
+    "scheduleLink": "Exam dates",
+    "scoringLink": "How scoring works"
+  },
+  "faq": {
+    "title": "Frequently asked questions",
+    "partTime": "{part} ({minutes} min)",
+    "sectionMark": "{name} {mark}/{max}",
+    "levelMark": "{level} {mark}/180",
+    "levelDatesQ": "When is the JLPT {level} test?",
+    "levelDatesA": "Announced test dates in Japan: {dates} (JST). New dates are added once JEES announces them.",
+    "levelTimeQ": "How long is the JLPT {level} test?",
+    "levelTimeA": "{minutes} minutes in total, in {count} parts: {parts}.",
+    "levelPassQ": "What score do I need to pass JLPT {level}?",
+    "levelPassA": "At least {mark} of {max} points overall, and at least the sectional pass mark in every scoring section: {sections}.",
+    "levelFreeQ": "Can I practice JLPT {level} for free?",
+    "levelFreeA": "Yes. The sample question on the home page and every question marked Free can be answered without an account. Member questions and member mock exams need a pass. Signing in saves your history and mistakes to the cloud.",
+    "scoringScaleQ": "How is the JLPT scored?",
+    "scoringScaleA": "Every level is scored from 0 to 180. N1, N2 and N3 have three scoring sections of 60 points each: language knowledge, reading and listening. N4 and N5 have two: language knowledge and reading together (120 points) and listening (60 points).",
+    "scoringSectionalQ": "What is a sectional pass mark?",
+    "scoringSectionalA": "It is the minimum score for one scoring section. You must reach it in every section as well as reach the overall pass mark, so a high total does not make up for a section below its minimum.",
+    "scoringMarksQ": "What are the pass marks for N1 to N5?",
+    "scoringMarksA": "Overall pass marks: {marks}. The sectional pass mark is 19 for each 60-point section and 38 for the 120-point section of N4 and N5.",
+    "scoringScaledQ": "Is the JLPT score the number of correct answers?",
+    "scoringScaledA": "No. Official JLPT scores are scaled scores, not a count of correct answers. Mock exam scores on gokaku.me are estimates based on the share of correct answers in each section."
+  },
+  "scoring": {
+    "title": "JLPT scoring and pass marks",
+    "description": "Each JLPT level is scored out of 180. To pass, you need the overall pass mark and at least the sectional pass mark in every scoring section.",
+    "rulesTitle": "How it works",
+    "ruleScale": "Every level is scored from 0 to 180 points.",
+    "ruleSections": "N1, N2 and N3 have three scoring sections of 60 points each. N4 and N5 combine language knowledge and reading into one 120-point section, plus 60 points for listening.",
+    "ruleBoth": "Passing needs both: the overall pass mark and the sectional pass mark in every scoring section.",
+    "levelsTitle": "Pass marks by level",
+    "overall": "Overall pass mark",
+    "sectional": "Sectional pass marks",
+    "practiceLink": "Practice {level}",
+    "source": "Source: {title}",
+    "estimateNote": "Official scores are scaled scores. Mock exam scores here are estimates from the share of correct answers in each section."
   }
 }

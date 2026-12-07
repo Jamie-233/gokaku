@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { ADMIN_LOCALE, requireAdmin } from "@/admin/guard";
 import { AdminPage, Unavailable } from "@/components/admin/AdminParts";
+import { BulkAccessBar } from "@/components/admin/BulkAccessBar";
 import { StudyToggle } from "@/components/admin/StudyToggle";
 import { LEVELS, parseLevel } from "@/domain/jlpt";
 import { createServiceClient } from "@/server/admin";
@@ -169,6 +170,13 @@ export default async function AdminStudyPage({
           {t("count", { count: rows.length })}
         </span>
       </div>
+
+      <BulkAccessBar
+        kind="study"
+        table={tab === "grammar" ? "grammar_entries" : "vocab_entries"}
+        level={level}
+        scopeLabel={[tab === "grammar" ? t("tabGrammar") : t("tabVocab"), level ? level.toUpperCase() : null].filter(Boolean).join(" · ")}
+      />
 
       {rows.length === 0 ? (
         <p className="card p-6 text-sm text-[var(--text-secondary)]">{t("empty")}</p>

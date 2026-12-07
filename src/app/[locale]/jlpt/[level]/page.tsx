@@ -1,27 +1,25 @@
 import { JsonLd } from "@/seo/JsonLd";
 import { pageMetadata } from "@/seo/metadata";
+import { levelFaq } from "@/seo/jlptFaq";
 import { SITE_NAME, SITE_URL, absoluteUrl } from "@/seo/site";
 import type { Metadata } from "next";
 import {
   BookMarked,
   BookOpenText,
-  CalendarDays,
   ChevronLeft,
   ChevronRight,
-  Clock,
-  ExternalLink,
   ListChecks,
   Timer,
 } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { ExamCountdown } from "@/components/ExamCountdown";
+import { Faq } from "@/components/Faq";
+import { LevelAbout } from "@/components/LevelAbout";
 import { SECTION_ICONS, SECTION_TINTS } from "@/components/SectionIcon";
-import { LEVELS, SECTIONS, parseLevel } from "@/domain/jlpt";
-import {
-  EXAM_STRUCTURE,
-  EXAM_STRUCTURE_SOURCE,
-  totalMinutes,
-} from "@/domain/jlptExam";
+import { LEVELS, SECTIONS, parseLevel, type Level } from "@/domain/jlpt";
+import { EXAM_STRUCTURE, totalMinutes } from "@/domain/jlptExam";
+import { SCORING_RULES } from "@/domain/jlptScore";
 import { LEVEL_COLORS, LEVEL_STAGE } from "@/domain/jlptStage";
 import { LANGUAGES } from "@/i18n/languages";
 import { resolveLocale } from "@/i18n/locale";
@@ -34,6 +32,14 @@ export function generateStaticParams() {
   return LEVELS.map((level) => ({ level }));
 }
 
+function levelSeoValues(level: Level) {
+  return {
+    level: level.toUpperCase(),
+    mark: SCORING_RULES[level].totalPassMark,
+    minutes: totalMinutes(level),
+  };
+}
+
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/jlpt/[level]">): Promise<Metadata> {
@@ -41,12 +47,11 @@ export async function generateMetadata({
   const level = parseLevel((await params).level);
   if (!level) return {};
   const t = await getTranslations({ locale, namespace: "seo.level" });
-  const name = level.toUpperCase();
   return pageMetadata({
     locale,
     path: `/jlpt/${level}`,
-    title: t("title", { level: name }),
-    description: t("description", { level: name }),
+    title: t("title", { level: level.toUpperCase() }),
+    description: t("description", levelSeoValues(level)),
   });
 }
 
@@ -61,10 +66,13 @@ export default async function LevelPage({
   const stages = await getTranslations({ locale, namespace: "stages" });
   const sections = await getTranslations({ locale, namespace: "sections" });
 
-  const [counts, mocks, studyCounts] = await Promise.all([
+  const faq = await getTranslations({ locale, namespace: "faq" });
+
+  const [counts, mocks, studyCounts, faqItems] = await Promise.all([
     countQuestions(level),
     listLevelMocks(level),
     countStudyItems(level),
+    levelFaq(locale, level),
   ]);
   const seo = await getTranslations({ locale, namespace: "seo.level" });
   const name = level.toUpperCase();
@@ -75,7 +83,7 @@ export default async function LevelPage({
         data={{
           "@type": "Course",
           name: seo("title", { level: name }),
-          description: seo("description", { level: name }),
+          description: seo("description", levelSeoValues(level)),
           url: absoluteUrl(locale, `/jlpt/${level}`),
           inLanguage: LANGUAGES[locale].hreflang,
           provider: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
@@ -104,6 +112,29 @@ export default async function LevelPage({
           </p>
         </div>
       </header>
+
+      <section className="card grid grid-cols-1 gap-3 p-4 sm:grid-cols-3">
+        <div className="flex flex-col gap-0.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3.5 py-2.5">
+          <span className="text-xs font-semibold text-[var(--text-muted)]">{t("passMarkLabel")}</span>
+          <span className="text-lg font-extrabold tabular-nums">
+            {SCORING_RULES[level].totalPassMark} / {SCORING_RULES[level].totalMax}
+          </span>
+        </div>
+        <div className="flex flex-col gap-0.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3.5 py-2.5">
+          <span className="text-xs font-semibold text-[var(--text-muted)]">{t("sectionalMinLabel")}</span>
+          <span className="text-sm font-extrabold tabular-nums">
+            {SCORING_RULES[level].categories.map((cat) => `${cat.passMark}/${cat.maxScore}`).join(" · ")}
+          </span>
+        </div>
+        <div className="flex flex-col gap-0.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3.5 py-2.5">
+          <span className="text-xs font-semibold text-[var(--text-muted)]">{t("durationLabel")}</span>
+          <span className="text-sm font-extrabold tabular-nums">
+            {EXAM_STRUCTURE[level].map((part) => t("minutes", { minutes: part.minutes })).join(" + ")}
+          </span>
+        </div>
+      </section>
+
+      <ExamCountdown />
 
       <section aria-labelledby="study-title" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -288,58 +319,9 @@ export default async function LevelPage({
         )}
       </section>
 
-      <section aria-labelledby="exam-title" className="flex flex-col gap-4">
-        <div className="flex items-baseline justify-between gap-4">
-          <h2 id="exam-title" className="text-lg font-bold tracking-tight">
-            {t("examTitle")}
-          </h2>
-          <span className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-500 dark:text-ink-400">
-            <Clock className="size-4" aria-hidden />
-            {t("totalMinutes", { minutes: totalMinutes(level) })}
-          </span>
-        </div>
-        <ol className="card divide-y divide-[var(--border-nav)]">
-          {EXAM_STRUCTURE[level].map((part, index) => (
-            <li key={part.key} className="flex items-center gap-4 p-4">
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-500/15 text-sm font-bold text-brand-500">
-                {index + 1}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-semibold">
-                  {t(`examParts.${part.key}`)}
-                </span>
-                <span
-                  lang="ja"
-                  className="text-sm text-[var(--text-muted)]"
-                >
-                  {part.officialName}
-                </span>
-              </span>
-              <span className="shrink-0 rounded-full bg-[var(--surface-subtle)] px-3 py-1 text-sm font-semibold tabular-nums">
-                {t("minutes", { minutes: part.minutes })}
-              </span>
-            </li>
-          ))}
-        </ol>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-          <Link
-            href="/jlpt/schedule"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-500 underline-offset-4 hover:underline"
-          >
-            <CalendarDays className="size-4" aria-hidden />
-            <span>{t("scheduleLink")}</span>
-          </Link>
-          <a
-            href={EXAM_STRUCTURE_SOURCE.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-sm text-[var(--text-muted)] underline-offset-4 hover:underline"
-          >
-            <ExternalLink className="size-4" aria-hidden />
-            <span>{t("examSource", { title: EXAM_STRUCTURE_SOURCE.title })}</span>
-          </a>
-        </div>
-      </section>
+      <LevelAbout level={level} questionCounts={counts} mockId={mocks[0]?.mockId ?? null} />
+
+      <Faq title={faq("title")} items={faqItems} />
     </div>
   );
 }

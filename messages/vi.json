@@ -81,7 +81,6 @@
     "mockFree": "Miễn phí",
     "mockMember": "Hội viên",
     "scheduleLink": "Lịch thi chính thức (JST)",
-    "examTitle": "Cấu trúc đề thi",
     "totalMinutes": "Tổng {minutes} phút",
     "minutes": "{minutes} phút",
     "examSource": "Nguồn: {title}",
@@ -99,7 +98,18 @@
     "grammarTitle": "Danh sách ngữ pháp gốc",
     "grammarDesc": "Cách kết nối, sắc thái và câu ví dụ",
     "itemCount": "{count} mục",
-    "textbooksLink": "Học đồng hành theo giáo trình"
+    "textbooksLink": "Học đồng hành theo giáo trình",
+    "passMarkLabel": "Điểm đỗ chính thức",
+    "sectionalMinLabel": "Điểm liệt từng phần",
+    "durationLabel": "Thời lượng thi",
+    "aboutTitle": "Về JLPT {level}",
+    "partsTitle": "Các phần thi và thời gian",
+    "passTitle": "Điểm đỗ và điểm sàn",
+    "passOverall": "Tổng điểm",
+    "passScore": "Từ {mark}/{max}",
+    "passRule": "Bạn đỗ khi tổng điểm từ {mark}/{max} trở lên và mọi phần tính điểm đều đạt điểm sàn.",
+    "scoringLink": "Cách tính điểm JLPT",
+    "mockLink": "Làm bài thi thử"
   },
   "practice": {
     "close": "Thoát luyện tập",
@@ -120,7 +130,41 @@
     "lockedTitle": "Phần dành cho hội viên",
     "lockedBody": "Mở khóa toàn bộ {count} câu hỏi của phần này với thẻ toàn quyền.",
     "unlockCta": "Xem bảng giá",
-    "explanationIn": "Giải thích bằng {language}"
+    "explanationIn": "Giải thích bằng {language}",
+    "prev": "Câu trước",
+    "nextQuestion": "Câu sau",
+    "navHint": "Dùng ← / → để chuyển câu · Enter để tiếp",
+    "questionGrid": "Danh sách câu",
+    "flag": "Đánh dấu",
+    "flagged": "Đã đánh dấu",
+    "transcript": "Xem lời thoại nghe",
+    "allTypes": "Tất cả dạng",
+    "shuffle": "Trộn câu",
+    "shuffled": "Đã trộn",
+    "fontSize": "Cỡ chữ",
+    "types": {
+      "kanji_reading": "Đọc Kanji",
+      "orthography": "Viết Kanji",
+      "word_formation": "Cấu tạo từ",
+      "contextual_definition": "Từ theo ngữ cảnh",
+      "paraphrase": "Từ đồng nghĩa",
+      "usage": "Cách dùng từ",
+      "grammar_form": "Dạng ngữ pháp",
+      "sentence_composition": "Sắp xếp câu",
+      "text_grammar": "Ngữ pháp đoạn văn",
+      "short_passage": "Đọc ngắn",
+      "mid_passage": "Đọc trung",
+      "long_passage": "Đọc dài",
+      "integrated_reading": "Đọc tổng hợp",
+      "thematic_reading": "Đọc luận điểm",
+      "information_retrieval": "Tìm thông tin",
+      "task_listening": "Nghe nhiệm vụ",
+      "point_listening": "Nghe trọng tâm",
+      "summary_listening": "Nghe khái quát",
+      "verbal_expression": "Biểu đạt",
+      "quick_response": "Phản xạ nhanh",
+      "integrated_listening": "Nghe tổng hợp"
+    }
   },
   "cheers": {
     "correct": [
@@ -243,8 +287,8 @@
       "description": "Chọn cấp độ N1, N2, N3, N4, N5 và luyện đề JLPT online theo từng phần: từ vựng, ngữ pháp, đọc hiểu, nghe hiểu. Miễn phí."
     },
     "level": {
-      "title": "Đề thi thử JLPT {level} online miễn phí · Luyện thi {level}",
-      "description": "Luyện thi JLPT {level} online: từ vựng, ngữ pháp, đọc hiểu, nghe hiểu {level}, xem đáp án và giải thích tiếng Việt ngay sau khi làm. Miễn phí."
+      "title": "Đề thi thử JLPT {level}, điểm đỗ và cấu trúc đề",
+      "description": "Luyện đề JLPT {level} miễn phí có giải thích. Điểm đỗ {level} là {mark}/180 và mỗi phần tính điểm phải đạt điểm sàn; thời gian thi {minutes} phút."
     },
     "privacy": {
       "title": "Chính sách bảo mật · gokaku.me",
@@ -273,6 +317,10 @@
     "textbooks": {
       "title": "Đồng hành theo giáo trình tiếng Nhật · gokaku.me",
       "description": "Từ vựng và ngữ pháp gốc bám sát từng bài học của các giáo trình phổ biến."
+    },
+    "scoring": {
+      "title": "Cách tính điểm JLPT và điểm đỗ N1–N5",
+      "description": "Cách chấm điểm JLPT: thang 0–180, các phần tính điểm và điểm sàn từng phần của N1, N2, N3, N4, N5, kèm liên kết nguồn chính thức."
     }
   },
   "admin": {
@@ -438,6 +486,41 @@
       "textbook": "Giáo trình",
       "empty": "Chưa có học liệu trong cơ sở dữ liệu. Hãy nhập tại trang Nhập liệu hoặc chạy pnpm import:study.",
       "count": "{count} mục"
+    },
+    "mixMode": {
+      "title": "Chế độ luyện tập",
+      "intro": "Chuyển đổi giữa chế độ chuẩn từng cấp độ và chế độ trộn cấp độ liền kề.",
+      "normal": "Chế độ chuẩn",
+      "normalDesc": "Mỗi cấp độ chỉ hiển thị câu hỏi của đúng cấp độ đó.",
+      "mixed": "Chế độ trộn",
+      "mixedDesc": "Trộn thêm câu hỏi cấp độ thấp hơn hoặc cao hơn liền kề theo tỷ lệ chọn.",
+      "lowerLabel": "Trộn cấp độ thấp hơn (ôn tập)",
+      "lowerDesc": "N1 + N2, N2 + N3, N3 + N4, N4 + N5",
+      "upperLabel": "Trộn cấp độ cao hơn (nâng cao)",
+      "upperDesc": "N5 + N4, N4 + N3, N3 + N2, N2 + N1",
+      "previewTitle": "Xem trước từng cấp độ",
+      "previewNormal": "Chỉ {level}",
+      "previewLower": "+ {percent}% {level}",
+      "previewUpper": "+ {percent}% {level}",
+      "save": "Lưu cài đặt",
+      "saving": "Đang lưu…",
+      "saved": "Đã lưu chế độ luyện tập.",
+      "failed": "Lưu thất bại. Vui lòng kiểm tra kết nối DB."
+    },
+    "bulk": {
+      "title": "Thao tác hàng loạt",
+      "scopeAll": "Phạm vi: tất cả",
+      "scopeFiltered": "Phạm vi: {scope}",
+      "setFree": "Đặt tất cả miễn phí",
+      "setPaid": "Đặt tất cả trả phí",
+      "setActive": "Bật tất cả",
+      "setInactive": "Tắt tất cả",
+      "keepFirstPrefix": "Giữ",
+      "keepFirstSuffix": "câu đầu miễn phí mỗi phần, còn lại trả phí",
+      "keepFirstApply": "Áp dụng",
+      "working": "Đang cập nhật…",
+      "done": "Đã cập nhật {count} mục.",
+      "failed": "Cập nhật hàng loạt thất bại."
     }
   },
   "legal": {
@@ -660,7 +743,11 @@
         "languageReading": "Kiến thức ngôn ngữ & Đọc hiểu",
         "listening": "Nghe hiểu"
       }
-    }
+    },
+    "modeTimed": "Thi bấm giờ",
+    "modeStudy": "Luyện tự do",
+    "untimed": "Không giới hạn",
+    "questionMap": "Bảng câu hỏi"
   },
   "shareCard": {
     "button": "Chia sẻ thẻ điểm",
@@ -762,5 +849,52 @@
     "last7Days": "7 ngày gần đây (JST)",
     "syncLocal": "Đồng bộ {count} mục cục bộ lên tài khoản",
     "synced": "Đã đồng bộ lên đám mây"
+  },
+  "countdown": {
+    "title": "Kỳ thi JLPT tiếp theo",
+    "dayUnit": "ngày",
+    "daysLeft": "Còn {count} ngày",
+    "date": "{date} (JST)",
+    "today": "Hôm nay là ngày thi",
+    "pending": "Chưa công bố ngày thi tiếp theo",
+    "pendingBody": "Ngày mới sẽ hiện ở đây khi JEES công bố.",
+    "scheduleLink": "Lịch thi",
+    "scoringLink": "Cách tính điểm"
+  },
+  "faq": {
+    "title": "Câu hỏi thường gặp",
+    "partTime": "{part} ({minutes} phút)",
+    "sectionMark": "{name} {mark}/{max}",
+    "levelMark": "{level} {mark}/180",
+    "levelDatesQ": "Khi nào thi JLPT {level}?",
+    "levelDatesA": "Các ngày thi tại Nhật đã công bố: {dates} (JST). Ngày mới sẽ được bổ sung khi JEES công bố.",
+    "levelTimeQ": "Bài thi JLPT {level} kéo dài bao lâu?",
+    "levelTimeA": "Tổng cộng {minutes} phút, gồm {count} phần: {parts}.",
+    "levelPassQ": "Cần bao nhiêu điểm để đỗ JLPT {level}?",
+    "levelPassA": "Tổng điểm ít nhất {mark}/{max} và mọi phần tính điểm đều phải đạt điểm sàn: {sections}.",
+    "levelFreeQ": "Có thể luyện JLPT {level} miễn phí không?",
+    "levelFreeA": "Có. Câu hỏi thử trên trang chủ và mọi câu hỏi có nhãn Miễn phí đều làm được mà không cần tài khoản. Câu hỏi và bài thi thử dành cho hội viên cần có gói. Khi đăng nhập, lịch sử làm bài và câu sai được lưu lên đám mây.",
+    "scoringScaleQ": "JLPT được chấm điểm như thế nào?",
+    "scoringScaleA": "Mọi cấp độ đều chấm trên thang 0–180. N1, N2, N3 có ba phần tính điểm, mỗi phần 60 điểm: kiến thức ngôn ngữ, đọc hiểu và nghe hiểu. N4, N5 có hai phần: kiến thức ngôn ngữ và đọc hiểu gộp chung (120 điểm) và nghe hiểu (60 điểm).",
+    "scoringSectionalQ": "Điểm sàn là gì?",
+    "scoringSectionalA": "Đó là điểm tối thiểu của từng phần tính điểm. Bạn phải đạt điểm sàn ở mọi phần và đạt điểm đỗ tổng, nên tổng điểm cao cũng không bù được một phần dưới điểm sàn.",
+    "scoringMarksQ": "Điểm đỗ của N1 đến N5 là bao nhiêu?",
+    "scoringMarksA": "Điểm đỗ tổng: {marks}. Điểm sàn là 19 cho mỗi phần 60 điểm và 38 cho phần 120 điểm của N4, N5.",
+    "scoringScaledQ": "Điểm JLPT có phải là số câu đúng không?",
+    "scoringScaledA": "Không. Điểm JLPT chính thức là điểm quy đổi theo thang chuẩn hóa, không phải số câu đúng. Điểm bài thi thử trên gokaku.me là ước tính theo tỷ lệ đúng của từng phần."
+  },
+  "scoring": {
+    "title": "Cách tính điểm và điểm đỗ JLPT",
+    "description": "Mỗi cấp độ JLPT có tổng 180 điểm. Để đỗ, bạn cần đạt điểm đỗ tổng và đạt điểm sàn ở mọi phần tính điểm.",
+    "rulesTitle": "Cách tính",
+    "ruleScale": "Mọi cấp độ đều chấm trên thang 0–180 điểm.",
+    "ruleSections": "N1, N2, N3 có ba phần tính điểm, mỗi phần 60 điểm. N4, N5 gộp kiến thức ngôn ngữ và đọc hiểu thành một phần 120 điểm, cộng 60 điểm nghe hiểu.",
+    "ruleBoth": "Muốn đỗ phải đạt cả hai: điểm đỗ tổng và điểm sàn ở mọi phần tính điểm.",
+    "levelsTitle": "Điểm đỗ theo cấp độ",
+    "overall": "Điểm đỗ tổng",
+    "sectional": "Điểm sàn từng phần",
+    "practiceLink": "Luyện {level}",
+    "source": "Nguồn: {title}",
+    "estimateNote": "Điểm chính thức là điểm quy đổi theo thang chuẩn hóa. Điểm bài thi thử tại đây là ước tính theo tỷ lệ đúng của từng phần."
   }
 }

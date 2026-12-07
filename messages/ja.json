@@ -81,7 +81,6 @@
     "mockFree": "無料",
     "mockMember": "会員限定",
     "scheduleLink": "公式試験日程（JST）",
-    "examTitle": "試験構成",
     "totalMinutes": "合計 {minutes} 分",
     "minutes": "{minutes} 分",
     "examSource": "出典：{title}",
@@ -99,7 +98,18 @@
     "grammarTitle": "オリジナル文法リスト",
     "grammarDesc": "接続・ニュアンス・オリジナル例文",
     "itemCount": "{count}件",
-    "textbooksLink": "教科書別 伴走ガイド"
+    "textbooksLink": "教科書別 伴走ガイド",
+    "passMarkLabel": "合格点",
+    "sectionalMinLabel": "区分別基準点",
+    "durationLabel": "試験時間",
+    "aboutTitle": "JLPT {level} について",
+    "partsTitle": "試験科目と時間",
+    "passTitle": "合格点と基準点",
+    "passOverall": "総合得点",
+    "passScore": "{max}点中 {mark}点以上",
+    "passRule": "総合得点が {max} 点中 {mark} 点以上で、すべての得点区分で基準点以上なら合格です。",
+    "scoringLink": "JLPT の得点の仕組み",
+    "mockLink": "模擬試験を受ける"
   },
   "practice": {
     "close": "練習を終了",
@@ -120,7 +130,41 @@
     "lockedTitle": "会員限定の問題です",
     "lockedBody": "オールアクセスパスでこの分野の全 {count} 問を解放できます。",
     "unlockCta": "料金プランを見る",
-    "explanationIn": "解説の言語：{language}"
+    "explanationIn": "解説の言語：{language}",
+    "prev": "前の問題",
+    "nextQuestion": "次の問題",
+    "navHint": "← / → で問題切替・Enter で次へ",
+    "questionGrid": "問題一覧",
+    "flag": "見直す",
+    "flagged": "マーク済",
+    "transcript": "聴解スクリプトを見る",
+    "allTypes": "すべて",
+    "shuffle": "ランダム",
+    "shuffled": "ランダム順",
+    "fontSize": "文字サイズ",
+    "types": {
+      "kanji_reading": "漢字読み",
+      "orthography": "表記",
+      "word_formation": "語形成",
+      "contextual_definition": "文脈規定",
+      "paraphrase": "言い換え類義",
+      "usage": "用法",
+      "grammar_form": "文法形式",
+      "sentence_composition": "文の組み立て",
+      "text_grammar": "文章の文法",
+      "short_passage": "短文読解",
+      "mid_passage": "中文読解",
+      "long_passage": "長文読解",
+      "integrated_reading": "統合理解",
+      "thematic_reading": "主張理解",
+      "information_retrieval": "情報検索",
+      "task_listening": "課題理解",
+      "point_listening": "ポイント理解",
+      "summary_listening": "概要理解",
+      "verbal_expression": "発話表現",
+      "quick_response": "即時応答",
+      "integrated_listening": "統合理解"
+    }
   },
   "cheers": {
     "correct": [
@@ -243,8 +287,8 @@
       "description": "JLPT N1・N2・N3・N4・N5 の文字語彙・文法・読解・聴解を分野別にオンライン演習。無料から始められます。"
     },
     "level": {
-      "title": "JLPT {level} オンライン練習問題 · 無料模擬問題",
-      "description": "JLPT {level} の文字語彙・文法・読解・聴解をスマホで演習。解答後すぐに正解と解説を確認できます。"
+      "title": "JLPT {level} 練習問題・合格点・試験時間",
+      "description": "JLPT {level} の練習問題を解説付きで無料公開。{level} の合格点は 180 点中 {mark} 点で、得点区分ごとに基準点があります。試験時間は合計 {minutes} 分です。"
     },
     "privacy": {
       "title": "プライバシーポリシー · gokaku.me",
@@ -273,6 +317,10 @@
     "textbooks": {
       "title": "日本語教科書 伴走学習 · gokaku.me",
       "description": "定番教科書の課順に沿ったオリジナル単語・文法ノートで効率よく復習できます。"
+    },
+    "scoring": {
+      "title": "JLPT の合格点・基準点と得点の仕組み（N1～N5）",
+      "description": "日本語能力試験の得点の仕組みを解説。0～180 点の総合得点、得点区分、N1～N5 の合格点と基準点を公式情報へのリンク付きで確認できます。"
     }
   },
   "admin": {
@@ -438,6 +486,41 @@
       "textbook": "教科書",
       "empty": "データベースに学習教材がありません。インポート画面または pnpm import:study で登録してください。",
       "count": "{count}件"
+    },
+    "mixMode": {
+      "title": "練習モード設定",
+      "intro": "通常モード（単一レベル）と隣接レベル混合モードを切り替えられます。",
+      "normal": "通常モード",
+      "normalDesc": "各レベルは該当レベルの問題のみ出題します（N1 は N1 のみ）。",
+      "mixed": "混合モード",
+      "mixedDesc": "下位レベルの復習問題や上位レベルの挑戦問題を比率指定で混在させます。",
+      "lowerLabel": "下位レベル混合（復習）",
+      "lowerDesc": "N1 に N2、N2 に N3、N3 に N4、N4 に N5 を混合",
+      "upperLabel": "上位レベル混合（応用）",
+      "upperDesc": "N5 に N4、N4 に N3、N3 に N2、N2 に N1 を混合",
+      "previewTitle": "レベル別適用プレビュー",
+      "previewNormal": "{level} のみ",
+      "previewLower": "+ {percent}% {level}",
+      "previewUpper": "+ {percent}% {level}",
+      "save": "設定を保存",
+      "saving": "保存中…",
+      "saved": "練習モードを保存しました。",
+      "failed": "保存に失敗しました。DB接続を確認してください。"
+    },
+    "bulk": {
+      "title": "一括操作",
+      "scopeAll": "対象：全件",
+      "scopeFiltered": "対象：{scope}",
+      "setFree": "すべて無料にする",
+      "setPaid": "すべて有料にする",
+      "setActive": "すべて有効化",
+      "setInactive": "すべて無効化",
+      "keepFirstPrefix": "各科目先頭",
+      "keepFirstSuffix": "問を無料、残りは有料",
+      "keepFirstApply": "適用",
+      "working": "更新中…",
+      "done": "{count} 件を更新しました。",
+      "failed": "一括更新に失敗しました。"
     }
   },
   "legal": {
@@ -660,7 +743,11 @@
         "languageReading": "言語知識・読解",
         "listening": "聴解"
       }
-    }
+    },
+    "modeTimed": "本番モード",
+    "modeStudy": "学習モード",
+    "untimed": "時間無制限",
+    "questionMap": "問題番号"
   },
   "shareCard": {
     "button": "スコアカードを共有",
@@ -762,5 +849,52 @@
     "last7Days": "直近7日間（JST）",
     "syncLocal": "端末の {count} 件をアカウントに同期",
     "synced": "クラウドに同期しました"
+  },
+  "countdown": {
+    "title": "次の JLPT",
+    "dayUnit": "日",
+    "daysLeft": "あと {count} 日",
+    "date": "{date}（JST）",
+    "today": "本日が試験日です",
+    "pending": "次回の試験日は未発表です",
+    "pendingBody": "JEES が発表したらここに表示します。",
+    "scheduleLink": "試験日程",
+    "scoringLink": "得点の仕組み"
+  },
+  "faq": {
+    "title": "よくある質問",
+    "partTime": "{part}（{minutes} 分）",
+    "sectionMark": "{name} {mark}/{max}点",
+    "levelMark": "{level} {mark}点",
+    "levelDatesQ": "JLPT {level} の試験日はいつですか？",
+    "levelDatesA": "発表済みの日本国内の試験日：{dates}（JST）。JEES が新しい日程を発表したら追加します。",
+    "levelTimeQ": "JLPT {level} の試験時間はどれくらいですか？",
+    "levelTimeA": "合計 {minutes} 分で、{count} 科目に分かれています：{parts}。",
+    "levelPassQ": "JLPT {level} の合格点は何点ですか？",
+    "levelPassA": "総合得点が {max} 点中 {mark} 点以上で、さらにすべての得点区分で基準点以上が必要です：{sections}。",
+    "levelFreeQ": "JLPT {level} の練習は無料でできますか？",
+    "levelFreeA": "はい。トップページの試し問題と「無料」の問題は登録なしで解けます。会員向けの問題と会員向けの模擬試験には通行証が必要です。ログインすると学習記録と間違えた問題がクラウドに保存されます。",
+    "scoringScaleQ": "JLPT はどのように採点されますか？",
+    "scoringScaleA": "どのレベルも 0～180 点です。N1・N2・N3 は「言語知識」「読解」「聴解」の 3 つの得点区分（各 60 点）、N4・N5 は「言語知識・読解」（120 点）と「聴解」（60 点）の 2 つの得点区分です。",
+    "scoringSectionalQ": "基準点とは何ですか？",
+    "scoringSectionalA": "得点区分ごとの最低点です。総合得点が合格点に達していても、基準点に届かない得点区分が 1 つでもあれば不合格になります。",
+    "scoringMarksQ": "N1～N5 の合格点は何点ですか？",
+    "scoringMarksA": "総合得点の合格点（180 点満点）：{marks}。基準点は 60 点の得点区分で 19 点、N4・N5 の 120 点の得点区分で 38 点です。",
+    "scoringScaledQ": "JLPT の得点は正解数ですか？",
+    "scoringScaledA": "いいえ。公式の得点は尺度得点で、正解数そのものではありません。gokaku.me の模擬試験の得点は、得点区分ごとの正答率から出した推定値です。"
+  },
+  "scoring": {
+    "title": "JLPT の得点と合格点",
+    "description": "JLPT はどのレベルも 180 点満点です。合格には総合得点の合格点と、すべての得点区分の基準点の両方が必要です。",
+    "rulesTitle": "得点の仕組み",
+    "ruleScale": "どのレベルも 0～180 点で採点されます。",
+    "ruleSections": "N1・N2・N3 は 60 点ずつの得点区分が 3 つ。N4・N5 は言語知識と読解をまとめた 120 点の得点区分と、60 点の聴解です。",
+    "ruleBoth": "合格には、総合得点の合格点とすべての得点区分の基準点の両方が必要です。",
+    "levelsTitle": "レベル別の合格点",
+    "overall": "合格点",
+    "sectional": "基準点",
+    "practiceLink": "{level} を練習する",
+    "source": "出典：{title}",
+    "estimateNote": "公式の得点は尺度得点です。当サイトの模擬試験の得点は、得点区分ごとの正答率から出した推定値です。"
   }
 }

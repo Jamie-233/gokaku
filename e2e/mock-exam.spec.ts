@@ -11,13 +11,13 @@ test("takes sample N5 mock exam, sees estimated score, and opens share score car
   await expect(page).toHaveURL(/\/jlpt\/n5\/mock\/n5-01$/);
 
   const lockedHeading = page.getByRole("heading", { level: 1, name: en.mock.lockedTitle });
-  const q1Indicator = page.getByText(/^Q1 \/ \d+$/);
+  const q1Indicator = page.getByText(/Q1 \/ \d+/);
   await expect(q1Indicator.or(lockedHeading)).toBeVisible();
 
   if (await q1Indicator.isVisible()) {
     await page.getByRole("button", { name: /^1\s/ }).click();
     await page.getByRole("button", { name: en.mock.next }).click();
-    await expect(page.getByText(/^Q2 \/ \d+$/)).toBeVisible();
+    await expect(page.getByText(/Q2 \/ \d+/)).toBeVisible();
 
     await page.getByRole("button", { name: en.mock.submit }).click();
     await expect(page.getByRole("dialog")).toBeVisible();

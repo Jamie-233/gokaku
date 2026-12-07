@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Clock, Flag, Send, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock, Flag, LayoutGrid, Send, TimerOff, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FuriganaIcon } from "@/components/FuriganaIcon";
@@ -45,6 +45,8 @@ export function MockExamRunner({ level, mockId, totalMinutes, parts }: MockExamR
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [flagged, setFlagged] = useState<Record<string, true>>({});
   const [secondsLeft, setSecondsLeft] = useState(totalMinutes * 60);
+  const [untimed, setUntimed] = useState(false);
+  const [mapOpen, setMapOpen] = useState(allQuestions.length <= 20);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -94,7 +96,7 @@ export function MockExamRunner({ level, mockId, totalMinutes, parts }: MockExamR
   }, [level, mockId, locale, router, sessionId]);
 
   useEffect(() => {
-    if (result) return;
+    if (result || untimed) return;
     const timer = window.setInterval(() => {
       setSecondsLeft((prev) => {
         if (prev <= 1) {
@@ -106,7 +108,25 @@ export function MockExamRunner({ level, mockId, totalMinutes, parts }: MockExamR
       });
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [result, handleSubmit]);
+  }, [result, untimed, handleSubmit]);
+
+  useEffect(() => {
+    if (result) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT")) return;
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        setIndex((prev) => Math.max(0, prev - 1));
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        setIndex((prev) => Math.min(allQuestions.length - 1, prev + 1));
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [result, allQuestions.length]);
 
   const retake = () => {
     submittedRef.current = false;
@@ -162,17 +182,32 @@ export function MockExamRunner({ level, mockId, totalMinutes, parts }: MockExamR
             {t("answered", { answered: answeredCount, total: allQuestions.length })}
           </p>
         </div>
-        <span
-          aria-label={t("timeLeft")}
-          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 font-mono text-sm font-extrabold tabular-nums ${
-            lowTime
-              ? "border-brand-500 bg-brand-500/15 text-brand-500"
-              : "border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-primary)]"
+        <button
+          type="button"
+          onClick={() => setUntimed((prev) => !prev)}
+          aria-pressed={untimed}
+          aria-label={untimed ? t("modeStudy") : t("modeTimed")}
+          title={untimed ? t("modeStudy") : t("modeTimed")}
+          className={`pressable inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 font-mono text-xs font-extrabold tabular-nums sm:text-sm ${
+            untimed
+              ? "border-brand-500 bg-[var(--highlight-bg)] text-[var(--highlight-text)]"
+              : lowTime
+                ? "border-brand-500 bg-brand-500/15 text-brand-500"
+                : "border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-primary)]"
           }`}
         >
-          <Clock className="size-4" aria-hidden />
-          {formatCountdown(secondsLeft)}
-        </span>
+          {untimed ? <TimerOff className="size-4" aria-hidden /> : <Clock className="size-4" aria-hidden />}
+          {untimed ? t("untimed") : formatCountdown(secondsLeft)}
+        </button>
+        <button
+          type="button"
+          onClick={() => setMapOpen((prev) => !prev)}
+          aria-expanded={mapOpen}
+          className="pressable inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2.5 text-xs font-bold text-[var(--text-primary)]"
+        >
+          <LayoutGrid className="size-3.5 text-brand-500" aria-hidden />
+          {t("questionMap")}
+        </button>
         <button
           type="button"
           onClick={() => setFuriganaVisible(!furiganaVisible)}
@@ -212,31 +247,38 @@ export function MockExamRunner({ level, mockId, totalMinutes, parts }: MockExamR
         </div>
       )}
 
-      <div className="flex flex-wrap gap-1.5">
-        {allQuestions.map((item, i) => {
-          const isCurrent = i === index;
-          const isAnswered = answers[item.id] !== undefined;
-          const isMarked = Boolean(flagged[item.id]);
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setIndex(i)}
-              aria-current={isCurrent ? "step" : undefined}
-              className={`pressable relative grid size-9 place-items-center rounded-xl border text-xs font-extrabold tabular-nums ${
-                isCurrent
-                  ? "border-brand-500 bg-brand-500 text-white"
-                  : isAnswered
-                    ? "border-success-500/60 bg-success-500/15 text-success-600 dark:text-success-500"
-                    : "border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-secondary)]"
-              }`}
-            >
-              {i + 1}
-              {isMarked && <span className="absolute -end-0.5 -top-0.5 size-2.5 rounded-full bg-amber-400" aria-hidden />}
-            </button>
-          );
-        })}
-      </div>
+      {mapOpen && (
+        <div className="card max-h-48 overflow-y-auto p-3">
+          <div className="flex flex-wrap gap-1.5">
+            {allQuestions.map((item, i) => {
+              const isCurrent = i === index;
+              const isAnswered = answers[item.id] !== undefined;
+              const isMarked = Boolean(flagged[item.id]);
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setIndex(i);
+                    if (allQuestions.length > 20) setMapOpen(false);
+                  }}
+                  aria-current={isCurrent ? "step" : undefined}
+                  className={`pressable relative grid size-9 place-items-center rounded-xl border text-xs font-extrabold tabular-nums ${
+                    isCurrent
+                      ? "border-brand-500 bg-brand-500 text-white"
+                      : isAnswered
+                        ? "border-success-500/60 bg-success-500/15 text-success-600 dark:text-success-500"
+                        : "border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-secondary)]"
+                  }`}
+                >
+                  {i + 1}
+                  {isMarked && <span className="absolute -end-0.5 -top-0.5 size-2.5 rounded-full bg-amber-400" aria-hidden />}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       <article key={question.id} className="card flex flex-col gap-5 p-5 sm:p-6">
         <div className="flex items-center justify-between gap-2">

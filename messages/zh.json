@@ -81,7 +81,6 @@
     "mockFree": "免费",
     "mockMember": "会员",
     "scheduleLink": "官方考试日程（JST）",
-    "examTitle": "考试结构",
     "totalMinutes": "共 {minutes} 分钟",
     "minutes": "{minutes} 分钟",
     "examSource": "来源：{title}",
@@ -99,7 +98,18 @@
     "grammarTitle": "原创语法清单",
     "grammarDesc": "接续方式、使用语境、近义辨析与原创例句",
     "itemCount": "{count} 条",
-    "textbooksLink": "教材同步伴学（大家的日语等）"
+    "textbooksLink": "教材同步伴学（大家的日语等）",
+    "passMarkLabel": "官方及格线",
+    "sectionalMinLabel": "单项最低基准分",
+    "durationLabel": "官方考试时长",
+    "aboutTitle": "关于 JLPT {level}",
+    "partsTitle": "考试科目与时间",
+    "passTitle": "合格线与基准分",
+    "passOverall": "总分",
+    "passScore": "{max} 分中至少 {mark} 分",
+    "passRule": "总分达到 {max} 分中 {mark} 分以上，且每个得分项目都达到基准分，才算合格。",
+    "scoringLink": "JLPT 计分方式",
+    "mockLink": "参加模拟考试"
   },
   "practice": {
     "close": "退出练习",
@@ -120,7 +130,41 @@
     "lockedTitle": "会员专属题库",
     "lockedBody": "开通全站通行证，解锁本部分全部 {count} 道题。",
     "unlockCta": "查看方案",
-    "explanationIn": "解析语言：{language}"
+    "explanationIn": "解析语言：{language}",
+    "prev": "上一题",
+    "nextQuestion": "下一题",
+    "navHint": "支持 ← / → 切换题目 · 回车下一题",
+    "questionGrid": "题号跳转",
+    "flag": "标记难题",
+    "flagged": "已标记",
+    "transcript": "查看听力原文",
+    "allTypes": "全部题型",
+    "shuffle": "随机顺序",
+    "shuffled": "已随机",
+    "fontSize": "字号",
+    "types": {
+      "kanji_reading": "汉字读音",
+      "orthography": "汉字书写",
+      "word_formation": "词形构成",
+      "contextual_definition": "语境选词",
+      "paraphrase": "近义替换",
+      "usage": "词汇用法",
+      "grammar_form": "语法形式",
+      "sentence_composition": "句子排序",
+      "text_grammar": "文章语法",
+      "short_passage": "短篇阅读",
+      "mid_passage": "中篇阅读",
+      "long_passage": "长篇阅读",
+      "integrated_reading": "综合理解",
+      "thematic_reading": "主张理解",
+      "information_retrieval": "信息检索",
+      "task_listening": "课题理解",
+      "point_listening": "要点理解",
+      "summary_listening": "概要理解",
+      "verbal_expression": "发话表现",
+      "quick_response": "即时应答",
+      "integrated_listening": "综合理解"
+    }
   },
   "cheers": {
     "correct": [
@@ -243,8 +287,8 @@
       "description": "选择 N1、N2、N3、N4、N5 级别，在线刷日语能力考模拟题：文字词汇、语法、阅读、听力分项练习，免费开始。"
     },
     "level": {
-      "title": "JLPT {level} 模拟题 · 日语能力考 {level} 在线免费刷题",
-      "description": "日语能力考 {level} 在线模拟练习：{level} 文字词汇、语法、阅读、听力分项刷题，作答后立即看答案和中文解析。免费开始，手机也能练。"
+      "title": "JLPT {level} 模拟题・合格线・考试时间 | 日语能力考 {level}",
+      "description": "免费在线练习日语能力考 {level}，作答后即看解析。{level} 合格线为 180 分中 {mark} 分，且每个得分项目都要达到基准分；考试共 {minutes} 分钟。"
     },
     "privacy": {
       "title": "隐私政策 · gokaku.me",
@@ -273,6 +317,10 @@
     "textbooks": {
       "title": "日语教材同步伴学 · gokaku.me",
       "description": "按《大家的日语》等经典教材课次对齐的原创词汇、语法详解与例句伴学。"
+    },
+    "scoring": {
+      "title": "JLPT 合格线与计分方式详解（N1–N5）",
+      "description": "日语能力考怎么计分：0–180 分总分、得分项目，以及 N1 到 N5 的合格线和各项基准分，附官方来源链接。"
     }
   },
   "admin": {
@@ -438,6 +486,41 @@
       "textbook": "关联教材",
       "empty": "数据库中暂无学习资料，可在「导入」页上传或执行 pnpm import:study。",
       "count": "{count} 条"
+    },
+    "mixMode": {
+      "title": "刷题出题模式（正常 / 混合）",
+      "intro": "无需改文件，后台一键切换单级别正常模式或跨级别混合出题比例。",
+      "normal": "正常模式",
+      "normalDesc": "每个级别只出本级别题目（N1 只出 N1，N5 只出 N5）。",
+      "mixed": "混合模式",
+      "mixedDesc": "按所选百分比自动混入相邻低级别巩固题或相邻高级别进阶题。",
+      "lowerLabel": "向下混入比例（低一级巩固）",
+      "lowerDesc": "N1 混入 N2、N2 混入 N3、N3 混入 N4、N4 混入 N5",
+      "upperLabel": "向上混入比例（高一级进阶）",
+      "upperDesc": "N5 混入 N4、N4 混入 N3、N3 混入 N2、N2 混入 N1",
+      "previewTitle": "各级别生效预览",
+      "previewNormal": "仅 {level}",
+      "previewLower": "+ {percent}% {level}",
+      "previewUpper": "+ {percent}% {level}",
+      "save": "保存模式设置",
+      "saving": "保存中…",
+      "saved": "刷题模式已保存并立即生效。",
+      "failed": "保存失败，请检查数据库连接。"
+    },
+    "bulk": {
+      "title": "快捷批量管理（无需改 CSV）",
+      "scopeAll": "作用范围：全部",
+      "scopeFiltered": "作用范围：{scope}",
+      "setFree": "全部设为免费",
+      "setPaid": "全部设为付费",
+      "setActive": "全部启用",
+      "setInactive": "全部停用",
+      "keepFirstPrefix": "每科前",
+      "keepFirstSuffix": "题免费，其余付费",
+      "keepFirstApply": "应用",
+      "working": "批量更新中…",
+      "done": "已更新 {count} 条记录。",
+      "failed": "批量更新失败，请重试。"
     }
   },
   "legal": {
@@ -660,7 +743,11 @@
         "languageReading": "语言知识与阅读",
         "listening": "听力"
       }
-    }
+    },
+    "modeTimed": "真考计时",
+    "modeStudy": "自由练习",
+    "untimed": "不限时",
+    "questionMap": "题号卡"
   },
   "shareCard": {
     "button": "生成成绩分享卡",
@@ -762,5 +849,52 @@
     "last7Days": "最近 7 天答题（JST）",
     "syncLocal": "将本机 {count} 条词法进度同步到账号",
     "synced": "已同步到云端"
+  },
+  "countdown": {
+    "title": "下一次 JLPT",
+    "dayUnit": "天",
+    "daysLeft": "还有 {count} 天",
+    "date": "{date}（JST）",
+    "today": "今天就是考试日",
+    "pending": "下一次考试日期尚未公布",
+    "pendingBody": "JEES 公布后会显示在这里。",
+    "scheduleLink": "考试日程",
+    "scoringLink": "计分方式"
+  },
+  "faq": {
+    "title": "常见问题",
+    "partTime": "{part}（{minutes} 分钟）",
+    "sectionMark": "{name} {mark}/{max} 分",
+    "levelMark": "{level} {mark} 分",
+    "levelDatesQ": "JLPT {level} 什么时候考？",
+    "levelDatesA": "已公布的日本国内考试日期：{dates}（JST）。JEES 公布新日期后会在这里补充。",
+    "levelTimeQ": "JLPT {level} 考试多长时间？",
+    "levelTimeA": "共 {minutes} 分钟，分为 {count} 个科目：{parts}。",
+    "levelPassQ": "JLPT {level} 考多少分才能合格？",
+    "levelPassA": "总分至少 {mark} 分（满分 {max} 分），并且每个得分项目都要达到基准分：{sections}。",
+    "levelFreeQ": "可以免费练习 JLPT {level} 吗？",
+    "levelFreeA": "可以。首页试玩题和标为“免费”的题目无需注册即可作答。会员题目和会员模拟考试需要通行证。登录后做题记录和错题会保存到云端。",
+    "scoringScaleQ": "JLPT 是怎么计分的？",
+    "scoringScaleA": "每个级别满分都是 180 分。N1、N2、N3 有三个得分项目，各 60 分：语言知识、阅读、听力。N4、N5 有两个：语言知识与阅读合计 120 分，听力 60 分。",
+    "scoringSectionalQ": "什么是基准分？",
+    "scoringSectionalA": "基准分是每个得分项目的最低分。除了总分达到合格线，每个得分项目都要达到基准分；只要有一项低于基准分，总分再高也不合格。",
+    "scoringMarksQ": "N1 到 N5 的合格线是多少？",
+    "scoringMarksA": "总分合格线（满分 180 分）：{marks}。60 分的得分项目基准分为 19 分，N4、N5 的 120 分得分项目基准分为 38 分。",
+    "scoringScaledQ": "JLPT 的分数就是答对的题数吗？",
+    "scoringScaledA": "不是。官方 JLPT 分数是尺度得分，不是答对题数。gokaku.me 模拟考试的分数是按各得分项目的正确率折算的推定分。"
+  },
+  "scoring": {
+    "title": "JLPT 计分方式与合格线",
+    "description": "JLPT 每个级别满分都是 180 分。想要合格，总分要达到合格线，并且每个得分项目都要达到基准分。",
+    "rulesTitle": "计分规则",
+    "ruleScale": "每个级别的分数范围都是 0–180 分。",
+    "ruleSections": "N1、N2、N3 有三个得分项目，各 60 分。N4、N5 把语言知识和阅读合为一个 120 分的得分项目，另有 60 分的听力。",
+    "ruleBoth": "合格需要同时满足两点：总分达到合格线，每个得分项目达到基准分。",
+    "levelsTitle": "各级别合格线",
+    "overall": "合格线",
+    "sectional": "基准分",
+    "practiceLink": "练习 {level}",
+    "source": "来源：{title}",
+    "estimateNote": "官方分数为尺度得分。本站模拟考试的分数按各得分项目的正确率折算，属于推定分。"
   }
 }
