@@ -869,7 +869,7 @@
     "grammarPageTitle": "JLPT {level} 原创语法清单",
     "grammarPageDesc": "清晰梳理接续方式、使用语境与原创例句，按频次高效复习。",
     "vocabAeoTitle": "JLPT {level} 词汇考什么？怎么高效记忆？",
-    "vocabAeoAnswer": "JLPT {level} 词汇对应「语言知识（文字·词汇）」考查的核心用词。gokaku.me 按高频、中频、低频整理词条，配有读音、词性、语境说明、例句与音频点读，免登录即可免费试学，开通通行证可解锁完整词库。",
+    "vocabAeoAnswer": "JLPT {level} 词汇对应「语言知识（文字·词汇）」考查的核心用词。gokaku.me 按高频、中频、低频整理词条，配有读音、词性、语境说明、例句与音频点读，全部词条免登录即可免费学习。",
     "grammarAeoTitle": "JLPT {level} 语法考什么？怎么系统复习？",
     "grammarAeoAnswer": "JLPT {level} 语法对应「语言知识（文法）」考查的句型与表达。gokaku.me 为每条语法提供接续方式、语义辨析、原创例句与例句音频，按频次归类，免登录即可免费试学。",
     "modeFlashcard": "闪卡背词",
@@ -977,7 +977,7 @@
     "vocabScoreQ": "JLPT {level} 词汇在考试中怎么计分？",
     "vocabScoreA": "JLPT {level} 的文字与词汇计入「{section}」（满分 {sectionMax} 分，单项及格线 {sectionMark} 分）。通过考试需各单项达线，且总分不低于 {totalMark}/{totalMax} 分。",
     "vocabFreeQ": "JLPT {level} 词汇库可以免费使用吗？",
-    "vocabFreeA": "可以免费试学。标注免费的词条无需登录即可直接学习；解锁完整 {level} 词库需要通行证，登录后可云端保存掌握进度。",
+    "vocabFreeA": "可以。全部 {level} 词条无需登录即可免费学习，登录后可云端保存掌握进度。",
     "grammarScopeQ": "JLPT {level} 有官方公布的语法表吗？",
     "grammarScopeA": "没有。JLPT 官方并未发布固定的 {level} 语法清单。本页面按频次整理 {level} 核心语法，提供接续方式、语义辨析与带音频的原创例句。",
     "grammarStudyQ": "如何在 gokaku.me 复习 JLPT {level} 语法？",
@@ -985,7 +985,7 @@
     "grammarScoreQ": "JLPT {level} 语法在考试中怎么计分？",
     "grammarScoreA": "JLPT {level} 的文法计入「{section}」（满分 {sectionMax} 分，单项及格线 {sectionMark} 分）。需同时满足各单项及格线与总分 {totalMark}/{totalMax} 分才能合格。",
     "grammarFreeQ": "JLPT {level} 语法清单可以免费使用吗？",
-    "grammarFreeA": "可以免费试学。免费语法条目免登录即可查看与听读；解锁全部 {level} 语法条目需要通行证，登录后可云端保存复习进度。"
+    "grammarFreeA": "可以。全部 {level} 语法条目免登录即可免费查看与听读，登录后可云端保存复习进度。"
   },
   "scoring": {
     "title": "JLPT 计分方式与合格线",
