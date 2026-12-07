@@ -36,6 +36,7 @@ describe("ADMIN_SECTIONS", () => {
       "/admin/questions",
       "/admin/study",
       "/admin/import",
+      "/admin/growth",
       "/admin/users",
       "/admin/social",
     ]);

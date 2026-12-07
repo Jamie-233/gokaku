@@ -1,0 +1,107 @@
+import type { MockMode } from "@/domain/mockMode";
+
+export const GROWTH_WEEKS = 8;
+export const HABIT_DAYS = 3;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
+const HABIT_WINDOW_MS = 7 * DAY_MS;
+
+export type SignupRow = { user_id: string; created_at: string };
+export type AttemptRow = { user_id: string; answered_at: string };
+export type MockSubmissionRow = { user_id: string; mode: MockMode | null };
+export type PurchaseRow = { user_id: string };
+
+export type GrowthInput = {
+  signups: readonly SignupRow[];
+  attempts: readonly AttemptRow[];
+  mockSubmissions: readonly MockSubmissionRow[];
+  purchases: readonly PurchaseRow[];
+};
+
+export const FUNNEL_STAGES = ["signups", "activated", "habit", "measured", "measuredStudy", "measuredExam", "converted"] as const;
+
+export type FunnelStage = (typeof FUNNEL_STAGES)[number];
+export type StageCounts = Record<FunnelStage, number>;
+export type CohortWeek = { weekStart: string; counts: StageCounts };
+export type GrowthFunnel = { weeks: CohortWeek[]; total: StageCounts };
+
+function jstDay(timestamp: number): number {
+  return Math.floor((timestamp + JST_OFFSET_MS) / DAY_MS);
+}
+
+function dayKey(day: number): string {
+  return new Date(day * DAY_MS).toISOString().slice(0, 10);
+}
+
+function weekStartDay(timestamp: number): number {
+  const day = jstDay(timestamp);
+  const mondayOffset = (new Date(day * DAY_MS).getUTCDay() + 6) % 7;
+  return day - mondayOffset;
+}
+
+export function jstWeekStart(timestamp: string): string {
+  return dayKey(weekStartDay(Date.parse(timestamp)));
+}
+
+export function cohortWeeks(now: Date, count: number = GROWTH_WEEKS): string[] {
+  const current = weekStartDay(now.getTime());
+  return Array.from({ length: count }, (_, index) => dayKey(current - (count - 1 - index) * 7));
+}
+
+export function cohortStart(now: Date, count: number = GROWTH_WEEKS): string {
+  return new Date((weekStartDay(now.getTime()) - (count - 1) * 7) * DAY_MS - JST_OFFSET_MS).toISOString();
+}
+
+export function formedHabit(answeredAt: readonly number[]): boolean {
+  if (answeredAt.length === 0) return false;
+  const first = answeredAt.reduce((earliest, time) => Math.min(earliest, time));
+  const days = new Set(answeredAt.filter((time) => time < first + HABIT_WINDOW_MS).map(jstDay));
+  return days.size >= HABIT_DAYS;
+}
+
+function emptyCounts(): StageCounts {
+  return Object.fromEntries(FUNNEL_STAGES.map((stage) => [stage, 0])) as StageCounts;
+}
+
+function groupBy<T extends { user_id: string }>(rows: readonly T[]): Map<string, T[]> {
+  const groups = new Map<string, T[]>();
+  for (const row of rows) {
+    const group = groups.get(row.user_id);
+    if (group) group.push(row);
+    else groups.set(row.user_id, [row]);
+  }
+  return groups;
+}
+
+export function buildGrowthFunnel(input: GrowthInput, now: Date, count: number = GROWTH_WEEKS): GrowthFunnel {
+  const weeks = cohortWeeks(now, count).map((weekStart) => ({ weekStart, counts: emptyCounts() }));
+  const byWeek = new Map(weeks.map((week) => [week.weekStart, week.counts]));
+  const attempts = groupBy(input.attempts);
+  const mocks = groupBy(input.mockSubmissions);
+  const buyers = new Set(input.purchases.map((row) => row.user_id));
+  const total = emptyCounts();
+
+  for (const user of input.signups) {
+    const counts = byWeek.get(jstWeekStart(user.created_at));
+    if (!counts) continue;
+    const answeredAt = (attempts.get(user.user_id) ?? []).map((row) => Date.parse(row.answered_at));
+    const modes = new Set((mocks.get(user.user_id) ?? []).map((row) => row.mode));
+    const reached: Record<FunnelStage, boolean> = {
+      signups: true,
+      activated: answeredAt.length > 0,
+      habit: formedHabit(answeredAt),
+      measured: modes.size > 0,
+      measuredStudy: modes.has("study"),
+      measuredExam: modes.has("exam"),
+      converted: buyers.has(user.user_id),
+    };
+    for (const stage of FUNNEL_STAGES) {
+      if (!reached[stage]) continue;
+      counts[stage] += 1;
+      total[stage] += 1;
+    }
+  }
+
+  return { weeks, total };
+}
