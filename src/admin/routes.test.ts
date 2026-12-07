@@ -39,6 +39,7 @@ describe("ADMIN_SECTIONS", () => {
       "/admin/growth",
       "/admin/users",
       "/admin/social",
+      "/admin/schedule",
     ]);
   });
 });

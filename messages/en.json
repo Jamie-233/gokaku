@@ -335,7 +335,8 @@
       "users": "Users",
       "social": "Social Studio",
       "study": "Study decks",
-      "growth": "Growth"
+      "growth": "Growth",
+      "schedule": "Schedule"
     },
     "overview": {
       "title": "Overview",
@@ -477,6 +478,104 @@
       "downloadSrt": "Download .srt",
       "copied": "Copied",
       "empty": "No questions available yet."
+    },
+    "schedule": {
+      "title": "Scheduled Publishing & Monitoring Hub",
+      "intro": "Review daily question posts, weekly AI mention checks, and SEO index audits. Unconfirmed tasks are never auto-published.",
+      "dismiss": "Dismiss",
+      "generateNow": "Generate draft now",
+      "empty": "No scheduled tasks match the current filters.",
+      "overdueBadge": "Overdue unconfirmed",
+      "complianceCount": "{count} compliance alerts",
+      "complianceTitle": "Platform Compliance & Spoiler Checks",
+      "filters": {
+        "kind": "Task type",
+        "status": "Status",
+        "allKinds": "All types",
+        "allStatuses": "All statuses"
+      },
+      "kinds": {
+        "daily_question": "Daily Question",
+        "ai_mention_check": "AI Mention Check",
+        "seo_index_check": "SEO Index Check"
+      },
+      "statuses": {
+        "pending_review": "Pending Review",
+        "approved": "Approved",
+        "published": "Published",
+        "skipped": "Skipped",
+        "failed": "Failed"
+      },
+      "weekdays": {
+        "daily": "Daily",
+        "d0": "Sunday",
+        "d1": "Monday",
+        "d2": "Tuesday",
+        "d3": "Wednesday",
+        "d4": "Thursday",
+        "d5": "Friday",
+        "d6": "Saturday"
+      },
+      "defaults": {
+        "toggle": "Default Schedule & Notifications",
+        "title": "Default Schedule & Email Rules",
+        "intro": "Automatically draft tasks and send pre-publish review emails on JST schedules.",
+        "enabled": "Enabled",
+        "timeJst": "Default time (JST)",
+        "cadence": "Cadence",
+        "notifyBefore": "Notify lead time (min)",
+        "notifyEmail": "Recipient email (optional)",
+        "notifyEmailPlaceholder": "admin@gokaku.me",
+        "platforms": "Default platforms",
+        "save": "Save defaults"
+      },
+      "fields": {
+        "title": "Task title",
+        "dateJst": "Scheduled date (JST)",
+        "timeJst": "Scheduled time (JST)",
+        "platforms": "Target platforms",
+        "swapLevel": "Swap level",
+        "autoLevel": "Auto",
+        "contentBlocks": "Platform copy (editable)",
+        "checklist": "Structured checklist",
+        "checklistValuePlaceholder": "Record metrics, links, or notes...",
+        "notes": "Notes",
+        "notesPlaceholder": "Add review notes or observations...",
+        "publishedUrls": "Published URLs (optional)"
+      },
+      "actions": {
+        "save": "Save",
+        "approve": "Approve schedule",
+        "markPublished": "Mark published",
+        "skip": "Skip",
+        "reopen": "Reopen",
+        "sendReminder": "Send reminder email",
+        "swapQuestion": "Swap question",
+        "copy": "Copy",
+        "copied": "Copied"
+      },
+      "compliance": {
+        "xTooLong": "\"{label}\" is {count} weighted chars, exceeding X limit of {limit}.",
+        "xhsTitleTooLong": "Xiaohongshu title is {count} chars, exceeding limit of {limit}.",
+        "xhsExternalLink": "\"{label}\" contains a URL or gokaku.me, which is disallowed on Xiaohongshu.",
+        "postAnswerLeak": "\"{label}\" is a pre-reveal post that appears to leak the answer."
+      },
+      "feedback": {
+        "draftCreated": "Draft generated.",
+        "draftExists": "Today's draft already exists and has been opened.",
+        "defaultSaved": "Default schedule saved.",
+        "taskSaved": "Task changes saved.",
+        "questionSwapped": "Question swapped and copy regenerated.",
+        "status_approve": "Task approved for schedule.",
+        "status_mark_published": "Task marked as published.",
+        "status_skip": "Task skipped.",
+        "status_reopen": "Task reopened for review.",
+        "emailSent": "Reminder email sent.",
+        "missingResendKey": "RESEND_API_KEY is not configured.",
+        "missingRecipient": "No recipient email configured (set default email or ADMIN_NOTIFY_EMAIL).",
+        "emailFailed": "Failed to send reminder email.",
+        "actionFailed": "Action failed. Please try again."
+      }
     },
     "study": {
       "title": "Study materials",

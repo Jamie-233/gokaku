@@ -335,7 +335,8 @@
       "users": "用户",
       "social": "社媒工坊",
       "study": "词法教材",
-      "growth": "增长"
+      "growth": "增长",
+      "schedule": "定时发布"
     },
     "overview": {
       "title": "概览",
@@ -477,6 +478,104 @@
       "downloadSrt": "下载 .srt",
       "copied": "已复制",
       "empty": "暂无可用题目。"
+    },
+    "schedule": {
+      "title": "定时发布与巡检中心",
+      "intro": "统一审核每日一题社媒排期、每周 AI 提及监测与 SEO 索引巡检。未确认的任务绝不会自动发布。",
+      "dismiss": "关闭",
+      "generateNow": "立即生成今日/本周任务",
+      "empty": "当前筛选条件下没有定时任务。",
+      "overdueBadge": "已过期未确认",
+      "complianceCount": "{count} 项合规提醒",
+      "complianceTitle": "平台合规与防剧透检查",
+      "filters": {
+        "kind": "任务类型",
+        "status": "任务状态",
+        "allKinds": "全部类型",
+        "allStatuses": "全部状态"
+      },
+      "kinds": {
+        "daily_question": "每日一题",
+        "ai_mention_check": "AI 提及监测",
+        "seo_index_check": "SEO 索引巡检"
+      },
+      "statuses": {
+        "pending_review": "待确认",
+        "approved": "已确认排期",
+        "published": "已发布",
+        "skipped": "已跳过",
+        "failed": "失败"
+      },
+      "weekdays": {
+        "daily": "每天",
+        "d0": "每周日",
+        "d1": "每周一",
+        "d2": "每周二",
+        "d3": "每周三",
+        "d4": "每周四",
+        "d5": "每周五",
+        "d6": "每周六"
+      },
+      "defaults": {
+        "toggle": "默认时间与通知设置",
+        "title": "默认排期与邮件提醒规则",
+        "intro": "按日本时间（JST）自动生成草稿并提前发送审核确认邮件。",
+        "enabled": "启用",
+        "timeJst": "默认发布时间（JST）",
+        "cadence": "频率",
+        "notifyBefore": "提前提醒（分钟）",
+        "notifyEmail": "接收邮箱（留空则用环境变量）",
+        "notifyEmailPlaceholder": "admin@gokaku.me",
+        "platforms": "默认目标平台",
+        "save": "保存默认设置"
+      },
+      "fields": {
+        "title": "任务标题",
+        "dateJst": "计划日期（JST）",
+        "timeJst": "计划时间（JST）",
+        "platforms": "发布/检查平台",
+        "swapLevel": "换题级别",
+        "autoLevel": "自动优先",
+        "contentBlocks": "各平台文案（可直接编辑与复制）",
+        "checklist": "结构化检查清单",
+        "checklistValuePlaceholder": "填写数据、链接或结论…",
+        "notes": "备注",
+        "notesPlaceholder": "记录审核意见或执行情况…",
+        "publishedUrls": "已发布链接（可选）"
+      },
+      "actions": {
+        "save": "保存",
+        "approve": "确认排期",
+        "markPublished": "标记已发布",
+        "skip": "跳过",
+        "reopen": "重新打开",
+        "sendReminder": "发邮件提醒",
+        "swapQuestion": "换一题",
+        "copy": "复制",
+        "copied": "已复制"
+      },
+      "compliance": {
+        "xTooLong": "「{label}」加权字符数 {count}，超过 X 上限 {limit}。",
+        "xhsTitleTooLong": "小红书标题 {count} 字，超过上限 {limit} 字。",
+        "xhsExternalLink": "「{label}」包含外链或域名（gokaku.me），小红书正文禁止直接放链接。",
+        "postAnswerLeak": "「{label}」处于发布前阶段，疑似提前泄露答案。"
+      },
+      "feedback": {
+        "draftCreated": "已生成新草稿。",
+        "draftExists": "今日该类型任务已存在，已为你展开。",
+        "defaultSaved": "默认排期规则已保存。",
+        "taskSaved": "任务修改已保存。",
+        "questionSwapped": "已更换新题目并重新生成各平台文案。",
+        "status_approve": "已确认排期。",
+        "status_mark_published": "已标记为已发布。",
+        "status_skip": "已跳过该任务。",
+        "status_reopen": "已重新打开为待确认状态。",
+        "emailSent": "确认提醒邮件已发送。",
+        "missingResendKey": "未配置 RESEND_API_KEY，无法发送邮件。",
+        "missingRecipient": "未配置接收邮箱（请在默认设置或 ADMIN_NOTIFY_EMAIL 中填写）。",
+        "emailFailed": "邮件发送失败，请检查 Resend 配置。",
+        "actionFailed": "操作失败，请重试。"
+      }
     },
     "study": {
       "title": "学习资料管理",
