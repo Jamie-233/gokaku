@@ -91,9 +91,9 @@ export async function recordAttempt(
 
 const MAX_SYNC_BATCH = 200;
 
-export async function mergeLocalAttempts(userId: string, entries: readonly LocalAttemptInput[]): Promise<number> {
+export async function mergeLocalAttempts(userId: string, entries: readonly LocalAttemptInput[]): Promise<{ synced: number; ok: boolean }> {
   const service = createServiceClient();
-  if (!service || entries.length === 0) return 0;
+  if (!service || entries.length === 0) return { synced: 0, ok: Boolean(service) };
   const bounded = entries.slice(0, MAX_SYNC_BATCH);
   const questionIds = [...new Set(bounded.map((entry) => entry.questionId))];
 
@@ -123,9 +123,9 @@ export async function mergeLocalAttempts(userId: string, entries: readonly Local
     toInsert.push(row);
   }
 
-  if (toInsert.length === 0) return 0;
+  if (toInsert.length === 0) return { synced: 0, ok: true };
   const { error } = await service.from("attempts").insert(toInsert);
-  return error ? 0 : toInsert.length;
+  return error ? { synced: 0, ok: false } : { synced: toInsert.length, ok: true };
 }
 
 type DbQuestionRow = {

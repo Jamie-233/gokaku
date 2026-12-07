@@ -1,12 +1,12 @@
 "use client";
 
-import { CheckCircle2, ChevronRight, Info, RotateCcw, Undo2, XCircle } from "lucide-react";
+import { ArrowRight, CheckCircle2, ChevronRight, Info, RotateCcw, Undo2, XCircle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { Hanko } from "@/components/Hanko";
 import { Markup } from "@/components/Markup";
 import { ShareCardButton } from "@/components/ShareCardModal";
-import type { MockScoreResult } from "@/domain/jlptScore";
+import { recommendedPracticeSections, type MockScoreResult } from "@/domain/jlptScore";
 import type { MockMode } from "@/domain/mockMode";
 import { breakdownByQuestionType } from "@/domain/questionTypeBreakdown";
 import { LANGUAGES } from "@/i18n/languages";
@@ -37,6 +37,7 @@ export function MockResultView({ mockId, mode, score, review, onRetake }: MockRe
   );
   const levelName = score.level.toUpperCase();
   const mockLabel = mockId.toUpperCase();
+  const focusSections = recommendedPracticeSections(score);
 
   const shareData = {
     eyebrow: score.passed ? shareT("passedLabel") : t("estimatedBadge").toUpperCase(),
@@ -119,6 +120,26 @@ export function MockResultView({ mockId, mode, score, review, onRetake }: MockRe
             </div>
           ))}
         </div>
+
+        {focusSections.length > 0 && (
+          <div className="flex w-full flex-col gap-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-4 text-start">
+            <p className="text-xs font-extrabold uppercase tracking-wide text-[var(--text-secondary)]">
+              {t("focusTitle")}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {focusSections.map((section) => (
+                <Link
+                  key={section}
+                  href={`/jlpt/${score.level}/practice/${section.toLowerCase()}`}
+                  className="pressable inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-card)] px-3.5 text-xs font-bold text-[var(--text-primary)] hover:bg-[var(--highlight-bg)] hover:text-[var(--highlight-text)]"
+                >
+                  {t("practiceSection", { section: sectionsT(`${section}.name`) })}
+                  <ArrowRight className="size-3.5" aria-hidden />
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
 
         {score.partial && (
           <p className="flex items-start gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-4 py-3 text-start text-xs text-[var(--text-secondary)]">

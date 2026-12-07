@@ -3,6 +3,7 @@ import { createSupabaseServer, fetchEnabledProviders } from "@/auth/server";
 import { LoginCard } from "@/components/AccountPanel";
 import { resolveLocale } from "@/i18n/locale";
 import { PRIVATE_PAGE } from "@/seo/metadata";
+import { localizedPath } from "@/seo/site";
 
 export const metadata = PRIVATE_PAGE;
 
@@ -18,7 +19,7 @@ export default async function LoginPage({
 }: PageProps<"/[locale]/login">) {
   const locale = await resolveLocale(params);
   const query = await searchParams;
-  const destination = sanitizeNextPath(query.next, `/${locale}/account`);
+  const destination = sanitizeNextPath(query.next, localizedPath(locale, "/account"));
   const loginFailed = query.login === "failed";
 
   const supabase = await createSupabaseServer();

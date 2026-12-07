@@ -38,6 +38,7 @@
     "continueLevel": "Continue JLPT {level}",
     "levelsTitle": "Choose your level",
     "sectionsTitle": "The four exam sections",
+    "tryNow": "Try 1 question",
     "replay": "Replay animation"
   },
   "stages": {
@@ -190,6 +191,7 @@
     "restart": "Start over",
     "back": "Back to the level",
     "locked": "{count, plural, one {# more question is} other {# more questions are}} for members.",
+    "nextSection": "Next section: {section}",
     "unlockCta": "Unlock all questions"
   },
   "audio": {
@@ -553,6 +555,9 @@
   },
   "legal": {
     "footer": {
+      "levels": "JLPT Levels",
+      "textbooks": "Textbooks",
+      "schedule": "Exam Dates",
       "pricing": "Pricing",
       "privacy": "Privacy",
       "terms": "Terms"
@@ -678,7 +683,8 @@
       "correct": "Correct.",
       "wrong": "The answer is {number}.",
       "cta": "Sign in to save progress",
-      "more": "More N5 questions"
+      "more": "More N5 questions",
+      "moreLevel": "More {level} questions"
     },
     "revival": {
       "title": "七転び八起き",
@@ -708,6 +714,8 @@
     "checkoutCanceled": "Checkout was canceled. You were not charged.",
     "checkoutError": "Couldn't start checkout. Please try again.",
     "note": "Payments are processed securely by Stripe (cards, Apple Pay and Google Pay). Renewal dates are shown in JST.",
+    "catalogSummary": "{questions} practice questions · {vocab} vocabulary entries · {grammar} grammar notes",
+    "selectedPlanHint": "You're signed in. Your chosen plan is highlighted below.",
     "plans": {
       "monthly": {
         "name": "Monthly Sprint",
@@ -765,6 +773,8 @@
       "correctAnswer": "Correct: {answer}",
       "retake": "Retake mock",
       "backToLevel": "Back to JLPT {level}",
+      "focusTitle": "Recommended focus areas",
+      "practiceSection": "Practice {section}",
       "categories": {
         "language": "Language Knowledge",
         "reading": "Reading",
@@ -845,6 +855,8 @@
     "overseasNote": "Outside Japan, registration dates vary by local test host institution.",
     "officialJees": "JEES Official JLPT Site (Japan)",
     "officialJlpt": "JLPT Worldwide Official Site",
+    "countdown": "{days, plural, =0 {Today in JST} one {# day left} other {# days left}} · {session}",
+    "quickLevels": "Jump straight into practice",
     "practiceCta": "Start practicing now"
   },
   "study": {
@@ -883,7 +895,10 @@
     "unlockCta": "Unlock all",
     "emptyFilter": "No entries match your current filter.",
     "lessonBadge": "Lesson {lesson}",
-    "progressSummary": "{mastered} mastered · {learning} reviewing"
+    "progressSummary": "{mastered} mastered · {learning} reviewing",
+    "practiceVocabCta": "Practice {level} vocabulary",
+    "practiceGrammarCta": "Practice {level} grammar",
+    "practiceLevelCta": "Practice {level} questions"
   },
   "textbooks": {
     "title": "Textbook Study Companions",

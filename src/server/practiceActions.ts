@@ -15,9 +15,9 @@ export async function checkAnswer(questionId: unknown, choice: unknown, locale: 
   return gradeAnswer(questionId, choice, locale);
 }
 
-export async function syncLocalProgress(rawEntries: unknown): Promise<{ synced: number }> {
+export async function syncLocalProgress(rawEntries: unknown): Promise<{ synced: number; ok: boolean }> {
   const user = await getSignedInUser();
-  if (!user || !Array.isArray(rawEntries)) return { synced: 0 };
+  if (!user || !Array.isArray(rawEntries)) return { synced: 0, ok: false };
   const entries: LocalAttemptInput[] = [];
   for (const item of rawEntries) {
     if (typeof item !== "object" || item === null) continue;
@@ -32,7 +32,6 @@ export async function syncLocalProgress(rawEntries: unknown): Promise<{ synced: 
       answeredAt: typeof candidate.answeredAt === "string" ? candidate.answeredAt : undefined,
     });
   }
-  if (entries.length === 0) return { synced: 0 };
-  const synced = await mergeLocalAttempts(user.id, entries);
-  return { synced };
+  if (entries.length === 0) return { synced: 0, ok: true };
+  return mergeLocalAttempts(user.id, entries);
 }

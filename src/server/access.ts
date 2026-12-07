@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { grants, parseScope, type Entitlement, type Scope } from "@/domain/access";
 import { createSupabaseServer } from "@/auth/server";
 import { createServiceClient } from "./admin";
@@ -31,13 +32,13 @@ export function checkUserAccess(
   return grants(toEntitlements(rows), scope, now);
 }
 
-export async function getSignedInUser(): Promise<{ id: string; email: string | null } | null> {
+export const getSignedInUser = cache(async (): Promise<{ id: string; email: string | null } | null> => {
   const supabase = await createSupabaseServer();
   if (!supabase) return null;
   const { data } = await supabase.auth.getUser();
   if (!data.user) return null;
   return { id: data.user.id, email: data.user.email ?? null };
-}
+});
 
 function normalizeRows(rows: readonly RawEntitlementRow[] | null | undefined): UserEntitlement[] {
   if (!rows) return [];
@@ -55,7 +56,7 @@ function normalizeRows(rows: readonly RawEntitlementRow[] | null | undefined): U
   return result;
 }
 
-export async function listUserEntitlements(userId: string): Promise<UserEntitlement[]> {
+export const listUserEntitlements = cache(async (userId: string): Promise<UserEntitlement[]> => {
   const service = createServiceClient();
   if (service) {
     const { data, error } = await service
@@ -75,7 +76,7 @@ export async function listUserEntitlements(userId: string): Promise<UserEntitlem
     .order("created_at", { ascending: false });
   if (error) return [];
   return normalizeRows(data as RawEntitlementRow[] | null);
-}
+});
 
 export async function hasAccess(
   user: { id: string } | null,

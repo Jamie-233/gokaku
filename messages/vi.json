@@ -38,6 +38,7 @@
     "continueLevel": "Tiếp tục JLPT {level}",
     "levelsTitle": "Chọn cấp độ của bạn",
     "sectionsTitle": "Bốn phần thi",
+    "tryNow": "Thử 1 câu ngay",
     "replay": "Xem lại hiệu ứng"
   },
   "stages": {
@@ -190,6 +191,7 @@
     "restart": "Làm lại từ đầu",
     "back": "Quay lại cấp độ",
     "locked": "Còn {count} câu dành cho hội viên.",
+    "nextSection": "Phần tiếp theo: {section}",
     "unlockCta": "Mở khóa toàn bộ câu hỏi"
   },
   "audio": {
@@ -553,6 +555,9 @@
   },
   "legal": {
     "footer": {
+      "levels": "Cấp độ JLPT",
+      "textbooks": "Giáo trình",
+      "schedule": "Lịch thi",
       "pricing": "Bảng giá",
       "privacy": "Chính sách bảo mật",
       "terms": "Điều khoản"
@@ -678,7 +683,8 @@
       "correct": "Đúng rồi.",
       "wrong": "Đáp án đúng là {number}.",
       "cta": "Đăng nhập để lưu tiến độ",
-      "more": "Làm thêm câu N5"
+      "more": "Làm thêm câu N5",
+      "moreLevel": "Làm thêm câu {level}"
     },
     "revival": {
       "title": "七転び八起き",
@@ -708,6 +714,8 @@
     "checkoutCanceled": "Đã hủy thanh toán. Bạn chưa bị trừ tiền.",
     "checkoutError": "Không thể khởi tạo thanh toán. Vui lòng thử lại.",
     "note": "Thanh toán được xử lý an toàn qua Stripe (thẻ, Apple Pay và Google Pay). Ngày gia hạn hiển thị theo giờ Nhật (JST).",
+    "catalogSummary": "{questions} câu hỏi luyện tập · {vocab} từ vựng · {grammar} mẫu ngữ pháp",
+    "selectedPlanHint": "Đã đăng nhập. Gói bạn đã chọn đang được làm nổi bật bên dưới.",
     "plans": {
       "monthly": {
         "name": "Tăng tốc tháng",
@@ -765,6 +773,8 @@
       "correctAnswer": "Đáp án đúng: {answer}",
       "retake": "Làm lại đề này",
       "backToLevel": "Quay lại JLPT {level}",
+      "focusTitle": "Phần nên ưu tiên ôn tập",
+      "practiceSection": "Luyện {section}",
       "categories": {
         "language": "Kiến thức ngôn ngữ",
         "reading": "Đọc hiểu",
@@ -845,6 +855,8 @@
     "overseasNote": "Ngoài Nhật Bản, hạn đăng ký thay đổi tùy từng đơn vị tổ chức tại địa phương.",
     "officialJees": "Trang chính thức JEES (Tại Nhật)",
     "officialJlpt": "Trang chính thức JLPT toàn cầu",
+    "countdown": "{days, plural, =0 {Hôm nay (JST)} other {Còn # ngày (JST)}} · {session}",
+    "quickLevels": "Chọn cấp độ luyện ngay",
     "practiceCta": "Bắt đầu luyện thi ngay"
   },
   "study": {
@@ -883,7 +895,10 @@
     "unlockCta": "Mở khóa tất cả",
     "emptyFilter": "Không có mục nào khớp với bộ lọc hiện tại.",
     "lessonBadge": "Bài {lesson}",
-    "progressSummary": "Đã thuộc {mastered} · Đang ôn {learning}"
+    "progressSummary": "Đã thuộc {mastered} · Đang ôn {learning}",
+    "practiceVocabCta": "Luyện đề từ vựng {level}",
+    "practiceGrammarCta": "Luyện đề ngữ pháp {level}",
+    "practiceLevelCta": "Luyện câu hỏi {level}"
   },
   "textbooks": {
     "title": "Học đồng hành theo giáo trình",

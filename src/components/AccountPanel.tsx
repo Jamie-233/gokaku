@@ -100,7 +100,7 @@ function OAuthButtons({ providers, nextPath }: { providers: OAuthProvider[]; nex
         );
       })}
       {failed && (
-        <p role="alert" className="text-center text-sm font-medium text-brand-700">
+        <p role="alert" className="text-center text-sm font-medium text-brand-700 dark:text-brand-200">
           {t("errors.oauthFailed")}
         </p>
       )}
@@ -197,7 +197,7 @@ function MembershipCard({
       )}
 
       {failed && (
-        <p role="alert" className="text-sm font-medium text-brand-700">
+        <p role="alert" className="text-sm font-medium text-brand-700 dark:text-brand-200">
           {t("billingError")}
         </p>
       )}
@@ -242,7 +242,7 @@ function SignedIn({ name, admin }: { name: string; admin: boolean }) {
     <>
       <div className="min-w-0">
         <h1 className="text-2xl font-extrabold tracking-tight">{t("signedInTitle")}</h1>
-        <p className="mt-1 truncate text-sm text-ink-500 dark:text-ink-400">{name}</p>
+        <p className="mt-1 truncate text-sm text-[var(--text-muted)]">{name}</p>
       </div>
       {admin && (
         <NextLink
@@ -262,7 +262,7 @@ function SignedIn({ name, admin }: { name: string; admin: boolean }) {
             router.refresh();
           })
         }
-        className="pressable flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-ink-100 font-semibold disabled:opacity-60 dark:bg-white/5"
+        className="pressable flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-hover)] disabled:opacity-60"
       >
         <LogOut className="size-5" aria-hidden />
         {t("signOut")}
@@ -290,7 +290,7 @@ export function LoginCard({
         {auth.kind === "signedOut" ? (
           <>
             {auth.loginFailed && (
-              <p role="alert" className="text-sm font-medium text-brand-700">
+              <p role="alert" className="text-sm font-medium text-brand-700 dark:text-brand-200">
                 {t("errors.oauthFailed")}
               </p>
             )}
@@ -333,7 +333,7 @@ export function AccountPanel({
             {auth.kind === "signedOut" ? (
               <>
                 {auth.loginFailed && (
-                  <p role="alert" className="text-sm font-medium text-brand-700">
+                  <p role="alert" className="text-sm font-medium text-brand-700 dark:text-brand-200">
                     {t("errors.oauthFailed")}
                   </p>
                 )}
@@ -393,7 +393,7 @@ export function AccountPanel({
           </div>
         </div>
         <label className="flex min-h-14 cursor-pointer items-center gap-3 px-5">
-          <FuriganaIcon visible={furiganaVisible} className="w-5 text-ink-500" />
+          <FuriganaIcon visible={furiganaVisible} className="w-5 text-[var(--text-muted)]" />
           <span className="flex-1 font-medium">{t("furigana")}</span>
           <span className="relative inline-flex">
             <input
@@ -403,7 +403,7 @@ export function AccountPanel({
               onChange={(event) => setFuriganaVisible(event.target.checked)}
               className="peer absolute inset-0 z-10 size-full cursor-pointer appearance-none rounded-full"
             />
-            <span className="relative h-7 w-12 rounded-full bg-ink-200 transition-colors peer-checked:bg-success-500 peer-focus-visible:outline-2 peer-focus-visible:outline-brand-500 after:absolute after:start-0.5 after:top-0.5 after:size-6 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5 dark:bg-white/15" aria-hidden />
+            <span className="relative h-7 w-12 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] transition-colors peer-checked:border-success-500 peer-checked:bg-success-500 peer-focus-visible:outline-2 peer-focus-visible:outline-brand-500 after:absolute after:start-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-[#ffffff] after:shadow after:transition-transform peer-checked:after:translate-x-5" aria-hidden />
           </span>
         </label>
       </section>

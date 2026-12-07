@@ -25,12 +25,12 @@ function OmikujiBox({ shaking }: { shaking: boolean }) {
   );
 }
 
-export function OmikujiCard() {
+export function OmikujiCard({ expanded = false }: { expanded?: boolean } = {}) {
   const t = useTranslations("play.omikuji");
   const [progress] = useProgress();
   const now = useNow();
   const [state, setState] = useState<"idle" | "shaking" | "drawn">("idle");
-  if (now === null) return <div className="card h-[248px]" aria-hidden />;
+  if (now === null) return <div className={`card ${expanded ? "h-44" : "h-[248px]"}`} aria-hidden />;
 
   const day = jstDay(now);
   const level = progress.goal ?? "n5";
@@ -52,41 +52,45 @@ export function OmikujiCard() {
       </div>
 
       {stamped ? (
-        <>
-          <span className="mt-2 grid size-24 rotate-[-12deg] animate-slam place-items-center rounded-full border-4 border-stamp-600 font-serif text-5xl font-bold text-stamp-600">
+        <div className={`flex w-full flex-col items-center gap-3 ${expanded ? "sm:flex-row sm:justify-center sm:gap-5 sm:text-start" : ""}`}>
+          <span className="mt-2 grid size-24 shrink-0 rotate-[-12deg] animate-slam place-items-center rounded-full border-4 border-stamp-600 font-serif text-5xl font-bold text-stamp-600 sm:mt-0">
             合
           </span>
-          <p className="font-semibold">{t("done")}</p>
-          <p className="text-sm text-[var(--text-secondary)]">{t("doneBody")}</p>
-        </>
+          <div className="flex flex-col gap-1">
+            <p className="font-semibold">{t("done")}</p>
+            <p className="text-sm text-[var(--text-secondary)]">{t("doneBody")}</p>
+          </div>
+        </div>
       ) : state === "drawn" ? (
-        <>
+        <div className={`flex w-full flex-col items-center gap-3 ${expanded ? "sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:text-start" : ""}`}>
           <div className="mt-1 flex animate-pop flex-col items-center rounded-xl border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-5 py-3 text-[var(--text-primary)] [writing-mode:vertical-rl]">
             <span lang="ja" className="font-serif text-4xl font-bold tracking-widest text-brand-500">{fortune}</span>
           </div>
           <Link
             href={`/jlpt/${level}/omikuji`}
-            className="pressable pop mt-1 inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-brand-500 font-bold text-white"
+            className={`pressable pop mt-1 inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-brand-500 font-bold text-white ${expanded ? "sm:mt-0 sm:w-auto sm:min-w-48 sm:px-6" : ""}`}
           >
             {t("start", { count: OMIKUJI_SIZE })}
             <ArrowRight className="size-5" aria-hidden />
           </Link>
-        </>
+        </div>
       ) : (
-        <>
-          <button type="button" onClick={shake} disabled={state === "shaking"} aria-label={t("shake")} className="cursor-pointer">
-            <OmikujiBox shaking={state === "shaking"} />
-          </button>
-          <p className="text-sm text-[var(--text-secondary)]">{t("body")}</p>
+        <div className={`flex w-full flex-col items-center gap-3 ${expanded ? "sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:text-start" : ""}`}>
+          <div className={`flex flex-col items-center gap-3 ${expanded ? "sm:flex-row sm:gap-5" : ""}`}>
+            <button type="button" onClick={shake} disabled={state === "shaking"} aria-label={t("shake")} className="shrink-0 cursor-pointer">
+              <OmikujiBox shaking={state === "shaking"} />
+            </button>
+            <p className="text-sm text-[var(--text-secondary)]">{t("body")}</p>
+          </div>
           <button
             type="button"
             onClick={shake}
             disabled={state === "shaking"}
-            className="pressable pop h-12 w-full rounded-2xl bg-[var(--surface-card)] font-bold text-[var(--text-primary)] hover:bg-[var(--surface-hover)] disabled:opacity-60"
+            className={`pressable pop h-12 w-full shrink-0 rounded-2xl bg-[var(--surface-card)] font-bold text-[var(--text-primary)] hover:bg-[var(--surface-hover)] disabled:opacity-60 ${expanded ? "sm:w-auto sm:min-w-44 sm:px-6" : ""}`}
           >
             {t("shake")}
           </button>
-        </>
+        </div>
       )}
     </section>
   );

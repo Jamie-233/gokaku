@@ -31,7 +31,7 @@ export function GoalDaruma({ totals }: { totals: Record<Level, number> }) {
 
   const share = async () => {
     const text = t("shareText", { level: label });
-    const url = window.location.origin;
+    const url = window.location.href;
     if (navigator.share) {
       await navigator.share({ text, url }).catch(() => undefined);
       return;
@@ -47,10 +47,12 @@ export function GoalDaruma({ totals }: { totals: Record<Level, number> }) {
           {t("title")}
           {goal && <span className="ms-2 text-brand-500">{label}</span>}
         </h2>
-        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--surface-subtle)] px-2.5 py-1 text-xs font-bold tabular-nums text-amber-600 dark:text-amber-300">
-          <Sparkles className="size-3.5" aria-hidden />
-          {t("xp", { count: progress.xp })}
-        </span>
+        {progress.xp > 0 && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--surface-subtle)] px-2.5 py-1 text-xs font-bold tabular-nums text-amber-600 dark:text-amber-300">
+            <Sparkles className="size-3.5" aria-hidden />
+            {t("xp", { count: progress.xp })}
+          </span>
+        )}
       </div>
 
       <button type="button" onClick={() => setPokes(pokes + 1)} aria-label={t("title")} className="relative cursor-pointer">

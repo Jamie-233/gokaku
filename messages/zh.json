@@ -38,6 +38,7 @@
     "continueLevel": "继续练 JLPT {level}",
     "levelsTitle": "选择你的级别",
     "sectionsTitle": "考试的四个部分",
+    "tryNow": "先试 1 道题",
     "replay": "重播动画"
   },
   "stages": {
@@ -190,6 +191,7 @@
     "restart": "从头再来",
     "back": "返回级别",
     "locked": "还有 {count} 道会员题。",
+    "nextSection": "下一项：{section}",
     "unlockCta": "解锁全部题目"
   },
   "audio": {
@@ -553,6 +555,9 @@
   },
   "legal": {
     "footer": {
+      "levels": "JLPT 级别",
+      "textbooks": "教材伴学",
+      "schedule": "考试日程",
       "pricing": "价格方案",
       "privacy": "隐私政策",
       "terms": "服务条款"
@@ -678,7 +683,8 @@
       "correct": "答对了。",
       "wrong": "正确答案是 {number}。",
       "cta": "登录后保存进度",
-      "more": "继续做 N5 题"
+      "more": "继续做 N5 题",
+      "moreLevel": "继续做 {level} 题"
     },
     "revival": {
       "title": "七転び八起き",
@@ -708,6 +714,8 @@
     "checkoutCanceled": "已取消结账，未产生任何扣款。",
     "checkoutError": "无法启动结账流程，请稍后再试。",
     "note": "支付由 Stripe 安全处理，支持银行卡、Apple Pay 和 Google Pay。到期时间按日本时间（JST）显示。",
+    "catalogSummary": "{questions} 道练习题 · {vocab} 条核心词汇 · {grammar} 条原创语法",
+    "selectedPlanHint": "已登录，已为你高亮之前选择的方案。",
     "plans": {
       "monthly": {
         "name": "月度冲刺",
@@ -765,6 +773,8 @@
       "correctAnswer": "正确答案：{answer}",
       "retake": "再考一次",
       "backToLevel": "返回 JLPT {level}",
+      "focusTitle": "建议优先强化",
+      "practiceSection": "去练{section}",
       "categories": {
         "language": "语言知识（文字・词汇・语法）",
         "reading": "阅读",
@@ -845,6 +855,8 @@
     "overseasNote": "日本以外考区的报名开放时间以当地考点官方通知为准。",
     "officialJees": "JEES 日本国内官方报名站",
     "officialJlpt": "JLPT 全球官方网站",
+    "countdown": "{days, plural, =0 {今日开考（JST）} other {距开考还有 # 天（JST）}} · {session}",
+    "quickLevels": "按级别立即开练",
     "practiceCta": "立即开始刷题"
   },
   "study": {
@@ -883,7 +895,10 @@
     "unlockCta": "解锁全部",
     "emptyFilter": "当前筛选条件下没有匹配条目。",
     "lessonBadge": "第 {lesson} 课",
-    "progressSummary": "已掌握 {mastered} · 复习中 {learning}"
+    "progressSummary": "已掌握 {mastered} · 复习中 {learning}",
+    "practiceVocabCta": "去刷 {level} 文字词汇题",
+    "practiceGrammarCta": "去刷 {level} 语法题",
+    "practiceLevelCta": "去刷 {level} 真题型练习"
   },
   "textbooks": {
     "title": "教材同步伴学",
