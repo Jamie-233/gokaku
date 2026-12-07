@@ -37,14 +37,33 @@ export const JLPT_2026_SESSIONS: readonly JlptSessionSchedule[] = [
   },
 ];
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
+
+export function jstDateIso(now: number): string {
+  return new Date(now + JST_OFFSET_MS).toISOString().slice(0, 10);
+}
+
 export function isPastJstDate(isoDate: string, now: Date = new Date()): boolean {
-  const jstToday = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Tokyo",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(now);
-  return isoDate < jstToday;
+  return isoDate < jstDateIso(now.getTime());
+}
+
+export type NextJlptExam = {
+  session: JlptSessionSchedule;
+  daysLeft: number;
+};
+
+export function nextJlptExam(
+  now: number,
+  sessions: readonly JlptSessionSchedule[] = JLPT_2026_SESSIONS,
+): NextJlptExam | null {
+  const today = jstDateIso(now);
+  const upcoming = sessions
+    .filter((session) => session.examDateIso >= today)
+    .toSorted((a, b) => a.examDateIso.localeCompare(b.examDateIso));
+  const session = upcoming[0];
+  if (!session) return null;
+  return { session, daysLeft: (Date.parse(session.examDateIso) - Date.parse(today)) / DAY_MS };
 }
 
 export function formatJstDate(isoDate: string, locale: string): string {

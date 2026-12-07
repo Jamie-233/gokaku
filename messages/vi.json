@@ -81,7 +81,6 @@
     "mockFree": "Miễn phí",
     "mockMember": "Hội viên",
     "scheduleLink": "Lịch thi chính thức (JST)",
-    "examTitle": "Cấu trúc đề thi",
     "totalMinutes": "Tổng {minutes} phút",
     "minutes": "{minutes} phút",
     "examSource": "Nguồn: {title}",
@@ -102,7 +101,15 @@
     "textbooksLink": "Học đồng hành theo giáo trình",
     "passMarkLabel": "Điểm đỗ chính thức",
     "sectionalMinLabel": "Điểm liệt từng phần",
-    "durationLabel": "Thời lượng thi"
+    "durationLabel": "Thời lượng thi",
+    "aboutTitle": "Về JLPT {level}",
+    "partsTitle": "Các phần thi và thời gian",
+    "passTitle": "Điểm đỗ và điểm sàn",
+    "passOverall": "Tổng điểm",
+    "passScore": "Từ {mark}/{max}",
+    "passRule": "Bạn đỗ khi tổng điểm từ {mark}/{max} trở lên và mọi phần tính điểm đều đạt điểm sàn.",
+    "scoringLink": "Cách tính điểm JLPT",
+    "mockLink": "Làm bài thi thử"
   },
   "practice": {
     "close": "Thoát luyện tập",
@@ -280,8 +287,8 @@
       "description": "Chọn cấp độ N1, N2, N3, N4, N5 và luyện đề JLPT online theo từng phần: từ vựng, ngữ pháp, đọc hiểu, nghe hiểu. Miễn phí."
     },
     "level": {
-      "title": "Đề thi thử JLPT {level} online miễn phí · Luyện thi {level}",
-      "description": "Luyện thi JLPT {level} online: từ vựng, ngữ pháp, đọc hiểu, nghe hiểu {level}, xem đáp án và giải thích tiếng Việt ngay sau khi làm. Miễn phí."
+      "title": "Đề thi thử JLPT {level}, điểm đỗ và cấu trúc đề",
+      "description": "Luyện đề JLPT {level} miễn phí có giải thích. Điểm đỗ {level} là {mark}/180 và mỗi phần tính điểm phải đạt điểm sàn; thời gian thi {minutes} phút."
     },
     "privacy": {
       "title": "Chính sách bảo mật · gokaku.me",
@@ -310,6 +317,10 @@
     "textbooks": {
       "title": "Đồng hành theo giáo trình tiếng Nhật · gokaku.me",
       "description": "Từ vựng và ngữ pháp gốc bám sát từng bài học của các giáo trình phổ biến."
+    },
+    "scoring": {
+      "title": "Cách tính điểm JLPT và điểm đỗ N1–N5",
+      "description": "Cách chấm điểm JLPT: thang 0–180, các phần tính điểm và điểm sàn từng phần của N1, N2, N3, N4, N5, kèm liên kết nguồn chính thức."
     }
   },
   "admin": {
@@ -878,5 +889,52 @@
     "last7Days": "7 ngày gần đây (JST)",
     "syncLocal": "Đồng bộ {count} mục cục bộ lên tài khoản",
     "synced": "Đã đồng bộ lên đám mây"
+  },
+  "countdown": {
+    "title": "Kỳ thi JLPT tiếp theo",
+    "dayUnit": "ngày",
+    "daysLeft": "Còn {count} ngày",
+    "date": "{date} (JST)",
+    "today": "Hôm nay là ngày thi",
+    "pending": "Chưa công bố ngày thi tiếp theo",
+    "pendingBody": "Ngày mới sẽ hiện ở đây khi JEES công bố.",
+    "scheduleLink": "Lịch thi",
+    "scoringLink": "Cách tính điểm"
+  },
+  "faq": {
+    "title": "Câu hỏi thường gặp",
+    "partTime": "{part} ({minutes} phút)",
+    "sectionMark": "{name} {mark}/{max}",
+    "levelMark": "{level} {mark}/180",
+    "levelDatesQ": "Khi nào thi JLPT {level}?",
+    "levelDatesA": "Các ngày thi tại Nhật đã công bố: {dates} (JST). Ngày mới sẽ được bổ sung khi JEES công bố.",
+    "levelTimeQ": "Bài thi JLPT {level} kéo dài bao lâu?",
+    "levelTimeA": "Tổng cộng {minutes} phút, gồm {count} phần: {parts}.",
+    "levelPassQ": "Cần bao nhiêu điểm để đỗ JLPT {level}?",
+    "levelPassA": "Tổng điểm ít nhất {mark}/{max} và mọi phần tính điểm đều phải đạt điểm sàn: {sections}.",
+    "levelFreeQ": "Có thể luyện JLPT {level} miễn phí không?",
+    "levelFreeA": "Có. Câu hỏi thử trên trang chủ và mọi câu hỏi có nhãn Miễn phí đều làm được mà không cần tài khoản. Câu hỏi và bài thi thử dành cho hội viên cần có gói. Khi đăng nhập, lịch sử làm bài và câu sai được lưu lên đám mây.",
+    "scoringScaleQ": "JLPT được chấm điểm như thế nào?",
+    "scoringScaleA": "Mọi cấp độ đều chấm trên thang 0–180. N1, N2, N3 có ba phần tính điểm, mỗi phần 60 điểm: kiến thức ngôn ngữ, đọc hiểu và nghe hiểu. N4, N5 có hai phần: kiến thức ngôn ngữ và đọc hiểu gộp chung (120 điểm) và nghe hiểu (60 điểm).",
+    "scoringSectionalQ": "Điểm sàn là gì?",
+    "scoringSectionalA": "Đó là điểm tối thiểu của từng phần tính điểm. Bạn phải đạt điểm sàn ở mọi phần và đạt điểm đỗ tổng, nên tổng điểm cao cũng không bù được một phần dưới điểm sàn.",
+    "scoringMarksQ": "Điểm đỗ của N1 đến N5 là bao nhiêu?",
+    "scoringMarksA": "Điểm đỗ tổng: {marks}. Điểm sàn là 19 cho mỗi phần 60 điểm và 38 cho phần 120 điểm của N4, N5.",
+    "scoringScaledQ": "Điểm JLPT có phải là số câu đúng không?",
+    "scoringScaledA": "Không. Điểm JLPT chính thức là điểm quy đổi theo thang chuẩn hóa, không phải số câu đúng. Điểm bài thi thử trên gokaku.me là ước tính theo tỷ lệ đúng của từng phần."
+  },
+  "scoring": {
+    "title": "Cách tính điểm và điểm đỗ JLPT",
+    "description": "Mỗi cấp độ JLPT có tổng 180 điểm. Để đỗ, bạn cần đạt điểm đỗ tổng và đạt điểm sàn ở mọi phần tính điểm.",
+    "rulesTitle": "Cách tính",
+    "ruleScale": "Mọi cấp độ đều chấm trên thang 0–180 điểm.",
+    "ruleSections": "N1, N2, N3 có ba phần tính điểm, mỗi phần 60 điểm. N4, N5 gộp kiến thức ngôn ngữ và đọc hiểu thành một phần 120 điểm, cộng 60 điểm nghe hiểu.",
+    "ruleBoth": "Muốn đỗ phải đạt cả hai: điểm đỗ tổng và điểm sàn ở mọi phần tính điểm.",
+    "levelsTitle": "Điểm đỗ theo cấp độ",
+    "overall": "Điểm đỗ tổng",
+    "sectional": "Điểm sàn từng phần",
+    "practiceLink": "Luyện {level}",
+    "source": "Nguồn: {title}",
+    "estimateNote": "Điểm chính thức là điểm quy đổi theo thang chuẩn hóa. Điểm bài thi thử tại đây là ước tính theo tỷ lệ đúng của từng phần."
   }
 }

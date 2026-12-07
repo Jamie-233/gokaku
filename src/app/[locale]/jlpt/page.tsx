@@ -1,4 +1,4 @@
-import { BookMarked, CalendarDays, ChevronRight } from "lucide-react";
+import { BookMarked, CalendarDays, ChevronRight, Scale } from "lucide-react";
 import { pageMetadata } from "@/seo/metadata";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
@@ -64,6 +64,19 @@ export default async function JlptPage({
             <CalendarDays className="size-5" aria-hidden />
           </span>
           <span className="min-w-0 flex-1 font-semibold">{levelT("scheduleLink")}</span>
+          <ChevronRight
+            className="size-5 shrink-0 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5"
+            aria-hidden
+          />
+        </Link>
+        <Link
+          href="/jlpt/scoring"
+          className="card pressable group flex items-center gap-4 p-4 hover:ring-2 hover:ring-brand-400/50"
+        >
+          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[var(--surface-subtle)] text-brand-500">
+            <Scale className="size-5" aria-hidden />
+          </span>
+          <span className="min-w-0 flex-1 font-semibold">{levelT("scoringLink")}</span>
           <ChevronRight
             className="size-5 shrink-0 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5"
             aria-hidden

@@ -4,6 +4,7 @@ import { SITE_NAME, SITE_URL, absoluteUrl } from "@/seo/site";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { DailyCard } from "@/components/DailyCard";
+import { ExamCountdown } from "@/components/ExamCountdown";
 import { DojoRow } from "@/components/play/DojoRow";
 import { GoalDaruma } from "@/components/play/GoalDaruma";
 import { HeroActions } from "@/components/play/HeroActions";
@@ -75,6 +76,8 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           <GoalDaruma totals={totals} />
         </div>
       </section>
+
+      <ExamCountdown />
 
       <DailyCard />
 

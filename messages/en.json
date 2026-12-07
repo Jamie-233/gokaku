@@ -81,7 +81,6 @@
     "mockFree": "Free",
     "mockMember": "Member",
     "scheduleLink": "Official exam dates (JST)",
-    "examTitle": "Exam format",
     "totalMinutes": "{minutes} min total",
     "minutes": "{minutes} min",
     "examSource": "Source: {title}",
@@ -102,7 +101,15 @@
     "textbooksLink": "Textbook companion tracks",
     "passMarkLabel": "Official pass mark",
     "sectionalMinLabel": "Sectional minimums",
-    "durationLabel": "Exam duration"
+    "durationLabel": "Exam duration",
+    "aboutTitle": "About JLPT {level}",
+    "partsTitle": "Test parts and time",
+    "passTitle": "Pass marks",
+    "passOverall": "Overall",
+    "passScore": "{mark}+ of {max}",
+    "passRule": "You pass with at least {mark} of {max} overall and at least the sectional pass mark in every scoring section.",
+    "scoringLink": "How JLPT scoring works",
+    "mockLink": "Take a mock exam"
   },
   "practice": {
     "close": "Exit practice",
@@ -280,8 +287,8 @@
       "description": "Pick JLPT N1, N2, N3, N4 or N5 and practice vocabulary, grammar, reading and listening online. Free to start."
     },
     "level": {
-      "title": "JLPT {level} Practice Test Online · Free {level} Mock Questions",
-      "description": "Free JLPT {level} practice test online: {level} vocabulary, grammar, reading and listening questions with instant answers and explanations. Works on your phone."
+      "title": "JLPT {level} Practice Test, Pass Mark & Exam Format",
+      "description": "Free JLPT {level} practice questions with explanations. The {level} pass mark is {mark}/180 with a minimum in every scoring section, and the test takes {minutes} minutes."
     },
     "privacy": {
       "title": "Privacy Policy · gokaku.me",
@@ -310,6 +317,10 @@
     "textbooks": {
       "title": "JLPT Textbook Study Companions · gokaku.me",
       "description": "Original lesson-by-lesson vocabulary and grammar companions aligned to popular Japanese textbooks."
+    },
+    "scoring": {
+      "title": "JLPT Scoring & Pass Marks for N1–N5 Explained",
+      "description": "How JLPT scores work: the 0–180 scale, scoring sections and sectional pass marks for N1, N2, N3, N4 and N5, with a link to the official source."
     }
   },
   "admin": {
@@ -878,5 +889,52 @@
     "last7Days": "Last 7 days (JST)",
     "syncLocal": "Sync {count} local items to account",
     "synced": "Synced to cloud"
+  },
+  "countdown": {
+    "title": "Next JLPT test",
+    "dayUnit": "{count, plural, one {day} other {days}}",
+    "daysLeft": "{count, plural, one {# day} other {# days}} left",
+    "date": "{date} (JST)",
+    "today": "Test day is today",
+    "pending": "Next test date not announced yet",
+    "pendingBody": "New dates appear here once JEES announces them.",
+    "scheduleLink": "Exam dates",
+    "scoringLink": "How scoring works"
+  },
+  "faq": {
+    "title": "Frequently asked questions",
+    "partTime": "{part} ({minutes} min)",
+    "sectionMark": "{name} {mark}/{max}",
+    "levelMark": "{level} {mark}/180",
+    "levelDatesQ": "When is the JLPT {level} test?",
+    "levelDatesA": "Announced test dates in Japan: {dates} (JST). New dates are added once JEES announces them.",
+    "levelTimeQ": "How long is the JLPT {level} test?",
+    "levelTimeA": "{minutes} minutes in total, in {count} parts: {parts}.",
+    "levelPassQ": "What score do I need to pass JLPT {level}?",
+    "levelPassA": "At least {mark} of {max} points overall, and at least the sectional pass mark in every scoring section: {sections}.",
+    "levelFreeQ": "Can I practice JLPT {level} for free?",
+    "levelFreeA": "Yes. The sample question on the home page and every question marked Free can be answered without an account. Member questions and member mock exams need a pass. Signing in saves your history and mistakes to the cloud.",
+    "scoringScaleQ": "How is the JLPT scored?",
+    "scoringScaleA": "Every level is scored from 0 to 180. N1, N2 and N3 have three scoring sections of 60 points each: language knowledge, reading and listening. N4 and N5 have two: language knowledge and reading together (120 points) and listening (60 points).",
+    "scoringSectionalQ": "What is a sectional pass mark?",
+    "scoringSectionalA": "It is the minimum score for one scoring section. You must reach it in every section as well as reach the overall pass mark, so a high total does not make up for a section below its minimum.",
+    "scoringMarksQ": "What are the pass marks for N1 to N5?",
+    "scoringMarksA": "Overall pass marks: {marks}. The sectional pass mark is 19 for each 60-point section and 38 for the 120-point section of N4 and N5.",
+    "scoringScaledQ": "Is the JLPT score the number of correct answers?",
+    "scoringScaledA": "No. Official JLPT scores are scaled scores, not a count of correct answers. Mock exam scores on gokaku.me are estimates based on the share of correct answers in each section."
+  },
+  "scoring": {
+    "title": "JLPT scoring and pass marks",
+    "description": "Each JLPT level is scored out of 180. To pass, you need the overall pass mark and at least the sectional pass mark in every scoring section.",
+    "rulesTitle": "How it works",
+    "ruleScale": "Every level is scored from 0 to 180 points.",
+    "ruleSections": "N1, N2 and N3 have three scoring sections of 60 points each. N4 and N5 combine language knowledge and reading into one 120-point section, plus 60 points for listening.",
+    "ruleBoth": "Passing needs both: the overall pass mark and the sectional pass mark in every scoring section.",
+    "levelsTitle": "Pass marks by level",
+    "overall": "Overall pass mark",
+    "sectional": "Sectional pass marks",
+    "practiceLink": "Practice {level}",
+    "source": "Source: {title}",
+    "estimateNote": "Official scores are scaled scores. Mock exam scores here are estimates from the share of correct answers in each section."
   }
 }

@@ -69,10 +69,17 @@ function plainText(nodes: MarkupNode[]): string {
     .join("");
 }
 
+const fieldSeparator = /(?<=\S)[^\S\u3000]*\u3000\s*(?=\S)/g;
+
 export function spokenText(markup: string): string | null {
   const parsed = parseMarkup(markup);
   if (!parsed.ok) return null;
-  return plainText(parsed.nodes).replace(/\s+/g, " ").trim().replace(spaceBetweenWideCharacters, "$1");
+  return plainText(parsed.nodes)
+    .replace(fieldSeparator, "。")
+    .replace(/([。．！？!?、，])。/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(spaceBetweenWideCharacters, "$1");
 }
 
 type Line = { role: VoiceRole; text: string; choice: number | null };
