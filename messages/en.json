@@ -254,7 +254,7 @@
     "membership": {
       "title": "Membership",
       "free": "Free plan",
-      "freeBody": "Upgrade to unlock every question and full mock exams.",
+      "freeBody": "Practice questions, explanations, the Comeback dojo and mock set 01 are free. A pass adds mock sets 02 and 03, unlimited exam mode and your weak spots by question type.",
       "active": "Active pass",
       "lifetime": "Lifetime Pass",
       "lifetimeBody": "Permanent access to all exams and questions.",
@@ -689,7 +689,12 @@
   "pricing": {
     "eyebrow": "All-access pass",
     "title": "One pass for every exam dojo",
-    "description": "Start free, then unlock every question, explanation and upcoming exam with a single pass.",
+    "description": "Every practice question, explanation and the Comeback dojo are free. A pass adds mock sets 02 and 03, unlimited exam mode and your weak spots by question type.",
+    "freeTitle": "Free, no pass needed",
+    "freeItem1": "Every practice question with explanations",
+    "freeItem2": "Comeback dojo to review your mistakes",
+    "freeItem3": "Mock set 01 of every level in study mode, no sign-in needed",
+    "freeItem4": "One exam-mode run per level once you sign in",
     "badgePopular": "Most popular",
     "badgeEarlyBird": "Early bird",
     "earlyBirdRemaining": "{claimed} / {limit} claimed",
@@ -707,27 +712,27 @@
     "checkoutSuccess": "Payment received. Your membership is now active.",
     "checkoutCanceled": "Checkout was canceled. You were not charged.",
     "checkoutError": "Couldn't start checkout. Please try again.",
-    "note": "Payments are processed securely by Stripe (cards, Apple Pay and Google Pay). Renewal dates are shown in JST.",
+    "note": "Payments are processed securely by Stripe (cards, Apple Pay and Google Pay). Monthly and annual plans renew automatically until you cancel. Renewal dates are shown in JST.",
     "plans": {
       "monthly": {
         "name": "Monthly Sprint",
         "tagline": "Flexible short-term exam prep",
-        "feature1": "Full access across all JLPT levels",
-        "feature2": "Cloud-synced comeback dojo",
-        "feature3": "Cancel anytime"
+        "feature1": "Mock sets 02 and 03 for every JLPT level",
+        "feature2": "Unlimited exam mode and your weak spots by question type",
+        "feature3": "Renews every month until you cancel"
       },
       "annual": {
         "name": "Annual Pro",
         "tagline": "Built for the full journey to N1",
         "feature1": "Everything in Monthly Sprint",
-        "feature2": "Best value for steady preparation",
-        "feature3": "Includes upcoming TOEIC, IT Passport & Eiken dojos"
+        "feature2": "Includes upcoming TOEIC, IT Passport & Eiken dojos",
+        "feature3": "Renews every year until you cancel"
       },
       "lifetime": {
         "name": "Lifetime Pass",
         "tagline": "Pay once, keep every exam forever",
         "feature1": "Permanent access to all current and future exams",
-        "feature2": "No recurring charges ever",
+        "feature2": "One-time payment that never renews",
         "feature3": "Early supporter launch offer"
       }
     }
@@ -864,7 +869,7 @@
     "grammarPageTitle": "JLPT {level} Original Grammar Checklist",
     "grammarPageDesc": "Connections, usage nuances and original example sentences sorted by frequency.",
     "vocabAeoTitle": "What is JLPT {level} vocabulary and how should you study it?",
-    "vocabAeoAnswer": "JLPT {level} vocabulary covers the core words tested in the Language Knowledge section. On gokaku.me, entries are grouped by frequency with readings, usage notes, examples, and audio—free to start without an account, with full deck access available on a pass.",
+    "vocabAeoAnswer": "JLPT {level} vocabulary covers the core words tested in the Language Knowledge section. On gokaku.me, entries are grouped by frequency with readings, usage notes, examples, and audio, and every entry is free without an account.",
     "grammarAeoTitle": "What is JLPT {level} grammar and how should you review it?",
     "grammarAeoAnswer": "JLPT {level} grammar covers the sentence patterns and expressions tested in the Language Knowledge section. On gokaku.me, each pattern includes connection rules, usage nuances, and original example sentences with audio—free to start without signing in.",
     "modeFlashcard": "Flashcards",
@@ -956,7 +961,7 @@
     "levelPassQ": "What score do I need to pass JLPT {level}?",
     "levelPassA": "At least {mark} of {max} points overall, and at least the sectional pass mark in every scoring section: {sections}.",
     "levelFreeQ": "Can I practice JLPT {level} for free?",
-    "levelFreeA": "Yes. The sample question on the home page and every question marked Free can be answered without an account. Member questions and member mock exams need a pass. Signing in saves your history and mistakes to the cloud.",
+    "levelFreeA": "Yes. Every practice question and its explanation, the Comeback dojo and mock exam set 01 in study mode are free without an account. Sign in to save your history to the cloud and get one free exam-mode run per level. A pass adds mock sets 02 and 03, unlimited exam mode and a breakdown of your score by question type.",
     "scoringScaleQ": "How is the JLPT scored?",
     "scoringScaleA": "Every level is scored from 0 to 180. N1, N2 and N3 have three scoring sections of 60 points each: language knowledge, reading and listening. N4 and N5 have two: language knowledge and reading together (120 points) and listening (60 points).",
     "scoringSectionalQ": "What is a sectional pass mark?",
@@ -972,7 +977,7 @@
     "vocabScoreQ": "How does vocabulary count toward the JLPT {level} score?",
     "vocabScoreA": "On JLPT {level}, vocabulary is part of the {section} scoring section ({sectionMax} points, sectional pass mark {sectionMark}). You also need at least {totalMark}/{totalMax} overall to pass.",
     "vocabFreeQ": "Can I study JLPT {level} vocabulary for free?",
-    "vocabFreeA": "Yes, you can start for free without signing in using the open vocabulary entries. Unlocking the full JLPT {level} deck requires a pass, and signing in syncs your mastered words to the cloud.",
+    "vocabFreeA": "Yes. Every JLPT {level} vocabulary entry is free without signing in. Signing in syncs your mastered words to the cloud.",
     "grammarScopeQ": "Is there an official JLPT {level} grammar list?",
     "grammarScopeA": "No. JEES does not publish an official JLPT {level} grammar list. This checklist organizes {level} patterns by frequency with connection rules, usage nuances, and original example sentences with audio.",
     "grammarStudyQ": "How should I review JLPT {level} grammar on gokaku.me?",
@@ -980,7 +985,7 @@
     "grammarScoreQ": "How does grammar count toward the JLPT {level} score?",
     "grammarScoreA": "On JLPT {level}, grammar is part of the {section} scoring section ({sectionMax} points, sectional pass mark {sectionMark}). You must meet every sectional pass mark and reach at least {totalMark}/{totalMax} overall.",
     "grammarFreeQ": "Can I study JLPT {level} grammar for free?",
-    "grammarFreeA": "Yes. Free JLPT {level} grammar entries are available without an account so you can try the checklist first. Full access requires a pass, and signing in saves your progress to the cloud."
+    "grammarFreeA": "Yes. Every JLPT {level} grammar entry is free without an account. Signing in saves your progress to the cloud."
   },
   "scoring": {
     "title": "JLPT scoring and pass marks",

@@ -254,7 +254,7 @@
     "membership": {
       "title": "会员状态",
       "free": "免费版",
-      "freeBody": "升级后解锁全部题库和模拟考试。",
+      "freeBody": "练习题、解析、复活道场和第 1 套模拟考试免费。通行证再加上第 2、3 套模拟考试、不限次实战模式和按题型的弱项分析。",
       "active": "已开通会员",
       "lifetime": "终身通行证",
       "lifetimeBody": "永久使用全部考试和题库。",
@@ -689,7 +689,12 @@
   "pricing": {
     "eyebrow": "全站通行证",
     "title": "一张通行证，练遍所有考试道场",
-    "description": "免费起步，随时升级解锁全部题库、多语解析和后续上线的新考试。",
+    "description": "全部练习题、解析和复活道场都免费。通行证再加上第 2、3 套模拟考试、不限次实战模式和按题型的弱项分析。",
+    "freeTitle": "无需通行证，免费使用",
+    "freeItem1": "全部练习题及解析",
+    "freeItem2": "复活道场，复习做错的题",
+    "freeItem3": "每个级别第 1 套模拟考试（学习模式，无需登录）",
+    "freeItem4": "登录后每个级别 1 次实战模式",
     "badgePopular": "最推荐",
     "badgeEarlyBird": "限时早鸟",
     "earlyBirdRemaining": "已认领 {claimed} / {limit}",
@@ -707,27 +712,27 @@
     "checkoutSuccess": "付款已确认，你的会员权限已生效。",
     "checkoutCanceled": "已取消结账，未产生任何扣款。",
     "checkoutError": "无法启动结账流程，请稍后再试。",
-    "note": "支付由 Stripe 安全处理，支持银行卡、Apple Pay 和 Google Pay。到期时间按日本时间（JST）显示。",
+    "note": "支付由 Stripe 安全处理，支持银行卡、Apple Pay 和 Google Pay。月付和年付方案会自动续费，直到你取消。到期时间按日本时间（JST）显示。",
     "plans": {
       "monthly": {
         "name": "月度冲刺",
         "tagline": "适合考前 1–2 个月灵活刷题",
-        "feature1": "解锁 JLPT 全级别题库",
-        "feature2": "复活道场错题云端同步",
-        "feature3": "随时取消，无长期绑定"
+        "feature1": "全部级别第 2、3 套模拟考试",
+        "feature2": "不限次实战模式与按题型的弱项分析",
+        "feature3": "按月自动续费，直到你取消"
       },
       "annual": {
         "name": "年度会员",
         "tagline": "陪伴从基础一路冲刺到 N1",
         "feature1": "包含月度冲刺全部权益",
-        "feature2": "长期备考最具性价比",
-        "feature3": "包含后续上线的 TOEIC、IT Passport、英検道场"
+        "feature2": "包含后续上线的 TOEIC、IT Passport、英検道场",
+        "feature3": "按年自动续费，直到你取消"
       },
       "lifetime": {
         "name": "终身通行证",
         "tagline": "一次买断，永久畅练全站考试",
         "feature1": "永久享受现有及未来全部考试题库",
-        "feature2": "无需任何月租或续费",
+        "feature2": "一次付款，不会自动续费",
         "feature3": "早期支持者首发优惠价"
       }
     }
@@ -864,7 +869,7 @@
     "grammarPageTitle": "JLPT {level} 原创语法清单",
     "grammarPageDesc": "清晰梳理接续方式、使用语境与原创例句，按频次高效复习。",
     "vocabAeoTitle": "JLPT {level} 词汇考什么？怎么高效记忆？",
-    "vocabAeoAnswer": "JLPT {level} 词汇对应「语言知识（文字·词汇）」考查的核心用词。gokaku.me 按高频、中频、低频整理词条，配有读音、词性、语境说明、例句与音频点读，免登录即可免费试学，开通通行证可解锁完整词库。",
+    "vocabAeoAnswer": "JLPT {level} 词汇对应「语言知识（文字·词汇）」考查的核心用词。gokaku.me 按高频、中频、低频整理词条，配有读音、词性、语境说明、例句与音频点读，全部词条免登录即可免费学习。",
     "grammarAeoTitle": "JLPT {level} 语法考什么？怎么系统复习？",
     "grammarAeoAnswer": "JLPT {level} 语法对应「语言知识（文法）」考查的句型与表达。gokaku.me 为每条语法提供接续方式、语义辨析、原创例句与例句音频，按频次归类，免登录即可免费试学。",
     "modeFlashcard": "闪卡背词",
@@ -956,7 +961,7 @@
     "levelPassQ": "JLPT {level} 考多少分才能合格？",
     "levelPassA": "总分至少 {mark} 分（满分 {max} 分），并且每个得分项目都要达到基准分：{sections}。",
     "levelFreeQ": "可以免费练习 JLPT {level} 吗？",
-    "levelFreeA": "可以。首页试玩题和标为“免费”的题目无需注册即可作答。会员题目和会员模拟考试需要通行证。登录后做题记录和错题会保存到云端。",
+    "levelFreeA": "可以。全部练习题和解析、复活道场以及第 1 套模拟考试（学习模式）无需注册即可免费使用。登录后做题记录会保存到云端，并且每个级别可免费参加 1 次实战模式。开通通行证可使用第 2、3 套模拟考试、不限次实战模式和按题型的得分分析。",
     "scoringScaleQ": "JLPT 是怎么计分的？",
     "scoringScaleA": "每个级别满分都是 180 分。N1、N2、N3 有三个得分项目，各 60 分：语言知识、阅读、听力。N4、N5 有两个：语言知识与阅读合计 120 分，听力 60 分。",
     "scoringSectionalQ": "什么是基准分？",
@@ -972,7 +977,7 @@
     "vocabScoreQ": "JLPT {level} 词汇在考试中怎么计分？",
     "vocabScoreA": "JLPT {level} 的文字与词汇计入「{section}」（满分 {sectionMax} 分，单项及格线 {sectionMark} 分）。通过考试需各单项达线，且总分不低于 {totalMark}/{totalMax} 分。",
     "vocabFreeQ": "JLPT {level} 词汇库可以免费使用吗？",
-    "vocabFreeA": "可以免费试学。标注免费的词条无需登录即可直接学习；解锁完整 {level} 词库需要通行证，登录后可云端保存掌握进度。",
+    "vocabFreeA": "可以。全部 {level} 词条无需登录即可免费学习，登录后可云端保存掌握进度。",
     "grammarScopeQ": "JLPT {level} 有官方公布的语法表吗？",
     "grammarScopeA": "没有。JLPT 官方并未发布固定的 {level} 语法清单。本页面按频次整理 {level} 核心语法，提供接续方式、语义辨析与带音频的原创例句。",
     "grammarStudyQ": "如何在 gokaku.me 复习 JLPT {level} 语法？",
@@ -980,7 +985,7 @@
     "grammarScoreQ": "JLPT {level} 语法在考试中怎么计分？",
     "grammarScoreA": "JLPT {level} 的文法计入「{section}」（满分 {sectionMax} 分，单项及格线 {sectionMark} 分）。需同时满足各单项及格线与总分 {totalMark}/{totalMax} 分才能合格。",
     "grammarFreeQ": "JLPT {level} 语法清单可以免费使用吗？",
-    "grammarFreeA": "可以免费试学。免费语法条目免登录即可查看与听读；解锁全部 {level} 语法条目需要通行证，登录后可云端保存复习进度。"
+    "grammarFreeA": "可以。全部 {level} 语法条目免登录即可免费查看与听读，登录后可云端保存复习进度。"
   },
   "scoring": {
     "title": "JLPT 计分方式与合格线",

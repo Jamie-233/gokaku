@@ -254,7 +254,7 @@
     "membership": {
       "title": "Gói hội viên",
       "free": "Gói miễn phí",
-      "freeBody": "Nâng cấp để mở khóa toàn bộ câu hỏi và đề thi thử.",
+      "freeBody": "Câu hỏi luyện tập, giải thích, Võ đường hồi sinh và đề thi thử số 01 đều miễn phí. Gói mở thêm đề số 02 và 03, chế độ thi thật không giới hạn và phân tích điểm yếu theo dạng câu hỏi.",
       "active": "Đang hoạt động",
       "lifetime": "Thẻ trọn đời",
       "lifetimeBody": "Truy cập vĩnh viễn mọi kỳ thi và câu hỏi.",
@@ -689,7 +689,12 @@
   "pricing": {
     "eyebrow": "Thẻ toàn quyền",
     "title": "Một thẻ mở khóa mọi võ đường luyện thi",
-    "description": "Bắt đầu miễn phí, nâng cấp khi bạn sẵn sàng để mở khóa toàn bộ câu hỏi, giải thích và các kỳ thi sắp ra mắt.",
+    "description": "Mọi câu hỏi luyện tập, lời giải thích và Võ đường hồi sinh đều miễn phí. Gói mở thêm đề thi thử số 02 và 03, chế độ thi thật không giới hạn và phân tích điểm yếu theo dạng câu hỏi.",
+    "freeTitle": "Miễn phí, không cần gói",
+    "freeItem1": "Mọi câu hỏi luyện tập kèm giải thích",
+    "freeItem2": "Võ đường hồi sinh để ôn lại câu sai",
+    "freeItem3": "Đề thi thử số 01 của mỗi cấp độ ở chế độ luyện tập, không cần đăng nhập",
+    "freeItem4": "Một lượt thi thật cho mỗi cấp độ sau khi đăng nhập",
     "badgePopular": "Phổ biến nhất",
     "badgeEarlyBird": "Ưu đãi sớm",
     "earlyBirdRemaining": "Đã đăng ký {claimed} / {limit}",
@@ -707,27 +712,27 @@
     "checkoutSuccess": "Thanh toán thành công. Quyền hội viên của bạn đã được kích hoạt.",
     "checkoutCanceled": "Đã hủy thanh toán. Bạn chưa bị trừ tiền.",
     "checkoutError": "Không thể khởi tạo thanh toán. Vui lòng thử lại.",
-    "note": "Thanh toán được xử lý an toàn qua Stripe (thẻ, Apple Pay và Google Pay). Ngày gia hạn hiển thị theo giờ Nhật (JST).",
+    "note": "Thanh toán được xử lý an toàn qua Stripe (thẻ, Apple Pay và Google Pay). Gói tháng và gói năm tự động gia hạn cho đến khi bạn hủy. Ngày gia hạn hiển thị theo giờ Nhật (JST).",
     "plans": {
       "monthly": {
         "name": "Tăng tốc tháng",
         "tagline": "Linh hoạt cho giai đoạn ôn gấp trước kỳ thi",
-        "feature1": "Mở khóa toàn bộ các cấp độ JLPT",
-        "feature2": "Đồng bộ võ đường hồi sinh trên đám mây",
-        "feature3": "Hủy bất cứ lúc nào"
+        "feature1": "Đề thi thử số 02 và 03 của mọi cấp độ JLPT",
+        "feature2": "Chế độ thi thật không giới hạn và phân tích điểm yếu theo dạng câu hỏi",
+        "feature3": "Tự động gia hạn hằng tháng cho đến khi bạn hủy"
       },
       "annual": {
         "name": "Hội viên năm",
         "tagline": "Đồng hành trọn vẹn hành trình lên N1",
         "feature1": "Bao gồm toàn bộ quyền lợi gói tháng",
-        "feature2": "Tiết kiệm nhất cho lộ trình dài hạn",
-        "feature3": "Bao gồm các võ đường TOEIC, IT Passport & Eiken sắp ra mắt"
+        "feature2": "Bao gồm các võ đường TOEIC, IT Passport & Eiken sắp ra mắt",
+        "feature3": "Tự động gia hạn hằng năm cho đến khi bạn hủy"
       },
       "lifetime": {
         "name": "Thẻ trọn đời",
         "tagline": "Trả một lần, dùng mãi mọi kỳ thi",
         "feature1": "Truy cập vĩnh viễn mọi kỳ thi hiện tại và tương lai",
-        "feature2": "Không bao giờ phát sinh phí định kỳ",
+        "feature2": "Thanh toán một lần, không tự động gia hạn",
         "feature3": "Ưu đãi ra mắt dành cho người ủng hộ sớm"
       }
     }
@@ -956,7 +961,7 @@
     "levelPassQ": "Cần bao nhiêu điểm để đỗ JLPT {level}?",
     "levelPassA": "Tổng điểm ít nhất {mark}/{max} và mọi phần tính điểm đều phải đạt điểm sàn: {sections}.",
     "levelFreeQ": "Có thể luyện JLPT {level} miễn phí không?",
-    "levelFreeA": "Có. Câu hỏi thử trên trang chủ và mọi câu hỏi có nhãn Miễn phí đều làm được mà không cần tài khoản. Câu hỏi và bài thi thử dành cho hội viên cần có gói. Khi đăng nhập, lịch sử làm bài và câu sai được lưu lên đám mây.",
+    "levelFreeA": "Có. Mọi câu hỏi luyện tập và lời giải thích, Võ đường hồi sinh và đề thi thử số 01 (chế độ luyện tập) đều dùng miễn phí mà không cần tài khoản. Khi đăng nhập, lịch sử làm bài được lưu lên đám mây và bạn có một lượt thi thật miễn phí cho mỗi cấp độ. Gói mở thêm đề thi thử số 02 và 03, chế độ thi thật không giới hạn và phân tích điểm theo dạng câu hỏi.",
     "scoringScaleQ": "JLPT được chấm điểm như thế nào?",
     "scoringScaleA": "Mọi cấp độ đều chấm trên thang 0–180. N1, N2, N3 có ba phần tính điểm, mỗi phần 60 điểm: kiến thức ngôn ngữ, đọc hiểu và nghe hiểu. N4, N5 có hai phần: kiến thức ngôn ngữ và đọc hiểu gộp chung (120 điểm) và nghe hiểu (60 điểm).",
     "scoringSectionalQ": "Điểm sàn là gì?",
@@ -972,7 +977,7 @@
     "vocabScoreQ": "Từ vựng được tính điểm thế nào trong kỳ thi JLPT {level}?",
     "vocabScoreA": "Ở JLPT {level}, từ vựng thuộc phần tính điểm {section} (tối đa {sectionMax} điểm, điểm sàn {sectionMark}). Để đỗ, bạn cần đạt điểm sàn ở mọi phần và tổng điểm từ {totalMark}/{totalMax} trở lên.",
     "vocabFreeQ": "Có thể học từ vựng JLPT {level} miễn phí không?",
-    "vocabFreeA": "Có, bạn có thể bắt đầu miễn phí mà không cần đăng nhập với các mục từ mở sẵn. Mở khóa toàn bộ bộ từ vựng {level} cần có gói, và đăng nhập sẽ đồng bộ tiến độ lên đám mây.",
+    "vocabFreeA": "Có. Mọi mục từ vựng JLPT {level} đều miễn phí mà không cần đăng nhập. Đăng nhập sẽ đồng bộ tiến độ lên đám mây.",
     "grammarScopeQ": "JLPT {level} có danh sách ngữ pháp chính thức không?",
     "grammarScopeA": "Không. Ban tổ chức JLPT không công bố danh sách ngữ pháp chính thức cho {level}. Danh sách này tổng hợp các mẫu ngữ pháp {level} theo tần suất kèm cấu trúc kết nối, sắc thái sử dụng và ví dụ gốc có âm thanh.",
     "grammarStudyQ": "Nên ôn ngữ pháp JLPT {level} trên gokaku.me ra sao?",
@@ -980,7 +985,7 @@
     "grammarScoreQ": "Ngữ pháp được tính điểm thế nào trong kỳ thi JLPT {level}?",
     "grammarScoreA": "Ở JLPT {level}, ngữ pháp thuộc phần tính điểm {section} (tối đa {sectionMax} điểm, điểm sàn {sectionMark}). Bạn cần đạt điểm sàn ở từng phần và đạt tổng điểm tối thiểu {totalMark}/{totalMax}.",
     "grammarFreeQ": "Có thể học ngữ pháp JLPT {level} miễn phí không?",
-    "grammarFreeA": "Có. Các mục ngữ pháp {level} miễn phí mở sẵn để bạn học thử mà không cần tài khoản. Để xem toàn bộ danh sách cần có gói, và đăng nhập giúp lưu tiến độ lên đám mây."
+    "grammarFreeA": "Có. Mọi mục ngữ pháp JLPT {level} đều miễn phí mà không cần tài khoản. Đăng nhập giúp lưu tiến độ lên đám mây."
   },
   "scoring": {
     "title": "Cách tính điểm và điểm đỗ JLPT",

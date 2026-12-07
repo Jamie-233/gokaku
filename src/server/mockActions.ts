@@ -8,6 +8,7 @@ import { examAcceptsAnswers, parseMockMode, type MockMode } from "@/domain/mockM
 import { routing } from "@/i18n/routing";
 import { createServiceClient } from "./admin";
 import { getSignedInUser } from "./access";
+import { claimFreeExamRun } from "./mockAccess";
 import { gradeAndSaveMockExam, loadMockExam, loadOpenMockSession } from "./mockContent";
 
 const MOCK_ID_PATTERN = /^n[1-5]-[0-9]{2}$/;
@@ -58,10 +59,12 @@ export async function startMockSession(rawLevel: unknown, rawMockId: unknown, ra
   const loaded = await loadMockExam(target.level, target.mockId);
   if (loaded.kind === "notFound") return { kind: "failed" };
   if (loaded.kind === "locked" || !canStartMode(loaded.access, mode)) return { kind: "denied" };
-  if (loaded.source !== "database") return unrecorded;
 
   const user = await getSignedInUser();
-  if (!user) return unrecorded;
+  if (mode === "exam" && loaded.access.exam.kind === "free") {
+    if (!user || !(await claimFreeExamRun(user.id, target.level))) return { kind: "denied" };
+  }
+  if (loaded.source !== "database" || !user) return unrecorded;
 
   const service = createServiceClient();
   if (!service) return unrecorded;
