@@ -11,9 +11,9 @@ create table public.schedule_defaults (
 
 insert into public.schedule_defaults (kind, enabled, default_time_jst, weekday, notify_before_minutes, default_platforms)
 values
-  ('daily_question', true, '12:00', null, 180, array['x', 'xiaohongshu', 'instagram', 'youtube_shorts']),
-  ('ai_mention_check', true, '10:00', 3, 60, array['chatgpt', 'perplexity', 'gemini', 'google_ai']),
-  ('seo_index_check', true, '09:30', 1, 30, array['gsc', 'bing'])
+  ('daily_question', true, '12:00', null, 240, array['x', 'xiaohongshu', 'instagram', 'youtube_shorts']),
+  ('ai_mention_check', true, '10:00', 3, 120, array['chatgpt', 'perplexity', 'gemini', 'google_ai']),
+  ('seo_index_check', true, '09:30', 1, 90, array['gsc', 'bing'])
 on conflict (kind) do nothing;
 
 create table public.scheduled_tasks (
@@ -21,7 +21,7 @@ create table public.scheduled_tasks (
   kind text not null check (kind in ('daily_question', 'ai_mention_check', 'seo_index_check')),
   scheduled_date text not null check (scheduled_date ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'),
   scheduled_at timestamptz not null,
-  status text not null default 'pending_review' check (status in ('pending_review', 'approved', 'published', 'skipped', 'failed')),
+  status text not null default 'pending_review' check (status in ('pending_review', 'approved', 'published', 'skipped')),
   title text not null,
   platforms text[] not null default '{}',
   question_id text,

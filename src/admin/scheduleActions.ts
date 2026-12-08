@@ -3,12 +3,15 @@
 import { revalidatePath } from "next/cache";
 import { parseLevel } from "@/domain/jlpt";
 import {
+  isEmailAddress,
+  isPlatformForKind,
+  isTaskAction,
   isTaskKind,
   isTimeFormat,
   jstDateAndTimeToUtcIso,
-  PLATFORMS_BY_KIND,
   type ScheduleDefault,
   type ScheduledTask,
+  type TaskKind,
   type TaskPayload,
 } from "@/schedule/model";
 import { isAdmin } from "@/server/admin";
@@ -23,13 +26,18 @@ import {
   transitionScheduledTaskStatus,
   updateScheduledTask,
 } from "@/server/scheduleStore";
-import { parseIsoDate, todayInTokyo } from "@/social/pick";
+import { parseIsoDate } from "@/social/pick";
 
 const SCHEDULE_PATH = "/admin/schedule";
 
 export type ActionResult<T> =
   | { ok: true; data: T }
-  | { ok: false; reason: "forbidden" | "invalid" | "unavailable" | "not_found" | "failed" };
+  | { ok: false; reason: "forbidden" | "invalid" | "unavailable" | "not_found" | "not_allowed" | "failed" };
+
+function validPlatforms(kind: TaskKind, platforms: string[]): string[] | null {
+  if (!platforms.every((platform) => isPlatformForKind(kind, platform))) return null;
+  return [...new Set(platforms)];
+}
 
 export async function updateScheduleDefaultAction(input: {
   kind: string;
@@ -49,8 +57,10 @@ export async function updateScheduleDefaultAction(input: {
   if (!Number.isInteger(input.notifyBeforeMinutes) || input.notifyBeforeMinutes < 0 || input.notifyBeforeMinutes > 1440) {
     return { ok: false, reason: "invalid" };
   }
-  const allowed = new Set(PLATFORMS_BY_KIND[input.kind]);
-  const platforms = [...new Set(input.defaultPlatforms.filter((item) => allowed.has(item)))];
+  const platforms = validPlatforms(input.kind, input.defaultPlatforms);
+  if (!platforms) return { ok: false, reason: "invalid" };
+  const notifyEmail = input.notifyEmail.trim();
+  if (notifyEmail !== "" && !isEmailAddress(notifyEmail)) return { ok: false, reason: "invalid" };
 
   try {
     const saved = await saveScheduleDefault({
@@ -60,7 +70,7 @@ export async function updateScheduleDefaultAction(input: {
       weekday: input.weekday,
       notifyBeforeMinutes: input.notifyBeforeMinutes,
       defaultPlatforms: platforms,
-      notifyEmail: input.notifyEmail.trim(),
+      notifyEmail,
     });
     if (!saved) return { ok: false, reason: "unavailable" };
     revalidatePath(SCHEDULE_PATH);
@@ -72,21 +82,12 @@ export async function updateScheduleDefaultAction(input: {
 
 export async function generateDraftNowAction(input: {
   kind: string;
-  dateYmd?: string;
-  overwrite?: boolean;
-  level?: string;
 }): Promise<ActionResult<{ task: ScheduledTask; created: boolean }>> {
   if (!(await isAdmin())) return { ok: false, reason: "forbidden" };
   if (!isTaskKind(input.kind)) return { ok: false, reason: "invalid" };
-  const dateYmd = input.dateYmd ? parseIsoDate(input.dateYmd) : todayInTokyo();
-  if (!dateYmd) return { ok: false, reason: "invalid" };
-  const level = input.level ? (parseLevel(input.level) ?? undefined) : undefined;
 
   try {
-    const generated = await generateDraftForKind(input.kind, dateYmd, {
-      overwrite: Boolean(input.overwrite),
-      level,
-    });
+    const generated = await generateDraftForKind(input.kind);
     if (!generated) return { ok: false, reason: "unavailable" };
     revalidatePath(SCHEDULE_PATH);
     return { ok: true, data: generated };
@@ -111,6 +112,10 @@ export async function updateScheduledTaskAction(input: {
   if (!dateYmd || !isTimeFormat(input.scheduledTimeJst)) return { ok: false, reason: "invalid" };
 
   try {
+    const existing = await loadScheduledTaskById(input.id);
+    if (!existing) return { ok: false, reason: "not_found" };
+    const platforms = validPlatforms(existing.kind, input.platforms);
+    if (!platforms) return { ok: false, reason: "invalid" };
     const scheduledAt = jstDateAndTimeToUtcIso(dateYmd, input.scheduledTimeJst);
     const cleanedUrls: Record<string, string> = {};
     for (const [key, value] of Object.entries(input.publishedUrls)) {
@@ -120,7 +125,7 @@ export async function updateScheduledTaskAction(input: {
     const updated = await updateScheduledTask({
       id: input.id,
       title: input.title.trim(),
-      platforms: [...new Set(input.platforms)],
+      platforms,
       scheduledDate: dateYmd,
       scheduledAt,
       payload: input.payload,
@@ -155,14 +160,15 @@ export async function swapDailyQuestionAction(input: {
 
 export async function transitionTaskStatusAction(input: {
   id: string;
-  action: "approve" | "mark_published" | "skip" | "reopen";
+  action: string;
 }): Promise<ActionResult<ScheduledTask>> {
   if (!(await isAdmin())) return { ok: false, reason: "forbidden" };
-  if (!input.id.trim()) return { ok: false, reason: "invalid" };
+  if (!input.id.trim() || !isTaskAction(input.action)) return { ok: false, reason: "invalid" };
 
   try {
     const updated = await transitionScheduledTaskStatus(input.id, input.action);
     if (!updated) return { ok: false, reason: "unavailable" };
+    if (updated === "not_allowed") return { ok: false, reason: "not_allowed" };
     revalidatePath(SCHEDULE_PATH);
     return { ok: true, data: updated };
   } catch {

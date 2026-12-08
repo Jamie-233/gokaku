@@ -6,11 +6,63 @@ export const TASK_KINDS = ["daily_question", "ai_mention_check", "seo_index_chec
 
 export type TaskKind = (typeof TASK_KINDS)[number];
 
-export const TASK_STATUSES = ["pending_review", "approved", "published", "skipped", "failed"] as const;
+export const TASK_STATUSES = ["pending_review", "approved", "published", "skipped"] as const;
 
 export type TaskStatus = (typeof TASK_STATUSES)[number];
 
-export const PLATFORMS_BY_KIND: Record<TaskKind, readonly string[]> = {
+export const TASK_ACTIONS = ["approve", "mark_published", "skip", "reopen"] as const;
+
+export type TaskAction = (typeof TASK_ACTIONS)[number];
+
+export const TASK_TRANSITIONS: Record<TaskAction, { from: readonly TaskStatus[]; to: TaskStatus }> = {
+  approve: { from: ["pending_review"], to: "approved" },
+  mark_published: { from: ["pending_review", "approved"], to: "published" },
+  skip: { from: ["pending_review", "approved"], to: "skipped" },
+  reopen: { from: ["approved", "published", "skipped"], to: "pending_review" },
+};
+
+export function isTaskAction(value: string): value is TaskAction {
+  return (TASK_ACTIONS as readonly string[]).includes(value);
+}
+
+export function canTransition(from: TaskStatus, action: TaskAction): boolean {
+  return TASK_TRANSITIONS[action].from.includes(from);
+}
+
+export function availableActions(status: TaskStatus): TaskAction[] {
+  return TASK_ACTIONS.filter((action) => canTransition(status, action));
+}
+
+export type TaskPurpose = "publish" | "monitor";
+
+export const TASK_PURPOSE: Record<TaskKind, TaskPurpose> = {
+  daily_question: "publish",
+  ai_mention_check: "monitor",
+  seo_index_check: "monitor",
+};
+
+export const SCHEDULE_PLATFORMS = [
+  "x",
+  "xiaohongshu",
+  "instagram",
+  "youtube_shorts",
+  "tiktok",
+  "instagram_reels",
+  "chatgpt",
+  "perplexity",
+  "gemini",
+  "google_ai",
+  "gsc",
+  "bing",
+] as const;
+
+export type SchedulePlatform = (typeof SCHEDULE_PLATFORMS)[number];
+
+export function isSchedulePlatform(value: string): value is SchedulePlatform {
+  return (SCHEDULE_PLATFORMS as readonly string[]).includes(value);
+}
+
+export const PLATFORMS_BY_KIND: Record<TaskKind, readonly SchedulePlatform[]> = {
   daily_question: ["x", "xiaohongshu", "instagram", "youtube_shorts", "tiktok", "instagram_reels"],
   ai_mention_check: ["chatgpt", "perplexity", "gemini", "google_ai"],
   seo_index_check: ["gsc", "bing"],
@@ -80,6 +132,7 @@ export type ComplianceIssue = {
 };
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const EXTERNAL_LINK_PATTERN = /https?:\/\/|gokaku\.me/i;
 const ANSWER_LEAK_PATTERN = /Answer:|正解：|答案是|Đáp án là/;
 
@@ -89,6 +142,14 @@ export function isTaskKind(value: string): value is TaskKind {
 
 export function isTaskStatus(value: string): value is TaskStatus {
   return (TASK_STATUSES as readonly string[]).includes(value);
+}
+
+export function isEmailAddress(value: string): boolean {
+  return value.length <= 254 && EMAIL_PATTERN.test(value);
+}
+
+export function isPlatformForKind(kind: TaskKind, platform: string): boolean {
+  return (PLATFORMS_BY_KIND[kind] as readonly string[]).includes(platform);
 }
 
 export function isTimeFormat(value: string): boolean {

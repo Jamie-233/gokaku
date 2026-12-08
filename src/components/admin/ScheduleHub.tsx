@@ -28,7 +28,9 @@ import {
 } from "@/admin/scheduleActions";
 import { LEVELS, type Level } from "@/domain/jlpt";
 import {
+  availableActions,
   isOverdueUnconfirmed,
+  isSchedulePlatform,
   PLATFORMS_BY_KIND,
   TASK_KINDS,
   TASK_STATUSES,
@@ -39,6 +41,7 @@ import {
   type PlatformContentBlock,
   type ScheduleDefault,
   type ScheduledTask,
+  type TaskAction,
   type TaskKind,
   type TaskStatus,
 } from "@/schedule/model";
@@ -55,20 +58,10 @@ type DraftEditorState = {
   publishedUrls: Record<string, string>;
 };
 
-const PLATFORM_LABELS: Record<string, string> = {
-  x: "X",
-  xiaohongshu: "小红书",
-  instagram: "Instagram",
-  youtube_shorts: "YouTube Shorts",
-  tiktok: "TikTok",
-  instagram_reels: "Instagram Reels",
-  chatgpt: "ChatGPT",
-  perplexity: "Perplexity",
-  gemini: "Gemini",
-  google_ai: "Google AI",
-  gsc: "Google Search Console",
-  bing: "Bing Webmaster",
-};
+function usePlatformLabel(): (platform: string) => string {
+  const t = useTranslations("admin.schedule.platforms");
+  return (platform) => (isSchedulePlatform(platform) ? t(platform) : platform);
+}
 
 function taskToEditor(task: ScheduledTask): DraftEditorState {
   const jst = utcIsoToJstParts(task.scheduledAt);
@@ -94,8 +87,6 @@ function statusBadgeClass(status: TaskStatus): string {
       return "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30";
     case "skipped":
       return "bg-[var(--surface-subtle)] text-[var(--text-muted)] border-[var(--border-subtle)]";
-    case "failed":
-      return "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30";
   }
 }
 
@@ -248,7 +239,9 @@ export function ScheduleHub({
             setDefaults((prev) => prev.map((item) => (item.kind === updated.kind ? updated : item)));
             setFeedback({ tone: "ok", text: t("feedback.defaultSaved") });
           }}
-          onError={() => setFeedback({ tone: "err", text: t("feedback.actionFailed") })}
+          onError={(reason) =>
+            setFeedback({ tone: "err", text: reason === "invalid" ? t("feedback.invalidInput") : t("feedback.actionFailed") })
+          }
         />
       )}
 
@@ -282,7 +275,7 @@ function DefaultsPanel({
 }: {
   defaults: ScheduleDefault[];
   onSaved: (updated: ScheduleDefault) => void;
-  onError: () => void;
+  onError: (reason: string) => void;
 }) {
   const t = useTranslations("admin.schedule");
   return (
@@ -307,9 +300,10 @@ function DefaultRuleCard({
 }: {
   rule: ScheduleDefault;
   onSaved: (updated: ScheduleDefault) => void;
-  onError: () => void;
+  onError: (reason: string) => void;
 }) {
   const t = useTranslations("admin.schedule");
+  const platformLabel = usePlatformLabel();
   const [enabled, setEnabled] = useState(rule.enabled);
   const [timeJst, setTimeJst] = useState(rule.defaultTimeJst);
   const [weekday, setWeekday] = useState<string>(rule.weekday === null ? "daily" : String(rule.weekday));
@@ -335,7 +329,7 @@ function DefaultRuleCard({
         notifyEmail,
       });
       if (!res.ok) {
-        onError();
+        onError(res.reason);
         return;
       }
       onSaved(res.data);
@@ -422,7 +416,7 @@ function DefaultRuleCard({
                     : "border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-secondary)]"
                 }`}
               >
-                {PLATFORM_LABELS[platform] ?? platform}
+                {platformLabel(platform)}
               </button>
             );
           })}
@@ -456,6 +450,8 @@ function TaskCard({
   onMessage: (tone: "ok" | "err", text: string) => void;
 }) {
   const t = useTranslations("admin.schedule");
+  const platformLabel = usePlatformLabel();
+  const actions = availableActions(task.status);
   const [editor, setEditor] = useState<DraftEditorState>(() => taskToEditor(task));
   const [swapLevel, setSwapLevel] = useState<Level | "">((task.payload.level as Level | undefined) ?? "");
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
@@ -512,7 +508,7 @@ function TaskCard({
         publishedUrls: editor.publishedUrls,
       });
       if (!res.ok) {
-        onMessage("err", t("feedback.actionFailed"));
+        onMessage("err", res.reason === "invalid" ? t("feedback.invalidInput") : t("feedback.actionFailed"));
         return;
       }
       setEditor(taskToEditor(res.data));
@@ -535,11 +531,11 @@ function TaskCard({
     });
   };
 
-  const handleTransition = (action: "approve" | "mark_published" | "skip" | "reopen") => {
+  const handleTransition = (action: TaskAction) => {
     startTransition(async () => {
       const res = await transitionTaskStatusAction({ id: task.id, action });
       if (!res.ok) {
-        onMessage("err", t("feedback.actionFailed"));
+        onMessage("err", res.reason === "not_allowed" ? t("feedback.statusChanged") : t("feedback.actionFailed"));
         return;
       }
       onUpdated(res.data, t(`feedback.status_${action}`));
@@ -601,7 +597,7 @@ function TaskCard({
               {jstDisplay.date} {jstDisplay.time} JST
             </span>
             {task.questionId && <span className="font-mono font-semibold">{task.questionId}</span>}
-            <span>{task.platforms.map((p) => PLATFORM_LABELS[p] ?? p).join(" · ")}</span>
+            <span>{task.platforms.map((p) => platformLabel(p)).join(" · ")}</span>
           </div>
         </div>
         <span className="text-[var(--text-muted)]">
@@ -658,14 +654,14 @@ function TaskCard({
                           : "border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-secondary)]"
                       }`}
                     >
-                      {PLATFORM_LABELS[platform] ?? platform}
+                      {platformLabel(platform)}
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            {task.kind === "daily_question" && (
+            {task.kind === "daily_question" && task.status === "pending_review" && (
               <div className="flex items-end gap-2">
                 <label className="flex flex-col gap-1">
                   <span className="text-xs font-bold text-[var(--text-muted)]">{t("fields.swapLevel")}</span>
@@ -701,7 +697,7 @@ function TaskCard({
               <ul className="list-disc space-y-1 pl-4 text-amber-800 dark:text-amber-200">
                 {complianceIssues.map((issue, index) => (
                   <li key={`${issue.platform}-${issue.messageKey}-${index}`}>
-                    <span className="font-bold">[{PLATFORM_LABELS[issue.platform] ?? issue.platform}]</span>{" "}
+                    <span className="font-bold">[{platformLabel(issue.platform)}]</span>{" "}
                     {t(`compliance.${issue.messageKey}`, issue.params)}
                   </li>
                 ))}
@@ -726,7 +722,7 @@ function TaskCard({
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
                           <span className="rounded-md bg-[var(--surface-card)] px-2 py-0.5 text-xs font-extrabold">
-                            {PLATFORM_LABELS[block.platform] ?? block.platform}
+                            {platformLabel(block.platform)}
                           </span>
                           <span className="text-xs font-semibold text-[var(--text-secondary)]">{block.label}</span>
                         </div>
@@ -851,7 +847,7 @@ function TaskCard({
                 {editor.platforms.map((platform) => (
                   <label key={platform} className="flex items-center gap-2">
                     <span className="w-28 shrink-0 text-xs font-bold text-[var(--text-secondary)]">
-                      {PLATFORM_LABELS[platform] ?? platform}
+                      {platformLabel(platform)}
                     </span>
                     <input
                       type="url"
@@ -883,7 +879,7 @@ function TaskCard({
               {t("actions.save")}
             </button>
 
-            {task.status === "pending_review" && (
+            {actions.includes("approve") && (
               <button
                 type="button"
                 disabled={isPending || hasComplianceErrors}
@@ -895,7 +891,7 @@ function TaskCard({
               </button>
             )}
 
-            {(task.status === "pending_review" || task.status === "approved") && (
+            {actions.includes("mark_published") && (
               <button
                 type="button"
                 disabled={isPending}
@@ -907,7 +903,7 @@ function TaskCard({
               </button>
             )}
 
-            {(task.status === "pending_review" || task.status === "approved") && (
+            {actions.includes("skip") && (
               <button
                 type="button"
                 disabled={isPending}
@@ -919,7 +915,7 @@ function TaskCard({
               </button>
             )}
 
-            {(task.status === "skipped" || task.status === "published" || task.status === "failed") && (
+            {actions.includes("reopen") && (
               <button
                 type="button"
                 disabled={isPending}

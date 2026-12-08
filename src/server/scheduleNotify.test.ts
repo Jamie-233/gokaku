@@ -62,4 +62,19 @@ describe("sendScheduleNotification", () => {
     expect(body.text).toContain("https://gokaku.me/admin/schedule?task=task-123");
     expect(body.html).toContain("https://gokaku.me/admin/schedule?task=task-123");
   });
+
+  it("uses a check subject for monitoring tasks and a publish subject for daily questions", async () => {
+    process.env.RESEND_API_KEY = "re_test_key";
+    const subjectFor = async (task: ScheduledTask, mode: "review_reminder" | "publish_due") => {
+      const mockFetch = vi.fn<typeof fetch>().mockResolvedValue(new Response("{}", { status: 200 }));
+      await sendScheduleNotification(task, { notifyEmail: "owner@gokaku.me" }, mode, mockFetch);
+      return (JSON.parse(String(mockFetch.mock.calls[0][1]?.body)) as { subject: string }).subject;
+    };
+    const seoTask: ScheduledTask = { ...sampleTask, kind: "seo_index_check", title: "每周 SEO 索引巡检 2026-12-07", questionId: null };
+
+    expect(await subjectFor(sampleTask, "publish_due")).toContain("请完成发布");
+    expect(await subjectFor(seoTask, "publish_due")).not.toContain("发布");
+    expect(await subjectFor(seoTask, "publish_due")).toContain("巡检");
+    expect(await subjectFor(seoTask, "review_reminder")).toContain("巡检");
+  });
 });

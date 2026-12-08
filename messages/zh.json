@@ -483,7 +483,7 @@
     },
     "schedule": {
       "title": "定时发布与巡检中心",
-      "intro": "统一审核每日一题社媒排期、每周 AI 提及监测与 SEO 索引巡检。未确认的任务绝不会自动发布。",
+      "intro": "统一审核每日一题社媒排期、每周 AI 提及监测与 SEO 索引巡检。系统不会自动发布，只发送邮件提醒，由你手动发布。",
       "dismiss": "关闭",
       "generateNow": "立即生成今日/本周任务",
       "empty": "当前筛选条件下没有定时任务。",
@@ -505,8 +505,7 @@
         "pending_review": "待确认",
         "approved": "已确认排期",
         "published": "已发布",
-        "skipped": "已跳过",
-        "failed": "失败"
+        "skipped": "已跳过"
       },
       "weekdays": {
         "daily": "每天",
@@ -521,7 +520,7 @@
       "defaults": {
         "toggle": "默认时间与通知设置",
         "title": "默认排期与邮件提醒规则",
-        "intro": "按日本时间（JST）自动生成草稿并提前发送审核确认邮件。",
+        "intro": "按日本时间（JST）日期生成草稿。调度每天 08:00 和 20:00（JST）各运行一次，在“发布时间减去提前提醒”之后的第一次运行时发送提醒。",
         "enabled": "启用",
         "timeJst": "默认发布时间（JST）",
         "cadence": "频率",
@@ -537,7 +536,7 @@
         "timeJst": "计划时间（JST）",
         "platforms": "发布/检查平台",
         "swapLevel": "换题级别",
-        "autoLevel": "自动优先",
+        "autoLevel": "当前级别",
         "contentBlocks": "各平台文案（可直接编辑与复制）",
         "checklist": "结构化检查清单",
         "checklistValuePlaceholder": "填写数据、链接或结论…",
@@ -576,7 +575,23 @@
         "missingResendKey": "未配置 RESEND_API_KEY，无法发送邮件。",
         "missingRecipient": "未配置接收邮箱（请在默认设置或 ADMIN_NOTIFY_EMAIL 中填写）。",
         "emailFailed": "邮件发送失败，请检查 Resend 配置。",
-        "actionFailed": "操作失败，请重试。"
+        "actionFailed": "操作失败，请重试。",
+        "invalidInput": "输入无效：请检查邮箱格式和平台。",
+        "statusChanged": "任务状态已变化，请刷新后重试。"
+      },
+      "platforms": {
+        "x": "X",
+        "xiaohongshu": "小红书",
+        "instagram": "Instagram",
+        "youtube_shorts": "YouTube Shorts",
+        "tiktok": "TikTok",
+        "instagram_reels": "Instagram Reels",
+        "chatgpt": "ChatGPT",
+        "perplexity": "Perplexity",
+        "gemini": "Gemini",
+        "google_ai": "Google AI",
+        "gsc": "Google Search Console",
+        "bing": "Bing Webmaster"
       }
     },
     "study": {

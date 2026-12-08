@@ -1,8 +1,7 @@
 import type { Content } from "../content/model.ts";
-import { QUESTION_TYPES } from "../content/questionTypes.ts";
 import { LEVELS, type Level } from "../domain/jlpt.ts";
-import { cardCaptions, plainText, practiceUrl, videoCaptions } from "../social/captions.ts";
-import { cardCandidates, planDaily, type CardQuestion } from "../social/pick.ts";
+import { cardCaptions, videoCaptions } from "../social/captions.ts";
+import { cardCandidates, listeningCandidates, pickDailyQuestion, pickListening, type CardQuestion } from "../social/pick.ts";
 import type { ChecklistItem, PlatformContentBlock, TaskPayload } from "./model.ts";
 
 export type GeneratedDraft = {
@@ -11,74 +10,19 @@ export type GeneratedDraft = {
   payload: TaskPayload;
 };
 
-const PREFERRED_LEVEL_ORDER: readonly Level[] = ["n3", "n2", "n4", "n5", "n1"];
-
-function levelOrder(preferred?: Level): Level[] {
-  if (!preferred) return [...PREFERRED_LEVEL_ORDER];
-  return [preferred, ...PREFERRED_LEVEL_ORDER.filter((level) => level !== preferred)];
+function listeningBlocks(content: Content, dateYmd: string): PlatformContentBlock[] {
+  const listening = pickListening(listeningCandidates(content, LEVELS), dateYmd);
+  if (!listening) return [];
+  return videoCaptions(listening.question).map((caption) => ({
+    platform: caption.platform,
+    language: caption.language,
+    phase: caption.phase,
+    label: `${caption.label} (${caption.language}) · ${listening.question.id}`,
+    text: caption.text,
+  }));
 }
 
-function selectDailyCard(
-  content: Content,
-  dateYmd: string,
-  exclude: ReadonlySet<string>,
-  preferredLevel?: Level,
-): { card: CardQuestion | null; listening: ReturnType<typeof planDaily>["listening"] } {
-  const order = levelOrder(preferredLevel);
-  const plan = planDaily(content, dateYmd, order);
-
-  for (const level of order) {
-    const planned = plan.cards.find((card) => card.level === level && !exclude.has(card.id));
-    if (planned) return { card: planned, listening: plan.listening };
-  }
-
-  for (const level of order) {
-    const candidate = cardCandidates(content, level).find((card) => !exclude.has(card.id));
-    if (candidate) return { card: candidate, listening: plan.listening };
-  }
-
-  const fallback = plan.cards[0] ?? LEVELS.flatMap((level) => cardCandidates(content, level))[0] ?? null;
-  return { card: fallback, listening: plan.listening };
-}
-
-function cardToShortsBlocks(card: CardQuestion): PlatformContentBlock[] {
-  const level = card.level.toUpperCase();
-  const url = practiceUrl("en", card, "youtube");
-  const stem = plainText(card.stem);
-  return [
-    {
-      platform: "youtube_shorts",
-      language: "en",
-      phase: "post",
-      label: "Title (en)",
-      text: `JLPT ${level} Daily Question · ${QUESTION_TYPES[card.questionType].name} #Shorts`,
-    },
-    {
-      platform: "youtube_shorts",
-      language: "en",
-      phase: "post",
-      label: "Description (en)",
-      text: `${stem}\nComment A, B, C or D.\nFree practice: ${url}\n\n#JLPT #JLPT${level} #LearnJapanese`,
-    },
-  ];
-}
-
-export function buildDailyQuestionDraft(
-  content: Content,
-  dateYmd: string,
-  options?: { excludeQuestionIds?: ReadonlySet<string>; level?: Level },
-): GeneratedDraft {
-  const exclude = options?.excludeQuestionIds ?? new Set<string>();
-  const { card, listening } = selectDailyCard(content, dateYmd, exclude, options?.level);
-
-  if (!card) {
-    return {
-      title: `每日一题 ${dateYmd}`,
-      questionId: null,
-      payload: { blocks: [] },
-    };
-  }
-
+function draftFromCard(content: Content, dateYmd: string, card: CardQuestion): GeneratedDraft {
   const cardBlocks: PlatformContentBlock[] = cardCaptions(card).map((caption) => ({
     platform: caption.platform,
     language: caption.language,
@@ -87,26 +31,31 @@ export function buildDailyQuestionDraft(
     text: caption.text,
   }));
 
-  const videoBlocks: PlatformContentBlock[] =
-    listening && !exclude.has(listening.question.id)
-      ? videoCaptions(listening.question).map((caption) => ({
-          platform: caption.platform,
-          language: caption.language,
-          phase: caption.phase,
-          label: `${caption.label} (${caption.language})`,
-          text: caption.text,
-        }))
-      : cardToShortsBlocks(card);
-
   return {
     title: `每日一题 ${dateYmd} · JLPT ${card.level.toUpperCase()} · ${card.id}`,
     questionId: card.id,
     payload: {
       level: card.level,
       questionType: card.questionType,
-      blocks: [...cardBlocks, ...videoBlocks],
+      blocks: [...cardBlocks, ...listeningBlocks(content, dateYmd)],
     },
   };
+}
+
+export function buildDailyQuestionDraft(content: Content, dateYmd: string): GeneratedDraft {
+  const card = pickDailyQuestion(content, dateYmd);
+  if (!card) return { title: `每日一题 ${dateYmd}`, questionId: null, payload: { blocks: [] } };
+  return draftFromCard(content, dateYmd, card);
+}
+
+export function buildSwappedDailyQuestionDraft(
+  content: Content,
+  dateYmd: string,
+  level: Level,
+  exclude: ReadonlySet<string>,
+): GeneratedDraft | null {
+  const card = cardCandidates(content, level).find((candidate) => !exclude.has(candidate.id));
+  return card ? draftFromCard(content, dateYmd, card) : null;
 }
 
 const CORE_AI_PROMPTS: readonly { id: string; label: string }[] = [

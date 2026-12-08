@@ -104,7 +104,7 @@
   - `.github/workflows/db-migrate.yml`：`supabase/migrations/` 有变更并合并到 `main` 时，自动执行 `supabase db push` 到生产库
   - `.github/workflows/content-import.yml`：`content/` 有变更并合并到 `main` 时，自动执行 `pnpm import:questions` 导入生产库
   - `.github/workflows/audio-generate.yml`：内容导入成功后、每天一次（UTC 18:30）以及手动触发（可填 ID）时执行 `pnpm generate:audio --upload`，只生成缺失或脚本变化的音频
-  - `.github/workflows/schedule-dispatch.yml`：每小时一次及手动触发时调用 `/api/cron/schedule` 生成定时草稿并发送确认提醒邮件（未设置 `CRON_SECRET` 时安全跳过）
+  - `.github/workflows/schedule-dispatch.yml`：每天 JST 08:00 和 20:00 及手动触发时调用 `/api/cron/schedule`，生成 `/admin/schedule` 的当日草稿并发送审核与发布提醒邮件；不自动发布到任何平台（未设置 `CRON_SECRET` 时安全跳过）
 - **环境变量**：
   - 运行时变量放在 Vercel 的 Environment Variables 里，Production 和 Preview 分开设置
   - CI 用的密钥放在 GitHub Secrets 里：`R2_ACCOUNT_ID`、`R2_ACCESS_KEY_ID`、`R2_SECRET_ACCESS_KEY`、`R2_BUCKET`（内容校验）；`SUPABASE_ACCESS_TOKEN`、`SUPABASE_DB_PASSWORD`、`SUPABASE_PROJECT_REF`（migration）；`SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`（内容导入）；`GOOGLE_TTS_API_KEY`（音频生成，另需上面的 R2 和 Supabase 密钥）。migration、导入和音频生成的 job 使用 GitHub 的 `production` environment

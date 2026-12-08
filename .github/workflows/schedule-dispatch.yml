@@ -2,7 +2,8 @@ name: Schedule dispatch
 
 on:
   schedule:
-    - cron: "0 * * * *"
+    - cron: "0 23 * * *"
+    - cron: "0 11 * * *"
   workflow_dispatch:
 
 concurrency:
@@ -22,6 +23,8 @@ jobs:
             echo "CRON_SECRET is not configured; skipping schedule dispatch."
             exit 0
           fi
-          curl --fail --silent --show-error -X POST \
+          summary=$(curl --fail-with-body --silent --show-error -X POST \
             -H "Authorization: Bearer ${CRON_SECRET}" \
-            "https://gokaku.me/api/cron/schedule"
+            "https://gokaku.me/api/cron/schedule") || { echo "$summary"; exit 1; }
+          echo "$summary"
+          echo "$summary" | jq -e '.failures | length == 0' > /dev/null

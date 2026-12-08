@@ -483,7 +483,7 @@
     },
     "schedule": {
       "title": "Trung tâm Lịch đăng & Kiểm tra",
-      "intro": "Duyệt câu hỏi hàng ngày, kiểm tra đề cập AI hàng tuần và kiểm tra chỉ mục SEO. Tác vụ chưa duyệt sẽ không bao giờ tự động đăng.",
+      "intro": "Duyệt câu hỏi hàng ngày, kiểm tra đề cập AI hàng tuần và kiểm tra chỉ mục SEO. Hệ thống không tự động đăng bài, chỉ gửi email nhắc và bạn tự đăng.",
       "dismiss": "Đóng",
       "generateNow": "Tạo bản nháp ngay",
       "empty": "Không có tác vụ nào khớp bộ lọc hiện tại.",
@@ -505,8 +505,7 @@
         "pending_review": "Chờ duyệt",
         "approved": "Đã duyệt lịch",
         "published": "Đã đăng",
-        "skipped": "Đã bỏ qua",
-        "failed": "Thất bại"
+        "skipped": "Đã bỏ qua"
       },
       "weekdays": {
         "daily": "Hàng ngày",
@@ -521,7 +520,7 @@
       "defaults": {
         "toggle": "Lịch mặc định & Thông báo",
         "title": "Quy tắc lịch mặc định & Email",
-        "intro": "Tự động tạo bản nháp và gửi email nhắc duyệt theo giờ Nhật Bản (JST).",
+        "intro": "Bản nháp được tạo theo ngày giờ Nhật Bản (JST). Bộ điều phối chạy hai lần mỗi ngày lúc 08:00 và 20:00 JST, nên lời nhắc được gửi ở lần chạy đầu tiên sau \"giờ đăng trừ thời gian nhắc trước\".",
         "enabled": "Bật",
         "timeJst": "Giờ mặc định (JST)",
         "cadence": "Tần suất",
@@ -537,7 +536,7 @@
         "timeJst": "Giờ dự kiến (JST)",
         "platforms": "Nền tảng mục tiêu",
         "swapLevel": "Cấp độ đổi câu",
-        "autoLevel": "Tự động",
+        "autoLevel": "Cấp độ hiện tại",
         "contentBlocks": "Nội dung theo nền tảng (có thể sửa)",
         "checklist": "Danh sách kiểm tra",
         "checklistValuePlaceholder": "Nhập số liệu, liên kết hoặc kết quả…",
@@ -576,7 +575,23 @@
         "missingResendKey": "Chưa cấu hình RESEND_API_KEY.",
         "missingRecipient": "Chưa cấu hình email nhận thông báo.",
         "emailFailed": "Gửi email thất bại.",
-        "actionFailed": "Thao tác thất bại, vui lòng thử lại."
+        "actionFailed": "Thao tác thất bại, vui lòng thử lại.",
+        "invalidInput": "Dữ liệu không hợp lệ: kiểm tra email và nền tảng.",
+        "statusChanged": "Trạng thái tác vụ đã thay đổi. Hãy tải lại và thử lại."
+      },
+      "platforms": {
+        "x": "X",
+        "xiaohongshu": "Xiaohongshu (RED)",
+        "instagram": "Instagram",
+        "youtube_shorts": "YouTube Shorts",
+        "tiktok": "TikTok",
+        "instagram_reels": "Instagram Reels",
+        "chatgpt": "ChatGPT",
+        "perplexity": "Perplexity",
+        "gemini": "Gemini",
+        "google_ai": "Google AI",
+        "gsc": "Google Search Console",
+        "bing": "Bing Webmaster"
       }
     },
     "study": {

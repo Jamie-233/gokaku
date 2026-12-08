@@ -1,10 +1,21 @@
-import { utcIsoToJstParts, type ScheduleDefault, type ScheduledTask } from "@/schedule/model";
+import { TASK_PURPOSE, utcIsoToJstParts, type ScheduleDefault, type ScheduledTask, type TaskPurpose } from "@/schedule/model";
 
 export type NotifyReason = "missing_api_key" | "missing_recipient" | "http_error" | "network_error";
 
 export type NotifyResult = { sent: true } | { sent: false; reason: NotifyReason };
 
 export type NotifyMode = "review_reminder" | "publish_due";
+
+const EMAIL_COPY: Record<TaskPurpose, Record<NotifyMode, { subject: string; heading: string }>> = {
+  publish: {
+    review_reminder: { subject: "待确认排期提醒", heading: "你有待审核确认的定时任务" },
+    publish_due: { subject: "已到发布时间，请完成发布", heading: "任务已到预定发布时间（需人工完成发布）" },
+  },
+  monitor: {
+    review_reminder: { subject: "本期巡检待处理", heading: "巡检任务已生成，请按清单检查并在中心记录结果" },
+    publish_due: { subject: "已到巡检时间，请完成检查并记录", heading: "巡检任务已到预定时间（需人工检查并记录结果）" },
+  },
+};
 
 function escapeHtml(text: string): string {
   return text
@@ -54,12 +65,9 @@ export async function sendScheduleNotification(
   const preview = buildPreview(task);
   const platforms = task.platforms.length > 0 ? task.platforms.join(", ") : "-";
 
-  const subject =
-    mode === "publish_due"
-      ? `[gokaku.me] 已到发布时间，请完成发布：${task.title}`
-      : `[gokaku.me] 待确认排期提醒：${task.title}`;
-
-  const heading = mode === "publish_due" ? "任务已到预定发布时间（需人工完成发布）" : "你有待审核确认的定时任务";
+  const copy = EMAIL_COPY[TASK_PURPOSE[task.kind]][mode];
+  const subject = `[gokaku.me] ${copy.subject}：${task.title}`;
+  const heading = copy.heading;
 
   const text = [
     heading,

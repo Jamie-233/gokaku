@@ -483,7 +483,7 @@
     },
     "schedule": {
       "title": "定時配信・巡回レビューセンター",
-      "intro": "毎日の問題投稿、週次 AI 言及チェック、SEO インデックス巡回を一括レビューします。未確認タスクは自動公開されません。",
+      "intro": "毎日の問題投稿、週次 AI 言及チェック、SEO インデックス巡回を一括レビューします。自動投稿は行わず、メールで通知するだけで、投稿は手動で行います。",
       "dismiss": "閉じる",
       "generateNow": "今日・今週の下書きを生成",
       "empty": "条件に一致するタスクはありません。",
@@ -505,8 +505,7 @@
         "pending_review": "確認待ち",
         "approved": "承認済み",
         "published": "公開済み",
-        "skipped": "スキップ",
-        "failed": "失敗"
+        "skipped": "スキップ"
       },
       "weekdays": {
         "daily": "毎日",
@@ -521,7 +520,7 @@
       "defaults": {
         "toggle": "デフォルト時刻と通知設定",
         "title": "デフォルト配信時刻・通知ルール",
-        "intro": "日本時間（JST）に基づき下書きを作成し、事前に確認メールを送信します。",
+        "intro": "日本時間（JST）の日付で下書きを生成します。配信処理は毎日 08:00 と 20:00（JST）の2回実行され、「公開時刻 − 事前通知」を過ぎた最初の実行でリマインドを送ります。",
         "enabled": "有効",
         "timeJst": "デフォルト時刻（JST）",
         "cadence": "頻度",
@@ -537,7 +536,7 @@
         "timeJst": "予定時刻（JST）",
         "platforms": "対象プラットフォーム",
         "swapLevel": "差し替えレベル",
-        "autoLevel": "自動",
+        "autoLevel": "現在のレベル",
         "contentBlocks": "プラットフォーム別テキスト（編集可）",
         "checklist": "チェックリスト",
         "checklistValuePlaceholder": "数値・URL・メモを入力…",
@@ -576,7 +575,23 @@
         "missingResendKey": "RESEND_API_KEY が未設定のため送信できません。",
         "missingRecipient": "通知先メールアドレスが未設定です。",
         "emailFailed": "メール送信に失敗しました。",
-        "actionFailed": "操作に失敗しました。再度お試しください。"
+        "actionFailed": "操作に失敗しました。再度お試しください。",
+        "invalidInput": "入力が無効です。メールアドレスと媒体を確認してください。",
+        "statusChanged": "タスクの状態が変わりました。再読み込みしてやり直してください。"
+      },
+      "platforms": {
+        "x": "X",
+        "xiaohongshu": "小紅書（RED）",
+        "instagram": "Instagram",
+        "youtube_shorts": "YouTube Shorts",
+        "tiktok": "TikTok",
+        "instagram_reels": "Instagram Reels",
+        "chatgpt": "ChatGPT",
+        "perplexity": "Perplexity",
+        "gemini": "Gemini",
+        "google_ai": "Google AI",
+        "gsc": "Google Search Console",
+        "bing": "Bing Webmaster"
       }
     },
     "study": {

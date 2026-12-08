@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  availableActions,
+  canTransition,
+  isEmailAddress,
   isOverdueUnconfirmed,
+  isPlatformForKind,
   isTimeFormat,
   jstDateAndTimeToUtcIso,
   jstWeekday,
@@ -136,5 +140,38 @@ describe("isOverdueUnconfirmed", () => {
     expect(isOverdueUnconfirmed({ status: "pending_review", scheduledAt: "2026-12-08T03:00:01.000Z" }, now)).toBe(false);
     expect(isOverdueUnconfirmed({ status: "approved", scheduledAt: "2026-12-08T02:00:00.000Z" }, now)).toBe(false);
     expect(isOverdueUnconfirmed({ status: "published", scheduledAt: "2026-12-08T02:00:00.000Z" }, now)).toBe(false);
+  });
+});
+
+describe("status transitions", () => {
+  it("allows only the transitions in the table", () => {
+    expect(availableActions("pending_review")).toEqual(["approve", "mark_published", "skip"]);
+    expect(availableActions("approved")).toEqual(["mark_published", "skip", "reopen"]);
+    expect(availableActions("published")).toEqual(["reopen"]);
+    expect(availableActions("skipped")).toEqual(["reopen"]);
+  });
+
+  it("rejects approving a task that is not pending review", () => {
+    expect(canTransition("pending_review", "approve")).toBe(true);
+    expect(canTransition("approved", "approve")).toBe(false);
+    expect(canTransition("published", "approve")).toBe(false);
+    expect(canTransition("skipped", "mark_published")).toBe(false);
+    expect(canTransition("pending_review", "reopen")).toBe(false);
+  });
+});
+
+describe("input validation", () => {
+  it("accepts plain email addresses only", () => {
+    expect(isEmailAddress("owner@gokaku.me")).toBe(true);
+    expect(isEmailAddress("owner@gokaku")).toBe(false);
+    expect(isEmailAddress("owner gokaku.me")).toBe(false);
+    expect(isEmailAddress("a@b.c, d@e.f")).toBe(false);
+  });
+
+  it("accepts only the platforms registered for the task kind", () => {
+    expect(isPlatformForKind("daily_question", "xiaohongshu")).toBe(true);
+    expect(isPlatformForKind("daily_question", "gsc")).toBe(false);
+    expect(isPlatformForKind("seo_index_check", "bing")).toBe(true);
+    expect(isPlatformForKind("ai_mention_check", "facebook")).toBe(false);
   });
 });
