@@ -1,3 +1,4 @@
+import { ATTEMPT_SOURCES, parseAttemptSource, type AttemptSource } from "@/domain/attemptSource";
 import type { MockMode } from "@/domain/mockMode";
 
 export const GROWTH_WEEKS = 8;
@@ -8,7 +9,7 @@ const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
 const HABIT_WINDOW_MS = 7 * DAY_MS;
 
 export type SignupRow = { user_id: string; created_at: string };
-export type AttemptRow = { user_id: string; answered_at: string };
+export type AttemptRow = { user_id: string; answered_at: string; source?: AttemptSource | null };
 export type MockSubmissionRow = { user_id: string; mode: MockMode | null };
 export type PurchaseRow = { user_id: string };
 
@@ -25,6 +26,12 @@ export type FunnelStage = (typeof FUNNEL_STAGES)[number];
 export type StageCounts = Record<FunnelStage, number>;
 export type CohortWeek = { weekStart: string; counts: StageCounts };
 export type GrowthFunnel = { weeks: CohortWeek[]; total: StageCounts };
+export type OmikujiMetrics = {
+  startedUserDays: number;
+  completedUserDays: number;
+  completionRatePercent: number;
+  sourceCounts: Record<AttemptSource, number>;
+};
 
 function jstDay(timestamp: number): number {
   return Math.floor((timestamp + JST_OFFSET_MS) / DAY_MS);
@@ -104,4 +111,32 @@ export function buildGrowthFunnel(input: GrowthInput, now: Date, count: number =
   }
 
   return { weeks, total };
+}
+
+export function buildOmikujiMetrics(attempts: readonly AttemptRow[], minCompleted: number = 5): OmikujiMetrics {
+  const sourceCounts = Object.fromEntries(ATTEMPT_SOURCES.map((source) => [source, 0])) as Record<AttemptSource, number>;
+  const omikujiByUserDay = new Map<string, number>();
+
+  for (const row of attempts) {
+    const source = parseAttemptSource(row.source) ?? "practice";
+    sourceCounts[source] += 1;
+    if (source !== "omikuji") continue;
+    const timestamp = Date.parse(row.answered_at);
+    if (Number.isNaN(timestamp)) continue;
+    const key = `${row.user_id}:${jstDay(timestamp)}`;
+    omikujiByUserDay.set(key, (omikujiByUserDay.get(key) ?? 0) + 1);
+  }
+
+  const startedUserDays = omikujiByUserDay.size;
+  let completedUserDays = 0;
+  for (const count of omikujiByUserDay.values()) {
+    if (count >= minCompleted) completedUserDays += 1;
+  }
+
+  return {
+    startedUserDays,
+    completedUserDays,
+    completionRatePercent: startedUserDays > 0 ? Math.round((completedUserDays / startedUserDays) * 100) : 0,
+    sourceCounts,
+  };
 }

@@ -1,3 +1,4 @@
+import type { AttemptSource } from "@/domain/attemptSource";
 import type { Level, Section } from "@/domain/jlpt";
 import { createServiceClient } from "./admin";
 import { hasAccess } from "./access";
@@ -32,6 +33,7 @@ export type LocalAttemptInput = {
   choice: number;
   correct: boolean;
   answeredAt?: string;
+  source?: AttemptSource;
 };
 
 export function deriveCloudMistakes(rows: readonly AttemptRow[]): CloudMistakeSummary[] {
@@ -76,6 +78,7 @@ export async function recordAttempt(
   questionId: string,
   choice: number,
   isCorrect: boolean,
+  source: AttemptSource = "practice",
 ): Promise<boolean> {
   const service = createServiceClient();
   if (!service) return false;
@@ -84,6 +87,7 @@ export async function recordAttempt(
     question_id: questionId,
     choice,
     is_correct: isCorrect,
+    source,
   });
   return !error;
 }
@@ -105,16 +109,17 @@ export async function mergeLocalAttempts(userId: string, entries: readonly Local
   const alreadyRecorded = new Set((existingAttempts ?? []).map((row) => String(row.question_id)));
 
   const seen = new Set<string>();
-  const toInsert: { user_id: string; question_id: string; choice: number; is_correct: boolean; answered_at?: string }[] = [];
+  const toInsert: { user_id: string; question_id: string; choice: number; is_correct: boolean; source: AttemptSource; answered_at?: string }[] = [];
 
   for (const entry of bounded) {
     if (!validIds.has(entry.questionId) || alreadyRecorded.has(entry.questionId) || seen.has(entry.questionId)) continue;
     seen.add(entry.questionId);
-    const row: { user_id: string; question_id: string; choice: number; is_correct: boolean; answered_at?: string } = {
+    const row: { user_id: string; question_id: string; choice: number; is_correct: boolean; source: AttemptSource; answered_at?: string } = {
       user_id: userId,
       question_id: entry.questionId,
       choice: entry.choice,
       is_correct: entry.correct,
+      source: entry.source ?? "practice",
     };
     if (entry.answeredAt && !Number.isNaN(Date.parse(entry.answeredAt))) {
       row.answered_at = entry.answeredAt;

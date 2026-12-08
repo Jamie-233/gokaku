@@ -664,6 +664,21 @@
         "converted": "Paid: bought any access through Stripe. Passes granted in the admin console are not counted.",
         "compare": "To compare before and after a release, use sign-up weeks that have each had a full 7 days; the habit and later steps of the last two weeks are still growing. With few sign-ups per week, a difference may be chance.",
         "scope": "Admin accounts are excluded. Only counts are shown, never user details."
+      },
+      "omikuji": {
+        "title": "Daily Omikuji (5-question) completion",
+        "intro": "Omikuji user-days (JST) and attempt volume by source over the last 8 weeks.",
+        "started": "Started user-days (≥1)",
+        "completed": "Completed user-days (≥5)",
+        "rate": "5-question completion rate",
+        "sourcesTitle": "Attempts by source",
+        "sources": {
+          "practice": "Practice",
+          "omikuji": "Omikuji",
+          "mistakes": "Mistakes",
+          "mock": "Mock exam",
+          "trial": "Home trial"
+        }
       }
     }
   },

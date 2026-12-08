@@ -4,7 +4,7 @@ import { validateContent } from "@/content/validate";
 import { LEVELS, SECTIONS, type Level, type Section } from "@/domain/jlpt";
 import { isLanguageCode, type Explanations } from "@/i18n/languages";
 import { createServiceClient } from "@/server/admin";
-import { buildGrowthFunnel, cohortStart, type GrowthFunnel, type GrowthInput } from "./growth";
+import { buildGrowthFunnel, buildOmikujiMetrics, cohortStart, type GrowthFunnel, type GrowthInput, type OmikujiMetrics } from "./growth";
 import type { SocialQuestion } from "./social";
 import { activeScopes, signInProviders, type EntitlementRow } from "./view";
 
@@ -156,7 +156,12 @@ async function readAllPages<T>(
   }
 }
 
-export async function loadGrowthFunnel(now: Date): Promise<GrowthFunnel | null> {
+export type GrowthOverview = {
+  funnel: GrowthFunnel;
+  omikuji: OmikujiMetrics;
+};
+
+export async function loadGrowthOverview(now: Date): Promise<GrowthOverview | null> {
   const service = createServiceClient();
   if (!service) return null;
   const since = cohortStart(now);
@@ -165,7 +170,7 @@ export async function loadGrowthFunnel(now: Date): Promise<GrowthFunnel | null> 
       service.from("profiles").select("user_id, created_at").neq("role", "admin").gte("created_at", since).order("user_id").range(from, to),
     ),
     readAllPages<GrowthInput["attempts"][number]>((from, to) =>
-      service.from("attempts").select("user_id, answered_at").gte("answered_at", since).order("id").range(from, to),
+      service.from("attempts").select("user_id, answered_at, source").gte("answered_at", since).order("id").range(from, to),
     ),
     readAllPages<GrowthInput["mockSubmissions"][number]>((from, to) =>
       service.from("mock_sessions").select("user_id, mode").eq("status", "submitted").gte("submitted_at", since).order("id").range(from, to),
@@ -174,7 +179,15 @@ export async function loadGrowthFunnel(now: Date): Promise<GrowthFunnel | null> 
       service.from("entitlements").select("user_id").not("stripe_checkout_session_id", "is", null).gte("created_at", since).order("id").range(from, to),
     ),
   ]);
-  return buildGrowthFunnel({ signups, attempts, mockSubmissions, purchases }, now);
+  return {
+    funnel: buildGrowthFunnel({ signups, attempts, mockSubmissions, purchases }, now),
+    omikuji: buildOmikujiMetrics(attempts),
+  };
+}
+
+export async function loadGrowthFunnel(now: Date): Promise<GrowthFunnel | null> {
+  const overview = await loadGrowthOverview(now);
+  return overview ? overview.funnel : null;
 }
 
 export type QuestionRow = {

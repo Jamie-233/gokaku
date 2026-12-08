@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildGrowthFunnel, cohortStart, cohortWeeks, formedHabit, jstWeekStart, type GrowthInput } from "./growth";
+import { buildGrowthFunnel, buildOmikujiMetrics, cohortStart, cohortWeeks, formedHabit, jstWeekStart, type GrowthInput } from "./growth";
 
 const NOW = new Date("2026-12-07T03:00:00Z");
 
@@ -120,5 +120,72 @@ describe("buildGrowthFunnel", () => {
     expect(funnel.weeks).toHaveLength(8);
     expect(funnel.weeks.every((week) => week.counts.signups === 0)).toBe(true);
     expect(funnel.total.signups).toBe(0);
+  });
+});
+
+describe("buildOmikujiMetrics", () => {
+  it("returns zeroes when there are no attempts", () => {
+    expect(buildOmikujiMetrics([])).toEqual({
+      startedUserDays: 0,
+      completedUserDays: 0,
+      completionRatePercent: 0,
+      sourceCounts: {
+        practice: 0,
+        omikuji: 0,
+        mistakes: 0,
+        mock: 0,
+        trial: 0,
+      },
+    });
+  });
+
+  it("counts started vs completed user-days across JST dates and breaks down attempt sources", () => {
+    const metrics = buildOmikujiMetrics([
+      { user_id: "u1", answered_at: "2026-12-01T14:50:00Z", source: "omikuji" },
+      { user_id: "u1", answered_at: "2026-12-01T14:51:00Z", source: "omikuji" },
+      { user_id: "u1", answered_at: "2026-12-01T14:52:00Z", source: "omikuji" },
+      { user_id: "u1", answered_at: "2026-12-01T14:53:00Z", source: "omikuji" },
+      { user_id: "u1", answered_at: "2026-12-01T14:54:00Z", source: "omikuji" },
+      { user_id: "u1", answered_at: "2026-12-01T15:05:00Z", source: "omikuji" },
+      { user_id: "u1", answered_at: "2026-12-01T15:06:00Z", source: "omikuji" },
+      { user_id: "u2", answered_at: "2026-12-02T01:00:00Z", source: "omikuji" },
+      { user_id: "u2", answered_at: "2026-12-02T01:01:00Z", source: "omikuji" },
+      { user_id: "u2", answered_at: "2026-12-02T01:02:00Z", source: "omikuji" },
+      { user_id: "u2", answered_at: "2026-12-02T01:03:00Z", source: "omikuji" },
+      { user_id: "u2", answered_at: "2026-12-02T01:04:00Z", source: "omikuji" },
+      { user_id: "u2", answered_at: "2026-12-02T01:05:00Z", source: "omikuji" },
+      { user_id: "u3", answered_at: "2026-12-02T02:00:00Z", source: "practice" },
+      { user_id: "u3", answered_at: "2026-12-02T02:01:00Z", source: null },
+      { user_id: "u3", answered_at: "2026-12-02T02:02:00Z", source: "mistakes" },
+      { user_id: "u3", answered_at: "2026-12-02T02:03:00Z", source: "mock" },
+      { user_id: "u3", answered_at: "2026-12-02T02:04:00Z", source: "trial" },
+    ]);
+
+    expect(metrics).toEqual({
+      startedUserDays: 3,
+      completedUserDays: 2,
+      completionRatePercent: 67,
+      sourceCounts: {
+        practice: 2,
+        omikuji: 13,
+        mistakes: 1,
+        mock: 1,
+        trial: 1,
+      },
+    });
+  });
+
+  it("handles partial omikuji sessions below the threshold", () => {
+    const metrics = buildOmikujiMetrics([
+      { user_id: "u1", answered_at: "2026-12-03T01:00:00Z", source: "omikuji" },
+      { user_id: "u1", answered_at: "2026-12-03T01:01:00Z", source: "omikuji" },
+      { user_id: "u1", answered_at: "2026-12-03T01:02:00Z", source: "omikuji" },
+      { user_id: "u1", answered_at: "2026-12-03T01:03:00Z", source: "omikuji" },
+    ]);
+
+    expect(metrics.startedUserDays).toBe(1);
+    expect(metrics.completedUserDays).toBe(0);
+    expect(metrics.completionRatePercent).toBe(0);
+    expect(metrics.sourceCounts.omikuji).toBe(4);
   });
 });

@@ -97,6 +97,7 @@ export default async function PracticePage({
         questions={questions}
         exitHref={exitHref}
         lockedCount={set.lockedCount}
+        source="practice"
       />
     </div>
   );

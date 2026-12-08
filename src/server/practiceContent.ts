@@ -5,6 +5,7 @@ import { readWorkingSnapshot } from "@/content/snapshotFs";
 import type { Content, Passage, Question } from "@/content/model";
 import { validateContent } from "@/content/validate";
 import { isLanguageCode, pickExplanation, type Explanations, type LanguageCode } from "@/i18n/languages";
+import type { AttemptSource } from "@/domain/attemptSource";
 import { LEVELS, SECTIONS, type Level, type Section } from "@/domain/jlpt";
 import { OMIKUJI_SIZE, pickDaily } from "@/practice/play";
 import { jstDay } from "@/practice/progress";
@@ -335,7 +336,12 @@ export type GradedAnswer = {
   transcript: string | null;
 };
 
-export async function gradeAnswer(questionId: string, choice: number, locale: Locale): Promise<GradedAnswer | null> {
+export async function gradeAnswer(
+  questionId: string,
+  choice: number,
+  locale: Locale,
+  source: AttemptSource = "practice",
+): Promise<GradedAnswer | null> {
   const user = await getSignedInUser();
   const service = createServiceClient();
 
@@ -367,7 +373,7 @@ export async function gradeAnswer(questionId: string, choice: number, locale: Lo
 
       const correct = choice === question.answer;
       if (user) {
-        await recordAttempt(user.id, questionId, choice, correct);
+        await recordAttempt(user.id, questionId, choice, correct, source);
       }
 
       return {

@@ -19,6 +19,7 @@ import { FuriganaIcon } from "@/components/FuriganaIcon";
 import { Hanko } from "@/components/Hanko";
 import { Markup } from "@/components/Markup";
 import { LANGUAGES } from "@/i18n/languages";
+import type { AttemptSource } from "@/domain/attemptSource";
 import type { Section } from "@/domain/jlpt";
 import { Link } from "@/i18n/navigation";
 import { stampOmikuji } from "@/practice/play";
@@ -36,6 +37,7 @@ type PracticeSessionProps = {
   exitHref: string;
   lockedCount: number;
   omikuji?: boolean;
+  source?: AttemptSource;
 };
 
 const KNOWN_QUESTION_TYPE_LIST = [
@@ -90,14 +92,25 @@ function shuffleItems<T>(items: readonly T[]): T[] {
   return copy;
 }
 
-async function grade(question: SessionQuestion, choice: number, locale: string): Promise<AnswerResult | null> {
+async function grade(
+  question: SessionQuestion,
+  choice: number,
+  locale: string,
+  source: AttemptSource,
+): Promise<AnswerResult | null> {
   if (question.known) {
     return { questionId: question.id, choice, correct: choice === question.known.answer, transcript: null, ...question.known };
   }
-  return checkAnswer(question.id, choice, locale);
+  return checkAnswer(question.id, choice, locale, source);
 }
 
-export function PracticeSession({ questions: initialQuestions, exitHref, lockedCount, omikuji = false }: PracticeSessionProps) {
+export function PracticeSession({
+  questions: initialQuestions,
+  exitHref,
+  lockedCount,
+  omikuji = false,
+  source = "practice",
+}: PracticeSessionProps) {
   const t = useTranslations("practice");
   const sections = useTranslations("sections");
   const play = useTranslations("play");
@@ -158,7 +171,7 @@ export function PracticeSession({ questions: initialQuestions, exitHref, lockedC
       if (!question || state.status !== "answering") return;
       setFailed(false);
       dispatch({ type: "choose", choice });
-      const result = await grade(question, choice, locale);
+      const result = await grade(question, choice, locale, source);
       if (!result) {
         setFailed(true);
         dispatch({ type: "failed" });
@@ -182,7 +195,7 @@ export function PracticeSession({ questions: initialQuestions, exitHref, lockedC
       setGained(xpFor(progress, answered));
       recordProgress(answered);
     },
-    [question, state.status, locale, recordProgress, progress],
+    [question, state.status, locale, source, recordProgress, progress],
   );
 
   const finished = state.status === "finished";

@@ -664,6 +664,21 @@
         "converted": "Trả phí: đã mua bất kỳ quyền truy cập nào qua Stripe. Quyền cấp thủ công trong trang quản trị không được tính.",
         "compare": "Khi so sánh trước và sau một bản phát hành, hãy dùng các tuần đăng ký đã đủ 7 ngày; thói quen và các bước sau của hai tuần gần nhất vẫn đang tăng. Khi mỗi tuần có ít đăng ký, chênh lệch có thể chỉ là ngẫu nhiên.",
         "scope": "Không tính tài khoản quản trị. Chỉ hiển thị số lượng, không hiển thị thông tin người dùng."
+      },
+      "omikuji": {
+        "title": "Tỷ lệ hoàn thành Omikuji (5 câu)",
+        "intro": "Số ngày-người dùng Omikuji (JST) và số lượt trả lời theo nguồn trong 8 tuần gần nhất.",
+        "started": "Ngày-người dùng bắt đầu (≥1 câu)",
+        "completed": "Ngày-người dùng hoàn thành (≥5 câu)",
+        "rate": "Tỷ lệ hoàn thành 5 câu",
+        "sourcesTitle": "Lượt trả lời theo nguồn",
+        "sources": {
+          "practice": "Luyện theo phần",
+          "omikuji": "Omikuji",
+          "mistakes": "Ôn câu sai",
+          "mock": "Thi thử",
+          "trial": "Thử trang chủ"
+        }
       }
     }
   },
