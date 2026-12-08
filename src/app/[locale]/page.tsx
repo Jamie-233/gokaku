@@ -9,7 +9,6 @@ import { DojoRow } from "@/components/play/DojoRow";
 import { GoalDaruma } from "@/components/play/GoalDaruma";
 import { HeroActions } from "@/components/play/HeroActions";
 import { HomePlayArea } from "@/components/play/HomePlayArea";
-import { HomeSections } from "@/components/play/HomeSections";
 import { LevelCard } from "@/components/LevelCard";
 import type { SessionQuestion } from "@/components/practice/types";
 import { LEVELS, type Level } from "@/domain/jlpt";
@@ -72,11 +71,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       />
       <section className="grid items-center gap-8 lg:grid-cols-12">
         <div className="flex flex-col gap-5 lg:col-span-7">
-          <p className="inline-flex w-fit animate-rise items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-3.5 py-1 text-xs font-bold tracking-wide text-[var(--text-secondary)]">
-            <span className="size-2 rounded-full bg-pop-teal" aria-hidden />
-            {t("eyebrow")}
-          </p>
-          <h1 className="max-w-xl animate-rise text-3xl leading-[1.35] font-extrabold tracking-tight [animation-delay:60ms] sm:text-[2.65rem]">
+          <h1 className="max-w-xl animate-rise text-3xl leading-[1.35] font-extrabold tracking-tight sm:text-[2.65rem]">
             {t.rich("title", {
               mark: (chunks) => (
                 <span className="mx-0.5 inline rounded-lg bg-[var(--highlight-bg)] box-decoration-clone px-1.5 py-0.5 text-[var(--highlight-text)]">
@@ -85,7 +80,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
               ),
             })}
           </h1>
-          <p className="max-w-lg animate-rise text-base leading-relaxed text-[var(--text-secondary)] [animation-delay:120ms] sm:text-lg">
+          <p className="max-w-lg animate-rise text-base leading-relaxed text-[var(--text-secondary)] [animation-delay:60ms] sm:text-lg">
             {t("description")}
           </p>
           <HeroActions hasTrial={Object.keys(trials).length > 0} />
@@ -116,8 +111,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       <HomePlayArea trials={trials} />
 
       <DojoRow locale={locale} />
-
-      <HomeSections />
     </div>
   );
 }

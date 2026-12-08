@@ -31,13 +31,11 @@
   },
   "home": {
     "mark": "合格",
-    "eyebrow": "JLPT N5–N1",
     "title": "Luyện JLPT theo từng phần, <mark>có giải thích sau mỗi câu</mark>",
     "description": "Câu hỏi biên soạn riêng cho từ vựng, ngữ pháp, đọc hiểu và nghe hiểu, kèm giải thích bằng tiếng Anh, tiếng Trung và tiếng Việt.",
     "cta": "Bắt đầu luyện tập",
     "continueLevel": "Tiếp tục JLPT {level}",
     "levelsTitle": "Chọn cấp độ của bạn",
-    "sectionsTitle": "Bốn phần thi",
     "tryNow": "Thử 1 câu ngay",
     "replay": "Xem lại hiệu ứng"
   },

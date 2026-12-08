@@ -6,8 +6,8 @@ import { Daruma } from "./Daruma";
 const DOJOS = [
   { exam: "jlpt", color: "#e1312f", href: "/jlpt" },
   { exam: "toeic", color: "#2563eb", href: null },
-  { exam: "itpassport", color: "#d99a06", href: null },
   { exam: "eiken", color: "#16a34a", href: null },
+  { exam: "itpassport", color: "#d99a06", href: null },
 ] as const;
 
 export async function DojoRow({ locale }: { locale: Locale }) {
