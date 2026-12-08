@@ -43,12 +43,12 @@ function ShrineCylinder({ phase }: { phase: "shaking" | "dropping" }) {
   return (
     <svg
       viewBox="0 0 180 230"
-      className="h-56 w-44 overflow-visible drop-shadow-[0_24px_32px_rgba(0,0,0,0.45)] sm:h-64 sm:w-52"
+      className="relative z-10 h-56 w-44 overflow-visible drop-shadow-[0_24px_32px_rgba(0,0,0,0.45)] sm:h-64 sm:w-52"
       style={{
         animation:
           phase === "shaking"
             ? "omikuji-shake 1.05s cubic-bezier(0.36, 0.07, 0.19, 0.97) both"
-            : "omikuji-tip 0.6s ease-out both",
+            : "omikuji-tip 0.58s cubic-bezier(0.22, 1, 0.36, 1) both",
       }}
       aria-hidden
     >
@@ -163,61 +163,95 @@ function OmikujiStage({
       )}
 
       {phase !== "revealed" ? (
-        <div className="relative flex flex-col items-center justify-center">
+        <div className="relative flex flex-col items-center justify-center pt-16">
           <div
             aria-hidden
-            className="pointer-events-none absolute -inset-16 rounded-full [background:radial-gradient(circle,rgba(255,215,106,0.34)_0%,transparent_68%)]"
+            className="pointer-events-none absolute -inset-16 rounded-full [background:radial-gradient(circle,rgba(255,214,140,0.28)_0%,transparent_68%)]"
             style={{ animation: "omikuji-glow 1.1s ease-out both" }}
           />
-          <ShrineCylinder phase={phase} />
-          {phase === "dropping" && (
-            <div className="absolute top-[52%]">
-              <BambooStick numberLabel={stickNumber} />
-            </div>
-          )}
+          <div className="relative flex flex-col items-center">
+            {phase === "dropping" && (
+              <div className="absolute top-6 left-1/2 z-0 -translate-x-1/2">
+                <BambooStick numberLabel={stickNumber} />
+              </div>
+            )}
+            <ShrineCylinder phase={phase} />
+          </div>
         </div>
       ) : (
         <div
           onClick={(event) => event.stopPropagation()}
-          className="relative flex flex-col items-center gap-6"
+          className="relative flex flex-col items-center"
         >
           <div
             aria-hidden
-            className="pointer-events-none absolute -inset-24 -z-10 [background:repeating-conic-gradient(from_0deg_at_50%_45%,rgba(255,215,106,0.26)_0deg_7deg,transparent_7deg_20deg)] [mask-image:radial-gradient(circle,black_25%,transparent_72%)]"
-            style={{ animation: "omikuji-glow 0.8s ease-out both" }}
+            className="pointer-events-none absolute -inset-16 -z-10 rounded-full [background:radial-gradient(circle,rgba(255,214,140,0.28)_0%,rgba(214,36,34,0.1)_42%,transparent_72%)]"
+            style={{ animation: "omikuji-glow 0.9s ease-out both" }}
           />
-          <Burst seed={11} count={36} />
+          <Burst seed={11} count={24} />
           <div
-            className="relative flex min-h-80 w-44 flex-col items-center justify-between border-[3px] border-[#1c2333] bg-[#fff9ef] px-5 py-6 text-[#1c2333] shadow-[0_28px_60px_rgba(0,0,0,0.5)] sm:min-h-96 sm:w-52"
-            style={{ animation: "omikuji-unfurl 0.55s cubic-bezier(0.2, 1.15, 0.35, 1) both" }}
+            className="relative flex w-72 max-w-[calc(100vw-2rem)] flex-col items-center rounded-2xl border border-[#d62422]/25 bg-[#fbf7ef] px-6 pb-6 pt-5 text-[#241c18] shadow-[0_28px_64px_-12px_rgba(12,10,8,0.55)] sm:w-80 sm:px-7 sm:pb-7 sm:pt-6"
+            style={{ animation: "omikuji-unfurl 0.38s cubic-bezier(0.2, 0.9, 0.3, 1) both" }}
           >
-            <div className="pointer-events-none absolute inset-2.5 border border-[#e1312f]/70" aria-hidden />
-            <div className="relative flex w-full items-center justify-between text-[11px] font-bold text-[#8c3b38]">
-              <span lang="ja" aria-hidden>{stickNumber}</span>
-              <span>{levelLabel}</span>
+            <div
+              className="pointer-events-none absolute inset-2.5 rounded-xl border border-[#d62422]/35"
+              aria-hidden
+            />
+
+            <div className="relative flex w-full items-center justify-between gap-2 pb-4">
+              <span lang="ja" className="font-serif text-xs font-semibold tracking-[0.18em] text-[#8c3b38]">
+                {stickNumber}
+              </span>
+              <span className="rounded-full border border-[#d62422]/20 bg-[#f4ece0] px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-[#7c2d2a]">
+                {levelLabel}
+              </span>
             </div>
-            <div className="relative flex flex-col items-center py-4">
-              <span lang="ja" aria-hidden className="mb-3 text-xs font-bold tracking-[0.35em] text-[#b91c1c]">
+
+            <div className="relative h-px w-full bg-[#d62422]/15" aria-hidden />
+
+            <div className="relative flex w-full flex-col items-center py-7 sm:py-8">
+              <span lang="ja" aria-hidden className="mb-4 text-[11px] font-bold tracking-[0.42em] text-[#9e3330]">
                 御神籤
               </span>
-              <span
-                lang="ja"
-                aria-hidden
-                className="font-serif text-6xl font-black tracking-[0.22em] text-[#d62422] [writing-mode:vertical-rl] sm:text-7xl"
+              <div className="flex items-center justify-center gap-4">
+                <span aria-hidden className="flex items-center gap-1.5">
+                  <span className="h-px w-6 bg-[#d62422]/30 sm:w-8" />
+                  <span className="size-1.5 rotate-45 bg-[#d62422]/65" />
+                </span>
+                <span
+                  lang="ja"
+                  aria-hidden
+                  className="font-serif text-6xl font-black leading-none tracking-[0.16em] text-[#c82321] sm:text-7xl"
+                >
+                  {fortune}
+                </span>
+                <span aria-hidden className="flex items-center gap-1.5">
+                  <span className="size-1.5 rotate-45 bg-[#d62422]/65" />
+                  <span className="h-px w-6 bg-[#d62422]/30 sm:w-8" />
+                </span>
+              </div>
+              <p
+                className={
+                  fortuneLabel === fortune
+                    ? "sr-only"
+                    : "mt-3.5 text-sm font-semibold tracking-wide text-[#5c493e]"
+                }
               >
-                {fortune}
-              </span>
-              <span className="sr-only">{fortuneLabel}</span>
+                {fortuneLabel}
+              </p>
+            </div>
+
+            <div className="relative w-full border-t border-[#d62422]/15 pt-5">
+              <Link
+                href={`/jlpt/${level}/omikuji`}
+                onClick={onClose}
+                className="pressable inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#c82321] px-5 text-base font-bold text-[#fffaf2] shadow-[0_8px_20px_-6px_rgba(200,35,33,0.5)] hover:bg-[#b21e1c]"
+              >
+                {startLabel}
+                <ArrowRight className="size-5" aria-hidden />
+              </Link>
             </div>
           </div>
-          <Link
-            href={`/jlpt/${level}/omikuji`}
-            onClick={onClose}
-            className="pressable pop inline-flex h-13 items-center justify-center gap-2 rounded-2xl bg-brand-500 px-7 text-base font-bold text-white shadow-[0_14px_30px_rgba(0,0,0,0.4)]"
-          >
-            {startLabel}
-            <ArrowRight className="size-5" aria-hidden />
-          </Link>
         </div>
       )}
     </div>,
@@ -278,6 +312,7 @@ export function OmikujiCard({ expanded = false }: { expanded?: boolean } = {}) {
   const stamped = progress.stamps[day] === true;
   const fortuneKey = dailyFortune(day);
   const fortune = FORTUNE_TEXT[fortuneKey];
+  const fortuneLabel = t(`fortunes.${fortuneKey}`);
   const stickNumber = stickNumberForDay(day);
 
   const startDraw = () => {
@@ -325,13 +360,36 @@ export function OmikujiCard({ expanded = false }: { expanded?: boolean } = {}) {
               type="button"
               onClick={startDraw}
               aria-label={t("shake")}
-              className="mt-1 flex animate-pop cursor-pointer flex-col items-center rounded-xl border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-5 py-3 text-[var(--text-primary)] [writing-mode:vertical-rl] hover:bg-[var(--surface-hover)]"
+              className={`pressable flex w-full animate-pop items-center justify-between gap-4 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-4 py-3 text-start text-[var(--text-primary)] hover:bg-[var(--surface-hover)] ${expanded ? "sm:w-auto sm:min-w-60" : ""}`}
             >
-              <span lang="ja" className="font-serif text-4xl font-bold tracking-widest text-brand-500">{fortune}</span>
+              <span className="flex items-center gap-3.5">
+                <span aria-hidden className="h-9 w-1 shrink-0 rounded-full bg-brand-500/80" />
+                <span lang="ja" aria-hidden className="font-serif text-3xl font-black leading-none tracking-wider text-brand-500">
+                  {fortune}
+                </span>
+                <span className="flex flex-col">
+                  <span lang="ja" className="font-serif text-[11px] font-semibold tracking-[0.16em] text-[var(--text-muted)]">
+                    {stickNumber}
+                  </span>
+                  {fortuneLabel !== fortune ? (
+                    <span className="text-sm font-bold text-[var(--text-primary)]">{fortuneLabel}</span>
+                  ) : (
+                    <>
+                      <span lang="ja" aria-hidden className="text-xs font-medium tracking-[0.22em] text-[var(--text-secondary)]">
+                        御神籤
+                      </span>
+                      <span className="sr-only">{fortuneLabel}</span>
+                    </>
+                  )}
+                </span>
+              </span>
+              <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 py-1 text-xs font-semibold text-[var(--text-secondary)]">
+                {t("shake")}
+              </span>
             </button>
             <Link
               href={`/jlpt/${level}/omikuji`}
-              className={`pressable pop mt-1 inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-brand-500 font-bold text-white ${expanded ? "sm:mt-0 sm:w-auto sm:min-w-48 sm:px-6" : ""}`}
+              className={`pressable pop inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-2xl bg-brand-500 font-bold text-white ${expanded ? "sm:w-auto sm:min-w-48 sm:px-6" : ""}`}
             >
               {t("start", { count: OMIKUJI_SIZE })}
               <ArrowRight className="size-5" aria-hidden />
@@ -360,7 +418,7 @@ export function OmikujiCard({ expanded = false }: { expanded?: boolean } = {}) {
         <OmikujiStage
           phase={phase}
           fortune={fortune}
-          fortuneLabel={t(`fortunes.${fortuneKey}`)}
+          fortuneLabel={fortuneLabel}
           stickNumber={stickNumber}
           level={level}
           title={t("title")}
