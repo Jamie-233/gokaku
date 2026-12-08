@@ -64,7 +64,7 @@ export function ShareCardButton({ data, filename }: { data: ShareCardData; filen
           await navigator.share({ files: [file], title: data.headline, text: `${data.headline} · ${data.scoreText} — gokaku.me` }).catch(() => undefined);
           return;
         }
-        await navigator.share({ title: data.headline, text: `${data.headline} · ${data.scoreText}`, url: window.location.origin }).catch(() => undefined);
+        await navigator.share({ title: data.headline, text: `${data.headline} · ${data.scoreText}`, url: window.location.href }).catch(() => undefined);
         return;
       }
       await downloadPng();

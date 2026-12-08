@@ -8,14 +8,14 @@ import { ExamCountdown } from "@/components/ExamCountdown";
 import { DojoRow } from "@/components/play/DojoRow";
 import { GoalDaruma } from "@/components/play/GoalDaruma";
 import { HeroActions } from "@/components/play/HeroActions";
-import { OmikujiCard } from "@/components/play/OmikujiCard";
-import { TrialQuestion } from "@/components/play/TrialQuestion";
+import { HomePlayArea } from "@/components/play/HomePlayArea";
+import { HomeSections } from "@/components/play/HomeSections";
 import { LevelCard } from "@/components/LevelCard";
-import { SECTION_ICONS, SECTION_TINTS } from "@/components/SectionIcon";
-import { LEVELS, SECTIONS } from "@/domain/jlpt";
+import type { SessionQuestion } from "@/components/practice/types";
+import { LEVELS, type Level } from "@/domain/jlpt";
 import { LANGUAGES } from "@/i18n/languages";
 import { resolveLocale } from "@/i18n/locale";
-import { countAllQuestions, loadTrialQuestion } from "@/server/practiceContent";
+import { countAllQuestions, loadTrialQuestionsByLevel } from "@/server/practiceContent";
 
 export async function generateMetadata({
   params,
@@ -33,9 +33,23 @@ export async function generateMetadata({
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const locale = await resolveLocale(params);
   const t = await getTranslations({ locale, namespace: "home" });
-  const sections = await getTranslations({ locale, namespace: "sections" });
   const seo = await getTranslations({ locale, namespace: "seo.home" });
-  const [totals, trial] = await Promise.all([countAllQuestions(), loadTrialQuestion()]);
+  const [totals, trialsByLevel] = await Promise.all([countAllQuestions(), loadTrialQuestionsByLevel()]);
+  const trials: Partial<Record<Level, SessionQuestion>> = {};
+  for (const level of LEVELS) {
+    const item = trialsByLevel[level];
+    if (!item) continue;
+    trials[level] = {
+      id: item.id,
+      level: item.level,
+      section: item.section,
+      stem: item.stem,
+      choices: item.choices,
+      passage: null,
+      audioId: null,
+      known: null,
+    };
+  }
 
   return (
     <div className="flex flex-col gap-12">
@@ -74,7 +88,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           <p className="max-w-lg animate-rise text-base leading-relaxed text-[var(--text-secondary)] [animation-delay:120ms] sm:text-lg">
             {t("description")}
           </p>
-          <HeroActions />
+          <HeroActions hasTrial={Object.keys(trials).length > 0} />
         </div>
         <div className="lg:col-span-5">
           <GoalDaruma totals={totals} />
@@ -99,60 +113,11 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </div>
       </section>
 
-      <div className="grid items-start gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-8">
-          {trial && (
-            <TrialQuestion
-              question={{
-                id: trial.id,
-                level: trial.level,
-                section: trial.section,
-                stem: trial.stem,
-                choices: trial.choices,
-                passage: null,
-                audioId: null,
-                known: null,
-              }}
-            />
-          )}
-        </div>
-        <div className={trial ? "lg:col-span-4" : "lg:col-span-12"}>
-          <OmikujiCard />
-        </div>
-      </div>
+      <HomePlayArea trials={trials} />
 
       <DojoRow locale={locale} />
 
-      <section aria-labelledby="sections-title" className="flex flex-col gap-4">
-        <h2
-          id="sections-title"
-          className="text-xl font-extrabold tracking-tight sm:text-2xl"
-        >
-          {t("sectionsTitle")}
-        </h2>
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {SECTIONS.map((section) => {
-            const Icon = SECTION_ICONS[section];
-            return (
-              <li key={section} className="card flex items-center gap-4 p-4">
-                <span
-                  className={`grid size-11 shrink-0 place-items-center rounded-2xl border border-[var(--border-subtle)] ${SECTION_TINTS[section]}`}
-                >
-                  <Icon className="size-5" aria-hidden />
-                </span>
-                <span>
-                  <span className="block font-bold text-[var(--text-primary)]">
-                    {sections(`${section}.name`)}
-                  </span>
-                  <span className="text-sm text-[var(--text-secondary)]">
-                    {sections(`${section}.description`)}
-                  </span>
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
+      <HomeSections />
     </div>
   );
 }

@@ -38,6 +38,7 @@
     "continueLevel": "Continue JLPT {level}",
     "levelsTitle": "Choose your level",
     "sectionsTitle": "The four exam sections",
+    "tryNow": "Try 1 question",
     "replay": "Replay animation"
   },
   "stages": {
@@ -190,6 +191,7 @@
     "restart": "Start over",
     "back": "Back to the level",
     "locked": "{count, plural, one {# more question is} other {# more questions are}} for members.",
+    "nextSection": "Next section: {section}",
     "unlockCta": "Unlock all questions"
   },
   "audio": {
@@ -553,6 +555,9 @@
   },
   "legal": {
     "footer": {
+      "levels": "JLPT Levels",
+      "textbooks": "Textbooks",
+      "schedule": "Exam Dates",
       "pricing": "Pricing",
       "privacy": "Privacy",
       "terms": "Terms"
@@ -650,10 +655,17 @@
       "title": "Today's omikuji",
       "body": "Shake the box to draw today's 5 questions. About 2 minutes.",
       "shake": "Shake",
+      "close": "Close",
       "start": "Answer today's {count}",
       "done": "Today's draw is done",
       "doneBody": "Come back tomorrow for a new one.",
       "level": "JLPT {level}",
+      "fortunes": {
+        "daikichi": "Great blessing",
+        "chukichi": "Middle blessing",
+        "shokichi": "Small blessing",
+        "kichi": "Blessing"
+      },
       "stamped": "Today's 合 stamp is in",
       "empty": "There are no questions to draw for this level yet.",
       "back": "Back to home"
@@ -678,7 +690,7 @@
       "correct": "Correct.",
       "wrong": "The answer is {number}.",
       "cta": "Sign in to save progress",
-      "more": "More N5 questions"
+      "moreLevel": "More {level} questions"
     },
     "revival": {
       "title": "七転び八起き",
@@ -713,6 +725,8 @@
     "checkoutCanceled": "Checkout was canceled. You were not charged.",
     "checkoutError": "Couldn't start checkout. Please try again.",
     "note": "Payments are processed securely by Stripe (cards, Apple Pay and Google Pay). Monthly and annual plans renew automatically until you cancel. Renewal dates are shown in JST.",
+    "catalogSummary": "{questions} practice questions · {vocab} vocabulary entries · {grammar} grammar notes",
+    "selectedPlanHint": "You're signed in. Your chosen plan is highlighted below.",
     "plans": {
       "monthly": {
         "name": "Monthly Sprint",
@@ -772,6 +786,7 @@
       "correctAnswer": "Correct: {answer}",
       "retake": "Retake mock",
       "backToLevel": "Back to JLPT {level}",
+      "focusTitle": "Recommended focus areas",
       "categories": {
         "language": "Language Knowledge",
         "reading": "Reading",
@@ -861,6 +876,7 @@
     "overseasNote": "Outside Japan, registration dates vary by local test host institution.",
     "officialJees": "JEES Official JLPT Site (Japan)",
     "officialJlpt": "JLPT Worldwide Official Site",
+    "quickLevels": "Jump straight into practice",
     "practiceCta": "Start practicing now"
   },
   "study": {
@@ -903,7 +919,10 @@
     "unlockCta": "Unlock all",
     "emptyFilter": "No entries match your current filter.",
     "lessonBadge": "Lesson {lesson}",
-    "progressSummary": "{mastered} mastered · {learning} reviewing"
+    "progressSummary": "{mastered} mastered · {learning} reviewing",
+    "practiceVocabCta": "Practice {level} vocabulary",
+    "practiceGrammarCta": "Practice {level} grammar",
+    "practiceLevelCta": "Practice {level} questions"
   },
   "textbooks": {
     "title": "Textbook Study Companions",
@@ -944,8 +963,6 @@
     "daysLeft": "{count, plural, one {# day} other {# days}} left",
     "date": "{date} (JST)",
     "today": "Test day is today",
-    "pending": "Next test date not announced yet",
-    "pendingBody": "New dates appear here once JEES announces them.",
     "scheduleLink": "Exam dates",
     "scoringLink": "How scoring works"
   },

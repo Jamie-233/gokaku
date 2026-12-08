@@ -44,7 +44,7 @@ export default async function PracticePage({
             </Link>
             <Link
               href={exitHref}
-              className="pressable inline-flex h-12 items-center rounded-full px-5 font-semibold text-ink-600 hover:bg-ink-100"
+              className="pressable inline-flex h-12 items-center rounded-full px-5 font-semibold text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]"
             >
               {t("close")}
             </Link>

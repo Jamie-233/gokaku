@@ -3,7 +3,7 @@
 import { ArrowRight, CalendarClock, Cloud, HardDrive } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { EmptyState } from "@/components/EmptyState";
 import { Markup } from "@/components/Markup";
 import { SECTION_ICONS, SECTION_TINTS } from "@/components/SectionIcon";
@@ -38,6 +38,13 @@ function buildLocalSyncEntries(progress: Progress) {
   return entries;
 }
 
+function buildSyncSignature(entries: readonly { questionId: string; correct: boolean }[]): string {
+  return entries
+    .map((entry) => `${entry.questionId}:${entry.correct ? 1 : 0}`)
+    .sort()
+    .join(",");
+}
+
 type MistakesBoardProps = {
   cloudItems: CloudMistakeItem[] | null;
   userId: string | null;
@@ -50,17 +57,26 @@ export function MistakesBoard({ cloudItems, userId }: MistakesBoardProps) {
   const router = useRouter();
   const [progress] = useProgress();
   const now = useNow();
+  const syncingRef = useRef(false);
 
   useEffect(() => {
-    if (!userId || cloudItems === null) return;
-    const marker = `gokaku:synced:${userId}`;
-    if (window.localStorage.getItem(marker)) return;
+    if (!userId || cloudItems === null || syncingRef.current) return;
     const entries = buildLocalSyncEntries(progress);
-    window.localStorage.setItem(marker, "1");
     if (entries.length === 0) return;
-    void syncLocalProgress(entries).then((result) => {
-      if (result.synced > 0) router.refresh();
-    });
+    const marker = `gokaku:synced:${userId}`;
+    const signature = buildSyncSignature(entries);
+    if (window.localStorage.getItem(marker) === signature) return;
+    syncingRef.current = true;
+    void syncLocalProgress(entries)
+      .then((result) => {
+        if (!result.ok) return;
+        window.localStorage.setItem(marker, signature);
+        if (result.synced > 0) router.refresh();
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        syncingRef.current = false;
+      });
   }, [userId, cloudItems, progress, router]);
 
   if (cloudItems !== null) {
@@ -84,7 +100,7 @@ export function MistakesBoard({ cloudItems, userId }: MistakesBoardProps) {
       <div className="mx-auto flex max-w-2xl flex-col gap-6">
         <header>
           <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t("title")}</h1>
-          <p className="mt-1 text-ink-500 dark:text-ink-400">{t("cloudDescription")}</p>
+          <p className="mt-1 text-[var(--text-secondary)]">{t("cloudDescription")}</p>
         </header>
 
         <section className="relative overflow-hidden rounded-[var(--radius-card)] border-[length:var(--pop-border-width)] border-[var(--pop-border-color)] bg-gradient-to-br from-brand-500 to-amber-500 p-5 text-white shadow-[var(--pop-shadow)]">
@@ -110,7 +126,7 @@ export function MistakesBoard({ cloudItems, userId }: MistakesBoardProps) {
                     <Icon className="size-3.5" aria-hidden />
                     {item.level.toUpperCase()} · {sections(`${item.section}.name`)}
                   </span>
-                  <span className="ms-auto text-xs font-medium text-ink-500 dark:text-ink-400">
+                  <span className="ms-auto text-xs font-medium text-[var(--text-muted)]">
                     {t("misses", { count: item.misses })}
                   </span>
                 </div>
@@ -120,7 +136,7 @@ export function MistakesBoard({ cloudItems, userId }: MistakesBoardProps) {
           })}
         </ul>
 
-        <p className="inline-flex items-center gap-2 text-xs text-ink-500 dark:text-ink-400">
+        <p className="inline-flex items-center gap-2 text-xs text-[var(--text-muted)]">
           <Cloud className="size-3.5" aria-hidden />
           {t("cloudNote")}
         </p>
@@ -153,17 +169,17 @@ export function MistakesBoard({ cloudItems, userId }: MistakesBoardProps) {
     <div className="mx-auto flex max-w-2xl flex-col gap-6">
       <header>
         <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t("title")}</h1>
-        <p className="mt-1 text-ink-500 dark:text-ink-400">{t("description")}</p>
+        <p className="mt-1 text-[var(--text-secondary)]">{t("description")}</p>
       </header>
 
-      <section className="relative overflow-hidden rounded-[var(--radius-card)] bg-gradient-to-br from-brand-500 to-amber-500 p-5 text-white shadow-lg shadow-brand-500/25">
+      <section className="relative overflow-hidden rounded-[var(--radius-card)] border-[length:var(--pop-border-width)] border-[var(--pop-border-color)] bg-gradient-to-br from-brand-500 to-amber-500 p-5 text-white shadow-[var(--pop-shadow)]">
         <div className="absolute -end-10 -top-10 size-40 rounded-full bg-white/10" aria-hidden />
         <p className="text-sm font-semibold text-white/80">{t("dueTitle")}</p>
         <p className="mt-1 text-4xl font-extrabold tabular-nums">{t("dueCount", { count: due.length })}</p>
         {due.length > 0 ? (
           <Link
             href="/mistakes/review"
-            className="pressable relative mt-4 inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 font-bold text-brand-700"
+            className="pressable pop relative mt-4 inline-flex h-12 items-center gap-2 rounded-full bg-[var(--surface-card)] px-6 font-bold text-[var(--text-primary)]"
           >
             {t("startReview")}
             <ArrowRight className="size-5" aria-hidden />
@@ -183,7 +199,7 @@ export function MistakesBoard({ cloudItems, userId }: MistakesBoardProps) {
                   <Icon className="size-3.5" aria-hidden />
                   {item.level.toUpperCase()} · {sections(`${item.section}.name`)}
                 </span>
-                <span className="ms-auto inline-flex items-center gap-1 text-ink-500 dark:text-ink-400">
+                <span className="ms-auto inline-flex items-center gap-1 text-[var(--text-muted)]">
                   <CalendarClock className="size-3.5" aria-hidden />
                   {item.dueAt <= now ? t("dueNow") : relativeTime(locale, item.dueAt, now)}
                 </span>
@@ -193,17 +209,17 @@ export function MistakesBoard({ cloudItems, userId }: MistakesBoardProps) {
                 {REVIEW_INTERVALS.map((_, index) => (
                   <span
                     key={index}
-                    className={`h-1.5 flex-1 rounded-full ${index < item.stage ? "bg-success-500" : "bg-ink-200 dark:bg-white/10"}`}
+                    className={`h-1.5 flex-1 rounded-full ${index < item.stage ? "bg-success-500" : "bg-[var(--surface-subtle)]"}`}
                   />
                 ))}
-                <span className="ms-2 text-xs font-medium text-ink-500 dark:text-ink-400">{t("misses", { count: item.misses })}</span>
+                <span className="ms-2 text-xs font-medium text-[var(--text-muted)]">{t("misses", { count: item.misses })}</span>
               </div>
             </li>
           );
         })}
       </ul>
 
-      <p className="inline-flex items-center gap-2 text-xs text-ink-500 dark:text-ink-400">
+      <p className="inline-flex items-center gap-2 text-xs text-[var(--text-muted)]">
         <HardDrive className="size-3.5" aria-hidden />
         {t("localNote")}
       </p>

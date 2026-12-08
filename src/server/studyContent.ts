@@ -130,22 +130,45 @@ function mapDbGrammar(row: Record<string, unknown>): GrammarEntry {
   };
 }
 
-async function loadAllStudyBundle(): Promise<{ source: "database" | "local"; bundle: StudyBundle }> {
+type ServiceClient = NonNullable<ReturnType<typeof createServiceClient>>;
+
+async function fetchAllActiveRows(
+  service: ServiceClient,
+  table: "textbooks" | "vocab_entries" | "grammar_entries",
+): Promise<{ rows: Record<string, unknown>[]; error: boolean }> {
+  const pageSize = 1000;
+  const rows: Record<string, unknown>[] = [];
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await service
+      .from(table)
+      .select("*")
+      .eq("is_active", true)
+      .order("sort_order", { ascending: true })
+      .order(table === "textbooks" ? "slug" : "id", { ascending: true })
+      .range(from, from + pageSize - 1);
+    if (error || !data) return { rows: [], error: true };
+    const batch = data as Record<string, unknown>[];
+    rows.push(...batch);
+    if (batch.length < pageSize) break;
+  }
+  return { rows, error: false };
+}
+
+const loadAllStudyBundle = cache(async (): Promise<{ source: "database" | "local"; bundle: StudyBundle }> => {
   const service = createServiceClient();
   if (service) {
-    const [{ data: tbRows, error: tbErr }, { data: vRows, error: vErr }, { data: gRows, error: gErr }] =
-      await Promise.all([
-        service.from("textbooks").select("*").eq("is_active", true).order("sort_order", { ascending: true }),
-        service.from("vocab_entries").select("*").eq("is_active", true).order("sort_order", { ascending: true }),
-        service.from("grammar_entries").select("*").eq("is_active", true).order("sort_order", { ascending: true }),
-      ]);
-    if (!tbErr && !vErr && !gErr && ((vRows?.length ?? 0) > 0 || (gRows?.length ?? 0) > 0 || (tbRows?.length ?? 0) > 0)) {
+    const [tbRes, vRes, gRes] = await Promise.all([
+      fetchAllActiveRows(service, "textbooks"),
+      fetchAllActiveRows(service, "vocab_entries"),
+      fetchAllActiveRows(service, "grammar_entries"),
+    ]);
+    if (!tbRes.error && !vRes.error && !gRes.error && (tbRes.rows.length > 0 || vRes.rows.length > 0 || gRes.rows.length > 0)) {
       return {
         source: "database",
         bundle: {
-          textbooks: (tbRows ?? []).map((row) => mapDbTextbook(row as Record<string, unknown>)),
-          vocab: (vRows ?? []).map((row) => mapDbVocab(row as Record<string, unknown>)),
-          grammar: (gRows ?? []).map((row) => mapDbGrammar(row as Record<string, unknown>)),
+          textbooks: tbRes.rows.map(mapDbTextbook),
+          vocab: vRes.rows.map(mapDbVocab),
+          grammar: gRes.rows.map(mapDbGrammar),
         },
       };
     }
@@ -159,15 +182,64 @@ async function loadAllStudyBundle(): Promise<{ source: "database" | "local"; bun
       grammar: local.grammar.filter((item) => item.isActive),
     },
   };
-}
+});
 
-export async function countStudyItems(level: Level): Promise<{ vocab: number; grammar: number }> {
-  const { bundle } = await loadAllStudyBundle();
+const hasDatabaseStudy = cache(async (): Promise<boolean> => {
+  const service = createServiceClient();
+  if (!service) return false;
+  const [vRes, gRes] = await Promise.all([
+    service.from("vocab_entries").select("id", { count: "exact", head: true }).eq("is_active", true),
+    service.from("grammar_entries").select("id", { count: "exact", head: true }).eq("is_active", true),
+  ]);
+  return (
+    (!vRes.error && typeof vRes.count === "number" && vRes.count > 0) ||
+    (!gRes.error && typeof gRes.count === "number" && gRes.count > 0)
+  );
+});
+
+export const countStudyItems = cache(async (level: Level): Promise<{ vocab: number; grammar: number }> => {
+  const service = createServiceClient();
+  if (service && (await hasDatabaseStudy())) {
+    const [vRes, gRes] = await Promise.all([
+      service
+        .from("vocab_entries")
+        .select("id", { count: "exact", head: true })
+        .eq("level", level)
+        .eq("is_active", true),
+      service
+        .from("grammar_entries")
+        .select("id", { count: "exact", head: true })
+        .eq("level", level)
+        .eq("is_active", true),
+    ]);
+    if (!vRes.error && !gRes.error) {
+      return { vocab: vRes.count ?? 0, grammar: gRes.count ?? 0 };
+    }
+  }
+  const local = loadLocalStudyBundle();
   return {
-    vocab: bundle.vocab.filter((item) => item.level === level).length,
-    grammar: bundle.grammar.filter((item) => item.level === level).length,
+    vocab: local.vocab.filter((item) => item.isActive && item.level === level).length,
+    grammar: local.grammar.filter((item) => item.isActive && item.level === level).length,
   };
-}
+});
+
+export const countAllStudyItems = cache(async (): Promise<{ vocab: number; grammar: number }> => {
+  const service = createServiceClient();
+  if (service) {
+    const [vRes, gRes] = await Promise.all([
+      service.from("vocab_entries").select("id", { count: "exact", head: true }).eq("is_active", true),
+      service.from("grammar_entries").select("id", { count: "exact", head: true }).eq("is_active", true),
+    ]);
+    if (!vRes.error && !gRes.error && ((vRes.count ?? 0) > 0 || (gRes.count ?? 0) > 0)) {
+      return { vocab: vRes.count ?? 0, grammar: gRes.count ?? 0 };
+    }
+  }
+  const local = loadLocalStudyBundle();
+  return {
+    vocab: local.vocab.filter((item) => item.isActive).length,
+    grammar: local.grammar.filter((item) => item.isActive).length,
+  };
+});
 
 export async function loadUserStudyProgress(itemType: "vocab" | "grammar"): Promise<Record<string, StudyStatus>> {
   const user = await getSignedInUser();
@@ -244,15 +316,31 @@ export async function listTextbooks(): Promise<TextbookSummary[]> {
     }));
 }
 
-export async function loadTextbookDetail(slug: string): Promise<TextbookDetail | null> {
+export async function listTextbookSlugs(): Promise<string[]> {
+  const service = createServiceClient();
+  if (service) {
+    const { data, error } = await service
+      .from("textbooks")
+      .select("slug")
+      .eq("is_active", true)
+      .order("sort_order", { ascending: true })
+      .order("slug", { ascending: true });
+    if (!error && data && data.length > 0) return data.map((row) => String(row.slug));
+  }
+  return loadLocalStudyBundle()
+    .textbooks.filter((tb) => tb.isActive)
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .map((tb) => tb.slug);
+}
+
+export const loadTextbookDetail = cache(async (slug: string): Promise<TextbookDetail | null> => {
   const [{ bundle }, user] = await Promise.all([loadAllStudyBundle(), getSignedInUser()]);
   const textbook = bundle.textbooks.find((item) => item.slug === slug);
   if (!textbook) return null;
 
-  const accessByLevel = new Map<Level, boolean>();
-  for (const level of LEVELS) {
-    accessByLevel.set(level, await hasAccess(user, `level:${level}`));
-  }
+  const accessByLevel = new Map<Level, boolean>(
+    await Promise.all(LEVELS.map(async (level) => [level, await hasAccess(user, `level:${level}`)] as const)),
+  );
 
   const allVocab = bundle.vocab.filter((item) => item.textbookSlug === slug);
   const allGrammar = bundle.grammar.filter((item) => item.textbookSlug === slug);
@@ -283,7 +371,7 @@ export async function loadTextbookDetail(slug: string): Promise<TextbookDetail |
     vocabProgress,
     grammarProgress,
   };
-}
+});
 
 export async function loadPersonalStats(): Promise<PersonalLearningStats | null> {
   const user = await getSignedInUser();

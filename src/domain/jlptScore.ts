@@ -121,3 +121,30 @@ export function scoreMockExam(level: Level, items: readonly GradedMockItem[]): M
     categories,
   };
 }
+
+export function recommendedPracticeSections(score: MockScoreResult): Section[] {
+  const assessed = score.categories.filter((category) => category.assessed);
+  if (assessed.length === 0) return [];
+  const failed = assessed.filter((category) => !category.passed);
+  let selected: CategoryScore[];
+  if (failed.length > 0) {
+    selected = [...failed].sort((a, b) => a.score / a.maxScore - b.score / b.maxScore);
+  } else {
+    const imperfect = assessed.filter((category) => category.score < category.maxScore);
+    if (imperfect.length === 0) return [];
+    selected = [[...imperfect].sort((a, b) => a.score / a.maxScore - b.score / b.maxScore)[0]];
+  }
+  const specByKey = new Map(SCORING_RULES[score.level].categories.map((spec) => [spec.key, spec]));
+  const sections: Section[] = [];
+  const seen = new Set<Section>();
+  for (const category of selected) {
+    const spec = specByKey.get(category.key);
+    if (!spec) continue;
+    for (const section of spec.sections) {
+      if (seen.has(section)) continue;
+      seen.add(section);
+      sections.push(section);
+    }
+  }
+  return sections;
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SCORING_RULES, scoreMockExam, type GradedMockItem } from "./jlptScore";
+import { SCORING_RULES, recommendedPracticeSections, scoreMockExam, type GradedMockItem } from "./jlptScore";
 
 function buildItems(counts: { section: GradedMockItem["section"]; total: number; correct: number }[]): GradedMockItem[] {
   return counts.flatMap(({ section, total, correct }) =>
@@ -90,5 +90,84 @@ describe("scoreMockExam", () => {
     expect(SCORING_RULES.n3.totalPassMark).toBe(95);
     expect(SCORING_RULES.n4.totalPassMark).toBe(90);
     expect(SCORING_RULES.n5.totalPassMark).toBe(80);
+  });
+});
+
+describe("recommendedPracticeSections", () => {
+  it("sorts failed categories by score ratio ascending and expands sections", () => {
+    const result = scoreMockExam(
+      "n1",
+      buildItems([
+        { section: "VOC", total: 10, correct: 8 },
+        { section: "REA", total: 10, correct: 3 },
+        { section: "LIS", total: 10, correct: 1 },
+      ]),
+    );
+    expect(recommendedPracticeSections(result)).toEqual(["LIS", "REA"]);
+  });
+
+  it("picks only the lowest-scoring imperfect category when all assessed categories passed", () => {
+    const result = scoreMockExam(
+      "n3",
+      buildItems([
+        { section: "VOC", total: 10, correct: 9 },
+        { section: "GRA", total: 10, correct: 9 },
+        { section: "REA", total: 10, correct: 7 },
+        { section: "LIS", total: 10, correct: 10 },
+      ]),
+    );
+    expect(recommendedPracticeSections(result)).toEqual(["REA"]);
+  });
+
+  it("expands N5 languageReading failure into VOC, GRA and REA", () => {
+    const onlyLangFailed = scoreMockExam(
+      "n5",
+      buildItems([
+        { section: "VOC", total: 5, correct: 1 },
+        { section: "GRA", total: 5, correct: 1 },
+        { section: "REA", total: 2, correct: 1 },
+        { section: "LIS", total: 10, correct: 8 },
+      ]),
+    );
+    expect(recommendedPracticeSections(onlyLangFailed)).toEqual(["VOC", "GRA", "REA"]);
+
+    const bothFailed = scoreMockExam(
+      "n5",
+      buildItems([
+        { section: "VOC", total: 10, correct: 3 },
+        { section: "GRA", total: 10, correct: 3 },
+        { section: "LIS", total: 10, correct: 1 },
+      ]),
+    );
+    expect(recommendedPracticeSections(bothFailed)).toEqual(["LIS", "VOC", "GRA", "REA"]);
+  });
+
+  it("expands N5 languageReading in partial sample mocks without listening", () => {
+    const partialImperfect = scoreMockExam(
+      "n5",
+      buildItems([
+        { section: "VOC", total: 5, correct: 4 },
+        { section: "GRA", total: 4, correct: 3 },
+        { section: "REA", total: 1, correct: 1 },
+      ]),
+    );
+    expect(partialImperfect.partial).toBe(true);
+    expect(partialImperfect.passed).toBe(true);
+    expect(recommendedPracticeSections(partialImperfect)).toEqual(["VOC", "GRA", "REA"]);
+  });
+
+  it("returns empty array when all assessed categories are perfect or nothing is assessed", () => {
+    const perfect = scoreMockExam(
+      "n5",
+      buildItems([
+        { section: "VOC", total: 5, correct: 5 },
+        { section: "GRA", total: 5, correct: 5 },
+        { section: "REA", total: 2, correct: 2 },
+        { section: "LIS", total: 5, correct: 5 },
+      ]),
+    );
+    expect(recommendedPracticeSections(perfect)).toEqual([]);
+    const empty = scoreMockExam("n5", []);
+    expect(recommendedPracticeSections(empty)).toEqual([]);
   });
 });

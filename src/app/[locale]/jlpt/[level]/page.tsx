@@ -210,7 +210,7 @@ export default async function LevelPage({
             const body = (
               <>
                 <span
-                  className={`grid size-12 shrink-0 place-items-center rounded-2xl ${count > 0 ? SECTION_TINTS[section] : "bg-ink-100 text-ink-400 dark:bg-white/5 dark:text-ink-500"}`}
+                  className={`grid size-12 shrink-0 place-items-center rounded-2xl ${count > 0 ? SECTION_TINTS[section] : "bg-[var(--surface-subtle)] text-[var(--text-muted)]"}`}
                 >
                   <Icon className="size-6" aria-hidden />
                 </span>
@@ -220,23 +220,23 @@ export default async function LevelPage({
                   </span>
                   <span
                     lang="ja"
-                    className="text-sm text-ink-500 dark:text-ink-400"
+                    className="text-sm text-[var(--text-muted)]"
                   >
                     {sections(`${section}.official`)}
                   </span>
                 </span>
                 {count > 0 ? (
                   <>
-                    <span className="shrink-0 rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold tabular-nums text-brand-700 dark:bg-brand-500/15 dark:text-brand-200">
+                    <span className="shrink-0 rounded-full bg-brand-500/15 px-2.5 py-1 text-xs font-semibold tabular-nums text-brand-700 dark:text-brand-200">
                       {t("questionCount", { count })}
                     </span>
                     <ChevronRight
-                      className="size-5 shrink-0 text-ink-400 transition-transform group-hover:translate-x-0.5"
+                      className="size-5 shrink-0 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5"
                       aria-hidden
                     />
                   </>
                 ) : (
-                  <span className="shrink-0 rounded-full bg-ink-100 px-2.5 py-1 text-xs font-semibold text-ink-500 dark:bg-white/5 dark:text-ink-400">
+                  <span className="shrink-0 rounded-full bg-[var(--surface-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--text-muted)]">
                     {t("comingSoon")}
                   </span>
                 )}

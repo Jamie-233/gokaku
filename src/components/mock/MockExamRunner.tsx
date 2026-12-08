@@ -376,7 +376,7 @@ export function MockExamRunner({ level, mockId, access, parts }: MockExamRunnerP
 
   return (
     <div className={`mx-auto flex w-full max-w-3xl flex-col gap-5 ${furiganaVisible ? "" : "furigana-hidden"}`}>
-      <div className="card sticky top-18 z-30 flex flex-wrap items-center gap-3 p-3.5">
+      <div className="card sticky top-16 z-30 flex flex-wrap items-center gap-2 p-2.5 sm:top-18 sm:gap-3 sm:p-3.5">
         <Link
           href={`/jlpt/${level}`}
           aria-label={practiceT("close")}
@@ -424,7 +424,7 @@ export function MockExamRunner({ level, mockId, access, parts }: MockExamRunnerP
           type="button"
           disabled={submitting}
           onClick={requestFinish}
-          className="pressable pop inline-flex h-9 items-center gap-1.5 rounded-xl bg-brand-500 px-3.5 text-sm font-bold text-white disabled:opacity-50"
+          className="pressable pop inline-flex h-9 items-center gap-1.5 rounded-xl bg-brand-500 px-3 text-xs font-bold text-white disabled:opacity-50 sm:px-3.5 sm:text-sm"
         >
           <Send className="size-3.5" aria-hidden />
           {submitting ? t("submitting") : finishLabel}
@@ -608,7 +608,7 @@ export function MockExamRunner({ level, mockId, access, parts }: MockExamRunnerP
         </div>
 
         {failed && (
-          <p role="alert" className="rounded-xl bg-danger-50 px-4 py-3 text-sm font-semibold text-danger-600">
+          <p role="alert" className="rounded-xl bg-danger-500/15 px-4 py-3 text-sm font-semibold text-[var(--text-danger)]">
             {t("error")}
           </p>
         )}

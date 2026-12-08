@@ -1,13 +1,16 @@
-import { BookOpen, ChevronLeft, Info, Lock } from "lucide-react";
+import { ArrowRight, BookOpen, ChevronLeft, Info, Lock } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { exampleAudioId } from "@/audio/keys";
 import { Markup } from "@/components/Markup";
 import { SpeakButton } from "@/components/study/SpeakButton";
 import type { LanguageCode } from "@/i18n/languages";
 import { resolveLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
+import { JsonLd } from "@/seo/JsonLd";
 import { pageMetadata } from "@/seo/metadata";
+import { absoluteUrl } from "@/seo/site";
 import { loadTextbookDetail } from "@/server/studyContent";
 import { pickLocalizedText } from "@/study/model";
 
@@ -36,15 +39,33 @@ export default async function TextbookDetailPage({
   const { slug } = await params;
   if (!SLUG_RE.test(slug)) notFound();
 
-  const [t, studyT, detail] = await Promise.all([
+  const [t, studyT, navT, jlptT, detail] = await Promise.all([
     getTranslations({ locale, namespace: "textbooks" }),
     getTranslations({ locale, namespace: "study" }),
+    getTranslations({ locale, namespace: "nav" }),
+    getTranslations({ locale, namespace: "jlpt" }),
     loadTextbookDetail(slug),
   ]);
   if (!detail) notFound();
 
+  const title = pickLocalizedText(detail.textbook.title, locale);
+  const levelMatches = detail.textbook.levelRange.match(/n[1-5]/gi) ?? [];
+  const matchedLevel = levelMatches.length === 1 ? levelMatches[0].toLowerCase() : null;
+  const practiceHref = matchedLevel ? `/jlpt/${matchedLevel}` : "/jlpt";
+
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
+      <JsonLd
+        data={{
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: navT("home"), item: absoluteUrl(locale, "/") },
+            { "@type": "ListItem", position: 2, name: jlptT("title"), item: absoluteUrl(locale, "/jlpt") },
+            { "@type": "ListItem", position: 3, name: t("title"), item: absoluteUrl(locale, "/jlpt/textbooks") },
+            { "@type": "ListItem", position: 4, name: title, item: absoluteUrl(locale, `/jlpt/textbooks/${slug}`) },
+          ],
+        }}
+      />
       <header className="flex items-start gap-3">
         <Link
           href="/jlpt/textbooks"
@@ -56,7 +77,7 @@ export default async function TextbookDetailPage({
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-              {pickLocalizedText(detail.textbook.title, locale)}
+              {title}
             </h1>
             <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2.5 py-0.5 text-xs font-bold">
               {detail.textbook.levelRange}
@@ -92,7 +113,7 @@ export default async function TextbookDetailPage({
                       >
                         <div className="flex items-start gap-3">
                           <SpeakButton
-                            audioId={word.audioId}
+                            audioId={word.audioId ?? word.id}
                             fallbackText={word.reading || word.word}
                             label={studyT("listenWord")}
                             size="sm"
@@ -124,6 +145,7 @@ export default async function TextbookDetailPage({
                         {word.examples[0] && (
                           <div className="flex items-start gap-2.5 rounded-xl bg-[var(--surface-card)] p-3 text-sm">
                             <SpeakButton
+                              audioId={exampleAudioId(word.id, 0)}
                               fallbackText={word.examples[0].ja}
                               label={studyT("listenExample")}
                               size="sm"
@@ -174,6 +196,7 @@ export default async function TextbookDetailPage({
                         {gram.examples[0] && (
                           <div className="flex items-start gap-2.5 rounded-xl bg-[var(--surface-card)] p-3 text-sm">
                             <SpeakButton
+                              audioId={exampleAudioId(gram.id, 0)}
                               fallbackText={gram.examples[0].ja}
                               label={studyT("listenExample")}
                               size="sm"
@@ -216,6 +239,21 @@ export default async function TextbookDetailPage({
           </Link>
         </div>
       )}
+
+      <div className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+        <p className="text-sm font-semibold text-[var(--text-primary)]">
+          {matchedLevel ? jlptT("level", { level: matchedLevel.toUpperCase() }) : jlptT("title")}
+        </p>
+        <Link
+          href={practiceHref}
+          className="pressable pop inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand-500 px-4 text-sm font-bold text-white sm:ms-auto"
+        >
+          {studyT("practiceLevelCta", {
+            level: matchedLevel ? matchedLevel.toUpperCase() : "JLPT",
+          })}
+          <ArrowRight className="size-4" aria-hidden />
+        </Link>
+      </div>
 
       <p className="flex items-start gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-4 text-xs leading-relaxed text-[var(--text-muted)]">
         <Info className="mt-0.5 size-4 shrink-0 text-brand-500" aria-hidden />
