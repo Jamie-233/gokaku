@@ -306,6 +306,30 @@ describe("service_role", () => {
     ).rejects.toMatchObject({ code: "22P02" });
   });
 
+  it("defaults attempt source to practice and validates allowed sources", async () => {
+    const sources = await asRole(db, "service_role", null, async (tx) => {
+      const { rows: defaultRows } = await tx.query<{ source: string }>(
+        "insert into public.attempts (user_id, question_id, choice, is_correct) values ($1, 'N5-REA-0001', 1, true) returning source",
+        [userA],
+      );
+      const { rows: omikujiRows } = await tx.query<{ source: string }>(
+        "insert into public.attempts (user_id, question_id, choice, is_correct, source) values ($1, 'N5-REA-0001', 2, true, 'omikuji') returning source",
+        [userA],
+      );
+      return [defaultRows[0].source, omikujiRows[0].source];
+    });
+    expect(sources).toEqual(["practice", "omikuji"]);
+
+    await expect(
+      asRole(db, "service_role", null, (tx) =>
+        tx.query(
+          "insert into public.attempts (user_id, question_id, choice, is_correct, source) values ($1, 'N5-REA-0001', 1, true, 'unknown')",
+          [userA],
+        ),
+      ),
+    ).rejects.toMatchObject(checkViolation);
+  });
+
   it("upserts questions", async () => {
     const stem = await asRole(db, "service_role", null, async (tx) => {
       await tx.query(`

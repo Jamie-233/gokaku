@@ -25,5 +25,5 @@ export default async function ReviewPage({
         known: null,
       }))
     : null;
-  return <ReviewRunner cloudQuestions={cloudQuestions} />;
+  return <ReviewRunner cloudQuestions={cloudQuestions} source="mistakes" />;
 }

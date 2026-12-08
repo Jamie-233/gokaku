@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { EmptyState } from "@/components/EmptyState";
+import type { AttemptSource } from "@/domain/attemptSource";
 import { Link } from "@/i18n/navigation";
 import { dueReviews } from "@/practice/progress";
 import { useNow, useProgress } from "@/practice/useLearner";
@@ -11,9 +12,10 @@ import type { SessionQuestion } from "./types";
 
 type ReviewRunnerProps = {
   cloudQuestions: SessionQuestion[] | null;
+  source?: AttemptSource;
 };
 
-export function ReviewRunner({ cloudQuestions }: ReviewRunnerProps) {
+export function ReviewRunner({ cloudQuestions, source = "mistakes" }: ReviewRunnerProps) {
   const t = useTranslations("mistakes");
   const [progress] = useProgress();
   const now = useNow();
@@ -35,7 +37,7 @@ export function ReviewRunner({ cloudQuestions }: ReviewRunnerProps) {
         />
       );
     }
-    return <PracticeSession questions={cloudQuestions} exitHref="/mistakes" lockedCount={0} />;
+    return <PracticeSession questions={cloudQuestions} exitHref="/mistakes" lockedCount={0} source={source} />;
   }
 
   if (now === null) return null;
@@ -75,5 +77,5 @@ export function ReviewRunner({ cloudQuestions }: ReviewRunnerProps) {
   }
 
   if (frozen === null) setFrozen(due);
-  return <PracticeSession questions={due} exitHref="/mistakes" lockedCount={0} />;
+  return <PracticeSession questions={due} exitHref="/mistakes" lockedCount={0} source={source} />;
 }

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { loadGrowthFunnel } from "@/admin/data";
+import { loadGrowthOverview } from "@/admin/data";
 import { FUNNEL_STAGES, type StageCounts } from "@/admin/growth";
 import { ADMIN_LOCALE, requireAdmin } from "@/admin/guard";
 import { AdminPage, Unavailable } from "@/components/admin/AdminParts";
+import { ATTEMPT_SOURCES } from "@/domain/attemptSource";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations({ locale: ADMIN_LOCALE, namespace: "admin.growth" });
@@ -28,42 +29,82 @@ function StageCells({ counts, empty }: { counts: StageCounts; empty: string }) {
 export default async function AdminGrowthPage() {
   await requireAdmin();
   const t = await getTranslations({ locale: ADMIN_LOCALE, namespace: "admin.growth" });
-  const funnel = await loadGrowthFunnel(new Date());
+  const overview = await loadGrowthOverview(new Date());
+  const funnel = overview?.funnel ?? null;
+  const omikuji = overview?.omikuji ?? null;
   const currentWeek = funnel?.weeks.at(-1)?.weekStart;
   return (
     <AdminPage title={t("title")} intro={t("intro")}>
-      {!funnel ? (
+      {!funnel || !omikuji ? (
         <Unavailable />
       ) : (
-        <div className="card overflow-x-auto">
-          <table className="w-full text-sm tabular-nums">
-            <thead className="text-[var(--text-muted)]">
-              <tr>
-                <th className="px-3 py-2.5 text-start font-semibold whitespace-nowrap">{t("week")}</th>
-                {FUNNEL_STAGES.map((stage) => (
-                  <th key={stage} className="px-3 py-2.5 text-end font-semibold whitespace-nowrap">{t(`stages.${stage}`)}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {funnel.weeks.toReversed().map((week) => (
-                <tr key={week.weekStart} className="border-t border-[var(--border-nav)]">
-                  <th className="px-3 py-2.5 text-start align-top font-semibold whitespace-nowrap">
-                    {week.weekStart}
-                    {week.weekStart === currentWeek && (
-                      <span className="block text-xs font-normal text-[var(--text-muted)]">{t("currentWeek")}</span>
-                    )}
-                  </th>
-                  <StageCells counts={week.counts} empty={t("noSignups")} />
+        <>
+          <div className="card overflow-x-auto">
+            <table className="w-full text-sm tabular-nums">
+              <thead className="text-[var(--text-muted)]">
+                <tr>
+                  <th className="px-3 py-2.5 text-start font-semibold whitespace-nowrap">{t("week")}</th>
+                  {FUNNEL_STAGES.map((stage) => (
+                    <th key={stage} className="px-3 py-2.5 text-end font-semibold whitespace-nowrap">{t(`stages.${stage}`)}</th>
+                  ))}
                 </tr>
-              ))}
-              <tr className="border-t-2 border-[var(--border-nav)] bg-[var(--surface-subtle)]">
-                <th className="px-3 py-2.5 text-start align-top font-extrabold whitespace-nowrap">{t("total")}</th>
-                <StageCells counts={funnel.total} empty={t("noSignups")} />
-              </tr>
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {funnel.weeks.toReversed().map((week) => (
+                  <tr key={week.weekStart} className="border-t border-[var(--border-nav)]">
+                    <th className="px-3 py-2.5 text-start align-top font-semibold whitespace-nowrap">
+                      {week.weekStart}
+                      {week.weekStart === currentWeek && (
+                        <span className="block text-xs font-normal text-[var(--text-muted)]">{t("currentWeek")}</span>
+                      )}
+                    </th>
+                    <StageCells counts={week.counts} empty={t("noSignups")} />
+                  </tr>
+                ))}
+                <tr className="border-t-2 border-[var(--border-nav)] bg-[var(--surface-subtle)]">
+                  <th className="px-3 py-2.5 text-start align-top font-extrabold whitespace-nowrap">{t("total")}</th>
+                  <StageCells counts={funnel.total} empty={t("noSignups")} />
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <section className="card flex flex-col gap-4 p-5">
+            <div className="flex flex-col gap-1">
+              <h2 className="font-bold text-[var(--text-primary)]">{t("omikuji.title")}</h2>
+              <p className="text-sm text-[var(--text-secondary)]">{t("omikuji.intro")}</p>
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-4">
+                <p className="text-xs font-semibold text-[var(--text-muted)]">{t("omikuji.started")}</p>
+                <p className="mt-1 text-2xl font-extrabold tabular-nums text-[var(--text-primary)]">{omikuji.startedUserDays}</p>
+              </div>
+              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-4">
+                <p className="text-xs font-semibold text-[var(--text-muted)]">{t("omikuji.completed")}</p>
+                <p className="mt-1 text-2xl font-extrabold tabular-nums text-[var(--text-primary)]">{omikuji.completedUserDays}</p>
+              </div>
+              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-4">
+                <p className="text-xs font-semibold text-[var(--text-muted)]">{t("omikuji.rate")}</p>
+                <p className="mt-1 text-2xl font-extrabold tabular-nums text-[var(--text-primary)]">
+                  {omikuji.startedUserDays === 0 ? t("noSignups") : `${omikuji.completionRatePercent}%`}
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-col gap-2">
+              <h3 className="text-xs font-semibold text-[var(--text-muted)]">{t("omikuji.sourcesTitle")}</h3>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+                {ATTEMPT_SOURCES.map((source) => (
+                  <div
+                    key={source}
+                    className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-sm"
+                  >
+                    <span className="text-[var(--text-secondary)]">{t(`omikuji.sources.${source}`)}</span>
+                    <span className="font-bold tabular-nums text-[var(--text-primary)]">{omikuji.sourceCounts[source]}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        </>
       )}
       <section className="card flex flex-col gap-2 p-5 text-sm text-[var(--text-secondary)]">
         <h2 className="font-bold text-[var(--text-primary)]">{t("readTitle")}</h2>

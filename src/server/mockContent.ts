@@ -455,6 +455,7 @@ export async function gradeAndSaveMockExam(input: {
         choice: item.choice,
         is_correct: item.correct,
         mock_session_id: persistedSessionId,
+        source: "mock" as const,
         answered_at: submittedAt,
       }));
     if (attemptRows.length > 0) {

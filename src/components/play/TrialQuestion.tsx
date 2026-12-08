@@ -27,7 +27,7 @@ export function TrialQuestion({ question, onAnswered }: { question: SessionQuest
     setChecking(choice);
     setFailed(false);
     try {
-      const graded = await checkAnswer(question.id, choice, locale);
+      const graded = await checkAnswer(question.id, choice, locale, "trial");
       if (!graded) {
         setFailed(true);
         return;

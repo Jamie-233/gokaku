@@ -37,6 +37,7 @@ export default async function OmikujiPage({ params }: PageProps<"/[locale]/jlpt/
   return (
     <PracticeSession
       omikuji
+      source="omikuji"
       exitHref="/"
       lockedCount={0}
       questions={questions.map((question) => ({
