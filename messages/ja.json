@@ -31,13 +31,11 @@
   },
   "home": {
     "mark": "合格",
-    "eyebrow": "JLPT N5–N1",
     "title": "JLPT 分野別演習、<mark>1問ごとに解説つき</mark>",
     "description": "文字・語彙、文法、読解、聴解のオリジナル問題。英語・中国語・ベトナム語の解説つきで学べます。",
     "cta": "練習を始める",
     "continueLevel": "JLPT {level} を続ける",
     "levelsTitle": "レベルを選ぶ",
-    "sectionsTitle": "試験の4分野",
     "tryNow": "1問ためしてみる",
     "replay": "アニメーションを再生"
   },

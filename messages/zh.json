@@ -31,13 +31,11 @@
   },
   "home": {
     "mark": "合格",
-    "eyebrow": "JLPT N5–N1",
     "title": "JLPT 分项练习，<mark>每道题答完都有解析</mark>",
     "description": "原创的文字词汇、语法、阅读和听力练习题，配有英文、中文和越南语解析。",
     "cta": "开始练习",
     "continueLevel": "继续练 JLPT {level}",
     "levelsTitle": "选择你的级别",
-    "sectionsTitle": "考试的四个部分",
     "tryNow": "先试 1 道题",
     "replay": "重播动画"
   },
