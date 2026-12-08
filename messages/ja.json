@@ -337,7 +337,8 @@
       "users": "ユーザー",
       "social": "SNS素材",
       "study": "語彙・文法",
-      "growth": "成長"
+      "growth": "成長",
+      "schedule": "配信予定"
     },
     "overview": {
       "title": "概要",
@@ -479,6 +480,119 @@
       "downloadSrt": ".srt をダウンロード",
       "copied": "コピーしました",
       "empty": "利用できる問題がありません。"
+    },
+    "schedule": {
+      "title": "定時配信・巡回レビューセンター",
+      "intro": "毎日の問題投稿、週次 AI 言及チェック、SEO インデックス巡回を一括レビューします。自動投稿は行わず、メールで通知するだけで、投稿は手動で行います。",
+      "dismiss": "閉じる",
+      "generateNow": "今日・今週の下書きを生成",
+      "empty": "条件に一致するタスクはありません。",
+      "overdueBadge": "期限超過・未確認",
+      "complianceCount": "{count} 件のチェック警告",
+      "complianceTitle": "プラットフォーム規約・ネタバレチェック",
+      "filters": {
+        "kind": "タスク種別",
+        "status": "ステータス",
+        "allKinds": "すべての種別",
+        "allStatuses": "すべてのステータス"
+      },
+      "kinds": {
+        "daily_question": "毎日の一問",
+        "ai_mention_check": "AI 言及チェック",
+        "seo_index_check": "SEO インデックス巡回"
+      },
+      "statuses": {
+        "pending_review": "確認待ち",
+        "approved": "承認済み",
+        "published": "公開済み",
+        "skipped": "スキップ"
+      },
+      "weekdays": {
+        "daily": "毎日",
+        "d0": "毎週日曜",
+        "d1": "毎週月曜",
+        "d2": "毎週火曜",
+        "d3": "毎週水曜",
+        "d4": "毎週木曜",
+        "d5": "毎週金曜",
+        "d6": "毎週土曜"
+      },
+      "defaults": {
+        "toggle": "デフォルト時刻と通知設定",
+        "title": "デフォルト配信時刻・通知ルール",
+        "intro": "日本時間（JST）の日付で下書きを生成します。配信処理は毎日 08:00 と 20:00（JST）の2回実行され、「公開時刻 − 事前通知」を過ぎた最初の実行でリマインドを送ります。",
+        "enabled": "有効",
+        "timeJst": "デフォルト時刻（JST）",
+        "cadence": "頻度",
+        "notifyBefore": "事前通知（分前）",
+        "notifyEmail": "通知先メール（空欄時は環境変数）",
+        "notifyEmailPlaceholder": "admin@gokaku.me",
+        "platforms": "デフォルト対象プラットフォーム",
+        "save": "デフォルトを保存"
+      },
+      "fields": {
+        "title": "タスクタイトル",
+        "dateJst": "予定日（JST）",
+        "timeJst": "予定時刻（JST）",
+        "platforms": "対象プラットフォーム",
+        "swapLevel": "差し替えレベル",
+        "autoLevel": "現在のレベル",
+        "contentBlocks": "プラットフォーム別テキスト（編集可）",
+        "checklist": "チェックリスト",
+        "checklistValuePlaceholder": "数値・URL・メモを入力…",
+        "notes": "メモ",
+        "notesPlaceholder": "レビューメモや結果を入力…",
+        "publishedUrls": "公開 URL（任意）"
+      },
+      "actions": {
+        "save": "保存",
+        "approve": "スケジュール承認",
+        "markPublished": "公開済みにする",
+        "skip": "スキップ",
+        "reopen": "確認待ちに戻す",
+        "sendReminder": "確認メール送信",
+        "swapQuestion": "問題を差し替え",
+        "copy": "コピー",
+        "copied": "コピー済み"
+      },
+      "compliance": {
+        "xTooLong": "「{label}」の加重文字数が {count} で、X の上限 {limit} を超えています。",
+        "xhsTitleTooLong": "小紅書タイトルが {count} 文字で、上限 {limit} 文字を超えています。",
+        "xhsExternalLink": "「{label}」に外部リンクまたは gokaku.me が含まれています。",
+        "postAnswerLeak": "「{label}」は出題フェーズですが、答えが含まれている可能性があります。"
+      },
+      "feedback": {
+        "draftCreated": "下書きを作成しました。",
+        "draftExists": "本日の下書きは既に存在するため開きました。",
+        "defaultSaved": "デフォルト設定を保存しました。",
+        "taskSaved": "タスクを保存しました。",
+        "questionSwapped": "問題を差し替えてテキストを再生成しました。",
+        "status_approve": "スケジュールを承認しました。",
+        "status_mark_published": "公開済みに更新しました。",
+        "status_skip": "タスクをスキップしました。",
+        "status_reopen": "確認待ちに戻しました。",
+        "emailSent": "確認メールを送信しました。",
+        "missingResendKey": "RESEND_API_KEY が未設定のため送信できません。",
+        "missingRecipient": "通知先メールアドレスが未設定です。",
+        "emailFailed": "メール送信に失敗しました。",
+        "actionFailed": "操作に失敗しました。再度お試しください。",
+        "invalidInput": "入力が無効です。メールアドレスと媒体を確認してください。",
+        "statusChanged": "タスクの状態が変わりました。再読み込みしてやり直してください。"
+      },
+      "platforms": {
+        "x": "X",
+        "xiaohongshu": "小紅書（RED）",
+        "instagram": "Instagram",
+        "youtube_shorts": "YouTube Shorts",
+        "tiktok": "TikTok",
+        "instagram_reels": "Instagram Reels",
+        "chatgpt": "ChatGPT",
+        "perplexity": "Perplexity",
+        "gemini": "Gemini",
+        "google_ai": "Google AI",
+        "gsc": "Google Search Console",
+        "bing": "Bing Webmaster"
+      }
     },
     "study": {
       "title": "学習教材管理",

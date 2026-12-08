@@ -1,0 +1,30 @@
+name: Schedule dispatch
+
+on:
+  schedule:
+    - cron: "0 23 * * *"
+    - cron: "0 11 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: schedule-dispatch
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Trigger schedule cron
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "CRON_SECRET is not configured; skipping schedule dispatch."
+            exit 0
+          fi
+          summary=$(curl --fail-with-body --silent --show-error -X POST \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "https://gokaku.me/api/cron/schedule") || { echo "$summary"; exit 1; }
+          echo "$summary"
+          echo "$summary" | jq -e '.failures | length == 0' > /dev/null

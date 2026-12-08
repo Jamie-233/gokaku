@@ -166,3 +166,14 @@ export function planDaily(content: Content, date: string, levels: readonly Level
   const day = dayNumber(date);
   return { date, cards: levels.flatMap((level) => pickCard(content, level, day) ?? []) };
 }
+
+export const DAILY_QUESTION_LEVELS = ["n5", "n4", "n3"] as const satisfies readonly Level[];
+
+export function pickDailyQuestion(content: Content, date: string): CardQuestion | null {
+  const day = dayNumber(date);
+  for (let offset = 0; offset < DAILY_QUESTION_LEVELS.length; offset += 1) {
+    const card = pickCard(content, rotate(DAILY_QUESTION_LEVELS, day + offset), day);
+    if (card) return card;
+  }
+  return null;
+}

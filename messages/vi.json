@@ -337,7 +337,8 @@
       "users": "Người dùng",
       "social": "Nội dung MXH",
       "study": "Từ vựng & ngữ pháp",
-      "growth": "Tăng trưởng"
+      "growth": "Tăng trưởng",
+      "schedule": "Lịch đăng"
     },
     "overview": {
       "title": "Tổng quan",
@@ -479,6 +480,119 @@
       "downloadSrt": "Tải .srt",
       "copied": "Đã sao chép",
       "empty": "Chưa có câu hỏi nào."
+    },
+    "schedule": {
+      "title": "Trung tâm Lịch đăng & Kiểm tra",
+      "intro": "Duyệt câu hỏi hàng ngày, kiểm tra đề cập AI hàng tuần và kiểm tra chỉ mục SEO. Hệ thống không tự động đăng bài, chỉ gửi email nhắc và bạn tự đăng.",
+      "dismiss": "Đóng",
+      "generateNow": "Tạo bản nháp ngay",
+      "empty": "Không có tác vụ nào khớp bộ lọc hiện tại.",
+      "overdueBadge": "Quá hạn chưa duyệt",
+      "complianceCount": "{count} cảnh báo quy tắc",
+      "complianceTitle": "Kiểm tra quy tắc nền tảng & lộ đáp án",
+      "filters": {
+        "kind": "Loại tác vụ",
+        "status": "Trạng thái",
+        "allKinds": "Tất cả loại",
+        "allStatuses": "Tất cả trạng thái"
+      },
+      "kinds": {
+        "daily_question": "Câu hỏi mỗi ngày",
+        "ai_mention_check": "Kiểm tra AI nhắc tên",
+        "seo_index_check": "Kiểm tra chỉ mục SEO"
+      },
+      "statuses": {
+        "pending_review": "Chờ duyệt",
+        "approved": "Đã duyệt lịch",
+        "published": "Đã đăng",
+        "skipped": "Đã bỏ qua"
+      },
+      "weekdays": {
+        "daily": "Hàng ngày",
+        "d0": "Chủ nhật",
+        "d1": "Thứ hai",
+        "d2": "Thứ ba",
+        "d3": "Thứ tư",
+        "d4": "Thứ năm",
+        "d5": "Thứ sáu",
+        "d6": "Thứ bảy"
+      },
+      "defaults": {
+        "toggle": "Lịch mặc định & Thông báo",
+        "title": "Quy tắc lịch mặc định & Email",
+        "intro": "Bản nháp được tạo theo ngày giờ Nhật Bản (JST). Bộ điều phối chạy hai lần mỗi ngày lúc 08:00 và 20:00 JST, nên lời nhắc được gửi ở lần chạy đầu tiên sau \"giờ đăng trừ thời gian nhắc trước\".",
+        "enabled": "Bật",
+        "timeJst": "Giờ mặc định (JST)",
+        "cadence": "Tần suất",
+        "notifyBefore": "Nhắc trước (phút)",
+        "notifyEmail": "Email nhận thông báo (tùy chọn)",
+        "notifyEmailPlaceholder": "admin@gokaku.me",
+        "platforms": "Nền tảng mặc định",
+        "save": "Lưu mặc định"
+      },
+      "fields": {
+        "title": "Tiêu đề tác vụ",
+        "dateJst": "Ngày dự kiến (JST)",
+        "timeJst": "Giờ dự kiến (JST)",
+        "platforms": "Nền tảng mục tiêu",
+        "swapLevel": "Cấp độ đổi câu",
+        "autoLevel": "Cấp độ hiện tại",
+        "contentBlocks": "Nội dung theo nền tảng (có thể sửa)",
+        "checklist": "Danh sách kiểm tra",
+        "checklistValuePlaceholder": "Nhập số liệu, liên kết hoặc kết quả…",
+        "notes": "Ghi chú",
+        "notesPlaceholder": "Ghi chú duyệt bài hoặc kết quả thực hiện…",
+        "publishedUrls": "Liên kết đã đăng (tùy chọn)"
+      },
+      "actions": {
+        "save": "Lưu",
+        "approve": "Duyệt lịch",
+        "markPublished": "Đánh dấu đã đăng",
+        "skip": "Bỏ qua",
+        "reopen": "Mở lại",
+        "sendReminder": "Gửi email nhắc",
+        "swapQuestion": "Đổi câu hỏi",
+        "copy": "Sao chép",
+        "copied": "Đã sao chép"
+      },
+      "compliance": {
+        "xTooLong": "\"{label}\" có {count} ký tự quy đổi, vượt giới hạn {limit} của X.",
+        "xhsTitleTooLong": "Tiêu đề Xiaohongshu có {count} ký tự, vượt giới hạn {limit}.",
+        "xhsExternalLink": "\"{label}\" chứa liên kết hoặc gokaku.me, không được phép trên Xiaohongshu.",
+        "postAnswerLeak": "\"{label}\" là bài đăng trước khi mở đáp án nhưng có dấu hiệu lộ đáp án."
+      },
+      "feedback": {
+        "draftCreated": "Đã tạo bản nháp mới.",
+        "draftExists": "Bản nháp hôm nay đã tồn tại và đã được mở.",
+        "defaultSaved": "Đã lưu cài đặt mặc định.",
+        "taskSaved": "Đã lưu thay đổi tác vụ.",
+        "questionSwapped": "Đã đổi câu hỏi và tạo lại nội dung.",
+        "status_approve": "Đã duyệt lịch tác vụ.",
+        "status_mark_published": "Đã đánh dấu hoàn tất đăng.",
+        "status_skip": "Đã bỏ qua tác vụ.",
+        "status_reopen": "Đã mở lại về trạng thái chờ duyệt.",
+        "emailSent": "Đã gửi email nhắc duyệt.",
+        "missingResendKey": "Chưa cấu hình RESEND_API_KEY.",
+        "missingRecipient": "Chưa cấu hình email nhận thông báo.",
+        "emailFailed": "Gửi email thất bại.",
+        "actionFailed": "Thao tác thất bại, vui lòng thử lại.",
+        "invalidInput": "Dữ liệu không hợp lệ: kiểm tra email và nền tảng.",
+        "statusChanged": "Trạng thái tác vụ đã thay đổi. Hãy tải lại và thử lại."
+      },
+      "platforms": {
+        "x": "X",
+        "xiaohongshu": "Xiaohongshu (RED)",
+        "instagram": "Instagram",
+        "youtube_shorts": "YouTube Shorts",
+        "tiktok": "TikTok",
+        "instagram_reels": "Instagram Reels",
+        "chatgpt": "ChatGPT",
+        "perplexity": "Perplexity",
+        "gemini": "Gemini",
+        "google_ai": "Google AI",
+        "gsc": "Google Search Console",
+        "bing": "Bing Webmaster"
+      }
     },
     "study": {
       "title": "Quản lý học liệu",

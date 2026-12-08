@@ -4,6 +4,9 @@ import { asRole, createTestDatabase } from "./pglite";
 
 const userA = "00000000-0000-4000-8000-00000000000a";
 const userB = "00000000-0000-4000-8000-00000000000b";
+const adminUser = "00000000-0000-4000-8000-00000000000c";
+
+const adminTables = ["schedule_defaults", "scheduled_tasks"];
 
 const contentTables = [
   "passages",
@@ -28,8 +31,9 @@ beforeAll(async () => {
   db = await createTestDatabase();
   await db.transaction(async (tx) => {
     await tx.query("set local role supabase_auth_admin");
-    await tx.query("insert into auth.users (id) values ($1), ($2)", [userA, userB]);
+    await tx.query("insert into auth.users (id) values ($1), ($2), ($3)", [userA, userB, adminUser]);
   });
+  await db.query("update public.profiles set role = 'admin' where user_id = $1", [adminUser]);
   await db.exec(`
     insert into public.passages (id, level, section, body) values ('N5-REA-G001', 'n5', 'REA', 'ほんぶん');
     insert into public.questions (id, level, section, question_type, group_id, group_order, stem, choices, answer)
@@ -45,6 +49,8 @@ beforeAll(async () => {
       values ('N5-GRAM-0001', 'n5', '〜てもいいです', 'て形＋もいいです', '{"en":"may / allowed to"}'::jsonb);
     insert into public.app_settings (key, value)
       values ('practice_mix', '{"mode":"normal","lowerPercent":20,"upperPercent":0}'::jsonb);
+    insert into public.scheduled_tasks (kind, scheduled_date, scheduled_at, title)
+      values ('daily_question', '2026-12-08', '2026-12-08T03:00:00Z', 'JLPT N3 Daily');
   `);
   for (const [user, scope] of [
     [userA, "all"],
@@ -71,15 +77,29 @@ describe("profiles trigger", () => {
     expect(rows).toEqual([
       { user_id: userA, role: "user", locale: null },
       { user_id: userB, role: "user", locale: null },
+      { user_id: adminUser, role: "admin", locale: null },
     ]);
   });
 });
 
 describe("anon", () => {
-  it.each([...contentTables, ...userTables])("cannot read %s", async (table) => {
+  it.each([...contentTables, ...userTables, ...adminTables])("cannot read %s", async (table) => {
     await expect(asRole(db, "anon", null, (tx) => tx.query(`select * from public.${table}`))).rejects.toMatchObject(
       insufficientPrivilege,
     );
+  });
+
+  it("cannot write schedule tables", async () => {
+    await expect(
+      asRole(db, "anon", null, (tx) =>
+        tx.query(
+          "insert into public.scheduled_tasks (kind, scheduled_date, scheduled_at, title) values ('seo_index_check', '2026-12-09', '2026-12-09T00:30:00Z', 'SEO')",
+        ),
+      ),
+    ).rejects.toMatchObject(insufficientPrivilege);
+    await expect(
+      asRole(db, "anon", null, (tx) => tx.query("update public.schedule_defaults set enabled = false where kind = 'daily_question'")),
+    ).rejects.toMatchObject(insufficientPrivilege);
   });
 });
 
@@ -136,6 +156,7 @@ describe("authenticated", () => {
       all: [
         { user_id: userA, locale: "vi" },
         { user_id: userB, locale: null },
+        { user_id: adminUser, locale: null },
       ],
     });
   });
@@ -163,13 +184,57 @@ describe("authenticated", () => {
       ),
     ).rejects.toMatchObject(insufficientPrivilege);
   });
+
+  it("cannot read or write schedule tables as a regular user", async () => {
+    const readDefaults = await asRole(db, "authenticated", userA, async (tx) => (await tx.query("select * from public.schedule_defaults")).rows);
+    const readTasks = await asRole(db, "authenticated", userA, async (tx) => (await tx.query("select * from public.scheduled_tasks")).rows);
+    expect(readDefaults).toEqual([]);
+    expect(readTasks).toEqual([]);
+
+    const updatedDefaults = await asRole(db, "authenticated", userA, async (tx) => {
+      const res = await tx.query("update public.schedule_defaults set enabled = false where kind = 'daily_question'");
+      return res.affectedRows;
+    });
+    expect(updatedDefaults).toBe(0);
+
+    await expect(
+      asRole(db, "authenticated", userA, (tx) =>
+        tx.query(
+          "insert into public.scheduled_tasks (kind, scheduled_date, scheduled_at, title) values ('seo_index_check', '2026-12-09', '2026-12-09T00:30:00Z', 'SEO')",
+        ),
+      ),
+    ).rejects.toMatchObject(insufficientPrivilege);
+  });
+
+  it("allows admin authenticated users to read and write schedule tables", async () => {
+    const result = await asRole(db, "authenticated", adminUser, async (tx) => {
+      const defaults = await tx.query("select kind from public.schedule_defaults order by kind");
+      const tasks = await tx.query("select kind, scheduled_date from public.scheduled_tasks");
+      const updated = await tx.query("update public.schedule_defaults set notify_before_minutes = 90 where kind = 'daily_question'");
+      const inserted = await tx.query(
+        "insert into public.scheduled_tasks (kind, scheduled_date, scheduled_at, title) values ('seo_index_check', '2026-12-09', '2026-12-09T00:30:00Z', 'SEO') returning kind",
+      );
+      return {
+        defaults: defaults.rows,
+        tasks: tasks.rows,
+        updated: updated.affectedRows,
+        inserted: inserted.rows,
+      };
+    });
+    expect(result).toEqual({
+      defaults: [{ kind: "ai_mention_check" }, { kind: "daily_question" }, { kind: "seo_index_check" }],
+      tasks: [{ kind: "daily_question", scheduled_date: "2026-12-08" }],
+      updated: 1,
+      inserted: [{ kind: "seo_index_check" }],
+    });
+  });
 });
 
 describe("service_role", () => {
   it("reads content and every user's rows", async () => {
     const counts = await asRole(db, "service_role", null, async (tx) => {
       const result: Record<string, number> = {};
-      for (const table of [...contentTables, ...userTables]) {
+      for (const table of [...contentTables, ...userTables, ...adminTables]) {
         const { rows } = await tx.query<{ count: number }>(`select count(*)::int as count from public.${table}`);
         result[table] = rows[0].count;
       }
@@ -186,11 +251,13 @@ describe("service_role", () => {
       vocab_entries: 1,
       grammar_entries: 1,
       app_settings: 1,
-      profiles: 2,
+      profiles: 3,
       attempts: 2,
       mock_sessions: 2,
       entitlements: 2,
       user_study_progress: 2,
+      schedule_defaults: 3,
+      scheduled_tasks: 1,
     });
   });
 
