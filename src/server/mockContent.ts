@@ -32,7 +32,6 @@ export type MockQuestionItem = {
   choices: string[];
   passage: string | null;
   audioId: string | null;
-  audioScript?: string | null;
 };
 
 export type MockPart = {
@@ -67,6 +66,7 @@ export type MockQuestionReview = {
   correct: boolean;
   explanation: string;
   explanationLanguage: LanguageCode;
+  transcript: string | null;
 };
 
 export type MockResultDetail = {
@@ -80,6 +80,7 @@ export type MockResultDetail = {
 };
 
 type InternalMockQuestion = MockQuestionItem & {
+  transcript: string | null;
   questionType: QuestionType | null;
   answer: number;
   explanations: Explanations;
@@ -192,7 +193,7 @@ async function loadInternalMockFromDb(level: Level, mockId: string): Promise<Int
       choices: q.choices,
       passage: passage?.body ?? null,
       audioId: q.audio_id ?? passage?.audio_id ?? null,
-      audioScript: passage?.transcript ?? null,
+      transcript: passage?.transcript ?? null,
       answer: q.answer,
       explanations: explanationsMap.get(q.id) ?? {},
     });
@@ -224,7 +225,7 @@ async function loadInternalMockFromSamples(level: Level, mockId: string): Promis
       choices: q.choices,
       passage: passage?.body ?? null,
       audioId: q.audioId ?? passage?.audioId ?? null,
-      audioScript: passage?.transcript ?? null,
+      transcript: passage?.transcript ?? null,
       answer: q.answer,
       explanations: q.explanations,
     });
@@ -315,7 +316,6 @@ export async function loadMockExam(level: Level, mockId: string): Promise<MockEx
     choices: question.choices,
     passage: question.passage,
     audioId: question.audioId,
-    audioScript: question.audioScript ?? null,
   }));
 
   return {
@@ -406,6 +406,7 @@ export async function gradeAndSaveMockExam(input: {
       correct,
       explanation: explanation?.text ?? "",
       explanationLanguage: explanation?.language ?? input.locale,
+      transcript: question.transcript,
     };
   });
 
@@ -512,6 +513,7 @@ export async function loadMockResult(
       correct: attempt?.is_correct ?? false,
       explanation: explanation?.text ?? "",
       explanationLanguage: explanation?.language ?? locale,
+      transcript: question.transcript,
     };
   });
 

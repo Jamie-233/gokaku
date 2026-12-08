@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { content, mockEntry, passage, question } from "../../tests/fixtures/social.ts";
-import { parseIsoDate, planDaily, todayInTokyo } from "./pick.ts";
+import { LEVELS } from "../domain/jlpt.ts";
+import {
+  firstSpokenLine,
+  listeningCandidates,
+  parseIsoDate,
+  pickListening,
+  planDaily,
+  todayInTokyo,
+  type VideoQuestion,
+} from "./pick.ts";
 
 function days(start: string, count: number): string[] {
   const first = Date.parse(`${start}T00:00:00Z`);
@@ -64,7 +73,7 @@ describe("planDaily cards", () => {
   });
 });
 
-describe("planDaily listening", () => {
+describe("listeningCandidates", () => {
   const bank = content({
     questions: [
       question({
@@ -100,17 +109,45 @@ describe("planDaily listening", () => {
     ],
   });
 
-  it("picks a short public listening item with text choices and its R2 audio key", () => {
-    for (const date of days("2026-12-01", 10)) {
-      expect(planDaily(bank, date).listening).toEqual({
+  it("offers only public listening items with text choices, with their R2 audio key and spoken prompt", () => {
+    expect(listeningCandidates(bank, LEVELS)).toEqual([
+      {
         question: expect.objectContaining({ id: "N3-LIS-0001" }),
         audioKey: "audio/jlpt/n3/listening/N3-LIS-G001.mp3",
-      });
-    }
+        spokenPrompt: "女：あした、来られる？",
+      },
+    ]);
   });
 
   it("has no listening item when the requested level has none", () => {
-    expect(planDaily(bank, "2026-12-07", ["n5"]).listening).toBeNull();
+    expect(listeningCandidates(bank, ["n5"])).toEqual([]);
+    expect(pickListening([], "2026-12-07")).toBeNull();
+  });
+});
+
+describe("pickListening", () => {
+  const items = ["N5-LIS-0001", "N5-LIS-0002", "N4-LIS-0001", "N3-LIS-0001"].map((id) => ({
+    question: question({ id, questionType: "quick_response", choices: ["うん。", "行ったよ。", "あしただよ。"] }) as VideoQuestion,
+    audioKey: `audio/${id}.mp3`,
+    spokenPrompt: null,
+  }));
+
+  it("picks only from the items it is given", () => {
+    const fitting = items.filter((item) => item.question.level !== "n3");
+    for (const date of days("2026-12-01", 12)) expect(fitting).toContain(pickListening(fitting, date));
+  });
+
+  it("rotates levels day by day and is stable for a date", () => {
+    const levels = days("2026-12-01", 3).map((date) => pickListening(items, date)?.question.level);
+    expect(new Set(levels)).toEqual(new Set(["n5", "n4", "n3"]));
+    expect(pickListening(items, "2026-12-07")).toBe(pickListening(items, "2026-12-07"));
+  });
+});
+
+describe("firstSpokenLine", () => {
+  it("skips stage notes and speaker-only lines", () => {
+    expect(firstSpokenLine("（会社で）\n男：\n女：お先に失礼します。\n1. はい。")).toBe("女：お先に失礼します。");
+    expect(firstSpokenLine("1. はい。\n2. いいえ。")).toBeNull();
   });
 });
 

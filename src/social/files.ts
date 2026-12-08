@@ -4,14 +4,22 @@ export const SLIDES = ["cover", "question", "answer", "tip"] as const;
 
 export type Slide = (typeof SLIDES)[number];
 
-export const CAROUSEL_LANGUAGES = { xiaohongshu: "zh", instagram: "en" } as const;
+export type CardLanguage = "zh" | "en" | "ja";
 
-export type CarouselPlatform = keyof typeof CAROUSEL_LANGUAGES;
+export type ImageSetSpec = { language: CardLanguage; slides: readonly Slide[]; showsDomain: boolean };
 
-export const CAROUSEL_PLATFORMS = Object.keys(CAROUSEL_LANGUAGES) as CarouselPlatform[];
+export const IMAGE_SETS = {
+  xiaohongshu: { language: "zh", slides: SLIDES, showsDomain: false },
+  instagram: { language: "en", slides: SLIDES, showsDomain: true },
+  "x-ja": { language: "ja", slides: ["question", "answer"], showsDomain: true },
+} as const satisfies Record<string, ImageSetSpec>;
 
-export function slidePath(level: Level, platform: CarouselPlatform, slide: Slide): string {
-  return `${level}/${platform}/${SLIDES.indexOf(slide) + 1}-${slide}.png`;
+export type ImageSet = keyof typeof IMAGE_SETS;
+
+export const IMAGE_SET_NAMES = Object.keys(IMAGE_SETS) as ImageSet[];
+
+export function slidePath(level: Level, set: ImageSet, slide: Slide): string {
+  return `${level}/${set}/${SLIDES.indexOf(slide) + 1}-${slide}.png`;
 }
 
 export function videoPath(questionId: string): string {
@@ -19,3 +27,5 @@ export function videoPath(questionId: string): string {
 }
 
 export const CAPTIONS_FILE = "captions.md";
+
+export const AUDIO_SECONDS_CACHE_FILE = "audio-seconds.json";

@@ -7,12 +7,31 @@ import { chromium, type Page } from "@playwright/test";
 import { loadContent } from "../src/content/model.ts";
 import { readWorkingSnapshot } from "../src/content/snapshotFs.ts";
 import { LEVELS, parseLevel } from "../src/domain/jlpt.ts";
-import { signR2GetUrl } from "../src/server/r2Sign.ts";
+import { readR2SignConfig, signR2GetUrl } from "../src/server/r2Sign.ts";
 import { captionsMarkdown } from "../src/social/captions.ts";
-import { CAPTIONS_FILE, CAROUSEL_LANGUAGES, CAROUSEL_PLATFORMS, slidePath, videoPath, type Slide } from "../src/social/files.ts";
-import { parseIsoDate, planDaily, todayInTokyo, type CardQuestion, type DailyListening } from "../src/social/pick.ts";
+import {
+  AUDIO_SECONDS_CACHE_FILE,
+  CAPTIONS_FILE,
+  IMAGE_SETS,
+  IMAGE_SET_NAMES,
+  slidePath,
+  videoPath,
+  type ImageSetSpec,
+  type Slide,
+} from "../src/social/files.ts";
+import {
+  listeningCandidates,
+  parseIsoDate,
+  pickListening,
+  planDaily,
+  todayInTokyo,
+  type CardQuestion,
+  type DailyListening,
+} from "../src/social/pick.ts";
 import {
   CARD_SIZE,
+  FONT_FAMILIES,
+  READY_SELECTOR,
   VIDEO_SIZE,
   answerCard,
   coverCard,
@@ -20,14 +39,9 @@ import {
   tipCard,
   videoFrame,
   type Brand,
-  type CardLanguage,
-  type VideoFrame,
 } from "../src/social/templates.ts";
+import { MAX_VIDEO_SECONDS, timelineSeconds, videoTimeline, type Segment } from "../src/social/timeline.ts";
 
-const HOOK_SECONDS = 2;
-const GAP_SECONDS = 0.5;
-const COUNTDOWN = [3, 2, 1];
-const ANSWER_SECONDS = 3.5;
 const FPS = 30;
 const SHORTEN_PAUSES = "silenceremove=stop_periods=-1:stop_threshold=-45dB:stop_duration=0.3:stop_silence=0.3";
 
@@ -48,7 +62,9 @@ const date = values.date === undefined ? todayInTokyo() : (parseIsoDate(values.d
 const levels =
   values.level === undefined ? LEVELS : [parseLevel(values.level.toLowerCase()) ?? fail("--level must be n1 to n5")];
 const root = process.cwd();
-const outDir = resolve(root, values.out, date);
+const outRoot = resolve(root, values.out);
+const outDir = join(outRoot, date);
+const secondsCachePath = join(outRoot, AUDIO_SECONDS_CACHE_FILE);
 
 const { content, errors } = loadContent(await readWorkingSnapshot(root));
 if (errors.length > 0) fail(`content has ${errors.length} errors; run pnpm validate:content`);
@@ -59,25 +75,32 @@ const brand: Brand = { markSvg: await readFile(join(root, "src/assets/brand/daru
 async function screenshot(page: Page, html: string, size: { width: number; height: number }, path: string) {
   await page.setViewportSize(size);
   await page.setContent(html, { waitUntil: "load" });
-  await page.evaluate(() => document.fonts.ready);
+  await page.waitForSelector(READY_SELECTOR, { state: "attached", timeout: 30_000 });
+  const fonts = await page.evaluate(() => [...document.fonts].map((face) => ({ family: face.family.replace(/"/g, ""), status: face.status })));
+  const loaded = new Set(fonts.filter((face) => face.status === "loaded").map((face) => face.family));
+  const failed = fonts.filter((face) => face.status === "error");
+  if (loaded.size === 0 || failed.length > 0 || !FONT_FAMILIES.some((family) => loaded.has(family))) {
+    throw new Error(`fonts did not load for ${path} (needs network access to fonts.googleapis.com)`);
+  }
   await mkdir(dirname(path), { recursive: true });
   await page.screenshot({ path, type: "png" });
 }
 
-function slideHtml(question: CardQuestion, slide: Slide, language: CardLanguage): string {
-  if (slide === "cover") return coverCard(question, date, language, brand);
-  if (slide === "question") return questionCard(question, date, brand);
-  if (slide === "answer") return answerCard(question, date, language, brand);
-  return tipCard(question, date, language, brand);
+function slideHtml(question: CardQuestion, slide: Slide, set: ImageSetSpec): string {
+  if (slide === "cover") return coverCard(question, date, set, brand);
+  if (slide === "question") return questionCard(question, date, set, brand);
+  if (slide === "answer") return answerCard(question, date, set, brand);
+  return tipCard(question, date, set, brand);
 }
 
-async function renderCarousels(page: Page, question: CardQuestion): Promise<string[]> {
+async function renderImages(page: Page, question: CardQuestion): Promise<string[]> {
   await rm(join(outDir, question.level), { recursive: true, force: true });
   const written: string[] = [];
-  for (const platform of CAROUSEL_PLATFORMS) {
-    for (const slide of ["cover", "question", "answer", "tip"] as const) {
-      const path = join(outDir, slidePath(question.level, platform, slide));
-      await screenshot(page, slideHtml(question, slide, CAROUSEL_LANGUAGES[platform]), CARD_SIZE, path);
+  for (const name of IMAGE_SET_NAMES) {
+    const set = IMAGE_SETS[name];
+    for (const slide of set.slides) {
+      const path = join(outDir, slidePath(question.level, name, slide));
+      await screenshot(page, slideHtml(question, slide, set), CARD_SIZE, path);
       written.push(path);
     }
   }
@@ -89,90 +112,149 @@ function ffprobeSeconds(path: string): number {
   return Number(output.trim());
 }
 
-async function fetchAudio(audioKey: string, target: string): Promise<boolean> {
-  const url = await signR2GetUrl(audioKey, { signedAt: new Date(), expiresSeconds: 300, cacheControl: "no-store" });
-  if (!url) {
-    console.warn("R2 credentials not set; skipped the listening video");
-    return false;
+type Measured = { path: string; seconds: number };
+
+async function readSecondsCache(): Promise<Map<string, number>> {
+  const raw = await readFile(secondsCachePath, "utf8").catch(() => "{}");
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    parsed = {};
   }
+  const entries = typeof parsed === "object" && parsed !== null ? Object.entries(parsed) : [];
+  return new Map(entries.filter((entry): entry is [string, number] => typeof entry[1] === "number" && entry[1] > 0));
+}
+
+async function writeSecondsCache(cache: ReadonlyMap<string, number>) {
+  await mkdir(dirname(secondsCachePath), { recursive: true });
+  await writeFile(secondsCachePath, `${JSON.stringify(Object.fromEntries([...cache].sort(([a], [b]) => a.localeCompare(b))), null, 2)}\n`);
+}
+
+async function downloadShortened(audioKey: string, work: string): Promise<Measured | string> {
+  const url = await signR2GetUrl(audioKey, { signedAt: new Date(), expiresSeconds: 300, cacheControl: "no-store" });
+  if (!url) return "R2 credentials not set";
   let response: Response;
   try {
     response = await fetch(url);
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    console.warn(`R2 GET ${audioKey} failed (${message}); skipped the listening video`);
-    return false;
+    return error instanceof Error ? error.message : String(error);
   }
-  if (!response.ok) {
-    console.warn(`R2 GET ${audioKey} failed with status ${response.status}; skipped the listening video (run pnpm generate:audio --upload)`);
-    return false;
-  }
-  await writeFile(target, Buffer.from(await response.arrayBuffer()));
-  return true;
+  if (!response.ok) return `status ${response.status}`;
+  const name = audioKey.replace(/[^A-Za-z0-9-]+/g, "_");
+  const original = join(work, `${name}.mp3`);
+  const shortened = join(work, `${name}.wav`);
+  await writeFile(original, Buffer.from(await response.arrayBuffer()));
+  execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", original, "-af", SHORTEN_PAUSES, shortened]);
+  return { path: shortened, seconds: ffprobeSeconds(shortened) };
 }
 
-async function renderVideo(page: Page, listening: DailyListening): Promise<string | null> {
-  const work = await mkdtemp(join(tmpdir(), "gokaku-social-"));
-  try {
-    const original = join(work, "original.mp3");
-    if (!(await fetchAudio(listening.audioKey, original))) return null;
-    const audio = join(work, "audio.wav");
-    execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", original, "-af", SHORTEN_PAUSES, audio]);
-    const audioSeconds = ffprobeSeconds(audio);
-    const segments: { frame: VideoFrame; seconds: number }[] = [
-      { frame: { kind: "hook" }, seconds: HOOK_SECONDS },
-      { frame: { kind: "listen" }, seconds: Math.max(audioSeconds - HOOK_SECONDS, 0) + GAP_SECONDS },
-      ...COUNTDOWN.map((count) => ({ frame: { kind: "countdown", count } as const, seconds: 1 })),
-      { frame: { kind: "answer" }, seconds: ANSWER_SECONDS },
-    ];
-    const list: string[] = [];
-    for (const [index, segment] of segments.entries()) {
-      const framePath = join(work, `frame-${index}.png`);
-      await screenshot(page, videoFrame(listening.question, segment.frame, brand), VIDEO_SIZE, framePath);
-      list.push(`file '${framePath}'`, `duration ${segment.seconds.toFixed(3)}`);
+type VideoChoice = { kind: "ready"; listening: DailyListening; audio: Measured } | { kind: "skipped"; reason: string };
+
+function secondsLabel(seconds: number): string {
+  return `${seconds.toFixed(1)} 秒`;
+}
+
+async function chooseVideo(work: string): Promise<VideoChoice> {
+  const candidates = listeningCandidates(content, levels);
+  if (candidates.length === 0) return { kind: "skipped", reason: "所选级别没有可公开、选项为文字的听力题。" };
+  if (!readR2SignConfig()) return { kind: "skipped", reason: "没有设置 R2 凭据，下载不到听力音频。" };
+  const cache = await readSecondsCache();
+  const measured = new Map<string, Measured>();
+  const unreachable = new Set<string>();
+  async function measure(item: DailyListening): Promise<Measured | null> {
+    const known = measured.get(item.audioKey);
+    if (known) return known;
+    const result = await downloadShortened(item.audioKey, work);
+    if (typeof result === "string") {
+      console.warn(`R2 GET ${item.audioKey} failed (${result}); run pnpm generate:audio --upload`);
+      unreachable.add(item.audioKey);
+      return null;
     }
-    list.push(list[list.length - 2]);
-    const listPath = join(work, "frames.txt");
-    await writeFile(listPath, `${list.join("\n")}\n`);
-    const total = segments.reduce((sum, segment) => sum + segment.seconds, 0);
-    const target = join(outDir, videoPath(listening.question.id));
-    await rm(dirname(target), { recursive: true, force: true });
-    await mkdir(dirname(target), { recursive: true });
-    execFileSync(
-      "ffmpeg",
-      [
-        "-y", "-loglevel", "error",
-        "-f", "concat", "-safe", "0", "-i", listPath,
-        "-i", audio,
-        "-filter_complex", `[0:v]fps=${FPS},format=yuv420p[v];[1:a]apad[a]`,
-        "-map", "[v]", "-map", "[a]",
-        "-t", total.toFixed(3),
-        "-c:v", "libx264", "-profile:v", "high", "-preset", "medium", "-crf", "20", "-r", String(FPS),
-        "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2",
-        "-movflags", "+faststart",
-        target,
-      ],
-      { stdio: "inherit" },
-    );
-    return target;
-  } finally {
-    await rm(work, { recursive: true, force: true });
+    measured.set(item.audioKey, result);
+    cache.set(item.audioKey, result.seconds);
+    return result;
   }
+  try {
+    for (const item of candidates) if (!cache.has(item.audioKey)) await measure(item);
+    for (;;) {
+      const fitting = candidates.filter((item) => {
+        const seconds = cache.get(item.audioKey);
+        return !unreachable.has(item.audioKey) && seconds !== undefined && videoTimeline(seconds) !== null;
+      });
+      const picked = pickListening(fitting, date);
+      if (!picked) break;
+      const audio = await measure(picked);
+      if (audio && videoTimeline(audio.seconds)) return { kind: "ready", listening: picked, audio };
+    }
+  } finally {
+    await writeSecondsCache(cache);
+  }
+  const checked = candidates
+    .flatMap((item) => {
+      const seconds = cache.get(item.audioKey);
+      return seconds === undefined ? [] : [`${item.question.id} ${secondsLabel(seconds)}`];
+    })
+    .join("、");
+  return {
+    kind: "skipped",
+    reason: `没有一道听力题在压缩停顿后能放进 ${MAX_VIDEO_SECONDS} 秒的视频（音频加倒计时和答案页）。已检查：${checked || "无"}。`,
+  };
 }
 
+async function renderVideo(page: Page, listening: DailyListening, audio: Measured, work: string): Promise<string> {
+  const segments: Segment[] | null = videoTimeline(audio.seconds);
+  if (!segments) throw new Error(`${listening.question.id}: ${audio.seconds}s of audio does not fit in ${MAX_VIDEO_SECONDS}s`);
+  const total = timelineSeconds(segments);
+  const list: string[] = [];
+  for (const [index, segment] of segments.entries()) {
+    const framePath = join(work, `frame-${index}.png`);
+    await screenshot(page, videoFrame(listening, segment.frame, brand), VIDEO_SIZE, framePath);
+    list.push(`file '${framePath}'`, `duration ${segment.seconds.toFixed(3)}`);
+  }
+  list.push(list[list.length - 2]);
+  const listPath = join(work, "frames.txt");
+  await writeFile(listPath, `${list.join("\n")}\n`);
+  const target = join(outDir, videoPath(listening.question.id));
+  await mkdir(dirname(target), { recursive: true });
+  execFileSync(
+    "ffmpeg",
+    [
+      "-y", "-loglevel", "error",
+      "-f", "concat", "-safe", "0", "-i", listPath,
+      "-i", audio.path,
+      "-filter_complex", `[0:v]fps=${FPS},format=yuv420p[v];[1:a]apad[a]`,
+      "-map", "[v]", "-map", "[a]",
+      "-t", total.toFixed(3),
+      "-c:v", "libx264", "-profile:v", "high", "-preset", "medium", "-crf", "20", "-r", String(FPS),
+      "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2",
+      "-movflags", "+faststart",
+      target,
+    ],
+    { stdio: "inherit" },
+  );
+  const encoded = ffprobeSeconds(target);
+  if (encoded > MAX_VIDEO_SECONDS) throw new Error(`${target} runs ${encoded}s, over ${MAX_VIDEO_SECONDS}s`);
+  return target;
+}
+
+const work = await mkdtemp(join(tmpdir(), "gokaku-social-"));
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ deviceScaleFactor: 1 });
   const written: string[] = [];
-  for (const question of plan.cards) written.push(...(await renderCarousels(page, question)));
-  const video = plan.listening ? await renderVideo(page, plan.listening) : null;
-  if (!plan.listening) console.warn("no public listening question with text choices for these levels; skipped the listening video");
-  if (video) written.push(video);
+  for (const question of plan.cards) written.push(...(await renderImages(page, question)));
+  await rm(join(outDir, "listening"), { recursive: true, force: true });
+  const video = await chooseVideo(work);
+  if (video.kind === "ready") written.push(await renderVideo(page, video.listening, video.audio, work));
+  else console.warn(`skipped the listening video: ${video.reason}`);
   const captionsPath = join(outDir, CAPTIONS_FILE);
-  await writeFile(captionsPath, captionsMarkdown(video ? plan : { ...plan, listening: null }));
+  await writeFile(captionsPath, captionsMarkdown(plan, video));
   written.push(captionsPath);
-  console.log(`${date}: ${plan.cards.map((question) => question.id).join(", ")}${plan.listening ? `, video ${plan.listening.question.id}` : ""}`);
+  const videoId = video.kind === "ready" ? `, video ${video.listening.question.id}` : "";
+  console.log(`${date}: ${plan.cards.map((question) => question.id).join(", ")}${videoId}`);
   for (const path of written) console.log(path);
 } finally {
   await browser.close();
+  await rm(work, { recursive: true, force: true });
 }

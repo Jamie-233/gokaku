@@ -6,7 +6,7 @@
 ## 产品要点
 - 用户：面向全球备考的学习者，英语国家用户占比最高且付费意愿强，其次是日本、中国，最后是越南。现阶段的内容是 JLPT（N5～N1）。
 - 界面语言：英语（en）、日语（ja）、中文（zh）、越南语（vi）。题目语言跟随考试：JLPT、IT Passport 是日语，TOEIC、英検 是英语。语言统一在 `src/i18n/languages.ts` 登记，新增语言按 `docs/ADDING_A_LANGUAGE.md` 操作。
-- 免费与付费：首页试玩题、`is_free = true` 的免费题，以及题目全部为免费题的模拟考试都可免登录作答（未登录时成绩不保存到云端）；云端做题记录、云端错题本、付费题目和付费模拟考试需要登录。付费以三档全站通行证为主（月付订阅 $7.99/月、年付订阅 $49/年、终身买断原价 $119 / 早鸟 $59，对应 `scope = all`），同时权限模型兼容单级别或单套模拟题购买。
+- 免费与付费：首页试玩题、`is_free = true` 的免费题（练习题和解析）、错题本，以及每个级别第 01 套模拟考试的学习模式都可免登录使用（未登录时成绩不保存到云端）；实战模式需要登录，免费用户每个级别只有一次（只能用第 01 套）。第 02、03 套模拟考试、不限次实战模式和按题型的得分分析需要通行证（`hasAccess()`：`all`、`level:nX` 或 `mock:id`）。云端做题记录和云端错题本需要登录。付费以三档全站通行证为主（月付订阅 $7.99/月、年付订阅 $49/年、终身买断原价 $119 / 早鸟 $59，对应 `scope = all`），同时权限模型兼容单级别或单套模拟题购买。
 - 题目是原创内容：由站长编写，或由 Claude 起草。Claude 起草的题以 PR 提交，站长审核通过后才能合并。听力 mp3 由站长提供。
 - 允许搜索引擎搜索互联网上面的语法, 允许在适合的范围内由AI生成适合的内容, 允许使用任何公开的材料
 
@@ -39,7 +39,8 @@
 ## 权限模型
 - `entitlements` 表：user_id × scope（`all` | `level:n3` | `mock:n3-01` …）× expires_at（单次永久购买为 null）
 - 所有付费内容的访问检查都在服务端做，统一调用 `hasAccess(user, scope)`，不要分散写判断逻辑。
-- 免费题由题目的 `is_free` 字段控制。
+- 免费题由题目的 `is_free` 字段控制。免费模拟考试是每个级别的第 01 套（`src/domain/mockAccess.ts`）。
+- 免费用户的实战模式次数记录在 `free_exam_runs`（主键 user_id × level，只有 service role 可读写），开始实战时用 `insert … on conflict do nothing` 原子占用，插入成功才开始；查询失败或没有 service client 时拒绝。
 
 ## 数据安全
 - Supabase 的**所有表都必须开启 RLS**，新表在同一个 migration 里同时写好 policy。
@@ -124,4 +125,5 @@
 - `pnpm import:questions` — 把 `content/` 下的题目 upsert 到数据库
 - `pnpm build:mocks [--sets 3] [--check]` — 按官方构成从题库组出每级的模拟考试并写入 `mocks.csv`；`--check` 只报告每个题型还缺多少题
 - `pnpm blind:review sheet|grade --mock n3-01` — 生成不含答案的模拟考试答卷供盲答复核，或把盲答结果与答案对比
+- `pnpm social:daily [--date YYYY-MM-DD] [--level n3] [--out .social]` — 生成当天的社媒素材：小红书、Instagram、X 的题目图片，≤ 20 秒的听力短视频和各平台文案，写入 `.social/{日期}/`。需要 ffmpeg、Playwright Chromium、R2 凭据和网络（Google Fonts），用法和发布顺序见 `docs/SOCIAL_DAILY.md`
 - `pnpm generate:audio [--kind listening|reading|word|example] [--level n3] [ID ...] [--upload]` — 从数据库读取内容，用 Google Cloud Text-to-Speech（Chirp 3 HD）生成音频。默认写入 `.audio/` 供试听；`--upload` 只生成 R2 中缺失或脚本已变化的音频并上传。ID 可以是音频 ID（如 `N5-WORD-0001-EX1`）或词条/文章 ID（包含其例句）

@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarCheck, CalendarClock, CalendarDays, Scale } from "lucide-react";
+import { CalendarCheck, CalendarDays, Scale } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { formatJstDate, nextJlptExam } from "@/domain/jlptSchedule";
@@ -14,24 +14,16 @@ type Display = {
   detail: string | null;
 };
 
-function useCountdownDisplay(): Display {
+function useCountdownDisplay(): Display | null {
   const t = useTranslations("countdown");
   const schedule = useTranslations("schedule");
   const locale = useLocale();
   const now = useNow();
 
-  if (now === null) {
-    return { badge: <CalendarDays className="size-6" aria-hidden />, headline: t("title"), detail: null };
-  }
+  if (now === null) return null;
 
   const next = nextJlptExam(now);
-  if (!next) {
-    return {
-      badge: <CalendarClock className="size-6" aria-hidden />,
-      headline: t("pending"),
-      detail: t("pendingBody"),
-    };
-  }
+  if (!next) return null;
 
   const date = t("date", { date: formatJstDate(next.session.examDateIso, LANGUAGES[locale].hreflang) });
   if (next.daysLeft === 0) {
@@ -55,7 +47,9 @@ function useCountdownDisplay(): Display {
 
 export function ExamCountdown() {
   const t = useTranslations("countdown");
-  const { badge, headline, detail } = useCountdownDisplay();
+  const display = useCountdownDisplay();
+  if (!display) return null;
+  const { badge, headline, detail } = display;
 
   return (
     <section aria-labelledby="countdown-title" className="card flex flex-col gap-3 p-4">

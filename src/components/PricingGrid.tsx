@@ -1,16 +1,19 @@
 "use client";
 
 import { Check, Crown, Flame, Sparkles } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useLocale, useTranslations, type Locale } from "next-intl";
 import { useState, useTransition } from "react";
 import { openBillingPortal, startCheckout } from "@/billing/actions";
-import { annualSavingsPercent, formatMoney, type DisplayPlan } from "@/billing/plans";
+import { annualSavingsPercent, formatMoney, type DisplayPlan, type PlanTier } from "@/billing/plans";
 import { Link } from "@/i18n/navigation";
+import { localizedPath } from "@/seo/site";
 
 export type MembershipSummary =
   | { kind: "none" }
   | { kind: "lifetime"; hasCustomer: boolean }
   | { kind: "subscription"; expiresAt: string; hasCustomer: boolean };
+
+const FREE_ITEMS = ["freeItem1", "freeItem2", "freeItem3", "freeItem4"] as const;
 
 type PricingGridProps = {
   plans: readonly DisplayPlan[];
@@ -19,6 +22,8 @@ type PricingGridProps = {
   membership: MembershipSummary;
   lifetimeClaims: number;
   checkoutStatus: "success" | "canceled" | null;
+  selectedPlan?: PlanTier | null;
+  catalogStats?: { questions: number; vocab: number; grammar: number };
 };
 
 export function PricingGrid({
@@ -28,6 +33,8 @@ export function PricingGrid({
   membership,
   lifetimeClaims,
   checkoutStatus,
+  selectedPlan = null,
+  catalogStats,
 }: PricingGridProps) {
   const t = useTranslations("pricing");
   const locale = useLocale();
@@ -74,6 +81,11 @@ export function PricingGrid({
         </p>
         <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t("title")}</h1>
         <p className="text-base text-[var(--text-secondary)] sm:text-lg">{t("description")}</p>
+        {catalogStats && (catalogStats.questions > 0 || catalogStats.vocab > 0 || catalogStats.grammar > 0) && (
+          <p className="rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-4 py-1.5 text-xs font-bold tabular-nums text-[var(--text-secondary)]">
+            {t("catalogSummary", catalogStats)}
+          </p>
+        )}
       </header>
 
       {checkoutStatus === "success" && (
@@ -92,16 +104,38 @@ export function PricingGrid({
           {t("checkoutCanceled")}
         </p>
       )}
+      {signedIn && selectedPlan && (
+        <p
+          role="status"
+          className="mx-auto max-w-xl rounded-2xl border border-[var(--border-strong)] bg-[var(--highlight-bg)] px-5 py-3 text-center text-sm font-bold text-[var(--highlight-text)]"
+        >
+          {t("selectedPlanHint")}
+        </p>
+      )}
       {!live && (
         <p className="mx-auto max-w-xl rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-subtle)] px-5 py-3 text-center text-sm font-semibold text-[var(--text-secondary)]">
           {t("previewNotice")}
         </p>
       )}
       {error && (
-        <p role="alert" className="mx-auto max-w-xl rounded-2xl border border-danger-500/40 bg-danger-500/15 px-5 py-3 text-center text-sm font-semibold text-danger-600 dark:text-danger-400">
+        <p role="alert" className="mx-auto max-w-xl rounded-2xl border border-danger-500/40 bg-danger-500/15 px-5 py-3 text-center text-sm font-semibold text-[var(--text-danger)]">
           {t("checkoutError")}
         </p>
       )}
+
+      <section className="card mx-auto flex w-full max-w-3xl flex-col gap-3 p-5">
+        <h2 className="text-lg font-extrabold tracking-tight">{t("freeTitle")}</h2>
+        <ul className="grid gap-2.5 text-sm text-[var(--text-secondary)] sm:grid-cols-2">
+          {FREE_ITEMS.map((key) => (
+            <li key={key} className="flex items-start gap-2.5">
+              <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-success-500/15 text-success-600 dark:text-success-500">
+                <Check className="size-3.5" strokeWidth={3} aria-hidden />
+              </span>
+              <span>{t(key)}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <div className="grid gap-5 md:grid-cols-3 md:items-stretch">
         {plans.map((plan) => {
@@ -121,11 +155,12 @@ export function PricingGrid({
           ];
           const isCurrentLifetime = membership.kind === "lifetime";
           const isCurrentSubscription = membership.kind === "subscription" && plan.mode === "subscription";
+          const isSelected = selectedPlan === plan.tier;
 
           return (
             <section
               key={plan.id}
-              className={`card relative flex flex-col gap-5 p-6 ${isAnnual ? "ring-2 ring-brand-500/40" : ""}`}
+              className={`card relative flex flex-col gap-5 p-6 ${isSelected ? "ring-2 ring-brand-500" : isAnnual ? "ring-2 ring-brand-500/40" : ""}`}
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -219,7 +254,7 @@ export function PricingGrid({
                   </button>
                 ) : !signedIn ? (
                   <Link
-                    href={`/login?next=/${locale}/pricing`}
+                    href={`/login?next=${encodeURIComponent(`${localizedPath(locale as Locale, "/pricing")}?plan=${plan.tier}`)}`}
                     className={`pressable pop flex h-13 w-full items-center justify-center rounded-2xl font-bold ${
                       isAnnual || isLifetime
                         ? "bg-brand-500 text-white"

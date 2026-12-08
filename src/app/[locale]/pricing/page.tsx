@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { previewPlansForLocale, selectPlansForLocale } from "@/billing/plans";
+import { previewPlansForLocale, selectPlansForLocale, type PlanTier } from "@/billing/plans";
 import { listStripePlans } from "@/billing/stripe";
 import { PricingGrid, type MembershipSummary } from "@/components/PricingGrid";
 import { resolveLocale } from "@/i18n/locale";
 import { pageMetadata } from "@/seo/metadata";
 import { countLifetimeClaims, getSignedInUser, listUserEntitlements } from "@/server/access";
+import { countAllQuestions } from "@/server/practiceContent";
+import { countAllStudyItems } from "@/server/studyContent";
 
 export async function generateMetadata({
   params,
@@ -45,11 +47,15 @@ export default async function PricingPage({
   searchParams,
 }: PageProps<"/[locale]/pricing">) {
   const locale = await resolveLocale(params);
-  const { checkout } = await searchParams;
-  const [livePlans, user, lifetimeClaims] = await Promise.all([
+  const { checkout, plan } = await searchParams;
+  const selectedPlan: PlanTier | null =
+    plan === "monthly" || plan === "annual" || plan === "lifetime" ? plan : null;
+  const [livePlans, user, lifetimeClaims, questionTotals, studyTotals] = await Promise.all([
     listStripePlans(),
     getSignedInUser(),
     countLifetimeClaims(),
+    countAllQuestions(),
+    countAllStudyItems(),
   ]);
   const entitlements = user ? await listUserEntitlements(user.id) : [];
   const selectedLive = livePlans ? selectPlansForLocale(livePlans, locale) : [];
@@ -57,6 +63,11 @@ export default async function PricingPage({
   const plans = hasLivePlans ? selectedLive : previewPlansForLocale(locale);
   const checkoutStatus =
     checkout === "success" ? "success" : checkout === "canceled" ? "canceled" : null;
+  const catalogStats = {
+    questions: Object.values(questionTotals).reduce((sum, count) => sum + count, 0),
+    vocab: studyTotals.vocab,
+    grammar: studyTotals.grammar,
+  };
 
   return (
     <PricingGrid
@@ -66,6 +77,8 @@ export default async function PricingPage({
       membership={summarizeMembership(entitlements, new Date())}
       lifetimeClaims={lifetimeClaims}
       checkoutStatus={checkoutStatus}
+      selectedPlan={selectedPlan}
+      catalogStats={catalogStats}
     />
   );
 }

@@ -19,6 +19,7 @@ import { FuriganaIcon } from "@/components/FuriganaIcon";
 import { Hanko } from "@/components/Hanko";
 import { Markup } from "@/components/Markup";
 import { LANGUAGES } from "@/i18n/languages";
+import type { Section } from "@/domain/jlpt";
 import { Link } from "@/i18n/navigation";
 import { stampOmikuji } from "@/practice/play";
 import { REVIVAL_XP, xpFor } from "@/practice/progress";
@@ -69,6 +70,13 @@ function isKnownQuestionType(value: string | undefined): value is KnownQuestionT
   return Boolean(value && KNOWN_QUESTION_TYPES.has(value));
 }
 
+const NEXT_SECTION: Record<Section, Section> = {
+  VOC: "GRA",
+  GRA: "REA",
+  REA: "LIS",
+  LIS: "VOC",
+};
+
 function pick<T>(items: readonly T[], seed: number): T {
   return items[seed % items.length];
 }
@@ -84,7 +92,7 @@ function shuffleItems<T>(items: readonly T[]): T[] {
 
 async function grade(question: SessionQuestion, choice: number, locale: string): Promise<AnswerResult | null> {
   if (question.known) {
-    return { questionId: question.id, choice, correct: choice === question.known.answer, ...question.known };
+    return { questionId: question.id, choice, correct: choice === question.known.answer, transcript: null, ...question.known };
   }
   return checkAnswer(question.id, choice, locale);
 }
@@ -260,6 +268,14 @@ export function PracticeSession({ questions: initialQuestions, exitHref, lockedC
   }, [state, cheers]);
 
   if (state.status === "finished") {
+    const firstQuestion = initialQuestions[0];
+    const nextSection = !omikuji && firstQuestion ? NEXT_SECTION[firstQuestion.section] : null;
+    const nextSectionHref =
+      nextSection && firstQuestion
+        ? `/jlpt/${firstQuestion.level}/practice/${nextSection.toLowerCase()}`
+        : undefined;
+    const nextSectionLabel = nextSection ? sections(`${nextSection}.name`) : undefined;
+
     return (
       <div className="flex flex-col gap-6">
         {omikuji && (
@@ -276,6 +292,8 @@ export function PracticeSession({ questions: initialQuestions, exitHref, lockedC
           lockedCount={lockedCount}
           exitHref={exitHref}
           onRestart={restart}
+          nextSectionHref={nextSectionHref}
+          nextSectionLabel={nextSectionLabel}
         />
       </div>
     );
@@ -322,7 +340,7 @@ export function PracticeSession({ questions: initialQuestions, exitHref, lockedC
           aria-expanded={gridOpen}
           aria-label={t("questionGrid")}
           title={t("questionGrid")}
-          className="pressable inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 text-xs font-bold tabular-nums text-[var(--text-primary)]"
+          className="pressable inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 text-xs font-bold tabular-nums text-[var(--text-primary)] sm:h-9"
         >
           <LayoutGrid className="size-3.5 text-brand-500" aria-hidden />
           {Math.min(state.index + 1, questions.length)}/{questions.length}
@@ -343,7 +361,7 @@ export function PracticeSession({ questions: initialQuestions, exitHref, lockedC
           aria-pressed={largeText}
           aria-label={t("fontSize")}
           title={t("fontSize")}
-          className={`pressable grid size-9 shrink-0 place-items-center rounded-full ${
+          className={`pressable grid size-10 shrink-0 place-items-center rounded-full sm:size-9 ${
             largeText
               ? "bg-[var(--highlight-bg)] text-[var(--highlight-text)]"
               : "text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]"
@@ -357,7 +375,7 @@ export function PracticeSession({ questions: initialQuestions, exitHref, lockedC
           aria-pressed={furiganaVisible}
           aria-label={furiganaVisible ? t("furiganaHide") : t("furiganaShow")}
           title={furiganaVisible ? t("furiganaHide") : t("furiganaShow")}
-          className="pressable grid size-9 shrink-0 place-items-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]"
+          className="pressable grid size-10 shrink-0 place-items-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)] sm:size-9"
         >
           <FuriganaIcon visible={furiganaVisible} />
         </button>
@@ -488,7 +506,7 @@ export function PracticeSession({ questions: initialQuestions, exitHref, lockedC
           </details>
         )}
         {question.readingAudioId && <AudioPlayer audioId={question.readingAudioId} variant="reading" />}
-        {question.audioId && <AudioPlayer audioId={question.audioId} audioScript={question.audioScript} />}
+        {question.audioId && <AudioPlayer audioId={question.audioId} />}
         {question.stem && (
           <Markup
             text={question.stem}
@@ -514,7 +532,7 @@ export function PracticeSession({ questions: initialQuestions, exitHref, lockedC
           })}
         </div>
         {failed && (
-          <p role="alert" className="rounded-xl bg-danger-50 px-4 py-3 text-sm text-danger-600 dark:bg-danger-500/15">
+          <p role="alert" className="rounded-xl bg-danger-500/15 px-4 py-3 text-sm text-[var(--text-danger)]">
             {t("error")}
           </p>
         )}
@@ -556,7 +574,7 @@ export function PracticeSession({ questions: initialQuestions, exitHref, lockedC
                 className={`size-14 shrink-0 origin-bottom ${state.result.correct ? "animate-hop" : "animate-wobble"}`}
               />
               <div className="min-w-0 flex-1" role="status">
-                <p lang="ja" className={`text-xl font-extrabold ${state.result.correct ? "text-success-600" : "text-amber-700"}`}>
+                <p lang="ja" className={`text-xl font-extrabold ${state.result.correct ? "text-success-600 dark:text-success-500" : "text-amber-700 dark:text-amber-300"}`}>
                   {state.result.correct ? cheer : play("revival.title")}
                 </p>
                 <p className="text-sm font-medium text-[var(--text-secondary)]">
@@ -580,14 +598,14 @@ export function PracticeSession({ questions: initialQuestions, exitHref, lockedC
               )}
               <Markup text={state.result.explanation} lang={state.result.explanationLanguage} />
             </p>
-            {question.section === "LIS" && question.audioScript && (
+            {state.result.transcript && (
               <details className="mt-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3.5 py-2.5">
                 <summary className="flex cursor-pointer list-none items-center gap-2 text-xs font-bold text-[var(--text-secondary)]">
                   <FileText className="size-3.5 text-brand-500" aria-hidden />
                   {t("transcript")}
                 </summary>
                 <Markup
-                  text={question.audioScript}
+                  text={state.result.transcript}
                   lang="ja"
                   className="mt-2 block max-h-44 overflow-y-auto whitespace-pre-line font-jp text-sm leading-relaxed text-[var(--text-primary)]"
                 />

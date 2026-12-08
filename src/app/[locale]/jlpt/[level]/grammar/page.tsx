@@ -1,4 +1,4 @@
-import { ChevronLeft } from "lucide-react";
+import { ArrowRight, ChevronLeft } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -11,6 +11,7 @@ import { grammarDefinedTermSet } from "@/seo/definedTermSet";
 import { grammarFaq } from "@/seo/jlptFaq";
 import { JsonLd } from "@/seo/JsonLd";
 import { pageMetadata } from "@/seo/metadata";
+import { absoluteUrl } from "@/seo/site";
 import { loadGrammarDeck } from "@/server/studyContent";
 
 export function generateStaticParams() {
@@ -39,9 +40,11 @@ export default async function LevelGrammarPage({
   const locale = await resolveLocale(params);
   const level = parseLevel((await params).level);
   if (!level) notFound();
-  const [t, levelT, seo, faq, deck, faqItems] = await Promise.all([
+  const [t, levelT, navT, jlptT, seo, faq, deck, faqItems] = await Promise.all([
     getTranslations({ locale, namespace: "study" }),
     getTranslations({ locale, namespace: "level" }),
+    getTranslations({ locale, namespace: "nav" }),
+    getTranslations({ locale, namespace: "jlpt" }),
     getTranslations({ locale, namespace: "seo.grammar" }),
     getTranslations({ locale, namespace: "faq" }),
     loadGrammarDeck(level),
@@ -51,6 +54,17 @@ export default async function LevelGrammarPage({
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
+      <JsonLd
+        data={{
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: navT("home"), item: absoluteUrl(locale, "/") },
+            { "@type": "ListItem", position: 2, name: jlptT("title"), item: absoluteUrl(locale, "/jlpt") },
+            { "@type": "ListItem", position: 3, name: jlptT("level", { level: name }), item: absoluteUrl(locale, `/jlpt/${level}`) },
+            { "@type": "ListItem", position: 4, name: t("grammarPageTitle", { level: name }), item: absoluteUrl(locale, `/jlpt/${level}/grammar`) },
+          ],
+        }}
+      />
       <JsonLd
         data={grammarDefinedTermSet({
           locale,
@@ -89,6 +103,16 @@ export default async function LevelGrammarPage({
         lockedCount={deck.lockedCount}
         signedIn={deck.signedIn}
       />
+      <div className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
+        <p className="text-sm font-medium text-[var(--text-secondary)]">{levelT("practiceTitle")}</p>
+        <Link
+          href={`/jlpt/${level}/practice/gra`}
+          className="pressable pop inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand-500 px-4 text-sm font-bold text-white sm:ms-auto"
+        >
+          {t("practiceGrammarCta", { level: name })}
+          <ArrowRight className="size-4" aria-hidden />
+        </Link>
+      </div>
       <Faq title={faq("title")} items={faqItems} />
     </div>
   );

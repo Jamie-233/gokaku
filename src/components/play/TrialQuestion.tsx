@@ -1,31 +1,62 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useLocale, useTranslations, type Locale } from "next-intl";
 import { useState } from "react";
 import { Markup } from "@/components/Markup";
 import { ChoiceButton, type ChoiceState } from "@/components/practice/ChoiceButton";
 import type { SessionQuestion } from "@/components/practice/types";
 import { Link } from "@/i18n/navigation";
 import { useProgress } from "@/practice/useLearner";
+import { localizedPath } from "@/seo/site";
 import { checkAnswer } from "@/server/practiceActions";
 import type { GradedAnswer } from "@/server/practiceContent";
 import { Daruma } from "./Daruma";
 
-export function TrialQuestion({ question }: { question: SessionQuestion }) {
+export function TrialQuestion({ question, onAnswered }: { question: SessionQuestion; onAnswered?: () => void }) {
   const t = useTranslations("play.trial");
   const practice = useTranslations("practice");
   const locale = useLocale();
   const [checking, setChecking] = useState<number | null>(null);
   const [result, setResult] = useState<GradedAnswer | null>(null);
-  const [progress] = useProgress();
+  const [failed, setFailed] = useState(false);
+  const [, recordProgress] = useProgress();
 
   const choose = async (choice: number) => {
     if (checking !== null || result) return;
     setChecking(choice);
-    const graded = await checkAnswer(question.id, choice, locale);
-    setChecking(null);
-    setResult(graded);
+    setFailed(false);
+    try {
+      const graded = await checkAnswer(question.id, choice, locale);
+      if (!graded) {
+        setFailed(true);
+        return;
+      }
+      onAnswered?.();
+      setResult(graded);
+      try {
+        recordProgress({
+          questionId: question.id,
+          level: question.level,
+          section: question.section,
+          correct: graded.correct,
+          snapshot: {
+            stem: question.stem,
+            choices: question.choices,
+            answer: graded.answer,
+            explanation: graded.explanation,
+            explanationLanguage: graded.explanationLanguage,
+            passage: null,
+          },
+        });
+      } catch {
+        return;
+      }
+    } catch {
+      setFailed(true);
+    } finally {
+      setChecking(null);
+    }
   };
 
   const stateOf = (number: number): ChoiceState => {
@@ -35,8 +66,6 @@ export function TrialQuestion({ question }: { question: SessionQuestion }) {
     if (number === result.choice) return "wrong";
     return "dimmed";
   };
-
-  if (!result && Object.keys(progress.days).length > 0) return null;
 
   return (
     <section aria-labelledby="trial-title" className="card flex flex-col gap-4 p-5 sm:p-6">
@@ -69,6 +98,11 @@ export function TrialQuestion({ question }: { question: SessionQuestion }) {
           />
         ))}
       </div>
+      {failed && (
+        <p role="alert" className="rounded-xl bg-danger-500/15 px-4 py-3 text-sm text-[var(--text-danger)]">
+          {practice("error")}
+        </p>
+      )}
       {result && (
         <div className="flex animate-rise flex-col gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-4">
           <p className={`font-bold ${result.correct ? "text-success-600 dark:text-success-500" : "text-amber-700 dark:text-amber-300"}`}>
@@ -83,12 +117,15 @@ export function TrialQuestion({ question }: { question: SessionQuestion }) {
             <Markup text={result.explanation} lang={result.explanationLanguage} />
           </p>
           <div className="flex flex-col gap-2 sm:flex-row">
-            <Link href="/account" className="pressable pop inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-brand-500 font-bold text-white">
+            <Link
+              href={`/login?next=${encodeURIComponent(localizedPath(locale as Locale, `/jlpt/${question.level}`))}`}
+              className="pressable pop inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-brand-500 font-bold text-white"
+            >
               {t("cta")}
               <ArrowRight className="size-4" aria-hidden />
             </Link>
             <Link href={`/jlpt/${question.level}/practice/${question.section.toLowerCase()}`} className="pressable pop inline-flex h-11 flex-1 items-center justify-center rounded-xl bg-[var(--surface-card)] font-bold text-[var(--text-primary)] hover:bg-[var(--surface-hover)]">
-              {t("more")}
+              {t("moreLevel", { level: question.level.toUpperCase() })}
             </Link>
           </div>
         </div>

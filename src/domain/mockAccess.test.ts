@@ -24,13 +24,13 @@ describe("mockAccess", () => {
   });
 
   it("gives a free user set 01 in study mode and one exam-mode session per level", () => {
-    const fresh = mockAccess("n3-01", { kind: "free", examSessionsUsed: 0 });
+    const fresh = mockAccess("n3-01", { kind: "free", freeExamRunUsed: false });
     expect(fresh.exam).toEqual({ kind: "free", remaining: 1, total: 1 });
     expect(canStartMode(fresh, "study")).toBe(true);
     expect(canStartMode(fresh, "exam")).toBe(true);
     expect(fresh.breakdown).toBe(false);
 
-    const used = mockAccess("n3-01", { kind: "free", examSessionsUsed: 1 });
+    const used = mockAccess("n3-01", { kind: "free", freeExamRunUsed: true });
     expect(used.exam).toEqual({ kind: "usedUp", total: 1 });
     expect(canStartMode(used, "study")).toBe(true);
     expect(canStartMode(used, "exam")).toBe(false);
@@ -38,7 +38,7 @@ describe("mockAccess", () => {
   });
 
   it("locks sets 02 and later for a free user whatever attempts remain", () => {
-    const access = mockAccess("n3-02", { kind: "free", examSessionsUsed: 0 });
+    const access = mockAccess("n3-02", { kind: "free", freeExamRunUsed: false });
     expect(access).toEqual({ study: false, exam: { kind: "locked" }, breakdown: false });
     expect(canStartMode(access, "study")).toBe(false);
     expect(canStartMode(access, "exam")).toBe(false);

@@ -7,6 +7,7 @@ export type AnswerResult = {
   answer: number;
   explanation: string;
   explanationLanguage: LanguageCode;
+  transcript: string | null;
 };
 
 export type SessionState =

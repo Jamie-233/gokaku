@@ -14,7 +14,7 @@ export function freeMockId(mockId: string): string {
 export type MockViewer =
   | { kind: "guest" }
   | { kind: "passHolder" }
-  | { kind: "free"; examSessionsUsed: number };
+  | { kind: "free"; freeExamRunUsed: boolean };
 
 export type ExamModeAccess =
   | { kind: "unlimited" }
@@ -36,10 +36,9 @@ export function mockAccess(mockId: string, viewer: MockViewer): MockAccess {
   if (!isFreeMock(mockId)) return LOCKED;
   const total = FREE_EXAM_SESSIONS_PER_LEVEL;
   if (viewer.kind === "guest") return { study: true, exam: { kind: "signIn", total }, breakdown: false };
-  const remaining = Math.max(0, total - viewer.examSessionsUsed);
   return {
     study: true,
-    exam: remaining > 0 ? { kind: "free", remaining, total } : { kind: "usedUp", total },
+    exam: viewer.freeExamRunUsed ? { kind: "usedUp", total } : { kind: "free", remaining: total, total },
     breakdown: false,
   };
 }
