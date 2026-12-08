@@ -139,11 +139,37 @@ describe("oneLine", () => {
 describe("captionsMarkdown", () => {
   it("lists every asset path and caption block for the day", () => {
     const bank = content({ questions: [kanji, quickResponse], passages: [passage({ id: "N3-LIS-G001" })] });
-    const markdown = captionsMarkdown(planDaily(bank, "2026-12-07"));
+    const listening = { question: quickResponse, audioKey: "audio/jlpt/n3/listening/N3-LIS-G001.mp3", spokenPrompt: null };
+    const markdown = captionsMarkdown(planDaily(bank, "2026-12-07"), { kind: "ready", listening });
     expect(markdown).toContain("n3/xiaohongshu/1-cover.png");
     expect(markdown).toContain("n3/instagram/3-answer.png");
     expect(markdown).toContain("listening/N3-LIS-0001.mp4");
     expect(markdown).toContain("### 小红书（zh）");
     expect(markdown).toContain("### YouTube Shorts（vi）");
+  });
+
+  it("gives the Japanese X thread the Japanese question and answer images", () => {
+    const markdown = captionsMarkdown(planDaily(content({ questions: [kanji] }), "2026-12-07"), { kind: "skipped", reason: "none" });
+    expect(markdown).toContain("X（ja）：Post 1 配 n3/x-ja/2-question.png；几小时后 Reply 配 n3/x-ja/3-answer.png");
+    expect(markdown).toContain("X（en）：Post 1 配 n3/instagram/2-question.png；几小时后 Reply 配 n3/instagram/3-answer.png");
+  });
+
+  it("says why there is no video when it was skipped", () => {
+    const markdown = captionsMarkdown(planDaily(content({ questions: [kanji] }), "2026-12-07"), {
+      kind: "skipped",
+      reason: "没有一道听力题能放进 20 秒的视频。",
+    });
+    expect(markdown).toContain("今天不发视频：没有一道听力题能放进 20 秒的视频。");
+    expect(markdown).not.toContain(".mp4");
+  });
+});
+
+describe("hashtags", () => {
+  it("use one casing style per language", () => {
+    const tags = [...cardCaptions(kanji), ...videoCaptions(quickResponse)]
+      .filter((caption) => caption.language === "en" || caption.language === "vi")
+      .flatMap((caption) => caption.text.match(/#[A-Za-z]\S*/g) ?? []);
+    expect(tags.length).toBeGreaterThan(0);
+    for (const tag of tags) expect(tag).toMatch(/^#[A-Z0-9]/);
   });
 });
