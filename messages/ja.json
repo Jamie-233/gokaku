@@ -336,7 +336,44 @@
       "social": "SNS素材",
       "study": "語彙・文法",
       "growth": "成長",
-      "schedule": "配信予定"
+      "schedule": "配信予定",
+      "tts": "音声合成"
+    },
+    "tts": {
+      "title": "音声合成",
+      "intro": "Google Cloud TTS（Chirp 3 HD）で日本語テキストを合成し、試聴および MP3 のローカルダウンロードを行います。既存のアップロードや R2 には影響しません。",
+      "notConfigured": "GOOGLE_TTS_API_KEY が設定されていません。Vercel の環境変数（またはローカルの .env.local）に追加して再デプロイしてください。",
+      "genderLabel": "性別",
+      "gender": {
+        "female": "女性",
+        "male": "男性"
+      },
+      "speedLabel": "話速",
+      "voiceLabel": "音声（Google Chirp 3 HD）",
+      "presetRole": {
+        "narrator": "サイト標準・ナレーター",
+        "female": "サイト標準・女性1",
+        "female2": "サイト標準・女性2",
+        "male": "サイト標準・男性1",
+        "male2": "サイト標準・男性2"
+      },
+      "textLabel": "テキスト",
+      "textPlaceholder": "音声化する日本語テキストを入力してください。",
+      "filenameLabel": "ダウンロードファイル名（任意・拡張子不要）",
+      "filenamePlaceholder": "空欄の場合は音声名と時刻で自動命名",
+      "generate": "音声を生成",
+      "generating": "生成中…",
+      "clear": "クリア",
+      "resultTitle": "最新の生成結果",
+      "historyTitle": "このセッションの履歴",
+      "download": "MP3 をダウンロード",
+      "remove": "履歴から削除",
+      "errors": {
+        "emptyText": "合成するテキストを入力してください。",
+        "textTooLong": "テキストは {max} 文字以内で入力してください。",
+        "missingApiKey": "サーバーに GOOGLE_TTS_API_KEY が設定されていません。",
+        "failed": "音声の生成に失敗しました。時間をおいて再度お試しください。"
+      }
     },
     "overview": {
       "title": "概要",
