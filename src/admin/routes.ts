@@ -7,6 +7,7 @@ export const ADMIN_SECTIONS = [
   { key: "questions", href: `${ADMIN_PATH}/questions` },
   { key: "study", href: `${ADMIN_PATH}/study` },
   { key: "import", href: `${ADMIN_PATH}/import` },
+  { key: "tts", href: `${ADMIN_PATH}/tts` },
   { key: "growth", href: `${ADMIN_PATH}/growth` },
   { key: "users", href: `${ADMIN_PATH}/users` },
   { key: "social", href: `${ADMIN_PATH}/social` },

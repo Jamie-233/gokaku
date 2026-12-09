@@ -336,7 +336,44 @@
       "social": "Nội dung MXH",
       "study": "Từ vựng & ngữ pháp",
       "growth": "Tăng trưởng",
-      "schedule": "Lịch đăng"
+      "schedule": "Lịch đăng",
+      "tts": "Tổng hợp giọng nói"
+    },
+    "tts": {
+      "title": "Tổng hợp giọng nói",
+      "intro": "Nhập văn bản tiếng Nhật để tổng hợp bằng Google Cloud TTS (Chirp 3 HD), nghe thử trực tiếp và tải MP3 về máy mà không ảnh hưởng tới R2 hay ngân hàng câu hỏi.",
+      "notConfigured": "Chưa cấu hình GOOGLE_TTS_API_KEY. Hãy thêm vào biến môi trường Vercel (hoặc .env.local) rồi triển khai lại.",
+      "genderLabel": "Giới tính",
+      "gender": {
+        "female": "Giọng nữ",
+        "male": "Giọng nam"
+      },
+      "speedLabel": "Tốc độ",
+      "voiceLabel": "Giọng đọc (Google Chirp 3 HD)",
+      "presetRole": {
+        "narrator": "Mặc định · Người dẫn",
+        "female": "Mặc định · Nữ 1",
+        "female2": "Mặc định · Nữ 2",
+        "male": "Mặc định · Nam 1",
+        "male2": "Mặc định · Nam 2"
+      },
+      "textLabel": "Văn bản",
+      "textPlaceholder": "Nhập văn bản tiếng Nhật cần đọc...",
+      "filenameLabel": "Tên tệp tải xuống (tuỳ chọn, không cần .mp3)",
+      "filenamePlaceholder": "Để trống để tự đặt tên theo giọng đọc và thời gian",
+      "generate": "Tạo âm thanh",
+      "generating": "Đang tạo…",
+      "clear": "Xoá",
+      "resultTitle": "Kết quả mới nhất",
+      "historyTitle": "Lịch sử phiên này",
+      "download": "Tải MP3",
+      "remove": "Xoá mục",
+      "errors": {
+        "emptyText": "Vui lòng nhập văn bản cần tổng hợp.",
+        "textTooLong": "Văn bản không được vượt quá {max} ký tự.",
+        "missingApiKey": "Máy chủ chưa cấu hình GOOGLE_TTS_API_KEY.",
+        "failed": "Tạo âm thanh thất bại. Vui lòng thử lại."
+      }
     },
     "overview": {
       "title": "Tổng quan",

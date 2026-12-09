@@ -109,7 +109,7 @@
   - 运行时变量放在 Vercel 的 Environment Variables 里，Production 和 Preview 分开设置
   - CI 用的密钥放在 GitHub Secrets 里：`R2_ACCOUNT_ID`、`R2_ACCESS_KEY_ID`、`R2_SECRET_ACCESS_KEY`、`R2_BUCKET`（内容校验）；`SUPABASE_ACCESS_TOKEN`、`SUPABASE_DB_PASSWORD`、`SUPABASE_PROJECT_REF`（migration）；`SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`（内容导入）；`GOOGLE_TTS_API_KEY`（音频生成，另需上面的 R2 和 Supabase 密钥）。migration、导入和音频生成的 job 使用 GitHub 的 `production` environment
   - 运行时变量见 `.env.example`
-  - `GOOGLE_TTS_API_KEY` 只用于生成音频：放在 GitHub 的 `production` environment secret 和本地 `.env.local`，不放进 Vercel
+  - `GOOGLE_TTS_API_KEY` 用于生成音频：放在 GitHub 的 `production` environment secret、本地 `.env.local` 以及 Vercel 运行时环境变量（供 `/admin/tts` 在线合成并下载 MP3，仅服务端使用）
   - `GITHUB_ACTIONS_TOKEN`（fine-grained token，只授予本仓库的 Actions 读写权限）和 `GITHUB_REPOSITORY`（`owner/repo`）是 Vercel 运行时变量，只在服务端使用：`/admin/import` 导入成功后用它们触发 `audio-generate.yml`。未设置时后台改为显示要运行的命令
   - `CRON_SECRET`、`RESEND_API_KEY`、`RESEND_FROM`、`ADMIN_NOTIFY_EMAIL` 是可选的服务端定时发布与邮件提醒变量：`CRON_SECRET` 同时配置在 Vercel 与 GitHub `production` environment secret，用于鉴权 `/api/cron/schedule`；`RESEND_API_KEY`、`RESEND_FROM`、`ADMIN_NOTIFY_EMAIL` 配置在 Vercel 用于发送排期审核与发布提醒邮件
   - 仓库里只提交 `.env.example`（列出变量名，不含值）

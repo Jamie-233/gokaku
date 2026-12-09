@@ -336,7 +336,44 @@
       "social": "Social Studio",
       "study": "Study decks",
       "growth": "Growth",
-      "schedule": "Schedule"
+      "schedule": "Schedule",
+      "tts": "Voice Studio"
+    },
+    "tts": {
+      "title": "Voice Studio",
+      "intro": "Synthesize Japanese text with Google Cloud TTS (Chirp 3 HD), preview online, and download MP3 locally without touching R2 or the question bank.",
+      "notConfigured": "GOOGLE_TTS_API_KEY is not configured in this environment. Add it to Vercel environment variables (or local .env.local) and redeploy.",
+      "genderLabel": "Gender",
+      "gender": {
+        "female": "Female",
+        "male": "Male"
+      },
+      "speedLabel": "Speed",
+      "voiceLabel": "Voice (Google Chirp 3 HD)",
+      "presetRole": {
+        "narrator": "Site default · Narrator",
+        "female": "Site default · Female 1",
+        "female2": "Site default · Female 2",
+        "male": "Site default · Male 1",
+        "male2": "Site default · Male 2"
+      },
+      "textLabel": "Text",
+      "textPlaceholder": "Enter Japanese text to synthesize...",
+      "filenameLabel": "Download filename (optional, without extension)",
+      "filenamePlaceholder": "Leave blank to auto-name with voice and timestamp",
+      "generate": "Generate audio",
+      "generating": "Generating...",
+      "clear": "Clear",
+      "resultTitle": "Latest output",
+      "historyTitle": "Session history",
+      "download": "Download MP3",
+      "remove": "Remove clip",
+      "errors": {
+        "emptyText": "Please enter text to synthesize.",
+        "textTooLong": "Text cannot exceed {max} characters.",
+        "missingApiKey": "GOOGLE_TTS_API_KEY is not configured on the server.",
+        "failed": "Generation failed. Please check the text and try again."
+      }
     },
     "overview": {
       "title": "Overview",

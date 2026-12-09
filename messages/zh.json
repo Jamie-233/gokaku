@@ -336,7 +336,44 @@
       "social": "社媒工坊",
       "study": "词法教材",
       "growth": "增长",
-      "schedule": "定时发布"
+      "schedule": "定时发布",
+      "tts": "语音合成"
+    },
+    "tts": {
+      "title": "语音合成",
+      "intro": "使用 Google Cloud TTS（Chirp 3 HD）输入日语文本、选择男女声线，在线试听并下载 MP3 到本地，不影响题库与 R2 音频。",
+      "notConfigured": "当前环境未配置 GOOGLE_TTS_API_KEY。请在 Vercel 环境变量（或本地 .env.local）中配置后重新部署即可使用。",
+      "genderLabel": "性别",
+      "gender": {
+        "female": "女声",
+        "male": "男声"
+      },
+      "speedLabel": "语速",
+      "voiceLabel": "音色（Google Chirp 3 HD）",
+      "presetRole": {
+        "narrator": "站点默认 · 旁白",
+        "female": "站点默认 · 女1",
+        "female2": "站点默认 · 女2",
+        "male": "站点默认 · 男1",
+        "male2": "站点默认 · 男2"
+      },
+      "textLabel": "合成文本",
+      "textPlaceholder": "输入要合成的日语文本，例如：明日の会議は午後二時から始まります。",
+      "filenameLabel": "下载文件名（可选，不含后缀）",
+      "filenamePlaceholder": "留空则按音色名与时间自动命名",
+      "generate": "生成音频",
+      "generating": "生成中…",
+      "clear": "清空文本",
+      "resultTitle": "最新生成",
+      "historyTitle": "本次生成记录",
+      "download": "下载 MP3",
+      "remove": "移除记录",
+      "errors": {
+        "emptyText": "请先输入要合成的文本。",
+        "textTooLong": "文本长度不能超过 {max} 字。",
+        "missingApiKey": "服务端未配置 GOOGLE_TTS_API_KEY。",
+        "failed": "生成失败，请检查文本或稍后重试。"
+      }
     },
     "overview": {
       "title": "概览",
