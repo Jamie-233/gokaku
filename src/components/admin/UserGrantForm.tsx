@@ -9,14 +9,14 @@ import { LEVELS } from "@/domain/jlpt";
 
 type GrantUserOption = { id: string; label: string };
 
-const SCOPES = ["all", ...LEVELS.map((level) => `level:${level}`)];
+const SCOPES = ["exam:jlpt", "all", ...LEVELS.map((level) => `level:${level}`)];
 const DURATIONS = ["lifetime", "30", "90", "365"] as const;
 
 export function UserGrantForm({ users }: { users: readonly GrantUserOption[] }) {
   const t = useTranslations("admin.users");
   const router = useRouter();
   const [userId, setUserId] = useState(users[0]?.id ?? "");
-  const [scope, setScope] = useState("all");
+  const [scope, setScope] = useState("exam:jlpt");
   const [duration, setDuration] = useState<(typeof DURATIONS)[number]>("lifetime");
   const [status, setStatus] = useState<"idle" | "ok" | "error">("idle");
   const [pending, startTransition] = useTransition();

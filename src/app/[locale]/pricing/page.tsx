@@ -28,7 +28,7 @@ function summarizeMembership(
 ): MembershipSummary {
   const hasCustomer = rows.some((row) => Boolean(row.stripeCustomerId));
   const activeAll = rows.filter(
-    (row) => row.scope === "all" && (row.expiresAt === null || new Date(row.expiresAt) > now),
+    (row) => (row.scope === "all" || row.scope === "exam:jlpt") && (row.expiresAt === null || new Date(row.expiresAt) > now),
   );
   if (activeAll.some((row) => row.expiresAt === null)) {
     return { kind: "lifetime", hasCustomer };

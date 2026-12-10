@@ -257,14 +257,21 @@
       "freeBody": "Practice questions, explanations, the Comeback dojo and mock set 01 are free. A pass adds mock sets 02 and 03, unlimited exam mode and your weak spots by question type.",
       "active": "Active pass",
       "lifetime": "Lifetime Pass",
-      "lifetimeBody": "Permanent access to all exams and questions.",
+      "lifetimeBody": "Permanent access to every JLPT level and question.",
       "renewsAt": "Access until {date} JST",
       "scopeAll": "All-access pass",
       "scopeLevel": "JLPT {level} pass",
       "scopeMock": "Mock exam {id}",
       "upgrade": "View plans",
       "manageBilling": "Manage billing",
-      "billingError": "Couldn't open billing settings. Please try again."
+      "billingError": "Couldn't open billing settings. Please try again.",
+      "scopeExam": "{exam} pass",
+      "exams": {
+        "jlpt": "JLPT",
+        "toeic": "TOEIC",
+        "itpassport": "IT Passport",
+        "eiken": "Eiken"
+      }
     }
   },
   "daily": {
@@ -301,7 +308,7 @@
     },
     "pricing": {
       "title": "Pricing · gokaku.me",
-      "description": "Simple plans for JLPT, TOEIC, IT Passport and Eiken practice: Monthly Sprint, Annual Pro and Lifetime Pass."
+      "description": "JLPT N5–N1 plans: Monthly Sprint, Annual Pro and Lifetime Pass. Each exam has its own pass."
     },
     "schedule": {
       "title": "JLPT Exam Dates & Registration Deadlines (JST) · gokaku.me",
@@ -767,7 +774,7 @@
       "sections": {
         "service": {
           "title": "The service",
-          "body": "The service offers practice questions, explanations and progress tracking for exams such as the JLPT, TOEIC, IT Passport and Eiken. The questions and explanations are original content of this site.\n\nThe service is not affiliated with the organizers of any exam. Exam names belong to their respective owners."
+          "body": "The service offers practice questions, explanations and progress tracking for the JLPT. Other exams such as TOEIC, IT Passport and Eiken may be added later and are not part of the service until they launch. The questions and explanations are original content of this site.\n\nThe service is not affiliated with the organizers of any exam. Exam names belong to their respective owners."
         },
         "account": {
           "title": "Your account",
@@ -863,8 +870,8 @@
     }
   },
   "pricing": {
-    "eyebrow": "All-access pass",
-    "title": "One pass for every exam dojo",
+    "eyebrow": "JLPT pass",
+    "title": "One pass for every JLPT level",
     "description": "Every practice question, explanation and the Comeback dojo are free. A pass adds mock sets 02 and 03, unlimited exam mode and your weak spots by question type.",
     "freeTitle": "Free, no pass needed",
     "freeItem1": "Every practice question with explanations",
@@ -903,13 +910,13 @@
         "name": "Annual Pro",
         "tagline": "Built for the full journey to N1",
         "feature1": "Everything in Monthly Sprint",
-        "feature2": "Includes upcoming TOEIC, IT Passport & Eiken dojos",
+        "feature2": "Each upcoming exam will have its own pass",
         "feature3": "Renews every year until you cancel"
       },
       "lifetime": {
         "name": "Lifetime Pass",
-        "tagline": "Pay once, keep every exam forever",
-        "feature1": "Permanent access to all current and future exams",
+        "tagline": "Pay once, keep JLPT practice forever",
+        "feature1": "Permanent access to every JLPT level, N5 to N1",
         "feature2": "One-time payment that never renews",
         "feature3": "Early supporter launch offer"
       }
