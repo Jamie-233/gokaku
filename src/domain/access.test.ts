@@ -18,6 +18,14 @@ describe("grants", () => {
     ["a mock does not cover its level", [{ scope: "mock:n3-01", expiresAt: null }], "level:n3", false],
     ["an expired membership grants nothing", [{ scope: "all", expiresAt: earlier }], "level:n3", false],
     ["expiry exactly now grants nothing", [{ scope: "all", expiresAt: now }], "level:n3", false],
+    ["an exam pass covers its levels", [{ scope: "exam:jlpt", expiresAt: later }], "level:n1", true],
+    ["an exam pass covers its mocks", [{ scope: "exam:jlpt", expiresAt: null }], "mock:n3-01", true],
+    ["an exam pass covers itself", [{ scope: "exam:jlpt", expiresAt: null }], "exam:jlpt", true],
+    ["an exam pass does not cover another exam", [{ scope: "exam:jlpt", expiresAt: null }], "exam:eiken", false],
+    ["an exam pass does not cover all", [{ scope: "exam:jlpt", expiresAt: null }], "all", false],
+    ["all covers any exam", [{ scope: "all", expiresAt: null }], "exam:eiken", true],
+    ["a level does not cover its exam", [{ scope: "level:n3", expiresAt: null }], "exam:jlpt", false],
+    ["an expired exam pass grants nothing", [{ scope: "exam:jlpt", expiresAt: earlier }], "level:n3", false],
     ["one valid entitlement among expired ones is enough", [{ scope: "all", expiresAt: earlier }, { scope: "level:n3", expiresAt: null }], "level:n3", true],
   ])("%s", (_name, entitlements, scope, expected) => {
     expect(grants(entitlements, scope, now)).toBe(expected);
@@ -25,11 +33,11 @@ describe("grants", () => {
 });
 
 describe("parseScope", () => {
-  it.each(["all", "level:n5", "mock:n1-12"])("accepts %s", (value) => {
+  it.each(["all", "exam:jlpt", "exam:eiken", "level:n5", "mock:n1-12"])("accepts %s", (value) => {
     expect(parseScope(value)).toBe(value);
   });
 
-  it.each(["", "level:n6", "level:N3", "mock:n3-1", "mock:n3", "all "])("rejects %j", (value) => {
+  it.each(["", "level:n6", "level:N3", "mock:n3-1", "mock:n3", "all ", "exam:", "exam:unknown"])("rejects %j", (value) => {
     expect(parseScope(value)).toBeNull();
   });
 });

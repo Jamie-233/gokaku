@@ -257,14 +257,21 @@
       "freeBody": "练习题、解析、复活道场和第 1 套模拟考试免费。通行证再加上第 2、3 套模拟考试、不限次实战模式和按题型的弱项分析。",
       "active": "已开通会员",
       "lifetime": "终身通行证",
-      "lifetimeBody": "永久使用全部考试和题库。",
+      "lifetimeBody": "永久使用 JLPT 全级别和全部题库。",
       "renewsAt": "有效期至 {date} JST",
       "scopeAll": "全站通行证",
       "scopeLevel": "JLPT {level} 通行证",
       "scopeMock": "模拟考试 {id}",
       "upgrade": "查看价格方案",
       "manageBilling": "管理订阅与账单",
-      "billingError": "无法打开账单管理页面，请稍后再试。"
+      "billingError": "无法打开账单管理页面，请稍后再试。",
+      "scopeExam": "{exam} 通行证",
+      "exams": {
+        "jlpt": "JLPT",
+        "toeic": "TOEIC",
+        "itpassport": "IT Passport",
+        "eiken": "英検"
+      }
     }
   },
   "daily": {
@@ -301,7 +308,7 @@
     },
     "pricing": {
       "title": "价格方案 · gokaku.me",
-      "description": "JLPT、TOEIC、IT Passport、英検全站通行证：月度冲刺、年度会员与早鸟终身买断。"
+      "description": "JLPT N5～N1 备考方案：月度冲刺、年度会员与终身通行证。每种考试单独提供通行证。"
     },
     "schedule": {
       "title": "JLPT 官方考试日期与报名期限（JST） · gokaku.me",
@@ -767,7 +774,7 @@
       "sections": {
         "service": {
           "title": "服务内容",
-          "body": "本服务提供 JLPT、托业（TOEIC）、IT Passport、英検等各类考试的练习题、解析和学习记录功能。题目和解析是本站的原创内容。\n\n本服务与各考试的主办机构没有任何关联。各考试名称归其各自所有者所有。"
+          "body": "本服务提供 JLPT 的练习题、解析和学习记录功能。托业（TOEIC）、IT Passport、英検等其他考试可能在以后加入，正式上线前不包含在本服务内。题目和解析是本站的原创内容。\n\n本服务与各考试的主办机构没有任何关联。各考试名称归其各自所有者所有。"
         },
         "account": {
           "title": "账户",
@@ -863,8 +870,8 @@
     }
   },
   "pricing": {
-    "eyebrow": "全站通行证",
-    "title": "一张通行证，练遍所有考试道场",
+    "eyebrow": "JLPT 通行证",
+    "title": "一张通行证，练遍 JLPT 全级别",
     "description": "全部练习题、解析和复活道场都免费。通行证再加上第 2、3 套模拟考试、不限次实战模式和按题型的弱项分析。",
     "freeTitle": "无需通行证，免费使用",
     "freeItem1": "全部练习题及解析",
@@ -903,13 +910,13 @@
         "name": "年度会员",
         "tagline": "陪伴从基础一路冲刺到 N1",
         "feature1": "包含月度冲刺全部权益",
-        "feature2": "包含后续上线的 TOEIC、IT Passport、英検道场",
+        "feature2": "后续上线的考试将各自单独提供通行证",
         "feature3": "按年自动续费，直到你取消"
       },
       "lifetime": {
         "name": "终身通行证",
-        "tagline": "一次买断，永久畅练全站考试",
-        "feature1": "永久享受现有及未来全部考试题库",
+        "tagline": "一次买断，永久畅练 JLPT",
+        "feature1": "永久使用 JLPT N5～N1 全级别题库",
         "feature2": "一次付款，不会自动续费",
         "feature3": "早期支持者首发优惠价"
       }

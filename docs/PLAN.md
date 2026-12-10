@@ -50,14 +50,14 @@
 
 ## 权限
 
-- `hasAccess(user, scope)` 是唯一的判断入口。`all` 覆盖一切，`level:n3` 覆盖 N3 的刷题和全部 N3 模拟题，`mock:n3-01` 只覆盖这一套模拟题。
+- `hasAccess(user, scope)` 是唯一的判断入口。`all` 覆盖一切，`exam:jlpt` 覆盖 JLPT 的全部级别和模拟题，`level:n3` 覆盖 N3 的刷题和全部 N3 模拟题，`mock:n3-01` 只覆盖这一套模拟题。
 - 有效条件：`expires_at` 为 null 或晚于当前时间。
 - `is_free = true` 的题不需要权限。
 
 ## 付费
 
-- 商品和价格只在 Stripe Dashboard 中维护，代码不保存 Price ID。每个 Price 在 metadata 里写 `scope`（全站通行证为 `all`，也兼容 `level:n3`、`mock:n3-01`），可选写 `plan`（`monthly` / `annual` / `lifetime`）、`compare_at_amount`（划线原价，最小货币单位）和 `early_bird_limit`（早鸟名额上限）。
-- 三档全站通行证（`scope = all`，按界面语言自动切换本地币种并在 Stripe Checkout 按同币种结算，未建币种时回退 USD）：
+- 商品和价格只在 Stripe Dashboard 中维护，代码不保存 Price ID。每个 Price 在 metadata 里写 `scope`（考试通行证为 `exam:jlpt` 等，所有考试捆绑包为 `all`，也兼容 `level:n3`、`mock:n3-01`），可选写 `plan`（`monthly` / `annual` / `lifetime`）、`compare_at_amount`（划线原价，最小货币单位）和 `early_bird_limit`（早鸟名额上限）。
+- JLPT 通行证三档（`scope = exam:jlpt`，按界面语言自动切换本地币种并在 Stripe Checkout 按同币种结算，未建币种时回退 USD）：
   - **USD（en）**：月度冲刺 `$7.99 / 月` · 年度会员 `$49 / 年` · 终身买断早鸟 `$59`（原价 `$119`）。
   - **JPY（ja）**：月度冲刺 `¥1,200 / 月` · 年度会员 `¥7,400 / 年` · 终身买断早鸟 `¥8,800`（原价 `¥17,800`）。
   - **CNY（zh）**：月度冲刺 `¥58 / 月` · 年度会员 `¥348 / 年` · 终身买断早鸟 `¥428`（原价 `¥858`）。

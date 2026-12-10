@@ -9,6 +9,7 @@ import type { OAuthProvider } from "@/auth/oauth";
 import { openBillingPortal } from "@/billing/actions";
 import { formatJstDate } from "@/billing/plans";
 import type { Scope } from "@/domain/access";
+import type { ExamId } from "@/domain/exams";
 import { Link } from "@/i18n/navigation";
 import { THEMES, THEME_SWATCHES } from "@/theme/themes";
 import { useTheme } from "@/theme/useTheme";
@@ -147,6 +148,7 @@ function SignInPreview() {
 
 function scopeLabel(scope: Scope, t: ReturnType<typeof useTranslations<"account.membership">>): string {
   if (scope === "all") return t("scopeAll");
+  if (scope.startsWith("exam:")) return t("scopeExam", { exam: t(`exams.${scope.slice("exam:".length) as ExamId}`) });
   if (scope.startsWith("level:")) return t("scopeLevel", { level: scope.slice("level:".length).toUpperCase() });
   return t("scopeMock", { id: scope.slice("mock:".length).toUpperCase() });
 }
@@ -163,7 +165,7 @@ function MembershipCard({
   const [pending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
 
-  const hasLifetime = entitlements.some((item) => item.scope === "all" && item.expiresAt === null);
+  const hasLifetime = entitlements.some((item) => (item.scope === "all" || item.scope === "exam:jlpt") && item.expiresAt === null);
 
   return (
     <section className="card flex flex-col gap-4 p-5">

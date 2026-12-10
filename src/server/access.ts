@@ -94,7 +94,7 @@ export async function countLifetimeClaims(): Promise<number> {
   const { count, error } = await service
     .from("entitlements")
     .select("id", { count: "exact", head: true })
-    .eq("scope", "all")
+    .in("scope", ["all", "exam:jlpt"])
     .is("expires_at", null);
   if (error || typeof count !== "number") return 0;
   return count;

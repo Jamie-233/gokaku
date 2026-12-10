@@ -257,14 +257,21 @@
       "freeBody": "Câu hỏi luyện tập, giải thích, Võ đường hồi sinh và đề thi thử số 01 đều miễn phí. Gói mở thêm đề số 02 và 03, chế độ thi thật không giới hạn và phân tích điểm yếu theo dạng câu hỏi.",
       "active": "Đang hoạt động",
       "lifetime": "Thẻ trọn đời",
-      "lifetimeBody": "Truy cập vĩnh viễn mọi kỳ thi và câu hỏi.",
+      "lifetimeBody": "Truy cập vĩnh viễn mọi cấp độ và câu hỏi JLPT.",
       "renewsAt": "Hiệu lực đến {date} JST",
       "scopeAll": "Thẻ toàn quyền",
       "scopeLevel": "Thẻ JLPT {level}",
       "scopeMock": "Đề thi thử {id}",
       "upgrade": "Xem bảng giá",
       "manageBilling": "Quản lý thanh toán",
-      "billingError": "Không mở được trang quản lý thanh toán. Vui lòng thử lại."
+      "billingError": "Không mở được trang quản lý thanh toán. Vui lòng thử lại.",
+      "scopeExam": "Thẻ {exam}",
+      "exams": {
+        "jlpt": "JLPT",
+        "toeic": "TOEIC",
+        "itpassport": "IT Passport",
+        "eiken": "Eiken"
+      }
     }
   },
   "daily": {
@@ -301,7 +308,7 @@
     },
     "pricing": {
       "title": "Bảng giá · gokaku.me",
-      "description": "Gói luyện thi JLPT, TOEIC, IT Passport và Eiken: theo tháng, theo năm và trọn đời."
+      "description": "Gói luyện thi JLPT N5–N1: theo tháng, theo năm và trọn đời. Mỗi kỳ thi có thẻ riêng."
     },
     "schedule": {
       "title": "Lịch thi & hạn đăng ký JLPT chính thức (JST) · gokaku.me",
@@ -767,7 +774,7 @@
       "sections": {
         "service": {
           "title": "Dịch vụ",
-          "body": "Dịch vụ cung cấp câu hỏi luyện tập, lời giải thích và chức năng theo dõi tiến độ cho các kỳ thi như JLPT, TOEIC, IT Passport và Eiken. Câu hỏi và lời giải thích là nội dung gốc của trang.\n\nDịch vụ không liên kết với đơn vị tổ chức của bất kỳ kỳ thi nào. Tên các kỳ thi thuộc về chủ sở hữu tương ứng."
+          "body": "Dịch vụ cung cấp câu hỏi luyện tập, lời giải thích và chức năng theo dõi tiến độ cho kỳ thi JLPT. Các kỳ thi khác như TOEIC, IT Passport và Eiken có thể được bổ sung sau và chỉ được cung cấp khi chính thức ra mắt. Câu hỏi và lời giải thích là nội dung gốc của trang.\n\nDịch vụ không liên kết với đơn vị tổ chức của bất kỳ kỳ thi nào. Tên các kỳ thi thuộc về chủ sở hữu tương ứng."
         },
         "account": {
           "title": "Tài khoản",
@@ -863,8 +870,8 @@
     }
   },
   "pricing": {
-    "eyebrow": "Thẻ toàn quyền",
-    "title": "Một thẻ mở khóa mọi võ đường luyện thi",
+    "eyebrow": "Thẻ JLPT",
+    "title": "Một thẻ mở khóa mọi cấp độ JLPT",
     "description": "Mọi câu hỏi luyện tập, lời giải thích và Võ đường hồi sinh đều miễn phí. Gói mở thêm đề thi thử số 02 và 03, chế độ thi thật không giới hạn và phân tích điểm yếu theo dạng câu hỏi.",
     "freeTitle": "Miễn phí, không cần gói",
     "freeItem1": "Mọi câu hỏi luyện tập kèm giải thích",
@@ -903,13 +910,13 @@
         "name": "Hội viên năm",
         "tagline": "Đồng hành trọn vẹn hành trình lên N1",
         "feature1": "Bao gồm toàn bộ quyền lợi gói tháng",
-        "feature2": "Bao gồm các võ đường TOEIC, IT Passport & Eiken sắp ra mắt",
+        "feature2": "Mỗi kỳ thi mới sẽ có thẻ riêng khi ra mắt",
         "feature3": "Tự động gia hạn hằng năm cho đến khi bạn hủy"
       },
       "lifetime": {
         "name": "Thẻ trọn đời",
-        "tagline": "Trả một lần, dùng mãi mọi kỳ thi",
-        "feature1": "Truy cập vĩnh viễn mọi kỳ thi hiện tại và tương lai",
+        "tagline": "Trả một lần, dùng JLPT mãi mãi",
+        "feature1": "Truy cập vĩnh viễn mọi cấp độ JLPT N5–N1",
         "feature2": "Thanh toán một lần, không tự động gia hạn",
         "feature3": "Ưu đãi ra mắt dành cho người ủng hộ sớm"
       }
