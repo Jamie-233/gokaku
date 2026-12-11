@@ -257,7 +257,6 @@
       "freeBody": "練習問題・解説・復活道場・模擬試験第1回は無料です。パスを購入すると、第2回・第3回、実戦モードの無制限利用、問題形式別の弱点分析が加わります。",
       "active": "有効なパス",
       "lifetime": "買い切りパス（永久会員）",
-      "lifetimeBody": "JLPT の全レベル・全問題を永久に利用できます。",
       "renewsAt": "{date} JST まで有効",
       "scopeAll": "オールアクセスパス",
       "scopeLevel": "{exam} {level} パス",
@@ -909,9 +908,6 @@
     }
   },
   "pricing": {
-    "eyebrow": "JLPT パス",
-    "title": "ひとつのパスで、JLPT 全レベルへ",
-    "description": "練習問題・解説・復活道場はすべて無料です。パスを購入すると、模擬試験の第2回・第3回、実戦モードの無制限利用、問題形式別の弱点分析が加わります。",
     "freeTitle": "パスなしで無料",
     "freeItem1": "すべての練習問題と解説",
     "freeItem2": "間違えた問題を復習する復活道場",
@@ -920,6 +916,7 @@
     "badgePopular": "一番人気",
     "badgeEarlyBird": "早期割引",
     "earlyBirdRemaining": "残り枠 {claimed} / {limit} 申込済",
+    "earlyBirdEndsAt": "早割締切：{deadline}（JST）",
     "perMonth": "/ 月",
     "perYear": "/ 年",
     "oneTime": "買い切り",
@@ -934,6 +931,7 @@
     "checkoutSuccess": "お支払いが完了しました。メンバーシップが有効になりました。",
     "checkoutCanceled": "決済はキャンセルされました。請求は発生していません。",
     "checkoutError": "決済画面を開けませんでした。もう一度お試しください。",
+    "earlyBirdClosed": "早割は終了しました（枠が埋まったか締切を過ぎました）。ページを再読み込みして最新の価格をご確認ください。",
     "note": "決済は Stripe により安全に処理されます（クレジットカード・Apple Pay・Google Pay 対応）。月額・年額プランは解約するまで自動更新されます。更新日時は日本時間（JST）で表示されます。",
     "catalogSummary": "練習問題 {questions} 問 ・ 語彙 {vocab} 語 ・ 文法 {grammar} 項目",
     "selectedPlanHint": "ログインしました。選択したプランを下にハイライト表示しています。",
@@ -941,25 +939,78 @@
       "monthly": {
         "name": "月額スプリント",
         "tagline": "試験直前1〜2ヶ月の短期集中に",
-        "feature1": "全レベルの模擬試験 第2回・第3回",
         "feature2": "実戦モード無制限と問題形式別の弱点分析",
         "feature3": "解約するまで毎月自動更新"
       },
       "annual": {
         "name": "年額プロ",
-        "tagline": "基礎から N1 合格までじっくり対策",
         "feature1": "月額スプリントの全機能を含む",
-        "feature2": "今後追加される試験は、それぞれ別のパスで提供します",
-        "feature3": "解約するまで毎年自動更新"
+        "feature2": "今後追加される試験は、それぞれ別のパスで提供します"
       },
       "lifetime": {
         "name": "買い切りパス",
-        "tagline": "一度の支払いで、JLPT 対策を永久に",
-        "feature1": "JLPT N5〜N1 の全レベルに永久アクセス",
         "feature2": "一度の支払いのみ、自動更新なし",
         "feature3": "初期サポーター向けの特別価格"
       }
-    }
+    },
+    "passes": {
+      "jlpt": {
+        "tab": "JLPT",
+        "eyebrow": "JLPT パス",
+        "title": "ひとつのパスで、JLPT 全レベルへ",
+        "description": "練習問題・解説・復活道場はすべて無料です。パスを購入すると、模擬試験の第2回・第3回、実戦モードの無制限利用、問題形式別の弱点分析が加わります。",
+        "monthlyFeature1": "全レベルの模擬試験 第2回・第3回",
+        "annualTagline": "基礎から N1 合格までじっくり対策",
+        "annualFeature3": "解約するまで毎年自動更新",
+        "lifetimeTagline": "一度の支払いで、JLPT 対策を永久に",
+        "lifetimeFeature1": "JLPT N5〜N1 の全レベルに永久アクセス"
+      },
+      "toeic": {
+        "tab": "TOEIC",
+        "eyebrow": "TOEIC パス",
+        "title": "ひとつのパスで、TOEIC L&R 全問題へ",
+        "description": "まずは無料で体験。パスを購入すると TOEIC Listening & Reading の全問題・解説が解放されます。",
+        "monthlyFeature1": "TOEIC L&R の全問題を無制限に演習",
+        "annualTagline": "目標スコアまでじっくり対策",
+        "annualFeature3": "解約するまで毎年自動更新",
+        "lifetimeTagline": "一度の支払いで、TOEIC を永久に",
+        "lifetimeFeature1": "TOEIC L&R の全問題に永久アクセス"
+      },
+      "itpassport": {
+        "tab": "ITパスポート",
+        "eyebrow": "ITパスポート パス",
+        "title": "ひとつのパスで、ITパスポート全分野へ",
+        "description": "まずは無料で体験。パスを購入するとストラテジ・マネジメント・テクノロジの全問題・解説が解放されます。",
+        "monthlyFeature1": "ITパスポート全分野の問題を無制限に演習",
+        "annualTagline": "3分野をじっくり対策",
+        "annualFeature3": "解約するまで毎年自動更新",
+        "lifetimeTagline": "一度の支払いで、ITパスポートを永久に",
+        "lifetimeFeature1": "ITパスポート全分野に永久アクセス"
+      },
+      "eiken": {
+        "tab": "英検",
+        "eyebrow": "英検パス",
+        "title": "ひとつのパスで、英検全級へ",
+        "description": "まずは無料で体験。パスを購入すると英検3級〜1級の全問題・解説が解放されます。",
+        "monthlyFeature1": "英検全級の問題を無制限に演習",
+        "annualTagline": "上の級までじっくり対策",
+        "annualFeature3": "解約するまで毎年自動更新",
+        "lifetimeTagline": "一度の支払いで、英検を永久に",
+        "lifetimeFeature1": "英検3級〜1級の全級に永久アクセス"
+      },
+      "all": {
+        "tab": "全試験",
+        "eyebrow": "全試験セット",
+        "title": "ひとつのパスで、公開中の全試験へ",
+        "description": "gokaku.me で公開中のすべての試験の全問題・解説が解放されます。",
+        "monthlyFeature1": "公開中の全試験を無制限に演習",
+        "annualTagline": "複数の試験を同時に対策するなら最適",
+        "annualFeature3": "gokaku.me で公開中のすべての試験が対象",
+        "lifetimeTagline": "一度の支払いで、公開中の全試験を永久に",
+        "lifetimeFeature1": "現在公開中の全試験に永久アクセス"
+      }
+    },
+    "passTabsLabel": "試験を選ぶ"
   },
   "mock": {
     "title": "JLPT {level} 模擬試験 {id}",

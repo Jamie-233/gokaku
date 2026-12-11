@@ -56,7 +56,8 @@
 
 ## 付费
 
-- 商品和价格只在 Stripe Dashboard 中维护，代码不保存 Price ID。每个 Price 在 metadata 里写 `scope`（考试通行证为 `exam:jlpt` 等，所有考试捆绑包为 `all`，也兼容 `level:n3`、`mock:n3-01`），可选写 `plan`（`monthly` / `annual` / `lifetime`）、`compare_at_amount`（划线原价，最小货币单位）和 `early_bird_limit`（早鸟名额上限）。
+- 商品和价格只在 Stripe Dashboard 中维护，代码不保存 Price ID。每个 Price 在 metadata 里写 `scope`（考试通行证为 `exam:jlpt` 等，所有考试捆绑包为 `all`，也兼容 `level:n3`、`mock:n3-01`），可选写 `plan`（`monthly` / `annual` / `lifetime`）、`compare_at_amount`（划线原价，最小货币单位）、`early_bird_limit`（早鸟名额上限，按 Price 的 `scope` 分开计数，只计 Stripe 购买的终身权限；只对 `exam:{exam}` 通行证生效，`all` 捆绑包不做早鸟，写了也忽略）和 `early_bird_ends_at`（早鸟截止时间，ISO 8601 带时区，如 `2027-04-07T17:00:00+09:00`）。名额满或到截止时间（先到为准）后早鸟价不再展示、不能结账，同档改为展示不带早鸟 metadata 的原价 Price，所以每种币种都要同时建好原价 Price。JLPT 早鸟截止时间取下一回 JLPT 日本国内报名截止时间（JEES 公布后填写）。以后每门考试上线时是否开早鸟，按 JLPT 早鸟的销售数据决定；开的话名额独立，JLPT 早鸟用户不自动获得其他考试，可另发 promotion code。
+- `/pricing` 按通行证分标签（`?exam=jlpt|toeic|itpassport|eiken|all`），每个标签只取同一 `scope` 的 Price 选月付、年付、终身三档，不同考试的价格互不影响。考试在 `src/domain/exams.ts` 里不是 `live` 时，即使 Stripe 已建 Price 也不展示、不能结账；考试改为 `live` 并在 Stripe 建好 `scope = exam:{exam}` 的 Price 后，标签自动出现，不用改代码。各通行证的文案在 `messages/*.json` 的 `pricing.passes.{key}`。
 - JLPT 通行证三档（`scope = exam:jlpt`，按界面语言自动切换本地币种并在 Stripe Checkout 按同币种结算，未建币种时回退 USD）：
   - **USD（en）**：月度冲刺 `$7.99 / 月` · 年度会员 `$49 / 年` · 终身买断早鸟 `$59`（原价 `$119`）。
   - **JPY（ja）**：月度冲刺 `¥1,200 / 月` · 年度会员 `¥7,400 / 年` · 终身买断早鸟 `¥8,800`（原价 `¥17,800`）。

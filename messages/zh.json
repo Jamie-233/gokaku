@@ -257,7 +257,6 @@
       "freeBody": "练习题、解析、复活道场和第 1 套模拟考试免费。通行证再加上第 2、3 套模拟考试、不限次实战模式和按题型的弱项分析。",
       "active": "已开通会员",
       "lifetime": "终身通行证",
-      "lifetimeBody": "永久使用 JLPT 全级别和全部题库。",
       "renewsAt": "有效期至 {date} JST",
       "scopeAll": "全站通行证",
       "scopeLevel": "{exam} {level} 通行证",
@@ -909,9 +908,6 @@
     }
   },
   "pricing": {
-    "eyebrow": "JLPT 通行证",
-    "title": "一张通行证，练遍 JLPT 全级别",
-    "description": "全部练习题、解析和复活道场都免费。通行证再加上第 2、3 套模拟考试、不限次实战模式和按题型的弱项分析。",
     "freeTitle": "无需通行证，免费使用",
     "freeItem1": "全部练习题及解析",
     "freeItem2": "复活道场，复习做错的题",
@@ -920,6 +916,7 @@
     "badgePopular": "最推荐",
     "badgeEarlyBird": "限时早鸟",
     "earlyBirdRemaining": "已认领 {claimed} / {limit}",
+    "earlyBirdEndsAt": "早鸟截止：{deadline}（JST）",
     "perMonth": "/ 月",
     "perYear": "/ 年",
     "oneTime": "一次性买断",
@@ -934,6 +931,7 @@
     "checkoutSuccess": "付款已确认，你的会员权限已生效。",
     "checkoutCanceled": "已取消结账，未产生任何扣款。",
     "checkoutError": "无法启动结账流程，请稍后再试。",
+    "earlyBirdClosed": "早鸟优惠已结束（名额已满或已过截止时间），请刷新页面查看最新价格。",
     "note": "支付由 Stripe 安全处理，支持银行卡、Apple Pay 和 Google Pay。月付和年付方案会自动续费，直到你取消。到期时间按日本时间（JST）显示。",
     "catalogSummary": "{questions} 道练习题 · {vocab} 条核心词汇 · {grammar} 条原创语法",
     "selectedPlanHint": "已登录，已为你高亮之前选择的方案。",
@@ -941,25 +939,78 @@
       "monthly": {
         "name": "月度冲刺",
         "tagline": "适合考前 1–2 个月灵活刷题",
-        "feature1": "全部级别第 2、3 套模拟考试",
         "feature2": "不限次实战模式与按题型的弱项分析",
         "feature3": "按月自动续费，直到你取消"
       },
       "annual": {
         "name": "年度会员",
-        "tagline": "陪伴从基础一路冲刺到 N1",
         "feature1": "包含月度冲刺全部权益",
-        "feature2": "后续上线的考试将各自单独提供通行证",
-        "feature3": "按年自动续费，直到你取消"
+        "feature2": "后续上线的考试将各自单独提供通行证"
       },
       "lifetime": {
         "name": "终身通行证",
-        "tagline": "一次买断，永久畅练 JLPT",
-        "feature1": "永久使用 JLPT N5～N1 全级别题库",
         "feature2": "一次付款，不会自动续费",
         "feature3": "早期支持者首发优惠价"
       }
-    }
+    },
+    "passes": {
+      "jlpt": {
+        "tab": "JLPT",
+        "eyebrow": "JLPT 通行证",
+        "title": "一张通行证，练遍 JLPT 全级别",
+        "description": "全部练习题、解析和复活道场都免费。通行证再加上第 2、3 套模拟考试、不限次实战模式和按题型的弱项分析。",
+        "monthlyFeature1": "全部级别第 2、3 套模拟考试",
+        "annualTagline": "陪伴从基础一路冲刺到 N1",
+        "annualFeature3": "按年自动续费，直到你取消",
+        "lifetimeTagline": "一次买断，永久畅练 JLPT",
+        "lifetimeFeature1": "永久使用 JLPT N5～N1 全级别题库"
+      },
+      "toeic": {
+        "tab": "TOEIC",
+        "eyebrow": "TOEIC 通行证",
+        "title": "一张通行证，练遍 TOEIC L&R 全部题库",
+        "description": "免费起步，购买通行证即可解锁 TOEIC Listening & Reading 全部题库和多语解析。",
+        "monthlyFeature1": "解锁 TOEIC L&R 全部题库",
+        "annualTagline": "陪伴你稳步冲刺目标分数",
+        "annualFeature3": "按年自动续费，直到你取消",
+        "lifetimeTagline": "一次买断，永久畅练 TOEIC",
+        "lifetimeFeature1": "永久使用 TOEIC L&R 全部题库"
+      },
+      "itpassport": {
+        "tab": "IT Passport",
+        "eyebrow": "IT Passport 通行证",
+        "title": "一张通行证，练遍 IT Passport 三大分野",
+        "description": "免费起步，购买通行证即可解锁策略、管理、技术三大分野全部题库和多语解析。",
+        "monthlyFeature1": "解锁 IT Passport 全分野题库",
+        "annualTagline": "三大分野稳扎稳打",
+        "annualFeature3": "按年自动续费，直到你取消",
+        "lifetimeTagline": "一次买断，永久畅练 IT Passport",
+        "lifetimeFeature1": "永久使用 IT Passport 全分野题库"
+      },
+      "eiken": {
+        "tab": "英检",
+        "eyebrow": "英检通行证",
+        "title": "一张通行证，练遍英检全级别",
+        "description": "免费起步，购买通行证即可解锁英检 3 级～1 级全部题库和多语解析。",
+        "monthlyFeature1": "解锁英检全级别题库",
+        "annualTagline": "陪伴你一路考到更高级别",
+        "annualFeature3": "按年自动续费，直到你取消",
+        "lifetimeTagline": "一次买断，永久畅练英检",
+        "lifetimeFeature1": "永久使用英检 3 级～1 级全级别题库"
+      },
+      "all": {
+        "tab": "全部考试",
+        "eyebrow": "全部考试捆绑包",
+        "title": "一张通行证，练遍所有已上线考试",
+        "description": "一次解锁 gokaku.me 当前已上线的全部考试题库和多语解析。",
+        "monthlyFeature1": "解锁所有已上线考试的题库",
+        "annualTagline": "同时准备多门考试最划算",
+        "annualFeature3": "覆盖 gokaku.me 当前已上线的全部考试",
+        "lifetimeTagline": "一次买断，永久畅练所有已上线考试",
+        "lifetimeFeature1": "永久使用当前已上线的全部考试题库"
+      }
+    },
+    "passTabsLabel": "选择考试"
   },
   "mock": {
     "title": "JLPT {level} 模拟考试 {id}",

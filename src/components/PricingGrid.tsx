@@ -5,7 +5,16 @@ import { useLocale, useTranslations, type Locale } from "next-intl";
 import { useState, useTransition } from "react";
 import { track } from "@/analytics/client";
 import { openBillingPortal, startCheckout } from "@/billing/actions";
-import { annualSavingsPercent, formatMoney, type DisplayPlan, type PlanTier } from "@/billing/plans";
+import {
+  annualSavingsPercent,
+  formatJstDateTime,
+  formatMoney,
+  lifetimeClaimsFor,
+  type DisplayPlan,
+  type LifetimeClaims,
+  type PassKey,
+  type PlanTier,
+} from "@/billing/plans";
 import { Link } from "@/i18n/navigation";
 import { localizedPath } from "@/seo/site";
 
@@ -17,17 +26,46 @@ export type MembershipSummary =
 const FREE_ITEMS = ["freeItem1", "freeItem2", "freeItem3", "freeItem4"] as const;
 
 type PricingGridProps = {
+  passKey: PassKey;
+  passKeys: readonly PassKey[];
   plans: readonly DisplayPlan[];
   live: boolean;
   signedIn: boolean;
   membership: MembershipSummary;
-  lifetimeClaims: number;
+  lifetimeClaims: LifetimeClaims;
   checkoutStatus: "success" | "canceled" | null;
   selectedPlan?: PlanTier | null;
   catalogStats?: { questions: number; vocab: number; grammar: number };
 };
 
+function planCopy(
+  t: ReturnType<typeof useTranslations<"pricing">>,
+  passKey: PassKey,
+  tier: PlanTier,
+): { tagline: string; features: string[] } {
+  const pass = (key: "monthlyFeature1" | "annualTagline" | "annualFeature3" | "lifetimeTagline" | "lifetimeFeature1") =>
+    t(`passes.${passKey}.${key}`);
+  if (tier === "monthly") {
+    return {
+      tagline: t("plans.monthly.tagline"),
+      features: [pass("monthlyFeature1"), t("plans.monthly.feature2"), t("plans.monthly.feature3")],
+    };
+  }
+  if (tier === "annual") {
+    return {
+      tagline: pass("annualTagline"),
+      features: [t("plans.annual.feature1"), t("plans.annual.feature2"), pass("annualFeature3")],
+    };
+  }
+  return {
+    tagline: pass("lifetimeTagline"),
+    features: [pass("lifetimeFeature1"), t("plans.lifetime.feature2"), t("plans.lifetime.feature3")],
+  };
+}
+
 export function PricingGrid({
+  passKey,
+  passKeys,
   plans,
   live,
   signedIn,
@@ -40,13 +78,13 @@ export function PricingGrid({
   const t = useTranslations("pricing");
   const locale = useLocale();
   const [pendingId, setPendingId] = useState<string | null>(null);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<"checkoutError" | "earlyBirdClosed" | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const monthlyPlan = plans.find((plan) => plan.tier === "monthly");
 
   const launchCheckout = (priceId: string) => {
-    setError(false);
+    setError(null);
     setPendingId(priceId);
     startTransition(async () => {
       const result = await startCheckout(priceId, locale);
@@ -55,12 +93,12 @@ export function PricingGrid({
         return;
       }
       setPendingId(null);
-      setError(true);
+      setError(result.reason === "earlyBirdClosed" ? "earlyBirdClosed" : "checkoutError");
     });
   };
 
   const launchPortal = () => {
-    setError(false);
+    setError(null);
     setPendingId("portal");
     startTransition(async () => {
       const result = await openBillingPortal(locale);
@@ -69,7 +107,7 @@ export function PricingGrid({
         return;
       }
       setPendingId(null);
-      setError(true);
+      setError("checkoutError");
     });
   };
 
@@ -78,16 +116,35 @@ export function PricingGrid({
       <header className="mx-auto flex max-w-2xl flex-col items-center gap-3 text-center">
         <p className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--highlight-bg)] px-3.5 py-1 text-sm font-bold text-[var(--highlight-text)]">
           <Crown className="size-4" aria-hidden />
-          {t("eyebrow")}
+          {t(`passes.${passKey}.eyebrow`)}
         </p>
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t("title")}</h1>
-        <p className="text-base text-[var(--text-secondary)] sm:text-lg">{t("description")}</p>
+        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{t(`passes.${passKey}.title`)}</h1>
+        <p className="text-base text-[var(--text-secondary)] sm:text-lg">{t(`passes.${passKey}.description`)}</p>
         {catalogStats && (catalogStats.questions > 0 || catalogStats.vocab > 0 || catalogStats.grammar > 0) && (
           <p className="rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-4 py-1.5 text-xs font-bold tabular-nums text-[var(--text-secondary)]">
             {t("catalogSummary", catalogStats)}
           </p>
         )}
       </header>
+
+      {passKeys.length > 1 && (
+        <nav aria-label={t("passTabsLabel")} className="mx-auto flex max-w-full flex-wrap justify-center gap-2">
+          {passKeys.map((key) => (
+            <Link
+              key={key}
+              href={`/pricing?exam=${key}`}
+              aria-current={key === passKey ? "page" : undefined}
+              className={`pressable flex h-11 items-center rounded-full border px-4 text-sm font-bold ${
+                key === passKey
+                  ? "border-[var(--border-strong)] bg-[var(--highlight-bg)] text-[var(--highlight-text)]"
+                  : "border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]"
+              }`}
+            >
+              {t(`passes.${key}.tab`)}
+            </Link>
+          ))}
+        </nav>
+      )}
 
       {checkoutStatus === "success" && (
         <p
@@ -120,7 +177,7 @@ export function PricingGrid({
       )}
       {error && (
         <p role="alert" className="mx-auto max-w-xl rounded-2xl border border-danger-500/40 bg-danger-500/15 px-5 py-3 text-center text-sm font-semibold text-[var(--text-danger)]">
-          {t("checkoutError")}
+          {t(error)}
         </p>
       )}
 
@@ -149,11 +206,7 @@ export function PricingGrid({
           const perMonthApprox = isAnnual
             ? formatMoney(Math.round(plan.amount / 12), plan.currency, locale)
             : null;
-          const features = [
-            t(`plans.${plan.tier}.feature1`),
-            t(`plans.${plan.tier}.feature2`),
-            t(`plans.${plan.tier}.feature3`),
-          ];
+          const { tagline, features } = planCopy(t, passKey, plan.tier);
           const isCurrentLifetime = membership.kind === "lifetime";
           const isCurrentSubscription = membership.kind === "subscription" && plan.mode === "subscription";
           const isSelected = selectedPlan === plan.tier;
@@ -166,7 +219,7 @@ export function PricingGrid({
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h2 className="text-xl font-extrabold tracking-tight">{t(`plans.${plan.tier}.name`)}</h2>
-                  <p className="mt-1 text-sm text-[var(--text-secondary)]">{t(`plans.${plan.tier}.tagline`)}</p>
+                  <p className="mt-1 text-sm text-[var(--text-secondary)]">{tagline}</p>
                 </div>
                 {isAnnual && (
                   <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--highlight-bg)] px-2.5 py-1 text-xs font-extrabold text-[var(--highlight-text)]">
@@ -213,9 +266,14 @@ export function PricingGrid({
                 {isLifetime && plan.earlyBirdLimit && (
                   <p className="text-xs font-bold text-brand-500">
                     {t("earlyBirdRemaining", {
-                      claimed: Math.min(lifetimeClaims, plan.earlyBirdLimit),
+                      claimed: Math.min(lifetimeClaimsFor(plan, lifetimeClaims), plan.earlyBirdLimit),
                       limit: plan.earlyBirdLimit,
                     })}
+                  </p>
+                )}
+                {isLifetime && plan.earlyBirdEndsAt && (
+                  <p className="text-xs font-bold text-brand-500">
+                    {t("earlyBirdEndsAt", { deadline: formatJstDateTime(plan.earlyBirdEndsAt, locale) })}
                   </p>
                 )}
               </div>
@@ -255,8 +313,8 @@ export function PricingGrid({
                   </button>
                 ) : !signedIn ? (
                   <Link
-                    href={`/login?next=${encodeURIComponent(`${localizedPath(locale as Locale, "/pricing")}?plan=${plan.tier}`)}`}
-                    onClick={() => track("checkout_clicked", { plan: plan.tier, signed_in: false })}
+                    href={`/login?next=${encodeURIComponent(`${localizedPath(locale as Locale, "/pricing")}?exam=${passKey}&plan=${plan.tier}`)}`}
+                    onClick={() => track("checkout_clicked", { exam: passKey, plan: plan.tier, signed_in: false })}
                     className={`pressable pop flex h-13 w-full items-center justify-center rounded-2xl font-bold ${
                       isAnnual || isLifetime
                         ? "bg-brand-500 text-white"
@@ -270,7 +328,7 @@ export function PricingGrid({
                     type="button"
                     disabled={isPending}
                     onClick={() => {
-                      track("checkout_clicked", { plan: plan.tier, signed_in: true });
+                      track("checkout_clicked", { exam: passKey, plan: plan.tier, signed_in: true });
                       launchCheckout(plan.priceId!);
                     }}
                     className={`pressable pop flex h-13 w-full items-center justify-center rounded-2xl font-bold disabled:opacity-60 ${
