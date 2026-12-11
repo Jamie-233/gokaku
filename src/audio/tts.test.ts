@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { VOICES } from "./script";
+import { VOICES, speechVoice } from "./script";
 import {
   TTS_MAX_CHARS,
   TTS_VOICES,
   findTtsVoice,
   parseTtsRequest,
   sanitizeFilename,
-  voicesByGender,
+  voicesFor,
 } from "./tts";
 
 describe("tts catalog", () => {
@@ -19,8 +19,10 @@ describe("tts catalog", () => {
   it("provides both female and male voices with unique ids", () => {
     const ids = TTS_VOICES.map((voice) => voice.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(voicesByGender("female").length).toBeGreaterThan(0);
-    expect(voicesByGender("male").length).toBeGreaterThan(0);
+    for (const language of ["ja-JP", "en-US", "en-GB", "en-AU"] as const) {
+      expect(voicesFor(language, "female").length).toBeGreaterThan(0);
+      expect(voicesFor(language, "male").length).toBeGreaterThan(0);
+    }
   });
 });
 
@@ -58,5 +60,15 @@ describe("parseTtsRequest", () => {
       ok: false,
       error: "invalid_rate",
     });
+  });
+});
+
+describe("tts catalog for English", () => {
+  it("offers every voice the English listening scripts use", () => {
+    for (const accent of [undefined, "GB", "AU"] as const) {
+      for (const role of ["narrator", "male", "male2", "female", "female2"] as const) {
+        expect(findTtsVoice(speechVoice("en", accent ? { role, accent } : { role }).name)).not.toBeNull();
+      }
+    }
   });
 });

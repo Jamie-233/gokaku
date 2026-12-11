@@ -13,6 +13,7 @@ import {
 type BulkAccessBarProps =
   | {
       kind: "questions";
+      exam: string;
       level: string | null;
       section: string | null;
       scopeLabel: string | null;
@@ -48,6 +49,7 @@ export function BulkAccessBar(props: BulkAccessBarProps) {
     if (props.kind !== "questions") return;
     run(() =>
       bulkUpdateQuestions({
+        exam: props.exam,
         level: props.level,
         section: props.section,
         action,

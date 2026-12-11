@@ -4,8 +4,8 @@ import { revalidatePath } from "next/cache";
 import { audioObjectKey, parseAudioId } from "@/audio/keys";
 import { MANUAL_AUDIO_METADATA } from "@/audio/targets";
 import { parseScope } from "@/domain/access";
-import { isExamLevel, parseExamId } from "@/domain/exams";
-import { parseLevel, parseSection } from "@/domain/jlpt";
+import { EXAMS, isExamLevel, parseExamId } from "@/domain/exams";
+import { parseLevel } from "@/domain/jlpt";
 import { normalizePracticeMixConfig, type PracticeMixConfig } from "@/practice/mixMode";
 import { planImport, runImport, supabaseImportWriter, type ImportStep, type ImportTable } from "@/content/importPlan";
 import { formatError, validateContent } from "@/content/validate";
@@ -366,6 +366,7 @@ export type BulkActionResult =
   | { ok: false; reason: "forbidden" | "unavailable" | "failed" | "invalid" };
 
 export async function bulkUpdateQuestions(input: {
+  exam: string;
   level: string | null;
   section: string | null;
   action: BulkQuestionAction;
@@ -375,12 +376,14 @@ export async function bulkUpdateQuestions(input: {
   const service = createServiceClient();
   if (!service) return { ok: false, reason: "unavailable" };
 
-  const level = input.level ? parseLevel(input.level) : null;
-  const section = input.section ? parseSection(input.section) : null;
-  if (input.level && !level) return { ok: false, reason: "invalid" };
-  if (input.section && !section) return { ok: false, reason: "invalid" };
+  const exam = parseExamId(input.exam);
+  if (!exam) return { ok: false, reason: "invalid" };
+  const level = input.level;
+  const section = input.section;
+  if (level !== null && !isExamLevel(exam, level)) return { ok: false, reason: "invalid" };
+  if (section !== null && !EXAMS[exam].sections.includes(section)) return { ok: false, reason: "invalid" };
 
-  let selectQuery = service.from("questions").select("id, level, section, is_active").order("id", { ascending: true });
+  let selectQuery = service.from("questions").select("id, level, section, is_active").eq("exam", exam).order("id", { ascending: true });
   if (level) selectQuery = selectQuery.eq("level", level);
   if (section) selectQuery = selectQuery.eq("section", section);
   const { data: rows, error: loadError } = await selectQuery;
@@ -454,7 +457,7 @@ export async function bulkUpdateStudy(input: {
   const level = input.level ? parseLevel(input.level) : null;
   if (input.level && !level) return { ok: false, reason: "invalid" };
 
-  let selectQuery = service.from(input.table).select("id");
+  let selectQuery = service.from(input.table).select("id").eq("exam", "jlpt");
   if (level) selectQuery = selectQuery.eq("level", level);
   const { data: rows, error: loadError } = await selectQuery;
   if (loadError || !rows) return { ok: false, reason: "failed" };

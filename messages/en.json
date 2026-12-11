@@ -356,7 +356,7 @@
     },
     "tts": {
       "title": "Voice Studio",
-      "intro": "Synthesize Japanese text with Google Cloud TTS (Chirp 3 HD), preview online, and download MP3 locally without touching R2 or the question bank.",
+      "intro": "Synthesize Japanese or English text with Google Cloud TTS (Chirp 3 HD), pick a language, accent and voice, preview online, and download MP3 locally without touching R2 or the question bank.",
       "notConfigured": "GOOGLE_TTS_API_KEY is not configured in this environment. Add it to Vercel environment variables (or local .env.local) and redeploy.",
       "genderLabel": "Gender",
       "gender": {
@@ -388,6 +388,13 @@
         "textTooLong": "Text cannot exceed {max} characters.",
         "missingApiKey": "GOOGLE_TTS_API_KEY is not configured on the server.",
         "failed": "Generation failed. Please check the text and try again."
+      },
+      "languageLabel": "Language and accent",
+      "languages": {
+        "ja-JP": "Japanese ja-JP",
+        "en-US": "American English en-US",
+        "en-GB": "British English en-GB",
+        "en-AU": "Australian English en-AU"
       }
     },
     "overview": {
@@ -413,7 +420,11 @@
         "VOC": "Vocabulary",
         "GRA": "Grammar",
         "REA": "Reading",
-        "LIS": "Listening"
+        "LIS": "Listening",
+        "STR": "Strategy",
+        "MGT": "Management",
+        "TEC": "Technology",
+        "WRI": "Writing"
       },
       "vocabCount": "Vocab entries",
       "grammarCount": "Grammar entries"
@@ -433,7 +444,8 @@
       "inactive": "Retired",
       "updated": "Updated",
       "empty": "No questions match.",
-      "count": "{count} questions"
+      "count": "{count} questions",
+      "exam": "Exam"
     },
     "users": {
       "title": "Users",

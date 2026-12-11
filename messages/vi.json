@@ -356,7 +356,7 @@
     },
     "tts": {
       "title": "Tổng hợp giọng nói",
-      "intro": "Nhập văn bản tiếng Nhật để tổng hợp bằng Google Cloud TTS (Chirp 3 HD), nghe thử trực tiếp và tải MP3 về máy mà không ảnh hưởng tới R2 hay ngân hàng câu hỏi.",
+      "intro": "Nhập văn bản tiếng Nhật hoặc tiếng Anh để tổng hợp bằng Google Cloud TTS (Chirp 3 HD), chọn ngôn ngữ, giọng và người đọc, nghe thử trực tiếp và tải MP3 về máy mà không ảnh hưởng tới R2 hay ngân hàng câu hỏi.",
       "notConfigured": "Chưa cấu hình GOOGLE_TTS_API_KEY. Hãy thêm vào biến môi trường Vercel (hoặc .env.local) rồi triển khai lại.",
       "genderLabel": "Giới tính",
       "gender": {
@@ -388,6 +388,13 @@
         "textTooLong": "Văn bản không được vượt quá {max} ký tự.",
         "missingApiKey": "Máy chủ chưa cấu hình GOOGLE_TTS_API_KEY.",
         "failed": "Tạo âm thanh thất bại. Vui lòng thử lại."
+      },
+      "languageLabel": "Ngôn ngữ và giọng",
+      "languages": {
+        "ja-JP": "Tiếng Nhật ja-JP",
+        "en-US": "Tiếng Anh Mỹ en-US",
+        "en-GB": "Tiếng Anh Anh en-GB",
+        "en-AU": "Tiếng Anh Úc en-AU"
       }
     },
     "overview": {
@@ -413,7 +420,11 @@
         "VOC": "Từ vựng",
         "GRA": "Ngữ pháp",
         "REA": "Đọc hiểu",
-        "LIS": "Nghe hiểu"
+        "LIS": "Nghe hiểu",
+        "STR": "Chiến lược",
+        "MGT": "Quản lý",
+        "TEC": "Công nghệ",
+        "WRI": "Viết"
       },
       "vocabCount": "Mục từ vựng",
       "grammarCount": "Mục ngữ pháp"
@@ -433,7 +444,8 @@
       "inactive": "Đã ngừng",
       "updated": "Cập nhật",
       "empty": "Không có câu hỏi phù hợp.",
-      "count": "{count} câu"
+      "count": "{count} câu",
+      "exam": "Kỳ thi"
     },
     "users": {
       "title": "Người dùng",

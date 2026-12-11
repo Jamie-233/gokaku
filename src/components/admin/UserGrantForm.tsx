@@ -5,11 +5,18 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { grantManualEntitlement } from "@/admin/actions";
-import { LEVELS } from "@/domain/jlpt";
+import { EXAM_IDS, EXAMS } from "@/domain/exams";
 
 type GrantUserOption = { id: string; label: string };
 
-const SCOPES = ["exam:jlpt", "all", ...LEVELS.map((level) => `level:${level}`)];
+const SCOPES = [
+  ...EXAM_IDS.map((exam) => `exam:${exam}`),
+  "all",
+  ...EXAM_IDS.flatMap((exam) => {
+    const levelScope = EXAMS[exam].levelScope;
+    return levelScope ? EXAMS[exam].levels.map(levelScope) : [];
+  }),
+];
 const DURATIONS = ["lifetime", "30", "90", "365"] as const;
 
 export function UserGrantForm({ users }: { users: readonly GrantUserOption[] }) {
