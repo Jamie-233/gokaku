@@ -264,6 +264,7 @@ export function purchaseAnalytics(event: StripeEvent): PurchaseAnalytics | null 
       source: asString(metadata?.source) ?? "unknown",
       medium: asString(metadata?.medium),
       campaign: asString(metadata?.campaign),
+      country: asString(metadata?.country),
     },
   };
 }

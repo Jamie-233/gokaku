@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { channelOf, decodeAttribution, encodeAttribution, firstTouch } from "./attribution";
+import { channelOf, countryCode, decodeAttribution, encodeAttribution, firstTouch } from "./attribution";
 
 const now = new Date("2026-12-11T00:00:00.000Z");
 
@@ -8,6 +8,7 @@ describe("firstTouch", () => {
     const touch = firstTouch(
       new URL("https://gokaku.me/ja/jlpt/n3?utm_source=X&utm_medium=Social&utm_campaign=daily&utm_content=n3-voc"),
       "https://t.co/abc",
+      "jp",
       now,
     );
     expect(touch).toEqual({
@@ -18,37 +19,38 @@ describe("firstTouch", () => {
       term: null,
       referrer: "t.co",
       landing: "/ja/jlpt/n3",
+      country: "JP",
       at: now.toISOString(),
     });
   });
 
   it("classifies search engines as organic and other sites as referral", () => {
-    expect(firstTouch(new URL("https://gokaku.me/"), "https://www.google.co.jp/", now)).toMatchObject({ source: "google.co.jp", medium: "organic" });
-    expect(firstTouch(new URL("https://gokaku.me/"), "https://www.reddit.com/r/LearnJapanese", now)).toMatchObject({ source: "reddit.com", medium: "referral" });
+    expect(firstTouch(new URL("https://gokaku.me/"), "https://www.google.co.jp/", null, now)).toMatchObject({ source: "google.co.jp", medium: "organic" });
+    expect(firstTouch(new URL("https://gokaku.me/"), "https://www.reddit.com/r/LearnJapanese", null, now)).toMatchObject({ source: "reddit.com", medium: "referral" });
   });
 
   it("treats same-site and missing referrers as direct", () => {
-    expect(firstTouch(new URL("https://gokaku.me/en"), "https://gokaku.me/ja", now)).toMatchObject({ source: "direct", medium: null, referrer: null });
-    expect(firstTouch(new URL("https://gokaku.me/en"), null, now)).toMatchObject({ source: "direct", medium: null });
-    expect(firstTouch(new URL("https://gokaku.me/en"), "not a url", now)).toMatchObject({ source: "direct" });
+    expect(firstTouch(new URL("https://gokaku.me/en"), "https://gokaku.me/ja", null, now)).toMatchObject({ source: "direct", medium: null, referrer: null });
+    expect(firstTouch(new URL("https://gokaku.me/en"), null, null, now)).toMatchObject({ source: "direct", medium: null });
+    expect(firstTouch(new URL("https://gokaku.me/en"), "not a url", null, now)).toMatchObject({ source: "direct" });
   });
 
   it("keeps the utm medium empty when only a utm source is given", () => {
-    expect(firstTouch(new URL("https://gokaku.me/?utm_source=newsletter"), "https://mail.google.com/", now)).toMatchObject({
+    expect(firstTouch(new URL("https://gokaku.me/?utm_source=newsletter"), "https://mail.google.com/", null, now)).toMatchObject({
       source: "newsletter",
       medium: null,
     });
   });
 
   it("truncates long values", () => {
-    const touch = firstTouch(new URL(`https://gokaku.me/?utm_source=${"a".repeat(150)}`), null, now);
+    const touch = firstTouch(new URL(`https://gokaku.me/?utm_source=${"a".repeat(150)}`), null, null, now);
     expect(touch.source).toHaveLength(100);
   });
 });
 
 describe("attribution cookie", () => {
   it("round-trips through encode and decode", () => {
-    const touch = firstTouch(new URL("https://gokaku.me/vi?utm_source=facebook&utm_campaign=tết"), null, now);
+    const touch = firstTouch(new URL("https://gokaku.me/vi?utm_source=facebook&utm_campaign=tết"), null, null, now);
     expect(decodeAttribution(encodeAttribution(touch))).toEqual(touch);
   });
 
@@ -70,5 +72,14 @@ describe("channelOf", () => {
     expect(channelOf({ source: "x", medium: "social" })).toBe("x / social");
     expect(channelOf({ source: "direct", medium: null })).toBe("direct");
     expect(channelOf(null)).toBe("unknown");
+  });
+});
+
+describe("countryCode", () => {
+  it("accepts two-letter codes and rejects unknown or malformed values", () => {
+    expect(countryCode("us")).toBe("US");
+    expect(countryCode("XX")).toBeNull();
+    expect(countryCode("USA")).toBeNull();
+    expect(countryCode(null)).toBeNull();
   });
 });

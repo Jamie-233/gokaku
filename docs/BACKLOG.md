@@ -23,6 +23,11 @@
 
 - 暂无阻塞的研发待办（JEES 公布 2027 年第 1 回日程后更新 `src/domain/jlptSchedule.ts`）。
 
+## 以后（触发条件出现时再做）
+
+- [ ] Cookie 同意框与 PostHog Cookie 模式：开始投放广告、需要广告像素或转化回传时加同意框，PostHog 改为 `cookieless_mode: "on_reject"`。在那之前保持 cookieless（决定见 `AGENTS.md`「统计和归因」）。
+- [ ] 未登录访客跨天 A/B 测试：每周独立访客达到数千、开始做首页等实验时，用自有第一方 Cookie 记实验分组，不改 PostHog 的 cookieless 模式。
+
 ## 等站长
 
 - [ ] 在 Stripe Dashboard 提交身份与网站审核材料后切入 Live 支付密钥并写入 Vercel Production。

@@ -5,7 +5,7 @@ import { validateContent } from "@/content/validate";
 import { LEVELS, SECTIONS, type Level, type Section } from "@/domain/jlpt";
 import { isLanguageCode, type Explanations } from "@/i18n/languages";
 import { createServiceClient } from "@/server/admin";
-import { buildChannelFunnel, buildGrowthFunnel, buildOmikujiMetrics, cohortStart, type AttributionRow, type ChannelRow, type GrowthFunnel, type GrowthInput, type OmikujiMetrics } from "./growth";
+import { buildGrowthFunnel, buildOmikujiMetrics, buildSegmentFunnel, cohortStart, type AttributionRow, type SegmentRow, type GrowthFunnel, type GrowthInput, type OmikujiMetrics } from "./growth";
 import type { SocialQuestion } from "./social";
 import { activeScopes, signInProviders, type EntitlementRow } from "./view";
 
@@ -159,7 +159,8 @@ async function readAllPages<T>(
 
 export type GrowthOverview = {
   funnel: GrowthFunnel;
-  channels: ChannelRow[];
+  channels: SegmentRow[];
+  countries: SegmentRow[];
   omikuji: OmikujiMetrics;
 };
 
@@ -181,13 +182,14 @@ export async function loadGrowthOverview(now: Date): Promise<GrowthOverview | nu
       service.from("entitlements").select("user_id").not("stripe_checkout_session_id", "is", null).gte("created_at", since).order("id").range(from, to),
     ),
     readAllPages<AttributionRow>((from, to) =>
-      service.from("user_attributions").select("user_id, source, medium").gte("created_at", since).order("user_id").range(from, to),
+      service.from("user_attributions").select("user_id, source, medium, country").gte("created_at", since).order("user_id").range(from, to),
     ),
   ]);
   const input = { signups, attempts, mockSubmissions, purchases };
   return {
     funnel: buildGrowthFunnel(input, now),
-    channels: buildChannelFunnel(input, attributions),
+    channels: buildSegmentFunnel(input, attributions, "channel"),
+    countries: buildSegmentFunnel(input, attributions, "country"),
     omikuji: buildOmikujiMetrics(attempts),
   };
 }

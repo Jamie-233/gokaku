@@ -25,6 +25,7 @@ export function attributionProperties(attribution: Attribution | null) {
     medium: attribution?.medium,
     campaign: attribution?.campaign,
     landing: attribution?.landing,
+    country: attribution?.country,
   };
 }
 
@@ -44,6 +45,7 @@ export async function recordSignIn(user: SignedInUser, method: string): Promise<
           term: attribution?.term ?? null,
           referrer: attribution?.referrer ?? null,
           landing_path: attribution?.landing ?? null,
+          country: attribution?.country ?? null,
           first_seen_at: attribution?.at ?? null,
         },
         { onConflict: "user_id", ignoreDuplicates: true },

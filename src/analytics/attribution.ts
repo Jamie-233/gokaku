@@ -13,6 +13,7 @@ export type Attribution = {
   term: string | null;
   referrer: string | null;
   landing: string;
+  country: string | null;
   at: string;
 };
 
@@ -34,11 +35,16 @@ function referrerHost(referrer: string | null, siteHost: string): string | null 
   }
 }
 
+export function countryCode(raw: string | null | undefined): string | null {
+  const value = raw?.trim().toUpperCase();
+  return value && /^[A-Z]{2}$/.test(value) && value !== "XX" ? value : null;
+}
+
 function isSearchEngine(host: string): boolean {
   return SEARCH_ENGINES.some((engine) => host.includes(engine));
 }
 
-export function firstTouch(url: URL, referrer: string | null, now: Date): Attribution {
+export function firstTouch(url: URL, referrer: string | null, country: string | null, now: Date): Attribution {
   const params = url.searchParams;
   const host = referrerHost(referrer, url.hostname);
   const utmSource = clean(params.get("utm_source"))?.toLowerCase() ?? null;
@@ -53,6 +59,7 @@ export function firstTouch(url: URL, referrer: string | null, now: Date): Attrib
     term: clean(params.get("utm_term")),
     referrer: host,
     landing: clean(url.pathname, MAX_PATH_LENGTH) ?? "/",
+    country: countryCode(country),
     at: now.toISOString(),
   };
 }
@@ -77,6 +84,7 @@ export function decodeAttribution(raw: string | null | undefined): Attribution |
       term: text("term"),
       referrer: text("referrer"),
       landing: text("landing", MAX_PATH_LENGTH) ?? "/",
+      country: countryCode(text("country")),
       at,
     };
   } catch {

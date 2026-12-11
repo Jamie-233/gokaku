@@ -700,8 +700,14 @@
       "channels": {
         "title": "By acquisition channel",
         "intro": "The same sign-ups split by first-touch source, to see which channels bring users who go further. Sorted by paying users.",
-        "channel": "Source / medium",
+        "segment": "Source / medium",
         "empty": "No sign-ups with a recorded source yet."
+      },
+      "countries": {
+        "title": "By country or region",
+        "intro": "The same sign-ups split by country or region at first visit (from the request; no IP address is stored). Sorted by paying users.",
+        "segment": "Country / region",
+        "empty": "No sign-ups with a recorded country yet."
       },
       "stages": {
         "signups": "Sign-ups",
@@ -767,7 +773,7 @@
         },
         "cookies": {
           "title": "Cookies",
-          "body": "We use cookies the site needs to work, to keep you signed in and remember your language, and one cookie that remembers how you first arrived (for example, which link you followed) so we can see which channels bring learners. It contains no identifier. We do not use advertising cookies."
+          "body": "We use cookies the site needs to work, to keep you signed in and remember your language, and one cookie that remembers how you first arrived (for example, which link you followed) and your country or region so we can see which channels bring learners. It contains no identifier. We do not use advertising cookies."
         },
         "rights": {
           "title": "Your rights",

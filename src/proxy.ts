@@ -55,7 +55,7 @@ export default async function proxy(request: NextRequest) {
   const response = isAdminPath(request.nextUrl.pathname) ? NextResponse.next({ request }) : handleI18nRouting(request);
   for (const { name, value, options } of refreshed) response.cookies.set(name, value, options);
   if (!isAdminPath(request.nextUrl.pathname) && !request.cookies.has(ATTRIBUTION_COOKIE)) {
-    response.cookies.set(ATTRIBUTION_COOKIE, encodeAttribution(firstTouch(request.nextUrl, request.headers.get("referer"), new Date())), {
+    response.cookies.set(ATTRIBUTION_COOKIE, encodeAttribution(firstTouch(request.nextUrl, request.headers.get("referer"), request.headers.get("x-vercel-ip-country"), new Date())), {
       maxAge: ATTRIBUTION_MAX_AGE_SECONDS,
       httpOnly: true,
       sameSite: "lax",

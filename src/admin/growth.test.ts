@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildChannelFunnel, buildGrowthFunnel, channelLabel, buildOmikujiMetrics, cohortStart, cohortWeeks, formedHabit, jstWeekStart, type GrowthInput } from "./growth";
+import { buildGrowthFunnel, buildSegmentFunnel, channelLabel, buildOmikujiMetrics, cohortStart, cohortWeeks, formedHabit, jstWeekStart, type GrowthInput } from "./growth";
 
 const NOW = new Date("2026-12-07T03:00:00Z");
 
@@ -123,9 +123,9 @@ describe("buildGrowthFunnel", () => {
   });
 });
 
-describe("buildChannelFunnel", () => {
+describe("buildSegmentFunnel", () => {
   it("splits signups by first-touch channel and sorts by paying users", () => {
-    const rows = buildChannelFunnel(
+    const rows = buildSegmentFunnel(
       input({
         signups: [
           { user_id: "a", created_at: "2026-12-01T00:00:00Z" },
@@ -137,15 +137,40 @@ describe("buildChannelFunnel", () => {
         purchases: [{ user_id: "c" }],
       }),
       [
-        { user_id: "a", source: "x", medium: "social" },
-        { user_id: "b", source: "x", medium: "social" },
-        { user_id: "c", source: "reddit.com", medium: "referral" },
+        { user_id: "a", source: "x", medium: "social", country: "US" },
+        { user_id: "b", source: "x", medium: "social", country: "VN" },
+        { user_id: "c", source: "reddit.com", medium: "referral", country: "US" },
       ],
+      "channel",
     );
-    expect(rows.map((row) => [row.channel, row.counts.signups, row.counts.activated, row.counts.converted])).toEqual([
+    expect(rows.map((row) => [row.segment, row.counts.signups, row.counts.activated, row.counts.converted])).toEqual([
       ["reddit.com / referral", 1, 0, 1],
       ["x / social", 2, 1, 0],
       ["unknown", 1, 0, 0],
+    ]);
+  });
+
+  it("splits signups by country", () => {
+    const rows = buildSegmentFunnel(
+      input({
+        signups: [
+          { user_id: "a", created_at: "2026-12-01T00:00:00Z" },
+          { user_id: "b", created_at: "2026-12-01T00:00:00Z" },
+          { user_id: "c", created_at: "2026-12-02T00:00:00Z" },
+        ],
+        purchases: [{ user_id: "b" }],
+      }),
+      [
+        { user_id: "a", source: "direct", medium: null, country: "JP" },
+        { user_id: "b", source: "direct", medium: null, country: "US" },
+        { user_id: "c", source: "direct", medium: null, country: null },
+      ],
+      "country",
+    );
+    expect(rows.map((row) => [row.segment, row.counts.signups, row.counts.converted])).toEqual([
+      ["US", 1, 1],
+      ["JP", 1, 0],
+      ["unknown", 1, 0],
     ]);
   });
 

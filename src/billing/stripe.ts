@@ -61,7 +61,7 @@ export async function createCheckoutSession(input: {
   customerId: string | null;
   successUrl: string;
   cancelUrl: string;
-  attribution?: Pick<Attribution, "source" | "medium" | "campaign"> | null;
+  attribution?: Pick<Attribution, "source" | "medium" | "campaign" | "country"> | null;
 }): Promise<string | null> {
   const form: Record<string, string> = {
     mode: input.mode,
@@ -74,7 +74,7 @@ export async function createCheckoutSession(input: {
     "metadata[user_id]": input.userId,
     "metadata[scope]": input.scope,
   };
-  for (const key of ["source", "medium", "campaign"] as const) {
+  for (const key of ["source", "medium", "campaign", "country"] as const) {
     const value = input.attribution?.[key];
     if (value) form[`metadata[${key}]`] = value;
   }

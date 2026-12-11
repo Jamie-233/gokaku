@@ -700,8 +700,14 @@
       "channels": {
         "title": "Theo kênh thu hút",
         "intro": "Cùng nhóm người đăng ký, chia theo nguồn truy cập đầu tiên để xem kênh nào mang lại người dùng đi xa hơn. Sắp xếp theo số người trả phí.",
-        "channel": "Nguồn / phương tiện",
+        "segment": "Nguồn / phương tiện",
         "empty": "Chưa có người đăng ký nào được ghi nhận nguồn."
+      },
+      "countries": {
+        "title": "Theo quốc gia / khu vực",
+        "intro": "Cùng nhóm người đăng ký, chia theo quốc gia hoặc khu vực ở lần truy cập đầu tiên (xác định từ yêu cầu, không lưu địa chỉ IP). Sắp xếp theo số người trả phí.",
+        "segment": "Quốc gia / khu vực",
+        "empty": "Chưa có người đăng ký nào được ghi nhận quốc gia."
       },
       "stages": {
         "signups": "Đăng ký",
@@ -767,7 +773,7 @@
         },
         "cookies": {
           "title": "Cookie",
-          "body": "Chúng tôi dùng cookie cần thiết để giữ trạng thái đăng nhập và ghi nhớ ngôn ngữ, cùng một cookie ghi nhớ bạn đến trang lần đầu từ đâu (ví dụ bạn bấm vào liên kết nào) để biết người học đến từ những kênh nào. Cookie này không chứa thông tin nhận diện. Chúng tôi không dùng cookie quảng cáo."
+          "body": "Chúng tôi dùng cookie cần thiết để giữ trạng thái đăng nhập và ghi nhớ ngôn ngữ, cùng một cookie ghi nhớ bạn đến trang lần đầu từ đâu (ví dụ bạn bấm vào liên kết nào) và quốc gia hoặc khu vực của bạn để biết người học đến từ những kênh nào. Cookie này không chứa thông tin nhận diện. Chúng tôi không dùng cookie quảng cáo."
         },
         "rights": {
           "title": "Quyền của bạn",

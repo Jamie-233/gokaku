@@ -81,8 +81,9 @@ function groupBy<T extends { user_id: string }>(rows: readonly T[]): Map<string,
   return groups;
 }
 
-export type AttributionRow = { user_id: string; source: string; medium: string | null };
-export type ChannelRow = { channel: string; counts: StageCounts };
+export type AttributionRow = { user_id: string; source: string; medium: string | null; country: string | null };
+export type SegmentRow = { segment: string; counts: StageCounts };
+export type SegmentKind = "channel" | "country";
 
 type UserActivity = {
   attempts: Map<string, AttemptRow[]>;
@@ -138,21 +139,26 @@ export function channelLabel(row: Pick<AttributionRow, "source" | "medium"> | un
   return row.medium ? `${row.source} / ${row.medium}` : row.source;
 }
 
-export function buildChannelFunnel(input: GrowthInput, attributions: readonly AttributionRow[]): ChannelRow[] {
+function segmentLabel(kind: SegmentKind, row: AttributionRow | undefined): string {
+  if (kind === "channel") return channelLabel(row);
+  return row?.country ?? "unknown";
+}
+
+export function buildSegmentFunnel(input: GrowthInput, attributions: readonly AttributionRow[], kind: SegmentKind): SegmentRow[] {
   const activity = activityOf(input);
   const byUser = new Map(attributions.map((row) => [row.user_id, row]));
-  const channels = new Map<string, StageCounts>();
+  const segments = new Map<string, StageCounts>();
 
   for (const user of input.signups) {
-    const channel = channelLabel(byUser.get(user.user_id));
-    const counts = channels.get(channel) ?? emptyCounts();
-    channels.set(channel, counts);
+    const segment = segmentLabel(kind, byUser.get(user.user_id));
+    const counts = segments.get(segment) ?? emptyCounts();
+    segments.set(segment, counts);
     addReached(counts, reachedStages(user.user_id, activity));
   }
 
-  return [...channels.entries()]
-    .map(([channel, counts]) => ({ channel, counts }))
-    .sort((a, b) => b.counts.converted - a.counts.converted || b.counts.signups - a.counts.signups || a.channel.localeCompare(b.channel));
+  return [...segments.entries()]
+    .map(([segment, counts]) => ({ segment, counts }))
+    .sort((a, b) => b.counts.converted - a.counts.converted || b.counts.signups - a.counts.signups || a.segment.localeCompare(b.segment));
 }
 
 export function buildOmikujiMetrics(attempts: readonly AttemptRow[], minCompleted: number = 5): OmikujiMetrics {

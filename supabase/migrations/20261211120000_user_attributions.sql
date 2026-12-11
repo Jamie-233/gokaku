@@ -7,6 +7,7 @@ create table public.user_attributions (
   term text check (char_length(term) <= 100),
   referrer text check (char_length(referrer) <= 100),
   landing_path text check (char_length(landing_path) <= 200),
+  country text check (country ~ '^[A-Z]{2}$'),
   first_seen_at timestamptz,
   created_at timestamptz not null default now()
 );
