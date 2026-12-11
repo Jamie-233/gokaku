@@ -21,7 +21,10 @@
 
 ## 待做
 
-- 暂无阻塞的研发待办（JEES 公布 2027 年第 1 回日程后更新 `src/domain/jlptSchedule.ts`）。
+- JEES 公布 2027 年第 1 回日程后更新 `src/domain/jlptSchedule.ts`。
+- [ ] 清理主目录（`feat/growth-ux-perf-optimization`）未提交的 Umami 草稿（`src/analytics/{client,server,utm}.ts`、`AnalyticsTracker`、layout 里的 Umami 脚本和各组件的 `trackEvent` 调用）。原因：站长 2026-12-11 决定统计只用 PostHog；草稿与已合并的 PR #57 同名文件冲突，留着会让那条分支合并时覆盖或打乱 PostHog 埋点。时机：该分支的会话停止后再清，避免打断正在进行的工作。
+- [ ] 在 PostHog 搭漏斗看板：着陆（`$pageview`）→ 试玩（`trial_answered`）→ 注册（`signed_up`）→ 发起结账（`checkout_started`）→ 付款（`purchase_completed`），并按 `source` / `country` 拆分。原因：前端的步骤（着陆、试玩、点击购买）只有 PostHog 有，数据库漏斗（`/admin/growth`）从注册才开始；两者合起来才能看出流失发生在注册前还是注册后。时机：上线后积累 1～2 周数据，否则样本太少看不出结论。
+- [ ] 多考试上线时为新考试补埋点：所有事件带 `exam` 属性，等待名单用 `track("waitlist_joined", { exam })`。原因：按考试售卖通行证后，要能分别看每门考试的转化，用等待名单人数决定先补哪门题库（见 `docs/MULTI_EXAM_PLAN.md` 2.5）。
 
 ## 以后（触发条件出现时再做）
 

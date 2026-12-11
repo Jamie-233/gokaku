@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import { routing } from "@/i18n/routing";
 import { localizedPath, SITE_URL } from "@/seo/site";
 import { after } from "next/server";
-import { captureServerEvent } from "@/analytics/posthog";
+import { captureUserEvent } from "@/server/analytics";
 import { getSignedInUser, listUserEntitlements } from "@/server/access";
 import { attributionProperties, readAttribution } from "@/server/attribution";
 import { createBillingPortalSession, createCheckoutSession, listStripePlans, stripeConfigured } from "./stripe";
@@ -55,7 +55,7 @@ export async function startCheckout(priceId: unknown, rawLocale: unknown): Promi
   });
   if (url) {
     after(() =>
-      captureServerEvent("checkout_started", user.id, {
+      captureUserEvent("checkout_started", user.id, {
         plan: plan.tier,
         scope: plan.scope,
         mode: plan.mode,
