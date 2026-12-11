@@ -1,6 +1,7 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { captureServerEvent } from "@/analytics/posthog";
 import { verifyStripeSignature } from "@/billing/stripe";
-import { createSupabaseWebhookStore, processStripeEvent, type StripeEvent } from "@/billing/webhook";
+import { createSupabaseWebhookStore, processStripeEvent, purchaseAnalytics, type StripeEvent } from "@/billing/webhook";
 
 export async function POST(request: Request) {
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET?.trim();
@@ -35,5 +36,7 @@ export async function POST(request: Request) {
   }
 
   const outcome = await processStripeEvent(candidate as StripeEvent, store);
+  const purchase = outcome === "processed" ? purchaseAnalytics(candidate as StripeEvent) : null;
+  if (purchase) after(() => captureServerEvent("purchase_completed", purchase.userId, purchase.properties));
   return NextResponse.json({ received: true, outcome });
 }

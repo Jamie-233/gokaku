@@ -4,6 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isAdminPath, legacyAdminTarget } from "./admin/routes";
 import { supabaseConfig } from "./auth/config";
 import { routing } from "./i18n/routing";
+import { ATTRIBUTION_COOKIE, ATTRIBUTION_MAX_AGE_SECONDS, encodeAttribution, firstTouch } from "./analytics/attribution";
 
 const CANONICAL_HOST = "gokaku.me";
 const AUTH_COOKIE_PREFIX = "sb-";
@@ -39,6 +40,11 @@ export default async function proxy(request: NextRequest) {
     url.port = "";
     return NextResponse.redirect(url, 308);
   }
+  if (request.nextUrl.pathname.length > 1 && request.nextUrl.pathname.endsWith("/")) {
+    const url = new URL(request.url);
+    url.pathname = url.pathname.replace(/\/+$/, "") || "/";
+    return NextResponse.redirect(url, 308);
+  }
   const legacyAdmin = legacyAdminTarget(request.nextUrl.pathname);
   if (legacyAdmin) {
     const url = request.nextUrl.clone();
@@ -48,9 +54,18 @@ export default async function proxy(request: NextRequest) {
   const refreshed = await refreshSession(request);
   const response = isAdminPath(request.nextUrl.pathname) ? NextResponse.next({ request }) : handleI18nRouting(request);
   for (const { name, value, options } of refreshed) response.cookies.set(name, value, options);
+  if (!isAdminPath(request.nextUrl.pathname) && !request.cookies.has(ATTRIBUTION_COOKIE)) {
+    response.cookies.set(ATTRIBUTION_COOKIE, encodeAttribution(firstTouch(request.nextUrl, request.headers.get("referer"), new Date())), {
+      maxAge: ATTRIBUTION_MAX_AGE_SECONDS,
+      httpOnly: true,
+      sameSite: "lax",
+      secure: request.nextUrl.protocol === "https:",
+      path: "/",
+    });
+  }
   return response;
 }
 
 export const config = {
-  matcher: "/((?!api|_next|_vercel|.*\\..*).*)",
+  matcher: "/((?!api|ingest|_next|_vercel|.*\\..*).*)",
 };

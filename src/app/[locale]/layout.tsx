@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
+import { Analytics } from "@/components/Analytics";
 import { BottomNav } from "@/components/BottomNav";
 import { EasterEggs } from "@/components/EasterEggs";
 import { SiteHeader } from "@/components/SiteNav";
@@ -63,6 +64,7 @@ export default async function LocaleLayout({
           </main>
           <BottomNav />
           <EasterEggs />
+          <Analytics />
         </NextIntlClientProvider>
         {process.env.VERCEL && (
           <Script

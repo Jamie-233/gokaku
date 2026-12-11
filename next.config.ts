@@ -1,5 +1,8 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { POSTHOG_PROXY_PATH, posthogHosts, posthogRegion } from "./src/analytics/posthog";
+
+const posthog = posthogHosts(posthogRegion());
 
 const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
@@ -15,6 +18,14 @@ const nextConfig: NextConfig = {
     "/api/cron/schedule": ["./content/jlpt/n*/**/*"],
   },
   agentRules: false,
+  skipTrailingSlashRedirect: true,
+  async rewrites() {
+    return [
+      { source: `${POSTHOG_PROXY_PATH}/static/:path*`, destination: `${posthog.assets}/static/:path*` },
+      { source: `${POSTHOG_PROXY_PATH}/array/:path*`, destination: `${posthog.assets}/array/:path*` },
+      { source: `${POSTHOG_PROXY_PATH}/:path*`, destination: `${posthog.ingest}/:path*` },
+    ];
+  },
   experimental: {
     agentUpgrade: false,
     serverActions: { bodySizeLimit: "20mb" },

@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import type { Attribution } from "@/analytics/attribution";
 import type { Scope } from "@/domain/access";
 import { parseStripePrices, type BillingMode, type DisplayPlan, type RawStripePrice } from "./plans";
 
@@ -60,6 +61,7 @@ export async function createCheckoutSession(input: {
   customerId: string | null;
   successUrl: string;
   cancelUrl: string;
+  attribution?: Pick<Attribution, "source" | "medium" | "campaign"> | null;
 }): Promise<string | null> {
   const form: Record<string, string> = {
     mode: input.mode,
@@ -72,6 +74,10 @@ export async function createCheckoutSession(input: {
     "metadata[user_id]": input.userId,
     "metadata[scope]": input.scope,
   };
+  for (const key of ["source", "medium", "campaign"] as const) {
+    const value = input.attribution?.[key];
+    if (value) form[`metadata[${key}]`] = value;
+  }
   if (input.customerId) {
     form.customer = input.customerId;
   } else if (input.email) {

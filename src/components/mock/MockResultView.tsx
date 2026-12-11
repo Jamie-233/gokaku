@@ -2,6 +2,8 @@
 
 import { ArrowRight, CheckCircle2, ChevronRight, Info, Lock, RotateCcw, Undo2, XCircle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { useEffect } from "react";
+import { track } from "@/analytics/client";
 import { WasureArt } from "@/components/wasure/WasureArt";
 import { WasureSays } from "@/components/wasure/WasureSays";
 import { Markup } from "@/components/Markup";
@@ -33,6 +35,10 @@ export function MockResultView({ mockId, mode, score, review, breakdown, onRetak
   const levelName = score.level.toUpperCase();
   const mockLabel = mockId.toUpperCase();
   const focusSections = recommendedPracticeSections(score);
+
+  useEffect(() => {
+    track("mock_result_viewed", { mock: mockId, mode, level: score.level, passed: score.passed });
+  }, [mockId, mode, score.level, score.passed]);
 
   const shareData = {
     eyebrow: score.passed ? shareT("passedLabel") : t("estimatedBadge").toUpperCase(),

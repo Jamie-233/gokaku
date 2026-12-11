@@ -697,6 +697,12 @@
       "currentWeek": "This week",
       "total": "8-week total",
       "noSignups": "—",
+      "channels": {
+        "title": "By acquisition channel",
+        "intro": "The same sign-ups split by first-touch source, to see which channels bring users who go further. Sorted by paying users.",
+        "channel": "Source / medium",
+        "empty": "No sign-ups with a recorded source yet."
+      },
       "stages": {
         "signups": "Sign-ups",
         "activated": "Activated",
@@ -712,6 +718,7 @@
         "habit": "Habit: answered on 3 different dates (Japan time) within 7 days of the first answer.",
         "measured": "Finished a mock: submitted at least one mock exam. Study and exam mode are counted separately and one user can appear in both; submissions from before modes were recorded count only in the total.",
         "converted": "Paid: bought any access through Stripe. Passes granted in the admin console are not counted.",
+        "channels": "Source: utm_source / utm_medium from the user's first visit; without UTM, the referring site (search engines count as organic), or direct. Users who signed up before source tracking show as unknown.",
         "compare": "To compare before and after a release, use sign-up weeks that have each had a full 7 days; the habit and later steps of the last two weeks are still growing. With few sign-ups per week, a difference may be chance.",
         "scope": "Admin accounts are excluded. Only counts are shown, never user details."
       },
@@ -748,7 +755,7 @@
       "sections": {
         "collect": {
           "title": "What we collect",
-          "body": "Account information: when you sign in with email, we store your email address. When you sign in with Google, Facebook or X, we receive the email, name and avatar that service provides. We never receive your password.\n\nLearning data: your answers, mistakes and review progress.\n\nUsage statistics: we count anonymous page views. They are not used to identify you.\n\nPayment information: payments are handled by a third-party payment provider. We do not store your card number."
+          "body": "Account information: when you sign in with email, we store your email address. When you sign in with Google, Facebook or X, we receive the email, name and avatar that service provides. We never receive your password.\n\nLearning data: your answers, mistakes and review progress.\n\nUsage statistics: we record page views and key actions, such as finishing a practice set or starting checkout, to see which parts of the site help learners. These statistics do not use cookies and are not used for advertising. When you are signed in, they are linked to your account ID, never to your email address.\n\nPayment information: payments are handled by a third-party payment provider. We do not store your card number."
         },
         "use": {
           "title": "How we use it",
@@ -760,7 +767,7 @@
         },
         "cookies": {
           "title": "Cookies",
-          "body": "We only use cookies the site needs to work, to keep you signed in and remember your language. We do not use advertising or tracking cookies."
+          "body": "We use cookies the site needs to work, to keep you signed in and remember your language, and one cookie that remembers how you first arrived (for example, which link you followed) so we can see which channels bring learners. It contains no identifier. We do not use advertising cookies."
         },
         "rights": {
           "title": "Your rights",

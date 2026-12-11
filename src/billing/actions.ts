@@ -4,7 +4,10 @@ import { hasLocale } from "next-intl";
 import { headers } from "next/headers";
 import { routing } from "@/i18n/routing";
 import { localizedPath, SITE_URL } from "@/seo/site";
+import { after } from "next/server";
+import { captureServerEvent } from "@/analytics/posthog";
 import { getSignedInUser, listUserEntitlements } from "@/server/access";
+import { attributionProperties, readAttribution } from "@/server/attribution";
 import { createBillingPortalSession, createCheckoutSession, listStripePlans, stripeConfigured } from "./stripe";
 
 async function currentOrigin(): Promise<string> {
@@ -38,6 +41,7 @@ export async function startCheckout(priceId: unknown, rawLocale: unknown): Promi
   const customerId = entitlements.find((item) => item.stripeCustomerId)?.stripeCustomerId ?? null;
   const origin = await currentOrigin();
   const pricingPath = localizedPath(locale, "/pricing");
+  const attribution = await readAttribution();
   const url = await createCheckoutSession({
     priceId: plan.priceId,
     mode: plan.mode,
@@ -47,7 +51,19 @@ export async function startCheckout(priceId: unknown, rawLocale: unknown): Promi
     customerId,
     successUrl: `${origin}${pricingPath}?checkout=success`,
     cancelUrl: `${origin}${pricingPath}?checkout=canceled`,
+    attribution,
   });
+  if (url) {
+    after(() =>
+      captureServerEvent("checkout_started", user.id, {
+        plan: plan.tier,
+        scope: plan.scope,
+        mode: plan.mode,
+        locale,
+        ...attributionProperties(attribution),
+      }),
+    );
+  }
   return url ? { ok: true, url } : { ok: false, reason: "failed" };
 }
 
