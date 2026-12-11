@@ -194,7 +194,35 @@ type ExamSpec = {
 
 ---
 
-## 5. 待审核决策清单
+## 5. 考试优先级（按收益，2026-12-11 调研）
+
+所有考试都保留在规划中（JLPT、TOEIC、IT Passport、英検，新增候选 基本情報技術者、応用情報技術者）。上线顺序按收益排，而不是按实现难易排。数据来源见本节末尾，标「未核实」的只作参考。
+
+| 考试 | 年度考生规模 | 竞品价格（含税） | 我们的差异化 | 收益判断 |
+| --- | --- | --- | --- | --- |
+| JLPT | 全球（现有主业务） | — | 多语解析，面向英语国家等付费意愿强的用户 | 主收入，继续优先 |
+| TOEIC L&R | 日本 196.4 万人（2025 年度，公开测试 + IP 测试，申込者基准） | 付费 App 约 ¥3,300～3,700/月（abceed Pro ¥3,300/月、¥23,800/年；スタディサプリ约 ¥3,700/月，后者来自第三方评测） | 中、日、越解析；考生是非英语母语者 | 规模最大、付费习惯成熟，竞争也最激烈。后端已具备（题型、英语音色） |
+| 基本情報技術者 | 约 13.4 万受験者（2024 年度，个人博客数字，未核实） | 网课 ¥24,800（スタディング）～ ¥84,000（TAC） | 在日中国、越南 IT 工程师的母语解析；通过可计入高度专门职 IT 告示（行政书士网站转载告示，未对照官方原文） | 单价可做到 IT Passport 的 3～5 倍。科目 B（算法伪代码）需要新的题型 |
+| 応用情報技術者 | 12.1 万应募者（2024 年度春 55,569 + 秋 65,667，IPA 公布） | 网课 ¥43,800（スタディング）～ ¥87,000（TAC） | 同上；合格率约 24～29%，题库价值高 | 单价最高。午后为记述式，四选一只能覆盖午前 |
+| IT Passport | 30.7 万应募者（2025 年度，IPA 公布） | 网课 ¥8,500～26,000；免费真题与免费 App 充足 | 考生几乎都是日本人，多语解析用处小 | 难以收费，适合做免费引流内容 |
+| 英検 | 未调研 | 未调研 | 中、日、越解析 | 题型尚未登记，后续调研 |
+| MOS | — | 网课 ¥44,000～59,800 | — | 实机操作考试，四选一题库无法覆盖，不纳入 |
+
+建议顺序：JLPT（持续）→ TOEIC 与 基本情報 二选一先做（再按竞品与题量细化评估）→ 応用情報 → IT Passport（免费引流）→ 英検。
+
+接入 基本情報 / 応用情報 需要在 `src/domain/exams.ts` 新增考试、在数据库约束中登记前缀，并按官方出题范围确认科目与题型；接入前需另行确认官方结构。
+
+定价原则：按考试的付费意愿定价，不以“比市面便宜”为唯一目标。只卖题库与模拟考、不含视频课的产品，价格以同类在线题库为参照，而不是以视频网课为参照。具体价格由站长决定。
+
+来源：
+- TOEIC：[IIBC TOEIC Program DATA & ANALYSIS 2026](https://www.iibc-global.org/hubfs/library/default/toeic/official_data/pdf/program-data-analysis-2026.pdf)、[App Store：abceed](https://apps.apple.com/jp/app/id1060016132)、[スタディサプリTOEIC 料金（第三方）](https://eikaiwa.weblio.jp/ninja-eikaiwa/study-sapuri-toeic-cost/)
+- 基本情報：[アルク：基本情報技術者の通信講座比較 2026](https://www.alc.co.jp/license/kihon-joho/)、[IPA 基本情報 月次统计](https://www.ipa.go.jp/shiken/reports/ps6vr70000016ew6-att/202510_fe_toukei.pdf)
+- 応用情報：[IPA 令和6年度春期应募者数](https://www.ipa.go.jp/news/2023/shiken/ex20240313.html)、[IPA 令和6年度秋期应募者数](https://www.ipa.go.jp/news/2024/shiken_20240904.html)、[アルク：応用情報技術者の通信講座比較 2026](https://www.alc.co.jp/license/ouyou-joho/)
+- IT Passport：[@IT：应募者 2 年连续超过 30 万](https://atmarkit.itmedia.co.jp/ait/spv/2606/09/news055.html)、[アルク：ITパスポート通信講座比較 2026](https://www.alc.co.jp/license/it-passport/)
+- IT 告示（二手来源）：[行政书士网站转载的 IT 告示](https://solution-supporter.jp/visa/itkokuji20250114)
+- MOS：[TAC MOS 讲座](https://www.tac-school.co.jp/kouza_pc/pc_crs_tushin_mos_challenge_campaign.html)、[ユーキャン MOS 讲座费用](https://www.u-can.co.jp/course/data/in_html/158/cost/index.html)
+
+## 6. 待审核决策清单
 
 请在审核本文档后确认以下 4 项，确认后即可按 PR 1 开始落地：
 
