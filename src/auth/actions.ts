@@ -5,6 +5,7 @@ import { createSupabaseServer } from "./server";
 import { parseCode, parseEmail } from "./input";
 import { parseProvider, safeNextPath } from "./oauth";
 import { headers } from "next/headers";
+import { recordSignIn } from "@/server/attribution";
 
 export type AuthResult =
   | { ok: true }
@@ -32,9 +33,11 @@ export async function verifyCode(rawEmail: unknown, rawCode: unknown): Promise<A
   if (!code) return { ok: false, error: "invalidCode" };
   const supabase = await createSupabaseServer();
   if (!supabase) return { ok: false, error: "unavailable" };
-  const { error } = await supabase.auth.verifyOtp({ email, token: code, type: "email" });
+  const { data, error } = await supabase.auth.verifyOtp({ email, token: code, type: "email" });
   if (error?.status === 429) return { ok: false, error: "rateLimited" };
-  return error ? { ok: false, error: "invalidCode" } : { ok: true };
+  if (error) return { ok: false, error: "invalidCode" };
+  if (data.user) await recordSignIn(data.user, "email");
+  return { ok: true };
 }
 
 export async function signOut(): Promise<void> {

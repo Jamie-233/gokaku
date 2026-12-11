@@ -74,6 +74,11 @@
 - 音频播放器支持暂停、拖动进度和重播。例外：模拟考试的实战模式按正式考试，听力音频只播放一次，不能暂停、拖动、重播或调速。
 - 模拟考试分学习模式和实战模式（`src/domain/mockMode.ts`）。实战模式每个科目按 `EXAM_STRUCTURE` 的官方时间单独计时，服务端在 `started_at` + 该级别总时长 + 宽限期之后不再接受提交的答案，只计入科目结束时保存的答案。
 
+## 统计和归因
+- 首次访问由 `src/proxy.ts` 写入 `gk_ft` Cookie（首次来源：UTM、来源网站、着陆页、Vercel 判定的国家/地区代码，不含身份标识，90 天）。新用户注册时写入 `user_attributions` 表（仅 service role 写入），结账时写入 Stripe Checkout metadata。
+- 渠道和国家对比看 `/admin/growth` 的"按来源渠道""按国家/地区"表（以数据库为准）；页面行为漏斗看 PostHog。新增埋点用 `src/analytics/client.ts` 的 `track()`，服务端用 `captureServerEvent()`，事件名用 `snake_case`。
+- PostHog 前端用 cookieless 模式，不弹 Cookie 同意框（2026-12-11 站长确认）。cookieless 的匿名标识每天轮换、不带 GeoIP；国家看 Vercel Web Analytics、Stripe 账单国家和 `user_attributions.country`，已登录用户的留存按用户 ID 计算，不受影响。只有出现以下需求时才重新评估：对未登录访客做跨天 A/B 测试或回访分析（优先用自有第一方 Cookie 记分组，仍不需要同意框）；开始投放广告并需要广告平台像素或转化回传（此时必须加 Cookie 同意框，PostHog 改为 `cookieless_mode: "on_reject"`）。
+
 ## 时间和时区
 - 数据库统一存 UTC。
 - 考试日期、报名期限、会员到期时间对用户统一按 JST（Asia/Tokyo）显示，并标明时区。
@@ -113,6 +118,7 @@
   - CI 用的密钥放在 GitHub Secrets 里：`R2_ACCOUNT_ID`、`R2_ACCESS_KEY_ID`、`R2_SECRET_ACCESS_KEY`、`R2_BUCKET`（内容校验）；`SUPABASE_ACCESS_TOKEN`、`SUPABASE_DB_PASSWORD`、`SUPABASE_PROJECT_REF`（migration）；`SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`（内容导入）；`GOOGLE_TTS_API_KEY`（音频生成，另需上面的 R2 和 Supabase 密钥）。migration、导入和音频生成的 job 使用 GitHub 的 `production` environment
   - 运行时变量见 `.env.example`
   - `GOOGLE_TTS_API_KEY` 用于生成音频：放在 GitHub 的 `production` environment secret、本地 `.env.local` 以及 Vercel 运行时环境变量（供 `/admin/tts` 在线合成并下载 MP3，仅服务端使用）
+  - `NEXT_PUBLIC_POSTHOG_KEY`（PostHog 项目 key，`phc_` 开头，公开 key）和 `NEXT_PUBLIC_POSTHOG_REGION`（`us` 或 `eu`，默认 `us`）只在 Vercel Production 设置，Preview 和本地不设，未设置时不加载统计脚本、不上报事件。统计经 `/ingest` 代理转发，前端用 cookieless 模式（需在 PostHog 项目设置里开启 cookieless），服务端事件（`signed_up`、`checkout_started`、`purchase_completed`）以用户 ID 为 distinct_id，事件属性不含邮箱等个人信息
   - `GITHUB_ACTIONS_TOKEN`（fine-grained token，只授予本仓库的 Actions 读写权限）和 `GITHUB_REPOSITORY`（`owner/repo`）是 Vercel 运行时变量，只在服务端使用：`/admin/import` 导入成功后用它们触发 `audio-generate.yml`。未设置时后台改为显示要运行的命令
   - `CRON_SECRET`、`RESEND_API_KEY`、`RESEND_FROM`、`ADMIN_NOTIFY_EMAIL` 是可选的服务端定时发布与邮件提醒变量：`CRON_SECRET` 同时配置在 Vercel 与 GitHub `production` environment secret，用于鉴权 `/api/cron/schedule`；`RESEND_API_KEY`、`RESEND_FROM`、`ADMIN_NOTIFY_EMAIL` 配置在 Vercel 用于发送排期审核与发布提醒邮件
   - 仓库里只提交 `.env.example`（列出变量名，不含值）

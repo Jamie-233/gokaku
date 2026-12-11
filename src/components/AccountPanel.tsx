@@ -4,6 +4,7 @@ import { CreditCard, Crown, LayoutDashboard, LogOut, Mail, Palette } from "lucid
 import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { track } from "@/analytics/client";
 import { signOut, startOAuth } from "@/auth/actions";
 import type { OAuthProvider } from "@/auth/oauth";
 import { openBillingPortal } from "@/billing/actions";
@@ -88,6 +89,7 @@ function OAuthButtons({ providers, nextPath }: { providers: OAuthProvider[]; nex
             onClick={() =>
               startTransition(async () => {
                 setFailed(false);
+                track("login_started", { method: provider });
                 const result = await startOAuth(provider, nextPath ?? window.location.pathname);
                 if (result.ok) window.location.assign(result.url);
                 else setFailed(true);

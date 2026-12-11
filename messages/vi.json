@@ -709,6 +709,18 @@
       "currentWeek": "Tuần này",
       "total": "Tổng 8 tuần",
       "noSignups": "—",
+      "channels": {
+        "title": "Theo kênh thu hút",
+        "intro": "Cùng nhóm người đăng ký, chia theo nguồn truy cập đầu tiên để xem kênh nào mang lại người dùng đi xa hơn. Sắp xếp theo số người trả phí.",
+        "segment": "Nguồn / phương tiện",
+        "empty": "Chưa có người đăng ký nào được ghi nhận nguồn."
+      },
+      "countries": {
+        "title": "Theo quốc gia / khu vực",
+        "intro": "Cùng nhóm người đăng ký, chia theo quốc gia hoặc khu vực ở lần truy cập đầu tiên (xác định từ yêu cầu, không lưu địa chỉ IP). Sắp xếp theo số người trả phí.",
+        "segment": "Quốc gia / khu vực",
+        "empty": "Chưa có người đăng ký nào được ghi nhận quốc gia."
+      },
       "stages": {
         "signups": "Đăng ký",
         "activated": "Kích hoạt",
@@ -724,6 +736,7 @@
         "habit": "Thói quen: trả lời vào 3 ngày khác nhau (giờ Nhật) trong 7 ngày kể từ câu trả lời đầu tiên.",
         "measured": "Hoàn thành đề thi thử: đã nộp ít nhất 1 đề thi thử. Chế độ luyện tập và chế độ thi được đếm riêng, một người có thể nằm ở cả hai; các lần nộp trước khi ghi nhận chế độ chỉ tính vào tổng.",
         "converted": "Trả phí: đã mua bất kỳ quyền truy cập nào qua Stripe. Quyền cấp thủ công trong trang quản trị không được tính.",
+        "channels": "Nguồn: utm_source / utm_medium ở lần truy cập đầu tiên; nếu không có UTM thì là trang giới thiệu (công cụ tìm kiếm tính là organic), truy cập trực tiếp là direct. Người đăng ký trước khi bắt đầu ghi nguồn hiển thị là unknown.",
         "compare": "Khi so sánh trước và sau một bản phát hành, hãy dùng các tuần đăng ký đã đủ 7 ngày; thói quen và các bước sau của hai tuần gần nhất vẫn đang tăng. Khi mỗi tuần có ít đăng ký, chênh lệch có thể chỉ là ngẫu nhiên.",
         "scope": "Không tính tài khoản quản trị. Chỉ hiển thị số lượng, không hiển thị thông tin người dùng."
       },
@@ -760,7 +773,7 @@
       "sections": {
         "collect": {
           "title": "Thông tin chúng tôi thu thập",
-          "body": "Thông tin tài khoản: khi bạn đăng nhập bằng email, chúng tôi lưu địa chỉ email của bạn. Khi bạn đăng nhập bằng Google, Facebook hoặc X, chúng tôi nhận email, tên và ảnh đại diện mà dịch vụ đó cung cấp. Chúng tôi không bao giờ nhận mật khẩu của bạn.\n\nDữ liệu học tập: câu trả lời, câu sai và tiến độ ôn tập của bạn.\n\nThống kê truy cập: chúng tôi đếm lượt xem trang ẩn danh, không dùng để nhận diện cá nhân.\n\nThông tin thanh toán: việc thanh toán do đơn vị thanh toán bên thứ ba xử lý. Chúng tôi không lưu số thẻ của bạn."
+          "body": "Thông tin tài khoản: khi bạn đăng nhập bằng email, chúng tôi lưu địa chỉ email của bạn. Khi bạn đăng nhập bằng Google, Facebook hoặc X, chúng tôi nhận email, tên và ảnh đại diện mà dịch vụ đó cung cấp. Chúng tôi không bao giờ nhận mật khẩu của bạn.\n\nDữ liệu học tập: câu trả lời, câu sai và tiến độ ôn tập của bạn.\n\nThống kê truy cập: chúng tôi ghi nhận lượt xem trang và các thao tác chính, như hoàn thành một lượt luyện tập hay bắt đầu thanh toán, để biết phần nào của trang giúp ích cho người học. Thống kê này không dùng cookie và không dùng cho quảng cáo. Khi bạn đăng nhập, dữ liệu được gắn với ID tài khoản, không bao giờ với địa chỉ email.\n\nThông tin thanh toán: việc thanh toán do đơn vị thanh toán bên thứ ba xử lý. Chúng tôi không lưu số thẻ của bạn."
         },
         "use": {
           "title": "Cách chúng tôi sử dụng thông tin",
@@ -772,7 +785,7 @@
         },
         "cookies": {
           "title": "Cookie",
-          "body": "Chúng tôi chỉ dùng cookie cần thiết để giữ trạng thái đăng nhập và ghi nhớ ngôn ngữ, không dùng cookie quảng cáo hay theo dõi."
+          "body": "Chúng tôi dùng cookie cần thiết để giữ trạng thái đăng nhập và ghi nhớ ngôn ngữ, cùng một cookie ghi nhớ bạn đến trang lần đầu từ đâu (ví dụ bạn bấm vào liên kết nào) và quốc gia hoặc khu vực của bạn để biết người học đến từ những kênh nào. Cookie này không chứa thông tin nhận diện. Chúng tôi không dùng cookie quảng cáo."
         },
         "rights": {
           "title": "Quyền của bạn",

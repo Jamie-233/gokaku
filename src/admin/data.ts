@@ -6,7 +6,7 @@ import { EXAM_IDS, EXAMS, type ExamId } from "@/domain/exams";
 import type { Level, Section } from "@/domain/jlpt";
 import { isLanguageCode, type Explanations } from "@/i18n/languages";
 import { createServiceClient } from "@/server/admin";
-import { buildGrowthFunnel, buildOmikujiMetrics, cohortStart, type GrowthFunnel, type GrowthInput, type OmikujiMetrics } from "./growth";
+import { buildGrowthFunnel, buildOmikujiMetrics, buildSegmentFunnel, cohortStart, type AttributionRow, type SegmentRow, type GrowthFunnel, type GrowthInput, type OmikujiMetrics } from "./growth";
 import type { SocialQuestion } from "./social";
 import { activeScopes, signInProviders, type EntitlementRow } from "./view";
 
@@ -166,6 +166,8 @@ async function readAllPages<T>(
 
 export type GrowthOverview = {
   funnel: GrowthFunnel;
+  channels: SegmentRow[];
+  countries: SegmentRow[];
   omikuji: OmikujiMetrics;
 };
 
@@ -173,7 +175,7 @@ export async function loadGrowthOverview(now: Date): Promise<GrowthOverview | nu
   const service = createServiceClient();
   if (!service) return null;
   const since = cohortStart(now);
-  const [signups, attempts, mockSubmissions, purchases] = await Promise.all([
+  const [signups, attempts, mockSubmissions, purchases, attributions] = await Promise.all([
     readAllPages<GrowthInput["signups"][number]>((from, to) =>
       service.from("profiles").select("user_id, created_at").neq("role", "admin").gte("created_at", since).order("user_id").range(from, to),
     ),
@@ -186,9 +188,15 @@ export async function loadGrowthOverview(now: Date): Promise<GrowthOverview | nu
     readAllPages<GrowthInput["purchases"][number]>((from, to) =>
       service.from("entitlements").select("user_id").not("stripe_checkout_session_id", "is", null).gte("created_at", since).order("id").range(from, to),
     ),
+    readAllPages<AttributionRow>((from, to) =>
+      service.from("user_attributions").select("user_id, source, medium, country").gte("created_at", since).order("user_id").range(from, to),
+    ),
   ]);
+  const input = { signups, attempts, mockSubmissions, purchases };
   return {
-    funnel: buildGrowthFunnel({ signups, attempts, mockSubmissions, purchases }, now),
+    funnel: buildGrowthFunnel(input, now),
+    channels: buildSegmentFunnel(input, attributions, "channel"),
+    countries: buildSegmentFunnel(input, attributions, "country"),
     omikuji: buildOmikujiMetrics(attempts),
   };
 }

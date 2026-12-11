@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { loadGrowthOverview } from "@/admin/data";
-import { FUNNEL_STAGES, type StageCounts } from "@/admin/growth";
+import { FUNNEL_STAGES, type SegmentRow, type StageCounts } from "@/admin/growth";
 import { ADMIN_LOCALE, requireAdmin } from "@/admin/guard";
 import { AdminPage, Unavailable } from "@/components/admin/AdminParts";
 import { ATTEMPT_SOURCES } from "@/domain/attemptSource";
@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("title") };
 }
 
-const READ_KEYS = ["activated", "habit", "measured", "converted", "compare", "scope"] as const;
+const READ_KEYS = ["activated", "habit", "measured", "converted", "channels", "compare", "scope"] as const;
 
 function StageCells({ counts, empty }: { counts: StageCounts; empty: string }) {
   return FUNNEL_STAGES.map((stage) => (
@@ -26,12 +26,51 @@ function StageCells({ counts, empty }: { counts: StageCounts; empty: string }) {
   ));
 }
 
+type GrowthT = Awaited<ReturnType<typeof getTranslations<"admin.growth">>>;
+
+function SegmentTable({ kind, rows, t }: { kind: "channels" | "countries"; rows: SegmentRow[]; t: GrowthT }) {
+  return (
+    <section className="card flex flex-col gap-3 p-5">
+      <div className="flex flex-col gap-1">
+        <h2 className="font-bold text-[var(--text-primary)]">{t(`${kind}.title`)}</h2>
+        <p className="text-sm text-[var(--text-secondary)]">{t(`${kind}.intro`)}</p>
+      </div>
+      {rows.length === 0 ? (
+        <p className="text-sm text-[var(--text-muted)]">{t(`${kind}.empty`)}</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm tabular-nums">
+            <thead className="text-[var(--text-muted)]">
+              <tr>
+                <th className="px-3 py-2.5 text-start font-semibold whitespace-nowrap">{t(`${kind}.segment`)}</th>
+                {FUNNEL_STAGES.map((stage) => (
+                  <th key={stage} className="px-3 py-2.5 text-end font-semibold whitespace-nowrap">{t(`stages.${stage}`)}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.segment} className="border-t border-[var(--border-nav)]">
+                  <th className="px-3 py-2.5 text-start align-top font-semibold break-all">{row.segment}</th>
+                  <StageCells counts={row.counts} empty={t("noSignups")} />
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
+
 export default async function AdminGrowthPage() {
   await requireAdmin();
   const t = await getTranslations({ locale: ADMIN_LOCALE, namespace: "admin.growth" });
   const overview = await loadGrowthOverview(new Date());
   const funnel = overview?.funnel ?? null;
   const omikuji = overview?.omikuji ?? null;
+  const channels = overview?.channels ?? [];
+  const countries = overview?.countries ?? [];
   const currentWeek = funnel?.weeks.at(-1)?.weekStart;
   return (
     <AdminPage title={t("title")} intro={t("intro")}>
@@ -68,6 +107,8 @@ export default async function AdminGrowthPage() {
               </tbody>
             </table>
           </div>
+          <SegmentTable kind="channels" rows={channels} t={t} />
+          <SegmentTable kind="countries" rows={countries} t={t} />
           <section className="card flex flex-col gap-4 p-5">
             <div className="flex flex-col gap-1">
               <h2 className="font-bold text-[var(--text-primary)]">{t("omikuji.title")}</h2>

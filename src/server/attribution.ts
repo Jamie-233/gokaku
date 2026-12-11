@@ -1,0 +1,57 @@
+import { cookies } from "next/headers";
+import { after } from "next/server";
+import { ATTRIBUTION_COOKIE, decodeAttribution, type Attribution } from "@/analytics/attribution";
+import { captureServerEvent } from "@/analytics/posthog";
+import { createServiceClient } from "./admin";
+
+const NEW_USER_WINDOW_MS = 15 * 60 * 1000;
+
+export type SignedInUser = { id: string; created_at?: string | null };
+
+export async function readAttribution(): Promise<Attribution | null> {
+  const store = await cookies();
+  return decodeAttribution(store.get(ATTRIBUTION_COOKIE)?.value);
+}
+
+export function isNewUser(user: SignedInUser, now: Date): boolean {
+  if (!user.created_at) return false;
+  const created = Date.parse(user.created_at);
+  return !Number.isNaN(created) && now.getTime() - created < NEW_USER_WINDOW_MS;
+}
+
+export function attributionProperties(attribution: Attribution | null) {
+  return {
+    source: attribution?.source ?? "unknown",
+    medium: attribution?.medium,
+    campaign: attribution?.campaign,
+    landing: attribution?.landing,
+    country: attribution?.country,
+  };
+}
+
+export async function recordSignIn(user: SignedInUser, method: string): Promise<void> {
+  if (!isNewUser(user, new Date())) return;
+  const attribution = await readAttribution();
+  after(async () => {
+    const service = createServiceClient();
+    if (service) {
+      const { error } = await service.from("user_attributions").upsert(
+        {
+          user_id: user.id,
+          source: attribution?.source ?? "unknown",
+          medium: attribution?.medium ?? null,
+          campaign: attribution?.campaign ?? null,
+          content: attribution?.content ?? null,
+          term: attribution?.term ?? null,
+          referrer: attribution?.referrer ?? null,
+          landing_path: attribution?.landing ?? null,
+          country: attribution?.country ?? null,
+          first_seen_at: attribution?.at ?? null,
+        },
+        { onConflict: "user_id", ignoreDuplicates: true },
+      );
+      if (error) console.error(`attribution insert failed: ${error.code ?? "unknown"}`);
+    }
+    await captureServerEvent("signed_up", user.id, { method, ...attributionProperties(attribution) });
+  });
+}

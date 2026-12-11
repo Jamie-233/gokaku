@@ -239,3 +239,32 @@ export function createSupabaseWebhookStore(): StripeWebhookStore | null {
     fetchSubscriptionPeriodEnd: fetchStripeSubscriptionPeriodEnd,
   };
 }
+
+export type PurchaseAnalytics = {
+  userId: string;
+  properties: Record<string, string | number | null>;
+};
+
+export function purchaseAnalytics(event: StripeEvent): PurchaseAnalytics | null {
+  if (event.type !== "checkout.session.completed") return null;
+  const object = event.data.object;
+  const paymentStatus = asString(object.payment_status);
+  if (paymentStatus !== "paid" && paymentStatus !== "no_payment_required") return null;
+  const metadata = asRecord(object.metadata);
+  const userId = asString(metadata?.user_id) ?? asString(object.client_reference_id);
+  if (!userId) return null;
+  const amount = typeof object.amount_total === "number" ? object.amount_total : null;
+  return {
+    userId,
+    properties: {
+      scope: asString(metadata?.scope),
+      mode: asString(object.mode),
+      currency: asString(object.currency),
+      amount_minor: amount,
+      source: asString(metadata?.source) ?? "unknown",
+      medium: asString(metadata?.medium),
+      campaign: asString(metadata?.campaign),
+      country: asString(metadata?.country),
+    },
+  };
+}

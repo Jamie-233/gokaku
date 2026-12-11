@@ -3,6 +3,7 @@
 import { Check, Crown, Flame, Sparkles } from "lucide-react";
 import { useLocale, useTranslations, type Locale } from "next-intl";
 import { useState, useTransition } from "react";
+import { track } from "@/analytics/client";
 import { openBillingPortal, startCheckout } from "@/billing/actions";
 import { annualSavingsPercent, formatMoney, type DisplayPlan, type PlanTier } from "@/billing/plans";
 import { Link } from "@/i18n/navigation";
@@ -255,6 +256,7 @@ export function PricingGrid({
                 ) : !signedIn ? (
                   <Link
                     href={`/login?next=${encodeURIComponent(`${localizedPath(locale as Locale, "/pricing")}?plan=${plan.tier}`)}`}
+                    onClick={() => track("checkout_clicked", { plan: plan.tier, signed_in: false })}
                     className={`pressable pop flex h-13 w-full items-center justify-center rounded-2xl font-bold ${
                       isAnnual || isLifetime
                         ? "bg-brand-500 text-white"
@@ -267,7 +269,10 @@ export function PricingGrid({
                   <button
                     type="button"
                     disabled={isPending}
-                    onClick={() => launchCheckout(plan.priceId!)}
+                    onClick={() => {
+                      track("checkout_clicked", { plan: plan.tier, signed_in: true });
+                      launchCheckout(plan.priceId!);
+                    }}
                     className={`pressable pop flex h-13 w-full items-center justify-center rounded-2xl font-bold disabled:opacity-60 ${
                       isAnnual || isLifetime
                         ? "bg-brand-500 text-white"

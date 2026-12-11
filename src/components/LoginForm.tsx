@@ -4,6 +4,7 @@ import { Mail } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition, type FormEvent } from "react";
+import { track } from "@/analytics/client";
 import { sendCode, verifyCode, type AuthResult } from "@/auth/actions";
 import { CodeInput } from "./CodeInput";
 
@@ -34,6 +35,7 @@ export function LoginForm({ redirectTo }: { redirectTo?: string } = {}) {
     startTransition(async () => {
       const result = await sendCode(rawEmail);
       if (!result.ok) return setError(result.error);
+      track("login_started", { method: "email" });
       setCode("");
       setCooldown(RESEND_SECONDS);
       setStep({ kind: "code", email: String(rawEmail).trim().toLowerCase() });

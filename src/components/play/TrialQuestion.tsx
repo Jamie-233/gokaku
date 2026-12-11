@@ -3,6 +3,7 @@
 import { ArrowRight } from "lucide-react";
 import { useLocale, useTranslations, type Locale } from "next-intl";
 import { useState } from "react";
+import { track } from "@/analytics/client";
 import { Markup } from "@/components/Markup";
 import { ChoiceButton, type ChoiceState } from "@/components/practice/ChoiceButton";
 import type { SessionQuestion } from "@/components/practice/types";
@@ -34,6 +35,7 @@ export function TrialQuestion({ question, onAnswered }: { question: SessionQuest
       }
       onAnswered?.();
       setResult(graded);
+      track("trial_answered", { level: question.level, section: question.section, correct: graded.correct });
       try {
         recordProgress({
           questionId: question.id,

@@ -2,6 +2,8 @@
 
 import { ArrowRight, Flame, Lock, NotebookPen, RotateCcw, Undo2 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useEffect } from "react";
+import { track } from "@/analytics/client";
 import { ShareCardButton } from "@/components/ShareCardModal";
 import { Burst } from "@/components/fx/Burst";
 import { WasureArt } from "@/components/wasure/WasureArt";
@@ -58,6 +60,10 @@ export function SessionResults({
   const line = perfect ? wasure("allCorrect") : ratio >= 0.6 ? null : wasure("wrongAnswer");
   const headline = perfect ? t("perfect") : ratio >= 0.6 ? t("great") : t("keepGoing");
   const accuracy = total > 0 ? Math.round(ratio * 100) : 0;
+
+  useEffect(() => {
+    track("practice_completed", { answered: total, correct, locked: lockedCount });
+  }, [total, correct, lockedCount]);
   const shareData = {
     eyebrow: shareT("practiceLabel"),
     headline,

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { verifyStripeSignature } from "./stripe";
 import {
   processStripeEvent,
+  purchaseAnalytics,
   type CheckoutEntitlementUpdate,
   type StripeEvent,
   type StripeWebhookStore,
@@ -225,5 +226,37 @@ describe("processStripeEvent", () => {
       stripeCustomerId: "cus_999",
       stripeSubscriptionId: "sub_999",
     });
+  });
+});
+
+describe("purchaseAnalytics", () => {
+  const completed = (object: Record<string, unknown>) => ({ id: "evt_1", type: "checkout.session.completed", data: { object } });
+
+  it("describes a paid checkout with its acquisition source", () => {
+    expect(
+      purchaseAnalytics(
+        completed({
+          payment_status: "paid",
+          mode: "subscription",
+          currency: "usd",
+          amount_total: 799,
+          client_reference_id: "user-1",
+          metadata: { user_id: "user-1", scope: "exam:jlpt", source: "x", medium: "social" },
+        }),
+      ),
+    ).toEqual({
+      userId: "user-1",
+      properties: { scope: "exam:jlpt", mode: "subscription", currency: "usd", amount_minor: 799, source: "x", medium: "social", campaign: null, country: null },
+    });
+  });
+
+  it("ignores unpaid sessions and other events", () => {
+    expect(purchaseAnalytics(completed({ payment_status: "unpaid", metadata: { user_id: "user-1" } }))).toBeNull();
+    expect(purchaseAnalytics({ id: "evt_2", type: "invoice.paid", data: { object: {} } })).toBeNull();
+    expect(purchaseAnalytics(completed({ payment_status: "paid" }))).toBeNull();
+  });
+
+  it("marks checkouts without a recorded source as unknown", () => {
+    expect(purchaseAnalytics(completed({ payment_status: "paid", metadata: { user_id: "user-1" } }))?.properties.source).toBe("unknown");
   });
 });

@@ -81,36 +81,84 @@ function groupBy<T extends { user_id: string }>(rows: readonly T[]): Map<string,
   return groups;
 }
 
+export type AttributionRow = { user_id: string; source: string; medium: string | null; country: string | null };
+export type SegmentRow = { segment: string; counts: StageCounts };
+export type SegmentKind = "channel" | "country";
+
+type UserActivity = {
+  attempts: Map<string, AttemptRow[]>;
+  mocks: Map<string, MockSubmissionRow[]>;
+  buyers: Set<string>;
+};
+
+function activityOf(input: GrowthInput): UserActivity {
+  return {
+    attempts: groupBy(input.attempts),
+    mocks: groupBy(input.mockSubmissions),
+    buyers: new Set(input.purchases.map((row) => row.user_id)),
+  };
+}
+
+function reachedStages(userId: string, activity: UserActivity): Record<FunnelStage, boolean> {
+  const answeredAt = (activity.attempts.get(userId) ?? []).map((row) => Date.parse(row.answered_at));
+  const modes = new Set((activity.mocks.get(userId) ?? []).map((row) => row.mode));
+  return {
+    signups: true,
+    activated: answeredAt.length > 0,
+    habit: formedHabit(answeredAt),
+    measured: modes.size > 0,
+    measuredStudy: modes.has("study"),
+    measuredExam: modes.has("exam"),
+    converted: activity.buyers.has(userId),
+  };
+}
+
+function addReached(counts: StageCounts, reached: Record<FunnelStage, boolean>): void {
+  for (const stage of FUNNEL_STAGES) if (reached[stage]) counts[stage] += 1;
+}
+
 export function buildGrowthFunnel(input: GrowthInput, now: Date, count: number = GROWTH_WEEKS): GrowthFunnel {
   const weeks = cohortWeeks(now, count).map((weekStart) => ({ weekStart, counts: emptyCounts() }));
   const byWeek = new Map(weeks.map((week) => [week.weekStart, week.counts]));
-  const attempts = groupBy(input.attempts);
-  const mocks = groupBy(input.mockSubmissions);
-  const buyers = new Set(input.purchases.map((row) => row.user_id));
+  const activity = activityOf(input);
   const total = emptyCounts();
 
   for (const user of input.signups) {
     const counts = byWeek.get(jstWeekStart(user.created_at));
     if (!counts) continue;
-    const answeredAt = (attempts.get(user.user_id) ?? []).map((row) => Date.parse(row.answered_at));
-    const modes = new Set((mocks.get(user.user_id) ?? []).map((row) => row.mode));
-    const reached: Record<FunnelStage, boolean> = {
-      signups: true,
-      activated: answeredAt.length > 0,
-      habit: formedHabit(answeredAt),
-      measured: modes.size > 0,
-      measuredStudy: modes.has("study"),
-      measuredExam: modes.has("exam"),
-      converted: buyers.has(user.user_id),
-    };
-    for (const stage of FUNNEL_STAGES) {
-      if (!reached[stage]) continue;
-      counts[stage] += 1;
-      total[stage] += 1;
-    }
+    const reached = reachedStages(user.user_id, activity);
+    addReached(counts, reached);
+    addReached(total, reached);
   }
 
   return { weeks, total };
+}
+
+export function channelLabel(row: Pick<AttributionRow, "source" | "medium"> | undefined): string {
+  if (!row) return "unknown";
+  return row.medium ? `${row.source} / ${row.medium}` : row.source;
+}
+
+function segmentLabel(kind: SegmentKind, row: AttributionRow | undefined): string {
+  if (kind === "channel") return channelLabel(row);
+  return row?.country ?? "unknown";
+}
+
+export function buildSegmentFunnel(input: GrowthInput, attributions: readonly AttributionRow[], kind: SegmentKind): SegmentRow[] {
+  const activity = activityOf(input);
+  const byUser = new Map(attributions.map((row) => [row.user_id, row]));
+  const segments = new Map<string, StageCounts>();
+
+  for (const user of input.signups) {
+    const segment = segmentLabel(kind, byUser.get(user.user_id));
+    const counts = segments.get(segment) ?? emptyCounts();
+    segments.set(segment, counts);
+    addReached(counts, reachedStages(user.user_id, activity));
+  }
+
+  return [...segments.entries()]
+    .map(([segment, counts]) => ({ segment, counts }))
+    .sort((a, b) => b.counts.converted - a.counts.converted || b.counts.signups - a.counts.signups || a.segment.localeCompare(b.segment));
 }
 
 export function buildOmikujiMetrics(attempts: readonly AttemptRow[], minCompleted: number = 5): OmikujiMetrics {
