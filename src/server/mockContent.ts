@@ -2,8 +2,8 @@ import path from "node:path";
 import { cache } from "react";
 import type { Locale } from "next-intl";
 import { readWorkingSnapshot } from "@/content/snapshotFs";
-import type { Content } from "@/content/model";
-import { parseQuestionType, type QuestionType } from "@/content/questionTypes";
+import { jlptContent, type JlptContent } from "@/content/model";
+import { parseJlptQuestionType, type JlptQuestionType } from "@/content/questionTypes";
 import { validateContent } from "@/content/validate";
 import type { Level, Section } from "@/domain/jlpt";
 import { EXAM_STRUCTURE, totalMinutes, type ExamPartKey } from "@/domain/jlptExam";
@@ -81,7 +81,7 @@ export type MockResultDetail = {
 
 type InternalMockQuestion = MockQuestionItem & {
   transcript: string | null;
-  questionType: QuestionType | null;
+  questionType: JlptQuestionType | null;
   answer: number;
   explanations: Explanations;
 };
@@ -93,10 +93,10 @@ type InternalMock = {
   questions: InternalMockQuestion[];
 };
 
-const loadSampleContent = cache(async (): Promise<Content> => {
+const loadSampleContent = cache(async (): Promise<JlptContent> => {
   const { content, errors } = validateContent(await readWorkingSnapshot(path.join(process.cwd(), "samples")), null, null);
   if (errors.length > 0) throw new Error(`sample content is invalid: ${errors.length} errors`);
-  return content;
+  return jlptContent(content);
 });
 
 function groupIntoParts(level: Level, questions: readonly MockQuestionItem[]): MockPart[] {
@@ -188,7 +188,7 @@ async function loadInternalMockFromDb(level: Level, mockId: string): Promise<Int
       position: entry.position,
       id: q.id,
       section: q.section,
-      questionType: parseQuestionType(q.question_type),
+      questionType: parseJlptQuestionType(q.question_type),
       stem: q.stem ?? "",
       choices: q.choices,
       passage: passage?.body ?? null,

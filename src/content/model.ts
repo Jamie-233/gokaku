@@ -1,8 +1,16 @@
-import { LEVELS, SECTIONS, type Level, type Section } from "../domain/jlpt.ts";
+import { EXAMS, exampleContentId, isExamLevel, parseContentId, parseExamId, parseMockId, type ExamId } from "../domain/exams.ts";
+import { parseLevel, type Level, type Section } from "../domain/jlpt.ts";
 import { LANGUAGES, LANGUAGE_CODES, type Explanations, type LanguageCode } from "../i18n/languages.ts";
 import { parseCsv } from "./csv.ts";
 import { parseMarkup } from "./markup.ts";
-import { parseQuestionType, questionTypeAllows, type QuestionType } from "./questionTypes.ts";
+import {
+  QUESTION_TYPES,
+  parseQuestionType,
+  questionTypeBelongs,
+  questionTypeInComposition,
+  type JlptQuestionType,
+  type QuestionType,
+} from "./questionTypes.ts";
 
 export type ContentSnapshot = ReadonlyMap<string, string>;
 
@@ -46,11 +54,18 @@ export type ContentError = {
 
 export type Group = { id: string; order: number };
 
-export type Question = {
+type OtherExamId = Exclude<ExamId, "jlpt">;
+
+type QuestionPlacement =
+  | { exam: "jlpt"; level: Level; section: Section; questionType: JlptQuestionType }
+  | { exam: OtherExamId; level: string; section: string; questionType: QuestionType };
+
+type PassagePlacement = { exam: "jlpt"; level: Level; section: Section } | { exam: OtherExamId; level: string; section: string };
+
+type MockPlacement = { exam: "jlpt"; level: Level } | { exam: OtherExamId; level: string };
+
+export type Question = QuestionPlacement & {
   id: string;
-  level: Level;
-  section: Section;
-  questionType: QuestionType;
   group: Group | null;
   stem: string;
   choices: string[];
@@ -64,10 +79,8 @@ export type Question = {
   source: SourceLocation;
 };
 
-export type Passage = {
+export type Passage = PassagePlacement & {
   id: string;
-  level: Level;
-  section: Section;
   body: string | null;
   transcript: string | null;
   audioId: string | null;
@@ -76,19 +89,53 @@ export type Passage = {
   source: SourceLocation;
 };
 
-export type MockEntry = {
+export type MockEntry = MockPlacement & {
   mockId: string;
-  level: Level;
   position: number;
   questionId: string;
   source: SourceLocation;
 };
+
+export type JlptQuestion = Extract<Question, { exam: "jlpt" }>;
+export type JlptPassage = Extract<Passage, { exam: "jlpt" }>;
+export type JlptMockEntry = Extract<MockEntry, { exam: "jlpt" }>;
+
+export function isJlpt<T extends { exam: ExamId }>(item: T): item is Extract<T, { exam: "jlpt" }> {
+  return item.exam === "jlpt";
+}
+
+function placeQuestion(exam: ExamId, level: string, section: string, questionType: QuestionType): QuestionPlacement {
+  if (exam !== "jlpt") return { exam, level, section, questionType };
+  return { exam, level: parseLevel(level)!, section: section as Section, questionType: questionType as JlptQuestionType };
+}
+
+function placePassage(exam: ExamId, level: string, section: string): PassagePlacement {
+  return exam === "jlpt" ? { exam, level: parseLevel(level)!, section: section as Section } : { exam, level, section };
+}
+
+function placeMock(exam: ExamId, level: string): MockPlacement {
+  return exam === "jlpt" ? { exam, level: parseLevel(level)! } : { exam, level };
+}
 
 export type Content = {
   questions: Question[];
   passages: Passage[];
   mockEntries: MockEntry[];
 };
+
+export type JlptContent = {
+  questions: JlptQuestion[];
+  passages: JlptPassage[];
+  mockEntries: JlptMockEntry[];
+};
+
+export function jlptContent(content: Content): JlptContent {
+  return {
+    questions: content.questions.filter(isJlpt),
+    passages: content.passages.filter(isJlpt),
+    mockEntries: content.mockEntries.filter(isJlpt),
+  };
+}
 
 export type ExplanationColumn = `explanation_${LanguageCode}`;
 
@@ -142,27 +189,26 @@ const MOCK_COLUMNS: Columns<"mock_id" | "position" | "question_id"> = {
 
 const UNDERLINED_TYPES: ReadonlySet<QuestionType> = new Set(["kanji_reading", "orthography", "paraphrase", "usage"]);
 
-const SECTION_FILES = { voc: "VOC", gra: "GRA", rea: "REA", lis: "LIS" } as const satisfies Record<string, Section>;
+type Place = { exam: ExamId; level: string };
 
 type FileKind =
-  | { kind: "questions"; level: Level; section: Section }
-  | { kind: "passages"; level: Level }
-  | { kind: "mocks"; level: Level };
+  | (Place & { kind: "questions"; section: string })
+  | (Place & { kind: "passages" })
+  | (Place & { kind: "mocks" });
 
-const contentPathPattern = /^content\/jlpt\/(n[1-5])\/([a-z]+)\.csv$/;
+const contentPathPattern = /^content\/([a-z]+)\/([a-z0-9]+)\/([a-z]+)\.csv$/;
 
 function classifyFile(file: string): FileKind | null {
   const match = contentPathPattern.exec(file);
   if (!match) return null;
-  const level = LEVELS.find((candidate) => candidate === match[1]);
-  if (!level) return null;
-  const name = match[2];
-  if (name === "passages") return { kind: "passages", level };
-  if (name === "mocks") return { kind: "mocks", level };
-  if (Object.hasOwn(SECTION_FILES, name)) {
-    return { kind: "questions", level, section: SECTION_FILES[name as keyof typeof SECTION_FILES] };
-  }
-  return null;
+  const exam = parseExamId(match[1]);
+  if (!exam || !isExamLevel(exam, match[2])) return null;
+  const place = { exam, level: match[2] };
+  const name = match[3];
+  if (name === "passages") return { ...place, kind: "passages" };
+  if (name === "mocks") return { ...place, kind: "mocks" };
+  const section = name.toUpperCase();
+  return EXAMS[exam].sections.includes(section) ? { ...place, kind: "questions", section } : null;
 }
 
 type Row<Column extends string> = { values: Record<Column, string>; source: SourceLocation };
@@ -276,24 +322,36 @@ function readTable<Column extends string>(
   return rows;
 }
 
-function readQuestion(
-  row: Row<QuestionColumn>,
-  level: Level,
-  section: Section,
-  errors: ContentError[],
-): Question | null {
+function readQuestion(row: Row<QuestionColumn>, place: Place & { section: string }, errors: ContentError[]): Question | null {
+  const { exam, level, section } = place;
   const before = errors.length;
   const reader = new RowReader(row, errors);
   const id = reader.required("id");
-  if (id !== null && reader.check("id", /^N[1-5]-(VOC|GRA|REA|LIS)-[0-9]{4}$/.test(id), "id_format", "id must look like N3-VOC-0001")) {
-    reader.check("id", id.startsWith(`${level.toUpperCase()}-${section}-`), "id_location", `id must start with ${level.toUpperCase()}-${section}-`);
+  if (id !== null) {
+    const parsed = parseContentId(id);
+    const expected = exampleContentId(exam, level, section);
+    if (reader.check("id", parsed !== null && parsed.kind === "question", "id_format", `id must look like ${expected}`) && parsed) {
+      reader.check(
+        "id",
+        parsed.exam === exam && parsed.level === level && parsed.section === section,
+        "id_location",
+        `id must start with ${expected.slice(0, -"0001".length)}`,
+      );
+    }
   }
 
   const rawType = reader.required("question_type");
   let questionType: QuestionType | null = null;
   if (rawType !== null) {
     questionType = parseQuestionType(rawType);
-    reader.check("question_type", questionType !== null, "unknown_question_type", `unknown question_type ${rawType}`);
+    if (reader.check("question_type", questionType !== null, "unknown_question_type", `unknown question_type ${rawType}`) && questionType) {
+      reader.check(
+        "question_type",
+        questionTypeBelongs(questionType, exam, section),
+        "question_type_not_allowed",
+        `${questionType} is not a ${exam} ${section} question type`,
+      );
+    }
   }
 
   const groupId = reader.optional("group_id");
@@ -301,7 +359,9 @@ function readQuestion(
   if (groupId === null) {
     reader.check("group_order", reader.optional("group_order") === null, "invalid_value", "group_order needs group_id");
   }
-  if (section === "REA") reader.check("group_id", groupId !== null, "required", "reading questions need group_id");
+  if (questionType !== null && QUESTION_TYPES[questionType].grouped) {
+    reader.check("group_id", groupId !== null, "required", `${questionType} questions need group_id`);
+  }
 
   const stem = reader.text("stem", section !== "LIS") ?? "";
   if (questionType !== null && UNDERLINED_TYPES.has(questionType)) {
@@ -331,9 +391,9 @@ function readQuestion(
   if (questionType !== null && isActive === true) {
     reader.check(
       "question_type",
-      questionTypeAllows(questionType, level, section),
+      questionTypeInComposition(questionType, exam, level),
       "question_type_not_allowed",
-      `${questionType} is not part of the official ${level.toUpperCase()} ${section} composition; set is_active to false to keep it`,
+      `${questionType} is not part of the official ${EXAMS[exam].idPrefix(level)} ${section} composition; set is_active to false to keep it`,
     );
   }
   const rawTags = reader.optional("tags");
@@ -343,10 +403,8 @@ function readQuestion(
 
   if (errors.length > before) return null;
   return {
+    ...placeQuestion(exam, level, section, questionType!),
     id: id!,
-    level,
-    section,
-    questionType: questionType!,
     group: groupId === null ? null : { id: groupId, order: groupOrder! },
     stem,
     choices: filledChoices,
@@ -361,16 +419,18 @@ function readQuestion(
   };
 }
 
-function readPassage(row: Row<PassageColumn>, level: Level, errors: ContentError[]): Passage | null {
+function readPassage(row: Row<PassageColumn>, place: Place, errors: ContentError[]): Passage | null {
+  const { exam, level } = place;
   const before = errors.length;
   const reader = new RowReader(row, errors);
   const id = reader.required("id");
-  let section: Section | null = null;
+  let section: string | null = null;
   if (id !== null) {
-    const match = /^N[1-5]-(VOC|GRA|REA|LIS)-G[0-9]{3}$/.exec(id);
-    if (reader.check("id", match !== null, "id_format", "id must look like N3-REA-G001") && match) {
-      section = SECTIONS.find((candidate) => candidate === match[1]) ?? null;
-      reader.check("id", id.startsWith(`${level.toUpperCase()}-`), "id_location", `id must start with ${level.toUpperCase()}-`);
+    const parsed = parseContentId(id);
+    const expected = exampleContentId(exam, level, EXAMS[exam].sections[0], "G001");
+    if (reader.check("id", parsed !== null && parsed.kind === "passage", "id_format", `id must look like ${expected}`) && parsed) {
+      section = parsed.section;
+      reader.check("id", parsed.exam === exam && parsed.level === level, "id_location", `id must start with ${EXAMS[exam].idPrefix(level)}-`);
     }
   }
   const body = reader.text("body", section !== null && section !== "LIS");
@@ -380,9 +440,8 @@ function readPassage(row: Row<PassageColumn>, level: Level, errors: ContentError
 
   if (errors.length > before) return null;
   return {
+    ...placePassage(exam, level, section!),
     id: id!,
-    level,
-    section: section!,
     body,
     transcript,
     audioId,
@@ -392,18 +451,23 @@ function readPassage(row: Row<PassageColumn>, level: Level, errors: ContentError
   };
 }
 
-function readMockEntry(row: Row<(typeof MOCK_COLUMNS)["required"][number]>, level: Level, errors: ContentError[]): MockEntry | null {
+function readMockEntry(row: Row<(typeof MOCK_COLUMNS)["required"][number]>, place: Place, errors: ContentError[]): MockEntry | null {
+  const { exam, level } = place;
   const before = errors.length;
   const reader = new RowReader(row, errors);
   const mockId = reader.required("mock_id");
-  if (mockId !== null && reader.check("mock_id", /^n[1-5]-[0-9]{2}$/.test(mockId), "id_format", "mock_id must look like n3-01")) {
-    reader.check("mock_id", mockId.startsWith(`${level}-`), "id_location", `mock_id must start with ${level}-`);
+  if (mockId !== null) {
+    const owner = parseMockId(mockId);
+    const prefix = EXAMS[exam].mockPrefix(level);
+    if (reader.check("mock_id", owner !== null, "id_format", `mock_id must look like ${prefix}-01`) && owner) {
+      reader.check("mock_id", owner.exam === exam && owner.level === level, "id_location", `mock_id must start with ${prefix}-`);
+    }
   }
   const position = reader.positiveInteger("position", true);
   const questionId = reader.required("question_id");
 
   if (errors.length > before) return null;
-  return { mockId: mockId!, level, position: position!, questionId: questionId!, source: row.source };
+  return { ...placeMock(exam, level), mockId: mockId!, position: position!, questionId: questionId!, source: row.source };
 }
 
 export function loadContent(snapshot: ContentSnapshot): { content: Content; errors: ContentError[] } {
@@ -418,23 +482,23 @@ export function loadContent(snapshot: ContentSnapshot): { content: Content; erro
         row: null,
         column: null,
         code: "unknown_file",
-        message: "expected content/jlpt/{n5..n1}/{voc,gra,rea,lis,passages,mocks}.csv",
+        message: "expected content/{exam}/{level}/{section,passages,mocks}.csv with an exam, level and section from src/domain/exams.ts",
       });
       continue;
     }
     if (kind.kind === "questions") {
       for (const row of readTable(file, text, QUESTION_COLUMNS, errors)) {
-        const question = readQuestion(row, kind.level, kind.section, errors);
+        const question = readQuestion(row, kind, errors);
         if (question) content.questions.push(question);
       }
     } else if (kind.kind === "passages") {
       for (const row of readTable(file, text, PASSAGE_COLUMNS, errors)) {
-        const passage = readPassage(row, kind.level, errors);
+        const passage = readPassage(row, kind, errors);
         if (passage) content.passages.push(passage);
       }
     } else {
       for (const row of readTable(file, text, MOCK_COLUMNS, errors)) {
-        const entry = readMockEntry(row, kind.level, errors);
+        const entry = readMockEntry(row, kind, errors);
         if (entry) content.mockEntries.push(entry);
       }
     }

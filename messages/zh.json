@@ -483,7 +483,7 @@
         "failed": "导入失败，请稍后再试。",
         "noFiles": "请选择至少一个 .xlsx 或 .csv 文件。",
         "invalidLevel": "请选择级别。",
-        "unsupportedExam": "该考试的导入器尚未启用。",
+        "unsupportedExam": "Excel 导入目前只支持 JLPT，其他考试请上传 CSV。",
         "invalidWorkbook": "无法解析该 Excel 文件，请确认包含有效工作表和表头。",
         "unknownFile": "不支持的文件名：{file}",
         "duplicateFile": "同一个文件上传了两次：{file}",

@@ -1,7 +1,7 @@
 import type { Level } from "../domain/jlpt.ts";
-import type { QuestionType } from "./questionTypes.ts";
+import type { JlptQuestionType } from "./questionTypes.ts";
 
-export type BlueprintItem = { type: QuestionType; count: number };
+export type BlueprintItem = { type: JlptQuestionType; count: number };
 
 export const EXAM_BLUEPRINT_SOURCES = [
   {
@@ -117,7 +117,7 @@ export const EXAM_BLUEPRINT: Record<Level, readonly BlueprintItem[]> = {
   ],
 };
 
-export function blueprintCount(level: Level, type: QuestionType): number {
+export function blueprintCount(level: Level, type: JlptQuestionType): number {
   return EXAM_BLUEPRINT[level].find((item) => item.type === type)?.count ?? 0;
 }
 

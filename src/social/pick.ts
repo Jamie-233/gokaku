@@ -1,6 +1,6 @@
 import { audioObjectKey, parseAudioId } from "../audio/keys.ts";
 import { LEVELS, type Level } from "../domain/jlpt.ts";
-import type { Content, Passage, Question } from "../content/model.ts";
+import type { JlptContent, JlptPassage, JlptQuestion } from "../content/model.ts";
 import type { QuestionType } from "../content/questionTypes.ts";
 import { VIDEO_COPY } from "./copy.ts";
 
@@ -21,9 +21,9 @@ export const VIDEO_TYPES = ["quick_response", "verbal_expression"] as const sati
 
 export type VideoType = (typeof VIDEO_TYPES)[number];
 
-export type CardQuestion = Question & { questionType: CardType };
+export type CardQuestion = JlptQuestion & { questionType: CardType };
 
-export type VideoQuestion = Question & { questionType: VideoType };
+export type VideoQuestion = JlptQuestion & { questionType: VideoType };
 
 export type DailyListening = { question: VideoQuestion; audioKey: string; spokenPrompt: string | null };
 
@@ -70,11 +70,11 @@ function isOneOf<T extends string>(members: readonly T[], value: string): value 
 
 const ILLUSTRATION_PLACEHOLDER = /イラスト/;
 
-function dependsOnImage(question: Question): boolean {
+function dependsOnImage(question: JlptQuestion): boolean {
   return question.imageId !== null || ILLUSTRATION_PLACEHOLDER.test(question.stem);
 }
 
-function isPublic(question: Question, paidMockQuestions: ReadonlySet<string>): boolean {
+function isPublic(question: JlptQuestion, paidMockQuestions: ReadonlySet<string>): boolean {
   return (
     question.isActive &&
     question.isFree &&
@@ -84,11 +84,11 @@ function isPublic(question: Question, paidMockQuestions: ReadonlySet<string>): b
   );
 }
 
-function paidMockQuestionIds(content: Content): Set<string> {
+function paidMockQuestionIds(content: JlptContent): Set<string> {
   return new Set(content.mockEntries.filter((entry) => !entry.mockId.endsWith("-01")).map((entry) => entry.questionId));
 }
 
-export function cardCandidates(content: Content, level: Level): CardQuestion[] {
+export function cardCandidates(content: JlptContent, level: Level): CardQuestion[] {
   const paid = paidMockQuestionIds(content);
   return content.questions.filter(
     (question): question is CardQuestion =>
@@ -100,7 +100,7 @@ export function cardCandidates(content: Content, level: Level): CardQuestion[] {
   );
 }
 
-function listeningAudioId(question: Question, passage: Passage | undefined): string | null {
+function listeningAudioId(question: JlptQuestion, passage: JlptPassage | undefined): string | null {
   if (question.audioId) return question.audioId;
   if (!passage || !passage.isActive || passage.imageId !== null) return null;
   return passage.audioId ?? (passage.transcript ? passage.id : null);
@@ -116,7 +116,7 @@ export function firstSpokenLine(transcript: string): string | null {
   return line ?? null;
 }
 
-export function listeningCandidates(content: Content, levels: readonly Level[]): DailyListening[] {
+export function listeningCandidates(content: JlptContent, levels: readonly Level[]): DailyListening[] {
   const paid = paidMockQuestionIds(content);
   const passages = new Map(content.passages.map((passage) => [passage.id, passage]));
   return content.questions.flatMap((question) => {
@@ -136,7 +136,7 @@ function rotate<T>(items: readonly T[], step: number): T {
   return items[((step % items.length) + items.length) % items.length];
 }
 
-function pickCard(content: Content, level: Level, day: number): CardQuestion | null {
+function pickCard(content: JlptContent, level: Level, day: number): CardQuestion | null {
   const candidates = cardCandidates(content, level);
   const types = CARD_TYPES.filter((type) => candidates.some((question) => question.questionType === type));
   if (types.length === 0) return null;
@@ -162,14 +162,14 @@ export function pickListening(candidates: readonly DailyListening[], date: strin
   return rotate(pool, Math.floor(day / levelsWithAudio.length));
 }
 
-export function planDaily(content: Content, date: string, levels: readonly Level[] = LEVELS): DailyPlan {
+export function planDaily(content: JlptContent, date: string, levels: readonly Level[] = LEVELS): DailyPlan {
   const day = dayNumber(date);
   return { date, cards: levels.flatMap((level) => pickCard(content, level, day) ?? []) };
 }
 
 export const DAILY_QUESTION_LEVELS = ["n5", "n4", "n3"] as const satisfies readonly Level[];
 
-export function pickDailyQuestion(content: Content, date: string): CardQuestion | null {
+export function pickDailyQuestion(content: JlptContent, date: string): CardQuestion | null {
   const day = dayNumber(date);
   for (let offset = 0; offset < DAILY_QUESTION_LEVELS.length; offset += 1) {
     const card = pickCard(content, rotate(DAILY_QUESTION_LEVELS, day + offset), day);

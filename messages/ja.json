@@ -483,7 +483,7 @@
         "failed": "インポートに失敗しました。しばらくしてからお試しください。",
         "noFiles": ".xlsx または .csv ファイルを1つ以上選択してください。",
         "invalidLevel": "レベルを選択してください。",
-        "unsupportedExam": "この試験のインポートはまだ準備中です。",
+        "unsupportedExam": "Excel の取り込みは現在 JLPT のみ対応しています。ほかの試験は CSV をアップロードしてください。",
         "invalidWorkbook": "Excel ファイルを解析できませんでした。シート名と列を確認してください。",
         "unknownFile": "未対応のファイル名です：{file}",
         "duplicateFile": "同じファイルが重複しています：{file}",

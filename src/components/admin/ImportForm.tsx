@@ -22,9 +22,9 @@ import {
   type ImportReport,
   type StudyImportReport,
 } from "@/admin/actions";
-import { UPLOAD_FILE_NAMES } from "@/admin/upload";
+import { uploadFileNames } from "@/admin/upload";
 import { Markup } from "@/components/Markup";
-import { EXAM_IDS, EXAMS } from "@/domain/exams";
+import { EXAM_IDS, EXAMS, type ExamId } from "@/domain/exams";
 import { LEVELS } from "@/domain/jlpt";
 
 type Mode = "check" | "import";
@@ -63,6 +63,7 @@ export function ImportForm() {
   const t = useTranslations("admin.import");
   const examsT = useTranslations("play.exams");
   const [tab, setTab] = useState<Tab>("questions");
+  const [questionExam, setQuestionExam] = useState<ExamId>("jlpt");
 
   const questionFormRef = useRef<HTMLFormElement>(null);
   const [questionReport, setQuestionReport] = useState<ImportReport | null>(null);
@@ -169,9 +170,14 @@ export function ImportForm() {
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="flex flex-col gap-2">
                 <span className="text-sm font-semibold">{t("exam")}</span>
-                <select name="exam" defaultValue="jlpt" className="h-12 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-input)] px-4 font-semibold">
+                <select
+                  name="exam"
+                  value={questionExam}
+                  onChange={(event) => setQuestionExam(event.target.value as ExamId)}
+                  className="h-12 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-input)] px-4 font-semibold"
+                >
                   {EXAM_IDS.map((examId) => (
-                    <option key={examId} value={examId} disabled={EXAMS[examId].status !== "live"}>
+                    <option key={examId} value={examId}>
                       {examsT(examId)}
                     </option>
                   ))}
@@ -179,8 +185,13 @@ export function ImportForm() {
               </label>
               <label className="flex flex-col gap-2">
                 <span className="text-sm font-semibold">{t("level")}</span>
-                <select name="level" defaultValue="n2" className="h-12 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-input)] px-4 font-semibold">
-                  {LEVELS.map((level) => (
+                <select
+                  key={questionExam}
+                  name="level"
+                  defaultValue={questionExam === "jlpt" ? "n2" : EXAMS[questionExam].levels[0]}
+                  className="h-12 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-input)] px-4 font-semibold"
+                >
+                  {EXAMS[questionExam].levels.map((level) => (
                     <option key={level} value={level}>
                       {level.toUpperCase()}
                     </option>
@@ -203,7 +214,7 @@ export function ImportForm() {
                 />
               </span>
               <span className="text-xs text-[var(--text-muted)]">
-                {t("filesHint", { names: UPLOAD_FILE_NAMES.join(", ") })}
+                {t("filesHint", { names: uploadFileNames(questionExam).join(", ") })}
               </span>
             </label>
 

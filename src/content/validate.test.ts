@@ -235,3 +235,58 @@ describe("checkAssets", () => {
     expect(result.content.questions.find((q) => q.id === "N5-VOC-0002")?.tags).toEqual([]);
   });
 });
+
+const QUESTION_HEADER =
+  "id,question_type,group_id,group_order,stem,choice_1,choice_2,choice_3,choice_4,answer,explanation_vi,explanation_zh,explanation_en,audio_id,image_id,is_free,is_active";
+
+function questionRow(id: string, type: string, group = ""): string {
+  const groupOrder = group === "" ? "" : "1";
+  return `${id},${type},${group},${groupOrder},Choose the best answer.,alpha,beta,gamma,delta,2,giải thích,解析,explanation,,,true,true`;
+}
+
+function questionFile(...rows: string[]): string {
+  return [QUESTION_HEADER, ...rows, ""].join("\n");
+}
+
+function examCodes(files: Record<string, string>): ContentErrorCode[] {
+  return validateContent(new Map(Object.entries(files))).errors.map((error) => error.code);
+}
+
+describe("validateContent for exams beyond JLPT", () => {
+  it("reads IT Passport and TOEIC questions and keeps their exam and level", () => {
+    const { content, errors } = validateContent(
+      new Map([
+        ["content/itpassport/all/str.csv", questionFile(questionRow("ITPASS-STR-0001", "itpassport_strategy"))],
+        ["content/toeic/all/rea.csv", questionFile(questionRow("TOEIC-REA-0001", "toeic_incomplete_sentences"))],
+      ]),
+    );
+    expect(errors).toEqual([]);
+    expect(content.questions.map(({ id, exam, level, section }) => ({ id, exam, level, section }))).toEqual([
+      { id: "ITPASS-STR-0001", exam: "itpassport", level: "all", section: "STR" },
+      { id: "TOEIC-REA-0001", exam: "toeic", level: "all", section: "REA" },
+    ]);
+  });
+
+  it.each<[string, Record<string, string>, ContentErrorCode]>([
+    ["an id filed under another section", { "content/itpassport/all/mgt.csv": questionFile(questionRow("ITPASS-STR-0001", "itpassport_management")) }, "id_location"],
+    ["a question type from another section", { "content/itpassport/all/mgt.csv": questionFile(questionRow("ITPASS-MGT-0001", "itpassport_strategy")) }, "question_type_not_allowed"],
+    ["a JLPT question type in a TOEIC file", { "content/toeic/all/rea.csv": questionFile(questionRow("TOEIC-REA-0001", "grammar_form")) }, "question_type_not_allowed"],
+    ["a grouped TOEIC part without its passage", { "content/toeic/all/rea.csv": questionFile(questionRow("TOEIC-REA-0001", "toeic_text_completion")) }, "required"],
+    ["an Eiken question before its types are registered", { "content/eiken/pre2plus/rea.csv": questionFile(questionRow("EIKEN-PRE2PLUS-REA-0001", "toeic_incomplete_sentences")) }, "question_type_not_allowed"],
+    ["a level the exam does not have", { "content/toeic/n5/rea.csv": questionFile(questionRow("TOEIC-REA-0001", "toeic_incomplete_sentences")) }, "unknown_file"],
+    ["a section the exam does not have", { "content/toeic/all/voc.csv": questionFile(questionRow("TOEIC-VOC-0001", "toeic_incomplete_sentences")) }, "unknown_file"],
+    ["a JLPT-style id in a TOEIC file", { "content/toeic/all/rea.csv": questionFile(questionRow("N5-REA-0001", "toeic_incomplete_sentences")) }, "id_location"],
+    ["a mock id from another exam", { "content/toeic/all/rea.csv": questionFile(questionRow("TOEIC-REA-0001", "toeic_incomplete_sentences")), "content/toeic/all/mocks.csv": "mock_id,position,question_id\nitpassport-01,1,TOEIC-REA-0001\n" }, "id_location"],
+  ])("rejects %s", (_name, files, code) => {
+    expect(examCodes(files)).toContain(code);
+  });
+
+  it("accepts a TOEIC mock without checking it against the JLPT composition", () => {
+    expect(
+      examCodes({
+        "content/toeic/all/rea.csv": questionFile(questionRow("TOEIC-REA-0001", "toeic_incomplete_sentences")),
+        "content/toeic/all/mocks.csv": "mock_id,position,question_id\ntoeic-01,1,TOEIC-REA-0001\n",
+      }),
+    ).toEqual([]);
+  });
+});

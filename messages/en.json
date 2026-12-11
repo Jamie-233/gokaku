@@ -483,7 +483,7 @@
         "failed": "The import failed. Please try again later.",
         "noFiles": "Choose at least one .xlsx or .csv file.",
         "invalidLevel": "Choose a level.",
-        "unsupportedExam": "Importer for this exam is not enabled yet.",
+        "unsupportedExam": "Excel import supports JLPT only for now. Upload CSV files for other exams.",
         "invalidWorkbook": "Could not parse the Excel workbook. Ensure it has valid sheets and columns.",
         "unknownFile": "Unsupported file name: {file}",
         "duplicateFile": "The same file was uploaded twice: {file}",

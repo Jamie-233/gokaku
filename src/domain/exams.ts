@@ -59,3 +59,46 @@ export const EXAMS: Record<ExamId, ExamDefinition> = {
 export function parseExamId(value: string): ExamId | null {
   return (EXAM_IDS as readonly string[]).includes(value) ? (value as ExamId) : null;
 }
+
+export type ExamLevel = { exam: ExamId; level: string };
+
+export type ContentIdKind = "question" | "passage" | "word" | "grammar";
+
+export type ContentId = ExamLevel & { kind: ContentIdKind; section: string | null };
+
+const examLevelByIdPrefix = new Map<string, ExamLevel>(
+  EXAM_IDS.flatMap((exam) => EXAMS[exam].levels.map((level) => [EXAMS[exam].idPrefix(level), { exam, level }] as const)),
+);
+
+const examLevelByMockPrefix = new Map<string, ExamLevel>(
+  EXAM_IDS.flatMap((exam) => EXAMS[exam].levels.map((level) => [EXAMS[exam].mockPrefix(level), { exam, level }] as const)),
+);
+
+const contentIdPattern = /^(.+)-([A-Z]{3,4})-([0-9]{4}|G[0-9]{3})$/;
+const mockIdPattern = /^(.+)-([0-9]{2})$/;
+
+export function isExamLevel(exam: ExamId, level: string): boolean {
+  return EXAMS[exam].levels.includes(level);
+}
+
+export function parseContentId(id: string): ContentId | null {
+  const match = contentIdPattern.exec(id);
+  if (!match) return null;
+  const owner = examLevelByIdPrefix.get(match[1]);
+  if (!owner) return null;
+  const [, , code, number] = match;
+  if (code === "WORD" || code === "GRAM") {
+    return number.startsWith("G") ? null : { ...owner, kind: code === "WORD" ? "word" : "grammar", section: null };
+  }
+  if (!EXAMS[owner.exam].sections.includes(code)) return null;
+  return { ...owner, kind: number.startsWith("G") ? "passage" : "question", section: code };
+}
+
+export function parseMockId(id: string): ExamLevel | null {
+  const match = mockIdPattern.exec(id);
+  return match ? (examLevelByMockPrefix.get(match[1]) ?? null) : null;
+}
+
+export function exampleContentId(exam: ExamId, level: string, section: string, number = "0001"): string {
+  return `${EXAMS[exam].idPrefix(level)}-${section}-${number}`;
+}

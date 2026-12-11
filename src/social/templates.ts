@@ -1,5 +1,5 @@
 import { parseMarkup, type MarkupNode } from "../content/markup.ts";
-import type { Question } from "../content/model.ts";
+import type { JlptQuestion } from "../content/model.ts";
 import { QUESTION_TYPES } from "../content/questionTypes.ts";
 import { LANGUAGES, pickExplanation, type LanguageCode } from "../i18n/languages.ts";
 import { CHOICE_LABELS, oneLine } from "./captions.ts";
@@ -174,7 +174,7 @@ function page(size: { width: number; height: number }, padding: number, body: st
   return `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><link rel="stylesheet" href="${FONT_STYLESHEET}"><style>:root{--w:${size.width}px;--h:${size.height}px;--pad:${padding}px}${STYLE}</style></head><body>${body}<script>${FIT_SCRIPT}</script></body></html>`;
 }
 
-function header(question: Question, date: string | null): string {
+function header(question: JlptQuestion, date: string | null): string {
   const dateHtml = date ? `<span class="date">${escapeHtml(date)}</span>` : "";
   return `<header><span class="pill level">JLPT ${question.level.toUpperCase()}</span><span class="pill type" lang="ja">${escapeHtml(
     QUESTION_TYPES[question.questionType].name,
@@ -188,7 +188,7 @@ function footer(brand: Brand, style: CardStyle, tagline: string): string {
   return `<footer>${brand.markSvg}<span>gokaku<span class="me">.me</span></span><span class="tagline" lang="${style.language}">${escapeHtml(tagline)}</span></footer>`;
 }
 
-function choicesHtml(question: Question, reveal: { language: CardLanguage } | null): string {
+function choicesHtml(question: JlptQuestion, reveal: { language: CardLanguage } | null): string {
   const items = question.choices
     .map((choice, index) => {
       const correct = index === question.answer - 1;
@@ -200,7 +200,7 @@ function choicesHtml(question: Question, reveal: { language: CardLanguage } | nu
   return `<ol class="choices">${items}</ol>`;
 }
 
-function explanationLine(question: Question, language: CardLanguage): { language: LanguageCode; text: string } | null {
+function explanationLine(question: JlptQuestion, language: CardLanguage): { language: LanguageCode; text: string } | null {
   const picked = pickExplanation(question.explanations, language);
   return picked ? { language: picked.language, text: oneLine(picked.text, 150) } : null;
 }

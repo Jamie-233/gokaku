@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { chromium, type Page } from "@playwright/test";
-import { loadContent } from "../src/content/model.ts";
+import { jlptContent, loadContent } from "../src/content/model.ts";
 import { readWorkingSnapshot } from "../src/content/snapshotFs.ts";
 import { LEVELS, parseLevel } from "../src/domain/jlpt.ts";
 import { readR2SignConfig, signR2GetUrl } from "../src/server/r2Sign.ts";
@@ -66,7 +66,8 @@ const outRoot = resolve(root, values.out);
 const outDir = join(outRoot, date);
 const secondsCachePath = join(outRoot, AUDIO_SECONDS_CACHE_FILE);
 
-const { content, errors } = loadContent(await readWorkingSnapshot(root));
+const { content: loadedContent, errors } = loadContent(await readWorkingSnapshot(root));
+const content = jlptContent(loadedContent);
 if (errors.length > 0) fail(`content has ${errors.length} errors; run pnpm validate:content`);
 
 const plan = planDaily(content, date, levels);

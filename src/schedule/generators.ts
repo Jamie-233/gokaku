@@ -1,4 +1,4 @@
-import type { Content } from "../content/model.ts";
+import type { JlptContent } from "../content/model.ts";
 import { LEVELS, type Level } from "../domain/jlpt.ts";
 import { cardCaptions, videoCaptions } from "../social/captions.ts";
 import { cardCandidates, listeningCandidates, pickDailyQuestion, pickListening, type CardQuestion } from "../social/pick.ts";
@@ -10,7 +10,7 @@ export type GeneratedDraft = {
   payload: TaskPayload;
 };
 
-function listeningBlocks(content: Content, dateYmd: string): PlatformContentBlock[] {
+function listeningBlocks(content: JlptContent, dateYmd: string): PlatformContentBlock[] {
   const listening = pickListening(listeningCandidates(content, LEVELS), dateYmd);
   if (!listening) return [];
   return videoCaptions(listening.question).map((caption) => ({
@@ -22,7 +22,7 @@ function listeningBlocks(content: Content, dateYmd: string): PlatformContentBloc
   }));
 }
 
-function draftFromCard(content: Content, dateYmd: string, card: CardQuestion): GeneratedDraft {
+function draftFromCard(content: JlptContent, dateYmd: string, card: CardQuestion): GeneratedDraft {
   const cardBlocks: PlatformContentBlock[] = cardCaptions(card).map((caption) => ({
     platform: caption.platform,
     language: caption.language,
@@ -42,14 +42,14 @@ function draftFromCard(content: Content, dateYmd: string, card: CardQuestion): G
   };
 }
 
-export function buildDailyQuestionDraft(content: Content, dateYmd: string): GeneratedDraft {
+export function buildDailyQuestionDraft(content: JlptContent, dateYmd: string): GeneratedDraft {
   const card = pickDailyQuestion(content, dateYmd);
   if (!card) return { title: `每日一题 ${dateYmd}`, questionId: null, payload: { blocks: [] } };
   return draftFromCard(content, dateYmd, card);
 }
 
 export function buildSwappedDailyQuestionDraft(
-  content: Content,
+  content: JlptContent,
   dateYmd: string,
   level: Level,
   exclude: ReadonlySet<string>,

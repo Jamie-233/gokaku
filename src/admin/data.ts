@@ -1,5 +1,6 @@
 import path from "node:path";
 import { readWorkingSnapshot } from "@/content/snapshotFs";
+import { jlptContent } from "@/content/model";
 import { validateContent } from "@/content/validate";
 import { LEVELS, SECTIONS, type Level, type Section } from "@/domain/jlpt";
 import { isLanguageCode, type Explanations } from "@/i18n/languages";
@@ -313,8 +314,9 @@ export async function loadSocialQuestions(): Promise<SocialQuestion[]> {
   }
 
   const { content } = validateContent(await readWorkingSnapshot(path.join(process.cwd(), "samples")), null, null);
-  const passages = new Map(content.passages.map((p) => [p.id, p]));
-  return content.questions
+  const sample = jlptContent(content);
+  const passages = new Map(sample.passages.map((p) => [p.id, p]));
+  return sample.questions
     .filter((q) => q.isActive)
     .slice(0, 100)
     .map((q) => ({

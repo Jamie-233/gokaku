@@ -483,7 +483,7 @@
         "failed": "Nhập thất bại. Vui lòng thử lại sau.",
         "noFiles": "Hãy chọn ít nhất một tệp .xlsx hoặc .csv.",
         "invalidLevel": "Hãy chọn cấp độ.",
-        "unsupportedExam": "Trình nhập cho kỳ thi này chưa mở.",
+        "unsupportedExam": "Hiện chỉ JLPT hỗ trợ nhập Excel. Với các kỳ thi khác, hãy tải lên tệp CSV.",
         "invalidWorkbook": "Không đọc được tệp Excel. Hãy kiểm tra lại tên sheet và tiêu đề cột.",
         "unknownFile": "Tên tệp không được hỗ trợ: {file}",
         "duplicateFile": "Cùng một tệp được tải lên hai lần: {file}",
