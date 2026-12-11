@@ -1,6 +1,6 @@
 # 题目数据格式
 
-题目源文件是 UTF-8 CSV（带表头，逗号分隔，含逗号或换行的字段用双引号包住）。每个考试级别一个目录：
+题目源文件是 UTF-8 CSV（带表头，逗号分隔，含逗号或换行的字段用双引号包住）。每个考试的每个级别一个目录 `content/{exam}/{level}/`，题目文件按 SECTION 的小写命名。考试、级别、SECTION 和 ID 前缀以 `src/domain/exams.ts` 为准，没有级别的考试用 `all`。JLPT 的目录如下：
 
 ```
 content/jlpt/n3/
@@ -11,6 +11,16 @@ content/jlpt/n3/
   passages.csv   读解文章和听力音频组
   mocks.csv      模拟考试的组卷
 ```
+
+其他考试的目录：
+
+```
+content/itpassport/all/   str.csv  mgt.csv  tec.csv  passages.csv  mocks.csv
+content/toeic/all/        lis.csv  rea.csv  passages.csv  mocks.csv
+content/eiken/{3,pre2,pre2plus,2,pre1,1}/   rea.csv  lis.csv  wri.csv  passages.csv  mocks.csv
+```
+
+ID 格式见 `AGENTS.md`（例如 `ITPASS-STR-0001`、`TOEIC-REA-G001`、`toeic-01`）。
 
 `content/` 只放原创题（站长编写，或 Claude 起草并经站长审核）。开发用的示例题放在 `tests/fixtures/content/`，不会导入生产库。
 
@@ -90,17 +100,36 @@ content/jlpt/n3/
 
 数字是一套考试中该题型的小题数（官方"小問数の目安"），空格表示该级别不考这个题型。数据和出处在 `src/content/examBlueprint.ts`，规则见 `docs/CONTENT_RULES.md`。某级别不考的题型只能出现在 `is_active = false` 的题里。
 
+### 其他考试的题型
+
+| 代码 | 名称 | 考试 | SECTION | 需要 `group_id` |
+| --- | --- | --- | --- | --- |
+| `toeic_photographs` | Part 1 Photographs | TOEIC | LIS | 否 |
+| `toeic_question_response` | Part 2 Question-Response | TOEIC | LIS | 否 |
+| `toeic_conversations` | Part 3 Conversations | TOEIC | LIS | 是 |
+| `toeic_talks` | Part 4 Talks | TOEIC | LIS | 是 |
+| `toeic_incomplete_sentences` | Part 5 Incomplete Sentences | TOEIC | REA | 否 |
+| `toeic_text_completion` | Part 6 Text Completion | TOEIC | REA | 是 |
+| `toeic_single_passages` | Part 7 Single Passages | TOEIC | REA | 是 |
+| `toeic_multiple_passages` | Part 7 Multiple Passages | TOEIC | REA | 是 |
+| `itpassport_strategy` | ストラテジ系 | IT Passport | STR | 否 |
+| `itpassport_management` | マネジメント系 | IT Passport | MGT | 否 |
+| `itpassport_technology` | テクノロジ系 | IT Passport | TEC | 否 |
+
+TOEIC 的题型对应官方 Part 1–7，IT Passport 全部为四选一，按分野区分。英検各级的题型还没有登记，在登记之前英検的题目无法通过校验。官方结构和出处见 `docs/MULTI_EXAM_PLAN.md`。只有 JLPT 的模拟考试按官方题型构成校验题数和顺序。
+
 ## 校验规则（`pnpm validate:content`）
 
 - 表头包含所有必需列，没有未知列或重复列；列的顺序不限。必填字段非空。
-- `id` 格式正确，与文件所在级别和 SECTION 一致，在整个 `content/` 中唯一。
-- `question_type` 存在于题型表；`is_active = true` 的题，题型必须属于该级别和该 SECTION 的官方构成。
+- `id` 格式正确，与文件所在考试、级别和 SECTION 一致，在整个 `content/` 中唯一。
+- `question_type` 存在于题型表，且属于该考试和该 SECTION；JLPT 中 `is_active = true` 的题，题型还必须属于该级别的官方构成。
+- 需要 `group_id` 的题型（JLPT 的读解，TOEIC 的 Part 3、4、6、7）必须填写 `group_id`。
 - `answer` 在 1～4，且对应的选项非空。
 - `group_id` 指向存在的 passage，同组 `group_order` 不重复。
 - `is_free`、`is_active` 只能是 `true` / `false`。
 - 标记成对闭合。
 - `mocks.csv` 引用的题目存在且属于同一级别，`position` 连续且不重复。
-- 每套模拟考试与官方构成完全一致：题目都是 `is_active = true`，每个题型的题数等于题型表中的数字，按官方大问顺序排列；同一组（文章或音频组）的题全部收录、连续且按 `group_order` 排列；同一级别的两套模拟考试不共用题目。
+- JLPT 的每套模拟考试与官方构成完全一致：题目都是 `is_active = true`，每个题型的题数等于题型表中的数字，按官方大问顺序排列；同一组（文章或音频组）的题全部收录、连续且按 `group_order` 排列；同一级别的两套模拟考试不共用题目。
 - 引用的 `audio_id`、`image_id` 在 R2 中存在（需要 R2 凭证。本地没有凭证时跳过这一项并给出提示，CI 中必须检查）。
 - 已经导入过的 `id` 不能从 CSV 中消失（需要 `is_active = false` 而不是删行）。CI 对比 `main` 上的 CSV 检查。
 - `mocks.csv` 由 `pnpm build:mocks` 生成，导入时每套模拟考试整体替换（一次事务）。从 `mocks.csv` 中拿掉的模拟考试要在同一个 PR 里写 migration 把 `mocks.is_active` 设为 `false`。

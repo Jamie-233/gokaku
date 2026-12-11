@@ -1,5 +1,5 @@
 import { parseMarkup, type MarkupNode } from "../content/markup.ts";
-import type { Question } from "../content/model.ts";
+import type { JlptQuestion } from "../content/model.ts";
 import type { CardLanguage } from "./files.ts";
 import type { CardQuestion } from "./pick.ts";
 
@@ -30,15 +30,15 @@ function kanjiOf(text: string): Set<string> {
   return new Set(text.match(/\p{Script=Han}/gu) ?? []);
 }
 
-function answerText(question: Question): string {
+function answerText(question: JlptQuestion): string {
   return markupText(question.choices[question.answer - 1]).all;
 }
 
-function wrongChoices(question: Question): string[] {
+function wrongChoices(question: JlptQuestion): string[] {
   return question.choices.filter((_, index) => index !== question.answer - 1).map((choice) => markupText(choice).all);
 }
 
-function anyWrongChoiceShares(question: Question, kanji: ReadonlySet<string>): boolean {
+function anyWrongChoiceShares(question: JlptQuestion, kanji: ReadonlySet<string>): boolean {
   return wrongChoices(question).some((choice) => [...kanjiOf(choice)].some((character) => kanji.has(character)));
 }
 
@@ -53,7 +53,7 @@ function readingSkeleton(reading: string): string {
     .replace(/[ーうい]/g, "");
 }
 
-function turnsOnSoundDetails(question: Question): boolean {
+function turnsOnSoundDetails(question: JlptQuestion): boolean {
   const answer = readingSkeleton(answerText(question));
   return wrongChoices(question).some((choice) => readingSkeleton(choice) === answer);
 }
@@ -69,13 +69,13 @@ const AFFIX_EXAMPLES = [
   { affix: "放題", word: "食べ放題" },
 ] as const;
 
-function affixExamples(question: Question): [string, string] {
+function affixExamples(question: JlptQuestion): [string, string] {
   const choices = new Set(question.choices.map((choice) => markupText(choice).all));
   const [first, second] = AFFIX_EXAMPLES.filter((example) => !choices.has(example.affix)).map((example) => example.word);
   return [first, second];
 }
 
-function wordFormationTip(question: Question): TipText {
+function wordFormationTip(question: JlptQuestion): TipText {
   const [first, second] = affixExamples(question);
   return {
     en: `Learn prefixes and suffixes as sets with two or three example words each, such as ${first} and ${second}.`,

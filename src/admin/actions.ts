@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { audioObjectKey, parseAudioId } from "@/audio/keys";
 import { MANUAL_AUDIO_METADATA } from "@/audio/targets";
 import { parseScope } from "@/domain/access";
-import { parseExamId } from "@/domain/exams";
+import { isExamLevel, parseExamId } from "@/domain/exams";
 import { parseLevel, parseSection } from "@/domain/jlpt";
 import { normalizePracticeMixConfig, type PracticeMixConfig } from "@/practice/mixMode";
 import { planImport, runImport, supabaseImportWriter, type ImportStep, type ImportTable } from "@/content/importPlan";
@@ -67,21 +67,22 @@ export async function importContent(formData: FormData): Promise<ImportReport> {
 
   const rawExam = formData.get("exam");
   const exam = rawExam ? parseExamId(String(rawExam)) : "jlpt";
-  if (exam !== "jlpt") return { ok: false, reason: "unsupportedExam" };
+  if (!exam) return { ok: false, reason: "unsupportedExam" };
 
   const rawFiles = formData
     .getAll("files")
     .filter((value): value is File => value instanceof File && value.size > 0);
   if (rawFiles.length === 0) return { ok: false, reason: "noFiles" };
 
-  const level = parseLevel(String(formData.get("level") ?? ""));
+  const rawLevel = String(formData.get("level") ?? "");
   const xlsxFile = rawFiles.find((file) => file.name.toLowerCase().endsWith(".xlsx"));
+  if (xlsxFile && exam !== "jlpt") return { ok: false, reason: "unsupportedExam" };
 
   let snapshot: ReadonlyMap<string, string>;
   if (xlsxFile) {
     try {
       const sheets = parseXlsx(await xlsxFile.arrayBuffer());
-      const converted = convertWorkbookToSnapshot(sheets, level);
+      const converted = convertWorkbookToSnapshot(sheets, parseLevel(rawLevel));
       if (!converted.ok) {
         return { ok: false, reason: "invalid", total: 1, errors: [converted.error] };
       }
@@ -90,9 +91,9 @@ export async function importContent(formData: FormData): Promise<ImportReport> {
       return { ok: false, reason: "invalidWorkbook" };
     }
   } else {
-    if (!level) return { ok: false, reason: "invalidLevel" };
+    if (!isExamLevel(exam, rawLevel)) return { ok: false, reason: "invalidLevel" };
     const files = await Promise.all(rawFiles.map(async (file) => ({ name: file.name, text: await file.text() })));
-    const upload = uploadSnapshot(level, files);
+    const upload = uploadSnapshot({ exam, level: rawLevel }, files);
     if (!upload.ok) {
       return upload.error === "noFiles"
         ? { ok: false, reason: "noFiles" }

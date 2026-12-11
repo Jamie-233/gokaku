@@ -74,7 +74,7 @@ function inferLevel(rawLevel: string, id: string, fallback: Level | null): Level
 }
 
 function inferSection(id: string, type: QuestionType | null): Section | null {
-  if (type) return QUESTION_TYPES[type].section;
+  if (type) return parseSection(QUESTION_TYPES[type].section);
   const match = /^N[1-5]-(VOC|GRA|REA|LIS)-/i.exec(id.trim());
   return match ? parseSection(match[1].toUpperCase()) : null;
 }

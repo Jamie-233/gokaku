@@ -1,5 +1,5 @@
 import type { Content, ContentError, ContentSnapshot } from "./model.ts";
-import { loadContent } from "./model.ts";
+import { jlptContent, loadContent } from "./model.ts";
 import { audioObjectKey, parseAudioId } from "../audio/keys.ts";
 import { listeningSegments, readingSegments } from "../audio/script.ts";
 import { EXAM_BLUEPRINT } from "./examBlueprint.ts";
@@ -41,7 +41,7 @@ function crossCheck(content: Content): ContentError[] {
 
   for (const passage of content.passages) {
     if (!passage.isActive) continue;
-    const script = passage.transcript !== null ? listeningSegments(passage.transcript, passage.level) : passage.body !== null ? readingSegments(passage.body) : null;
+    const script = passage.transcript !== null && passage.exam === "jlpt" ? listeningSegments(passage.transcript, passage.level) : passage.body !== null ? readingSegments(passage.body) : null;
     if (script !== null && !script.ok) {
       errors.push({
         ...passage.source,
@@ -173,7 +173,7 @@ export function validateContent(
 ): { content: Content; errors: ContentError[] } {
   const { content, errors } = loadContent(snapshot);
   if (errors.length > 0) return { content, errors };
-  const allErrors = [...crossCheck(content), ...(blueprint === null ? [] : checkMockComposition(content, blueprint))];
+  const allErrors = [...crossCheck(content), ...(blueprint === null ? [] : checkMockComposition(jlptContent(content), blueprint))];
   if (baseSnapshot) {
     allErrors.push(...baseCheck(content, loadContent(baseSnapshot).content));
   }

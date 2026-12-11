@@ -1,6 +1,6 @@
 import type { Level } from "../domain/jlpt.ts";
 import { EXAM_BLUEPRINT, type BlueprintItem } from "./examBlueprint.ts";
-import type { Content, ContentError, Question } from "./model.ts";
+import type { JlptContent, ContentError, JlptQuestion } from "./model.ts";
 import type { QuestionType } from "./questionTypes.ts";
 
 export type Blueprint = Record<Level, readonly BlueprintItem[]>;
@@ -11,9 +11,9 @@ function byId(a: { id: string }, b: { id: string }): number {
   return a.id.localeCompare(b.id);
 }
 
-export function mockUnits(content: Content, level: Level): Map<QuestionType, MockUnit[]> {
-  const groups = new Map<string, Question[]>();
-  const units: { key: string; type: QuestionType; questions: Question[] }[] = [];
+export function mockUnits(content: JlptContent, level: Level): Map<QuestionType, MockUnit[]> {
+  const groups = new Map<string, JlptQuestion[]>();
+  const units: { key: string; type: QuestionType; questions: JlptQuestion[] }[] = [];
   for (const question of [...content.questions].sort(byId)) {
     if (question.level !== level || !question.isActive) continue;
     if (question.group === null) {
@@ -66,7 +66,7 @@ export type MockAssembly = {
   unfit: QuestionType[];
 };
 
-export function assembleMocks(content: Content, level: Level, sets: number, blueprint: Blueprint = EXAM_BLUEPRINT): MockAssembly {
+export function assembleMocks(content: JlptContent, level: Level, sets: number, blueprint: Blueprint = EXAM_BLUEPRINT): MockAssembly {
   const available = mockUnits(content, level);
   const shortfall: Partial<Record<QuestionType, number>> = {};
   for (const { type, count } of blueprint[level]) {
@@ -96,7 +96,7 @@ export function assembleMocks(content: Content, level: Level, sets: number, blue
   return { mocks, shortfall, unfit: [...unfit] };
 }
 
-export function checkMockComposition(content: Content, blueprint: Blueprint = EXAM_BLUEPRINT): ContentError[] {
+export function checkMockComposition(content: JlptContent, blueprint: Blueprint = EXAM_BLUEPRINT): ContentError[] {
   const errors: ContentError[] = [];
   const questions = new Map(content.questions.map((question) => [question.id, question]));
   const groupMembers = new Map<string, string[]>();

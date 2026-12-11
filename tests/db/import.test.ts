@@ -147,4 +147,27 @@ describe("import:questions against the real schema", () => {
       { id: "N5-VOC-0002", tags: [] },
     ]);
   });
+
+  it("imports TOEIC and IT Passport content under their own exam", async () => {
+    const header =
+      "id,question_type,group_id,group_order,stem,choice_1,choice_2,choice_3,choice_4,answer,explanation_vi,explanation_zh,explanation_en,audio_id,image_id,is_free,is_active";
+    const row = (id: string, type: string) => `${id},${type},,,Choose the best answer.,alpha,beta,gamma,delta,2,giải thích,解析,explanation,,,true,true`;
+    await importSnapshot(
+      db,
+      new Map([
+        ["content/toeic/all/rea.csv", [header, row("TOEIC-REA-0001", "toeic_incomplete_sentences"), ""].join("\n")],
+        ["content/toeic/all/mocks.csv", "mock_id,position,question_id\ntoeic-01,1,TOEIC-REA-0001\n"],
+        ["content/itpassport/all/tec.csv", [header, row("ITPASS-TEC-0001", "itpassport_technology"), ""].join("\n")],
+      ]),
+    );
+    const questions = await db.query<{ id: string; exam: string; level: string; section: string }>(
+      "select id, exam, level, section from public.questions order by id",
+    );
+    expect(questions.rows).toEqual([
+      { id: "ITPASS-TEC-0001", exam: "itpassport", level: "all", section: "TEC" },
+      { id: "TOEIC-REA-0001", exam: "toeic", level: "all", section: "REA" },
+    ]);
+    const mocks = await db.query<{ id: string; exam: string; level: string }>("select id, exam, level from public.mocks");
+    expect(mocks.rows).toEqual([{ id: "toeic-01", exam: "toeic", level: "all" }]);
+  });
 });

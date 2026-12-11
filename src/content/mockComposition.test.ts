@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { EXAM_BLUEPRINT, blueprintTotal } from "./examBlueprint.ts";
-import type { Content, MockEntry, Question } from "./model.ts";
+import type { JlptContent, JlptMockEntry, JlptQuestion } from "./model.ts";
 import { assembleMocks, checkMockComposition, type Blueprint } from "./mockComposition.ts";
-import { QUESTION_TYPES, type QuestionType } from "./questionTypes.ts";
+import { QUESTION_TYPES, type JlptQuestionType } from "./questionTypes.ts";
 
 const blueprint: Blueprint = {
   ...EXAM_BLUEPRINT,
@@ -15,11 +15,12 @@ const blueprint: Blueprint = {
 
 let serial = 0;
 
-function question(type: QuestionType, group: { id: string; order: number } | null = null, isActive = true): Question {
+function question(type: JlptQuestionType, group: { id: string; order: number } | null = null, isActive = true): JlptQuestion {
   serial += 1;
   const section = QUESTION_TYPES[type].section;
   return {
     id: `N5-${section}-${String(serial).padStart(4, "0")}`,
+    exam: "jlpt",
     level: "n5",
     section,
     questionType: type,
@@ -37,9 +38,10 @@ function question(type: QuestionType, group: { id: string; order: number } | nul
   };
 }
 
-function mock(mockId: string, questionIds: string[]): MockEntry[] {
+function mock(mockId: string, questionIds: string[]): JlptMockEntry[] {
   return questionIds.map((questionId, index) => ({
     mockId,
+    exam: "jlpt",
     level: "n5",
     position: index + 1,
     questionId,
@@ -56,7 +58,7 @@ function bank() {
   return { kanji, passageA, passageB, passageC, listening };
 }
 
-function content(questions: Question[], mockEntries: MockEntry[] = []): Content {
+function content(questions: JlptQuestion[], mockEntries: JlptMockEntry[] = []): JlptContent {
   return { questions, passages: [], mockEntries };
 }
 
@@ -101,7 +103,7 @@ describe("assembleMocks", () => {
 });
 
 describe("checkMockComposition", () => {
-  const messages = (questions: Question[], entries: MockEntry[]) =>
+  const messages = (questions: JlptQuestion[], entries: JlptMockEntry[]) =>
     checkMockComposition(content(questions, entries), blueprint).map((error) => error.message);
 
   it("requires the official number of questions per type", () => {

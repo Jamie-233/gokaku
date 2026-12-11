@@ -1,9 +1,10 @@
 import type { Level, Section } from "../../src/domain/jlpt.ts";
-import type { Content, MockEntry, Passage, Question } from "../../src/content/model.ts";
+import type { JlptContent, JlptMockEntry, JlptPassage, JlptQuestion } from "../../src/content/model.ts";
 
-export function question(fields: Partial<Question> & { id: string }): Question {
+export function question(fields: Partial<JlptQuestion> & { id: string }): JlptQuestion {
   const [levelPart, section] = fields.id.split("-") as [string, Section];
   return {
+    exam: "jlpt",
     level: levelPart.toLowerCase() as Level,
     section,
     questionType: "kanji_reading",
@@ -22,9 +23,10 @@ export function question(fields: Partial<Question> & { id: string }): Question {
   };
 }
 
-export function passage(fields: Partial<Passage> & { id: string }): Passage {
+export function passage(fields: Partial<JlptPassage> & { id: string }): JlptPassage {
   const [levelPart, section] = fields.id.split("-") as [string, Section];
   return {
+    exam: "jlpt",
     level: levelPart.toLowerCase() as Level,
     section,
     body: null,
@@ -37,10 +39,10 @@ export function passage(fields: Partial<Passage> & { id: string }): Passage {
   };
 }
 
-export function mockEntry(mockId: string, questionId: string): MockEntry {
-  return { mockId, level: mockId.slice(0, 2) as Level, position: 1, questionId, source: { file: "content", row: 1 } };
+export function mockEntry(mockId: string, questionId: string): JlptMockEntry {
+  return { exam: "jlpt", mockId, level: mockId.slice(0, 2) as Level, position: 1, questionId, source: { file: "content", row: 1 } };
 }
 
-export function content(fields: Partial<Content>): Content {
+export function content(fields: Partial<JlptContent>): JlptContent {
   return { questions: [], passages: [], mockEntries: [], ...fields };
 }

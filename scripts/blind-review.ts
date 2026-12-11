@@ -1,6 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
-import { loadContent, type Question } from "../src/content/model.ts";
+import { jlptContent, loadContent, type JlptQuestion } from "../src/content/model.ts";
 import { formatError } from "../src/content/validate.ts";
 import { readWorkingSnapshot } from "../src/content/snapshotFs.ts";
 import { QUESTION_TYPES } from "../src/content/questionTypes.ts";
@@ -21,7 +21,8 @@ if ((command !== "sheet" && command !== "grade") || !values.mock) {
   process.exit(1);
 }
 
-const { content, errors } = loadContent(await readWorkingSnapshot(values.root));
+const { content: loadedContent, errors } = loadContent(await readWorkingSnapshot(values.root));
+const content = jlptContent(loadedContent);
 if (errors.length > 0) {
   for (const error of errors) console.error(formatError(error));
   process.exit(1);
@@ -29,11 +30,11 @@ if (errors.length > 0) {
 
 const questions = new Map(content.questions.map((question) => [question.id, question]));
 const passages = new Map(content.passages.map((passage) => [passage.id, passage]));
-const selected: Question[] = content.mockEntries
+const selected: JlptQuestion[] = content.mockEntries
   .filter((entry) => entry.mockId === values.mock)
   .sort((a, b) => a.position - b.position)
   .map((entry) => questions.get(entry.questionId))
-  .filter((question): question is Question => question !== undefined);
+  .filter((question): question is JlptQuestion => question !== undefined);
 
 if (selected.length === 0) {
   console.error(`${values.mock} has no questions in mocks.csv`);

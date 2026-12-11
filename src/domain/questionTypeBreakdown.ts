@@ -1,8 +1,8 @@
-import { QUESTION_TYPES, type QuestionType } from "../content/questionTypes.ts";
+import { QUESTION_TYPES, type JlptQuestionType } from "../content/questionTypes.ts";
 import type { Section } from "./jlpt.ts";
 
-export type QuestionTypeResult = {
-  type: QuestionType;
+export type JlptQuestionTypeResult = {
+  type: JlptQuestionType;
   name: string;
   section: Section;
   correct: number;
@@ -12,9 +12,9 @@ export type QuestionTypeResult = {
 const OFFICIAL_ORDER = new Map(Object.keys(QUESTION_TYPES).map((type, index) => [type, index]));
 
 export function breakdownByQuestionType(
-  items: readonly { questionType: QuestionType; correct: boolean }[],
-): QuestionTypeResult[] {
-  const byType = new Map<QuestionType, QuestionTypeResult>();
+  items: readonly { questionType: JlptQuestionType; correct: boolean }[],
+): JlptQuestionTypeResult[] {
+  const byType = new Map<JlptQuestionType, JlptQuestionTypeResult>();
   for (const item of items) {
     const entry = byType.get(item.questionType) ?? {
       type: item.questionType,
@@ -36,12 +36,12 @@ export function breakdownByQuestionType(
 }
 
 export type BreakdownView =
-  | { kind: "full"; rows: QuestionTypeResult[] }
+  | { kind: "full"; rows: JlptQuestionTypeResult[] }
   | { kind: "teaser"; typeCount: number };
 
 export function breakdownView(
   visible: boolean,
-  items: readonly { questionType: QuestionType | null; correct: boolean }[],
+  items: readonly { questionType: JlptQuestionType | null; correct: boolean }[],
 ): BreakdownView {
   const typed = items.flatMap((item) => (item.questionType ? [{ questionType: item.questionType, correct: item.correct }] : []));
   if (visible) return { kind: "full", rows: breakdownByQuestionType(typed) };

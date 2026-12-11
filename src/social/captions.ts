@@ -1,6 +1,6 @@
 import { parseMarkup, type MarkupNode } from "../content/markup.ts";
-import type { Question } from "../content/model.ts";
-import { QUESTION_TYPES, type QuestionType } from "../content/questionTypes.ts";
+import type { JlptQuestion } from "../content/model.ts";
+import { QUESTION_TYPES, type JlptQuestionType } from "../content/questionTypes.ts";
 import { DEFAULT_LANGUAGE, type LanguageCode } from "../i18n/languages.ts";
 import en from "../../messages/en.json" with { type: "json" };
 import vi from "../../messages/vi.json" with { type: "json" };
@@ -25,13 +25,13 @@ export const X_LIMIT = 280;
 
 export const X_POLL_OPTION_LIMIT = 25;
 
-const TYPE_LABELS: Record<"en" | "zh" | "vi", Record<QuestionType, string>> = {
+const TYPE_LABELS: Record<"en" | "zh" | "vi", Record<JlptQuestionType, string>> = {
   en: en.practice.types,
   zh: zh.practice.types,
   vi: vi.practice.types,
 };
 
-export function practiceUrl(language: LanguageCode, question: Question, source?: UtmSource): string {
+export function practiceUrl(language: LanguageCode, question: JlptQuestion, source?: UtmSource): string {
   const prefix = language === DEFAULT_LANGUAGE ? "" : `/${language}`;
   const url = new URL(`${SITE_ORIGIN}${prefix}/jlpt/${question.level}/practice/${question.section.toLowerCase()}`);
   if (source) {
@@ -93,23 +93,23 @@ function firstFitting(drafts: readonly string[]): string {
   return drafts.find((draft) => xLength(draft) <= X_LIMIT) ?? drafts[drafts.length - 1];
 }
 
-function choiceLines(question: Question): string[] {
+function choiceLines(question: JlptQuestion): string[] {
   return question.choices.map((choice, index) => `${CHOICE_LABELS[index]}) ${plainText(choice)}`);
 }
 
-function answerLine(question: Question): string {
+function answerLine(question: JlptQuestion): string {
   return `${CHOICE_LABELS[question.answer - 1]}) ${plainText(question.choices[question.answer - 1])}`;
 }
 
-function levelTag(question: Question): string {
+function levelTag(question: JlptQuestion): string {
   return question.level.toUpperCase();
 }
 
-function typeName(question: Question, language: "en" | "zh" | "vi"): string {
+function typeName(question: JlptQuestion, language: "en" | "zh" | "vi"): string {
   return `${QUESTION_TYPES[question.questionType].name}（${TYPE_LABELS[language][question.questionType]}）`;
 }
 
-export function pollOptions(question: Question): string[] {
+export function pollOptions(question: JlptQuestion): string[] {
   return question.choices.map((choice, index) => {
     const option = `${CHOICE_LABELS[index]} ${plainText(choice)}`;
     const chars = [...option];
@@ -154,7 +154,7 @@ export function xiaohongshuTitle(question: CardQuestion): string {
   return `${levelTag(question)} ${CARD_COPY[question.questionType].hook.zh}`;
 }
 
-function xiaohongshuTags(question: Question): string {
+function xiaohongshuTags(question: JlptQuestion): string {
   return ["#日语学习", "#JLPT", `#日语${levelTag(question)}`, "#日语能力考", "#每日一题", SECTION_TAGS[question.section].zh, "#日语打卡"].join(
     " ",
   );

@@ -19,7 +19,7 @@ export interface ImportWriter {
 }
 
 export function planImport(content: Content): ImportStep[] {
-  const mocks = new Map(content.mockEntries.map((entry) => [entry.mockId, entry.level]));
+  const mocks = new Map(content.mockEntries.map((entry) => [entry.mockId, { exam: entry.exam, level: entry.level }]));
   const mockQuestions = new Map<string, MockEntry[]>();
   for (const entry of content.mockEntries) mockQuestions.set(entry.mockId, [...(mockQuestions.get(entry.mockId) ?? []), entry]);
   return [
@@ -29,7 +29,7 @@ export function planImport(content: Content): ImportStep[] {
       onConflict: "id",
       rows: content.passages.map((passage) => ({
         id: passage.id,
-        exam: "jlpt",
+        exam: passage.exam,
         level: passage.level,
         section: passage.section,
         body: passage.body,
@@ -45,7 +45,7 @@ export function planImport(content: Content): ImportStep[] {
       onConflict: "id",
       rows: content.questions.map((question) => ({
         id: question.id,
-        exam: "jlpt",
+        exam: question.exam,
         level: question.level,
         section: question.section,
         question_type: question.questionType,
@@ -73,7 +73,7 @@ export function planImport(content: Content): ImportStep[] {
       kind: "upsert",
       table: "mocks",
       onConflict: "id",
-      rows: [...mocks].map(([id, level]) => ({ id, exam: "jlpt", level, is_active: true })),
+      rows: [...mocks].map(([id, { exam, level }]) => ({ id, exam, level, is_active: true })),
     },
     ...[...mockQuestions].map(
       ([mockId, entries]): ReplaceMockStep => ({

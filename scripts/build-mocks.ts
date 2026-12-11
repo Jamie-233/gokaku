@@ -4,7 +4,7 @@ import { parseArgs } from "node:util";
 import { LEVELS } from "../src/domain/jlpt.ts";
 import { blueprintTotal } from "../src/content/examBlueprint.ts";
 import { formatError } from "../src/content/validate.ts";
-import { loadContent } from "../src/content/model.ts";
+import { jlptContent, loadContent } from "../src/content/model.ts";
 import { assembleMocks } from "../src/content/mockComposition.ts";
 import { readWorkingSnapshot } from "../src/content/snapshotFs.ts";
 
@@ -22,7 +22,8 @@ if (!Number.isInteger(sets) || sets < 1 || sets > 99) {
   process.exit(1);
 }
 
-const { content, errors } = loadContent(await readWorkingSnapshot(values.root));
+const { content: loadedContent, errors } = loadContent(await readWorkingSnapshot(values.root));
+const content = jlptContent(loadedContent);
 if (errors.length > 0) {
   for (const error of errors) console.error(formatError(error));
   process.exit(1);

@@ -1,4 +1,4 @@
-import { loadContent, type Content } from "@/content/model";
+import { jlptContent, loadContent, type JlptContent } from "@/content/model";
 import { readWorkingSnapshot } from "@/content/snapshotFs";
 import { parseLevel, type Level } from "@/domain/jlpt";
 import {
@@ -203,8 +203,8 @@ export async function loadScheduledTaskById(id: string): Promise<ScheduledTask |
   return data ? toTask(data as TaskRow) : null;
 }
 
-async function loadDailyContent(): Promise<Content> {
-  return loadContent(await readWorkingSnapshot(process.cwd())).content;
+async function loadDailyContent(): Promise<JlptContent> {
+  return jlptContent(loadContent(await readWorkingSnapshot(process.cwd())).content);
 }
 
 async function loadExcludedQuestionIds(service: ServiceClient): Promise<Set<string>> {

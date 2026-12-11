@@ -1,28 +1,21 @@
-import { EXAM_IDS, EXAMS, parseExamId, type ExamId } from "./exams.ts";
+import { EXAM_IDS, EXAMS, parseExamId, parseMockId, type ExamId, type ExamLevel } from "./exams.ts";
 
 export type Scope = "all" | `exam:${ExamId}` | `level:${string}` | `mock:${string}`;
 
 export type Entitlement = { scope: Scope; expiresAt: Date | null };
 
-export type ScopeTarget = { exam: ExamId; level: string };
+export type ScopeTarget = ExamLevel;
 
-const levelScopes = new Map<string, ScopeTarget>();
-const mockPrefixes = new Map<string, ScopeTarget>();
-
-for (const exam of EXAM_IDS) {
-  const definition = EXAMS[exam];
-  for (const level of definition.levels) {
-    mockPrefixes.set(definition.mockPrefix(level), { exam, level });
-    if (definition.levelScope) levelScopes.set(definition.levelScope(level), { exam, level });
-  }
-}
-
-const mockPattern = /^mock:(.+)-([0-9]{2})$/;
+const levelScopes = new Map<string, ScopeTarget>(
+  EXAM_IDS.flatMap((exam) => {
+    const levelScope = EXAMS[exam].levelScope;
+    return levelScope ? EXAMS[exam].levels.map((level) => [levelScope(level), { exam, level }] as const) : [];
+  }),
+);
 
 export function scopeTarget(scope: string): ScopeTarget | null {
   if (scope.startsWith("level:")) return levelScopes.get(scope) ?? null;
-  const mock = mockPattern.exec(scope);
-  return mock ? (mockPrefixes.get(mock[1]) ?? null) : null;
+  return scope.startsWith("mock:") ? parseMockId(scope.slice("mock:".length)) : null;
 }
 
 export function parseScope(value: string): Scope | null {

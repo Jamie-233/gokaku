@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { loadContent, type Content, type Question } from "../content/model";
+import { jlptContent, loadContent, type JlptContent, type JlptQuestion } from "../content/model";
 import { readWorkingSnapshot } from "../content/snapshotFs";
 import { planDaily } from "../social/pick";
 import { buildAiMentionDraft, buildDailyQuestionDraft, buildSeoIndexDraft, buildSwappedDailyQuestionDraft } from "./generators";
 import { validateTaskCompliance } from "./model";
 
-function sampleQuestion(overrides: Partial<Question> & Pick<Question, "id" | "level" | "section" | "questionType">): Question {
+function sampleQuestion(overrides: Partial<JlptQuestion> & Pick<JlptQuestion, "id" | "level" | "section" | "questionType">): JlptQuestion {
   return {
+    exam: "jlpt",
     group: null,
     stem: "毎日[[漢字]]を勉強します。",
     choices: ["かんじ", "かんし", "がんじ", "はんじ"],
@@ -26,7 +27,7 @@ function sampleQuestion(overrides: Partial<Question> & Pick<Question, "id" | "le
   };
 }
 
-const sampleContent: Content = {
+const sampleContent: JlptContent = {
   questions: [
     sampleQuestion({ id: "N3-VOC-0001", level: "n3", section: "VOC", questionType: "kanji_reading" }),
     sampleQuestion({ id: "N3-VOC-0002", level: "n3", section: "VOC", questionType: "contextual_definition", stem: "昨日、友達と（　）話した。" }),
@@ -66,7 +67,7 @@ describe("buildDailyQuestionDraft", () => {
   });
 
   it("picks the same question pnpm social:daily renders for that date and rotates through N5 to N3", async () => {
-    const { content } = loadContent(await readWorkingSnapshot(process.cwd()));
+    const content = jlptContent(loadContent(await readWorkingSnapshot(process.cwd())).content);
     const dates = ["2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2027-03-01", "2027-07-05"];
     const levels = new Set<string>();
     for (const date of dates) {

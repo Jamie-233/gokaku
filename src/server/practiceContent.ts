@@ -2,7 +2,7 @@ import path from "node:path";
 import { cache } from "react";
 import type { Locale } from "next-intl";
 import { readWorkingSnapshot } from "@/content/snapshotFs";
-import type { Content, Passage, Question } from "@/content/model";
+import { jlptContent, type JlptContent, type JlptPassage, type JlptQuestion } from "@/content/model";
 import { validateContent } from "@/content/validate";
 import { isLanguageCode, pickExplanation, type Explanations, type LanguageCode } from "@/i18n/languages";
 import type { AttemptSource } from "@/domain/attemptSource";
@@ -61,10 +61,10 @@ type DbGradeRow = {
   is_active: boolean;
 };
 
-const loadSampleContent = cache(async (): Promise<Content> => {
+const loadSampleContent = cache(async (): Promise<JlptContent> => {
   const { content, errors } = validateContent(await readWorkingSnapshot(path.join(process.cwd(), "samples")), null, null);
   if (errors.length > 0) throw new Error(`sample content is invalid: ${errors.length} errors`);
-  return content;
+  return jlptContent(content);
 });
 
 const hasDatabaseQuestions = cache(async (): Promise<boolean> => {
@@ -77,7 +77,7 @@ const hasDatabaseQuestions = cache(async (): Promise<boolean> => {
   return !error && typeof count === "number" && count > 0;
 });
 
-function toSamplePracticeQuestion(question: Question, passages: Map<string, Passage>): PracticeQuestion {
+function toSamplePracticeQuestion(question: JlptQuestion, passages: Map<string, JlptPassage>): PracticeQuestion {
   const passage = question.group ? passages.get(question.group.id) : undefined;
   return {
     id: question.id,
@@ -308,7 +308,7 @@ export const loadTrialQuestionsByLevel = cache(async (): Promise<Partial<Record<
   }
 
   const content = await loadSampleContent();
-  const emptyPassages = new Map<string, Passage>();
+  const emptyPassages = new Map<string, JlptPassage>();
   const trials: Partial<Record<Level, DailyQuestion>> = {};
   for (const level of LEVELS) {
     const match = content.questions.find(
