@@ -125,7 +125,7 @@
     "error": "Không kiểm tra được đáp án. Hãy thử lại.",
     "sample": "Câu hỏi mẫu",
     "emptyTitle": "Câu hỏi đang được chuẩn bị",
-    "emptyBody": "Phần này chưa có câu hỏi. Hanko-chan đang chuẩn bị đây.",
+    "emptyBody": "Phần này chưa có câu hỏi. Wasure đang đói bụng chờ đây.",
     "lockedTitle": "Phần dành cho hội viên",
     "lockedBody": "Mở khóa toàn bộ {count} câu hỏi của phần này với thẻ toàn quyền.",
     "unlockCta": "Xem bảng giá",
@@ -282,7 +282,15 @@
   },
   "eggs": {
     "sakura": "Bạn đã tìm thấy hoa anh đào!",
-    "konami": "Hanko-chan đang nhảy múa!"
+    "konami": "Wasure đang nhảy múa!"
+  },
+  "wasure": {
+    "name": "Wasure",
+    "tagline": "Chuyên ăn những từ bạn quên.",
+    "eatWords": "Từ hôm qua bạn học à? Ngon quá~",
+    "wrongAnswer": "Từ sai chính tả thì tôi không ăn, trả nguyên lại cho bạn.",
+    "allCorrect": "Không quên từ nào à? …Thế tôi ăn gì đây.",
+    "passed": "…Chúc mừng bạn đã đỗ. Tôi đói dẹp lép rồi, đi tìm người khác đây."
   },
   "seo": {
     "home": {
@@ -809,37 +817,43 @@
   },
   "play": {
     "goal": {
-      "title": "Daruma mục tiêu",
-      "pick": "Chọn cấp độ mục tiêu và vẽ mắt trái cho Daruma.",
+      "title": "Bỏ đói Wasure",
+      "pick": "Chọn cấp độ mục tiêu. Từ nào bạn quên, Wasure sẽ ăn mất.",
       "progress": "Đã đúng {solved}/{total} câu",
       "noQuestions": "Câu hỏi cho cấp độ này đang được biên soạn.",
-      "hint": "Trả lời đúng tất cả câu của cấp độ này để vẽ mắt phải.",
-      "done": "Đã vẽ đủ hai mắt.",
+      "hint": "Trả lời đúng hết câu hỏi của cấp độ này để Wasure đói dẹp lép.",
+      "done": "Wasure đói dẹp lép, giơ cờ trắng rồi.",
       "startLevel": "Luyện {level}",
       "change": "Đổi mục tiêu",
       "share": "Chia sẻ",
       "copied": "Đã sao chép liên kết",
-      "shareText": "Mình đã vẽ đủ hai mắt cho Daruma JLPT {level} trên gokaku.me.",
+      "shareText": "Mình đã trả lời đúng hết câu JLPT {level} trên gokaku.me và bỏ đói Wasure dẹp lép.",
       "xp": "{count} XP"
     },
     "omikuji": {
-      "title": "Omikuji hôm nay",
-      "body": "Lắc hộp để rút 5 câu của hôm nay, khoảng 2 phút.",
-      "shake": "Lắc",
-      "close": "Đóng",
+      "title": "Bánh may mắn hôm nay",
+      "body": "Để {name} cắn bánh, rút {count} câu hôm nay, khoảng 2 phút.",
+      "shake": "Cắn bánh",
       "start": "Làm {count} câu hôm nay",
       "done": "Đã xong quẻ hôm nay",
-      "doneBody": "Ngày mai quay lại rút quẻ mới nhé.",
-      "level": "JLPT {level}",
+      "doneBody": "Ngày mai quay lại lấy bánh mới nhé.",
+      "level": "{exam} {level}",
+      "stamped": "Đã đóng dấu 合 hôm nay",
+      "empty": "Cấp độ này chưa có câu để rút.",
+      "back": "Về trang chủ",
+      "lines": {
+        "daikichi": "Đại cát! Hôm nay đầu bạn kín như bưng, tôi không trộm được từ nào.",
+        "chukichi": "Trung cát. Chắc tôi ăn vụng được một hai từ.",
+        "shokichi": "Tiểu cát. Tôi đứng ngay sau lưng bạn, nước miếng chảy ròng ròng.",
+        "kichi": "Cát. Tôi đói lắm rồi. {count} câu để giành lại từ của bạn."
+      },
+      "close": "Đóng",
       "fortunes": {
         "daikichi": "Đại cát",
         "chukichi": "Trung cát",
         "shokichi": "Tiểu cát",
         "kichi": "Cát"
-      },
-      "stamped": "Đã đóng dấu 合 hôm nay",
-      "empty": "Cấp độ này chưa có câu để rút.",
-      "back": "Về trang chủ"
+      }
     },
     "dojo": {
       "title": "Võ đường kỳ thi",
@@ -857,7 +871,7 @@
     },
     "trial": {
       "title": "Thử một câu",
-      "body": "Không cần đăng nhập. Trả lời rồi xem Daruma phản ứng.",
+      "body": "Không cần đăng nhập. Trả lời rồi xem Wasure phản ứng.",
       "correct": "Đúng rồi.",
       "wrong": "Đáp án đúng là {number}.",
       "cta": "Đăng nhập để lưu tiến độ",

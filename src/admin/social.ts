@@ -1,3 +1,4 @@
+import { BRAND_TEXT, WASURE_SVG } from "../brand/wasureSvg.ts";
 import type { Level, Section } from "../domain/jlpt.ts";
 import { pickExplanation, type Explanations, type LanguageCode } from "../i18n/languages.ts";
 
@@ -168,9 +169,9 @@ export function buildInstagramSlideSvg(question: SocialQuestion, slide: SlideKin
   const header = `
     <rect x="0" y="0" width="1080" height="1350" fill="#FAF8F4"/>
     <rect x="48" y="48" width="984" height="1254" rx="44" fill="#FFFFFF" stroke="#1C2333" stroke-width="5"/>
-    <rect x="96" y="102" width="196" height="58" rx="29" fill="#E1312F"/>
+    <rect x="96" y="102" width="196" height="58" rx="29" fill="${BRAND_TEXT}"/>
     <text x="194" y="140" text-anchor="middle" font-family="sans-serif" font-size="28" font-weight="800" fill="#FFFFFF">JLPT ${escapeXml(level)}</text>
-    <text x="984" y="142" text-anchor="end" font-family="sans-serif" font-size="30" font-weight="800" fill="#1C2333">gokaku<tspan fill="#E1312F">.me</tspan></text>
+    <text x="984" y="142" text-anchor="end" font-family="sans-serif" font-size="30" font-weight="800" fill="#1C2333">gokaku<tspan fill="${BRAND_TEXT}">.me</tspan></text>
   `;
 
   if (slide === "question") {
@@ -208,7 +209,7 @@ export function buildInstagramSlideSvg(question: SocialQuestion, slide: SlideKin
       <text x="140" y="325" font-family="sans-serif" font-size="30" font-weight="800" fill="#1F8A70">${escapeXml(copy.answerLabel)}</text>
       <text x="140" y="425" font-family="sans-serif" font-size="60" font-weight="800" fill="#1C2333">${question.answer}. ${escapeXml(answerChoice.slice(0, 18))}</text>
       ${expSvg}
-      <text x="540" y="1230" text-anchor="middle" font-family="sans-serif" font-size="28" font-weight="700" fill="#E1312F">gokaku.me</text>
+      <text x="540" y="1230" text-anchor="middle" font-family="sans-serif" font-size="28" font-weight="700" fill="${BRAND_TEXT}">gokaku.me</text>
     </svg>`;
   }
 
@@ -220,16 +221,9 @@ export function buildInstagramSlideSvg(question: SocialQuestion, slide: SlideKin
     )
     .join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" width="1080" height="1350">${header}
-    <circle cx="540" cy="430" r="170" fill="#E1312F" stroke="#1C2333" stroke-width="8"/>
-    <ellipse cx="540" cy="400" rx="108" ry="88" fill="#FFF8EE" stroke="#1C2333" stroke-width="6"/>
-    <circle cx="492" cy="400" r="24" fill="#1C2333"/>
-    <circle cx="588" cy="400" r="24" fill="#1C2333"/>
-    <circle cx="499" cy="392" r="7" fill="#FFFFFF"/>
-    <circle cx="595" cy="392" r="7" fill="#FFFFFF"/>
-    <path d="M510 448 Q540 474 570 448" fill="none" stroke="#1C2333" stroke-width="8" stroke-linecap="round"/>
-    <path d="M460 540 Q540 572 620 540" fill="none" stroke="#FBBF24" stroke-width="14" stroke-linecap="round"/>
+    <g transform="translate(330 210) scale(1.75)">${WASURE_SVG.hero}</g>
     ${ctaSvg}
-    <rect x="270" y="1010" width="540" height="104" rx="28" fill="#E1312F" stroke="#1C2333" stroke-width="5"/>
+    <rect x="270" y="1010" width="540" height="104" rx="28" fill="${BRAND_TEXT}" stroke="#1C2333" stroke-width="5"/>
     <text x="540" y="1077" text-anchor="middle" font-family="sans-serif" font-size="44" font-weight="800" fill="#FFFFFF">gokaku.me</text>
   </svg>`;
 }

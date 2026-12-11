@@ -9,7 +9,7 @@ import {
   type AnsweredQuestion,
   type Progress,
 } from "./progress";
-import { darumaStage, dailyFortune, pickDaily, setGoal, solvedCount, stampOmikuji } from "./play";
+import { dailyFortune, pickDaily, setGoal, solvedCount, stampOmikuji, wasureStage } from "./play";
 
 const NOW = Date.parse("2026-12-04T03:00:00Z");
 
@@ -81,23 +81,23 @@ describe("goal and stamps", () => {
   });
 });
 
-describe("darumaStage", () => {
-  it("has no eyes without a goal", () => {
-    expect(darumaStage(null, 0, 10)).toEqual({ leftEye: false, rightEye: false, glow: 0 });
+describe("wasureStage", () => {
+  it("waits hungrily without a goal", () => {
+    expect(wasureStage(null, 0, 10)).toBe("waiting");
   });
 
-  it("paints the left eye for a goal and lights the trim in thirds", () => {
-    expect(darumaStage("n5", 0, 9)).toEqual({ leftEye: true, rightEye: false, glow: 0 });
-    expect(darumaStage("n5", 3, 9)).toEqual({ leftEye: true, rightEye: false, glow: 1 });
-    expect(darumaStage("n5", 6, 9)).toEqual({ leftEye: true, rightEye: false, glow: 2 });
+  it("slims down in thirds as the goal level is solved", () => {
+    expect(wasureStage("n5", 0, 9)).toBe("fat");
+    expect(wasureStage("n5", 3, 9)).toBe("normal");
+    expect(wasureStage("n5", 6, 9)).toBe("thin");
   });
 
-  it("paints the right eye once every question is solved", () => {
-    expect(darumaStage("n5", 9, 9)).toEqual({ leftEye: true, rightEye: true, glow: 3 });
+  it("is starved flat once every question is solved", () => {
+    expect(wasureStage("n5", 9, 9)).toBe("starved");
   });
 
-  it("never paints the right eye for a level without questions", () => {
-    expect(darumaStage("n1", 0, 0)).toEqual({ leftEye: true, rightEye: false, glow: 0 });
+  it("never starves for a level without questions", () => {
+    expect(wasureStage("n1", 0, 0)).toBe("normal");
   });
 });
 

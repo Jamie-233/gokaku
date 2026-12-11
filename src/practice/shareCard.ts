@@ -1,3 +1,5 @@
+import { BRAND_TEXT, WASURE_SVG } from "../brand/wasureSvg.ts";
+
 export type ShareCardData = {
   eyebrow: string;
   headline: string;
@@ -109,15 +111,12 @@ export function buildScoreCardSvg(data: ShareCardData): string {
       ? `<text x="92" y="${headlineY}" font-family="sans-serif" font-size="${headlineFontSize}" font-weight="800" fill="#1C2333">${escapeXml(headlineLines[0])}</text>`
       : `<text x="92" y="${headlineY}" font-family="sans-serif" font-size="${headlineFontSize}" font-weight="800" fill="#1C2333">${escapeXml(headlineLines[0])}<tspan x="92" dy="44">${escapeXml(headlineLines[1])}</tspan></text>`;
 
-  const accent = data.passed ? "#1F8A70" : "#E1312F";
-  const badgeBg = data.passed ? "#E7F8F3" : "#FEF2F2";
-  const rightEye = data.passed
-    ? `<circle cx="984" cy="272" r="22" fill="#1C2333"/><circle cx="991" cy="265" r="6" fill="#FFFFFF"/>`
-    : `<circle cx="984" cy="272" r="22" fill="#FFFFFF" stroke="#1C2333" stroke-width="5"/>`;
+  const accent = data.passed ? "#1F8A70" : BRAND_TEXT;
+  const badgeBg = data.passed ? "#E7F8F3" : "#FFF1EA";
   const stamp = data.passed
     ? `<g transform="translate(1035 120) rotate(12)">
-         <circle cx="0" cy="0" r="56" fill="#FFFFFF" fill-opacity="0.92" stroke="#E1312F" stroke-width="7"/>
-         <text x="0" y="18" text-anchor="middle" font-family="serif" font-size="52" font-weight="900" fill="#E1312F">合格</text>
+         <circle cx="0" cy="0" r="56" fill="#FFFFFF" fill-opacity="0.92" stroke="#F15060" stroke-width="7"/>
+         <text x="0" y="18" text-anchor="middle" font-family="serif" font-size="52" font-weight="900" fill="#F15060">合格</text>
        </g>`
     : "";
 
@@ -144,17 +143,8 @@ export function buildScoreCardSvg(data: ShareCardData): string {
     <text x="92" y="${scoreY}" font-family="sans-serif" font-size="92" font-weight="900" fill="${accent}">${escapeXml(data.scoreText)}</text>
     <text x="92" y="${sublineY}" font-family="sans-serif" font-size="${sublineFontSize}" font-weight="600" fill="#4E596C">${escapeXml(sublineText)}</text>
     ${detailCards}
-    <g>
-      <path d="M940 132C855 132 798 205 798 302c0 92 57 138 142 138s142-46 142-138c0-97-57-170-142-170Z" fill="#E1312F" stroke="#1C2333" stroke-width="8"/>
-      <path d="M864 388Q940 420 1016 388" fill="none" stroke="#FBBF24" stroke-width="14" stroke-linecap="round"/>
-      <path d="M940 194c-64 0-98 34-98 80s34 74 98 74 98-28 98-74-34-80-98-80Z" fill="#FFF8EE" stroke="#1C2333" stroke-width="6"/>
-      <path d="M870 236q26-22 52-5M958 231q26-17 52 5" fill="none" stroke="#1C2333" stroke-width="9" stroke-linecap="round"/>
-      <circle cx="896" cy="272" r="22" fill="#1C2333"/>
-      <circle cx="903" cy="265" r="6" fill="#FFFFFF"/>
-      ${rightEye}
-      <path d="M916 312q24 18 48 0" fill="none" stroke="#1C2333" stroke-width="7" stroke-linecap="round"/>
-    </g>
+    <g transform="translate(786 96) scale(1.34)">${WASURE_SVG.hero}</g>
     ${stamp}
-    <text x="1116" y="556" text-anchor="end" font-family="sans-serif" font-size="28" font-weight="800" fill="#1C2333">gokaku<tspan fill="#E1312F">.me</tspan></text>
+    <text x="1116" y="556" text-anchor="end" font-family="sans-serif" font-size="28" font-weight="800" fill="#1C2333">gokaku<tspan fill="${BRAND_TEXT}">.me</tspan></text>
   </svg>`;
 }

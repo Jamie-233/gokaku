@@ -30,7 +30,7 @@ export default async function PracticePage({
   if (set.questions.length === 0 && set.lockedCount > 0) {
     return (
       <EmptyState
-        mood="neutral"
+        scene="body-normal"
         title={t("lockedTitle")}
         body={t("lockedBody", { count: set.lockedCount })}
         action={
@@ -57,7 +57,7 @@ export default async function PracticePage({
   if (set.questions.length === 0) {
     return (
       <EmptyState
-        mood="sleepy"
+        scene="hungry-push"
         title={t("emptyTitle")}
         body={t("emptyBody")}
         action={

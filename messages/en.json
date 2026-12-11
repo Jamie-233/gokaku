@@ -125,7 +125,7 @@
     "error": "Couldn't check your answer. Please try again.",
     "sample": "Sample questions",
     "emptyTitle": "Questions on the way",
-    "emptyBody": "This section doesn't have questions yet. Hanko-chan is getting them ready.",
+    "emptyBody": "This section doesn't have questions yet. Wasure is waiting hungrily.",
     "lockedTitle": "Members-only section",
     "lockedBody": "Unlock all {count, plural, one {# question} other {# questions}} in this section with an all-access pass.",
     "unlockCta": "View plans",
@@ -282,7 +282,15 @@
   },
   "eggs": {
     "sakura": "You found the cherry blossoms!",
-    "konami": "Hanko-chan is dancing!"
+    "konami": "Wasure is dancing!"
+  },
+  "wasure": {
+    "name": "Wasure",
+    "tagline": "It eats the words you forget.",
+    "eatWords": "The words you learned yesterday? Delicious~",
+    "wrongAnswer": "I don't eat the misspelled ones. Sending them right back out.",
+    "allCorrect": "You didn't forget a single one? …So what am I supposed to eat?",
+    "passed": "…Congrats on passing. I'm starved flat. Off to find someone else."
   },
   "seo": {
     "home": {
@@ -809,37 +817,43 @@
   },
   "play": {
     "goal": {
-      "title": "Goal daruma",
-      "pick": "Pick your target level and paint the daruma's left eye.",
+      "title": "Starve Wasure",
+      "pick": "Pick your target level. Wasure eats every word you forget.",
       "progress": "{solved}/{total} answered correctly",
       "noQuestions": "Questions for this level are still being written.",
-      "hint": "Answer every question in this level correctly to paint the right eye.",
-      "done": "Both eyes are painted.",
+      "hint": "Answer every question in this level correctly to starve Wasure flat.",
+      "done": "Wasure is starved flat and waving the white flag.",
       "startLevel": "Practice {level}",
       "change": "Change goal",
       "share": "Share",
       "copied": "Link copied",
-      "shareText": "I painted both eyes of my JLPT {level} daruma on gokaku.me.",
+      "shareText": "I answered every JLPT {level} question on gokaku.me and starved Wasure flat.",
       "xp": "{count} XP"
     },
     "omikuji": {
-      "title": "Today's omikuji",
-      "body": "Shake the box to draw today's 5 questions. About 2 minutes.",
-      "shake": "Shake",
-      "close": "Close",
+      "title": "Today's fortune cookie",
+      "body": "Let {name} crack the cookie for today's {count} questions. About 2 minutes.",
+      "shake": "Crack it",
       "start": "Answer today's {count}",
       "done": "Today's draw is done",
-      "doneBody": "Come back tomorrow for a new one.",
-      "level": "JLPT {level}",
+      "doneBody": "Come back tomorrow for a new cookie.",
+      "level": "{exam} {level}",
+      "stamped": "Today's 合 stamp is in",
+      "empty": "There are no questions to draw for this level yet.",
+      "back": "Back to home",
+      "lines": {
+        "daikichi": "Great luck! Your head is sealed tight today. I can't steal a single word.",
+        "chukichi": "Good luck. I might sneak a word or two.",
+        "shokichi": "Small luck. I'm right behind you, and I'm drooling.",
+        "kichi": "Luck. I'm starving. {count} questions to win your words back."
+      },
+      "close": "Close",
       "fortunes": {
         "daikichi": "Great blessing",
         "chukichi": "Middle blessing",
         "shokichi": "Small blessing",
         "kichi": "Blessing"
-      },
-      "stamped": "Today's 合 stamp is in",
-      "empty": "There are no questions to draw for this level yet.",
-      "back": "Back to home"
+      }
     },
     "dojo": {
       "title": "Exam dojos",
@@ -857,7 +871,7 @@
     },
     "trial": {
       "title": "Try one question",
-      "body": "No sign-in needed. Answer it and watch the daruma.",
+      "body": "No sign-in needed. Answer it and watch Wasure react.",
       "correct": "Correct.",
       "wrong": "The answer is {number}.",
       "cta": "Sign in to save progress",

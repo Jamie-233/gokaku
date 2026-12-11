@@ -22,7 +22,7 @@ export default async function OmikujiPage({ params }: PageProps<"/[locale]/jlpt/
   if (questions.length === 0) {
     return (
       <EmptyState
-        mood="sleepy"
+        scene="hungry-push"
         title={t("title")}
         body={t("empty")}
         action={

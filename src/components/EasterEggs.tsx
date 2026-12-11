@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Hanko } from "./Hanko";
+import { WasureArt } from "./wasure/WasureArt";
 import { SakuraRain } from "./fx/SakuraRain";
 
 const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
@@ -60,7 +60,7 @@ export function EasterEggs() {
       )}
       {dance && (
         <div role="status" className="fixed inset-x-0 bottom-28 z-50 mx-auto flex w-fit animate-rise items-center gap-3 rounded-3xl bg-white px-5 py-3 shadow-2xl ring-1 ring-ink-900/5 dark:bg-ink-900">
-          <Hanko mood="cheer" className="size-14 animate-dance text-ink-900 dark:text-white" />
+          <WasureArt scene="hero" className="size-16 animate-dance" />
           <span className="font-bold">{t("konami")}</span>
         </div>
       )}

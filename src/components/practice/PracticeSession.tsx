@@ -16,7 +16,7 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useReducer, useState } from "react";
 import { FuriganaIcon } from "@/components/FuriganaIcon";
-import { Hanko } from "@/components/Hanko";
+import { WasureFace } from "@/components/wasure/WasureFace";
 import { Markup } from "@/components/Markup";
 import { LANGUAGES } from "@/i18n/languages";
 import type { AttemptSource } from "@/domain/attemptSource";
@@ -582,9 +582,9 @@ export function PracticeSession({
             }`}
           >
             <div className="flex items-start gap-3">
-              <Hanko
-                mood={state.result.correct ? (state.streak >= 3 ? "cheer" : "happy") : "neutral"}
-                className={`size-14 shrink-0 origin-bottom ${state.result.correct ? "animate-hop" : "animate-wobble"}`}
+              <WasureFace
+                mood={state.result.correct ? "hungry" : "happy"}
+                className={`size-14 shrink-0 origin-bottom ${state.result.correct ? "animate-wasure-starve" : "wasure-chomp animate-wasure-gulp"}`}
               />
               <div className="min-w-0 flex-1" role="status">
                 <p lang="ja" className={`text-xl font-extrabold ${state.result.correct ? "text-success-600 dark:text-success-500" : "text-amber-700 dark:text-amber-300"}`}>

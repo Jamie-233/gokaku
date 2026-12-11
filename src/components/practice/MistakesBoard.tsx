@@ -83,7 +83,7 @@ export function MistakesBoard({ cloudItems, userId }: MistakesBoardProps) {
     if (cloudItems.length === 0) {
       return (
         <EmptyState
-          mood="happy"
+          scene="all-correct"
           title={t("emptyTitle")}
           body={t("emptyBody")}
           action={
@@ -152,7 +152,7 @@ export function MistakesBoard({ cloudItems, userId }: MistakesBoardProps) {
   if (items.length === 0) {
     return (
       <EmptyState
-        mood="happy"
+        scene="all-correct"
         title={t("emptyTitle")}
         body={t("emptyBody")}
         action={

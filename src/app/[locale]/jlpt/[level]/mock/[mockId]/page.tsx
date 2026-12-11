@@ -35,7 +35,7 @@ export default async function MockExamPage({
     const sampleId = freeMockId(loaded.mockId);
     return (
       <EmptyState
-        mood="neutral"
+        scene="body-normal"
         title={t("lockedTitle")}
         body={t("lockedBody")}
         action={

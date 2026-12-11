@@ -125,7 +125,7 @@
     "error": "无法判定答案，请再试一次。",
     "sample": "示例题",
     "emptyTitle": "题目准备中",
-    "emptyBody": "这个部分还没有题目，ハンコちゃん正在准备。",
+    "emptyBody": "这个部分还没有题目，ワスレ正饿着肚子等呢。",
     "lockedTitle": "会员专属题库",
     "lockedBody": "开通全站通行证，解锁本部分全部 {count} 道题。",
     "unlockCta": "查看方案",
@@ -282,7 +282,15 @@
   },
   "eggs": {
     "sakura": "你发现了樱花！",
-    "konami": "ハンコちゃん在跳舞！"
+    "konami": "ワスレ在跳舞！"
+  },
+  "wasure": {
+    "name": "ワスレ",
+    "tagline": "专吃你忘掉的单词。",
+    "eatWords": "你昨天背的单词，真香～",
+    "wrongAnswer": "拼错的我不吃，原样拉给你。",
+    "allCorrect": "一个都没忘？……那我吃什么。",
+    "passed": "……恭喜合格。我饿扁了，去找下一个人了。"
   },
   "seo": {
     "home": {
@@ -809,37 +817,43 @@
   },
   "play": {
     "goal": {
-      "title": "合格达摩",
-      "pick": "选一个目标级别，先给达摩画上左眼。",
+      "title": "饿扁ワスレ",
+      "pick": "选一个目标级别。你忘掉的单词，都会被ワスレ吃掉。",
       "progress": "已答对 {solved}/{total} 题",
       "noQuestions": "这个级别的题还在准备中。",
-      "hint": "答对这个级别的全部题目，就画上右眼。",
-      "done": "两只眼睛都画上了。",
+      "hint": "答对这个级别的全部题目，把ワスレ饿扁。",
+      "done": "ワスレ饿扁了，举起了白旗。",
       "startLevel": "进入 {level} 练习",
       "change": "换目标",
       "share": "分享",
       "copied": "链接已复制",
-      "shareText": "我在 gokaku.me 给 JLPT {level} 的达摩画上了两只眼睛。",
+      "shareText": "我在 gokaku.me 答对了 JLPT {level} 的全部题目，把ワスレ饿扁了。",
       "xp": "{count} XP"
     },
     "omikuji": {
-      "title": "今日御神签",
-      "body": "摇一摇签筒，抽今天的 5 道题，大约 2 分钟。",
-      "shake": "摇签",
-      "close": "关闭",
+      "title": "今日幸运饼干",
+      "body": "让{name}咬开饼干，抽今天的 {count} 道题，大约 2 分钟。",
+      "shake": "咬开",
       "start": "做今天的 {count} 题",
       "done": "今天的签做完了",
-      "doneBody": "明天再来抽一支。",
-      "level": "JLPT {level}",
+      "doneBody": "明天再来咬一块。",
+      "level": "{exam} {level}",
+      "stamped": "今天的「合」已经盖上",
+      "empty": "这个级别还没有可抽的题。",
+      "back": "返回首页",
+      "lines": {
+        "daikichi": "大吉！今天你的脑子密不透风，我一个词都偷不到。",
+        "chukichi": "中吉。我大概能偷吃一两个词。",
+        "shokichi": "小吉。我就在你身后，口水已经流下来了。",
+        "kichi": "吉。我饿坏了。{count} 道题，看你能不能把单词抢回去。"
+      },
+      "close": "关闭",
       "fortunes": {
         "daikichi": "大吉",
         "chukichi": "中吉",
         "shokichi": "小吉",
         "kichi": "吉"
-      },
-      "stamped": "今天的「合」已经盖上",
-      "empty": "这个级别还没有可抽的题。",
-      "back": "返回首页"
+      }
     },
     "dojo": {
       "title": "考试道场",
@@ -857,7 +871,7 @@
     },
     "trial": {
       "title": "先试一道题",
-      "body": "不用登录。答完看看达摩的反应。",
+      "body": "不用登录。答完看看ワスレ的反应。",
       "correct": "答对了。",
       "wrong": "正确答案是 {number}。",
       "cta": "登录后保存进度",

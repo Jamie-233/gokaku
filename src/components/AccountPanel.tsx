@@ -16,7 +16,7 @@ import { useTheme } from "@/theme/useTheme";
 import { LoginForm } from "./LoginForm";
 import { FuriganaIcon } from "./FuriganaIcon";
 import { useLocale, useTranslations } from "next-intl";
-import { Hanko } from "./Hanko";
+import { WasureArt } from "./wasure/WasureArt";
 import { ADMIN_PATH } from "@/admin/routes";
 import { useFurigana } from "@/practice/useLearner";
 import type { PersonalLearningStats } from "@/server/studyContent";
@@ -285,7 +285,7 @@ export function LoginCard({
   return (
     <div className="mx-auto flex max-w-md flex-col gap-6 py-4">
       <section className="card flex flex-col items-center gap-4 p-6 text-center">
-        <Hanko mood="neutral" className="size-20 animate-float text-[var(--text-primary)]" />
+        <WasureArt scene="hungry-push" className="size-28 origin-bottom animate-wasure-idle" />
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight">{t("loginTitle")}</h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">{t("loginBody")}</p>
@@ -324,7 +324,7 @@ export function AccountPanel({
   return (
     <div className="mx-auto flex max-w-md flex-col gap-6">
       <section className="card flex flex-col items-center gap-4 p-6 text-center">
-        <Hanko mood={auth.kind === "signedIn" ? "happy" : "neutral"} className="size-20 animate-float text-[var(--text-primary)]" />
+        <WasureArt scene={auth.kind === "signedIn" ? "hero" : "hungry-push"} className="size-28 origin-bottom animate-wasure-idle" />
         {auth.kind === "signedIn" ? (
           <SignedIn name={auth.name} admin={auth.admin} />
         ) : (
