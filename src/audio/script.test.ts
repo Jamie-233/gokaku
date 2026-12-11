@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { listeningSegments, phraseSegments, readingSegments, type ScriptResult } from "./script.ts";
+import { listeningSegments, listeningStyle, speechVoice, phraseSegments, readingSegments, type ScriptResult } from "./script.ts";
 
 function timeline(result: ScriptResult) {
   if (!result.ok) throw new Error(result.message);
@@ -9,7 +9,7 @@ function timeline(result: ScriptResult) {
 describe("listeningSegments", () => {
   it("paces a dialogue like the official recordings: setup, level line gap, repeated question", () => {
     const transcript = "ナレーター：会社で話しています。\n男：資料、できた？\n女：はい。\nナレーター：女の人は何をしますか。";
-    expect(timeline(listeningSegments(transcript, "n3"))).toEqual([
+    expect(timeline(listeningSegments(transcript, listeningStyle("jlpt", "n3")))).toEqual([
       0.3,
       "narrator:会社で話しています。",
       1.8,
@@ -24,13 +24,13 @@ describe("listeningSegments", () => {
 
   it("uses a longer dialogue gap for lower levels", () => {
     const transcript = "男：おはよう。\n女：おはよう。";
-    expect(timeline(listeningSegments(transcript, "n1"))[2]).toBe(0.55);
-    expect(timeline(listeningSegments(transcript, "n5"))[2]).toBe(0.85);
+    expect(timeline(listeningSegments(transcript, listeningStyle("jlpt", "n1")))[2]).toBe(0.55);
+    expect(timeline(listeningSegments(transcript, listeningStyle("jlpt", "n5")))[2]).toBe(0.85);
   });
 
   it("reads each choice number in the narrator voice and the choice in the last speaker's voice", () => {
     const transcript = "男：この書類、明日まででいい？\n女：\n1. はい、昨日出しました。\n2. いえ、今日中にお願いします。";
-    expect(timeline(listeningSegments(transcript, "n3"))).toEqual([
+    expect(timeline(listeningSegments(transcript, listeningStyle("jlpt", "n3")))).toEqual([
       0.3,
       "male:この書類、明日まででいい？",
       2,
@@ -46,12 +46,12 @@ describe("listeningSegments", () => {
   });
 
   it("reads furigana base text, drops underline markers and joins spaced Japanese words", () => {
-    const result = listeningSegments("先生：{明日|あした}は [[{公園|こうえん}]]で かきます。", "n5");
+    const result = listeningSegments("先生：{明日|あした}は [[{公園|こうえん}]]で かきます。", listeningStyle("jlpt", "n5"));
     expect(timeline(result)).toContain("male:明日は公園でかきます。");
   });
 
   it("gives two speakers of the same gender different voices", () => {
-    const result = listeningSegments("男1：案が三つあります。\n男2：それなら決まりですね。\n母：高いわね。\n娘：暑いのは苦手。", "n2");
+    const result = listeningSegments("男1：案が三つあります。\n男2：それなら決まりですね。\n母：高いわね。\n娘：暑いのは苦手。", listeningStyle("jlpt", "n2"));
     expect(timeline(result).filter((item) => typeof item === "string").map((item) => String(item).split(":")[0])).toEqual([
       "male",
       "male2",
@@ -61,12 +61,12 @@ describe("listeningSegments", () => {
   });
 
   it("skips illustration notes", () => {
-    expect(timeline(listeningSegments("（イラスト：教室）\n男：おはよう。", "n5"))).toEqual([0.3, "male:おはよう。", 0.5]);
+    expect(timeline(listeningSegments("（イラスト：教室）\n男：おはよう。", listeningStyle("jlpt", "n5")))).toEqual([0.3, "male:おはよう。", 0.5]);
   });
 
   it("rejects unknown speakers and choices without a speaker", () => {
-    expect(listeningSegments("店長：いらっしゃい。", "n3")).toEqual({ ok: false, message: 'line 1: unknown speaker "店長"' });
-    expect(listeningSegments("1. はい。", "n3")).toEqual({ ok: false, message: "line 1: choice before any speaker" });
+    expect(listeningSegments("店長：いらっしゃい。", listeningStyle("jlpt", "n3"))).toEqual({ ok: false, message: 'line 1: unknown speaker "店長"' });
+    expect(listeningSegments("1. はい。", listeningStyle("jlpt", "n3"))).toEqual({ ok: false, message: "line 1: choice before any speaker" });
   });
 });
 
@@ -112,5 +112,40 @@ describe("phraseSegments", () => {
 
   it("rejects invalid markup", () => {
     expect(phraseSegments("{壊れた")).toEqual({ ok: false, message: "invalid markup" });
+  });
+});
+
+describe("English listening scripts", () => {
+  it("reads TOEIC speakers with accents and announces choices as letters", () => {
+    const result = listeningSegments("Narrator: Question one.\nW-GB: Where is the meeting?\n(A) In room three.\nB. At noon.", listeningStyle("toeic", "all"));
+    expect(result.ok && result.segments.filter((segment) => segment.kind === "speech")).toEqual([
+      { kind: "speech", role: "narrator", text: "Question one." },
+      { kind: "speech", role: "female", text: "Where is the meeting?", accent: "GB" },
+      { kind: "speech", role: "narrator", text: "A" },
+      { kind: "speech", role: "female", text: "In room three.", accent: "GB" },
+      { kind: "speech", role: "narrator", text: "B" },
+      { kind: "speech", role: "female", text: "At noon.", accent: "GB" },
+    ]);
+  });
+
+  it("announces Eiken choices as numbers in English", () => {
+    const result = listeningSegments("M2: Which one?\n1. The red one.", listeningStyle("eiken", "2"));
+    expect(result.ok && result.segments.filter((segment) => segment.kind === "speech")).toEqual([
+      { kind: "speech", role: "male2", text: "Which one?" },
+      { kind: "speech", role: "narrator", text: "One" },
+      { kind: "speech", role: "male2", text: "The red one." },
+    ]);
+  });
+
+  it("rejects Japanese speaker labels in an English script", () => {
+    expect(listeningSegments("男：こんにちは。", listeningStyle("toeic", "all"))).toEqual({ ok: false, message: 'line 1: unknown speaker "男"' });
+  });
+});
+
+describe("speechVoice", () => {
+  it("keeps the Japanese voices and picks the English locale from the accent", () => {
+    expect(speechVoice("ja", { role: "male" })).toEqual({ languageCode: "ja-JP", name: "ja-JP-Chirp3-HD-Charon" });
+    expect(speechVoice("en", { role: "female" })).toEqual({ languageCode: "en-US", name: "en-US-Chirp3-HD-Aoede" });
+    expect(speechVoice("en", { role: "narrator", accent: "AU" })).toEqual({ languageCode: "en-AU", name: "en-AU-Chirp3-HD-Kore" });
   });
 });

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { audioObjectKey, parseAudioId, type AudioRef } from "@/audio/keys";
-import { parseScope } from "@/domain/access";
+import { contentScope, parseScope } from "@/domain/access";
 import { getSignedInUser, hasAccess } from "@/server/access";
 import { createServiceClient } from "@/server/admin";
 import { audioDelivery } from "@/server/audioCache";
@@ -63,7 +63,7 @@ export async function GET(_request: Request, context: { params: Promise<{ audioI
   if (gate === "paid") {
     const user = await getSignedInUser();
     if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-    const allowed = (await hasAccess(user, `level:${ref.level}`)) || (await ownsMockWith(service, user, questionIds));
+    const allowed = (await hasAccess(user, contentScope(ref))) || (await ownsMockWith(service, user, questionIds));
     if (!allowed) return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }
 
