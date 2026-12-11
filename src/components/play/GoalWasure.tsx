@@ -5,11 +5,19 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { LEVELS, type Level } from "@/domain/jlpt";
 import { Link } from "@/i18n/navigation";
-import { darumaStage, setGoal, solvedCount } from "@/practice/play";
+import { setGoal, solvedCount, wasureStage, type WasureStage } from "@/practice/play";
 import { updateProgress, useNow, useProgress } from "@/practice/useLearner";
-import { Daruma } from "./Daruma";
+import { WasureArt, type WasureScene } from "@/components/wasure/WasureArt";
 
-export function GoalDaruma({ totals }: { totals: Record<Level, number> }) {
+const STAGE_SCENES: Record<WasureStage, WasureScene> = {
+  waiting: "hungry-push",
+  fat: "body-fat",
+  normal: "body-normal",
+  thin: "body-thin",
+  starved: "passed",
+};
+
+export function GoalWasure({ totals }: { totals: Record<Level, number> }) {
   const t = useTranslations("play.goal");
   const [progress] = useProgress();
   const now = useNow();
@@ -21,7 +29,8 @@ export function GoalDaruma({ totals }: { totals: Record<Level, number> }) {
   const goal = picking ? null : progress.goal;
   const total = goal ? totals[goal] : 0;
   const solved = goal ? Math.min(solvedCount(progress, goal), total) : 0;
-  const stage = darumaStage(goal, solved, total);
+  const stage = wasureStage(goal, solved, total);
+  const starved = stage === "starved";
   const label = goal?.toUpperCase() ?? "";
 
   const choose = (level: Level) => {
@@ -56,17 +65,9 @@ export function GoalDaruma({ totals }: { totals: Record<Level, number> }) {
       </div>
 
       <button type="button" onClick={() => setPokes(pokes + 1)} aria-label={t("title")} className="relative cursor-pointer">
-        <Daruma
-          key={`${goal}-${stage.rightEye}-${pokes}`}
-          {...stage}
-          happy={stage.rightEye}
-          className={`size-36 origin-bottom sm:size-44 ${pokes > 0 ? "animate-wobble" : "animate-pop"}`}
-        />
-        {stage.rightEye && (
-          <span className="absolute -end-6 -top-2 grid size-18 rotate-[-12deg] animate-slam place-items-center rounded-full border-4 border-stamp-600 bg-[var(--surface-card)]/90 font-serif text-3xl font-bold text-stamp-600">
-            合
-          </span>
-        )}
+        <span key={`${goal}-${stage}-${pokes}`} className={`block origin-bottom ${pokes > 0 ? "animate-wasure-gulp" : starved ? "animate-wasure-deflate" : "animate-pop"}`}>
+          <WasureArt scene={STAGE_SCENES[stage]} priority className="size-40 origin-bottom animate-wasure-idle sm:size-48" />
+        </span>
       </button>
 
       {!goal ? (
@@ -92,7 +93,7 @@ export function GoalDaruma({ totals }: { totals: Record<Level, number> }) {
           ) : (
             <>
               <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
-                <span>{stage.rightEye ? t("done") : t("hint")}</span>
+                <span>{starved ? t("done") : t("hint")}</span>
               </div>
               <div
                 role="progressbar"
@@ -122,7 +123,7 @@ export function GoalDaruma({ totals }: { totals: Record<Level, number> }) {
             >
               {t("change")}
             </button>
-            {stage.rightEye && (
+            {starved && (
               <button
                 type="button"
                 onClick={() => void share()}

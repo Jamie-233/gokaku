@@ -2,7 +2,8 @@
 
 import { ArrowRight, CheckCircle2, ChevronRight, Info, Lock, RotateCcw, Undo2, XCircle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { Hanko } from "@/components/Hanko";
+import { WasureArt } from "@/components/wasure/WasureArt";
+import { WasureSays } from "@/components/wasure/WasureSays";
 import { Markup } from "@/components/Markup";
 import { ShareCardButton } from "@/components/ShareCardModal";
 import { recommendedPracticeSections, type MockScoreResult } from "@/domain/jlptScore";
@@ -27,6 +28,7 @@ export function MockResultView({ mockId, mode, score, review, breakdown, onRetak
   const practiceT = useTranslations("practice");
   const shareT = useTranslations("shareCard");
   const sectionsT = useTranslations("sections");
+  const wasure = useTranslations("wasure");
   const locale = useLocale();
   const levelName = score.level.toUpperCase();
   const mockLabel = mockId.toUpperCase();
@@ -60,7 +62,10 @@ export function MockResultView({ mockId, mode, score, review, breakdown, onRetak
           )}
         </div>
         <div className="flex items-center gap-4">
-          <Hanko mood={score.passed ? "cheer" : "neutral"} className="size-20 shrink-0 animate-float" />
+          <WasureArt
+            scene={score.passed ? "passed" : "body-fat"}
+            className={`size-24 shrink-0 origin-bottom ${score.passed ? "animate-wasure-deflate" : "animate-wasure-idle"}`}
+          />
           <div className="text-start">
             <h1 className={`text-2xl font-extrabold sm:text-3xl ${score.passed ? "text-success-600 dark:text-success-500" : "text-brand-500"}`}>
               {score.passed ? t("passed") : t("failed")}
@@ -68,6 +73,7 @@ export function MockResultView({ mockId, mode, score, review, breakdown, onRetak
             <p className="mt-1 text-sm font-semibold text-[var(--text-secondary)]">
               {mockT("title", { level: levelName, id: mockLabel })}
             </p>
+            {score.passed && <WasureSays line={wasure("passed")} className="mt-2" />}
           </div>
         </div>
 

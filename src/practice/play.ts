@@ -7,7 +7,7 @@ export const FORTUNES = ["daikichi", "chukichi", "shokichi", "kichi"] as const;
 
 export type Fortune = (typeof FORTUNES)[number];
 
-export type DarumaStage = { leftEye: boolean; rightEye: boolean; glow: 0 | 1 | 2 | 3 };
+export type WasureStage = "waiting" | "fat" | "normal" | "thin" | "starved";
 
 export function setGoal(progress: Progress, goal: Level | null): Progress {
   return { ...progress, goal };
@@ -22,11 +22,14 @@ export function solvedCount(progress: Progress, level: Level): number {
   return Object.keys(progress.solved).filter((id) => id.startsWith(prefix)).length;
 }
 
-export function darumaStage(goal: Level | null, solved: number, total: number): DarumaStage {
-  if (!goal) return { leftEye: false, rightEye: false, glow: 0 };
-  if (total === 0) return { leftEye: true, rightEye: false, glow: 0 };
+export function wasureStage(goal: Level | null, solved: number, total: number): WasureStage {
+  if (!goal) return "waiting";
+  if (total === 0) return "normal";
   const ratio = Math.min(solved / total, 1);
-  return { leftEye: true, rightEye: ratio >= 1, glow: Math.floor(ratio * 3) as DarumaStage["glow"] };
+  if (ratio >= 1) return "starved";
+  if (ratio >= 2 / 3) return "thin";
+  if (ratio >= 1 / 3) return "normal";
+  return "fat";
 }
 
 function seedOf(text: string): number {

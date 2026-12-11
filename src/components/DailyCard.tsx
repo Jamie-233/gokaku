@@ -2,7 +2,9 @@
 
 import { ArrowRight, Flame, Moon, NotebookPen } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Hanko } from "./Hanko";
+import { WasureArt } from "@/components/wasure/WasureArt";
+import { WasureFace } from "@/components/wasure/WasureFace";
+import { WasureSays } from "@/components/wasure/WasureSays";
 import { Link } from "@/i18n/navigation";
 import { DAILY_GOAL, answeredToday, dayStreak, dueReviews, jstHour } from "@/practice/progress";
 import { useNow, useProgress } from "@/practice/useLearner";
@@ -30,6 +32,7 @@ function GoalRing({ value }: { value: number }) {
 
 export function DailyCard() {
   const t = useTranslations("daily");
+  const wasure = useTranslations("wasure");
   const [progress] = useProgress();
   const now = useNow();
   if (now === null) return null;
@@ -46,7 +49,7 @@ export function DailyCard() {
     <div className="flex flex-col gap-3">
       {night && (
         <div className="flex animate-rise items-center gap-3 rounded-[var(--radius-card)] bg-indigo-950 p-4 text-indigo-100">
-          <Hanko mood="sleepy" className="size-12 shrink-0 text-white" />
+          <WasureFace mood="sleepy" className="size-12 shrink-0" />
           <p className="flex-1 text-sm">{t("night")}</p>
           <Moon className="size-5 text-amber-200" aria-hidden />
         </div>
@@ -80,6 +83,12 @@ export function DailyCard() {
             </span>
           </Link>
         </div>
+      )}
+      {due > 0 && (
+        <Link href="/mistakes" className="group flex animate-rise items-center gap-2 self-start">
+          <WasureArt scene="eat-words" className="size-16 shrink-0 origin-bottom animate-wasure-idle" />
+          <WasureSays line={wasure("eatWords")} />
+        </Link>
       )}
     </div>
   );

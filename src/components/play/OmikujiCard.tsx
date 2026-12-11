@@ -1,116 +1,129 @@
 "use client";
 
 import { ArrowRight, X } from "lucide-react";
+import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { type KeyboardEvent as ReactKeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { EXAM_ICONS } from "@/components/exams/examIcons";
 import { Burst } from "@/components/fx/Burst";
+import { WasureFace, type WasureMood } from "@/components/wasure/WasureFace";
+import type { ExamId } from "@/domain/exams";
 import { Link } from "@/i18n/navigation";
-import { OMIKUJI_SIZE, dailyFortune } from "@/practice/play";
+import { OMIKUJI_SIZE, dailyFortune, type Fortune } from "@/practice/play";
 import { jstDay } from "@/practice/progress";
 import { useNow, useProgress } from "@/practice/useLearner";
 
-const FORTUNE_TEXT = { daikichi: "大吉", chukichi: "中吉", shokichi: "小吉", kichi: "吉" } as const;
+const EXAM: ExamId = "jlpt";
 const FOCUSABLE = "a[href], button:not([disabled])";
-const STICK_NUMBERS = ["第一番", "第二番", "第三番", "第四番", "第五番", "第六番", "第七番", "第八番", "第九番", "第十番", "第十一番", "第十二番"] as const;
 
-type DrawPhase = "closed" | "shaking" | "dropping" | "revealed";
+const FORTUNE_FACE: Record<Fortune, { kanji: string; mood: WasureMood }> = {
+  daikichi: { kanji: "大吉", mood: "hungry" },
+  chukichi: { kanji: "中吉", mood: "neutral" },
+  shokichi: { kanji: "小吉", mood: "hungry" },
+  kichi: { kanji: "吉", mood: "happy" },
+};
 
-function stickNumberForDay(day: string): string {
-  let hash = 0;
-  for (let i = 0; i < day.length; i += 1) {
-    hash = (hash * 31 + day.charCodeAt(i)) >>> 0;
-  }
-  return STICK_NUMBERS[hash % STICK_NUMBERS.length];
+const BITE_MS = 1000;
+const CRACK_MS = 700;
+
+type DrawPhase = "closed" | "biting" | "cracking" | "revealed";
+type CookieState = "whole" | "cracking" | "open";
+
+const INK = "#222222";
+const LEFT_EDGE = "M110 26 C72 26 22 54 18 114 C46 100 82 98 110 120";
+const RIGHT_EDGE = "M110 26 C148 26 198 54 202 114 C174 100 138 98 110 120";
+
+function lobeStyle(side: "left" | "right", state: CookieState): CSSProperties {
+  const base: CSSProperties = { transformBox: "fill-box", transformOrigin: side === "left" ? "100% 100%" : "0% 100%" };
+  if (state === "cracking") return { ...base, animation: `cookie-${side} ${CRACK_MS}ms cubic-bezier(0.2, 1.2, 0.4, 1) both` };
+  if (state === "open") return { ...base, transform: side === "left" ? "translate(-26px, 10px) rotate(-24deg)" : "translate(26px, 10px) rotate(24deg)" };
+  return base;
 }
 
-function OmikujiBox({ className = "size-24" }: { className?: string }) {
+function slipStyle(state: CookieState): CSSProperties {
+  if (state === "cracking") return { animation: `cookie-slip ${CRACK_MS}ms ease-out both` };
+  if (state === "open") return { transform: "translateY(-34px)" };
+  return {};
+}
+
+function FortuneCookie({ state, className, style }: { state: CookieState; className?: string; style?: CSSProperties }) {
   return (
-    <svg viewBox="0 0 120 120" className={className} aria-hidden>
-      <rect x={54} y={6} width={9} height={28} rx={2} fill="#e9b872" stroke="#1c2333" strokeWidth={2.5} />
-      <path d="M32 30h56l6 80H26z" fill="#e1312f" stroke="#1c2333" strokeWidth={3} strokeLinejoin="round" />
-      <rect x={47} y={44} width={26} height={52} rx={3} fill="#fff8ee" stroke="#1c2333" strokeWidth={2} />
-      <g fontSize={12} fontWeight={700} fill="#1c2333" textAnchor="middle">
-        <text x={60} y={60}>御</text>
-        <text x={60} y={75}>神</text>
-        <text x={60} y={90}>籤</text>
+    <svg viewBox="0 0 220 150" className={`overflow-visible ${className ?? ""}`} style={style} aria-hidden>
+      <g style={slipStyle(state)}>
+        <rect x={92} y={104} width={40} height={30} rx={2} fill="#FFF9EF" stroke={INK} strokeWidth={2.5} transform="rotate(-6 112 119)" />
+        <path d="M100 124 H124" stroke="#D55C13" strokeWidth={2.5} strokeLinecap="round" transform="rotate(-6 112 119)" />
       </g>
+      {(["left", "right"] as const).map((side) => (
+        <g key={side} style={lobeStyle(side, state)}>
+          <path d={`${side === "left" ? LEFT_EDGE : RIGHT_EDGE} Z`} fill="#F4B860" />
+          <path
+            d={side === "left" ? "M38 80 C48 58 66 44 86 38" : "M182 80 C172 58 154 44 134 38"}
+            fill="none"
+            stroke="#FFE2A8"
+            strokeWidth={6}
+            strokeLinecap="round"
+          />
+          <path
+            d={side === "left" ? "M50 104 C60 70 84 52 110 52" : "M170 104 C160 70 136 52 110 52"}
+            fill="none"
+            stroke="#C98A3A"
+            strokeWidth={5}
+            strokeLinecap="round"
+          />
+          <path d={side === "left" ? LEFT_EDGE : RIGHT_EDGE} fill="none" stroke={INK} strokeWidth={4} strokeLinejoin="round" strokeLinecap="round" />
+        </g>
+      ))}
     </svg>
   );
 }
 
-function ShrineCylinder({ phase }: { phase: "shaking" | "dropping" }) {
-  return (
-    <svg
-      viewBox="0 0 180 230"
-      className="relative z-10 h-56 w-44 overflow-visible drop-shadow-[0_24px_32px_rgba(0,0,0,0.45)] sm:h-64 sm:w-52"
-      style={{
-        animation:
-          phase === "shaking"
-            ? "omikuji-shake 1.05s cubic-bezier(0.36, 0.07, 0.19, 0.97) both"
-            : "omikuji-tip 0.58s cubic-bezier(0.22, 1, 0.36, 1) both",
-      }}
-      aria-hidden
-    >
-      <polygon points="48,34 132,34 144,204 36,204" fill="#d92b29" stroke="#1c2333" strokeWidth={4} strokeLinejoin="round" />
-      <polygon points="48,34 72,34 64,204 36,204" fill="#b91c1c" opacity={0.45} />
-      <polygon points="116,34 132,34 144,204 126,204" fill="#ff7066" opacity={0.28} />
-      <rect x={44} y={24} width={92} height={16} rx={5} fill="#b57c3a" stroke="#1c2333" strokeWidth={3.5} />
-      <ellipse cx={90} cy={28} rx={9} ry={4} fill="#1c2333" />
-      <rect x={34} y={196} width={112} height={18} rx={6} fill="#b57c3a" stroke="#1c2333" strokeWidth={3.5} />
-      <rect x={68} y={62} width={44} height={106} rx={5} fill="#fff9ef" stroke="#1c2333" strokeWidth={3} />
-      <rect x={73} y={67} width={34} height={96} rx={2} fill="none" stroke="#e1312f" strokeWidth={1.5} />
-      <g fontSize={22} fontWeight={800} fill="#1c2333" textAnchor="middle" fontFamily="serif">
-        <text x={90} y={96}>御</text>
-        <text x={90} y={126}>神</text>
-        <text x={90} y={156}>籤</text>
-      </g>
-    </svg>
-  );
-}
+type FortuneSlipProps = {
+  fortune: Fortune;
+  fortuneLabel: string;
+  line: string;
+  examLabel: string;
+};
 
-function BambooStick({ numberLabel }: { numberLabel: string }) {
+function FortuneSlip({ fortune, fortuneLabel, line, examLabel }: FortuneSlipProps) {
+  const face = FORTUNE_FACE[fortune];
   return (
     <div
-      className="pointer-events-none flex flex-col items-center drop-shadow-[0_14px_20px_rgba(0,0,0,0.45)]"
-      style={{ animation: "omikuji-stick 0.6s cubic-bezier(0.2, 0.85, 0.3, 1) both" }}
-      aria-hidden
+      className="relative w-[min(21rem,86vw)] border-[3px] border-[#1c2333] bg-[#fff9ef] px-6 pt-5 pb-6 text-[#1c2333] shadow-[0_28px_60px_rgba(0,0,0,0.5)]"
+      style={{ animation: "cookie-unroll 0.55s cubic-bezier(0.2, 1.15, 0.35, 1) both" }}
     >
-      <div className="flex flex-col items-center rounded-full border-2 border-[#1c2333] bg-[#f4d191] px-2.5 py-3">
-        <span className="h-3 w-3 rounded-full bg-[#e1312f]" />
-        <span lang="ja" className="mt-2 font-serif text-base font-black tracking-widest text-[#1c2333] [writing-mode:vertical-rl]">
-          {numberLabel}
-        </span>
+      <div className="pointer-events-none absolute inset-2 border border-dashed border-[#D55C13]/60" aria-hidden />
+      <WasureFace
+        mood={face.mood}
+        className="absolute -end-7 -top-12 size-24 rotate-12 animate-wasure-idle"
+      />
+      <div className="relative flex items-center gap-2 text-xs font-bold text-[#6b4a2b]">
+        <Image src={EXAM_ICONS[EXAM]} alt="" aria-hidden unoptimized className="size-6 rounded-md border-2 border-[#1c2333]" />
+        <span>{examLabel}</span>
       </div>
+      <p lang="ja" aria-hidden className="relative mt-3 text-center font-serif text-6xl font-black tracking-[0.18em] text-brand-600">
+        {face.kanji}
+      </p>
+      <p className={fortuneLabel === face.kanji ? "sr-only" : "relative mt-1 text-center text-sm font-bold text-[#6b4a2b]"}>{fortuneLabel}</p>
+      <p className="relative mt-3 text-center text-sm leading-relaxed font-semibold">{line}</p>
     </div>
   );
 }
 
 type OmikujiStageProps = {
   phase: Exclude<DrawPhase, "closed">;
-  fortune: string;
+  fortune: Fortune;
   fortuneLabel: string;
-  stickNumber: string;
+  line: string;
   level: string;
   title: string;
   startLabel: string;
   closeLabel: string;
-  levelLabel: string;
+  examLabel: string;
   onClose: () => void;
 };
 
-function OmikujiStage({
-  phase,
-  fortune,
-  fortuneLabel,
-  stickNumber,
-  level,
-  title,
-  startLabel,
-  closeLabel,
-  levelLabel,
-  onClose,
-}: OmikujiStageProps) {
+function OmikujiStage({ phase, fortune, fortuneLabel, line, level, title, startLabel, closeLabel, examLabel, onClose }: OmikujiStageProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -163,95 +176,42 @@ function OmikujiStage({
       )}
 
       {phase !== "revealed" ? (
-        <div className="relative flex flex-col items-center justify-center pt-16">
+        <div className="relative flex flex-col items-center justify-center">
           <div
             aria-hidden
-            className="pointer-events-none absolute -inset-16 rounded-full [background:radial-gradient(circle,rgba(255,214,140,0.28)_0%,transparent_68%)]"
+            className="pointer-events-none absolute -inset-16 rounded-full [background:radial-gradient(circle,rgba(255,180,90,0.36)_0%,transparent_68%)]"
             style={{ animation: "omikuji-glow 1.1s ease-out both" }}
           />
-          <div className="relative flex flex-col items-center">
-            {phase === "dropping" && (
-              <div className="absolute top-6 left-1/2 z-0 -translate-x-1/2">
-                <BambooStick numberLabel={stickNumber} />
-              </div>
-            )}
-            <ShrineCylinder phase={phase} />
+          <div
+            className={`relative z-10 ${phase === "biting" ? "wasure-chomp" : ""}`}
+            style={phase === "biting" ? { animation: `cookie-lunge ${BITE_MS}ms ease-in-out both` } : undefined}
+          >
+            <WasureFace mood="hungry" className="size-36 sm:size-44" />
           </div>
+          <FortuneCookie
+            state={phase === "biting" ? "whole" : "cracking"}
+            className="-mt-6 w-56 drop-shadow-[0_20px_28px_rgba(0,0,0,0.45)] sm:w-64"
+            style={phase === "biting" ? { animation: `cookie-wobble ${BITE_MS}ms ease-in-out both` } : undefined}
+          />
+          {phase === "cracking" && <Burst seed={7} count={18} />}
         </div>
       ) : (
-        <div
-          onClick={(event) => event.stopPropagation()}
-          className="relative flex flex-col items-center"
-        >
+        <div onClick={(event) => event.stopPropagation()} className="relative flex flex-col items-center gap-7">
           <div
             aria-hidden
-            className="pointer-events-none absolute -inset-16 -z-10 rounded-full [background:radial-gradient(circle,rgba(255,214,140,0.28)_0%,rgba(214,36,34,0.1)_42%,transparent_72%)]"
-            style={{ animation: "omikuji-glow 0.9s ease-out both" }}
+            className="pointer-events-none absolute -inset-24 -z-10 [background:repeating-conic-gradient(from_0deg_at_50%_45%,rgba(255,180,90,0.24)_0deg_7deg,transparent_7deg_20deg)] [mask-image:radial-gradient(circle,black_25%,transparent_72%)]"
+            style={{ animation: "omikuji-glow 0.8s ease-out both" }}
           />
-          <Burst seed={11} count={24} />
-          <div
-            className="relative flex w-72 max-w-[calc(100vw-2rem)] flex-col items-center rounded-2xl border border-[#d62422]/25 bg-[#fbf7ef] px-6 pb-6 pt-5 text-[#241c18] shadow-[0_28px_64px_-12px_rgba(12,10,8,0.55)] sm:w-80 sm:px-7 sm:pb-7 sm:pt-6"
-            style={{ animation: "omikuji-unfurl 0.38s cubic-bezier(0.2, 0.9, 0.3, 1) both" }}
+          <Burst seed={11} count={36} />
+          <FortuneSlip fortune={fortune} fortuneLabel={fortuneLabel} line={line} examLabel={examLabel} />
+          <Link
+            href={`/${EXAM}/${level}/omikuji`}
+            onClick={onClose}
+            className="pressable pop inline-flex h-13 items-center justify-center gap-2 rounded-2xl bg-brand-500 px-7 text-base font-bold text-white shadow-[0_14px_30px_rgba(0,0,0,0.4)]"
           >
-            <div
-              className="pointer-events-none absolute inset-2.5 rounded-xl border border-[#d62422]/35"
-              aria-hidden
-            />
-
-            <div className="relative flex w-full items-center justify-between gap-2 pb-4">
-              <span lang="ja" className="font-serif text-xs font-semibold tracking-[0.18em] text-[#8c3b38]">
-                {stickNumber}
-              </span>
-              <span className="rounded-full border border-[#d62422]/20 bg-[#f4ece0] px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-[#7c2d2a]">
-                {levelLabel}
-              </span>
-            </div>
-
-            <div className="relative h-px w-full bg-[#d62422]/15" aria-hidden />
-
-            <div className="relative flex w-full flex-col items-center py-7 sm:py-8">
-              <span lang="ja" aria-hidden className="mb-4 text-[11px] font-bold tracking-[0.42em] text-[#9e3330]">
-                御神籤
-              </span>
-              <div className="flex items-center justify-center gap-4">
-                <span aria-hidden className="flex items-center gap-1.5">
-                  <span className="h-px w-6 bg-[#d62422]/30 sm:w-8" />
-                  <span className="size-1.5 rotate-45 bg-[#d62422]/65" />
-                </span>
-                <span
-                  lang="ja"
-                  aria-hidden
-                  className="font-serif text-6xl font-black leading-none tracking-[0.16em] text-[#c82321] sm:text-7xl"
-                >
-                  {fortune}
-                </span>
-                <span aria-hidden className="flex items-center gap-1.5">
-                  <span className="size-1.5 rotate-45 bg-[#d62422]/65" />
-                  <span className="h-px w-6 bg-[#d62422]/30 sm:w-8" />
-                </span>
-              </div>
-              <p
-                className={
-                  fortuneLabel === fortune
-                    ? "sr-only"
-                    : "mt-3.5 text-sm font-semibold tracking-wide text-[#5c493e]"
-                }
-              >
-                {fortuneLabel}
-              </p>
-            </div>
-
-            <div className="relative w-full border-t border-[#d62422]/15 pt-5">
-              <Link
-                href={`/jlpt/${level}/omikuji`}
-                onClick={onClose}
-                className="pressable inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#c82321] px-5 text-base font-bold text-[#fffaf2] shadow-[0_8px_20px_-6px_rgba(200,35,33,0.5)] hover:bg-[#b21e1c]"
-              >
-                {startLabel}
-                <ArrowRight className="size-5" aria-hidden />
-              </Link>
-            </div>
-          </div>
+            {startLabel}
+            <ArrowRight className="size-5" aria-hidden />
+          </Link>
         </div>
       )}
     </div>,
@@ -261,6 +221,8 @@ function OmikujiStage({
 
 export function OmikujiCard({ expanded = false }: { expanded?: boolean } = {}) {
   const t = useTranslations("play.omikuji");
+  const examsT = useTranslations("play.exams");
+  const wasureT = useTranslations("wasure");
   const [progress] = useProgress();
   const now = useNow();
   const [drawn, setDrawn] = useState(false);
@@ -310,10 +272,10 @@ export function OmikujiCard({ expanded = false }: { expanded?: boolean } = {}) {
   const day = jstDay(now);
   const level = progress.goal ?? "n5";
   const stamped = progress.stamps[day] === true;
-  const fortuneKey = dailyFortune(day);
-  const fortune = FORTUNE_TEXT[fortuneKey];
-  const fortuneLabel = t(`fortunes.${fortuneKey}`);
-  const stickNumber = stickNumberForDay(day);
+  const fortune = dailyFortune(day);
+  const fortuneLabel = t(`fortunes.${fortune}`);
+  const line = t(`lines.${fortune}`, { name: wasureT("name"), count: OMIKUJI_SIZE });
+  const examLabel = t("level", { exam: examsT(EXAM), level: level.toUpperCase() });
 
   const startDraw = () => {
     clearTimers();
@@ -324,12 +286,12 @@ export function OmikujiCard({ expanded = false }: { expanded?: boolean } = {}) {
       setPhase("revealed");
       return;
     }
-    setPhase("shaking");
-    const t1 = window.setTimeout(() => setPhase("dropping"), 1050);
+    setPhase("biting");
+    const t1 = window.setTimeout(() => setPhase("cracking"), BITE_MS);
     const t2 = window.setTimeout(() => {
       setDrawn(true);
       setPhase("revealed");
-    }, 1680);
+    }, BITE_MS + CRACK_MS);
     timersRef.current = [t1, t2];
   };
 
@@ -338,8 +300,9 @@ export function OmikujiCard({ expanded = false }: { expanded?: boolean } = {}) {
       <section aria-labelledby="omikuji-title" className="card relative flex flex-col items-center gap-3 overflow-hidden p-5 text-center">
         <div className="flex w-full items-center justify-between">
           <h2 id="omikuji-title" className="scroll-mt-24 text-lg font-extrabold">{t("title")}</h2>
-          <span className="rounded-full bg-[var(--surface-subtle)] px-2.5 py-0.5 text-xs font-bold text-[var(--text-secondary)]">
-            {t("level", { level: level.toUpperCase() })}
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-subtle)] py-0.5 ps-1 pe-2.5 text-xs font-bold text-[var(--text-secondary)]">
+            <Image src={EXAM_ICONS[EXAM]} alt="" aria-hidden unoptimized className="size-5 rounded-full" />
+            {examLabel}
           </span>
         </div>
 
@@ -360,36 +323,15 @@ export function OmikujiCard({ expanded = false }: { expanded?: boolean } = {}) {
               type="button"
               onClick={startDraw}
               aria-label={t("shake")}
-              className={`pressable flex w-full animate-pop items-center justify-between gap-4 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-4 py-3 text-start text-[var(--text-primary)] hover:bg-[var(--surface-hover)] ${expanded ? "sm:w-auto sm:min-w-60" : ""}`}
+              className="mt-1 flex animate-pop cursor-pointer items-center gap-3 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-subtle)] px-4 py-3 text-start text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
             >
-              <span className="flex items-center gap-3.5">
-                <span aria-hidden className="h-9 w-1 shrink-0 rounded-full bg-brand-500/80" />
-                <span lang="ja" aria-hidden className="font-serif text-3xl font-black leading-none tracking-wider text-brand-500">
-                  {fortune}
-                </span>
-                <span className="flex flex-col">
-                  <span lang="ja" className="font-serif text-[11px] font-semibold tracking-[0.16em] text-[var(--text-muted)]">
-                    {stickNumber}
-                  </span>
-                  {fortuneLabel !== fortune ? (
-                    <span className="text-sm font-bold text-[var(--text-primary)]">{fortuneLabel}</span>
-                  ) : (
-                    <>
-                      <span lang="ja" aria-hidden className="text-xs font-medium tracking-[0.22em] text-[var(--text-secondary)]">
-                        御神籤
-                      </span>
-                      <span className="sr-only">{fortuneLabel}</span>
-                    </>
-                  )}
-                </span>
-              </span>
-              <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 py-1 text-xs font-semibold text-[var(--text-secondary)]">
-                {t("shake")}
-              </span>
+              <span lang="ja" aria-hidden className="shrink-0 font-serif text-4xl font-black text-brand-500">{FORTUNE_FACE[fortune].kanji}</span>
+              <span className="sr-only">{fortuneLabel}</span>
+              <span className="text-sm text-[var(--text-secondary)]">{line}</span>
             </button>
             <Link
-              href={`/jlpt/${level}/omikuji`}
-              className={`pressable pop inline-flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-2xl bg-brand-500 font-bold text-white ${expanded ? "sm:w-auto sm:min-w-48 sm:px-6" : ""}`}
+              href={`/${EXAM}/${level}/omikuji`}
+              className={`pressable pop mt-1 inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-brand-500 font-bold text-white ${expanded ? "sm:mt-0 sm:w-auto sm:min-w-48 sm:shrink-0 sm:px-6" : ""}`}
             >
               {t("start", { count: OMIKUJI_SIZE })}
               <ArrowRight className="size-5" aria-hidden />
@@ -398,10 +340,11 @@ export function OmikujiCard({ expanded = false }: { expanded?: boolean } = {}) {
         ) : (
           <div className={`flex w-full flex-col items-center gap-3 ${expanded ? "sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:text-start" : ""}`}>
             <div className={`flex flex-col items-center gap-3 ${expanded ? "sm:flex-row sm:gap-5" : ""}`}>
-              <button type="button" onClick={startDraw} aria-label={t("shake")} className="pressable shrink-0 cursor-pointer">
-                <OmikujiBox />
+              <button type="button" onClick={startDraw} aria-label={t("shake")} className="group pressable relative shrink-0 cursor-pointer pt-3">
+                <FortuneCookie state="whole" className="w-28 transition-transform duration-300 group-hover:-rotate-6" />
+                <WasureFace mood="hungry" className="absolute -end-5 -top-1 size-12 rotate-12" />
               </button>
-              <p className="text-sm text-[var(--text-secondary)]">{t("body")}</p>
+              <p className="text-sm text-[var(--text-secondary)]">{t("body", { name: wasureT("name"), count: OMIKUJI_SIZE })}</p>
             </div>
             <button
               type="button"
@@ -419,12 +362,12 @@ export function OmikujiCard({ expanded = false }: { expanded?: boolean } = {}) {
           phase={phase}
           fortune={fortune}
           fortuneLabel={fortuneLabel}
-          stickNumber={stickNumber}
+          line={line}
           level={level}
           title={t("title")}
           startLabel={t("start", { count: OMIKUJI_SIZE })}
           closeLabel={t("close")}
-          levelLabel={t("level", { level: level.toUpperCase() })}
+          examLabel={examLabel}
           onClose={closeStage}
         />
       )}

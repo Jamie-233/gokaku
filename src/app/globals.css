@@ -20,16 +20,16 @@
   --color-ink-900: oklch(0.31 0.068 256);
   --color-ink-950: oklch(0.22 0.05 256);
 
-  --color-brand-50: oklch(0.97 0.02 22);
-  --color-brand-100: oklch(0.93 0.045 22);
-  --color-brand-200: oklch(0.87 0.08 22);
-  --color-brand-300: oklch(0.78 0.13 22);
-  --color-brand-400: oklch(0.68 0.18 22);
-  --color-brand-500: oklch(0.62 0.21 22);
-  --color-brand-600: oklch(0.56 0.21 22);
-  --color-brand-700: oklch(0.48 0.19 22);
-  --color-brand-800: oklch(0.4 0.15 22);
-  --color-brand-900: oklch(0.32 0.11 22);
+  --color-brand-50: oklch(0.97 0.02 45);
+  --color-brand-100: oklch(0.93 0.045 45);
+  --color-brand-200: oklch(0.87 0.08 45);
+  --color-brand-300: oklch(0.78 0.13 45);
+  --color-brand-400: oklch(0.7 0.16 45);
+  --color-brand-500: oklch(0.62 0.17 45);
+  --color-brand-600: oklch(0.56 0.165 45);
+  --color-brand-700: oklch(0.48 0.145 45);
+  --color-brand-800: oklch(0.4 0.12 45);
+  --color-brand-900: oklch(0.32 0.09 45);
 
   --color-stamp-400: oklch(0.68 0.18 22);
   --color-stamp-500: oklch(0.62 0.21 22);
@@ -65,6 +65,10 @@
   --animate-wobble: wobble 1.1s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
   --animate-jiggle: jiggle 0.5s ease-in-out 2;
   --animate-ink: ink 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  --animate-wasure-idle: wasure-idle 2.8s ease-in-out infinite;
+  --animate-wasure-gulp: wasure-gulp 0.9s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  --animate-wasure-starve: wasure-starve 0.5s ease-in-out 3;
+  --animate-wasure-deflate: wasure-deflate 1.4s cubic-bezier(0.3, 1.2, 0.4, 1) both;
 
   @keyframes rise {
     from {
@@ -219,6 +223,67 @@
     }
   }
 
+  @keyframes wasure-idle {
+    0%,
+    100% {
+      transform: scale(1, 1);
+    }
+    50% {
+      transform: scale(1.035, 0.965);
+    }
+  }
+
+  @keyframes wasure-gulp {
+    0% {
+      transform: scale(1, 1);
+    }
+    25% {
+      transform: scale(1.18, 0.82);
+    }
+    55% {
+      transform: translateY(-14%) scale(0.9, 1.12);
+    }
+    80% {
+      transform: scale(1.06, 0.94);
+    }
+    100% {
+      transform: scale(1, 1);
+    }
+  }
+
+  @keyframes wasure-starve {
+    0%,
+    100% {
+      transform: translateX(0) scale(1, 1);
+    }
+    25% {
+      transform: translateX(-4%) scale(0.94, 1.03) rotate(-3deg);
+    }
+    75% {
+      transform: translateX(4%) scale(0.94, 1.03) rotate(3deg);
+    }
+  }
+
+  @keyframes wasure-deflate {
+    0% {
+      opacity: 0;
+      transform: scale(0.55, 2.2);
+    }
+    30% {
+      opacity: 1;
+      transform: scale(0.75, 1.6);
+    }
+    60% {
+      transform: scale(1.12, 0.8);
+    }
+    80% {
+      transform: scale(0.97, 1.05);
+    }
+    100% {
+      transform: scale(1, 1);
+    }
+  }
+
   @keyframes sheet {
     from {
       opacity: 0;
@@ -288,7 +353,7 @@
 
   html[data-theme="pop"] {
     --surface-page: #fffdf7;
-    --page-pattern: radial-gradient(oklch(0.62 0.21 22 / 0.11) 1.5px, transparent 1.5px);
+    --page-pattern: radial-gradient(oklch(0.62 0.17 45 / 0.11) 1.5px, transparent 1.5px);
     --surface-card: #ffffff;
     --surface-subtle: #fff4e0;
     --surface-hover: #ffb703;
@@ -417,6 +482,16 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+
+    .wasure-eyes,
+    .wasure-curl,
+    .wasure-drool,
+    .wasure-zz,
+    .wasure-mouth,
+    .animate-wasure-idle,
+    .animate-float {
+      animation: none !important;
+    }
   }
 }
 
@@ -455,167 +530,95 @@
   }
 }
 
-@keyframes pb-left {
-  0% {
-    opacity: 0;
-    transform: translateY(12%) scale(0.6);
-  }
-  12%,
-  22% {
-    opacity: 1;
-    transform: none;
-  }
-  26% {
-    transform: translateX(-1.5%) rotate(-2deg);
-  }
-  30% {
-    transform: translateX(1.5%) rotate(2deg);
-  }
-  34%,
-  44% {
-    transform: none;
-    opacity: 1;
-  }
-  58% {
-    opacity: 1;
-    transform: translate(-42%, 6%) rotate(-28deg);
-  }
-  70%,
-  100% {
-    opacity: 0;
-    transform: translate(-60%, 14%) rotate(-36deg);
-  }
-}
-
-@keyframes pb-right {
-  0% {
-    opacity: 0;
-    transform: translateY(12%) scale(0.6);
-  }
-  12%,
-  22% {
-    opacity: 1;
-    transform: none;
-  }
-  26% {
-    transform: translateX(-1.5%) rotate(-2deg);
-  }
-  30% {
-    transform: translateX(1.5%) rotate(2deg);
-  }
-  34%,
-  44% {
-    transform: none;
-    opacity: 1;
-  }
-  58% {
-    opacity: 1;
-    transform: translate(42%, 6%) rotate(28deg);
-  }
-  70%,
-  100% {
-    opacity: 0;
-    transform: translate(60%, 14%) rotate(36deg);
-  }
-}
-
-@keyframes pb-crack {
+@keyframes wasure-blink {
   0%,
-  22% {
-    opacity: 0;
-    stroke-dashoffset: 1;
-  }
-  24% {
-    opacity: 1;
-  }
-  44% {
-    opacity: 1;
-    stroke-dashoffset: 0;
-  }
-  54%,
+  90%,
+  96%,
   100% {
-    opacity: 0;
-    stroke-dashoffset: 0;
+    transform: scaleY(1);
+  }
+  93% {
+    transform: scaleY(0.1);
   }
 }
 
-@keyframes pb-flash {
+@keyframes wasure-chomp {
   0%,
-  42% {
-    opacity: 0;
-    transform: scale(0.1);
+  100% {
+    transform: scaleY(1);
   }
   50% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  72%,
-  100% {
-    opacity: 0;
-    transform: scale(2.4);
+    transform: scaleY(0.2);
   }
 }
 
-@keyframes pb-rays {
+@keyframes wasure-curl {
   0%,
-  44% {
-    opacity: 0;
-    transform: scale(0.2) rotate(0deg);
+  100% {
+    transform: rotate(-10deg);
   }
-  56% {
+  50% {
+    transform: rotate(12deg);
+  }
+}
+
+@keyframes wasure-drool {
+  0%,
+  100% {
+    transform: scaleY(0.6);
+  }
+  50% {
+    transform: scaleY(1.15);
+  }
+}
+
+@keyframes wasure-zz {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  50% {
     opacity: 0.9;
-    transform: scale(1) rotate(20deg);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.3) rotate(60deg);
+    transform: translateY(-6px);
   }
 }
 
-@keyframes pb-shard {
-  0%,
-  46% {
-    opacity: 0;
-    transform: translate(0, 0) rotate(0deg) scale(0.4);
-  }
-  50% {
-    opacity: 1;
-  }
-  88%,
-  100% {
-    opacity: 0;
-    transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(1);
-  }
+.dark .wasure-sticker {
+  filter: drop-shadow(0 0 0.6px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 1.4px rgba(255, 255, 255, 0.55));
 }
 
-@keyframes pb-art {
-  0%,
-  52% {
-    opacity: 0;
-    transform: scale(1.1);
-  }
-  74%,
-  100% {
-    opacity: 1;
-    transform: none;
-  }
+.wasure-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wasure-blink 4.6s ease-in-out infinite;
 }
 
-@keyframes pb-stamp {
-  0%,
-  70% {
-    opacity: 0;
-    transform: scale(2.4) rotate(-24deg);
-  }
-  80% {
-    opacity: 1;
-    transform: scale(0.9) rotate(10deg);
-  }
-  88%,
-  100% {
-    opacity: 1;
-    transform: scale(1) rotate(8deg);
-  }
+.wasure-curl {
+  transform-box: fill-box;
+  transform-origin: 20% 100%;
+  animation: wasure-curl 2.6s ease-in-out infinite;
+}
+
+.wasure-mouth {
+  transform-box: fill-box;
+  transform-origin: 50% 10%;
+}
+
+.group:hover .wasure-mouth,
+.group:focus-visible .wasure-mouth,
+.wasure-chomp .wasure-mouth {
+  animation: wasure-chomp 0.45s ease-in-out 2;
+}
+
+.wasure-drool {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: wasure-drool 1.6s ease-in-out infinite;
+}
+
+.wasure-zz {
+  animation: wasure-zz 2.4s ease-in-out infinite;
 }
 
 @keyframes omikuji-backdrop {
@@ -627,81 +630,91 @@
   }
 }
 
-@keyframes omikuji-shake {
+@keyframes cookie-wobble {
   0% {
     opacity: 0;
-    transform: translateY(28px) scale(0.86) rotate(0deg);
-  }
-  14% {
-    opacity: 1;
-    transform: translateY(0) scale(1) rotate(0deg);
-  }
-  26% {
-    transform: translateY(-28px) rotate(-4deg);
-  }
-  38% {
-    transform: translateY(8px) rotate(3deg);
-  }
-  50% {
-    transform: translateY(-28px) rotate(5deg);
-  }
-  62% {
-    transform: translateY(8px) rotate(-4deg);
-  }
-  74% {
-    transform: translateY(-22px) rotate(3deg);
-  }
-  86% {
-    transform: translateY(6px) rotate(-2deg);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) rotate(0deg);
-  }
-}
-
-@keyframes omikuji-tip {
-  0% {
-    transform: translateY(0) rotate(0deg);
-  }
-  28% {
-    transform: translateY(-10px) rotate(-2deg);
-  }
-  60% {
-    transform: translateY(2px) rotate(1deg);
-  }
-  100% {
-    transform: translateY(0) rotate(0deg);
-  }
-}
-
-@keyframes omikuji-stick {
-  0% {
-    opacity: 0;
-    transform: translateY(28px) scale(0.92) rotate(0deg);
+    transform: translateY(30px) scale(0.8);
   }
   18% {
     opacity: 1;
-    transform: translateY(-12px) scale(0.98) rotate(-2deg);
+    transform: translateY(0) scale(1);
   }
-  64% {
-    opacity: 1;
-    transform: translateY(-96px) scale(1) rotate(3deg);
+  40% {
+    transform: rotate(-7deg);
+  }
+  55% {
+    transform: rotate(6deg);
+  }
+  70% {
+    transform: rotate(-5deg) scale(0.96, 1.04);
+  }
+  85% {
+    transform: rotate(3deg) scale(1.05, 0.95);
   }
   100% {
-    opacity: 1;
-    transform: translateY(-84px) scale(1) rotate(2deg);
+    transform: rotate(0deg) scale(1);
   }
 }
 
-@keyframes omikuji-unfurl {
+@keyframes cookie-lunge {
   0% {
     opacity: 0;
-    transform: translateY(14px) scale(0.94);
+    transform: translateY(-40px) scale(0.7);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  55% {
+    transform: translateY(-14px) scale(1.04);
+  }
+  80% {
+    transform: translateY(26px) scale(1.08, 0.94);
+  }
+  100% {
+    transform: translateY(6px) scale(1);
+  }
+}
+
+@keyframes cookie-left {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translate(-26px, 10px) rotate(-24deg);
+  }
+}
+
+@keyframes cookie-right {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translate(26px, 10px) rotate(24deg);
+  }
+}
+
+@keyframes cookie-slip {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-34px);
+  }
+}
+
+@keyframes cookie-unroll {
+  0% {
+    opacity: 0;
+    transform: translateY(24px) scaleX(0.18) scaleY(0.6);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-4px) scaleX(1.03) scaleY(1.02);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: none;
   }
 }
 

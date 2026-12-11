@@ -1,14 +1,13 @@
 import { getTranslations } from "next-intl/server";
 import type { Locale } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { Daruma } from "./Daruma";
+import Image from "next/image";
+import { EXAM_ICONS } from "@/components/exams/examIcons";
+import { EXAMS, type ExamId } from "@/domain/exams";
 
-const DOJOS = [
-  { exam: "jlpt", color: "#e1312f", href: "/jlpt" },
-  { exam: "toeic", color: "#2563eb", href: null },
-  { exam: "eiken", color: "#16a34a", href: null },
-  { exam: "itpassport", color: "#d99a06", href: null },
-] as const;
+const DOJO_ORDER = ["jlpt", "toeic", "eiken", "itpassport"] as const satisfies readonly ExamId[];
+
+const DOJOS = DOJO_ORDER.map((exam) => ({ exam, href: EXAMS[exam].status === "live" ? `/${exam}` : null }));
 
 export async function DojoRow({ locale }: { locale: Locale }) {
   const t = await getTranslations({ locale, namespace: "play" });
@@ -16,10 +15,16 @@ export async function DojoRow({ locale }: { locale: Locale }) {
     <section aria-labelledby="dojo-title" className="flex flex-col gap-4">
       <h2 id="dojo-title" className="text-xl font-extrabold tracking-tight sm:text-2xl">{t("dojo.title")}</h2>
       <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0">
-        {DOJOS.map(({ exam, color, href }) => {
+        {DOJOS.map(({ exam, href }) => {
           const body = (
             <>
-              <Daruma leftEye rightEye={href !== null} glow={0} color={color} className="size-12 shrink-0" />
+              <Image
+                src={EXAM_ICONS[exam]}
+                alt=""
+                aria-hidden
+                unoptimized
+                className={`size-12 shrink-0 rounded-xl border-2 border-[#222222] transition-transform duration-300 ${href ? "group-hover:-rotate-6 group-hover:scale-105" : "grayscale-[40%]"}`}
+              />
               <span className="min-w-0">
                 <span className="block font-[family-name:var(--font-heading)] text-base font-extrabold text-[var(--text-primary)]">
                   {t(`exams.${exam}`)}
@@ -36,7 +41,7 @@ export async function DojoRow({ locale }: { locale: Locale }) {
           return (
             <li key={exam} className="w-[74%] shrink-0 snap-start sm:w-auto">
               {href ? (
-                <Link href={href} className="card pressable flex h-full items-center gap-3 border-brand-500 p-3.5 hover:bg-[var(--surface-subtle)]">
+                <Link href={href} className="card pressable group flex h-full items-center gap-3 border-brand-500 p-3.5 hover:bg-[var(--surface-subtle)]">
                   {body}
                 </Link>
               ) : (

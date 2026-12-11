@@ -2,9 +2,10 @@
 
 import { ArrowRight, Flame, Lock, NotebookPen, RotateCcw, Undo2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Hanko } from "@/components/Hanko";
 import { ShareCardButton } from "@/components/ShareCardModal";
 import { Burst } from "@/components/fx/Burst";
+import { WasureArt } from "@/components/wasure/WasureArt";
+import { WasureSays } from "@/components/wasure/WasureSays";
 import { Link } from "@/i18n/navigation";
 import { scoreOf, type AnswerResult } from "@/practice/session";
 
@@ -48,11 +49,13 @@ export function SessionResults({
   nextSectionLabel,
 }: SessionResultsProps) {
   const t = useTranslations("results");
+  const wasure = useTranslations("wasure");
   const shareT = useTranslations("shareCard");
   const { correct, total, ratio } = scoreOf(results);
   const perfect = total > 0 && correct === total;
   const wrongCount = total - correct;
-  const mood = perfect ? "cheer" : ratio >= 0.6 ? "happy" : "sad";
+  const scene = perfect ? "all-correct" : ratio >= 0.6 ? "body-normal" : "wrong-answer";
+  const line = perfect ? wasure("allCorrect") : ratio >= 0.6 ? null : wasure("wrongAnswer");
   const headline = perfect ? t("perfect") : ratio >= 0.6 ? t("great") : t("keepGoing");
   const accuracy = total > 0 ? Math.round(ratio * 100) : 0;
   const shareData = {
@@ -86,13 +89,17 @@ export function SessionResults({
         )}
       </div>
       <div className="flex items-center gap-3">
-        <Hanko mood={mood} className="size-16 animate-float" />
-        <div className="text-start">
+        <WasureArt
+          scene={scene}
+          className={`size-24 shrink-0 origin-bottom ${perfect ? "animate-wasure-starve" : "animate-wasure-gulp"}`}
+        />
+        <div className="flex flex-col items-start gap-2 text-start">
           <h1 className="text-2xl font-extrabold tracking-tight">{headline}</h1>
           <p className="inline-flex items-center gap-1 text-sm font-medium text-[var(--text-muted)]">
             <Flame className="size-4 text-orange-500" aria-hidden />
             {t("bestStreak", { count: bestStreak })}
           </p>
+          {line && <WasureSays line={line} />}
         </div>
       </div>
       {wrongCount > 0 && (

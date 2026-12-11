@@ -11,7 +11,7 @@ import { useProgress } from "@/practice/useLearner";
 import { localizedPath } from "@/seo/site";
 import { checkAnswer } from "@/server/practiceActions";
 import type { GradedAnswer } from "@/server/practiceContent";
-import { Daruma } from "./Daruma";
+import { WasureFace } from "@/components/wasure/WasureFace";
 
 export function TrialQuestion({ question, onAnswered }: { question: SessionQuestion; onAnswered?: () => void }) {
   const t = useTranslations("play.trial");
@@ -74,13 +74,10 @@ export function TrialQuestion({ question, onAnswered }: { question: SessionQuest
           <h2 id="trial-title" className="text-lg font-extrabold">{t("title")}</h2>
           <p className="text-sm text-[var(--text-secondary)]">{t("body")}</p>
         </div>
-        <Daruma
+        <WasureFace
           key={result ? `${result.correct}` : "idle"}
-          leftEye
-          rightEye={result?.correct === true}
-          glow={0}
-          happy={result?.correct === true}
-          className={`size-14 shrink-0 origin-bottom ${result ? (result.correct ? "animate-hop" : "animate-wobble") : ""}`}
+          mood={result ? (result.correct ? "hungry" : "happy") : "neutral"}
+          className={`size-14 shrink-0 origin-bottom ${result ? (result.correct ? "animate-wasure-starve" : "wasure-chomp animate-wasure-gulp") : "animate-wasure-idle"}`}
         />
       </div>
       <Markup text={question.stem} className="block text-xl leading-loose font-medium" />

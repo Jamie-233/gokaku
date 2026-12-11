@@ -6,7 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { DailyCard } from "@/components/DailyCard";
 import { ExamCountdown } from "@/components/ExamCountdown";
 import { DojoRow } from "@/components/play/DojoRow";
-import { GoalDaruma } from "@/components/play/GoalDaruma";
+import { GoalWasure } from "@/components/play/GoalWasure";
 import { HeroActions } from "@/components/play/HeroActions";
 import { HomePlayArea } from "@/components/play/HomePlayArea";
 import { LevelCard } from "@/components/LevelCard";
@@ -86,7 +86,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           <HeroActions hasTrial={Object.keys(trials).length > 0} />
         </div>
         <div className="lg:col-span-5">
-          <GoalDaruma totals={totals} />
+          <GoalWasure totals={totals} />
         </div>
       </section>
 

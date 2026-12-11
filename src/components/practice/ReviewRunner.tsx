@@ -26,7 +26,7 @@ export function ReviewRunner({ cloudQuestions, source = "mistakes" }: ReviewRunn
     if (cloudQuestions.length === 0) {
       return (
         <EmptyState
-          mood="happy"
+          scene="all-correct"
           title={t("nothingDueTitle")}
           body={t("nothingDueBody")}
           action={
@@ -64,7 +64,7 @@ export function ReviewRunner({ cloudQuestions, source = "mistakes" }: ReviewRunn
   if (due.length === 0) {
     return (
       <EmptyState
-        mood="happy"
+        scene="all-correct"
         title={t("nothingDueTitle")}
         body={t("nothingDueBody")}
         action={

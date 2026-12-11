@@ -68,7 +68,7 @@
 - 移动端优先：所有页面先按手机屏幕设计和测试，再适配桌面。
 - 主题系统：支持 `zen`（默认，和风手账）、`pop`（达摩波普）、`arcade`（暗夜街机深色）三套可切换主题（配置见 `src/theme/themes.ts`）。所有页面和组件必须使用 `src/app/globals.css` 中的主题语义变量（`--surface-*`、`--text-*`、`--border-*`、`--highlight-*`）和 `card` / `pop` 工具类，禁止写死仅适配浅色或单一风格的 `bg-white`、`text-ink-900`、`border-ink-900`。
 - 导航栏（桌面顶栏和移动端底栏）必须同时展示图标和清晰文字标签，不做纯图标盲猜入口。
-- 品牌图标与吉祥物（`src/app/icon.svg`、`src/components/Logo.tsx`、`src/components/Hanko.tsx`）统一使用轻量手绘矢量 SVG，不引入位图自动描边 SVG。
+- 吉祥物是橙色小怪兽「ワスレ」（专吃忘掉的单词）。品牌图标与吉祥物（`src/app/icon.svg`、`src/app/[locale]/jlpt/icon.svg`、`src/components/Logo.tsx`、`src/components/wasure/`、`src/assets/wasure/`）统一使用矢量 SVG，不引入位图自动描边 SVG。全站图标用不带考试文字的中性版，各考试页面用该考试的图标。品牌主色为橙色（`--color-brand-*`），合格印章保持红色（`--color-stamp-*`）。
 - 首页避免向无记录的新用户展示全零的空统计条，进度卡在产生学习记录或夜间提示时再呈现。
 - 做题和听力页面要能单手操作，按钮足够大。
 - 音频播放器支持暂停、拖动进度和重播。例外：模拟考试的实战模式按正式考试，听力音频只播放一次，不能暂停、拖动、重播或调速。
