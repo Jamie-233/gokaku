@@ -1,0 +1,204 @@
+# 多考试平台与通用管理端规划（JLPT / IT Passport / TOEIC / 英检）
+
+本文档梳理 `gokaku.me` 从当前“仅支持 JLPT”升级为“通用多考试在线练习平台（首批扩展 IT Passport、TOEIC、英检）”所面临的代码与数据约束问题、完整改造方案、管理端通用化展示设计以及分 PR 实施路线，供审核决策。
+
+---
+
+## 1. 现状盘点
+
+### 1.1 已具备的多考试基础
+
+| 模块 | 现状 | 文件 |
+| --- | --- | --- |
+| 考试注册基础 | 已定义 `jlpt` / `toeic` / `itpassport` / `eiken` 四个 `ExamId` 及 `questionLanguage`、`status`、`levels`、`sections` | `src/domain/exams.ts` |
+| 数据库复合索引 | `questions`、`passages`、`mocks` 已含 `exam` 列及 `(exam, level, section)` 复合索引；`questions` 已含 `tags`、`meta` | `supabase/migrations/20261205000000_multi_exam_and_transcript.sql` |
+| 权限模型（考试级） | `entitlements` 表与 `hasAccess()` 已支持 `exam:jlpt` / `exam:toeic` / `exam:itpassport` / `exam:eiken` 与 `all` | `supabase/migrations/20261210000000_exam_scope.sql`、`src/domain/access.ts` |
+| 品牌素材 | 已包含 4 门考试的图标资源 | `src/assets/wasure/exams/{jlpt,toeic,itpassport,eiken}.svg` |
+
+### 1.2 当前阻塞多考试上线的具体问题
+
+| 优先级 | 层级 | 具体问题 | 涉及文件 |
+| --- | --- | --- | --- |
+| **P0** | 数据库枚举与 ID 约束 | `passages`、`questions`、`mocks` 的 `level` 使用 Postgres enum `('n5'..'n1')`，`section` 使用 enum `('VOC','GRA','REA','LIS')`；三张表的 `id` CHECK 约束写死 `^N[1-5]-...`，无法写入 IT Passport / TOEIC / 英检数据 | `supabase/migrations/20261203120000_init.sql` |
+| **P0** | 学习资料表约束 | `vocab_entries`、`grammar_entries` 的 `level` CHECK 写死 `n5..n1`，`id` 与 `audio_id` CHECK 写死 `^N[1-5]-(WORD\|GRAM)-[0-9]{4}$` | `supabase/migrations/20261205120000_study_materials.sql` |
+| **P0** | 权限 scope 推导 | `level:` / `mock:` scope 正则只认 `n[1-5]`；`examOfScope()` 对非 `exam:` scope 默认回退 `"jlpt"` | `src/domain/access.ts`、`supabase/migrations/20261210000000_exam_scope.sql` |
+| **P0** | 内容校验与导入 | 校验与导入入口只支持 `exam === "jlpt"`，后台导入动作直接拦截 `if (exam !== "jlpt") return unsupportedExam`；题型表仅包含 JLPT 题型 | `src/content/validate.ts`、`src/content/questionTypes.ts`、`src/admin/actions.ts` |
+| **P1** | 音频路径与 TTS | `audioObjectKey()` 写死 `audio/jlpt/...` 且 `parseAudioId()` 只认 `^N([1-5])-`；`TTS_VOICES` 仅配置了 `ja-JP` 音色，缺少英文（美/英/澳口音）音色 | `src/audio/keys.ts`、`src/audio/tts.ts`、`src/audio/script.ts` |
+| **P1** | 前台路由与计分 | 前台刷题/模考页面仅存在于 `/[locale]/jlpt/...`；计分器与模拟考时间结构只实现了 JLPT；错题本与首页统计未按 `exam` 维拆分 | `src/app/[locale]/jlpt/...`、`src/domain/jlptExam.ts`、`src/domain/jlptScore.ts` |
+| **P1** | 管理端 `/admin` 写死 JLPT | 总览分布表、题库筛选、学习资料、批量权限、导入模板、用户手动授权、社媒卡片均直接依赖 `LEVELS` / `SECTIONS`（JLPT），且批量操作未按 `exam` 隔离，存在跨考试误改风险 | `src/admin/data.ts`、`src/app/admin/**`、`src/components/admin/**` |
+
+---
+
+## 2. 通用化架构与核心改造方案
+
+### 2.1 统一 ID 命名规范（兼容现有 JLPT 数据）
+
+为保证现有 JLPT 用户的 `attempts`、`mock_sessions` 和音频路径零迁移成本，保持 JLPT 现有 ID 不变，新考试统一带考试前缀：
+
+| 考试 | 题目 ID | 文章/音频组 ID | 模拟考 ID | 词条/术语 ID |
+| --- | --- | --- | --- | --- |
+| JLPT（保持不变） | `N3-VOC-0001` | `N3-REA-G001` | `n3-01` | `N3-WORD-0001` / `N3-GRAM-0001` |
+| IT Passport | `ITPASS-STR-0001` | `ITPASS-TEC-G001` | `itpassport-01` | `ITPASS-WORD-0001` |
+| TOEIC L&R | `TOEIC-LIS-0001` | `TOEIC-REA-G001` | `toeic-01` | `TOEIC-WORD-0001` |
+| 英检（Eiken） | `EIKEN-2-REA-0001`、`EIKEN-PRE2-LIS-0001`、`EIKEN-PRE2PLUS-REA-0001` | `EIKEN-2-REA-G001` | `eiken-2-01` | `EIKEN-2-WORD-0001` |
+
+### 2.2 数据库 Migration 改造
+
+新增一份前向兼容的 migration，不破坏现有数据与 RLS policy：
+
+1. **列类型与约束调整**：
+   - 将 `passages`、`questions`、`mocks` 的 `level`、`section` 从 enum 转为 `text`，配合 `exam` 校验（例如 `exam in ('jlpt','toeic','itpassport','eiken')`，`level ~ '^[a-z0-9]+$'`，`section ~ '^[A-Z]{2,8}$'`）。
+   - 放宽 `passages.id`、`questions.id`、`mocks.id`、`vocab_entries.id`、`grammar_entries.id`、`vocab_entries.audio_id` 的 CHECK 约束，允许 JLPT 旧格式及新考试前缀格式。
+2. **权限 scope 扩展**：
+   - 扩展 `entitlements.scope` 约束，支持 `all`、`exam:{exam}`、兼容 JLPT 旧 `level:n[1-5]` / `mock:n[1-5]-[0-9]{2}`，以及新考试 `level:{exam}:{level}` / `mock:{mock_id}`。
+3. **可选：考试发布状态配置**：
+   - 若需要后台一键灰度上下线，可在 `app_settings` 中增加 `exam_status` 配置项，默认回退 `src/domain/exams.ts` 中的静态定义。
+
+### 2.3 考试注册表（Exam Registry）
+
+扩展 `src/domain/exams.ts`（及按考试拆分的规格文件 `src/domain/specs/{jlpt,itpassport,toeic,eiken}.ts`），所有前后台模块只读取注册表，不再硬编码 JLPT 常量：
+
+```ts
+type ExamSpec = {
+  id: ExamId;
+  questionLanguage: "ja" | "en";
+  status: "live" | "coming_soon";
+  hasLevels: boolean;
+  levels: readonly string[];
+  sections: readonly string[];
+  questionTypes: readonly ExamQuestionType[];
+  capabilities: {
+    hasAudio: boolean;
+    hasFurigana: boolean;
+    hasStudyVocab: boolean;
+    hasStudyGrammar: boolean;
+    hasTextbooks: boolean;
+    vocabLabelKey: "vocab" | "glossary";
+  };
+  mockStructure: Record<string, readonly MockPartSpec[]>;
+  scoreCalculator: (input: ScoreInput) => ScoreResult;
+};
+```
+
+各考试业务规格（2026-12-11 按官方页面核对，来源见表后）：
+
+| 考试 | 级别（`levels`） | 科目（`sections`） | 音频 | 结构与合格规则（官方） |
+| --- | --- | --- | --- | --- |
+| **JLPT** | `n5` / `n4` / `n3` / `n2` / `n1` | `VOC` / `GRA` / `REA` / `LIS` | 有（日语） | 已实现：`src/domain/jlptExam.ts`、`src/domain/jlptScore.ts` |
+| **IT Passport** | `all`（无级别） | `STR`（策略）/ `MGT`（管理）/ `TEC`（技术） | 无 | 120 分钟，100 题，全部四选一。分野出题量约为 ストラテジ 35、マネジメント 20、テクノロジ 45；计分只用其中 92 题（ストラテジ 32、マネジメント 18、テクノロジ 42），另 8 题为试测题不计分。总合评价点与各分野评价点满分均为 1,000，合格条件为总合 ≥ 600 且三个分野各 ≥ 300 |
+| **TOEIC L&R** | `all`（无级别） | `LIS`（Part 1–4）/ `REA`（Part 5–7） | 有（英语） | Listening 约 45 分钟 100 题：Part 1 照片 6 题（4 个选项）、Part 2 应答 25 题（3 个选项）、Part 3 对话 39 题（每段 3 题）、Part 4 独白 30 题（每段 3 题）。Reading 75 分钟 100 题：Part 5 30 题、Part 6 16 题（每篇 4 题）、Part 7 单篇 29 题 + 多篇 25 题，均为 4 个选项。L、R 各 5–495，总分 10–990，以 5 分为单位，不设合格线 |
+| **英检（Eiken）** | `3` / `pre2` / `pre2plus`（準2級プラス，2025 年度新设）/ `2` / `pre1` / `1` | 一期 `REA` / `LIS`；二期 `WRI` | 有（英语） | 一次试验时长（读写 / 听力）：3 级 65 / 约 25 分钟，准 2 级 80 / 约 25，准 2 级プラス 85 / 约 25，2 级 85 / 约 25，准 1 级 90 / 约 30，1 级 100 / 约 35。一次合格基准 CSE：3 级 1103、准 2 级 1322、准 2 级プラス 1402、2 级 1520、准 1 级 1792、1 级 2028；二次（只看口语）：353、406、427、460、512、602 |
+
+官方没有公开、不能写进计分器的内容：
+- TOEIC：原始答对数换算成 5–495 分的对照表不公开，站内只能给出「答对率」，不能标成 TOEIC 分数。
+- IT Passport：评价点按 IRT 计算，换算方法不公开，站内只能给出各分野答对率，不能标成评价点。
+- 英检：各级各技能的 CSE 满分官方页面没有列出数字，原始分到 CSE 的换算也不公开，站内只能给出答对率。
+- 以上三项如果要显示「推定分」，需要站长决定口径并在页面上标明为站内估算。
+
+来源：
+- IT Passport：[试验内容・出题范围](https://www3.jitec.ipa.go.jp/JitesCbt/html/about/range.html)、[FAQ](https://www3.jitec.ipa.go.jp/JitesCbt/html/reference/faq.html)
+- TOEIC：[Test Format and Content](https://www.iibc-global.org/english/toeic/test/lr/about/format.html)、[About the test](https://www.iibc-global.org/english/toeic/test/lr/about.html)、[Score](https://www.iibc-global.org/english/toeic/test/lr/guide05.html)
+- 英检：[英検CSEスコア](https://www.eiken.or.jp/cse/)、各级页面（[3 级](https://www.eiken.or.jp/eiken/exam/grade_3/)、[准 2 级](https://www.eiken.or.jp/eiken/exam/grade_p2/)、[准 2 级プラス](https://www.eiken.or.jp/eiken/exam/grade_p2plus/)、[2 级](https://www.eiken.or.jp/eiken/exam/grade_2/)、[准 1 级](https://www.eiken.or.jp/eiken/exam/grade_p1/)、[1 级](https://www.eiken.or.jp/eiken/exam/grade_1/)）
+
+### 2.4 内容校验、音频与 TTS 通用化
+
+1. **内容目录与校验**：
+   - 目录结构统一为 `content/{exam}/{level}/{section}.csv`、`passages.csv`、`mocks.csv`（单级别考试目录为 `content/itpassport/all/str.csv` 或直接 `content/itpassport/str.csv`，与 `ExamSpec.hasLevels` 保持一致）。
+   - `validateContent()` 按 `exam` 查找 `ExamSpec`，校验 `section`、`level`、`question_type`、ID 格式和组题引用。
+   - `explanation_{lang}` 回退机制保持不变，所有考试共用 `question_explanations` 表。
+2. **音频与 TTS**：
+   - `src/audio/keys.ts`：`parseAudioId()` 返回 `{ exam, kind, level, ... }`，`audioObjectKey()` 统一输出 `audio/{exam}/{level}/{folder}/{id}.mp3`。
+   - `src/audio/tts.ts`：新增 `languageCode` 维度（`ja-JP`、`en-US`、`en-GB`、`en-AU`），为 TOEIC 与英检提供英文 Chirp 3 HD 音色列表及对话角色预设。
+
+### 2.5 前台路由与商业化
+
+- **路由**：保持子目录结构 `/[locale]/jlpt/...`、`/[locale]/itpassport/...`、`/[locale]/toeic/...`、`/[locale]/eiken/...`。将刷题器、模拟考运行器、结果页、错题复习抽离为考试无关的通用组件，各考试路由仅作为薄封装层传入 `exam` 参数。
+- **错题本与首页**：`/[locale]/mistakes` 增加考试切换筛选；首页支持从任意已上线考试进入试玩题与学习进度。
+- **商业化与 Stripe**：每门考试独立售卖 `scope = exam:{exam}` 通行证（价格在 Stripe Dashboard 维护，文案不承诺未上线考试包含在现有通行证内）；`/[locale]/pricing` 按已上线考试分 Tab 展示各考试通行证与全站捆绑包（`all`）。
+
+---
+
+## 3. 管理端 `/admin` 通用化展示设计
+
+### 3.1 核心设计原则
+
+1. **统一考试上下文（Exam Switcher）**：在管理端各业务页顶部提供统一的考试切换栏（`全部考试` | `JLPT` | `IT Passport` | `TOEIC` | `英检`），状态写入 URL query（`?exam=itpassport`），保证筛选、分页、刷新和批量操作上下文一致。
+2. **配置驱动 UI**：页面中所有级别选项、科目名称、题型提示、学习资料 Tab、CSV 模板、权限 scope 下拉项均从 `EXAMS` 注册表动态生成，彻底消除管理端对 `src/domain/jlpt.ts` 的直接耦合。
+3. **批量操作防误伤**：所有批量修改（免费/付费、启用/停用、前 N 题免费）必须显式绑定 `exam`，避免在“全部考试”视图下误覆盖其他考试的付费策略。
+
+### 3.2 各页面详细展示方案
+
+#### 1. 总览页 `/admin`（`src/app/admin/page.tsx`）
+- **全局核心指标卡**：总用户数、管理员数、本周全站作答数、有效通行证总数、全站活跃题目数。
+- **考试状态与入口矩阵（4 张卡片）**：每张卡片展示：
+  - 考试名称、题目语言标识（`JA` / `EN`）、上线状态（`已上线` / `筹备中`）
+  - 该考试的活跃题量、学习词条数、本周作答数、有效通行证数
+  - 快捷操作：点击直达该考试的题库页（`/admin/questions?exam=...`）或导入页（`/admin/import?exam=...`）
+- **按考试动态渲染的题目分布表**：
+  - 顶部提供考试 Tab（`JLPT` / `IT Passport` / `TOEIC` / `英检`），切换后按该考试自己的 `levels × sections` 动态渲染表格（单级别考试直接展示科目行/列汇总）。
+- **低正确率质量预警表**：
+  - 新增「考试」徽章列；题干单元格按对应考试的 `questionLanguage` 动态设置 `lang="ja"` 或 `lang="en"` 与对应字体。
+
+#### 2. 题库管理 `/admin/questions`（`src/app/admin/questions/page.tsx`）
+- **三级联动筛选栏**：
+  - `考试`（全部 / 具体考试）→ `级别`（选择单级别考试如 IT Passport / TOEIC 时自动隐藏或禁用）→ `科目`（随考试动态变化）→ `免费/付费` → `启用/停用`
+- **列表列定义**：
+  - `ID` | `考试`（彩色徽章） | `级别/科目` | `题型` | `题干`（日语用 `font-jp` + `<Markup>` 假名渲染，英语用拉丁字体） | `免费` 开关 | `启用` 开关 | `更新时间（JST）`
+- **批量权限栏（`BulkAccessBar`）**：
+  - 传入当前 `exam`、`level`、`section`；若未选中具体考试，禁用批量按钮并提示“请先选择具体考试后再执行批量操作”。
+
+#### 3. 学习资料 `/admin/study`（`src/app/admin/study/page.tsx`）
+- **考试切换 + 能力驱动 Tab**：
+  - 根据 `EXAMS[exam].capabilities` 动态显示 Tab：
+    - JLPT / 英检 / TOEIC：显示「词汇」/「语法（或句型）」
+    - IT Passport：将 `vocab_entries` 展示为「高频术语」，自动隐藏「语法」Tab（避免空壳页面）
+- **级别筛选药丸与批量操作**：按当前考试的 `levels` 动态生成（无级别考试自动隐藏级别药丸），批量操作严格限定在当前 `exam`。
+
+#### 4. 内容导入 `/admin/import`（`src/app/admin/import/page.tsx` & `ImportForm.tsx`）
+- **第一步：必选目标考试**（不再写死拦截非 JLPT）。
+- **选择考试后动态联动**：
+  - 级别选择器自动切换为该考试的 `levels`（单级别考试默认 `all` 且无需手选）。
+  - 允许上传的 CSV 文件名提示自动更新（例如 IT Passport 显示 `str.csv / mgt.csv / tec.csv / passages.csv / mocks.csv`）。
+  - 模板下载按钮按考试生成对应字段与示例行的 CSV 模板。
+  - 音频 Tab：无音频考试（如 IT Passport）提示“该考试无需音频”；有音频考试自动按 `audio/{exam}/...` 校验与上传，并按考试语言触发对应 TTS 生成任务。
+
+#### 5. TTS 工坊 `/admin/tts`（`src/app/admin/tts/page.tsx` & `TtsStudio.tsx`）
+- 新增**语言/口音选择器**（`日语 ja-JP` / `美式英语 en-US` / `英式英语 en-GB` / `澳式英语 en-AU`），联动过滤下方可选音色。
+- 文件名输入框支持按考试 ID 前缀快捷提示（如 `TOEIC-LIS-0001`、`EIKEN-2-LIS-0001`），方便手动试听与上传。
+
+#### 6. 用户与权限 `/admin/users`（`src/app/admin/users/page.tsx` & `UserGrantForm.tsx`）
+- **手动授权表单**：`scope` 下拉框从 `EXAM_IDS` 动态生成，分组展示：
+  - 全站：`all`（全站通票）
+  - 考试通行证：`exam:jlpt`、`exam:itpassport`、`exam:toeic`、`exam:eiken`
+  - 单级别（仅对多级别考试生成）：如 `level:n5..n1`、`level:eiken:2` 等
+- **用户列表**：权限徽章按考试区分展示，并支持按“全部 / 付费用户 / 指定考试通行证”筛选。
+
+#### 7. 社媒卡片 `/admin/social`（`src/app/admin/social/page.tsx`）
+- 顶部增加按 `exam` 和 `level` 筛选题目；卡片预览与导出自动匹配对应考试的品牌图标、标题标签和题干语言字体。
+
+---
+
+## 4. 推荐上线顺序与分 PR 实施计划
+
+建议采用 **“底座先行 + 由简到繁逐个上线”** 的策略，每个阶段拆成独立 PR 并通过完整 CI（`lint` / `typecheck` / `test` / `validate:content` / `build`）：
+
+| PR 序号 | 范围 | 核心交付物 | 验收标准 |
+| --- | --- | --- | --- |
+| **PR 1** | 数据库与领域底座 | 新 Migration（去 enum、放宽 ID/scope 约束）；扩展 `ExamSpec` 注册表；更新 `access.ts` 与 RLS/单测 | 现有 JLPT 全部单测与 PGlite RLS 测试通过；新考试 ID 与 scope 单测通过（已完成：`20261211000000_multi_exam_constraints.sql`、`tests/db/examConstraints.test.ts`） |
+| **PR 2** | 内容校验、导入与音频底座 | `validate.ts`、`importPlan.ts`、`audio/keys.ts`、`audio/tts.ts` 多考试通用化 | 含 IT Passport / TOEIC / 英检 fixture 的 `validate:content` 与音频 key 单测全绿 |
+| **PR 3** | 管理端 `/admin` 通用化 | 全部 7 个管理端页面支持 Exam Switcher、动态筛选、安全批量操作、多语言 TTS 与动态授权 | 管理端无 JLPT 写死依赖；各考试视图切换、模板下载、校验预览均正常 |
+| **PR 4** | 前台通用刷题/模考引擎 + **IT Passport 上线** | 抽离通用刷题/模考组件；上线 `/[locale]/itpassport` 路由、IT Passport 计分器、错题本筛选、Pricing 分考试展示与首批题库 | IT Passport 从后台导入 → 前台刷题/模考 → 错题本 → `exam:itpassport` 权限全链路打通 |
+| **PR 5** | **TOEIC L&R 上线** | 英文题干排版优化、Part 1–7 配图与长文章组题适配、英文多口音 TTS/R2 音频链路、990 推定分计分器与 `/[locale]/toeic` 路由 | TOEIC 听力与阅读刷题/模考、音频签名缓存、计分单测全绿 |
+| **PR 6** | **英检（Eiken）一期上线** | 多级别（`3 / pre2 / pre2plus / 2 / pre1 / 1`）路由 `/[locale]/eiken/[level]`、`REA` + `LIS` 题型与计分器、英文音频链路 | 英检各级别刷题/模考、权限校验与多语言文案（en/ja/zh/vi）完整上线 |
+| **PR 7** | 英检写作（`WRI`）二期（可选） | 开放式写作作答 UI、字数统计、范文对比或评分方案 | 独立评审后实施 |
+
+---
+
+## 5. 待审核决策清单
+
+请在审核本文档后确认以下 4 项，确认后即可按 PR 1 开始落地：
+
+- [x] **决策 1（ID 规范）**（已采纳，2026-12-11）：确认保持 JLPT 现有 ID 不变，新考试采用带前缀格式（`ITPASS-STR-0001`、`TOEIC-LIS-0001`、`EIKEN-2-REA-0001`）。
+- [ ] **决策 2（英检一期范围）**：确认英检一期先上线客观题（`REA` + `LIS`），写作题（`WRI`）放到二期独立设计。
+- [ ] **决策 3（上线开关方式）**：确认各考试的 `live` / `coming_soon` 状态是继续由代码 `src/domain/exams.ts` 控制，还是写入 `app_settings` 表允许管理端一键切换。
+- [x] **决策 4（单级别考试 URL 与目录）**（数据库 `level = 'all'` 已采纳，2026-12-11；前台 URL 待 PR 4 落地）：IT Passport 和 TOEIC 无级别分层，确认前台 URL 采用扁平路径（如 `/[locale]/itpassport/practice/STR`、`/toeic/mock/toeic-01`），数据库 `level` 统一存 `'all'`。

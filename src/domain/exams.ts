@@ -8,6 +8,9 @@ export type ExamDefinition = {
   status: "live" | "coming_soon";
   levels: readonly string[];
   sections: readonly string[];
+  idPrefix: (level: string) => string;
+  mockPrefix: (level: string) => string;
+  levelScope: ((level: string) => string) | null;
 };
 
 export const EXAMS: Record<ExamId, ExamDefinition> = {
@@ -17,6 +20,9 @@ export const EXAMS: Record<ExamId, ExamDefinition> = {
     status: "live",
     levels: ["n5", "n4", "n3", "n2", "n1"],
     sections: ["VOC", "GRA", "REA", "LIS"],
+    idPrefix: (level) => level.toUpperCase(),
+    mockPrefix: (level) => level,
+    levelScope: (level) => `level:${level}`,
   },
   toeic: {
     id: "toeic",
@@ -24,6 +30,9 @@ export const EXAMS: Record<ExamId, ExamDefinition> = {
     status: "coming_soon",
     levels: ["all"],
     sections: ["LIS", "REA"],
+    idPrefix: () => "TOEIC",
+    mockPrefix: () => "toeic",
+    levelScope: null,
   },
   itpassport: {
     id: "itpassport",
@@ -31,13 +40,19 @@ export const EXAMS: Record<ExamId, ExamDefinition> = {
     status: "coming_soon",
     levels: ["all"],
     sections: ["STR", "MGT", "TEC"],
+    idPrefix: () => "ITPASS",
+    mockPrefix: () => "itpassport",
+    levelScope: null,
   },
   eiken: {
     id: "eiken",
     questionLanguage: "en",
     status: "coming_soon",
-    levels: ["3", "pre2", "2", "pre1", "1"],
+    levels: ["3", "pre2", "pre2plus", "2", "pre1", "1"],
     sections: ["REA", "LIS", "WRI"],
+    idPrefix: (level) => `EIKEN-${level.toUpperCase()}`,
+    mockPrefix: (level) => `eiken-${level}`,
+    levelScope: (level) => `level:eiken:${level}`,
   },
 };
 

@@ -260,7 +260,7 @@
       "lifetimeBody": "永久使用 JLPT 全级别和全部题库。",
       "renewsAt": "有效期至 {date} JST",
       "scopeAll": "全站通行证",
-      "scopeLevel": "JLPT {level} 通行证",
+      "scopeLevel": "{exam} {level} 通行证",
       "scopeMock": "模拟考试 {id}",
       "upgrade": "查看价格方案",
       "manageBilling": "管理订阅与账单",

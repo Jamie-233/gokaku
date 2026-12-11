@@ -260,7 +260,7 @@
       "lifetimeBody": "Permanent access to every JLPT level and question.",
       "renewsAt": "Access until {date} JST",
       "scopeAll": "All-access pass",
-      "scopeLevel": "JLPT {level} pass",
+      "scopeLevel": "{exam} {level} pass",
       "scopeMock": "Mock exam {id}",
       "upgrade": "View plans",
       "manageBilling": "Manage billing",

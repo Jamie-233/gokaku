@@ -260,7 +260,7 @@
       "lifetimeBody": "JLPT の全レベル・全問題を永久に利用できます。",
       "renewsAt": "{date} JST まで有効",
       "scopeAll": "オールアクセスパス",
-      "scopeLevel": "JLPT {level} パス",
+      "scopeLevel": "{exam} {level} パス",
       "scopeMock": "模擬試験 {id}",
       "upgrade": "料金プランを見る",
       "manageBilling": "契約・請求を管理",

@@ -260,7 +260,7 @@
       "lifetimeBody": "Truy cập vĩnh viễn mọi cấp độ và câu hỏi JLPT.",
       "renewsAt": "Hiệu lực đến {date} JST",
       "scopeAll": "Thẻ toàn quyền",
-      "scopeLevel": "Thẻ JLPT {level}",
+      "scopeLevel": "Thẻ {exam} {level}",
       "scopeMock": "Đề thi thử {id}",
       "upgrade": "Xem bảng giá",
       "manageBilling": "Quản lý thanh toán",
