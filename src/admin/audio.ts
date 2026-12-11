@@ -1,6 +1,6 @@
 import { parseAudioId } from "@/audio/keys";
 import { audioFingerprint, buildAudioTargets, isAudioCurrent, type AudioSource } from "@/audio/targets";
-import { jlptContent, type Content } from "@/content/model";
+import type { Content } from "@/content/model";
 import { readR2Metadata, readR2SignConfig } from "@/server/r2Sign";
 import type { StudyBundle } from "@/study/model";
 
@@ -10,11 +10,12 @@ const AUDIO_WORKFLOW = "audio-generate.yml";
 export type AudioStatus = { total: number; missing: string[]; command: string | null };
 
 export function contentAudioSources(content: Content): AudioSource[] {
-  return jlptContent(content).passages
+  return content.passages
     .filter((passage) => passage.isActive)
     .map((passage) => ({
       kind: "passage",
       id: passage.id,
+      exam: passage.exam,
       level: passage.level,
       section: passage.section,
       body: passage.body,
@@ -30,6 +31,7 @@ export function studyAudioSources(bundle: StudyBundle): AudioSource[] {
       .map((entry): AudioSource => ({
         kind: "vocab",
         id: entry.id,
+        exam: "jlpt",
         level: entry.level,
         word: entry.word,
         reading: entry.reading,
@@ -40,6 +42,7 @@ export function studyAudioSources(bundle: StudyBundle): AudioSource[] {
       .map((entry): AudioSource => ({
         kind: "grammar",
         id: entry.id,
+        exam: "jlpt",
         level: entry.level,
         examples: entry.examples.map((example) => example.ja),
       })),

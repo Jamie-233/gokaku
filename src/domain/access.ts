@@ -18,6 +18,11 @@ export function scopeTarget(scope: string): ScopeTarget | null {
   return scope.startsWith("mock:") ? parseMockId(scope.slice("mock:".length)) : null;
 }
 
+export function contentScope({ exam, level }: ExamLevel): Scope {
+  const levelScope = EXAMS[exam].levelScope;
+  return levelScope ? (levelScope(level) as Scope) : `exam:${exam}`;
+}
+
 export function parseScope(value: string): Scope | null {
   if (value === "all") return value;
   if (value.startsWith("exam:")) return parseExamId(value.slice("exam:".length)) ? (value as Scope) : null;

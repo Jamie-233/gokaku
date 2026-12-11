@@ -1,20 +1,41 @@
 import { createHash } from "node:crypto";
-import type { Level, Section } from "../domain/jlpt.ts";
+import { EXAMS, type ExamId } from "../domain/exams.ts";
 import { audioObjectKey, exampleAudioId, parseAudioId } from "./keys.ts";
-import { listeningSegments, phraseSegments, readingSegments, VOICES, type ScriptResult, type ScriptSegment } from "./script.ts";
+import {
+  listeningSegments,
+  listeningStyle,
+  phraseSegments,
+  readingSegments,
+  VOICE_TABLES,
+  type ScriptResult,
+  type ScriptSegment,
+  type SpeechLanguage,
+} from "./script.ts";
 
 export type AudioKind = "listening" | "reading" | "word" | "example";
 
 export const AUDIO_KINDS: readonly AudioKind[] = ["listening", "reading", "word", "example"];
 
-export type AudioTarget = { audioId: string; key: string; kind: AudioKind; level: Level; segments: ScriptSegment[] };
+export type AudioTarget = {
+  audioId: string;
+  key: string;
+  kind: AudioKind;
+  exam: ExamId;
+  level: string;
+  language: SpeechLanguage;
+  segments: ScriptSegment[];
+};
 
-export type AudioSource =
-  | { kind: "passage"; id: string; level: Level; section: Section; body: string | null; transcript: string | null; audioId: string | null }
-  | { kind: "vocab"; id: string; level: Level; word: string; reading: string; examples: readonly string[] }
-  | { kind: "grammar"; id: string; level: Level; examples: readonly string[] };
+type SourcePlace = { id: string; exam: ExamId; level: string };
 
-export type AudioBuildError = { audioId: string; kind: AudioKind; level: Level; message: string };
+export type AudioSource = SourcePlace &
+  (
+    | { kind: "passage"; section: string; body: string | null; transcript: string | null; audioId: string | null }
+    | { kind: "vocab"; word: string; reading: string; examples: readonly string[] }
+    | { kind: "grammar"; examples: readonly string[] }
+  );
+
+export type AudioBuildError = { audioId: string; kind: AudioKind; level: string; message: string };
 
 export const AUDIO_FORMAT = {
   synthesisSampleRate: 24000,
@@ -33,7 +54,9 @@ type Draft = { audioId: string; kind: AudioKind; script: ScriptResult };
 function drafts(source: AudioSource): Draft[] {
   if (source.kind === "passage") {
     if (source.section === "LIS" && source.transcript) {
-      return [{ audioId: source.audioId ?? source.id, kind: "listening", script: listeningSegments(source.transcript, source.level) }];
+      return [
+        { audioId: source.audioId ?? source.id, kind: "listening", script: listeningSegments(source.transcript, listeningStyle(source.exam, source.level)) },
+      ];
     }
     if (source.section === "REA" && source.body) {
       return [{ audioId: source.id, kind: "reading", script: readingSegments(source.body) }];
@@ -59,13 +82,23 @@ export function buildAudioTargets(sources: readonly AudioSource[]): { targets: A
       const ref = parseAudioId(audioId);
       if (!ref) errors.push({ audioId, kind, level: source.level, message: "audio id does not follow the naming rules" });
       else if (!draft.script.ok) errors.push({ audioId, kind, level: source.level, message: draft.script.message });
-      else targets.push({ audioId, key: audioObjectKey(ref), kind, level: source.level, segments: draft.script.segments });
+      else {
+        targets.push({
+          audioId,
+          key: audioObjectKey(ref),
+          kind,
+          exam: source.exam,
+          level: source.level,
+          language: EXAMS[source.exam].questionLanguage,
+          segments: draft.script.segments,
+        });
+      }
     }
   }
   return { targets, errors };
 }
 
-export type AudioFilter = { kind: AudioKind | null; level: Level | null; ids: readonly string[] };
+export type AudioFilter = { kind: AudioKind | null; level: string | null; ids: readonly string[] };
 
 export function selectAudioTargets<T extends Pick<AudioTarget, "audioId" | "kind" | "level">>(targets: readonly T[], filter: AudioFilter): T[] {
   return targets.filter(
@@ -79,7 +112,7 @@ export function selectAudioTargets<T extends Pick<AudioTarget, "audioId" | "kind
 
 export function audioFingerprint(target: AudioTarget): string {
   return createHash("sha256")
-    .update(JSON.stringify({ voices: VOICES, format: AUDIO_FORMAT, segments: target.segments }))
+    .update(JSON.stringify({ voices: VOICE_TABLES[target.language], format: AUDIO_FORMAT, segments: target.segments }))
     .digest("hex");
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { grants, parseScope, type Entitlement } from "./access";
+import { contentScope, grants, parseScope, type Entitlement } from "./access";
 
 const now = new Date("2026-12-03T00:00:00Z");
 const later = new Date("2027-01-01T00:00:00Z");
@@ -45,5 +45,27 @@ describe("parseScope", () => {
 
   it.each(["", "level:n6", "level:N3", "mock:n3-1", "mock:n3", "all ", "exam:", "exam:unknown", "level:toeic:all", "level:jlpt:n3", "level:eiken:5", "mock:eiken-01", "mock:toeic-all-01"])("rejects %j", (value) => {
     expect(parseScope(value)).toBeNull();
+  });
+});
+
+describe("contentScope", () => {
+  it.each([
+    [{ exam: "jlpt", level: "n3" }, "level:n3"],
+    [{ exam: "eiken", level: "pre2plus" }, "level:eiken:pre2plus"],
+    [{ exam: "toeic", level: "all" }, "exam:toeic"],
+    [{ exam: "itpassport", level: "all" }, "exam:itpassport"],
+  ] as const)("asks for %o as %s", (place, scope) => {
+    expect(contentScope(place)).toBe(scope);
+    expect(parseScope(scope)).toBe(scope);
+  });
+
+  it("lets each exam pass open only its own content", () => {
+    const toeicPass: Entitlement[] = [{ scope: "exam:toeic", expiresAt: null }];
+    const jlptPass: Entitlement[] = [{ scope: "exam:jlpt", expiresAt: null }];
+    expect(grants(toeicPass, contentScope({ exam: "toeic", level: "all" }), now)).toBe(true);
+    expect(grants(jlptPass, contentScope({ exam: "toeic", level: "all" }), now)).toBe(false);
+    expect(grants(toeicPass, contentScope({ exam: "jlpt", level: "n3" }), now)).toBe(false);
+    expect(grants([{ scope: "level:n3", expiresAt: null }], contentScope({ exam: "jlpt", level: "n3" }), now)).toBe(true);
+    expect(grants([{ scope: "exam:eiken", expiresAt: null }], contentScope({ exam: "eiken", level: "2" }), now)).toBe(true);
   });
 });

@@ -1,10 +1,15 @@
 import { parseMarkup, type MarkupNode } from "../content/markup.ts";
-import type { Level } from "../domain/jlpt.ts";
+import { EXAMS, type ExamId } from "../domain/exams.ts";
+import { parseLevel, type Level } from "../domain/jlpt.ts";
 
 export type VoiceRole = "narrator" | "male" | "male2" | "female" | "female2";
 
+export type SpeechLanguage = "ja" | "en";
+
+export type Accent = "US" | "GB" | "AU";
+
 export type ScriptSegment =
-  | { kind: "speech"; role: VoiceRole; text: string }
+  | { kind: "speech"; role: VoiceRole; text: string; accent?: Accent }
   | { kind: "pause"; seconds: number };
 
 export type ScriptResult = { ok: true; segments: ScriptSegment[] } | { ok: false; message: string };
@@ -16,6 +21,27 @@ export const VOICES: Readonly<Record<VoiceRole, string>> = {
   female: "ja-JP-Chirp3-HD-Aoede",
   female2: "ja-JP-Chirp3-HD-Leda",
 };
+
+const ENGLISH_VOICE_NAMES: Readonly<Record<VoiceRole, string>> = {
+  narrator: "Kore",
+  male: "Charon",
+  male2: "Fenrir",
+  female: "Aoede",
+  female2: "Leda",
+};
+
+const ACCENT_LOCALES: Readonly<Record<Accent, string>> = { US: "en-US", GB: "en-GB", AU: "en-AU" };
+
+export const VOICE_TABLES: Readonly<Record<SpeechLanguage, unknown>> = {
+  ja: VOICES,
+  en: { names: ENGLISH_VOICE_NAMES, locales: ACCENT_LOCALES },
+};
+
+export function speechVoice(language: SpeechLanguage, segment: { role: VoiceRole; accent?: Accent }): { languageCode: string; name: string } {
+  if (language === "ja") return { languageCode: "ja-JP", name: VOICES[segment.role] };
+  const locale = ACCENT_LOCALES[segment.accent ?? "US"];
+  return { languageCode: locale, name: `${locale}-Chirp3-HD-${ENGLISH_VOICE_NAMES[segment.role]}` };
+}
 
 export const DIALOGUE_GAP_SECONDS: Readonly<Record<Level, number>> = {
   n1: 0.55,
@@ -55,6 +81,47 @@ const SPEAKER_ROLES: Readonly<Record<string, VoiceRole>> = {
 
 const CHOICE_NUMBERS = ["いち", "に", "さん", "よん"];
 
+const ENGLISH_DIALOGUE_GAP_SECONDS = 0.6;
+
+export type ListeningStyle = { language: SpeechLanguage; choiceLabels: readonly string[]; dialogueGap: number };
+
+export function listeningStyle(exam: ExamId, level: string): ListeningStyle {
+  if (exam === "jlpt") {
+    const jlptLevel: Level = parseLevel(level) ?? "n5";
+    return { language: "ja", choiceLabels: CHOICE_NUMBERS, dialogueGap: DIALOGUE_GAP_SECONDS[jlptLevel] };
+  }
+  if (exam === "toeic") return { language: "en", choiceLabels: ["A", "B", "C", "D"], dialogueGap: ENGLISH_DIALOGUE_GAP_SECONDS };
+  if (EXAMS[exam].questionLanguage === "en") {
+    return { language: "en", choiceLabels: ["One", "Two", "Three", "Four"], dialogueGap: ENGLISH_DIALOGUE_GAP_SECONDS };
+  }
+  return { language: "ja", choiceLabels: CHOICE_NUMBERS, dialogueGap: DIALOGUE_GAP_SECONDS.n4 };
+}
+
+const englishSpeaker = /^(Narrator|M|W|Man|Woman)\s?([12])?(?:-(US|GB|AU))?$/;
+
+function speakerOf(label: string, language: SpeechLanguage): { role: VoiceRole; accent?: Accent } | null {
+  if (language === "ja") {
+    const role = SPEAKER_ROLES[label];
+    return role ? { role } : null;
+  }
+  const match = englishSpeaker.exec(label);
+  if (!match) return null;
+  const [, who, number, accent] = match;
+  const male = who === "M" || who === "Man";
+  const role: VoiceRole = who === "Narrator" ? "narrator" : male ? (number === "2" ? "male2" : "male") : number === "2" ? "female2" : "female";
+  return accent ? { role, accent: accent as Accent } : { role };
+}
+
+const englishChoiceLine = /^\(?([A-D1-4])[.)．]\s*(.+)$/;
+
+function choiceIndex(line: string, language: SpeechLanguage): { index: number; text: string } | null {
+  const match = (language === "ja" ? choiceLine : englishChoiceLine).exec(line);
+  if (!match) return null;
+  const label = match[1];
+  const index = /[A-D]/.test(label) ? label.charCodeAt(0) - 65 : Number(label) - 1;
+  return { index, text: match[2] };
+}
+
 const speakerLine = /^([^：:]{1,8})[：:](.*)$/;
 const choiceLine = /^([1-4])[.．、]\s*(.+)$/;
 const spaceBetweenWideCharacters = /([^ -~]) +(?=[^ -~])/g;
@@ -82,63 +149,69 @@ export function spokenText(markup: string): string | null {
     .replace(spaceBetweenWideCharacters, "$1");
 }
 
-type Line = { role: VoiceRole; text: string; choice: number | null };
+type Voice = { role: VoiceRole; accent?: Accent };
 
-function gapBetween(previous: Line, next: Line, level: Level): number {
+type Line = Voice & { text: string; choice: number | null };
+
+function gapBetween(previous: Line, next: Line, style: ListeningStyle): number {
   if (next.choice !== null) return PAUSE_SECONDS.beforeChoiceNumber;
   if (previous.role === "narrator" && next.role !== "narrator") return PAUSE_SECONDS.afterSetup;
   if (previous.role !== "narrator" && next.role === "narrator") return PAUSE_SECONDS.beforeQuestion;
-  return DIALOGUE_GAP_SECONDS[level];
+  return style.dialogueGap;
 }
 
-function parseListeningLines(transcript: string): { ok: true; lines: Line[] } | { ok: false; message: string } {
+function parseListeningLines(transcript: string, language: SpeechLanguage): { ok: true; lines: Line[] } | { ok: false; message: string } {
   const lines: Line[] = [];
-  let currentRole: VoiceRole | null = null;
+  let current: Voice | null = null;
 
   for (const [index, raw] of transcript.split(/\r?\n/).entries()) {
     const line = raw.trim();
-    if (line === "" || line.startsWith("（") || line.startsWith("(")) continue;
+    if (line === "") continue;
 
-    const choice = choiceLine.exec(line);
+    const choice = choiceIndex(line, language);
     if (choice) {
-      if (!currentRole) return { ok: false, message: `line ${index + 1}: choice before any speaker` };
-      const text = spokenText(choice[2]);
+      if (!current) return { ok: false, message: `line ${index + 1}: choice before any speaker` };
+      const text = spokenText(choice.text);
       if (!text) return { ok: false, message: `line ${index + 1}: invalid markup` };
-      lines.push({ role: currentRole, text, choice: Number(choice[1]) });
+      lines.push({ ...current, text, choice: choice.index + 1 });
       continue;
     }
+    if (line.startsWith("（") || line.startsWith("(")) continue;
 
     const speaker = speakerLine.exec(line);
-    if (!speaker) return { ok: false, message: `line ${index + 1}: expected "話者：台詞" or "1. 選択肢"` };
-    const role = SPEAKER_ROLES[speaker[1].trim()];
-    if (!role) return { ok: false, message: `line ${index + 1}: unknown speaker "${speaker[1].trim()}"` };
-    currentRole = role;
+    if (!speaker) {
+      const expected = language === "ja" ? `"話者：台詞" or "1. 選択肢"` : `"Speaker: line" or "(A) choice"`;
+      return { ok: false, message: `line ${index + 1}: expected ${expected}` };
+    }
+    const voice = speakerOf(speaker[1].trim(), language);
+    if (!voice) return { ok: false, message: `line ${index + 1}: unknown speaker "${speaker[1].trim()}"` };
+    current = voice;
     if (speaker[2].trim() === "") continue;
 
     const text = spokenText(speaker[2]);
     if (!text) return { ok: false, message: `line ${index + 1}: invalid markup` };
-    lines.push({ role, text, choice: null });
+    lines.push({ ...voice, text, choice: null });
   }
 
   if (lines.length === 0) return { ok: false, message: "script has no speech" };
   return { ok: true, lines };
 }
 
-export function listeningSegments(transcript: string, level: Level): ScriptResult {
-  const parsed = parseListeningLines(transcript);
+export function listeningSegments(transcript: string, style: ListeningStyle): ScriptResult {
+  const parsed = parseListeningLines(transcript, style.language);
   if (!parsed.ok) return parsed;
 
   const segments: ScriptSegment[] = [{ kind: "pause", seconds: PAUSE_SECONDS.lead }];
   parsed.lines.forEach((line, index) => {
     const previous = parsed.lines[index - 1];
-    if (previous) segments.push({ kind: "pause", seconds: gapBetween(previous, line, level) });
+    if (previous) segments.push({ kind: "pause", seconds: gapBetween(previous, line, style) });
     if (line.choice !== null) {
       segments.push(
-        { kind: "speech", role: "narrator", text: CHOICE_NUMBERS[line.choice - 1] },
+        { kind: "speech", role: "narrator", text: style.choiceLabels[line.choice - 1] },
         { kind: "pause", seconds: PAUSE_SECONDS.afterChoiceNumber },
       );
     }
-    segments.push({ kind: "speech", role: line.role, text: line.text });
+    segments.push(line.accent ? { kind: "speech", role: line.role, text: line.text, accent: line.accent } : { kind: "speech", role: line.role, text: line.text });
   });
   segments.push({ kind: "pause", seconds: PAUSE_SECONDS.tail });
   return { ok: true, segments };

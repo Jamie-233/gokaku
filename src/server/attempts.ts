@@ -2,6 +2,8 @@ import type { AttemptSource } from "@/domain/attemptSource";
 import type { Level, Section } from "@/domain/jlpt";
 import { createServiceClient } from "./admin";
 import { hasAccess } from "./access";
+import { contentScope } from "@/domain/access";
+import { parseExamId } from "@/domain/exams";
 
 export type AttemptRow = {
   question_id: string;
@@ -134,6 +136,7 @@ export async function mergeLocalAttempts(userId: string, entries: readonly Local
 
 type DbQuestionRow = {
   id: string;
+  exam: string;
   level: Level;
   section: Section;
   group_id: string | null;
@@ -174,7 +177,7 @@ export async function loadCloudMistakes(userId: string): Promise<CloudMistakeIte
   const questionIds = summaries.map((item) => item.questionId);
   const { data: questionRows, error: questionError } = await service
     .from("questions")
-    .select("id, level, section, group_id, stem, choices, audio_id, is_free, is_active")
+    .select("id, exam, level, section, group_id, stem, choices, audio_id, is_free, is_active")
     .in("id", questionIds)
     .eq("is_active", true);
   if (questionError || !questionRows) return [];
@@ -190,16 +193,19 @@ export async function loadCloudMistakes(userId: string): Promise<CloudMistakeIte
     }
   }
 
-  const levelAccess = new Map<Level, boolean>();
+  const scopeAccess = new Map<string, boolean>();
   const items: CloudMistakeItem[] = [];
   for (const summary of summaries) {
     const question = questions.get(summary.questionId);
     if (!question) continue;
     if (!question.is_free) {
-      let allowed = levelAccess.get(question.level);
+      const exam = parseExamId(question.exam);
+      if (!exam) continue;
+      const scope = contentScope({ exam, level: question.level });
+      let allowed = scopeAccess.get(scope);
       if (allowed === undefined) {
-        allowed = await hasAccess({ id: userId }, `level:${question.level}`);
-        levelAccess.set(question.level, allowed);
+        allowed = await hasAccess({ id: userId }, scope);
+        scopeAccess.set(scope, allowed);
       }
       if (!allowed) continue;
     }

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { createClient } from "@supabase/supabase-js";
-import { VOICES, type ScriptSegment, type VoiceRole } from "../src/audio/script.ts";
+import { speechVoice, type ScriptSegment, type SpeechLanguage } from "../src/audio/script.ts";
 import {
   AUDIO_FORMAT,
   AUDIO_KINDS,
@@ -16,7 +16,7 @@ import {
   type AudioSource,
   type AudioTarget,
 } from "../src/audio/targets.ts";
-import { parseLevel, parseSection, type Level } from "../src/domain/jlpt.ts";
+import { EXAMS, EXAM_IDS, isExamLevel, parseExamId, type ExamId } from "../src/domain/exams.ts";
 import { readR2Metadata, readR2SignConfig, uploadR2Object } from "../src/server/r2Sign.ts";
 
 const MIN_REQUEST_INTERVAL_MS = 1100;
@@ -38,7 +38,13 @@ function fail(message: string): never {
 }
 
 const kind = values.kind === undefined ? null : (AUDIO_KINDS.find((item) => item === values.kind) ?? fail(`--kind must be one of ${AUDIO_KINDS.join(", ")}`));
-const level = values.level === undefined ? null : (parseLevel(values.level.toLowerCase()) ?? fail("--level must be n1 to n5"));
+const knownLevels = new Set(EXAM_IDS.flatMap((exam) => EXAMS[exam].levels));
+const level =
+  values.level === undefined
+    ? null
+    : knownLevels.has(values.level.toLowerCase())
+      ? values.level.toLowerCase()
+      : fail(`--level must be one of ${[...knownLevels].join(", ")}`);
 
 const apiKey = process.env.GOOGLE_TTS_API_KEY ?? fail("GOOGLE_TTS_API_KEY is required");
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? fail("NEXT_PUBLIC_SUPABASE_URL is required");
@@ -69,28 +75,32 @@ function text(value: unknown): string | null {
   return typeof value === "string" && value.trim() !== "" ? value : null;
 }
 
-function rowLevel(row: Record<string, unknown>): Level {
-  return parseLevel(String(row.level)) ?? fail(`${String(row.id)}: unknown level ${String(row.level)}`);
+function rowPlace(row: Record<string, unknown>): { id: string; exam: ExamId; level: string } {
+  const id = String(row.id);
+  const exam = parseExamId(String(row.exam)) ?? fail(`${id}: unknown exam ${String(row.exam)}`);
+  const level = String(row.level);
+  if (!isExamLevel(exam, level)) fail(`${id}: unknown ${exam} level ${level}`);
+  return { id, exam, level };
 }
 
-function exampleTexts(value: unknown): string[] {
+function exampleTexts(value: unknown, exam: ExamId): string[] {
   if (!Array.isArray(value)) return [];
-  return value.map((example: unknown) => (example && typeof example === "object" && "ja" in example ? String(example.ja) : ""));
+  const language = EXAMS[exam].questionLanguage;
+  return value.map((example: unknown) => (example && typeof example === "object" && language in example ? String((example as Record<string, unknown>)[language]) : ""));
 }
 
 async function readSources(): Promise<AudioSource[]> {
   const [passages, vocab, grammar] = await Promise.all([
-    readActiveRows("passages", "id, level, section, body, transcript, audio_id"),
-    readActiveRows("vocab_entries", "id, level, word, reading, examples"),
-    readActiveRows("grammar_entries", "id, level, examples"),
+    readActiveRows("passages", "id, exam, level, section, body, transcript, audio_id"),
+    readActiveRows("vocab_entries", "id, exam, level, word, reading, examples"),
+    readActiveRows("grammar_entries", "id, exam, level, examples"),
   ]);
   return [
     ...passages.map(
       (row): AudioSource => ({
         kind: "passage",
-        id: String(row.id),
-        level: rowLevel(row),
-        section: parseSection(String(row.section)) ?? fail(`${String(row.id)}: unknown section`),
+        ...rowPlace(row),
+        section: String(row.section),
         body: text(row.body),
         transcript: text(row.transcript),
         audioId: text(row.audio_id),
@@ -99,22 +109,21 @@ async function readSources(): Promise<AudioSource[]> {
     ...vocab.map(
       (row): AudioSource => ({
         kind: "vocab",
-        id: String(row.id),
-        level: rowLevel(row),
+        ...rowPlace(row),
         word: String(row.word),
         reading: String(row.reading ?? ""),
-        examples: exampleTexts(row.examples),
+        examples: exampleTexts(row.examples, rowPlace(row).exam),
       }),
     ),
     ...grammar.map(
-      (row): AudioSource => ({ kind: "grammar", id: String(row.id), level: rowLevel(row), examples: exampleTexts(row.examples) }),
+      (row): AudioSource => ({ kind: "grammar", ...rowPlace(row), examples: exampleTexts(row.examples, rowPlace(row).exam) }),
     ),
   ];
 }
 
 let lastRequestAt = 0;
 
-async function synthesize(text: string, role: VoiceRole, file: string) {
+async function synthesize(segment: Extract<ScriptSegment, { kind: "speech" }>, language: SpeechLanguage, file: string) {
   const wait = lastRequestAt + MIN_REQUEST_INTERVAL_MS - Date.now();
   if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
   lastRequestAt = Date.now();
@@ -122,8 +131,8 @@ async function synthesize(text: string, role: VoiceRole, file: string) {
     method: "POST",
     headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
     body: JSON.stringify({
-      input: { text },
-      voice: { languageCode: "ja-JP", name: VOICES[role] },
+      input: { text: segment.text },
+      voice: speechVoice(language, segment),
       audioConfig: { audioEncoding: "LINEAR16", sampleRateHertz: AUDIO_FORMAT.synthesisSampleRate },
     }),
   });
@@ -136,7 +145,7 @@ function ffmpeg(args: string[]) {
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...args]);
 }
 
-async function render(segments: ScriptSegment[], workDir: string): Promise<string> {
+async function render(segments: ScriptSegment[], language: SpeechLanguage, workDir: string): Promise<string> {
   const parts: string[] = [];
   for (const [index, segment] of segments.entries()) {
     const part = join(workDir, `${index}.wav`);
@@ -154,7 +163,7 @@ async function render(segments: ScriptSegment[], workDir: string): Promise<strin
       ]);
     } else {
       const raw = join(workDir, `${index}.raw.wav`);
-      await synthesize(segment.text, segment.role, raw);
+      await synthesize(segment, language, raw);
       ffmpeg(["-i", raw, "-af", AUDIO_FORMAT.trimSilence, "-c:a", "pcm_s16le", part]);
     }
     parts.push(part);
@@ -198,7 +207,7 @@ async function ensureAudio(target: AudioTarget): Promise<"unchanged" | "generate
   if (r2 && isAudioCurrent(fingerprint, await readR2Metadata(target.key, r2))) return "unchanged";
   const workDir = await mkdtemp(join(tmpdir(), "gokaku-audio-"));
   try {
-    await publish(target, fingerprint, await render(target.segments, workDir));
+    await publish(target, fingerprint, await render(target.segments, target.language, workDir));
     return "generated";
   } finally {
     await rm(workDir, { recursive: true, force: true });

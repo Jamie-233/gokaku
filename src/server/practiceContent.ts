@@ -14,6 +14,8 @@ import { createServiceClient } from "./admin";
 import { getSignedInUser, hasAccess } from "./access";
 import { recordAttempt } from "./attempts";
 import { loadPracticeMixConfig } from "./practiceSettings";
+import { contentScope } from "@/domain/access";
+import { parseExamId } from "@/domain/exams";
 
 export type PracticeQuestion = {
   id: string;
@@ -53,6 +55,7 @@ type DbPassageRow = {
 
 type DbGradeRow = {
   id: string;
+  exam: string;
   level: Level;
   group_id: string | null;
   choices: string[];
@@ -348,7 +351,7 @@ export async function gradeAnswer(
   if (service && (await hasDatabaseQuestions())) {
     const { data: questionRow, error: questionError } = await service
       .from("questions")
-      .select("id, level, group_id, choices, answer, is_free, is_active")
+      .select("id, exam, level, group_id, choices, answer, is_free, is_active")
       .eq("id", questionId)
       .eq("is_active", true)
       .maybeSingle();
@@ -356,7 +359,9 @@ export async function gradeAnswer(
     if (!questionError && questionRow) {
       const question = questionRow as DbGradeRow;
       if (choice > question.choices.length) return null;
-      if (!question.is_free && !(await hasAccess(user, `level:${question.level}`))) return null;
+      const exam = parseExamId(question.exam);
+      if (!exam) return null;
+      if (!question.is_free && !(await hasAccess(user, contentScope({ exam, level: question.level })))) return null;
 
       const [{ data: explanationRows }, { data: passageRow }] = await Promise.all([
         service.from("question_explanations").select("language, body").eq("question_id", questionId),

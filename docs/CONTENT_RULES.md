@@ -66,6 +66,8 @@
 
 听力脚本的说话人只能用 `src/audio/script.ts` 中登记的称呼（ナレーター、男、男1、男2、男の人、女、女1、女2、女の人、父、母、先生、学生、店の人、娘），其他称呼会让音频生成失败。
 
+英语考试（TOEIC、英検）的听力脚本用英文称呼：`Narrator`、`M`/`Man`、`M2`/`Man2`、`W`/`Woman`、`W2`/`Woman2`，冒号用半角 `:`。称呼后可以加口音 `-US`、`-GB`、`-AU`（例如 `W-GB:`），不写时为美式口音。选项行写成 `(A) ……` 或 `A. ……`；TOEIC 的选项按 A～D 读出，英検按 One～Four 读出。英语音频使用对应口音的 Chirp 3 HD 音色，规则在 `src/audio/script.ts`。
+
 ## 5. 解析
 
 - `explanation_en`、`explanation_zh`、`explanation_vi` 必填，`explanation_ja` 建议填写。
