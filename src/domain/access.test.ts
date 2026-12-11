@@ -26,6 +26,12 @@ describe("grants", () => {
     ["all covers any exam", [{ scope: "all", expiresAt: null }], "exam:eiken", true],
     ["a level does not cover its exam", [{ scope: "level:n3", expiresAt: null }], "exam:jlpt", false],
     ["an expired exam pass grants nothing", [{ scope: "exam:jlpt", expiresAt: earlier }], "level:n3", false],
+    ["an Eiken level covers its mocks", [{ scope: "level:eiken:pre2", expiresAt: null }], "mock:eiken-pre2-01", true],
+    ["an Eiken level does not cover another Eiken level's mocks", [{ scope: "level:eiken:2", expiresAt: null }], "mock:eiken-pre2-01", false],
+    ["a JLPT level does not cover Eiken mocks", [{ scope: "level:n3", expiresAt: null }], "mock:eiken-3-01", false],
+    ["an exam pass covers that exam's mocks", [{ scope: "exam:toeic", expiresAt: null }], "mock:toeic-01", true],
+    ["an exam pass does not cover another exam's mocks", [{ scope: "exam:jlpt", expiresAt: null }], "mock:toeic-01", false],
+    ["an exam pass covers that exam's levels", [{ scope: "exam:eiken", expiresAt: null }], "level:eiken:1", true],
     ["one valid entitlement among expired ones is enough", [{ scope: "all", expiresAt: earlier }, { scope: "level:n3", expiresAt: null }], "level:n3", true],
   ])("%s", (_name, entitlements, scope, expected) => {
     expect(grants(entitlements, scope, now)).toBe(expected);
@@ -33,11 +39,11 @@ describe("grants", () => {
 });
 
 describe("parseScope", () => {
-  it.each(["all", "exam:jlpt", "exam:eiken", "level:n5", "mock:n1-12"])("accepts %s", (value) => {
+  it.each(["all", "exam:jlpt", "exam:eiken", "level:n5", "mock:n1-12", "level:eiken:pre1", "mock:toeic-02", "mock:itpassport-01", "mock:eiken-3-04", "level:eiken:pre2plus", "mock:eiken-pre2plus-01"])("accepts %s", (value) => {
     expect(parseScope(value)).toBe(value);
   });
 
-  it.each(["", "level:n6", "level:N3", "mock:n3-1", "mock:n3", "all ", "exam:", "exam:unknown"])("rejects %j", (value) => {
+  it.each(["", "level:n6", "level:N3", "mock:n3-1", "mock:n3", "all ", "exam:", "exam:unknown", "level:toeic:all", "level:jlpt:n3", "level:eiken:5", "mock:eiken-01", "mock:toeic-all-01"])("rejects %j", (value) => {
     expect(parseScope(value)).toBeNull();
   });
 });

@@ -21,8 +21,11 @@
 ## URL 和目录约定
 - 考试用子目录区分：`/jlpt/...`，以后是 `/toeic/...`、`/itpassport/...`、`/eiken/...`。不要用子域名。
 - 级别统一小写：`n5`～`n1`。
-- 题目 ID 格式：`{LEVEL}-{SECTION}-{NNNN}`，例如 `N3-VOC-0001`。
-  SECTION ∈ `VOC`（文字・語彙）| `GRA`（文法）| `REA`（読解）| `LIS`（聴解）
+- 题目 ID 格式：`{PREFIX}-{SECTION}-{NNNN}`，文章/音频组 `{PREFIX}-{SECTION}-G{NNN}`，词条 `{PREFIX}-WORD-{NNNN}` / `{PREFIX}-GRAM-{NNNN}`，模拟题 `{mock 前缀}-{NN}`。前缀、级别、科目都在 `src/domain/exams.ts` 登记，数据库约束（`supabase/migrations/20261211000000_multi_exam_constraints.sql`）与之一致，`tests/db/examConstraints.test.ts` 检查两边不走样。
+  - JLPT：前缀为大写级别，例如 `N3-VOC-0001`、`n3-01`；SECTION ∈ `VOC`（文字・語彙）| `GRA`（文法）| `REA`（読解）| `LIS`（聴解）
+  - IT Passport：`ITPASS-STR-0001`、`itpassport-01`，级别统一为 `all`
+  - TOEIC：`TOEIC-LIS-0001`、`toeic-01`，级别统一为 `all`
+  - 英検：`EIKEN-PRE2-REA-0001`、`eiken-pre2-01`，级别 ∈ `3` | `pre2` | `pre2plus`（準2級プラス）| `2` | `pre1` | `1`
 - 音频文件名与题目或音频组 ID 一致，例如 `N3-LIS-0001.mp3`。R2 中按 `audio/{exam}/{level}/{listening|reading|vocabulary|grammar|words|examples}/{ID}.mp3` 分目录存放，路径由 `src/audio/keys.ts` 的 `audioObjectKey()` 统一生成，上传时只按文件名命名。
 - 题目源文件放在 `content/{exam}/{level}/*.csv`，例如 `content/jlpt/n3/voc.csv`。
 
@@ -37,7 +40,7 @@
 - 管理后台 `/admin`（不带语言前缀，界面固定中文；导入在 `/admin/import`）：仅 `profiles.role = admin` 可见，上传同一格式的 CSV，校验通过后按 ID upsert。后台导入的题不在仓库里，ID 不要和 `content/` 中的题重复，否则下次 CI 导入会覆盖。
 
 ## 权限模型
-- `entitlements` 表：user_id × scope（`all` | `exam:jlpt` | `level:n3` | `mock:n3-01` …；`exam:jlpt` 覆盖 JLPT 全部级别和模拟题）× expires_at（单次永久购买为 null）
+- `entitlements` 表：user_id × scope（`all` | `exam:{exam}` | `level:n3` | `level:eiken:pre2` | `mock:n3-01` | `mock:toeic-01` …；`exam:{exam}` 覆盖该考试全部级别和模拟题，`level:` 只用于多级别考试，JLPT 保持旧写法 `level:n3`）× expires_at（单次永久购买为 null）
 - 所有付费内容的访问检查都在服务端做，统一调用 `hasAccess(user, scope)`，不要分散写判断逻辑。
 - 免费题由题目的 `is_free` 字段控制。免费模拟考试是每个级别的第 01 套（`src/domain/mockAccess.ts`）。
 - 免费用户的实战模式次数记录在 `free_exam_runs`（主键 user_id × level，只有 service role 可读写），开始实战时用 `insert … on conflict do nothing` 原子占用，插入成功才开始；查询失败或没有 service client 时拒绝。

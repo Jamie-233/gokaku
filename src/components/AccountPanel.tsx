@@ -8,7 +8,7 @@ import { signOut, startOAuth } from "@/auth/actions";
 import type { OAuthProvider } from "@/auth/oauth";
 import { openBillingPortal } from "@/billing/actions";
 import { formatJstDate } from "@/billing/plans";
-import type { Scope } from "@/domain/access";
+import { scopeTarget, type Scope } from "@/domain/access";
 import type { ExamId } from "@/domain/exams";
 import { Link } from "@/i18n/navigation";
 import { THEMES, THEME_SWATCHES } from "@/theme/themes";
@@ -149,7 +149,8 @@ function SignInPreview() {
 function scopeLabel(scope: Scope, t: ReturnType<typeof useTranslations<"account.membership">>): string {
   if (scope === "all") return t("scopeAll");
   if (scope.startsWith("exam:")) return t("scopeExam", { exam: t(`exams.${scope.slice("exam:".length) as ExamId}`) });
-  if (scope.startsWith("level:")) return t("scopeLevel", { level: scope.slice("level:".length).toUpperCase() });
+  const target = scopeTarget(scope);
+  if (scope.startsWith("level:") && target) return t("scopeLevel", { exam: t(`exams.${target.exam}`), level: target.level.toUpperCase() });
   return t("scopeMock", { id: scope.slice("mock:".length).toUpperCase() });
 }
 
