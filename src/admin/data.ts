@@ -2,7 +2,8 @@ import path from "node:path";
 import { readWorkingSnapshot } from "@/content/snapshotFs";
 import { jlptContent } from "@/content/model";
 import { validateContent } from "@/content/validate";
-import { LEVELS, SECTIONS, type Level, type Section } from "@/domain/jlpt";
+import { EXAM_IDS, EXAMS, type ExamId } from "@/domain/exams";
+import type { Level, Section } from "@/domain/jlpt";
 import { isLanguageCode, type Explanations } from "@/i18n/languages";
 import { createServiceClient } from "@/server/admin";
 import { buildGrowthFunnel, buildOmikujiMetrics, cohortStart, type GrowthFunnel, type GrowthInput, type OmikujiMetrics } from "./growth";
@@ -24,6 +25,16 @@ export type QualityAlert = {
   stem: string | null;
 };
 
+export type ExamDistribution = { exam: ExamId; sections: readonly string[]; rows: { level: string; counts: number[] }[] };
+
+export function examDistributions(countOf: (exam: ExamId, level: string, section: string) => number): ExamDistribution[] {
+  return EXAM_IDS.map((exam) => ({
+    exam,
+    sections: EXAMS[exam].sections,
+    rows: EXAMS[exam].levels.map((level) => ({ level, counts: EXAMS[exam].sections.map((section) => countOf(exam, level, section)) })),
+  })).filter((table) => table.exam === "jlpt" || table.rows.some((row) => row.counts.some((value) => value > 0)));
+}
+
 export type Overview = {
   users: number;
   admins: number;
@@ -33,7 +44,7 @@ export type Overview = {
   grammarCount: number;
   attemptsWeek: number;
   entitlements: number;
-  byLevel: Record<Level, Record<Section, number>>;
+  distribution: ExamDistribution[];
   alerts: QualityAlert[];
 };
 
@@ -80,7 +91,7 @@ export async function loadOverview(): Promise<Overview | null> {
   const service = createServiceClient();
   if (!service) return null;
   const now = new Date();
-  const cells = LEVELS.flatMap((level) => SECTIONS.map((section) => ({ level, section })));
+  const cells = EXAM_IDS.flatMap((exam) => EXAMS[exam].levels.flatMap((level) => EXAMS[exam].sections.map((section) => ({ exam, level, section }))));
   const [
     users,
     admins,
@@ -101,15 +112,11 @@ export async function loadOverview(): Promise<Overview | null> {
     safeCount(service.from("grammar_entries").select("id", { count: "exact", head: true }).eq("is_active", true)),
     count(service.from("attempts").select("id", { count: "exact", head: true }).gte("answered_at", new Date(now.getTime() - WEEK_MS).toISOString())),
     count(service.from("entitlements").select("id", { count: "exact", head: true }).or(`expires_at.is.null,expires_at.gt.${now.toISOString()}`)),
-    Promise.all(cells.map(({ level, section }) => count(questionCount(service).eq("is_active", true).eq("level", level).eq("section", section)))),
+    Promise.all(cells.map(({ exam, level, section }) => count(questionCount(service).eq("is_active", true).eq("exam", exam).eq("level", level).eq("section", section)))),
     service.from("attempts").select("question_id, is_correct").order("answered_at", { ascending: false }).limit(5000),
   ]);
-  const byLevel = Object.fromEntries(
-    LEVELS.map((level) => [level, Object.fromEntries(SECTIONS.map((section) => [section, 0]))]),
-  ) as Record<Level, Record<Section, number>>;
-  cells.forEach(({ level, section }, index) => {
-    byLevel[level][section] = cellCounts[index];
-  });
+  const cellCount = new Map(cells.map(({ exam, level, section }, index) => [`${exam}:${level}:${section}`, cellCounts[index]]));
+  const distribution = examDistributions((exam, level, section) => cellCount.get(`${exam}:${level}:${section}`) ?? 0);
 
   const rawAttempts = (recentAttempts.data ?? []) as { question_id: string; is_correct: boolean }[];
   const prelim = detectQualityAlerts(rawAttempts, new Map());
@@ -137,7 +144,7 @@ export async function loadOverview(): Promise<Overview | null> {
     grammarCount,
     attemptsWeek,
     entitlements,
-    byLevel,
+    distribution,
     alerts,
   };
 }
@@ -193,8 +200,9 @@ export async function loadGrowthFunnel(now: Date): Promise<GrowthFunnel | null> 
 
 export type QuestionRow = {
   id: string;
-  level: Level;
-  section: Section;
+  exam: ExamId;
+  level: string;
+  section: string;
   question_type: string;
   stem: string | null;
   is_free: boolean;
@@ -202,14 +210,15 @@ export type QuestionRow = {
   updated_at: string;
 };
 
-export type QuestionFilter = { level: Level | null; section: Section | null; page: number };
+export type QuestionFilter = { exam: ExamId; level: string | null; section: string | null; page: number };
 
 export async function loadQuestions(filter: QuestionFilter): Promise<{ rows: QuestionRow[]; total: number } | null> {
   const service = createServiceClient();
   if (!service) return null;
   let query = service
     .from("questions")
-    .select("id, level, section, question_type, stem, is_free, is_active, updated_at", { count: "exact" })
+    .select("id, exam, level, section, question_type, stem, is_free, is_active, updated_at", { count: "exact" })
+    .eq("exam", filter.exam)
     .order("id");
   if (filter.level) query = query.eq("level", filter.level);
   if (filter.section) query = query.eq("section", filter.section);

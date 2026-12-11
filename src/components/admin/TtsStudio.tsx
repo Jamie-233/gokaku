@@ -5,11 +5,13 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import {
   TTS_DEFAULT_RATE,
+  TTS_LANGUAGES,
   TTS_MAX_CHARS,
   TTS_SPEED_OPTIONS,
   sanitizeFilename,
-  voicesByGender,
+  voicesFor,
   type TtsGender,
+  type TtsLanguage,
   type TtsVoice,
 } from "@/audio/tts";
 
@@ -52,8 +54,9 @@ function createClipId(): string {
 
 export function TtsStudio({ configured }: { configured: boolean }) {
   const t = useTranslations("admin.tts");
+  const [language, setLanguage] = useState<TtsLanguage>("ja-JP");
   const [gender, setGender] = useState<TtsGender>("female");
-  const genderVoices = voicesByGender(gender);
+  const genderVoices = voicesFor(language, gender);
   const [voiceId, setVoiceId] = useState<string>(genderVoices[0].id);
   const [speakingRate, setSpeakingRate] = useState<number>(TTS_DEFAULT_RATE);
   const [filename, setFilename] = useState<string>("");
@@ -77,8 +80,12 @@ export function TtsStudio({ configured }: { configured: boolean }) {
 
   function handleGenderChange(next: TtsGender) {
     setGender(next);
-    const nextVoices = voicesByGender(next);
-    setVoiceId(nextVoices[0].id);
+    setVoiceId(voicesFor(language, next)[0].id);
+  }
+
+  function handleLanguageChange(next: TtsLanguage) {
+    setLanguage(next);
+    setVoiceId(voicesFor(next, gender)[0].id);
   }
 
   function removeClip(id: string) {
@@ -205,6 +212,21 @@ export function TtsStudio({ configured }: { configured: boolean }) {
             </div>
           </div>
         </div>
+
+        <label className="flex flex-col gap-2">
+          <span className="text-sm font-bold text-[var(--text-primary)]">{t("languageLabel")}</span>
+          <select
+            value={language}
+            onChange={(event) => handleLanguageChange(event.target.value as TtsLanguage)}
+            className="h-11 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-input)] px-3 text-sm font-semibold"
+          >
+            {TTS_LANGUAGES.map((code) => (
+              <option key={code} value={code}>
+                {t(`languages.${code}`)}
+              </option>
+            ))}
+          </select>
+        </label>
 
         <div className="flex flex-col gap-2">
           <span className="text-sm font-bold text-[var(--text-primary)]">{t("voiceLabel")}</span>

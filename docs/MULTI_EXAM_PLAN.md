@@ -185,8 +185,8 @@ type ExamSpec = {
 | PR 序号 | 范围 | 核心交付物 | 验收标准 |
 | --- | --- | --- | --- |
 | **PR 1** | 数据库与领域底座 | 新 Migration（去 enum、放宽 ID/scope 约束）；扩展 `ExamSpec` 注册表；更新 `access.ts` 与 RLS/单测 | 现有 JLPT 全部单测与 PGlite RLS 测试通过；新考试 ID 与 scope 单测通过（已完成：`20261211000000_multi_exam_constraints.sql`、`tests/db/examConstraints.test.ts`） |
-| **PR 2** | 内容校验、导入与音频底座 | `validate.ts`、`importPlan.ts`、`audio/keys.ts`、`audio/tts.ts` 多考试通用化 | 含 IT Passport / TOEIC / 英检 fixture 的 `validate:content` 与音频 key 单测全绿 |
-| **PR 3** | 管理端 `/admin` 通用化 | 全部 7 个管理端页面支持 Exam Switcher、动态筛选、安全批量操作、多语言 TTS 与动态授权 | 管理端无 JLPT 写死依赖；各考试视图切换、模板下载、校验预览均正常 |
+| **PR 2** | 内容校验、导入与音频底座 | `validate.ts`、`importPlan.ts`、`audio/keys.ts`、`audio/tts.ts` 多考试通用化 | 含 IT Passport / TOEIC / 英检 fixture 的 `validate:content` 与音频 key 单测全绿（已完成：#53 内容校验与导入，#54 音频路径、英语音色与按考试的权限检查） |
+| **PR 3** | 管理端 `/admin` 通用化 | 全部 7 个管理端页面支持 Exam Switcher、动态筛选、安全批量操作、多语言 TTS 与动态授权 | 管理端无 JLPT 写死依赖；各考试视图切换、模板下载、校验预览均正常（已完成：题库筛选和批量操作限定单个考试、总览按考试分布、授权范围按注册表生成、TTS 工坊支持英语口音；学习资料和社媒卡片仍只服务 JLPT，等对应考试有学习资料时再扩展） |
 | **PR 4** | 前台通用刷题/模考引擎 + **IT Passport 上线** | 抽离通用刷题/模考组件；上线 `/[locale]/itpassport` 路由、IT Passport 计分器、错题本筛选、Pricing 分考试展示与首批题库 | IT Passport 从后台导入 → 前台刷题/模考 → 错题本 → `exam:itpassport` 权限全链路打通 |
 | **PR 5** | **TOEIC L&R 上线** | 英文题干排版优化、Part 1–7 配图与长文章组题适配、英文多口音 TTS/R2 音频链路、990 推定分计分器与 `/[locale]/toeic` 路由 | TOEIC 听力与阅读刷题/模考、音频签名缓存、计分单测全绿 |
 | **PR 6** | **英检（Eiken）一期上线** | 多级别（`3 / pre2 / pre2plus / 2 / pre1 / 1`）路由 `/[locale]/eiken/[level]`、`REA` + `LIS` 题型与计分器、英文音频链路 | 英检各级别刷题/模考、权限校验与多语言文案（en/ja/zh/vi）完整上线 |

@@ -6,7 +6,6 @@ import { ADMIN_LOCALE, requireAdmin } from "@/admin/guard";
 import { AdminPage, Unavailable } from "@/components/admin/AdminParts";
 import { PracticeModeCard } from "@/components/admin/PracticeModeCard";
 import { EXAM_IDS, EXAMS } from "@/domain/exams";
-import { LEVELS, SECTIONS } from "@/domain/jlpt";
 import { loadPracticeMixConfig } from "@/server/practiceSettings";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -75,34 +74,35 @@ export default async function AdminOverviewPage() {
             ))}
           </dl>
 
-          <section className="card overflow-x-auto p-5">
-            <h2 className="mb-3 font-bold">{t("byLevel")}</h2>
-            <table className="w-full text-sm tabular-nums">
-              <thead className="text-start text-[var(--text-muted)]">
-                <tr>
-                  <th className="py-2 text-start font-semibold">{t("level")}</th>
-                  {SECTIONS.map((section) => (
-                    <th key={section} className="py-2 text-end font-semibold">{t(`sections.${section}`)}</th>
-                  ))}
-                  <th className="py-2 text-end font-semibold">{t("total")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {LEVELS.map((level) => {
-                  const cells = overview.byLevel[level];
-                  return (
-                    <tr key={level} className="border-t border-[var(--border-nav)]">
-                      <th className="py-2 text-start font-bold uppercase">{level}</th>
-                      {SECTIONS.map((section) => (
-                        <td key={section} className="py-2 text-end">{cells[section]}</td>
+          {overview.distribution.map((table) => (
+            <section key={table.exam} className="card overflow-x-auto p-5">
+              <h2 className="mb-3 font-bold">
+                {t("byLevel")} · {examsT(table.exam)}
+              </h2>
+              <table className="w-full text-sm tabular-nums">
+                <thead className="text-start text-[var(--text-muted)]">
+                  <tr>
+                    <th className="py-2 text-start font-semibold">{t("level")}</th>
+                    {table.sections.map((section) => (
+                      <th key={section} className="py-2 text-end font-semibold">{t(`sections.${section}` as Parameters<typeof t>[0])}</th>
+                    ))}
+                    <th className="py-2 text-end font-semibold">{t("total")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {table.rows.map((row) => (
+                    <tr key={row.level} className="border-t border-[var(--border-nav)]">
+                      <th className="py-2 text-start font-bold uppercase">{row.level}</th>
+                      {row.counts.map((value, index) => (
+                        <td key={table.sections[index]} className="py-2 text-end">{value}</td>
                       ))}
-                      <td className="py-2 text-end font-bold">{SECTIONS.reduce((sum, section) => sum + cells[section], 0)}</td>
+                      <td className="py-2 text-end font-bold">{row.counts.reduce((sum, value) => sum + value, 0)}</td>
                     </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </section>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          ))}
 
           <section className="card flex flex-col gap-3 p-5">
             <div className="flex items-center gap-2">

@@ -356,7 +356,7 @@
     },
     "tts": {
       "title": "音声合成",
-      "intro": "Google Cloud TTS（Chirp 3 HD）で日本語テキストを合成し、試聴および MP3 のローカルダウンロードを行います。既存のアップロードや R2 には影響しません。",
+      "intro": "Google Cloud TTS（Chirp 3 HD）で日本語または英語のテキストを合成します。言語・アクセント・声を選んで試聴し、MP3 をローカルにダウンロードできます。既存のアップロードや R2 には影響しません。",
       "notConfigured": "GOOGLE_TTS_API_KEY が設定されていません。Vercel の環境変数（またはローカルの .env.local）に追加して再デプロイしてください。",
       "genderLabel": "性別",
       "gender": {
@@ -388,6 +388,13 @@
         "textTooLong": "テキストは {max} 文字以内で入力してください。",
         "missingApiKey": "サーバーに GOOGLE_TTS_API_KEY が設定されていません。",
         "failed": "音声の生成に失敗しました。時間をおいて再度お試しください。"
+      },
+      "languageLabel": "言語とアクセント",
+      "languages": {
+        "ja-JP": "日本語 ja-JP",
+        "en-US": "アメリカ英語 en-US",
+        "en-GB": "イギリス英語 en-GB",
+        "en-AU": "オーストラリア英語 en-AU"
       }
     },
     "overview": {
@@ -413,7 +420,11 @@
         "VOC": "文字・語彙",
         "GRA": "文法",
         "REA": "読解",
-        "LIS": "聴解"
+        "LIS": "聴解",
+        "STR": "ストラテジ系",
+        "MGT": "マネジメント系",
+        "TEC": "テクノロジ系",
+        "WRI": "ライティング"
       },
       "vocabCount": "収録語彙",
       "grammarCount": "収録文法"
@@ -433,7 +444,8 @@
       "inactive": "非公開",
       "updated": "更新日時",
       "empty": "該当する問題はありません。",
-      "count": "{count} 問"
+      "count": "{count} 問",
+      "exam": "試験"
     },
     "users": {
       "title": "ユーザー",
