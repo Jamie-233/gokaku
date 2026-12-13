@@ -1,0 +1,345 @@
+id,body,audio_id,image_id,is_active,transcript
+TOEIC-REA-G001,"MEMORANDUM
+To: All Regional Account Executives
+From: Haruka Sato, Finance Operations Director
+Date: March 14
+Subject: Transition to CloudLedger Expense Portal
+
+Starting April 1, all travel and client-hospitality expenses must be filed through our upgraded CloudLedger portal. [1] The legacy spreadsheet submission form will be deactivated at midnight on March 31.
+
+To prevent reimbursement delays, please upload clear digital copies of itemized receipts within ten calendar days of completing a trip. [2] Any claim submitted without a breakdown of taxes and charges will be returned for correction.
+
+Finance Operations will host two live 30-minute walk-throughs next Tuesday at 10:00 A.M. and 2:00 P.M. [3] Please enroll in one session through the staff intranet by Friday afternoon.
+
+If you encounter any trouble activating your account, contact the IT Help Desk [4] extension 4102.",,,true,
+TOEIC-REA-G002,"From: billing@harborprint.com
+To: m.keller@northstarlogistics.com
+Date: October 8
+Subject: Revised Invoice #HP-4419
+
+Dear Mr. Keller,
+
+Thank you for placing your autumn brochure order with Harbor Print Solutions. [1] Upon reviewing your account this morning, we noticed that our initial statement omitted the 15 percent annual-contract discount.
+
+Please find the corrected invoice attached to this message. [2] The adjusted balance is $1,275, and we have extended the payment due date to October 28 so your accounting department has ample time to process it.
+
+Your 5,000 brochures passed final color inspection earlier today and are scheduled to depart tomorrow morning by express courier. [3]
+
+We apologize for the oversight and look forward to [4] your upcoming winter catalog campaign.
+
+Warm regards,
+David Lin
+Account Manager, Harbor Print Solutions",,,true,
+TOEIC-REA-G003,"NOTICE TO ALL LABORATORY AND OFFICE PERSONNEL
+Subject: Weekend HVAC Calibration and Access Rules
+
+From Friday, June 19, at 8:00 P.M. through Sunday, June 21, at 4:00 P.M., contractors will calibrate the ventilation and humidity sensors throughout the East Wing. [1]
+
+During this window, room temperatures in the East Wing may fluctuate noticeably, and several meeting rooms will be temporarily offline. [2] Staff who need quiet workspace over the weekend are encouraged to reserve hot desks on the fourth floor of the West Wing.
+
+Please shut down desktop monitors and cover sensitive optical instruments before leaving on Friday. [3] Although network servers will remain [4] throughout the weekend, remote VPN connections may experience a brief five-minute restart on Saturday at 2:00 A.M.
+
+Thank you for your cooperation.
+Facilities Engineering Team",,,true,
+TOEIC-REA-G004,"INTERNAL JOB POSTING — SENIOR SUPPLY CHAIN ANALYST
+Location: Yokohama Logistics Hub (Hybrid: 3 days on-site)
+Application Deadline: November 22
+
+Kestrel Consumer Appliances is [1] an experienced analyst to optimize inventory forecasting across our East Asia distribution centers. The successful candidate will partner closely with factory planners, freight forwarders, and regional sales teams.
+
+Key responsibilities include building weekly demand models, identifying shipping bottlenecks, and presenting quarterly cost-reduction plans to senior leadership. [2] Applicants must have at least four years of analytics experience and strong proficiency in SQL and spreadsheet modeling.
+
+[3] Employees who have been in their current role for at least twelve months are eligible to apply through the internal careers portal. Shortlisted candidates will be contacted for panel interviews [4] the first week of December.",,,true,
+TOEIC-REA-G005,"PRESS RELEASE — FOR IMMEDIATE RELEASE
+BrightLeaf Roasters Opens Flagship Tasting Bar in Fukuoka
+
+FUKUOKA — BrightLeaf Roasters announced today that its newest flagship café and roastery will open in the Tenjin district on May 9. Designed around an open roasting counter, the space allows guests to watch small-batch beans being roasted while sampling seasonal single-origin pours. [1]
+
+In addition to espresso drinks and packaged whole beans, the Fukuoka location will [2] weekly brewing workshops led by certified baristas. Guests may book workshop seats online up to two weeks in advance.
+
+[3] Customers who bring a clean reusable tumbler will receive a 100-yen discount on any handcrafted beverage. To celebrate the launch, the first two hundred visitors on opening morning will receive a complimentary 150-gram bag of our house blend, [4] supplies last.",,,true,
+TOEIC-REA-G006,"From: Claire Bennett <c.bennett@verveconsulting.com>
+To: Project Atlas Team <atlas@verveconsulting.com>
+Date: May 19
+Subject: Revised Date for Meridian Foods Review
+
+Hi team,
+
+After speaking with the leadership office at Meridian Foods this morning, we have moved our final strategy review from Thursday, May 29, to Tuesday, June 3, at 1:30 P.M. Their chief financial officer will be attending an industry summit in Zurich during the last week of May and asked to join the presentation in person.
+
+The extra three working days give us room to tighten the regional pricing slides. Kenji, could you add the final Q1 supermarket sales figures from Osaka and Nagoya to slides 12 through 15 by next Wednesday? Once your numbers are in, Maya will complete a full layout check on Friday, May 30, before we lock the deck.
+
+Please reply to me by 5:00 P.M. today if the new June 3 slot conflicts with any other client commitments.
+
+Best,
+Claire",,,true,
+TOEIC-REA-G007,"BUILDING B TENANT NOTICE — ELEVATOR UPGRADE
+
+Elevators 2 and 3 in Building B will undergo scheduled safety inspections and drive-cable upgrades from Saturday, July 12, at 8:00 A.M. until Sunday, July 13, at 6:00 P.M.
+
+Please note the following arrangements during the upgrade window:
+- Elevator 1 and the service elevator will remain open for all floors.
+- Tenants moving heavy carts or boxed deliveries must book the service elevator in advance through the ground-floor security desk.
+- The rooftop terrace will be closed on Saturday afternoon while engineers run acoustic tests in the upper machine room.
+- Visitors arriving by car may park free of charge in the South Annex lot on both days, as the Building B loading entrance will be reserved for contractor vans.
+
+Normal elevator service will resume before 7:00 A.M. on Monday, July 14. Questions may be directed to Oakridge Property Management at 555-0194.",,,true,
+TOEIC-REA-G008,"WORKPLACE CHAT — #booth-setup (Tokyo Packaging Expo)
+
+Elena Park (9:12 A.M.): Good morning! I just reached Convention Hall C. The backdrop stand and demo tablets are already at Booth 204, but the shipping crates with our printed catalogs have not shown up yet.
+Tomas Silva (9:15 A.M.): Let me call the freight driver right now. He sent a message at 8:30 saying highway traffic near the bay bridge was moving slowly.
+Elena Park (9:17 A.M.): Thanks! Visitor doors do not open until 10:30, so we still have a little cushion. Meanwhile, I will wire the display monitors and test the badge scanner.
+Tomas Silva (9:22 A.M.): Just hung up with him. He is backing into Loading Dock 2 right now. Could you meet him there with our exhibitor pass? I stopped by a hardware shop for two extra power strips and will be back in fifteen minutes.
+Elena Park (9:23 A.M.): Heading down now!",,,true,
+TOEIC-REA-G009,"NORTHBAY CO-WORKING — MEMBER BENEFITS UPDATE
+Effective September 1
+
+Thank you for being part of the NorthBay workspace community. Based on feedback from our summer member survey, we are introducing three upgrades to all Flexible Desk and Dedicated Desk plans at no additional monthly fee:
+
+1. Extended Quiet Hours: Phone booths on Floors 3 and 4 can now be booked in 30-minute blocks through the member app from 7:00 A.M. to 10:00 P.M., Monday through Saturday.
+2. Print Credit Rollover: Unused monthly black-and-white print credits will now carry over for one additional month instead of expiring at month-end. Color printing remains billed per page.
+3. Evening Guest Passes: Members on Dedicated Desk plans receive two complimentary guest passes per month for client meetings held after 4:00 P.M. Guests must sign in at reception with photo identification.
+
+Please note that the fifth-floor kitchen will be closed for cabinet refinishing on September 3 and September 4. Coffee and filtered water will be relocated to the third-floor lounge during those two days.",,,true,
+TOEIC-REA-G010,"CUSTOMER FEEDBACK SUMMARY — CLEARVIEW HOTEL SAPPORO
+Guest: Daniel Brooks · Stay Dates: February 6–9 · Room 814
+
+Overall Rating: 4 out of 5
+
+What went well:
+The location two blocks from the underground walkway was ideal during the snow festival. Check-in took less than three minutes, and the front desk agent promptly arranged a luggage courier to New Chitose Airport for our departure morning. The breakfast buffet offered plenty of warm local dishes, and the dining staff cleared tables efficiently even during the 8:00 A.M. rush.
+
+What could be improved:
+Although the room itself was spotless, the desk lamp near the window flickered whenever the heater cycled on, which made evening laptop work difficult. I reported it on Saturday morning, and maintenance replaced the bulb within an hour, though a quick room check before arrival would have prevented the inconvenience. I would gladly stay again on my next winter business trip.",,,true,
+TOEIC-REA-G011,"ANNUAL SUSTAINABILITY FORUM — REGISTRATION & SCHEDULE
+Hosted by Pacific CleanTech Alliance · October 16 · Kobe Harbor Conference Center
+
+Schedule Highlights:
+09:00–09:45  Registration & Exhibition Hall Preview (Main Atrium)
+09:45–10:30  Opening Keynote: Grid-Scale Battery Storage in 2027 — Dr. Keiko Mori (Grand Hall)
+10:45–12:00  Breakout Track A: Low-Carbon Shipping Corridors (Room 201)
+             Breakout Track B: Circular Packaging for Food Retailers (Room 204)
+12:00–13:15  Networking Lunch (Harbor Terrace — vegetarian and vegan menus available)
+13:30–15:00  Startup Pitch Showcase: Five finalists present live prototypes (Grand Hall)
+15:15–16:30  Closing Panel & Audience Q&A (Grand Hall)
+
+Registration Fees:
+- Early-Bird Rate (paid by September 25): ¥12,000
+- Standard Rate (September 26 – October 12): ¥16,000
+- Alliance Member Rate (any date before October 12): ¥9,500
+
+All passes include lunch, digital slide summaries sent two days after the event, and access to the exhibition hall. On-site registration will not be available due to venue capacity rules. Full refunds are granted for cancellations requested before October 5; after that date, tickets may be transferred to a colleague at no charge.",,,true,
+TOEIC-LIS-G001,,TOEIC-LIS-G001,,true,"W-US: When is the quarterly budget forecast due?
+M-GB:
+(A) By five o'clock this Friday.
+(B) In the third-floor conference room.
+(C) Yes, I already checked the numbers."
+TOEIC-LIS-G002,,TOEIC-LIS-G002,,true,"M-AU: Where should I leave these signed supplier contracts?
+W-US:
+(A) About thirty pages long.
+(B) On Ms. Takahashi's desk.
+(C) Next Tuesday afternoon."
+TOEIC-LIS-G003,,TOEIC-LIS-G003,,true,"W-GB: Who is leading tomorrow's software onboarding workshop?
+M-US:
+(A) It starts at nine-thirty sharp.
+(B) I led the clients to the lobby.
+(C) The new HR specialist from Singapore."
+TOEIC-LIS-G004,,TOEIC-LIS-G004,,true,"M-US: Why was the morning flight to Fukuoka delayed?
+W-AU:
+(A) At Gate 14B.
+(B) Because of dense fog near the runway.
+(C) A round-trip economy ticket."
+TOEIC-LIS-G005,,TOEIC-LIS-G005,,true,"W-US: Could you email me the updated floor plan before noon?
+M-GB:
+(A) Sure, I will attach it right after this call.
+(B) The second floor is being repainted.
+(C) No, it was not planned at all."
+TOEIC-LIS-G006,,TOEIC-LIS-G006,,true,"M-GB: Did you book the catering service for Friday's seminar?
+W-US:
+(A) That is a very helpful book.
+(B) Actually, Rachel took care of it yesterday.
+(C) Around forty attendees."
+TOEIC-LIS-G007,,TOEIC-LIS-G007,,true,"W-AU: Should we print the handouts in color or black and white?
+M-US:
+(A) Yes, I handed it out this morning.
+(B) Beside the reception counter.
+(C) The color printer is out of toner right now."
+TOEIC-LIS-G008,,TOEIC-LIS-G008,,true,"M-US: How often do technicians inspect the warehouse cooling units?
+W-GB:
+(A) Once at the start of every month.
+(B) Around eighteen degrees Celsius.
+(C) The inspection passed smoothly."
+TOEIC-LIS-G009,,TOEIC-LIS-G009,,true,"W-US: The boardroom projector still will not connect to my laptop.
+M-AU:
+(A) The conference was held in Chicago.
+(B) I projected a ten percent gain.
+(C) Try the spare HDMI cable in the cabinet."
+TOEIC-LIS-G010,,TOEIC-LIS-G010,,true,"M-GB: Did you not receive the invitation to the product launch dinner?
+W-US:
+(A) Let me check my spam folder.
+(B) We launched the app last spring.
+(C) At the Grand Harbor Hotel."
+TOEIC-LIS-G011,,TOEIC-LIS-G011,,true,"W-US: How long does the express bus take to reach Narita Airport?
+M-US:
+(A) It is about six meters long.
+(B) Roughly seventy minutes without traffic.
+(C) Every twenty minutes from Platform 4."
+TOEIC-LIS-G012,,TOEIC-LIS-G012,,true,"M-AU: Which vendor submitted the lowest bid for the lobby renovation?
+W-GB:
+(A) The lobby opens at seven.
+(B) A bid of forty thousand dollars.
+(C) I have not opened the final folder yet."
+TOEIC-LIS-G013,,TOEIC-LIS-G013,,true,"W-GB: Would you like me to reserve a quiet table for your client lunch?
+M-US:
+(A) That would be wonderful, thank you.
+(B) The client works in logistics.
+(C) No, I already reserved a conference room yesterday."
+TOEIC-LIS-G014,,TOEIC-LIS-G014,,true,"M-US: Has the legal team finished reviewing our new privacy notice?
+W-US:
+(A) In the legal office on the fifth floor.
+(B) They are still waiting for one signature.
+(C) I noticed the glass door was locked."
+TOEIC-LIS-G015,,TOEIC-LIS-G015,,true,"W-AU: You remembered to pack the power adapter for the demo monitor, right?
+M-GB:
+(A) It is in the front pocket of my backpack.
+(B) Yes, I remember meeting him in Kyoto.
+(C) The demonstration lasted two hours."
+TOEIC-LIS-G016,,TOEIC-LIS-G016,,true,"M-GB: Why don't we move the weekly stand-up to nine-thirty?
+W-AU:
+(A) Because everyone prefers standing.
+(B) That works much better for the Sydney team.
+(C) It moved to the sixth floor last month."
+TOEIC-LIS-G017,,TOEIC-LIS-G017,,true,"W-US: How many boxes of letterhead paper are left in the supply room?
+M-US:
+(A) The box goes on the left shelf.
+(B) Only three, so I placed a reorder.
+(C) To the supply manager in Nagoya."
+TOEIC-LIS-G018,,TOEIC-LIS-G018,,true,"M-US: Is Mr. Watanabe flying back from London tonight or tomorrow morning?
+W-GB:
+(A) Yes, he loves traveling by train.
+(B) At Terminal 3 near the express counter.
+(C) His return flight lands at eight tomorrow."
+TOEIC-LIS-G019,,TOEIC-LIS-G019,,true,"W-GB: I heard the downtown café next door is closing for renovations next week.
+M-AU:
+(A) Where will we get our morning coffee then?
+(B) The door is already closed.
+(C) About fifteen dollars per cup."
+TOEIC-LIS-G020,,TOEIC-LIS-G020,,true,"M-AU: Do you know whether the Osaka warehouse received the replacement batteries?
+W-US:
+(A) The weather in Osaka is mild today.
+(B) Let me call the shift supervisor to confirm.
+(C) Yes, I replaced my laptop battery last year."
+TOEIC-LIS-G021,,TOEIC-LIS-G021,,true,"W-US: Who has the key to the archive room on the basement level?
+M-GB:
+(A) Check with Kenji at the front desk.
+(B) The key point of the presentation.
+(C) Basement parking is full today."
+TOEIC-LIS-G022,,TOEIC-LIS-G022,,true,"M-GB: When does the early-bird discount for the design summit expire?
+W-US:
+(A) In the main exhibition hall.
+(B) At midnight on October fifteenth.
+(C) Yes, the design team already registered."
+TOEIC-LIS-G023,,TOEIC-LIS-G023,,true,"W-AU: Can we finish translating the user manual before the product ships?
+M-US:
+(A) The manual transmission costs less.
+(B) Our partner ships every Tuesday.
+(C) If we bring in one freelance editor, yes."
+TOEIC-LIS-G024,,TOEIC-LIS-G024,,true,"M-US: Where did you purchase those noise-canceling headsets for the support team?
+W-AU:
+(A) They block background chatter very well.
+(B) Online through our approved IT catalog.
+(C) No, the support team works remotely."
+TOEIC-LIS-G025,,TOEIC-LIS-G025,,true,"W-US: Should I send the draft press release to legal first, or directly to the vice president?
+M-GB:
+(A) Legal always reviews external announcements first.
+(B) The press event starts at two o'clock.
+(C) No, I have not released the budget yet."
+TOEIC-LIS-G026,,TOEIC-LIS-G026,,true,"M-GB: Our hotel near the convention center is already fully booked for April.
+W-US:
+(A) The convention center has three halls.
+(B) Yes, I booked my train seat yesterday.
+(C) There is a business hotel two stops away on the subway."
+TOEIC-LIS-G027,,TOEIC-LIS-G027,,true,"W-GB: How did the pilot launch in Nagoya go last weekend?
+M-AU:
+(A) By bullet train from Tokyo Station.
+(B) Sales were nearly double what we expected.
+(C) He piloted the new delivery drone."
+TOEIC-LIS-G028,,TOEIC-LIS-G028,,true,"M-AU: Would you mind proofreading this client proposal before five?
+W-GB:
+(A) Not at all, send it over whenever you are ready.
+(B) The client proposed a joint venture.
+(C) At five o'clock in Room 402."
+TOEIC-LIS-G029,,TOEIC-LIS-G029,,true,"W-US: Why is the loading dock gate closed so early today?
+M-US:
+(A) The dock is closer to the east entrance.
+(B) Maintenance is resurfacing the driveway.
+(C) Yes, we closed the account this morning."
+TOEIC-LIS-G030,,TOEIC-LIS-G030,,true,"M-US: Aren't you presenting the quarterly quality metrics at this afternoon's meeting?
+W-AU:
+(A) The metrics were printed in color.
+(B) Room 305 on the third floor.
+(C) Daniel offered to cover for me while I visit the supplier."
+TOEIC-LIS-G031,,TOEIC-LIS-G031,,true,"M-US: Hi Priya, I just saw the draft itinerary for next week's client visit from Berlin. Are we still taking them to the manufacturing plant on Wednesday morning?
+W-GB: We actually had to adjust that. The plant is installing a new automated packaging line on Wednesday, so we moved the factory tour to Thursday morning instead.
+M-US: Got it. That leaves Wednesday morning open for the product roadmap discussion here at headquarters, right?
+W-GB: Exactly. I already booked the executive boardroom for ten o'clock. Could you email the updated schedule to the Berlin team before you leave today?
+M-US: No problem, I will send it right after lunch."
+TOEIC-LIS-G032,,TOEIC-LIS-G032,,true,"W-AU: Good afternoon, Apex Office Furnishings. How may I assist you?
+M-US: Hello, this is Kenji Mori from Greenfield Architects. We ordered twelve ergonomic desk chairs last Monday under order number 8824, and only ten arrived this morning.
+W-AU: I am very sorry about that, Mr. Mori. Let me look up your order... Ah, I see what happened. Two of the chairs were temporarily out of stock at our central depot, so they were placed on a separate shipment.
+M-US: When can we expect the remaining two? We have new designers starting on Monday.
+W-AU: They are scheduled to leave our warehouse tonight and arrive by noon tomorrow at no extra delivery charge. I will text you the tracking link as soon as the truck departs."
+TOEIC-LIS-G033,,TOEIC-LIS-G033,,true,"M-GB: Hannah, did you have a chance to look at the renewal quote from CloudSync Analytics?
+W-US: I did, and the annual price went up by eighteen percent. That is well above what we budgeted for software licenses this year.
+M-GB: Eighteen percent? Did their account rep explain why?
+W-US: She said they bundled in an automated forecasting add-on that we never actually use. If we drop that add-on and keep our current tier, the increase is only four percent.
+M-GB: Let us definitely drop it. Can you send her an email today to lock in the lower tier before Friday's renewal cutoff?
+W-US: Already drafted it—I just needed your sign-off before hitting send."
+TOEIC-LIS-G034,,TOEIC-LIS-G034,,true,"W-US: Excuse me, I am organizing the regional sales conference for October, and I would like to reserve a block of twenty-five rooms.
+M-AU: Welcome to Harborview Hotel. Let me check our October availability. Which dates were you looking at?
+W-US: Checking in Sunday the twelfth and checking out Wednesday the fifteenth. We would also need a medium conference room on Monday and Tuesday.
+M-AU: We have plenty of standard king rooms available those nights, and with twenty-five rooms you qualify for our corporate group rate plus complimentary breakfast. For the meeting space, our Bayside Room seats forty and is free both days.
+W-US: That sounds ideal. Could you put together a formal proposal with the audio-visual pricing included?
+M-AU: Certainly. I will email it over by four o'clock this afternoon."
+TOEIC-LIS-G035,,TOEIC-LIS-G035,,true,"M-US: Hey, Maya and Liam, thanks for hopping on a quick call. Marketing wants to launch our autumn skincare line ten days earlier than planned.
+W-GB: Ten days earlier? Wait—our glass bottle supplier in Kobe is not delivering the frosted jars until September fourth.
+M2-AU: Actually, I spoke with their logistics coordinator this morning. They finished the first batch ahead of schedule and can ship half the order by August twenty-sixth if we approve express trucking.
+M-US: That could work. Maya, if half the jars arrive on the twenty-sixth, can your filling team still hit the earlier launch window for our online store?
+W-GB: For online orders only, yes—we would just push the department store rollout back by one week.
+M-US: Fair enough. Liam, please authorize the express trucking right away."
+TOEIC-LIS-G036,,TOEIC-LIS-G036,,true,"W-AU: Good morning, David. Did the courier pick up the soil samples for the Hokkaido wind-farm project?
+M-US: Not yet. The regular pickup window is between nine and eleven, so he should be here any minute. I sealed all six canisters and printed the chain-of-custody labels.
+W-AU: Great—wait, did you include the moisture-test sheet for Site C? The lab called five minutes ago saying they cannot start analysis without that form.
+M-US: Oh, good catch! I left that sheet on the printer tray upstairs.
+W-AU: Tell you what—I am heading past reception anyway. I will hold the courier if he arrives while you grab the sheet.
+M-US: Appreciate it, I will be right down."
+TOEIC-LIS-G037,,TOEIC-LIS-G037,,true,"M-GB: Excuse me, are you the manager on duty? I rented a compact hybrid here on Tuesday, and I noticed an extra fuel charge on my email receipt.
+W-US: Let me pull up your rental agreement right away, sir. May I have your last name?
+M-GB: It is Patel, Sanjay Patel. I filled the tank completely at the service station two blocks away before dropping off the keys—I even kept the gas receipt right here.
+W-US: Thank you for showing me that. It looks like our lot attendant forgot to reset the fuel gauge reading on his tablet when he checked the car in. I will reverse the forty-five-dollar charge immediately.
+M-GB: Wonderful. How long will it take to appear back on my corporate card?
+W-US: Usually two to three business days, and I will print an updated receipt for your expense report right now."
+TOEIC-LIS-G038,,TOEIC-LIS-G038,,true,"W-US: Ben, have you finished recording the narration for our new employee onboarding video?
+M-AU: Almost, but the third-floor audio booth has been picking up drilling noise from the office renovation upstairs. Every time I get halfway through a paragraph, I have to stop.
+W-US: That is frustrating. We need the rough cut ready for HR by Thursday afternoon.
+M-AU: I thought about coming in at six in the morning tomorrow before the contractors start, or we could rent the community podcast studio down on Maple Street for two hours.
+W-US: Let us book the Maple Street studio—nobody should have to record at six A.M. Just make sure you get an itemized receipt so I can sign off on the reimbursement.
+M-AU: Sounds great. I will check their afternoon slots right now."
+TOEIC-LIS-G039,,TOEIC-LIS-G039,,true,"M-US: Sofia, thanks for walking through the flagship store with me. What did you think of the new winter window display?
+W-GB: Visually, the lighting and cedar shelving look fantastic. My only concern is that the price signs are set too far back from the glass—pedestrians walking past cannot read the promotion from the sidewalk.
+M-US: Good eye. Our visual team placed them behind the coats so they would not block the outfits.
+W-GB: What if we hang slim acrylic signs near the upper edge of the glass instead? That keeps the outfits completely visible while making the twenty-percent discount readable from across the street.
+M-US: I love that idea. Let us test it on the main entrance window tomorrow morning before rolling it out to our other six branches."
+TOEIC-LIS-G040,,TOEIC-LIS-G040,,true,"W-US: Good morning, Leo. I noticed you submitted a mileage claim for driving to the Kyoto trade seminar, but HR usually reimburses rail fares for trips over eighty kilometers.
+M-GB: Oh, I checked the policy before leaving, and I thought driving was allowed when carrying heavy demonstration gear. I had three ceramic sample cases in the trunk.
+W-US: You are right—there is an equipment exception! We just need a brief note from your department head confirming that the gear could not be taken on the train.
+M-GB: Easy enough. Should I ask Ms. Sato to email you directly, or attach her note inside the expense portal?
+W-US: Attaching a PDF or screenshot inside the portal is best so the auditors see everything in one place. Once that is uploaded, I can release payment in Friday's batch."
+TOEIC-LIS-G041,,TOEIC-LIS-G041,,true,"W-US: Attention all passengers waiting for the four-fifteen express train to Kyoto. Due to a brief signal inspection near Shin-Yokohama, this train will now depart from Platform 7 instead of Platform 5. The departure time remains unchanged at four-fifteen P.M. Passengers holding reserved seat tickets for Cars 4 through 8 should use the north escalator for the fastest access to Platform 7. Station attendants in blue vests are positioned along the concourse to assist travelers with large luggage. We apologize for the last-minute change and thank you for your cooperation."
+TOEIC-LIS-G042,,TOEIC-LIS-G042,,true,"M-GB: Hi Lisa, this is Marcus from the building facilities team. I am calling about the air-conditioning unit in the fourth-floor design studio that you reported yesterday. Our technician inspected the unit this morning and found a clogged intake filter along with a worn fan belt. He already installed a fresh filter, so the studio should feel noticeably cooler today, but we had to order a replacement belt from our supplier. It is scheduled to arrive on Thursday morning, and we will fit it after six P.M. so we do not interrupt your designers. Please call me back at extension 209 if you have any questions."
+TOEIC-LIS-G043,,TOEIC-LIS-G043,,true,"W-AU: Welcome to the Maritime Heritage Museum, and thank you for joining today's afternoon audio tour. Before we enter the main wooden-ship gallery, please take a moment to check that your headset battery indicator is glowing green. If it is blinking amber, simply swap it at the information desk to your left. During the forty-minute walk, you will see hand-carved navigation instruments, nineteenth-century cargo ledgers, and our newly restored coastal lighthouse lens on the second floor. Photography without flash is permitted in every gallery except the historic maps room, where bright light could fade the ink. Enjoy your visit!"
+TOEIC-LIS-G044,,TOEIC-LIS-G044,,true,"M-US: Good morning, everyone, and welcome to our third-quarter all-hands briefing. First, I want to congratulate the retail operations team—our three new stores in Sapporo, Sendai, and Hiroshima beat their opening-month revenue forecasts by twenty-two percent. Second, beginning November first, we are transitioning from paper shift rosters to our mobile scheduling app, ShiftFlow. Store managers will receive hands-on training next Wednesday, and staff tutorials will go live on the intranet the following Monday. Finally, please remember to complete the annual workplace safety questionnaire by Friday at five so every location hits one hundred percent compliance."
+TOEIC-LIS-G045,,TOEIC-LIS-G045,,true,"W-GB: You are listening to Pacific Business Daily. In regional tech news, Kyoto-based battery maker Solis Power announced plans this morning to double manufacturing output at its Shiga assembly plant over the next eighteen months. Chief Executive Kenjiro Sato cited surging demand from commercial delivery fleets switching to electric vans. The expansion is expected to create roughly two hundred engineering and quality-control positions, with hiring set to open next month. Following the announcement, Solis Power shares rose nearly six percent in midday trading. Up next after a short break, we look at how port automation is speeding up container clearance across Asia."
+TOEIC-LIS-G046,,TOEIC-LIS-G046,,true,"M-AU: Good afternoon, everyone, and welcome to Clearwater Foods' Yokohama roasting and bottling facility. My name is Owen, and I will be guiding you through our production floor today. Before we step past the yellow line, please put on the hairnets and disposable shoe covers from the bin beside the door. Also, please leave all bags and jewelry inside the lockers behind me, as nothing loose is allowed near the conveyor belts. Our tour will start at the green-tea blending station, continue past the cold-brew bottling line, and finish in our tasting lounge where you can sample two seasonal flavors not yet sold in stores."
+TOEIC-LIS-G047,,TOEIC-LIS-G047,,true,"W-US: Good evening, and thank you all for coming to celebrate the launch of Atlas Translate 4.0. Six months ago, our engineering team set out to solve a stubborn challenge raised by our enterprise clients: maintaining consistent technical terminology across lengthy Japanese, English, and Vietnamese legal documents. Tonight, I am proud to share that our new custom glossary engine cuts manual post-editing time by nearly forty percent. Right after my brief overview, our lead architect, Dr. Hiroto Tanaka, will run a live side-by-side demonstration on the main screen. After that, please join us at the back terrace for refreshments and hands-on demo booths."
+TOEIC-LIS-G048,,TOEIC-LIS-G048,,true,"M-GB: Hello everyone, and welcome to today's webinar on building resilient supply chains for mid-sized manufacturers. Before I hand the floor to our guest speaker, Ms. Aiko Takahashi, let me cover two quick housekeeping items. First, all attendee microphones are muted during the forty-minute presentation, so please type your questions into the Q-and-A panel on the right side of your screen at any time. We have reserved fifteen minutes at the end to answer as many as we can. Second, if your connection drops or you need to step away early, do not worry—a full video recording and downloadable checklist will be emailed to every registrant by noon tomorrow."
