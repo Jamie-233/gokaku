@@ -1,0 +1,118 @@
+id,body,audio_id,image_id,is_active,transcript
+TOEIC-REA-G001,"MEMORANDUM
+To: All Regional Sales Representatives
+From: Hannah Sato, Operations Director
+Date: March 14
+Subject: New Expense Reporting Portal
+
+Starting April 1, all travel and client-entertainment expenses must be submitted through our upgraded CloudLedger portal. [1], the previous spreadsheet system will be retired on March 31.
+
+To avoid delays in reimbursement, please upload digital copies of your receipts within five business days of returning from a trip. [2] Any claim submitted without itemized receipts will be returned for revision.
+
+We will host two 30-minute training sessions next Tuesday at 10:00 A.M. and 2:00 P.M. [3] Please register for one of the sessions on the company intranet by Friday afternoon.
+
+If you encounter technical issues while logging in, contact the IT Help Desk [4] extension 4102.",,"",true,""
+TOEIC-REA-G002,"From: billing@harborprint.com
+To: m.keller@northstarlogistics.com
+Date: October 8
+Subject: Updated Invoice #HP-4419
+
+Dear Mr. Keller,
+
+Thank you for placing your quarterly brochure order with Harbor Print Solutions. [1] We noticed that our earlier invoice did not include the 15 percent loyalty discount agreed upon in your annual contract.
+
+Please find the corrected invoice attached to this message. [2] The revised total is $1,275, and the payment due date has been extended to October 28 to give your accounting team sufficient time to process it.
+
+Your 5,000 brochures have already cleared quality inspection and are scheduled to ship tomorrow morning via express courier. [3]
+
+We apologize for any inconvenience this oversight may have caused and look forward to [4] your upcoming winter catalog project.
+
+Best regards,
+David Lin
+Account Manager, Harbor Print Solutions",,"",true,""
+TOEIC-REA-G003,"From: Claire Bennett <c.bennett@verveconsulting.com>
+To: Project Atlas Team <atlas@verveconsulting.com>
+Date: May 19
+Subject: Revised Timeline for Client Presentation
+
+Hi everyone,
+
+After speaking with the leadership team at Meridian Foods this morning, we have moved our final strategy presentation from Thursday, May 29, to Tuesday, June 3, at 1:30 P.M. Their CFO will be traveling in Europe during the last week of May and wants to attend the review in person.
+
+This adjustment gives us three extra working days to refine the regional pricing charts. Kenji, could you incorporate the latest Q1 supermarket data from Osaka and Nagoya into slides 12 through 15 by next Wednesday? Once those figures are updated, Maya will run a final design check on the entire deck on Friday, May 30.
+
+Please let me know by 5:00 P.M. today if the new presentation date conflicts with any of your other client meetings.
+
+Best,
+Claire",,"",true,""
+TOEIC-REA-G004,"NOTICE: BUILDING B ELEVATOR MAINTENANCE
+
+Please be advised that Elevators 2 and 3 in Building B will undergo scheduled safety inspections and cable upgrades from Saturday, July 12, at 8:00 A.M. until Sunday, July 13, at 6:00 P.M.
+
+During this maintenance window:
+• Elevator 1 and the freight elevator will remain fully operational for all floors.
+• Tenants moving heavy equipment or deliveries must reserve the freight elevator in advance through the security desk on the ground floor.
+• Access to the rooftop garden will be temporarily closed on Saturday afternoon while technicians test the upper hoist room.
+
+All elevators will resume normal service before 7:00 A.M. on Monday, July 14. We appreciate your patience as we work to keep the facility safe and reliable.
+
+— Oakridge Property Management",,"",true,""
+TOEIC-REA-G005,"Workplace Chat — #booth-setup (Trade Show Team)
+
+Elena Park (9:12 A.M.): Good morning! I just arrived at Convention Hall C. The banner stand and demo tablets are already at Booth 204, but the shipping crates with our product brochures haven't shown up yet.
+Tomas Silva (9:15 A.M.): Let me call the freight driver right now. He texted me at 8:30 saying traffic near the harbor bridge was backed up.
+Elena Park (9:17 A.M.): Thanks! Doors open to visitors at 10:30, so we have a little cushion. In the meantime, I'll connect the monitors and test the Wi-Fi login.
+Tomas Silva (9:22 A.M.): Just got off the phone with him. He's pulling into Loading Dock 2 now. Could you meet him there with our exhibitor badge? I'm picking up extra power strips at the hardware store and will be back in fifteen minutes.
+Elena Park (9:23 A.M.): On my way down now!","","",true,""
+TOEIC-LIS-G001,"",TOEIC-LIS-G001,"",true,"Woman: When is the quarterly budget report due?
+(A) By five o'clock this Friday.
+(B) In the third-floor conference room.
+(C) Yes, I already reviewed the numbers."
+TOEIC-LIS-G002,"",TOEIC-LIS-G002,"",true,"Man: Where should I leave these signed supplier contracts?
+(A) About thirty pages long.
+(B) On Ms. Takahashi's desk.
+(C) Next Tuesday afternoon."
+TOEIC-LIS-G003,"",TOEIC-LIS-G003,"",true,"Woman: Who is leading the software onboarding session tomorrow?
+(A) The new HR coordinator from Singapore.
+(B) It starts at nine-thirty sharp.
+(C) I led the team to the exit."
+TOEIC-LIS-G004,"",TOEIC-LIS-G004,"",true,"Man: Why was the Tokyo flight delayed for two hours?
+(A) At Gate 14B.
+(B) Because of heavy rain near the airport.
+(C) A round-trip business ticket."
+TOEIC-LIS-G005,"",TOEIC-LIS-G005,"",true,"Woman: Could you send me the updated floor plan before noon?
+(A) Sure, I'll attach it right after this call.
+(B) The second floor is being painted.
+(C) No, it wasn't planned at all."
+TOEIC-LIS-G006,"",TOEIC-LIS-G006,"",true,"Man: Did you book the catering service for Friday's workshop?
+(A) That's a very interesting book.
+(B) Actually, Rachel handled it yesterday.
+(C) About forty participants."
+TOEIC-LIS-G007,"",TOEIC-LIS-G007,"",true,"Woman: Should we print the handouts in color or black and white?
+(A) The printer is out of toner right now.
+(B) Yes, I handed it out this morning.
+(C) Beside the reception counter."
+TOEIC-LIS-G008,"",TOEIC-LIS-G008,"",true,"Man: How often do we inspect the warehouse cooling units?
+(A) Once at the beginning of every month.
+(B) Around twenty degrees Celsius.
+(C) The inspection passed easily."
+TOEIC-LIS-G009,"",TOEIC-LIS-G009,"",true,"Woman: The conference room projector still isn't connecting to my laptop.
+(A) Try using the spare HDMI cable in the drawer.
+(B) The conference was held in Chicago.
+(C) I projected a ten percent increase."
+TOEIC-LIS-G010,"",TOEIC-LIS-G010,"",true,"Man: Didn't you receive the invitation to the product launch dinner?
+(A) Let me check my spam folder.
+(B) We launched the app last spring.
+(C) At the Grand Harbor Hotel."
+TOEIC-LIS-G011,"",TOEIC-LIS-G011,"",true,"Man: Hi Priya, I just saw the draft schedule for next week's client visit from Berlin. Are we still taking them to the manufacturing plant on Wednesday morning?
+Woman: We actually had to adjust that. The plant is installing a new packaging line on Wednesday, so we moved the factory tour to Thursday morning instead.
+Man: Got it. That means Wednesday morning is open for the product roadmap discussion here at headquarters, right?
+Woman: Exactly. I already reserved the executive boardroom for ten o'clock. Could you email the updated agenda to the Berlin team before you leave today?
+Man: No problem, I'll send it out right after lunch."
+TOEIC-LIS-G012,"",TOEIC-LIS-G012,"",true,"Woman: Good afternoon, Apex Office Supplies. How can I help you?
+Man: Hello, this is Kenji Mori from Greenfield Architects. We ordered twelve ergonomic desk chairs last Monday, order number 8824, and only ten arrived this morning.
+Woman: I'm very sorry about that, Mr. Mori. Let me pull up your order... Ah, I see what happened. Two of the chairs were temporarily out of stock at our central warehouse, so they were placed on a separate shipment.
+Man: When can we expect the remaining two? We have new designers starting on Monday.
+Woman: They are scheduled to leave our warehouse tonight and arrive by noon tomorrow at no extra delivery charge. I'll text you the tracking link as soon as the truck departs."
+TOEIC-LIS-G013,"",TOEIC-LIS-G013,"",true,"Woman: Attention all passengers waiting for the 4:15 express train to Kyoto. Due to a brief signal inspection near Shin-Yokohama, this train will now depart from Platform 7 instead of Platform 5. Departure time remains unchanged at 4:15 P.M. Passengers holding reserved seat tickets for Cars 4 through 8 should proceed to the north escalator for the quickest access to Platform 7. We apologize for the last-minute platform change and thank you for your cooperation."
+TOEIC-LIS-G014,"",TOEIC-LIS-G014,"",true,"Man: Hi Lisa, this is Marcus from the facilities team. I'm calling about the air-conditioning unit in the fourth-floor design studio that you reported yesterday. Our technician inspected it this morning and found a clogged filter and a worn fan belt. He already replaced the filter, so the room should feel cooler now, but we had to order a replacement belt from the supplier. It will arrive on Thursday morning, and we'll install it after 6:00 P.M. so we don't disrupt your team. Please call me back at extension 209 if you have any questions."
