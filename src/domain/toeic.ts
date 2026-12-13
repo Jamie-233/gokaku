@@ -21,6 +21,18 @@ export const TOEIC_PARTS: Record<ToeicPartNumber, ToeicPart> = {
   7: { number: 7, section: "REA", questionTypes: ["toeic_single_passages", "toeic_multiple_passages"], officialCount: 54 },
 };
 
+export type ToeicExamPartKey = "toeicListening" | "toeicReading";
+
+export const TOEIC_FORMAT_SOURCE = {
+  title: "TOEIC Listening & Reading Test: Test Format and Content",
+  url: "https://www.iibc-global.org/english/toeic/test/lr/about/format.html",
+} as const;
+
+export const TOEIC_EXAM_STRUCTURE = [
+  { key: "toeicListening", officialName: "Listening", sections: ["LIS"], minutes: 45 },
+  { key: "toeicReading", officialName: "Reading", sections: ["REA"], minutes: 75 },
+] as const satisfies readonly { key: ToeicExamPartKey; officialName: string; sections: readonly ("LIS" | "REA")[]; minutes: number }[];
+
 export function toeicPartSlug(part: ToeicPartNumber): string {
   return `part-${part}`;
 }
