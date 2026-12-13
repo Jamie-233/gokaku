@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { hidesTextBeforeAnswer } from "../content/questionTypes.ts";
 import { EXAMS, examOfQuestion } from "./exams.ts";
-import { nextToeicPart, parseToeicPartSlug, toeicPartCount, toeicPartSlug } from "./toeic.ts";
+import { nextToeicPart, parseToeicPartSlug, toeicBlankMarker, toeicPartCount, toeicPartSlug } from "./toeic.ts";
 
 describe("TOEIC parts", () => {
   it("round-trips part slugs and rejects anything else", () => {
@@ -37,5 +37,16 @@ describe("TOEIC parts", () => {
   it("labels TOEIC choices with letters and JLPT choices with numbers", () => {
     expect(EXAMS[examOfQuestion("TOEIC-LIS-0001")].choiceMarkers).toEqual(["A", "B", "C", "D"]);
     expect(EXAMS[examOfQuestion("N3-VOC-0001")].choiceMarkers).toEqual(["1", "2", "3", "4"]);
+  });
+});
+
+describe("TOEIC Part 6 blanks", () => {
+  it("finds the blank a text-completion question asks about", () => {
+    expect(toeicBlankMarker({ questionType: "toeic_text_completion", stem: "Select the best option for blank [3]." })).toBe("[3]");
+  });
+
+  it("ignores other question types and stems without a blank", () => {
+    expect(toeicBlankMarker({ questionType: "toeic_single_passages", stem: "What is [1] about?" })).toBeNull();
+    expect(toeicBlankMarker({ questionType: "toeic_text_completion", stem: "Choose the best sentence." })).toBeNull();
   });
 });

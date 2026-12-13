@@ -44,3 +44,8 @@ export function toeicPartCount(counts: Readonly<Record<string, number>>, part: T
 export function nextToeicPart(part: ToeicPartNumber): ToeicPartNumber {
   return part === 7 ? 1 : ((part + 1) as ToeicPartNumber);
 }
+
+export function toeicBlankMarker(question: { questionType?: string; stem: string }): string | null {
+  if (question.questionType !== "toeic_text_completion") return null;
+  return /\[[1-9]\]/.exec(question.stem)?.[0] ?? null;
+}

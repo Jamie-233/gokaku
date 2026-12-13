@@ -14,7 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo, useReducer, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useReducer, useState } from "react";
 import { FuriganaIcon } from "@/components/FuriganaIcon";
 import { WasureFace } from "@/components/wasure/WasureFace";
 import { OriginChip } from "./OriginChip";
@@ -23,6 +23,7 @@ import { LANGUAGES } from "@/i18n/languages";
 import type { AttemptSource } from "@/domain/attemptSource";
 import { hidesTextBeforeAnswer, parseQuestionType, type QuestionType } from "@/content/questionTypes";
 import { EXAMS, examOfQuestion } from "@/domain/exams";
+import { toeicBlankMarker } from "@/domain/toeic";
 import { Link } from "@/i18n/navigation";
 import { stampOmikuji } from "@/practice/play";
 import { REVIVAL_XP, xpFor } from "@/practice/progress";
@@ -275,6 +276,7 @@ export function PracticeSession({
   const exam = EXAMS[examOfQuestion(question.id)];
   const questionLanguage = exam.questionLanguage;
   const hidden = state.status !== "revealed" && hidesTextBeforeAnswer(question);
+  const blankMarker = toeicBlankMarker(question);
   const questionTypeLabel = question.questionType === undefined ? null : parseQuestionType(question.questionType);
 
   const choiceState = (number: number): ChoiceState => {
@@ -473,11 +475,16 @@ export function PracticeSession({
         {question.passage && (
           <details open className="card group p-4">
             <summary className="cursor-pointer list-none text-sm font-semibold text-[var(--text-muted)]">{t("passage")}</summary>
-            <Markup
-              text={question.passage}
-              lang={questionLanguage}
-              className={`mt-3 block leading-loose ${largeText ? "text-xl" : "text-lg"}`}
-            />
+            <span lang={questionLanguage} className={`mt-3 block leading-loose ${largeText ? "text-xl" : "text-lg"}`}>
+              {(blankMarker ? question.passage.split(blankMarker) : [question.passage]).map((part, index) => (
+                <Fragment key={index}>
+                  {index > 0 && (
+                    <mark className="rounded-md bg-brand-500 px-1.5 font-bold text-white">{blankMarker}</mark>
+                  )}
+                  <Markup text={part} lang={questionLanguage} />
+                </Fragment>
+              ))}
+            </span>
           </details>
         )}
         {question.readingAudioId && <AudioPlayer audioId={question.readingAudioId} variant="reading" />}
