@@ -149,6 +149,31 @@ export const countQuestions = cache(async (level: Level): Promise<Record<Section
   return counts;
 });
 
+export const countQuestionTypes = cache(async (exam: ExamId, level: string): Promise<Record<string, number>> => {
+  const counts: Record<string, number> = {};
+  const tally = (questionType: string) => {
+    counts[questionType] = (counts[questionType] ?? 0) + 1;
+  };
+  const service = createServiceClient();
+  if (service && (await hasDatabaseQuestions())) {
+    const { data, error } = await service
+      .from("questions")
+      .select("question_type")
+      .eq("exam", exam)
+      .eq("level", level)
+      .eq("is_active", true);
+    if (!error && data) {
+      for (const row of data as { question_type: string }[]) tally(row.question_type);
+      return counts;
+    }
+  }
+  const content = await loadSampleContent();
+  for (const question of content.questions) {
+    if (question.isActive && question.exam === exam && question.level === level) tally(question.questionType);
+  }
+  return counts;
+});
+
 export type PracticeScope = {
   exam: ExamId;
   level: string;
