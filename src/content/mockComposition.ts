@@ -1,9 +1,9 @@
-import type { Level } from "../domain/jlpt.ts";
-import { EXAM_BLUEPRINT, type BlueprintItem } from "./examBlueprint.ts";
-import type { JlptContent, ContentError, JlptQuestion } from "./model.ts";
+import type { ExamLevel } from "../domain/exams.ts";
+import { EXAM_BLUEPRINT, blueprintKey, type BlueprintItem, type BlueprintKey } from "./examBlueprint.ts";
+import type { Content, ContentError, Question } from "./model.ts";
 import type { QuestionType } from "./questionTypes.ts";
 
-export type Blueprint = Record<Level, readonly BlueprintItem[]>;
+export type Blueprint = Record<BlueprintKey, readonly BlueprintItem[]>;
 
 export type MockUnit = { type: QuestionType; questionIds: string[] };
 
@@ -11,11 +11,11 @@ function byId(a: { id: string }, b: { id: string }): number {
   return a.id.localeCompare(b.id);
 }
 
-export function mockUnits(content: JlptContent, level: Level): Map<QuestionType, MockUnit[]> {
-  const groups = new Map<string, JlptQuestion[]>();
-  const units: { key: string; type: QuestionType; questions: JlptQuestion[] }[] = [];
+export function mockUnits(content: Content, { exam, level }: ExamLevel): Map<QuestionType, MockUnit[]> {
+  const groups = new Map<string, Question[]>();
+  const units: { key: string; type: QuestionType; questions: Question[] }[] = [];
   for (const question of [...content.questions].sort(byId)) {
-    if (question.level !== level || !question.isActive) continue;
+    if (question.exam !== exam || question.level !== level || !question.isActive) continue;
     if (question.group === null) {
       units.push({ key: question.id, type: question.questionType, questions: [question] });
       continue;
@@ -66,18 +66,20 @@ export type MockAssembly = {
   unfit: QuestionType[];
 };
 
-export function assembleMocks(content: JlptContent, level: Level, sets: number, blueprint: Blueprint = EXAM_BLUEPRINT): MockAssembly {
-  const available = mockUnits(content, level);
+export function assembleMocks(content: Content, target: ExamLevel, sets: number, blueprint: Blueprint = EXAM_BLUEPRINT): MockAssembly {
+  const key = blueprintKey(target);
+  const items = key === null ? [] : blueprint[key];
+  const available = mockUnits(content, target);
   const shortfall: Partial<Record<QuestionType, number>> = {};
-  for (const { type, count } of blueprint[level]) {
+  for (const { type, count } of items) {
     const total = (available.get(type) ?? []).reduce((sum, unit) => sum + unit.questionIds.length, 0);
     if (total < sets * count) shortfall[type] = sets * count - total;
   }
   const mocks: string[][] = [];
   const unfit = new Set<QuestionType>();
-  for (let set = 0; set < sets; set += 1) {
+  for (let set = 0; set < sets && items.length > 0; set += 1) {
     const mock: string[] = [];
-    for (const { type, count } of blueprint[level]) {
+    for (const { type, count } of items) {
       const units = available.get(type) ?? [];
       const picked = pickExactly(units, count);
       if (picked === null) {
@@ -90,13 +92,13 @@ export function assembleMocks(content: JlptContent, level: Level, sets: number, 
       );
       mock.push(...picked.flatMap((unit) => unit.questionIds));
     }
-    if (mock.length !== blueprint[level].reduce((sum, item) => sum + item.count, 0)) break;
+    if (mock.length !== items.reduce((sum, item) => sum + item.count, 0)) break;
     mocks.push(mock);
   }
   return { mocks, shortfall, unfit: [...unfit] };
 }
 
-export function checkMockComposition(content: JlptContent, blueprint: Blueprint = EXAM_BLUEPRINT): ContentError[] {
+export function checkMockComposition(content: Content, blueprint: Blueprint = EXAM_BLUEPRINT): ContentError[] {
   const errors: ContentError[] = [];
   const questions = new Map(content.questions.map((question) => [question.id, question]));
   const groupMembers = new Map<string, string[]>();
@@ -108,12 +110,17 @@ export function checkMockComposition(content: JlptContent, blueprint: Blueprint 
 
   const usedBy = new Map<string, string>();
   for (const [mockId, entries] of [...mocks].sort(([a], [b]) => a.localeCompare(b))) {
-    const level = entries[0].level;
+    const key = blueprintKey(entries[0]);
     const file = entries[0].source.file;
     const fail = (message: string, row: number | null = null) =>
       errors.push({ file, row, column: row === null ? null : "question_id", code: "mock_composition", message: `${mockId}: ${message}` });
+    if (key === null) {
+      fail(`${entries[0].exam} has no official mock composition yet`);
+      continue;
+    }
+    const examName = key.toUpperCase();
     const ordered = [...entries].sort((a, b) => a.position - b.position);
-    const order = blueprint[level].map((item) => item.type);
+    const order = blueprint[key].map((item) => item.type);
     const counts = new Map<QuestionType, number>();
     let lastRank = -1;
     for (const entry of ordered) {
@@ -121,7 +128,7 @@ export function checkMockComposition(content: JlptContent, blueprint: Blueprint 
       if (!question) continue;
       if (!question.isActive) fail(`${question.id} is inactive`, entry.source.row);
       const rank = order.indexOf(question.questionType);
-      if (rank < 0) fail(`${question.id} is ${question.questionType}, which ${level.toUpperCase()} does not test`, entry.source.row);
+      if (rank < 0) fail(`${question.id} is ${question.questionType}, which ${examName} does not test`, entry.source.row);
       else if (rank < lastRank) fail(`${question.id} (${question.questionType}) is out of the official order`, entry.source.row);
       lastRank = Math.max(lastRank, rank);
       counts.set(question.questionType, (counts.get(question.questionType) ?? 0) + 1);
@@ -129,7 +136,7 @@ export function checkMockComposition(content: JlptContent, blueprint: Blueprint 
       if (owner && owner !== mockId) fail(`${question.id} is already in ${owner}`, entry.source.row);
       usedBy.set(question.id, mockId);
     }
-    for (const { type, count } of blueprint[level]) {
+    for (const { type, count } of blueprint[key]) {
       const actual = counts.get(type) ?? 0;
       if (actual !== count) fail(`${type} has ${actual} questions; the official composition has ${count}`);
     }
