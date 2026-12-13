@@ -2,10 +2,8 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import {
   earlyBirdScopes,
-  groupPlansForLocale,
   previewPlansForLocale,
-  scopeOfPassKey,
-  type PlanGroup,
+  selectPricingView,
   type PlanTier,
 } from "@/billing/plans";
 import { covers, type Scope } from "@/domain/access";
@@ -62,13 +60,7 @@ export default async function PricingPage({
   const [livePlans, user] = await Promise.all([listStripePlans(), getSignedInUser()]);
   const candidatePlans = livePlans ?? [];
   const claims = await countLifetimeClaims(earlyBirdScopes(candidatePlans.length > 0 ? candidatePlans : previewPlansForLocale(locale)));
-  const liveGroups = groupPlansForLocale(candidatePlans, locale, claims);
-  const live = liveGroups.length > 0;
-  const groups: PlanGroup[] = live
-    ? liveGroups
-    : [{ scope: "exam:jlpt", key: "jlpt", plans: previewPlansForLocale(locale) }];
-  const requestedScope = scopeOfPassKey(exam);
-  const group = groups.find((candidate) => candidate.scope === requestedScope) ?? groups[0];
+  const { live, tabs, active: group } = selectPricingView(livePlans, locale, exam, claims);
   const entitlements = user ? await listUserEntitlements(user.id) : [];
   const checkoutStatus =
     checkout === "success" ? "success" : checkout === "canceled" ? "canceled" : null;
@@ -77,7 +69,7 @@ export default async function PricingPage({
   return (
     <PricingGrid
       passKey={group.key}
-      passKeys={groups.map((candidate) => candidate.key)}
+      passKeys={tabs.map((tab) => tab.key)}
       plans={group.plans}
       live={live}
       signedIn={Boolean(user)}

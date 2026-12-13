@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { EXAMS } from "@/domain/exams";
 import {
   annualSavingsPercent,
   currencyForLocale,
@@ -13,6 +14,7 @@ import {
   parseStripePrices,
   previewPlansForLocale,
   selectPlansForLocale,
+  selectPricingView,
 } from "./plans";
 
 describe("parseStripePrices", () => {
@@ -205,5 +207,68 @@ describe("billing formatters", () => {
     expect(scopeOfPassKey(["jlpt"])).toBeNull();
     expect(passKeyOfScope("exam:itpassport")).toBe("itpassport");
     expect(passKeyOfScope("level:n3")).toBeNull();
+  });
+});
+
+describe("pricing tabs", () => {
+  const launchStatus = EXAMS.toeic.status;
+  afterEach(() => {
+    EXAMS.toeic.status = launchStatus;
+  });
+
+  const jlptPrices = [
+    { id: "price_jlpt_m", active: true, unit_amount: 799, currency: "usd", type: "recurring", recurring: { interval: "month" }, metadata: { scope: "exam:jlpt" } },
+    { id: "price_jlpt_life", active: true, unit_amount: 5900, currency: "usd", type: "one_time", metadata: { scope: "exam:jlpt", plan: "lifetime" } },
+  ] as const;
+  const toeicPrices = [
+    { id: "price_toeic_m", active: true, unit_amount: 999, currency: "usd", type: "recurring", recurring: { interval: "month" }, metadata: { scope: "exam:toeic" } },
+    { id: "price_toeic_y", active: true, unit_amount: 6900, currency: "usd", type: "recurring", recurring: { interval: "year" }, metadata: { scope: "exam:toeic" } },
+  ] as const;
+  const tabKeys = (view: ReturnType<typeof selectPricingView>) => view.tabs.map((tab) => tab.key);
+
+  it("shows only JLPT while TOEIC is not live, even when Stripe already has TOEIC prices", () => {
+    const view = selectPricingView(parseStripePrices([...jlptPrices, ...toeicPrices]), "en", "toeic");
+
+    expect(tabKeys(view)).toEqual(["jlpt"]);
+    expect(view.active.key).toBe("jlpt");
+    expect(view.active.plans.map((plan) => plan.id)).toEqual(["price_jlpt_m", "price_jlpt_life"]);
+  });
+
+  it("adds a TOEIC tab next to JLPT once TOEIC is live and has prices", () => {
+    EXAMS.toeic.status = "live";
+    const plans = parseStripePrices([...jlptPrices, ...toeicPrices]);
+
+    expect(tabKeys(selectPricingView(plans, "en", undefined))).toEqual(["jlpt", "toeic"]);
+    expect(selectPricingView(plans, "en", undefined).active.key).toBe("jlpt");
+
+    const toeic = selectPricingView(plans, "en", "toeic").active;
+    expect(toeic.scope).toBe("exam:toeic");
+    expect(toeic.plans.map((plan) => plan.id)).toEqual(["price_toeic_m", "price_toeic_y"]);
+  });
+
+  it("keeps TOEIC hidden while it is live but Stripe has no TOEIC price", () => {
+    EXAMS.toeic.status = "live";
+    const view = selectPricingView(parseStripePrices([...jlptPrices]), "en", "toeic");
+
+    expect(tabKeys(view)).toEqual(["jlpt"]);
+    expect(view.active.key).toBe("jlpt");
+  });
+
+  it("never previews a TOEIC price when Stripe is unavailable", () => {
+    EXAMS.toeic.status = "live";
+    const view = selectPricingView(null, "en", "toeic");
+
+    expect(view.live).toBe(false);
+    expect(tabKeys(view)).toEqual(["jlpt"]);
+    expect(view.active.plans.every((plan) => plan.scope === "exam:jlpt" && plan.priceId === null)).toBe(true);
+  });
+
+  it("falls back to the first tab for unknown or unsellable pass requests", () => {
+    EXAMS.toeic.status = "live";
+    const plans = parseStripePrices([...jlptPrices, ...toeicPrices]);
+
+    expect(selectPricingView(plans, "en", "eiken").active.key).toBe("jlpt");
+    expect(selectPricingView(plans, "en", "bogus").active.key).toBe("jlpt");
+    expect(selectPricingView(plans, "en", ["toeic"]).active.key).toBe("jlpt");
   });
 });
