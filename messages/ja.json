@@ -39,6 +39,21 @@
     "tryNow": "1問ためしてみる",
     "replay": "アニメーションを再生"
   },
+  "examPicker": {
+    "title": "受ける試験を選ぶ",
+    "live": "公開中",
+    "soon": "近日公開",
+    "selected": "選択中の試験",
+    "questionCount": "{count, number}問",
+    "sellingPoint": "解説つきのオリジナル問題",
+    "previewCta": "プレビュー版で練習する",
+    "format": {
+      "jlpt": "N5〜N1の5レベル・言語知識、読解、聴解",
+      "toeic": "リスニング約45分・100問／リーディング75分・100問",
+      "itpassport": "120分・100問の四肢択一",
+      "eiken": "3級〜1級の6グレード・一次はリーディング、ライティング、リスニング、二次は面接"
+    }
+  },
   "stages": {
     "beginner": "初級",
     "intermediate": "中級",
