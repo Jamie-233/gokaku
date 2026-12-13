@@ -162,8 +162,20 @@
       "summary_listening": "概要理解",
       "verbal_expression": "发话表现",
       "quick_response": "即时应答",
-      "integrated_listening": "综合理解"
-    }
+      "integrated_listening": "综合理解",
+      "toeic_photographs": "Part 1 照片描述",
+      "toeic_question_response": "Part 2 应答问题",
+      "toeic_conversations": "Part 3 简短对话",
+      "toeic_talks": "Part 4 简短独白",
+      "toeic_incomplete_sentences": "Part 5 句子填空",
+      "toeic_text_completion": "Part 6 段落填空",
+      "toeic_single_passages": "Part 7 单篇阅读",
+      "toeic_multiple_passages": "Part 7 多篇阅读",
+      "itpassport_strategy": "战略类",
+      "itpassport_management": "管理类",
+      "itpassport_technology": "技术类"
+    },
+    "blindHint": "请先听音频再选择答案，英文原文会在作答后显示。"
   },
   "cheers": {
     "correct": [
@@ -1227,5 +1239,58 @@
     "practiceLink": "练习 {level}",
     "source": "来源：{title}",
     "estimateNote": "官方分数为尺度得分。本站模拟考试的分数按各得分项目的正确率折算，属于推定分。"
+  },
+  "exams": {
+    "jlpt": "JLPT",
+    "toeic": "TOEIC",
+    "itpassport": "IT Passport",
+    "eiken": "英检"
+  },
+  "toeic": {
+    "sections": {
+      "LIS": "听力",
+      "REA": "阅读"
+    },
+    "title": "TOEIC L&R 练习",
+    "intro": "按 Part 练习原创商务英语题，解析支持中文、英语、日语和越南语。",
+    "preview": "预览版：TOEIC 练习仍在准备中，题目和功能可能会调整。",
+    "format": "正式考试共 200 题：听力约 45 分钟，阅读 75 分钟。",
+    "listeningTitle": "听力 · Part 1–4",
+    "readingTitle": "阅读 · Part 5–7",
+    "officialCount": "正式考试 {count} 题",
+    "practiceCount": "练习 {count} 题",
+    "noQuestions": "题目准备中",
+    "back": "首页",
+    "trademark": "TOEIC 是 ETS 的注册商标。本网站未经 ETS 认可或批准。",
+    "parts": {
+      "1": {
+        "name": "Part 1 · 照片描述",
+        "description": "选出最符合照片内容的描述"
+      },
+      "2": {
+        "name": "Part 2 · 应答问题",
+        "description": "听问题，选出最合适的回答"
+      },
+      "3": {
+        "name": "Part 3 · 简短对话",
+        "description": "听一段对话，回答 3 个问题"
+      },
+      "4": {
+        "name": "Part 4 · 简短独白",
+        "description": "听一段独白，回答 3 个问题"
+      },
+      "5": {
+        "name": "Part 5 · 句子填空",
+        "description": "选出填入句子空格的词句"
+      },
+      "6": {
+        "name": "Part 6 · 段落填空",
+        "description": "为商务短文的空格选出词句或句子"
+      },
+      "7": {
+        "name": "Part 7 · 阅读理解",
+        "description": "阅读一篇或多篇文档后回答问题"
+      }
+    }
   }
 }

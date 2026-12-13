@@ -2,24 +2,24 @@ import path from "node:path";
 import { cache } from "react";
 import type { Locale } from "next-intl";
 import { readWorkingSnapshot } from "@/content/snapshotFs";
-import { jlptContent, type JlptContent, type JlptPassage, type JlptQuestion } from "@/content/model";
+import { jlptContent, type Content, type JlptPassage, type Passage, type Question } from "@/content/model";
 import { validateContent } from "@/content/validate";
 import { isLanguageCode, pickExplanation, type Explanations, type LanguageCode } from "@/i18n/languages";
 import type { AttemptSource } from "@/domain/attemptSource";
-import { LEVELS, SECTIONS, type Level, type Section } from "@/domain/jlpt";
+import { LEVELS, SECTIONS, parseLevel, type Level, type Section } from "@/domain/jlpt";
 import { OMIKUJI_SIZE, pickDaily } from "@/practice/play";
 import { jstDay } from "@/practice/progress";
-import { lowerAdjacentLevel, mixPracticeQuestions, upperAdjacentLevel } from "@/practice/mixMode";
+import { lowerAdjacentLevel, mixPracticeQuestions, upperAdjacentLevel, type PracticeMixConfig } from "@/practice/mixMode";
 import { createServiceClient } from "./admin";
 import { getSignedInUser, hasAccess } from "./access";
 import { recordAttempt } from "./attempts";
 import { loadPracticeMixConfig } from "./practiceSettings";
 import { contentScope } from "@/domain/access";
-import { parseExamId } from "@/domain/exams";
+import { parseExamId, type ExamId } from "@/domain/exams";
 
 export type PracticeQuestion = {
   id: string;
-  level: Level;
+  level: string;
   questionType: string;
   stem: string;
   choices: string[];
@@ -64,11 +64,13 @@ type DbGradeRow = {
   is_active: boolean;
 };
 
-const loadSampleContent = cache(async (): Promise<JlptContent> => {
+const loadSampleContent = cache(async (): Promise<Content> => {
   const { content, errors } = validateContent(await readWorkingSnapshot(path.join(process.cwd(), "samples")), null, null);
   if (errors.length > 0) throw new Error(`sample content is invalid: ${errors.length} errors`);
-  return jlptContent(content);
+  return content;
 });
+
+const loadJlptSampleContent = cache(async () => jlptContent(await loadSampleContent()));
 
 const hasDatabaseQuestions = cache(async (): Promise<boolean> => {
   const service = createServiceClient();
@@ -80,7 +82,7 @@ const hasDatabaseQuestions = cache(async (): Promise<boolean> => {
   return !error && typeof count === "number" && count > 0;
 });
 
-function toSamplePracticeQuestion(question: JlptQuestion, passages: Map<string, JlptPassage>): PracticeQuestion {
+function toSamplePracticeQuestion(question: Question, passages: ReadonlyMap<string, Passage>): PracticeQuestion {
   const passage = question.group ? passages.get(question.group.id) : undefined;
   return {
     id: question.id,
@@ -140,45 +142,61 @@ export const countQuestions = cache(async (level: Level): Promise<Record<Section
       return counts;
     }
   }
-  const content = await loadSampleContent();
+  const content = await loadJlptSampleContent();
   for (const question of content.questions) {
     if (question.isActive && question.level === level) counts[question.section] += 1;
   }
   return counts;
 });
 
-export async function loadPracticeSet(level: Level, section: Section): Promise<PracticeSet> {
+export type PracticeScope = {
+  exam: ExamId;
+  level: string;
+  section: string;
+  questionTypes: readonly string[] | null;
+};
+
+function adjacentLevels(scope: PracticeScope, mixConfig: PracticeMixConfig): { lower: Level | null; upper: Level | null } {
+  const jlptLevel = scope.exam === "jlpt" ? parseLevel(scope.level) : null;
+  if (!jlptLevel || mixConfig.mode !== "mixed") return { lower: null, upper: null };
+  return {
+    lower: mixConfig.lowerPercent > 0 ? lowerAdjacentLevel(jlptLevel) : null,
+    upper: mixConfig.upperPercent > 0 ? upperAdjacentLevel(jlptLevel) : null,
+  };
+}
+
+export async function loadPracticeSet(scope: PracticeScope): Promise<PracticeSet> {
+  const { exam, level, section, questionTypes } = scope;
   const [user, mixConfig] = await Promise.all([getSignedInUser(), loadPracticeMixConfig()]);
-  const unlocked = await hasAccess(user, `level:${level}`);
-  const lowerLevel = mixConfig.mode === "mixed" && mixConfig.lowerPercent > 0 ? lowerAdjacentLevel(level) : null;
-  const upperLevel = mixConfig.mode === "mixed" && mixConfig.upperPercent > 0 ? upperAdjacentLevel(level) : null;
-  const seed = `${jstDay(Date.now())}:${level}:${section}`;
+  const { lower: lowerLevel, upper: upperLevel } = adjacentLevels(scope, mixConfig);
+  const [unlocked, lowerUnlocked, upperUnlocked] = await Promise.all([
+    hasAccess(user, contentScope({ exam, level })),
+    lowerLevel ? hasAccess(user, `level:${lowerLevel}`) : Promise.resolve(false),
+    upperLevel ? hasAccess(user, `level:${upperLevel}`) : Promise.resolve(false),
+  ]);
+  const seed = `${jstDay(Date.now())}:${exam}:${level}:${section}:${questionTypes?.join(",") ?? ""}`;
+  const typeMatches = (questionType: string) => questionTypes === null || questionTypes.includes(questionType);
 
   const service = createServiceClient();
   if (service && (await hasDatabaseQuestions())) {
     const queryLevels = [level, ...(lowerLevel ? [lowerLevel] : []), ...(upperLevel ? [upperLevel] : [])];
-    const [{ data, error }, lowerUnlocked, upperUnlocked] = await Promise.all([
-      service
-        .from("questions")
-        .select("id, level, section, question_type, group_id, group_order, stem, choices, audio_id, is_free, is_active")
-        .in("level", queryLevels)
-        .eq("section", section)
-        .eq("is_active", true)
-        .order("id", { ascending: true }),
-      lowerLevel ? hasAccess(user, `level:${lowerLevel}`) : Promise.resolve(false),
-      upperLevel ? hasAccess(user, `level:${upperLevel}`) : Promise.resolve(false),
-    ]);
+    const query = service
+      .from("questions")
+      .select("id, level, section, question_type, group_id, group_order, stem, choices, audio_id, is_free, is_active")
+      .eq("exam", exam)
+      .in("level", queryLevels)
+      .eq("section", section)
+      .eq("is_active", true);
+    const { data, error } = await (questionTypes === null ? query : query.in("question_type", [...questionTypes])).order("id", {
+      ascending: true,
+    });
 
     if (!error && data) {
       const allRows = data as DbQuestionListRow[];
       const candidates = allRows.filter((question) => question.level === level);
       const openPrimary = candidates.filter((question) => question.is_free || unlocked);
-      const openLower = lowerLevel
-        ? allRows.filter((question) => question.level === lowerLevel && (question.is_free || lowerUnlocked))
-        : [];
-      const openUpper = upperLevel
-        ? allRows.filter((question) => question.level === upperLevel && (question.is_free || upperUnlocked))
-        : [];
+      const openLower = allRows.filter((question) => question.level === lowerLevel && (question.is_free || lowerUnlocked));
+      const openUpper = allRows.filter((question) => question.level === upperLevel && (question.is_free || upperUnlocked));
       const combined = mixPracticeQuestions(openPrimary, openLower, openUpper, mixConfig, seed);
       const groupIds = [...new Set(combined.map((question) => question.group_id).filter((id): id is string => Boolean(id)))];
       const passages = await fetchPassagesMap(groupIds);
@@ -191,25 +209,18 @@ export async function loadPracticeSet(level: Level, section: Section): Promise<P
   }
 
   const content = await loadSampleContent();
-  const passages = new Map(content.passages.map((passage) => [passage.id, passage]));
-  const [lowerUnlocked, upperUnlocked] = await Promise.all([
-    lowerLevel ? hasAccess(user, `level:${lowerLevel}`) : Promise.resolve(false),
-    upperLevel ? hasAccess(user, `level:${upperLevel}`) : Promise.resolve(false),
-  ]);
-  const candidates = content.questions
-    .filter((question) => question.isActive && question.level === level && question.section === section)
-    .sort((a, b) => a.id.localeCompare(b.id));
+  const passages = new Map<string, Passage>(content.passages.map((passage) => [passage.id, passage]));
+  const inScope = (question: Question, candidateLevel: string | null) =>
+    question.isActive &&
+    question.exam === exam &&
+    question.level === candidateLevel &&
+    question.section === section &&
+    typeMatches(question.questionType);
+  const byId = (a: Question, b: Question) => a.id.localeCompare(b.id);
+  const candidates = content.questions.filter((question) => inScope(question, level)).sort(byId);
   const openPrimary = candidates.filter((question) => question.isFree || unlocked);
-  const openLower = lowerLevel
-    ? content.questions
-        .filter((question) => question.isActive && question.level === lowerLevel && question.section === section && (question.isFree || lowerUnlocked))
-        .sort((a, b) => a.id.localeCompare(b.id))
-    : [];
-  const openUpper = upperLevel
-    ? content.questions
-        .filter((question) => question.isActive && question.level === upperLevel && question.section === section && (question.isFree || upperUnlocked))
-        .sort((a, b) => a.id.localeCompare(b.id))
-    : [];
+  const openLower = content.questions.filter((question) => inScope(question, lowerLevel) && (question.isFree || lowerUnlocked)).sort(byId);
+  const openUpper = content.questions.filter((question) => inScope(question, upperLevel) && (question.isFree || upperUnlocked)).sort(byId);
   const combined = mixPracticeQuestions(openPrimary, openLower, openUpper, mixConfig, seed);
   return {
     source: "sample",
@@ -243,7 +254,7 @@ async function openQuestions(level: Level, includeMemberAccess: boolean): Promis
     }
   }
 
-  const content = await loadSampleContent();
+  const content = await loadJlptSampleContent();
   const passages = new Map(content.passages.map((passage) => [passage.id, passage]));
   return content.questions
     .filter((question) => question.isActive && question.level === level && (question.isFree || unlocked))
@@ -310,7 +321,7 @@ export const loadTrialQuestionsByLevel = cache(async (): Promise<Partial<Record<
     return Object.fromEntries(entries.filter((entry): entry is readonly [Level, DailyQuestion] => entry !== null));
   }
 
-  const content = await loadSampleContent();
+  const content = await loadJlptSampleContent();
   const emptyPassages = new Map<string, JlptPassage>();
   const trials: Partial<Record<Level, DailyQuestion>> = {};
   for (const level of LEVELS) {
@@ -396,7 +407,7 @@ export async function gradeAnswer(
   const content = await loadSampleContent();
   const question = content.questions.find((candidate) => candidate.id === questionId && candidate.isActive);
   if (!question || choice > question.choices.length) return null;
-  if (!question.isFree && !(await hasAccess(user, `level:${question.level}`))) return null;
+  if (!question.isFree && !(await hasAccess(user, contentScope({ exam: question.exam, level: question.level })))) return null;
   const explanation = pickExplanation(question.explanations, locale);
   if (!explanation) return null;
   return {

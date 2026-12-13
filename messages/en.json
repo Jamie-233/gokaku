@@ -162,8 +162,20 @@
       "summary_listening": "Summary",
       "verbal_expression": "Expressions",
       "quick_response": "Quick response",
-      "integrated_listening": "Integrated"
-    }
+      "integrated_listening": "Integrated",
+      "toeic_photographs": "Part 1 Photographs",
+      "toeic_question_response": "Part 2 Question-Response",
+      "toeic_conversations": "Part 3 Conversations",
+      "toeic_talks": "Part 4 Talks",
+      "toeic_incomplete_sentences": "Part 5 Incomplete Sentences",
+      "toeic_text_completion": "Part 6 Text Completion",
+      "toeic_single_passages": "Part 7 Single passages",
+      "toeic_multiple_passages": "Part 7 Multiple passages",
+      "itpassport_strategy": "Strategy",
+      "itpassport_management": "Management",
+      "itpassport_technology": "Technology"
+    },
+    "blindHint": "Listen to the audio, then choose an answer. The text appears after you answer."
   },
   "cheers": {
     "correct": [
@@ -1227,5 +1239,58 @@
     "practiceLink": "Practice {level}",
     "source": "Source: {title}",
     "estimateNote": "Official scores are scaled scores. Mock exam scores here are estimates from the share of correct answers in each section."
+  },
+  "exams": {
+    "jlpt": "JLPT",
+    "toeic": "TOEIC",
+    "itpassport": "IT Passport",
+    "eiken": "Eiken"
+  },
+  "toeic": {
+    "sections": {
+      "LIS": "Listening",
+      "REA": "Reading"
+    },
+    "title": "TOEIC L&R practice",
+    "intro": "Original business-English questions organised by Part, with explanations in English, Japanese, Chinese and Vietnamese.",
+    "preview": "Preview: TOEIC practice is still being prepared, so questions and features may change.",
+    "format": "The official test has 200 questions: Listening about 45 minutes, Reading 75 minutes.",
+    "listeningTitle": "Listening · Part 1–4",
+    "readingTitle": "Reading · Part 5–7",
+    "officialCount": "{count} in the test",
+    "practiceCount": "{count} practice questions",
+    "noQuestions": "Questions coming",
+    "back": "Home",
+    "trademark": "TOEIC is a registered trademark of ETS. This site is not endorsed or approved by ETS.",
+    "parts": {
+      "1": {
+        "name": "Part 1 · Photographs",
+        "description": "Pick the statement that best describes a photo"
+      },
+      "2": {
+        "name": "Part 2 · Question-Response",
+        "description": "Pick the best reply to a spoken question"
+      },
+      "3": {
+        "name": "Part 3 · Conversations",
+        "description": "Answer three questions about a short conversation"
+      },
+      "4": {
+        "name": "Part 4 · Talks",
+        "description": "Answer three questions about a short talk"
+      },
+      "5": {
+        "name": "Part 5 · Incomplete Sentences",
+        "description": "Fill the blank in a single sentence"
+      },
+      "6": {
+        "name": "Part 6 · Text Completion",
+        "description": "Fill the blanks in a short business text"
+      },
+      "7": {
+        "name": "Part 7 · Reading Comprehension",
+        "description": "Answer questions on one or more documents"
+      }
+    }
   }
 }

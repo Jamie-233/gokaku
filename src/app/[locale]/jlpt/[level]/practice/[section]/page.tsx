@@ -5,12 +5,19 @@ import { getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/EmptyState";
 import { PracticeSession } from "@/components/practice/PracticeSession";
 import type { SessionQuestion } from "@/components/practice/types";
-import { parseLevel, parseSection } from "@/domain/jlpt";
+import { parseLevel, parseSection, type Section } from "@/domain/jlpt";
 import { resolveLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
 import { loadPracticeSet } from "@/server/practiceContent";
 
 export const metadata = PRIVATE_PAGE;
+
+const NEXT_SECTION: Record<Section, Section> = {
+  VOC: "GRA",
+  GRA: "REA",
+  REA: "LIS",
+  LIS: "VOC",
+};
 
 export default async function PracticePage({
   params,
@@ -24,7 +31,9 @@ export default async function PracticePage({
       : null;
   if (!level || !section) notFound();
   const t = await getTranslations({ locale, namespace: "practice" });
-  const set = await loadPracticeSet(level, section);
+  const sections = await getTranslations({ locale, namespace: "sections" });
+  const nextSection = NEXT_SECTION[section];
+  const set = await loadPracticeSet({ exam: "jlpt", level, section, questionTypes: null });
   const exitHref = `/jlpt/${level}`;
 
   if (set.questions.length === 0 && set.lockedCount > 0) {
@@ -98,6 +107,7 @@ export default async function PracticePage({
         exitHref={exitHref}
         lockedCount={set.lockedCount}
         source="practice"
+        next={{ href: `/jlpt/${level}/practice/${nextSection.toLowerCase()}`, label: sections(`${nextSection}.name`) }}
       />
     </div>
   );
