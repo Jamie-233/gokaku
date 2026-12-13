@@ -909,10 +909,6 @@
   },
   "pricing": {
     "freeTitle": "Free, no pass needed",
-    "freeItem1": "Every practice question with explanations",
-    "freeItem2": "Comeback dojo to review your mistakes",
-    "freeItem3": "Mock set 01 of every level in study mode, no sign-in needed",
-    "freeItem4": "One exam-mode run per level once you sign in",
     "badgePopular": "Most popular",
     "badgeEarlyBird": "Early bird",
     "earlyBirdRemaining": "{claimed} / {limit} claimed",
@@ -939,7 +935,6 @@
       "monthly": {
         "name": "Monthly Sprint",
         "tagline": "Flexible short-term exam prep",
-        "feature2": "Unlimited exam mode and your weak spots by question type",
         "feature3": "Renews every month until you cancel"
       },
       "annual": {
@@ -949,8 +944,7 @@
       },
       "lifetime": {
         "name": "Lifetime Pass",
-        "feature2": "One-time payment that never renews",
-        "feature3": "Early supporter launch offer"
+        "feature2": "One-time payment that never renews"
       }
     },
     "passes": {
@@ -959,55 +953,85 @@
         "eyebrow": "JLPT pass",
         "title": "One pass for every JLPT level",
         "description": "Every practice question, explanation and the Comeback dojo are free. A pass adds mock sets 02 and 03, unlimited exam mode and your weak spots by question type.",
+        "freeItem1": "Every practice question with explanations",
+        "freeItem2": "Comeback dojo to review your mistakes",
+        "freeItem3": "Mock set 01 of every level in study mode, no sign-in needed",
+        "freeItem4": "One exam-mode run per level once you sign in",
         "monthlyFeature1": "Mock sets 02 and 03 for every JLPT level",
+        "monthlyFeature2": "Unlimited exam mode and your weak spots by question type",
         "annualTagline": "Built for the full journey to N1",
         "annualFeature3": "Renews every year until you cancel",
         "lifetimeTagline": "Pay once, keep JLPT practice forever",
-        "lifetimeFeature1": "Permanent access to every JLPT level, N5 to N1"
+        "lifetimeFeature1": "Permanent access to every JLPT level, N5 to N1",
+        "lifetimeFeature3": "Early supporter launch offer"
       },
       "toeic": {
         "tab": "TOEIC",
         "eyebrow": "TOEIC pass",
         "title": "One pass for all TOEIC L&R practice",
         "description": "Start free, then unlock every TOEIC Listening & Reading question and explanation with a single pass.",
+        "freeItem1": "Free Listening and Reading questions to try, no sign-in needed",
+        "freeItem2": "An explanation with every free question",
+        "freeItem3": "Practice by Part, laid out like the real test",
+        "freeItem4": "Comeback dojo to review your mistakes",
         "monthlyFeature1": "Full access to TOEIC L&R practice",
+        "monthlyFeature2": "Every explanation and listening track",
         "annualTagline": "Built for steady prep toward your target score",
         "annualFeature3": "Renews every year until you cancel",
         "lifetimeTagline": "Pay once, keep TOEIC forever",
-        "lifetimeFeature1": "Permanent access to all TOEIC L&R practice"
+        "lifetimeFeature1": "Permanent access to all TOEIC L&R practice",
+        "lifetimeFeature3": "New TOEIC questions included as they are added"
       },
       "itpassport": {
         "tab": "IT Passport",
         "eyebrow": "IT Passport pass",
         "title": "One pass for all three IT Passport fields",
         "description": "Start free, then unlock every Strategy, Management and Technology question and explanation with a single pass.",
+        "freeItem1": "Free questions from all three fields to try, no sign-in needed",
+        "freeItem2": "An explanation with every free question",
+        "freeItem3": "Practice by field: Strategy, Management and Technology",
+        "freeItem4": "Comeback dojo to review your mistakes",
         "monthlyFeature1": "Full access to all IT Passport fields",
+        "monthlyFeature2": "An explanation for every question",
         "annualTagline": "Built for steady prep through all three fields",
         "annualFeature3": "Renews every year until you cancel",
         "lifetimeTagline": "Pay once, keep IT Passport forever",
-        "lifetimeFeature1": "Permanent access to all IT Passport fields"
+        "lifetimeFeature1": "Permanent access to all IT Passport fields",
+        "lifetimeFeature3": "New IT Passport questions included as they are added"
       },
       "eiken": {
         "tab": "Eiken",
         "eyebrow": "Eiken pass",
         "title": "One pass for every Eiken grade",
         "description": "Start free, then unlock every Eiken question and explanation from Grade 3 to Grade 1 with a single pass.",
+        "freeItem1": "Free questions for every grade to try, no sign-in needed",
+        "freeItem2": "An explanation with every free question",
+        "freeItem3": "Practice by grade, from Grade 3 to Grade 1",
+        "freeItem4": "Comeback dojo to review your mistakes",
         "monthlyFeature1": "Full access across all Eiken grades",
+        "monthlyFeature2": "Every explanation and listening track",
         "annualTagline": "Built for the full journey up the Eiken grades",
         "annualFeature3": "Renews every year until you cancel",
         "lifetimeTagline": "Pay once, keep Eiken forever",
-        "lifetimeFeature1": "Permanent access to all Eiken grades 3–1"
+        "lifetimeFeature1": "Permanent access to all Eiken grades 3–1",
+        "lifetimeFeature3": "New Eiken questions included as they are added"
       },
       "all": {
         "tab": "All exams",
         "eyebrow": "All-exam bundle",
         "title": "One pass for every live exam",
         "description": "Unlock every question and explanation for all exams currently live on gokaku.me.",
+        "freeItem1": "Every practice question with explanations",
+        "freeItem2": "Comeback dojo to review your mistakes",
+        "freeItem3": "Mock set 01 of every level in study mode, no sign-in needed",
+        "freeItem4": "One exam-mode run per level once you sign in",
         "monthlyFeature1": "Full access to every live exam",
+        "monthlyFeature2": "Unlimited exam mode and your weak spots by question type",
         "annualTagline": "Best for preparing several exams at once",
         "annualFeature3": "Covers every exam currently live on gokaku.me",
         "lifetimeTagline": "Pay once, keep every live exam forever",
-        "lifetimeFeature1": "Permanent access to every exam live today"
+        "lifetimeFeature1": "Permanent access to every exam live today",
+        "lifetimeFeature3": "Early supporter launch offer"
       }
     },
     "passTabsLabel": "Choose an exam"
