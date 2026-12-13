@@ -21,7 +21,7 @@ import { OriginChip } from "./OriginChip";
 import { Markup } from "@/components/Markup";
 import { LANGUAGES } from "@/i18n/languages";
 import type { AttemptSource } from "@/domain/attemptSource";
-import { isBlindQuestionType, parseQuestionType, type QuestionType } from "@/content/questionTypes";
+import { hidesTextBeforeAnswer, parseQuestionType, type QuestionType } from "@/content/questionTypes";
 import { EXAMS, examOfQuestion } from "@/domain/exams";
 import { Link } from "@/i18n/navigation";
 import { stampOmikuji } from "@/practice/play";
@@ -274,7 +274,7 @@ export function PracticeSession({
   const isFlagged = Boolean(flagged[question.id]);
   const exam = EXAMS[examOfQuestion(question.id)];
   const questionLanguage = exam.questionLanguage;
-  const hidden = state.status !== "revealed" && isBlindQuestionType(question.questionType);
+  const hidden = state.status !== "revealed" && hidesTextBeforeAnswer(question);
   const questionTypeLabel = question.questionType === undefined ? null : parseQuestionType(question.questionType);
 
   const choiceState = (number: number): ChoiceState => {

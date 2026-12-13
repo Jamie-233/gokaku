@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isBlindQuestionType } from "../content/questionTypes.ts";
+import { hidesTextBeforeAnswer } from "../content/questionTypes.ts";
 import { EXAMS, examOfQuestion } from "./exams.ts";
 import { nextToeicPart, parseToeicPartSlug, toeicPartCount, toeicPartSlug } from "./toeic.ts";
 
@@ -23,13 +23,15 @@ describe("TOEIC parts", () => {
     expect(toeicPartCount(counts, 1)).toBe(0);
   });
 
-  it("hides only Part 1 and Part 2 text before answering", () => {
-    expect(isBlindQuestionType("toeic_photographs")).toBe(true);
-    expect(isBlindQuestionType("toeic_question_response")).toBe(true);
-    expect(isBlindQuestionType("toeic_talks")).toBe(false);
-    expect(isBlindQuestionType("quick_response")).toBe(false);
-    expect(isBlindQuestionType("unknown")).toBe(false);
-    expect(isBlindQuestionType(undefined)).toBe(false);
+  it("hides only Part 1 and Part 2 text before answering, and only when there is audio", () => {
+    const withAudio = (questionType: string | undefined) => hidesTextBeforeAnswer({ questionType, audioId: "TOEIC-LIS-G001" });
+    expect(withAudio("toeic_photographs")).toBe(true);
+    expect(withAudio("toeic_question_response")).toBe(true);
+    expect(withAudio("toeic_talks")).toBe(false);
+    expect(withAudio("quick_response")).toBe(false);
+    expect(withAudio("unknown")).toBe(false);
+    expect(withAudio(undefined)).toBe(false);
+    expect(hidesTextBeforeAnswer({ questionType: "toeic_question_response", audioId: null })).toBe(false);
   });
 
   it("labels TOEIC choices with letters and JLPT choices with numbers", () => {
