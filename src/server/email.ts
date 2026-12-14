@@ -8,6 +8,7 @@ export type EmailMessage = {
   text: string;
   html: string;
   from?: string;
+  headers?: Record<string, string>;
 };
 
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
@@ -44,6 +45,7 @@ export async function sendEmail(message: EmailMessage, fetchImpl: typeof fetch =
         subject: message.subject,
         text: message.text,
         html: message.html,
+        ...(message.headers ? { headers: message.headers } : {}),
       }),
     });
     if (!response.ok) return { sent: false, reason: "http_error" };

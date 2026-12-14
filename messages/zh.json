@@ -1457,5 +1457,33 @@
     "remove": "删除计划",
     "examLabel": "JLPT {level}",
     "ended": "考试日期已过，请设定下一次考试。"
+  },
+  "reminder": {
+    "account": {
+      "title": "每日学习提醒",
+      "body": "每天在你选的时间发一封邮件，当天已达标就不发。",
+      "toggle": "用邮件提醒我",
+      "hour": "发送时间",
+      "hourOption": "{hour}:00",
+      "needsPlan": "先在首页设定考试日期，才能开启提醒。",
+      "saved": "已保存",
+      "failed": "保存失败，请重试。"
+    },
+    "email": {
+      "subject": "今天已做 {done}/{target} 题，{exam} 再加把劲",
+      "heading": "今日目标：{target} 题",
+      "body": "你今天已经做了 {done} 题，距离 {exam} 还有 {days} 天。现在再做几题，别让ワスレ把学过的吃掉。",
+      "cta": "现在去练习",
+      "footer": "你在 gokaku.me 开启了学习提醒，所以会收到这封邮件。",
+      "unsubscribe": "退订"
+    },
+    "unsubscribe": {
+      "title": "学习提醒邮件",
+      "confirm": "停止发送每日学习提醒。",
+      "button": "退订",
+      "done": "已退订，你不会再收到学习提醒。随时可以在账户页重新开启。",
+      "invalid": "链接无效或已过期。你可以在账户页关闭提醒。",
+      "account": "前往我的账户"
+    }
   }
 }

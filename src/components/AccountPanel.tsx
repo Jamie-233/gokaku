@@ -23,6 +23,8 @@ import { useFurigana } from "@/practice/useLearner";
 import type { PersonalLearningStats } from "@/server/studyContent";
 import type { WeakSpotsView } from "@/practice/weakSpots";
 import { PersonalStatsCard } from "./PersonalStatsCard";
+import type { ReminderSettings } from "@/server/reminderActions";
+import { StudyReminderCard } from "./StudyReminderCard";
 import { WeakSpotsCard } from "./WeakSpotsCard";
 
 function GoogleMark() {
@@ -58,6 +60,7 @@ export type AuthState =
       admin: boolean;
       entitlements: ActiveEntitlementSummary[];
       hasBillingCustomer: boolean;
+      reminder: ReminderSettings;
     };
 
 function XMark() {
@@ -357,6 +360,8 @@ export function AccountPanel({
           hasBillingCustomer={auth.hasBillingCustomer}
         />
       )}
+
+      {auth.kind === "signedIn" && <StudyReminderCard initial={auth.reminder} />}
 
       <PersonalStatsCard cloudStats={stats} />
 
