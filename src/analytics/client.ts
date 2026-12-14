@@ -2,6 +2,7 @@ import type { PostHog } from "posthog-js";
 import { POSTHOG_PROXY_PATH, cleanProperties, posthogHosts, posthogKey, posthogRegion, type EventProperties } from "./posthog";
 
 const MAX_PENDING = 50;
+export const ANALYTICS_OPT_OUT_KEY = "gk_analytics_off";
 
 let client: PostHog | null = null;
 let loading = false;
@@ -14,14 +15,32 @@ function analyticsEnv() {
   };
 }
 
+function optedOut(): boolean {
+  try {
+    return window.localStorage.getItem(ANALYTICS_OPT_OUT_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 export function analyticsEnabled(): boolean {
-  return posthogKey(analyticsEnv()) !== null;
+  return typeof window !== "undefined" && posthogKey(analyticsEnv()) !== null && !optedOut();
+}
+
+export function excludeThisBrowser(): void {
+  try {
+    window.localStorage.setItem(ANALYTICS_OPT_OUT_KEY, "1");
+  } catch {
+    return;
+  }
+  pending = [];
+  client?.opt_out_capturing();
 }
 
 export function startAnalytics(): void {
   const env = analyticsEnv();
   const key = posthogKey(env);
-  if (!key || loading || typeof window === "undefined") return;
+  if (!key || loading || !analyticsEnabled()) return;
   loading = true;
   void import("posthog-js")
     .then(({ default: posthog }) => {

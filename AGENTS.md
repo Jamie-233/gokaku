@@ -77,6 +77,7 @@
 ## 统计和归因
 - 首次访问由 `src/proxy.ts` 写入 `gk_ft` Cookie（首次来源：UTM、来源网站、着陆页、Vercel 判定的国家/地区代码，不含身份标识，90 天）。新用户注册时写入 `user_attributions` 表（仅 service role 写入），结账时写入 Stripe Checkout metadata。
 - 渠道和国家对比看 `/admin/growth` 的"按来源渠道""按国家/地区"表（以数据库为准）；页面行为漏斗看 PostHog。新增埋点用 `src/analytics/client.ts` 的 `track()`，服务端用 `captureServerEvent()`，事件名用 `snake_case`。
+- 站长访问不计入统计：打开过 `/admin` 的浏览器会在本地写入 `gk_analytics_off`，之后不加载 PostHog；服务端事件经 `captureUserEvent()` 跳过 `profiles.role = admin` 的账号。新增服务端用户事件一律用 `captureUserEvent()`。
 - PostHog 前端用 cookieless 模式，不弹 Cookie 同意框（2026-12-11 站长确认）。cookieless 的匿名标识每天轮换、不带 GeoIP；国家看 Vercel Web Analytics、Stripe 账单国家和 `user_attributions.country`，已登录用户的留存按用户 ID 计算，不受影响。只有出现以下需求时才重新评估：对未登录访客做跨天 A/B 测试或回访分析（优先用自有第一方 Cookie 记分组，仍不需要同意框）；开始投放广告并需要广告平台像素或转化回传（此时必须加 Cookie 同意框，PostHog 改为 `cookieless_mode: "on_reject"`）。
 
 ## 时间和时区

@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import { ADMIN_LOCALE } from "@/admin/guard";
 import { AdminHeader } from "@/components/admin/AdminHeader";
+import { ExcludeFromAnalytics } from "@/components/admin/ExcludeFromAnalytics";
 import { PRIVATE_PAGE } from "@/seo/metadata";
 import { isAdmin } from "@/server/admin";
 import { DEFAULT_THEME, THEME_INIT_SCRIPT } from "@/theme/themes";
@@ -23,6 +24,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <NextIntlClientProvider locale={ADMIN_LOCALE} messages={messages}>
           {admin && <AdminHeader />}
+          {admin && <ExcludeFromAnalytics />}
           <main className="mx-auto max-w-6xl px-4 pt-6 pb-16">{children}</main>
         </NextIntlClientProvider>
       </body>
