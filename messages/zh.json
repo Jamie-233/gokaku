@@ -39,6 +39,21 @@
     "tryNow": "先试 1 道题",
     "replay": "重播动画"
   },
+  "examPicker": {
+    "title": "选择你的考试",
+    "live": "已上线",
+    "soon": "即将上线",
+    "selected": "当前考试",
+    "questionCount": "{count, number} 道题",
+    "sellingPoint": "原创题目，附解析",
+    "previewCta": "试用预览版",
+    "format": {
+      "jlpt": "N5～N1 共 5 个级别 · 语言知识、阅读、听力",
+      "toeic": "听力约 45 分钟 100 题 · 阅读 75 分钟 100 题",
+      "itpassport": "120 分钟，100 道四选一",
+      "eiken": "3 级到 1 级共 6 个级别 · 一次：阅读、写作、听力 · 二次：面试"
+    }
+  },
   "stages": {
     "beginner": "初级",
     "intermediate": "中级",

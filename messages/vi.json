@@ -39,6 +39,21 @@
     "tryNow": "Thử 1 câu ngay",
     "replay": "Xem lại hiệu ứng"
   },
+  "examPicker": {
+    "title": "Chọn kỳ thi của bạn",
+    "live": "Đã mở",
+    "soon": "Sắp ra mắt",
+    "selected": "Kỳ thi của bạn",
+    "questionCount": "{count, number} câu hỏi",
+    "sellingPoint": "Câu hỏi gốc kèm giải thích",
+    "previewCta": "Dùng thử bản xem trước",
+    "format": {
+      "jlpt": "5 cấp từ N5 đến N1 · Kiến thức ngôn ngữ, đọc hiểu, nghe hiểu",
+      "toeic": "Nghe khoảng 45 phút, 100 câu · Đọc 75 phút, 100 câu",
+      "itpassport": "120 phút, 100 câu trắc nghiệm 4 lựa chọn",
+      "eiken": "6 cấp từ cấp 3 đến cấp 1 · Vòng 1: đọc, viết, nghe · Vòng 2: phỏng vấn"
+    }
+  },
   "stages": {
     "beginner": "Sơ cấp",
     "intermediate": "Trung cấp",

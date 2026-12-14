@@ -39,6 +39,21 @@
     "tryNow": "Try 1 question",
     "replay": "Replay animation"
   },
+  "examPicker": {
+    "title": "Choose your exam",
+    "live": "Available",
+    "soon": "Coming soon",
+    "selected": "Your exam",
+    "questionCount": "{count, number} questions",
+    "sellingPoint": "Original questions with explanations",
+    "previewCta": "Try the preview",
+    "format": {
+      "jlpt": "5 levels, N5 to N1 · Language knowledge, reading, listening",
+      "toeic": "Listening about 45 min, 100 questions · Reading 75 min, 100 questions",
+      "itpassport": "120 minutes, 100 four-option questions",
+      "eiken": "6 grades, Grade 3 to Grade 1 · First stage: reading, writing, listening · Second stage: interview"
+    }
+  },
   "stages": {
     "beginner": "Beginner",
     "intermediate": "Intermediate",
