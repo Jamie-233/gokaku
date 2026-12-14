@@ -1,6 +1,6 @@
 # 留存功能规划：学习计划、薄弱点分析、AI 讲解追问
 
-本文只是规划，不含实现。凡是涉及价格、免费额度、成本和模型选择的地方，都列在"需要站长决定的事"里，给出推荐默认值，等站长确认后再实现。
+本文只是规划，不含实现。价格、免费额度、成本和模型选择按站长"默认值你先决定"（2026-12-14）全部采用推荐默认值，标为"已采用（默认，站长可改）"；只有 API 密钥申请和隐私政策措辞仍是站长操作。
 
 ## 现状盘点（避免重复造轮子）
 
@@ -14,7 +14,7 @@
 | 错题本 | `/[locale]/mistakes`、`MistakesBoard.tsx`、`ReviewRunner.tsx` | 薄弱点的"去练习"可以落到错题本按题型筛选 |
 | 邮件 | `src/server/scheduleNotify.ts` 通过 Resend（`RESEND_API_KEY`、`RESEND_FROM`）只给站长发**排期/巡检**提醒（`ADMIN_NOTIFY_EMAIL`），由 `/api/cron/schedule` 触发 | 给学习者发提醒可以复用 Resend 调用方式和 cron 入口，但收件人、退订、频率都是新逻辑 |
 | LLM | `package.json` 和 `.env.example` 中**没有** Anthropic / LLM 依赖或密钥 | AI 追问需要新增依赖 `@anthropic-ai/sdk` 和服务端密钥 `ANTHROPIC_API_KEY` |
-| 权限 | `hasAccess()`；AGENTS.md 规定"按题型的得分分析需要通行证" | 薄弱点分析的完整版必须走 `hasAccess()`，免费版的范围需要站长决定 |
+| 权限 | `hasAccess()`；AGENTS.md 规定"按题型的得分分析需要通行证" | 薄弱点分析的完整版必须走 `hasAccess()`，免费版范围见功能二的决策 |
 
 进行中的 PR：#61（TOEIC 按 Part 练习）、#66（TOEIC 模拟考试按 section/Part 正确率）、#64（TOEIC 价格页）、#65（首页考试选择卡）。#66 已经在做"按 Part 正确率"，薄弱点分析要复用它的分类口径；#65 改首页布局，学习计划卡片的插入位置要在它合并后再定。本规划的实现 PR 都应在 #61、#65、#66 合并后基于 `main` 开分支。
 
@@ -54,12 +54,12 @@
 ### 不做什么
 不做推送通知/PWA、短信、LINE；不做按周的详细课表；不做多场考试并行计划（一个用户一份计划）。
 
-### 需要站长决定的事
-1. 提醒邮件是否对免费用户开放。推荐：开放（留存功能，成本只有 Resend 额度）。
-2. Resend 发送额度/套餐是否够用（当前只给站长发信）。推荐：先用现有账号，日发送量超过免费额度再升级。
-3. 每日目标的下限/上限和复习缓冲天数。推荐：5 / 40 / 7 天。
-4. 提醒邮件发件地址（`RESEND_FROM`）是否与站长通知共用。推荐：新建 `study@gokaku.me`。
-5. 隐私政策是否需要补充"学习提醒邮件"条款。推荐：补充，`/privacy` 文案由站长审定。
+### 决策
+1. 提醒邮件对免费用户开放。已采用（默认，站长可改）：开放（留存功能，成本只有 Resend 额度）。
+2. Resend 额度：已采用（默认，站长可改）：先用现有账号，日发送量超过免费额度再升级。
+3. 每日目标下限/上限/复习缓冲：已采用（默认，站长可改）：5 / 40 / 7 天。
+4. 提醒发件地址：已采用（默认，站长可改）：新建 `study@gokaku.me`（需站长在 Resend 验证该地址）。
+5. 隐私政策补充"学习提醒邮件"条款。站长操作：`/privacy` 措辞由站长审定。
 
 ## 功能二：薄弱点分析
 
@@ -94,10 +94,10 @@
 ### 不做什么
 不做知识点级（单个语法点）分析；不做跨用户的题目难度校准；不做自动生成练习题（只引导到已有题）。
 
-### 需要站长决定的事
-1. 免费用户能看到多少。推荐：免费用户看到"最弱的 1 个题型 + 去练习"，通行证用户看到全部和正确率数值。
-2. 判定阈值（30 天、10 题、低于整体 10 个百分点）。推荐按上面的默认值上线，再看 PostHog 点击率调整。
-3. 是否需要题目的子题型字段（例如 JLPT 文法的"文の組み立て"）。若需要，要先改 CSV 格式和 `docs/QUESTION_FORMAT.md`，这是内容工作量。推荐：第一版只用 section/Part。
+### 决策
+1. 免费用户可见范围：已采用（默认，站长可改）：免费用户看到"最弱的 1 个题型 + 去练习"，通行证用户看到全部和正确率数值。
+2. 判定阈值：已采用（默认，站长可改）：30 天、10 题、低于整体 10 个百分点，上线后看 PostHog 点击率调整。
+3. 子题型字段：已采用（默认，站长可改）：第一版只用 section/Part（子题型需改 CSV 格式和 `docs/QUESTION_FORMAT.md`，是内容工作量）。
 
 ## 功能三：AI 讲解追问
 
@@ -131,17 +131,17 @@
 ### 不做什么
 不做通用聊天机器人；不做跨题的长期对话记忆；不让 AI 改写或生成题库内容；不在未作答时提供提示。
 
-### 需要站长决定的事
+### 决策
 已定（站长确认）：AI 讲解追问有免费额度，超出额度后需要付费。
 
-仍待决定：
-1. 免费额度的次数：推荐每个登录用户 3 次。
-2. 额度的重置周期：推荐每天按 JST 0 点重置（与 `answeredToday()` 的日界一致）。
-3. "付费"的含义：推荐包含在现有考试通行证内（通行证用户每天 30 次作为公平使用上限），不另售加购包；若以后单独售卖，需新增 scope 并经 Stripe webhook 写入 `entitlements`。
-2. 使用哪个模型：推荐先用成本较低的 Haiku 级模型，质量不够再换 Sonnet 级；模型名放环境变量 `ANTHROPIC_MODEL`，不写死。
-3. 月度成本上限：推荐设一个全站每日 token 上限（例如对应 $5/天），超出后全站自动降级为"今日已用完"。
-4. 是否保存用户提问原文（用于质量改进）及保存期限：推荐保存 90 天，隐私政策补充说明。
-5. Anthropic API 账号和密钥由站长申请并配置到 Vercel。
+
+1. 免费额度次数：已采用（默认，站长可改）：每个登录用户 3 次。
+2. 重置周期：已采用（默认，站长可改）：每天按 JST 0 点重置（与 `answeredToday()` 的日界一致）。
+3. "付费"的含义：已采用（默认，站长可改）：包含在现有考试通行证内（通行证用户每天 30 次作为公平使用上限），不另售加购包；若以后单独售卖，需新增 scope 并经 Stripe webhook 写入 `entitlements`。
+4. 模型：已采用（默认，站长可改）：先用成本较低的 Haiku 级模型，质量不够再换 Sonnet 级；模型名放环境变量 `ANTHROPIC_MODEL`。
+5. 成本上限：已采用（默认，站长可改）：全站每日 token 上限约合 $5/天，超出后全站降级为"今日已用完"。
+6. 提问原文保存：已采用（默认，站长可改）：保存 90 天。站长操作：隐私政策补充说明的措辞由站长审定。
+7. 站长操作：申请 Anthropic API 密钥并配置到 Vercel（`ANTHROPIC_API_KEY`）。
 
 ## 实施顺序
 
@@ -149,13 +149,13 @@
 
 | # | PR | 依赖 | 是否需要站长先决定 |
 | --- | --- | --- | --- |
-| 1 | `feat(plan): derive the daily target from the exam date`：`src/practice/plan.ts` + `Progress.plan` 本地字段 + `ExamCountdown` 设定入口 + `DailyCard` 分母 | 无（#65 合并后定首页位置） | 否，用推荐默认值，常量集中一处便于调整 |
+| 1 | `feat(plan): derive the daily target from the exam date`：`src/practice/plan.ts` + `Progress.plan` 本地字段 + `ExamCountdown` 设定入口 + `DailyCard` 分母 | 无（#65 合并后定首页位置） | 否，用已采用的默认值，常量集中一处便于调整 |
 | 2 | `feat(plan): sync study plans to the cloud`：`study_plans` migration（含 RLS）+ server action + 登录同步 | 1 | 否 |
 | 3 | `refactor(email): extract the Resend sender`：`src/server/email.ts`，`scheduleNotify.ts` 改用 | 无 | 否 |
-| 4 | `feat(plan): send daily study reminder emails`：`reminder_sends` migration、cron、退订、账户页开关 | 2、3 | 是（免费是否可用、发件地址、隐私条款），可先合并但 cron 不在 `vercel.json` 启用 |
-| 5 | `feat(stats): show weak question types`：`pickWeakSpots()` + `loadWeakSpots()` + 首页卡片，免费范围按推荐默认值在服务端裁剪 | #66 合并（TOEIC Part 口径） | 免费范围需确认；JLPT 部分可先做 |
+| 4 | `feat(plan): send daily study reminder emails`：`reminder_sends` migration、cron、退订、账户页开关 | 2、3 | 否；上线前站长需验证发件地址、审定隐私条款 |
+| 5 | `feat(stats): show weak question types`：`pickWeakSpots()` + `loadWeakSpots()` + 首页卡片，免费范围按已采用默认值在服务端裁剪 | #66 合并（TOEIC Part 口径） | 否；TOEIC 部分等 #66 |
 | 6 | `feat(mistakes): filter mistakes by question type and link from weak spots` | 5 | 否 |
-| 7 | `feat(ai): answer follow-up questions on explanations behind a disabled flag`：依赖、`ai_followups` migration、`/api/ai/followup`、界面、额度 | 无（技术上）；`app_settings` 开关默认关 | 可以在开关关闭、无密钥的状态下先开发并合并；"免费额度 + 超出付费"已定，额度数值和周期做成常量；**打开开关**前必须由站长确定额度、周期、付费形式、模型、成本上限并配置密钥 |
+| 7 | `feat(ai): answer follow-up questions on explanations behind a disabled flag`：依赖、`ai_followups` migration、`/api/ai/followup`、界面、额度 | 无（技术上）；`app_settings` 开关默认关 | 可以在开关关闭、无密钥的状态下先开发并合并；规则已采用，额度和周期做成常量；**打开开关**前站长需配置密钥并审定隐私条款 |
 | 8 | `feat(admin): show AI follow-up usage` | 7 | 否 |
 
-现在不需要站长决定就能做的：1、2、3、6，以及 5 的 JLPT 部分和 7 的"默认关闭"版本。4 的发信和 7 的上线需要站长先回答对应的待决事项。
+1～8 现在都可以开发。上线前的站长操作只有：验证 `study@gokaku.me` 发件地址（4）、审定隐私政策措辞（4、7）、配置 `ANTHROPIC_API_KEY`（7）。
