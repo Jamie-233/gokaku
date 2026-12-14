@@ -10,8 +10,10 @@ describe("sitemap", () => {
     vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "");
     const entries = await sitemap();
     const urls = entries.map((entry) => entry.url);
-    expect(urls).toHaveLength(26 * 4);
+    expect(urls).toHaveLength(27 * 4);
     expect(new Set(urls).size).toBe(urls.length);
+    expect(urls).toContain("https://gokaku.me/toeic");
+    expect(urls).toContain("https://gokaku.me/ja/toeic");
     expect(urls).toContain("https://gokaku.me/jlpt/n3");
     expect(urls).toContain("https://gokaku.me/jlpt/n3/vocab");
     expect(urls).toContain("https://gokaku.me/jlpt/n3/grammar");

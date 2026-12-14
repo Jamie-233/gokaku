@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { EXAMS } from "@/domain/exams";
 import { startMockSession } from "./mockActions";
 import { gradeAndSaveMockExam, loadMockExam } from "./mockContent";
 
@@ -220,6 +221,8 @@ describe("startMockSession", () => {
 });
 
 describe("startMockSession for TOEIC", () => {
+  const initialToeicPricing = EXAMS.toeic.pricing;
+
   function addToeicMock() {
     tables.mocks.push({ id: "toeic-01", exam: "toeic", level: "all", is_active: true });
     tables.mock_questions.push({ mock_id: "toeic-01", position: 1, question_id: "TOEIC-REA-0001" });
@@ -227,8 +230,19 @@ describe("startMockSession for TOEIC", () => {
   }
 
   beforeEach(addToeicMock);
+  afterEach(() => {
+    EXAMS.toeic.pricing = initialToeicPricing;
+  });
 
-  it("gives a free user one TOEIC exam run that does not use up the JLPT one", async () => {
+  it("gives signed-in users unlimited TOEIC exam runs while TOEIC is free", async () => {
+    EXAMS.toeic.pricing = "free";
+    expect((await startMockSession("toeic-01", "exam")).kind).toBe("started");
+    expect((await startMockSession("toeic-01", "exam")).kind).toBe("started");
+    expect(tables.free_exam_runs ?? []).toEqual([]);
+  });
+
+  it("gives a free user one TOEIC exam run that does not use up the JLPT one when TOEIC is paid", async () => {
+    EXAMS.toeic.pricing = "paid";
     expect((await startMockSession("toeic-01", "exam")).kind).toBe("started");
     expect(await startMockSession("toeic-01", "exam")).toEqual({ kind: "denied" });
     expect((await startMockSession("n5-01", "exam")).kind).toBe("started");
@@ -239,6 +253,7 @@ describe("startMockSession for TOEIC", () => {
   });
 
   it("gives an exam:toeic pass holder unlimited TOEIC exam runs but not JLPT ones", async () => {
+    EXAMS.toeic.pricing = "paid";
     seed(["exam:toeic"]);
     addToeicMock();
     expect((await startMockSession("toeic-01", "exam")).kind).toBe("started");

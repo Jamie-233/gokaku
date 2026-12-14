@@ -372,6 +372,10 @@
     "scoring": {
       "title": "Cách tính điểm JLPT và điểm đỗ N1–N5 · gokaku.me",
       "description": "Cách chấm điểm JLPT: thang 0–180, các phần tính điểm và điểm sàn từng phần của N1, N2, N3, N4, N5, kèm liên kết nguồn chính thức."
+    },
+    "toeic": {
+      "title": "Luyện thi TOEIC L&R & Đề thi thử (Part 1–7) · gokaku.me",
+      "description": "Luyện tập TOEIC Listening & Reading theo từng Part 1–7 và đề thi thử 200 câu kèm giải thích và audio nhiều giọng Anh."
     }
   },
   "admin": {
@@ -1457,7 +1461,8 @@
         "name": "Part 7 · Đọc hiểu",
         "description": "Đọc một hoặc nhiều văn bản rồi trả lời câu hỏi"
       }
-    }
+    },
+    "freeLaunch": "Toàn bộ câu hỏi luyện tập, giải thích và đề thi thử số 01 của TOEIC hiện đang mở miễn phí."
   },
   "weakSpots": {
     "title": "Dạng bài còn yếu",

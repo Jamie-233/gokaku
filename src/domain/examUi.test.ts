@@ -18,9 +18,9 @@ describe("showsExamPicker", () => {
     for (const locale of ["en", "ja", "zh", "vi"]) expect(showsExamPicker(locale, JLPT_AND_TOEIC)).toBe(true);
   });
 
-  it("matches the registry today: Japanese sees the picker, English does not", () => {
+  it("matches the registry today: both Japanese and English see the picker with JLPT and TOEIC live", () => {
     expect(showsExamPicker("ja")).toBe(true);
-    expect(showsExamPicker("en")).toBe(false);
+    expect(showsExamPicker("en")).toBe(true);
   });
 });
 

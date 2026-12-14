@@ -7,6 +7,7 @@ import { listTextbookSlugs } from "@/server/studyContent";
 const PUBLIC_PATHS = [
   "/",
   "/jlpt",
+  "/toeic",
   "/jlpt/schedule",
   "/jlpt/scoring",
   "/jlpt/textbooks",

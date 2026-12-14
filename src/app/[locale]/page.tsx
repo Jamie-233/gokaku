@@ -16,7 +16,7 @@ import { examPickerEntries, showsExamPicker } from "@/domain/examUi";
 import { LEVELS, type Level } from "@/domain/jlpt";
 import { LANGUAGES } from "@/i18n/languages";
 import { resolveLocale } from "@/i18n/locale";
-import { countAllQuestions, loadTrialQuestionsByLevel } from "@/server/practiceContent";
+import { countAllQuestions, countQuestionTypes, loadTrialQuestionsByLevel } from "@/server/practiceContent";
 
 export async function generateMetadata({
   params,
@@ -35,9 +35,14 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const locale = await resolveLocale(params);
   const t = await getTranslations({ locale, namespace: "home" });
   const seo = await getTranslations({ locale, namespace: "seo.home" });
-  const [totals, trialsByLevel] = await Promise.all([countAllQuestions(), loadTrialQuestionsByLevel()]);
+  const [totals, toeicCounts, trialsByLevel] = await Promise.all([
+    countAllQuestions(),
+    countQuestionTypes("toeic", "all"),
+    loadTrialQuestionsByLevel(),
+  ]);
   const showPicker = showsExamPicker(locale);
   const jlptQuestionCount = LEVELS.reduce((sum, level) => sum + totals[level], 0);
+  const toeicQuestionCount = Object.values(toeicCounts).reduce((sum, count) => sum + count, 0);
   const trials: Partial<Record<Level, SessionQuestion>> = {};
   for (const level of LEVELS) {
     const item = trialsByLevel[level];
@@ -73,7 +78,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           },
         }}
       />
-      {showPicker && <ExamPicker entries={examPickerEntries(locale, { jlpt: jlptQuestionCount })} />}
+      {showPicker && <ExamPicker entries={examPickerEntries(locale, { jlpt: jlptQuestionCount, toeic: toeicQuestionCount })} />}
       <section className="grid items-center gap-8 lg:grid-cols-12">
         <div className="flex flex-col gap-5 lg:col-span-7">
           <h1 className="max-w-xl animate-rise text-3xl leading-[1.35] font-extrabold tracking-tight sm:text-[2.65rem]">

@@ -372,6 +372,10 @@
     "scoring": {
       "title": "JLPT Scoring & Pass Marks for N1–N5 Explained · gokaku.me",
       "description": "How JLPT scores work: the 0–180 scale, scoring sections and sectional pass marks for N1, N2, N3, N4 and N5, with a link to the official source."
+    },
+    "toeic": {
+      "title": "TOEIC L&R Practice Questions & Mock Exam · gokaku.me",
+      "description": "Free TOEIC Listening & Reading practice by Part (Parts 1–7) and a full 200-question mock exam with explanations and multi-accent audio."
     }
   },
   "admin": {
@@ -1457,7 +1461,8 @@
         "name": "Part 7 · Reading Comprehension",
         "description": "Answer questions on one or more documents"
       }
-    }
+    },
+    "freeLaunch": "All TOEIC practice questions, explanations, and mock set 01 are currently free."
   },
   "weakSpots": {
     "title": "Weak spots",

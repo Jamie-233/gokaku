@@ -372,6 +372,10 @@
     "scoring": {
       "title": "JLPT 合格线与计分方式详解（N1–N5） · gokaku.me",
       "description": "日语能力考怎么计分：0–180 分总分、得分项目，以及 N1 到 N5 的合格线和各项基准分，附官方来源链接。"
+    },
+    "toeic": {
+      "title": "TOEIC L&R 练习题与全真模拟考试（Part 1–7） · gokaku.me",
+      "description": "按 Part 1–7 刷 TOEIC 听力与阅读原创题，附多语解析、多口音音频与 200 题全真模拟考试。"
     }
   },
   "admin": {
@@ -1457,7 +1461,8 @@
         "name": "Part 7 · 阅读理解",
         "description": "阅读一篇或多篇文档后回答问题"
       }
-    }
+    },
+    "freeLaunch": "TOEIC 全部练习题、解析与第 1 套模拟考试当前限时免费开放。"
   },
   "weakSpots": {
     "title": "薄弱题型",
