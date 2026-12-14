@@ -1227,5 +1227,23 @@
     "practiceLink": "Practice {level}",
     "source": "Source: {title}",
     "estimateNote": "Official scores are scaled scores. Mock exam scores here are estimates from the share of correct answers in each section."
+  },
+  "aiFollowup": {
+    "open": "Still unsure? Ask AI",
+    "placeholder": "Ask about this question (up to {max} characters)",
+    "send": "Send",
+    "you": "You",
+    "disclaimer": "AI-generated. It may be wrong.",
+    "report": "Report a mistake",
+    "reported": "Thanks, reported",
+    "signIn": "Sign in to ask AI",
+    "errors": {
+      "quota": "Today's free questions are used up. A pass gives you more each day.",
+      "fair_use": "You've reached today's limit. It resets at midnight JST.",
+      "site_cap": "AI follow-ups are used up for today. Please try again tomorrow.",
+      "turn_limit": "That's the limit for this question.",
+      "failed": "Couldn't get an answer. Please try again."
+    },
+    "upgrade": "View plans"
   }
 }

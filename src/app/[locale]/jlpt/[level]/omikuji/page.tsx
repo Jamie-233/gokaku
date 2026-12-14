@@ -7,6 +7,7 @@ import { PracticeSession } from "@/components/practice/PracticeSession";
 import { parseLevel } from "@/domain/jlpt";
 import { resolveLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
+import { isAiFollowupEnabled } from "@/server/aiFollowup";
 import { loadTodaySet } from "@/server/practiceContent";
 
 export const metadata = PRIVATE_PAGE;
@@ -36,6 +37,7 @@ export default async function OmikujiPage({ params }: PageProps<"/[locale]/jlpt/
 
   return (
     <PracticeSession
+        aiFollowup={await isAiFollowupEnabled()}
       omikuji
       source="omikuji"
       exitHref="/"

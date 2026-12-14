@@ -8,6 +8,7 @@ import type { SessionQuestion } from "@/components/practice/types";
 import { parseLevel, parseSection } from "@/domain/jlpt";
 import { resolveLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
+import { isAiFollowupEnabled } from "@/server/aiFollowup";
 import { loadPracticeSet } from "@/server/practiceContent";
 
 export const metadata = PRIVATE_PAGE;
@@ -94,6 +95,7 @@ export default async function PracticePage({
         </p>
       )}
       <PracticeSession
+        aiFollowup={await isAiFollowupEnabled()}
         questions={questions}
         exitHref={exitHref}
         lockedCount={set.lockedCount}

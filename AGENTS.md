@@ -121,6 +121,7 @@
   - `NEXT_PUBLIC_POSTHOG_KEY`（PostHog 项目 key，`phc_` 开头，公开 key）和 `NEXT_PUBLIC_POSTHOG_REGION`（`us` 或 `eu`，默认 `us`）只在 Vercel Production 设置，Preview 和本地不设，未设置时不加载统计脚本、不上报事件。统计经 `/ingest` 代理转发，前端用 cookieless 模式（需在 PostHog 项目设置里开启 cookieless），服务端事件（`signed_up`、`checkout_started`、`purchase_completed`）以用户 ID 为 distinct_id，事件属性不含邮箱等个人信息
   - `GITHUB_ACTIONS_TOKEN`（fine-grained token，只授予本仓库的 Actions 读写权限）和 `GITHUB_REPOSITORY`（`owner/repo`）是 Vercel 运行时变量，只在服务端使用：`/admin/import` 导入成功后用它们触发 `audio-generate.yml`。未设置时后台改为显示要运行的命令
   - `CRON_SECRET`、`RESEND_API_KEY`、`RESEND_FROM`、`ADMIN_NOTIFY_EMAIL` 是可选的服务端定时发布与邮件提醒变量：`CRON_SECRET` 同时配置在 Vercel 与 GitHub `production` environment secret，用于鉴权 `/api/cron/schedule`；`RESEND_API_KEY`、`RESEND_FROM`、`ADMIN_NOTIFY_EMAIL` 配置在 Vercel 用于发送排期审核与发布提醒邮件
+  - `AI_API_BASE_URL`、`AI_API_KEY`、`AI_MODEL` 是 AI 讲解追问（`/api/ai/followup`）的服务端变量，接任意 OpenAI 兼容的 Chat Completions 接口（`{AI_API_BASE_URL}/chat/completions`，流式并读取 `usage`）。三者缺一或 `app_settings` 中 `ai_followup_enabled` 不为 `true` 时，按钮不渲染、接口返回 404。`AI_INPUT_PRICE_PER_MTOK`、`AI_OUTPUT_PRICE_PER_MTOK`（美元/百万 token）用于全站每日约 $5 的成本上限；未设置时改为按全站每日请求数封顶（`AI_FOLLOWUP_SITE_DAILY_REQUESTS`，`src/ai/followup.ts`）。额度：登录用户每天 3 次免费，持有该内容通行证每天 30 次，JST 0 点重置；提问原文和回答保存 90 天后清空，token 记录保留
   - 仓库里只提交 `.env.example`（列出变量名，不含值）
 - **Preview 环境**用 Stripe 测试模式的密钥，绝不能连生产支付。
 - 新增环境变量时，同步更新 `.env.example` 和本文件。

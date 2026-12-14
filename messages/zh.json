@@ -1227,5 +1227,23 @@
     "practiceLink": "练习 {level}",
     "source": "来源：{title}",
     "estimateNote": "官方分数为尺度得分。本站模拟考试的分数按各得分项目的正确率折算，属于推定分。"
+  },
+  "aiFollowup": {
+    "open": "还有疑问？问问 AI",
+    "placeholder": "就这道题提问（最多 {max} 字）",
+    "send": "发送",
+    "you": "你",
+    "disclaimer": "AI 生成，可能有误。",
+    "report": "反馈有误",
+    "reported": "已反馈，谢谢",
+    "signIn": "登录后问 AI",
+    "errors": {
+      "quota": "今天的免费次数已用完。通行证用户每天可以问更多。",
+      "fair_use": "已达到今天的上限，日本时间 0 点重置。",
+      "site_cap": "今天的 AI 追问额度已用完，请明天再试。",
+      "turn_limit": "这道题的追问次数已达上限。",
+      "failed": "没能获取回答，请重试。"
+    },
+    "upgrade": "查看方案"
   }
 }

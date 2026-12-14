@@ -1227,5 +1227,23 @@
     "practiceLink": "Luyện {level}",
     "source": "Nguồn: {title}",
     "estimateNote": "Điểm chính thức là điểm quy đổi theo thang chuẩn hóa. Điểm bài thi thử tại đây là ước tính theo tỷ lệ đúng của từng phần."
+  },
+  "aiFollowup": {
+    "open": "Vẫn còn thắc mắc? Hỏi AI",
+    "placeholder": "Hỏi về câu này (tối đa {max} ký tự)",
+    "send": "Gửi",
+    "you": "Bạn",
+    "disclaimer": "Do AI tạo, có thể sai.",
+    "report": "Báo lỗi",
+    "reported": "Đã báo, cảm ơn bạn",
+    "signIn": "Đăng nhập để hỏi AI",
+    "errors": {
+      "quota": "Bạn đã dùng hết lượt miễn phí hôm nay. Có vé thì mỗi ngày hỏi được nhiều hơn.",
+      "fair_use": "Bạn đã đạt giới hạn hôm nay. Giới hạn đặt lại lúc 0 giờ giờ Nhật.",
+      "site_cap": "Lượt hỏi AI hôm nay đã hết. Vui lòng thử lại vào ngày mai.",
+      "turn_limit": "Câu này đã đạt số lượt hỏi tối đa.",
+      "failed": "Không lấy được câu trả lời. Vui lòng thử lại."
+    },
+    "upgrade": "Xem các gói"
   }
 }

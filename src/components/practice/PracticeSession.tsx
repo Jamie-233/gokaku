@@ -27,6 +27,7 @@ import { REVIVAL_XP, xpFor } from "@/practice/progress";
 import { updateProgress, useFurigana, useProgress } from "@/practice/useLearner";
 import { initialSession, sessionReducer, type AnswerResult } from "@/practice/session";
 import { checkAnswer } from "@/server/practiceActions";
+import { AiFollowup } from "./AiFollowup";
 import { AudioPlayer } from "./AudioPlayer";
 import { ChoiceButton, type ChoiceState } from "./ChoiceButton";
 import { SessionResults } from "./SessionResults";
@@ -38,6 +39,7 @@ type PracticeSessionProps = {
   lockedCount: number;
   omikuji?: boolean;
   source?: AttemptSource;
+  aiFollowup?: boolean;
 };
 
 const KNOWN_QUESTION_TYPE_LIST = [
@@ -110,6 +112,7 @@ export function PracticeSession({
   lockedCount,
   omikuji = false,
   source = "practice",
+  aiFollowup = false,
 }: PracticeSessionProps) {
   const t = useTranslations("practice");
   const sections = useTranslations("sections");
@@ -624,6 +627,7 @@ export function PracticeSession({
                 />
               </details>
             )}
+            {aiFollowup && <AiFollowup key={state.result.questionId} questionId={state.result.questionId} />}
             <button
               type="button"
               onClick={next}

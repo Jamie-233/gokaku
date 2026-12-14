@@ -3,6 +3,7 @@ import { resolveLocale } from "@/i18n/locale";
 import { ReviewRunner } from "@/components/practice/ReviewRunner";
 import type { SessionQuestion } from "@/components/practice/types";
 import { getSignedInUser } from "@/server/access";
+import { isAiFollowupEnabled } from "@/server/aiFollowup";
 import { loadCloudMistakes } from "@/server/attempts";
 
 export const metadata = PRIVATE_PAGE;
@@ -25,5 +26,5 @@ export default async function ReviewPage({
         known: null,
       }))
     : null;
-  return <ReviewRunner cloudQuestions={cloudQuestions} source="mistakes" />;
+  return <ReviewRunner cloudQuestions={cloudQuestions} source="mistakes" aiFollowup={await isAiFollowupEnabled()} />;
 }
