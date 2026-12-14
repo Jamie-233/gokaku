@@ -3,6 +3,7 @@ import path from "node:path";
 import { cache } from "react";
 import { LEVELS, type Level } from "@/domain/jlpt";
 import type { MockScoreResult } from "@/domain/jlptScore";
+import { parseMockTarget } from "@/domain/mockExam";
 import { jstDay } from "@/practice/progress";
 import type {
   FrequencyTier,
@@ -442,7 +443,7 @@ export async function loadPersonalStats(): Promise<PersonalLearningStats | null>
 
   const recentMocks: PersonalLearningStats["recentMocks"] = [];
   for (const row of (mockRows ?? []) as { id: string; mock_id: string; submitted_at: string | null; score: MockScoreResult | null }[]) {
-    if (!row.submitted_at || !row.score) continue;
+    if (!row.submitted_at || !row.score || parseMockTarget(row.mock_id)?.exam !== "jlpt") continue;
     recentMocks.push({
       id: row.id,
       mockId: row.mock_id,

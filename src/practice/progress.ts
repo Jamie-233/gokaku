@@ -1,4 +1,4 @@
-import { LEVELS, type Level, type Section } from "../domain/jlpt.ts";
+import { LEVELS, type Level } from "../domain/jlpt.ts";
 import type { LanguageCode } from "../i18n/languages.ts";
 import { parsePlan, type StudyPlan } from "./plan.ts";
 
@@ -25,8 +25,8 @@ export type QuestionSnapshot = {
 
 export type ReviewItem = {
   questionId: string;
-  level: Level;
-  section: Section;
+  level: string;
+  section: string;
   stage: number;
   dueAt: number;
   misses: number;
@@ -47,8 +47,8 @@ export type Progress = {
 
 export type AnsweredQuestion = {
   questionId: string;
-  level: Level;
-  section: Section;
+  level: string;
+  section: string;
   correct: boolean;
   snapshot: QuestionSnapshot;
 };

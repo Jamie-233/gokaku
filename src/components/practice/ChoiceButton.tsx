@@ -23,8 +23,9 @@ const BADGES: Record<ChoiceState, string> = {
 };
 
 type ChoiceButtonProps = {
-  number: number;
-  text: string;
+  marker: string;
+  text: string | null;
+  lang: string;
   state: ChoiceState;
   label: string;
   disabled: boolean;
@@ -32,7 +33,7 @@ type ChoiceButtonProps = {
   onChoose: () => void;
 };
 
-export function ChoiceButton({ number, text, state, label, disabled, burstSeed, onChoose }: ChoiceButtonProps) {
+export function ChoiceButton({ marker, text, lang, state, label, disabled, burstSeed, onChoose }: ChoiceButtonProps) {
   return (
     <button
       type="button"
@@ -50,10 +51,10 @@ export function ChoiceButton({ number, text, state, label, disabled, burstSeed, 
         ) : state === "wrong" ? (
           <Undo2 className="size-5" strokeWidth={3} aria-hidden />
         ) : (
-          number
+          marker
         )}
       </span>
-      <Markup text={text} className="text-lg leading-relaxed" />
+      {text !== null && <Markup text={text} lang={lang} className="text-lg leading-relaxed" />}
       {burstSeed !== null && <Burst seed={burstSeed} />}
     </button>
   );

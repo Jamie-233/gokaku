@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { gradeAndSaveMockExam, listLevelMocks, loadMockExam } from "./mockContent";
+import { gradeAndSaveMockExam, listMocks, loadMockExam } from "./mockContent";
 
 describe("mockContent", () => {
   it("lists sample mocks for N5 and returns empty for levels without mocks", async () => {
-    const n5Mocks = await listLevelMocks("n5");
+    const n5Mocks = await listMocks({ exam: "jlpt", level: "n5" });
     expect(n5Mocks).toHaveLength(1);
     expect(n5Mocks[0]).toMatchObject({
       mockId: "n5-01",
@@ -13,11 +13,11 @@ describe("mockContent", () => {
       source: "sample",
     });
 
-    expect(await listLevelMocks("n1")).toEqual([]);
+    expect(await listMocks({ exam: "jlpt", level: "n1" })).toEqual([]);
   });
 
   it("loads mock exam questions without leaking answers or explanations", async () => {
-    const loaded = await loadMockExam("n5", "n5-01");
+    const loaded = await loadMockExam("n5-01");
     expect(loaded.kind).toBe("ready");
     if (loaded.kind !== "ready") return;
     expect(loaded.access).toEqual({ study: true, exam: { kind: "signIn", total: 1 }, breakdown: false });
@@ -43,24 +43,23 @@ describe("mockContent", () => {
       "N5-REA-0001": 2,
     };
     const graded = await gradeAndSaveMockExam({
-      level: "n5",
       mockId: "n5-01",
       answers: perfectAnswers,
       mode: "exam",
       locale: "en",
       sessionId: null,
     });
-    expect(graded).not.toBeNull();
-    expect(graded!.score.totalScore).toBe(120);
-    expect(graded!.score.passed).toBe(true);
-    expect(graded!.score.partial).toBe(true);
+    if (graded?.grade.exam !== "jlpt") throw new Error("expected a JLPT grade");
+    expect(graded.grade.score.totalScore).toBe(120);
+    expect(graded.grade.score.passed).toBe(true);
+    expect(graded.grade.score.partial).toBe(true);
     expect(graded!.review).toHaveLength(10);
     expect(graded!.review.every((item) => item.correct)).toBe(true);
     expect(graded!.mode).toBe("exam");
     expect(graded!.review.every((item) => !("questionType" in item))).toBe(true);
-    expect(graded!.breakdown.kind).toBe("teaser");
-    if (graded!.breakdown.kind === "teaser") {
-      expect(graded!.breakdown.typeCount).toBeGreaterThan(0);
+    expect(graded!.grade.breakdown.kind).toBe("teaser");
+    if (graded!.grade.breakdown.kind === "teaser") {
+      expect(graded!.grade.breakdown.typeCount).toBeGreaterThan(0);
     }
   });
 });

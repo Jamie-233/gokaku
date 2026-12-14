@@ -11,4 +11,5 @@ export const FIXTURE_BLUEPRINT: Blueprint = {
     { type: "task_listening", count: 1 },
     { type: "quick_response", count: 1 },
   ],
+  toeic: [{ type: "toeic_incomplete_sentences", count: 1 }],
 };

@@ -5,12 +5,14 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { DailyCard } from "@/components/DailyCard";
 import { ExamCountdown } from "@/components/ExamCountdown";
+import { ExamPicker } from "@/components/exams/ExamPicker";
 import { DojoRow } from "@/components/play/DojoRow";
 import { GoalWasure } from "@/components/play/GoalWasure";
 import { HeroActions } from "@/components/play/HeroActions";
 import { HomePlayArea } from "@/components/play/HomePlayArea";
 import { LevelCard } from "@/components/LevelCard";
 import type { SessionQuestion } from "@/components/practice/types";
+import { examPickerEntries, showsExamPicker } from "@/domain/examUi";
 import { LEVELS, type Level } from "@/domain/jlpt";
 import { LANGUAGES } from "@/i18n/languages";
 import { resolveLocale } from "@/i18n/locale";
@@ -34,6 +36,8 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const t = await getTranslations({ locale, namespace: "home" });
   const seo = await getTranslations({ locale, namespace: "seo.home" });
   const [totals, trialsByLevel] = await Promise.all([countAllQuestions(), loadTrialQuestionsByLevel()]);
+  const showPicker = showsExamPicker(locale);
+  const jlptQuestionCount = LEVELS.reduce((sum, level) => sum + totals[level], 0);
   const trials: Partial<Record<Level, SessionQuestion>> = {};
   for (const level of LEVELS) {
     const item = trialsByLevel[level];
@@ -69,6 +73,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           },
         }}
       />
+      {showPicker && <ExamPicker entries={examPickerEntries(locale, { jlpt: jlptQuestionCount })} />}
       <section className="grid items-center gap-8 lg:grid-cols-12">
         <div className="flex flex-col gap-5 lg:col-span-7">
           <h1 className="max-w-xl animate-rise text-3xl leading-[1.35] font-extrabold tracking-tight sm:text-[2.65rem]">
@@ -110,7 +115,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
       <HomePlayArea trials={trials} />
 
-      <DojoRow locale={locale} />
+      {!showPicker && <DojoRow locale={locale} />}
     </div>
   );
 }
