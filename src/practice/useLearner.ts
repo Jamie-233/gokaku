@@ -10,7 +10,7 @@ const CHANGE_EVENT = "gokaku:learner-change";
 let cachedRaw: string | null = null;
 let cachedProgress: Progress = emptyProgress;
 
-function readProgress(): Progress {
+export function readProgress(): Progress {
   const raw = window.localStorage.getItem(PROGRESS_KEY);
   if (raw !== cachedRaw) {
     cachedRaw = raw;

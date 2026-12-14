@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dailyTarget, daysUntil, isValidPlanDate, parsePlan, planStatus, solvedForPlan, type StudyPlan } from "./plan";
+import { dailyTarget, daysUntil, isValidPlanDate, newerPlan, parsePlan, planStatus, solvedForPlan, type StudyPlan } from "./plan";
 import { emptyProgress, parseProgress } from "./progress";
 
 const now = Date.parse("2026-12-14T03:00:00Z");
@@ -73,5 +73,21 @@ describe("parsePlan", () => {
   it("keeps old progress without a plan readable", () => {
     expect(parseProgress({ version: 1, reviews: {}, days: {} }).plan).toBeNull();
     expect(parseProgress({ ...emptyProgress, plan: plan("2027-01-13") }).plan).toEqual(plan("2027-01-13"));
+  });
+});
+
+describe("newerPlan", () => {
+  const older: StudyPlan = { exam: "jlpt", level: "n3", examDate: "2027-07-05", createdAt: 1_000 };
+  const newer: StudyPlan = { exam: "jlpt", level: "n2", examDate: "2027-12-06", createdAt: 2_000 };
+
+  it("keeps whichever side has a plan", () => {
+    expect(newerPlan(null, older)).toBe(older);
+    expect(newerPlan(older, null)).toBe(older);
+    expect(newerPlan(null, null)).toBeNull();
+  });
+
+  it("prefers the most recently saved plan", () => {
+    expect(newerPlan(older, newer)).toBe(newer);
+    expect(newerPlan(newer, older)).toBe(newer);
   });
 });

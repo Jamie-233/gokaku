@@ -9,6 +9,7 @@ import { LANGUAGES } from "@/i18n/languages";
 import { Link } from "@/i18n/navigation";
 import { daysUntil, type StudyPlan } from "@/practice/plan";
 import { useNow, useProgress } from "@/practice/useLearner";
+import { usePlanSync } from "@/practice/usePlanSync";
 
 type Display = {
   title: string;
@@ -70,6 +71,7 @@ function useCountdownDisplay(plan: StudyPlan | null, now: number | null): Displa
 export function ExamCountdown() {
   const t = useTranslations("countdown");
   const planT = useTranslations("plan");
+  usePlanSync();
   const [progress] = useProgress();
   const now = useNow();
   const [editing, setEditing] = useState(false);

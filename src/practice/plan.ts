@@ -63,3 +63,9 @@ export function parsePlan(raw: unknown): StudyPlan | null {
   if (typeof createdAt !== "number" || !Number.isFinite(createdAt)) return null;
   return { exam, level, examDate, createdAt };
 }
+
+export function newerPlan(local: StudyPlan | null, cloud: StudyPlan | null): StudyPlan | null {
+  if (!local) return cloud;
+  if (!cloud) return local;
+  return local.createdAt > cloud.createdAt ? local : cloud;
+}

@@ -6,6 +6,7 @@ import { EXAMS, type ExamId } from "@/domain/exams";
 import { jstDateIso } from "@/domain/jlptSchedule";
 import { isValidPlanDate, latestPlanDate, type StudyPlan } from "@/practice/plan";
 import { updateProgress } from "@/practice/useLearner";
+import { pushPlan } from "@/practice/usePlanSync";
 
 const PLAN_EXAM: ExamId = "jlpt";
 
@@ -34,12 +35,15 @@ export function StudyPlanForm({
   const save = (event: FormEvent) => {
     event.preventDefault();
     if (!valid) return;
-    updateProgress((current, savedAt) => ({ ...current, plan: { exam: PLAN_EXAM, level, examDate, createdAt: savedAt } }));
+    const saved: StudyPlan = { exam: PLAN_EXAM, level, examDate, createdAt: Date.now() };
+    updateProgress((current) => ({ ...current, plan: saved }));
+    pushPlan(saved);
     onDone();
   };
 
   const remove = () => {
     updateProgress((current) => ({ ...current, plan: null }));
+    pushPlan(null);
     onDone();
   };
 
