@@ -31,6 +31,7 @@ create function public.reserve_ai_followup(
   p_question text,
   p_model text,
   p_daily_limit integer,
+  p_max_turns integer,
   p_day_start timestamptz,
   p_input_usd_per_mtok numeric,
   p_output_usd_per_mtok numeric,
@@ -43,6 +44,7 @@ set search_path = public
 as $$
 declare
   used integer;
+  turns integer;
   spent numeric;
   reserved_id bigint;
 begin
@@ -74,6 +76,13 @@ begin
     return jsonb_build_object('status', 'quota', 'used', used);
   end if;
 
+  select count(*) into turns
+    from public.ai_followups
+    where user_id = p_user_id and question_id = p_question_id and created_at >= p_day_start;
+  if turns >= p_max_turns then
+    return jsonb_build_object('status', 'turn_limit', 'used', used);
+  end if;
+
   insert into public.ai_followups (user_id, question_id, locale, question, model)
     values (p_user_id, p_question_id, p_locale, p_question, p_model)
     returning id into reserved_id;
@@ -81,5 +90,5 @@ begin
 end;
 $$;
 
-revoke all on function public.reserve_ai_followup(uuid, text, text, text, text, integer, timestamptz, numeric, numeric, numeric, integer) from public, anon, authenticated;
-grant execute on function public.reserve_ai_followup(uuid, text, text, text, text, integer, timestamptz, numeric, numeric, numeric, integer) to service_role;
+revoke all on function public.reserve_ai_followup(uuid, text, text, text, text, integer, integer, timestamptz, numeric, numeric, numeric, integer) from public, anon, authenticated;
+grant execute on function public.reserve_ai_followup(uuid, text, text, text, text, integer, integer, timestamptz, numeric, numeric, numeric, integer) to service_role;

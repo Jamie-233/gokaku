@@ -89,6 +89,14 @@ describe("handleFollowup", () => {
     expect(await response.json()).toEqual({ error: "site_cap" });
   });
 
+  it("returns 429 when the reservation hits the per-question turn limit", async () => {
+    const d = deps({ reserve: async () => ({ status: "turn_limit" }) });
+    const response = await handleFollowup(post(), d);
+    expect(response.status).toBe(429);
+    expect(await response.json()).toEqual({ error: "turn_limit" });
+    expect(d.reserve).toHaveBeenCalledWith(expect.objectContaining({ maxTurns: 3 }));
+  });
+
   it("stops after three turns on one question", async () => {
     const turn = { question: "q", answer: "a" };
     expect((await handleFollowup(post(), deps({ history: async () => [turn, turn, turn] }))).status).toBe(429);
@@ -114,6 +122,46 @@ describe("handleFollowup", () => {
     const response = await handleFollowup(post(), d);
     await expect(response.text()).rejects.toThrow();
     expect(d.release).toHaveBeenCalledWith(7);
+  });
+});
+
+describe("handleFollowup after the client disconnects", () => {
+  it("keeps generating and records the full answer and usage", async () => {
+    let resume = () => {};
+    const gate = new Promise<void>((resolve) => {
+      resume = resolve;
+    });
+    const d = deps({
+      generate: async function* () {
+        yield { type: "text", text: "Because " };
+        await gate;
+        yield { type: "text", text: "of grammar." };
+        yield { type: "usage", usage: { inputTokens: 120, outputTokens: 30 } };
+      },
+    });
+    const response = await handleFollowup(post(), d);
+    const reader = response.body!.getReader();
+    expect(new TextDecoder().decode((await reader.read()).value)).toBe("Because ");
+    await reader.cancel();
+    resume();
+    await vi.waitFor(() => expect(d.finish).toHaveBeenCalledWith(7, "Because of grammar.", { inputTokens: 120, outputTokens: 30 }));
+    expect(d.release).not.toHaveBeenCalled();
+  });
+
+  it("keeps the row with an estimated usage when the provider fails after partial text", async () => {
+    const d = deps({
+      generate: async function* () {
+        yield { type: "text", text: "Because " };
+        throw new Error("connection reset");
+      },
+    });
+    const response = await handleFollowup(post(), d);
+    await expect(response.text()).rejects.toThrow();
+    expect(d.release).not.toHaveBeenCalled();
+    const [id, answer, usage] = d.finish.mock.calls[0];
+    expect([id, answer]).toEqual([7, "Because "]);
+    expect(usage.outputTokens).toBe("Because ".length);
+    expect(usage.inputTokens).toBeGreaterThan(SECRET_EXPLANATION.length);
   });
 });
 

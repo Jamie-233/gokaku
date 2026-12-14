@@ -4,6 +4,7 @@ import { asRole, createTestDatabase } from "./pglite";
 
 const userA = "00000000-0000-4000-8000-0000000000a1";
 const userB = "00000000-0000-4000-8000-0000000000b1";
+const userC = "00000000-0000-4000-8000-0000000000c1";
 const dayStart = "2026-01-01T00:00:00Z";
 
 let db: PGlite;
@@ -23,11 +24,11 @@ afterAll(async () => {
 
 type Reserve = { status: string; id?: number; used?: number };
 
-async function reserve(userId: string, limit: number, siteUsd = 5, prices: [number | null, number | null] = [0.1, 0.5], siteRequests = 1000): Promise<Reserve> {
+async function reserve(userId: string, limit: number, siteUsd = 5, prices: [number | null, number | null] = [0.1, 0.5], siteRequests = 1000, maxTurns = 1000): Promise<Reserve> {
   return asRole(db, "service_role", null, async (tx) => {
     const { rows } = await tx.query<{ result: Reserve }>(
-      "select public.reserve_ai_followup($1, 'N5-GRA-0001', 'en', 'why?', 'model', $2, $3, $5, $6, $4, $7) as result",
-      [userId, limit, dayStart, siteUsd, prices[0], prices[1], siteRequests],
+      "select public.reserve_ai_followup($1, 'N5-GRA-0001', 'en', 'why?', 'model', $2, $8, $3, $5, $6, $4, $7) as result",
+      [userId, limit, dayStart, siteUsd, prices[0], prices[1], siteRequests, maxTurns],
     );
     return rows[0].result;
   });
@@ -58,12 +59,29 @@ describe("ai_followups", () => {
     expect((await reserve(userA, 30, 5, [null, null], 4)).status).toBe("ok");
   });
 
+  it("counts unfinished rows toward the per-question turn limit under the lock", async () => {
+    await db.query("insert into auth.users (id) values ($1)", [userC]);
+    const results = await Promise.all(
+      Array.from({ length: 6 }, async () => {
+        const { rows } = await db.query<{ result: Reserve }>(
+          "select public.reserve_ai_followup($1, 'N5-GRA-0001', 'en', 'why?', 'model', 100, 3, $2, 0.1, 0.5, 1000, 1000) as result",
+          [userC, dayStart],
+        );
+        return rows[0].result;
+      }),
+    );
+    expect(results.filter((result) => result.status === "ok")).toHaveLength(3);
+    expect(results.filter((result) => result.status === "turn_limit")).toHaveLength(3);
+    const { rows } = await db.query<{ count: number }>("select count(*)::int as count from public.ai_followups where user_id = $1 and answer is null", [userC]);
+    expect(rows).toEqual([{ count: 3 }]);
+  });
+
   it("clears question text older than 90 days", async () => {
     await db.query(
       "insert into public.ai_followups (user_id, question_id, locale, question, answer, model, created_at) values ($1, 'N5-GRA-0001', 'en', 'old', 'old', 'm', now() - interval '91 days')",
       [userA],
     );
-    await db.query("select public.reserve_ai_followup($1, 'N5-GRA-0001', 'en', 'new', 'm', 100, now(), 0.1, 0.5, 1000, 1000)", [userA]);
+    await db.query("select public.reserve_ai_followup($1, 'N5-GRA-0001', 'en', 'new', 'm', 100, 1000, now(), 0.1, 0.5, 1000, 1000)", [userA]);
     const { rows } = await db.query<{ question: string | null }>("select question from public.ai_followups where created_at < now() - interval '90 days'");
     expect(rows).toEqual([{ question: null }]);
   });
@@ -81,7 +99,7 @@ describe("ai_followups", () => {
     ).rejects.toMatchObject({ code: "42501" });
     await expect(
       asRole(db, "authenticated", userA, (tx) =>
-        tx.query("select public.reserve_ai_followup($1, 'N5-GRA-0001', 'en', 'q', 'm', 100, now(), 0, 0, 100, 100)", [userA]),
+        tx.query("select public.reserve_ai_followup($1, 'N5-GRA-0001', 'en', 'q', 'm', 100, 1000, now(), 0, 0, 100, 100)", [userA]),
       ),
     ).rejects.toMatchObject({ code: "42501" });
   });

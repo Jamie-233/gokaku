@@ -24,7 +24,7 @@ import { getSignedInUser, hasAccess } from "./access";
 const AI_FOLLOWUP_SETTING_KEY = "ai_followup_enabled";
 
 export type FollowupTurn = { question: string; answer: string };
-export type Reservation = { status: "ok"; id: number } | { status: "quota" } | { status: "site_cap" };
+export type Reservation = { status: "ok"; id: number } | { status: "quota" } | { status: "site_cap" } | { status: "turn_limit" };
 export type FollowupQuestion = { scope: Scope; isFree: boolean; context: FollowupContext };
 
 export type FollowupDeps = {
@@ -34,7 +34,7 @@ export type FollowupDeps = {
   hasAccess: (userId: string, scope: Scope) => Promise<boolean>;
   hasAnswered: (userId: string, questionId: string) => Promise<boolean>;
   history: (userId: string, questionId: string, since: Date) => Promise<FollowupTurn[]>;
-  reserve: (input: { userId: string; questionId: string; locale: LanguageCode; question: string; limit: number; dayStart: Date }) => Promise<Reservation | null>;
+  reserve: (input: { userId: string; questionId: string; locale: LanguageCode; question: string; limit: number; maxTurns: number; dayStart: Date }) => Promise<Reservation | null>;
   generate: (messages: ChatMessage[]) => AsyncIterable<ChatStreamEvent>;
   finish: (id: number, answer: string, usage: ChatUsage) => Promise<void>;
   release: (id: number) => Promise<void>;
@@ -43,6 +43,13 @@ export type FollowupDeps = {
 
 function refuse(reason: FollowupRefusal): Response {
   return Response.json({ error: reason }, { status: REFUSAL_STATUS[reason] });
+}
+
+export function estimateUsage(messages: ChatMessage[], answer: string): ChatUsage {
+  return {
+    inputTokens: messages.reduce((total, message) => total + message.content.length, 0),
+    outputTokens: answer.length,
+  };
 }
 
 export async function handleFollowup(request: Request, deps: FollowupDeps): Promise<Response> {
@@ -64,9 +71,18 @@ export async function handleFollowup(request: Request, deps: FollowupDeps): Prom
   if (history.length >= AI_FOLLOWUP_MAX_TURNS) return refuse("turn_limit");
 
   const limit = dailyLimit(hasPass);
-  const reservation = await deps.reserve({ userId: user.id, questionId: input.questionId, locale, question: input.question, limit, dayStart });
+  const reservation = await deps.reserve({
+    userId: user.id,
+    questionId: input.questionId,
+    locale,
+    question: input.question,
+    limit,
+    maxTurns: AI_FOLLOWUP_MAX_TURNS,
+    dayStart,
+  });
   if (!reservation) return refuse("unavailable");
   if (reservation.status === "site_cap") return refuse("site_cap");
+  if (reservation.status === "turn_limit") return refuse("turn_limit");
   if (reservation.status === "quota") return refuse(hasPass ? "fair_use" : "quota");
 
   const messages: ChatMessage[] = [
@@ -80,10 +96,12 @@ export async function handleFollowup(request: Request, deps: FollowupDeps): Prom
   const encoder = new TextEncoder();
   const reservedId = reservation.id;
 
+  let clientGone = false;
   const body = new ReadableStream<Uint8Array>({
     async start(controller) {
       let answer = "";
-      let usage: ChatUsage = { inputTokens: 0, outputTokens: 0 };
+      let usage: ChatUsage | null = null;
+      let failed = false;
       try {
         for await (const event of deps.generate(messages)) {
           if (event.type === "usage") {
@@ -91,14 +109,22 @@ export async function handleFollowup(request: Request, deps: FollowupDeps): Prom
             continue;
           }
           answer += event.text;
-          controller.enqueue(encoder.encode(event.text));
+          if (!clientGone) controller.enqueue(encoder.encode(event.text));
         }
-        await deps.finish(reservedId, answer, usage);
-        controller.close();
       } catch {
-        await deps.release(reservedId);
-        controller.error(new Error("generation_failed"));
+        failed = true;
       }
+      if (failed && answer === "") {
+        await deps.release(reservedId);
+      } else {
+        await deps.finish(reservedId, answer, usage ?? estimateUsage(messages, answer));
+      }
+      if (clientGone) return;
+      if (failed) controller.error(new Error("generation_failed"));
+      else controller.close();
+    },
+    cancel() {
+      clientGone = true;
     },
   });
 
@@ -195,7 +221,7 @@ export function liveFollowupDeps(): FollowupDeps {
       return ((data ?? []) as { question: string | null; answer: string | null }[])
         .filter((row): row is FollowupTurn => row.question !== null && row.answer !== null);
     },
-    async reserve({ userId, questionId, locale, question, limit, dayStart }) {
+    async reserve({ userId, questionId, locale, question, limit, maxTurns, dayStart }) {
       if (!service || !config) return null;
       const { data, error } = await service.rpc("reserve_ai_followup", {
         p_user_id: userId,
@@ -204,6 +230,7 @@ export function liveFollowupDeps(): FollowupDeps {
         p_question: question,
         p_model: config.model,
         p_daily_limit: limit,
+        p_max_turns: maxTurns,
         p_day_start: dayStart.toISOString(),
         p_input_usd_per_mtok: config.prices?.input ?? null,
         p_output_usd_per_mtok: config.prices?.output ?? null,
@@ -213,7 +240,7 @@ export function liveFollowupDeps(): FollowupDeps {
       if (error || !data) return null;
       const result = data as { status: string; id?: number };
       if (result.status === "ok" && typeof result.id === "number") return { status: "ok", id: result.id };
-      if (result.status === "quota" || result.status === "site_cap") return { status: result.status };
+      if (result.status === "quota" || result.status === "site_cap" || result.status === "turn_limit") return { status: result.status };
       return null;
     },
     generate(messages) {
