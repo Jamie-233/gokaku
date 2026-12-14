@@ -63,3 +63,13 @@ export function parsePlan(raw: unknown): StudyPlan | null {
   if (typeof createdAt !== "number" || !Number.isFinite(createdAt)) return null;
   return { exam, level, examDate, createdAt };
 }
+
+export type CloudPlan = { plan: StudyPlan | null } | null;
+
+export type PlanMerge = "push" | "pull" | "keep";
+
+export function mergePlan(local: StudyPlan | null, dirty: boolean, cloud: CloudPlan): PlanMerge {
+  if (dirty) return "push";
+  if (cloud) return "pull";
+  return local ? "push" : "keep";
+}

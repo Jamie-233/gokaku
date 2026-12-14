@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dailyTarget, daysUntil, isValidPlanDate, parsePlan, planStatus, solvedForPlan, type StudyPlan } from "./plan";
+import { dailyTarget, daysUntil, isValidPlanDate, mergePlan, parsePlan, planStatus, solvedForPlan, type StudyPlan } from "./plan";
 import { emptyProgress, parseProgress } from "./progress";
 
 const now = Date.parse("2026-12-14T03:00:00Z");
@@ -73,5 +73,24 @@ describe("parsePlan", () => {
   it("keeps old progress without a plan readable", () => {
     expect(parseProgress({ version: 1, reviews: {}, days: {} }).plan).toBeNull();
     expect(parseProgress({ ...emptyProgress, plan: plan("2027-01-13") }).plan).toEqual(plan("2027-01-13"));
+  });
+});
+
+describe("mergePlan", () => {
+  const local = plan("2027-07-05");
+
+  it("pushes unsynced local changes, including a deletion", () => {
+    expect(mergePlan(local, true, { plan: null })).toBe("push");
+    expect(mergePlan(null, true, { plan: local })).toBe("push");
+  });
+
+  it("follows the cloud once it holds a plan or a deletion", () => {
+    expect(mergePlan(local, false, { plan: null })).toBe("pull");
+    expect(mergePlan(null, false, { plan: local })).toBe("pull");
+  });
+
+  it("uploads a local plan only when the account never had one", () => {
+    expect(mergePlan(local, false, null)).toBe("push");
+    expect(mergePlan(null, false, null)).toBe("keep");
   });
 });

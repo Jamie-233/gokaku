@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 import { EXAMS, type ExamId } from "@/domain/exams";
 import { jstDateIso } from "@/domain/jlptSchedule";
 import { isValidPlanDate, latestPlanDate, type StudyPlan } from "@/practice/plan";
-import { updateProgress } from "@/practice/useLearner";
+import { savePlan } from "@/practice/usePlanSync";
 
 const PLAN_EXAM: ExamId = "jlpt";
 
@@ -34,12 +34,13 @@ export function StudyPlanForm({
   const save = (event: FormEvent) => {
     event.preventDefault();
     if (!valid) return;
-    updateProgress((current, savedAt) => ({ ...current, plan: { exam: PLAN_EXAM, level, examDate, createdAt: savedAt } }));
+    const saved: StudyPlan = { exam: PLAN_EXAM, level, examDate, createdAt: Date.now() };
+    savePlan(saved);
     onDone();
   };
 
   const remove = () => {
-    updateProgress((current) => ({ ...current, plan: null }));
+    savePlan(null);
     onDone();
   };
 
