@@ -22,11 +22,19 @@
 | **B. 词汇 & 语法交互小测** | `src/study/quiz.ts` + `StudyQuizPanel.tsx` | 词汇支持 3 种混合题型（看词选义、**听音辨词**直接播放 Google TTS 音频、看义选词）；语法支持 3 种混合题型（句型选义、看义选句型、接续/例句辨析）。答错自动按 SRS 记为 `again` 排入复习，答对自动延长复习间隔；结束后展示正确率、连击数与错题一键重练。 |
 | **C. 每日备考计划页** | `src/study/plan.ts` + `StudyPlanView.tsx` + `/[locale]/jlpt/[level]/plan` | 用户选择目标考试日期与每日时长（10 / 20 / 30 / 45 分钟），自动拆解今日任务配额（到期 SRS 复习 + 新词 + 新语法 + 刷题），展示预计学完词库/语法天数，提供一键直达词汇复习、语法小测、分科刷题与模拟考试的行动卡片。 |
 
-### 二期（后续迭代）
+### 二期（已落地：跨设备 SRS 云同步 + 3 分钟四科弱项诊断）
 
-- **SRS 云端跨设备同步**：在 `user_study_progress` 表新增 `srs_due_at`、`srs_interval_days`、`srs_ease`、`srs_reps`、`srs_lapses` 列（通过独立 migration，复用现有 RLS），登录后自动合并本地与云端 SRS 状态。
-- **3 分钟考前摸底诊断**：每个级别抽取 12 题覆盖 VOC/GRA/REA/LIS，快速输出薄弱科目并自动调整每日刷题推荐权重。
-- **多考试复用**：待 TOEIC 词库与 IT Passport 术语表接入 `study` 体系后，直接复用同一套 SRS、交互小测与每日计划引擎。
+- **SRS 云端跨设备同步**（已实现）：
+  - `supabase/migrations/20261215000000_study_srs.sql` 在 `user_study_progress` 增量追加 `srs_due_at`、`srs_interval_days`、`srs_ease`、`srs_reps`、`srs_lapses`、`srs_last_reviewed_at` 与局部索引，完全复用既有 RLS，并在 `tests/db/studySrs.test.ts` 通过 PGlite 全量迁移与 RLS 校验；
+  - `src/study/srs.ts` 新增 `mergeSrsMaps` / `diffUnsyncedSrs` / `sanitizeSrsCard`，`src/server/studyActions.ts` 新增 `loadStudySrsCards` / `saveStudySrsCard` / `syncLocalStudySrs`（具备生产库未 push migration 前的优雅降级回退）；
+  - `useStudySrs(kind, signedIn)` 登录后自动拉取云端与本地按最新复习时间合并，并增量回传本地记录。
+- **3 分钟考前摸底诊断**（已实现）：
+  - 新增 `src/study/diagnostic.ts`、`src/components/study/DiagnosticSession.tsx` 与 `/[locale]/jlpt/[level]/diagnostic`，每个级别从 `VOC / GRA / REA / LIS` 各抽取 3 道短题（共 12 题，含听力音频与阅读短文），复用服务端 `checkAnswer` 实时判分与解析；
+  - 输出四科熟练度报告（扎实 / 待巩固 / 薄弱项）并自动写入本地档案，驱动 `/[locale]/jlpt/[level]/plan` 每日刷题任务一键定向至最薄弱科目。
+
+### 三期（后续规划）
+
+- **多考试复用**：待 TOEIC 词库与 IT Passport 术语表接入 `study` 体系后，直接复用同一套 SRS、交互小测、3 分钟诊断与每日计划引擎。
 
 ---
 

@@ -71,7 +71,7 @@ export function VocabDeck({ entries, initialProgress, lockedCount, signedIn }: V
   const [statusFilter, setStatusFilter] = useState<"all" | StudyStatus>("all");
   const [query, setQuery] = useState("");
   const [progress, updateStatus, assignStatus] = useStudyProgress("vocab", initialProgress, signedIn);
-  const [srs, reviewSrs] = useStudySrs("vocab");
+  const [srs, reviewSrs] = useStudySrs("vocab", signedIn);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [cardIndex, setCardIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
