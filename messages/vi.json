@@ -162,8 +162,20 @@
       "summary_listening": "Nghe khái quát",
       "verbal_expression": "Biểu đạt",
       "quick_response": "Phản xạ nhanh",
-      "integrated_listening": "Nghe tổng hợp"
-    }
+      "integrated_listening": "Nghe tổng hợp",
+      "toeic_photographs": "Part 1 Mô tả tranh",
+      "toeic_question_response": "Part 2 Hỏi – đáp",
+      "toeic_conversations": "Part 3 Hội thoại ngắn",
+      "toeic_talks": "Part 4 Bài nói ngắn",
+      "toeic_incomplete_sentences": "Part 5 Hoàn thành câu",
+      "toeic_text_completion": "Part 6 Hoàn thành đoạn văn",
+      "toeic_single_passages": "Part 7 Đọc một văn bản",
+      "toeic_multiple_passages": "Part 7 Đọc nhiều văn bản",
+      "itpassport_strategy": "Chiến lược",
+      "itpassport_management": "Quản lý",
+      "itpassport_technology": "Công nghệ"
+    },
+    "blindHint": "Hãy nghe âm thanh rồi chọn đáp án. Nội dung tiếng Anh sẽ hiện sau khi bạn trả lời."
   },
   "cheers": {
     "correct": [
@@ -1227,5 +1239,58 @@
     "practiceLink": "Luyện {level}",
     "source": "Nguồn: {title}",
     "estimateNote": "Điểm chính thức là điểm quy đổi theo thang chuẩn hóa. Điểm bài thi thử tại đây là ước tính theo tỷ lệ đúng của từng phần."
+  },
+  "exams": {
+    "jlpt": "JLPT",
+    "toeic": "TOEIC",
+    "itpassport": "IT Passport",
+    "eiken": "Eiken"
+  },
+  "toeic": {
+    "sections": {
+      "LIS": "Nghe",
+      "REA": "Đọc"
+    },
+    "title": "Luyện thi TOEIC L&R",
+    "intro": "Luyện câu hỏi tiếng Anh thương mại tự biên soạn theo từng Part, có giải thích bằng tiếng Việt, tiếng Anh, tiếng Nhật và tiếng Trung.",
+    "preview": "Bản xem trước: phần luyện TOEIC vẫn đang được chuẩn bị nên câu hỏi và tính năng có thể thay đổi.",
+    "format": "Bài thi chính thức có 200 câu: phần Nghe khoảng 45 phút, phần Đọc 75 phút.",
+    "listeningTitle": "Nghe · Part 1–4",
+    "readingTitle": "Đọc · Part 5–7",
+    "officialCount": "{count} câu trong bài thi",
+    "practiceCount": "{count} câu luyện tập",
+    "noQuestions": "Đang chuẩn bị câu hỏi",
+    "back": "Trang chủ",
+    "trademark": "TOEIC là nhãn hiệu đã đăng ký của ETS. Trang web này không được ETS bảo trợ hay chấp thuận.",
+    "parts": {
+      "1": {
+        "name": "Part 1 · Mô tả tranh",
+        "description": "Chọn câu mô tả đúng nhất bức ảnh"
+      },
+      "2": {
+        "name": "Part 2 · Hỏi – đáp",
+        "description": "Chọn câu đáp phù hợp nhất với câu hỏi nghe được"
+      },
+      "3": {
+        "name": "Part 3 · Hội thoại ngắn",
+        "description": "Nghe một đoạn hội thoại và trả lời 3 câu hỏi"
+      },
+      "4": {
+        "name": "Part 4 · Bài nói ngắn",
+        "description": "Nghe một bài nói ngắn và trả lời 3 câu hỏi"
+      },
+      "5": {
+        "name": "Part 5 · Hoàn thành câu",
+        "description": "Chọn từ hoặc cụm từ điền vào chỗ trống trong câu"
+      },
+      "6": {
+        "name": "Part 6 · Hoàn thành đoạn văn",
+        "description": "Điền vào chỗ trống trong văn bản thương mại ngắn"
+      },
+      "7": {
+        "name": "Part 7 · Đọc hiểu",
+        "description": "Đọc một hoặc nhiều văn bản rồi trả lời câu hỏi"
+      }
+    }
   }
 }

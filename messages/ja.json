@@ -136,7 +136,7 @@
     "questionGrid": "問題一覧",
     "flag": "見直す",
     "flagged": "マーク済",
-    "transcript": "聴解スクリプトを見る",
+    "transcript": "スクリプトを見る",
     "allTypes": "すべて",
     "shuffle": "ランダム",
     "shuffled": "ランダム順",
@@ -162,8 +162,20 @@
       "summary_listening": "概要理解",
       "verbal_expression": "発話表現",
       "quick_response": "即時応答",
-      "integrated_listening": "統合理解"
-    }
+      "integrated_listening": "統合理解",
+      "toeic_photographs": "Part 1 写真描写問題",
+      "toeic_question_response": "Part 2 応答問題",
+      "toeic_conversations": "Part 3 会話問題",
+      "toeic_talks": "Part 4 説明文問題",
+      "toeic_incomplete_sentences": "Part 5 短文穴埋め問題",
+      "toeic_text_completion": "Part 6 長文穴埋め問題",
+      "toeic_single_passages": "Part 7 シングルパッセージ",
+      "toeic_multiple_passages": "Part 7 マルチプルパッセージ",
+      "itpassport_strategy": "ストラテジ系",
+      "itpassport_management": "マネジメント系",
+      "itpassport_technology": "テクノロジ系"
+    },
+    "blindHint": "音声を聞いて答えを選んでください。英文は解答後に表示されます。"
   },
   "cheers": {
     "correct": [
@@ -1227,5 +1239,58 @@
     "practiceLink": "{level} を練習する",
     "source": "出典：{title}",
     "estimateNote": "公式の得点は尺度得点です。当サイトの模擬試験の得点は、得点区分ごとの正答率から出した推定値です。"
+  },
+  "exams": {
+    "jlpt": "JLPT",
+    "toeic": "TOEIC",
+    "itpassport": "ITパスポート",
+    "eiken": "英検"
+  },
+  "toeic": {
+    "sections": {
+      "LIS": "リスニング",
+      "REA": "リーディング"
+    },
+    "title": "TOEIC L&R 練習問題",
+    "intro": "ビジネス英語のオリジナル問題を Part 別に練習できます。解説は日本語・英語・中国語・ベトナム語に対応しています。",
+    "preview": "プレビュー版：TOEIC の練習問題は準備中のため、問題や機能は変更されることがあります。",
+    "format": "公開テストは全 200 問。リスニング約 45 分、リーディング 75 分です。",
+    "listeningTitle": "リスニング · Part 1〜4",
+    "readingTitle": "リーディング · Part 5〜7",
+    "officialCount": "本番 {count} 問",
+    "practiceCount": "練習 {count} 問",
+    "noQuestions": "問題を準備中",
+    "back": "ホーム",
+    "trademark": "TOEIC は ETS の登録商標です。このサイトは ETS の検定を受けたり、その承認を得たりしたものではありません。",
+    "parts": {
+      "1": {
+        "name": "Part 1 · 写真描写問題",
+        "description": "写真を最もよく描写している英文を選ぶ"
+      },
+      "2": {
+        "name": "Part 2 · 応答問題",
+        "description": "問いかけに対する最も適切な応答を選ぶ"
+      },
+      "3": {
+        "name": "Part 3 · 会話問題",
+        "description": "短い会話を聞いて 3 つの設問に答える"
+      },
+      "4": {
+        "name": "Part 4 · 説明文問題",
+        "description": "短いトークを聞いて 3 つの設問に答える"
+      },
+      "5": {
+        "name": "Part 5 · 短文穴埋め問題",
+        "description": "1 文の空所に入る語句を選ぶ"
+      },
+      "6": {
+        "name": "Part 6 · 長文穴埋め問題",
+        "description": "ビジネス文書の空所に入る語句や文を選ぶ"
+      },
+      "7": {
+        "name": "Part 7 · 読解問題",
+        "description": "1 つまたは複数の文書を読んで設問に答える"
+      }
+    }
   }
 }

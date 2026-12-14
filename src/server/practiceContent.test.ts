@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countQuestions } from "./practiceContent";
+import { countQuestionTypes, countQuestions, gradeAnswer, loadPracticeSet } from "./practiceContent";
 
 describe("countQuestions", () => {
   it("counts the active sample questions of each section", async () => {
@@ -11,5 +11,41 @@ describe("countQuestions", () => {
 
   it("reports zero for a level without questions", async () => {
     expect(await countQuestions("n3")).toEqual({ VOC: 0, GRA: 0, REA: 0, LIS: 0 });
+  });
+});
+
+describe("TOEIC practice by part", () => {
+  it("loads only the question types of the requested part", async () => {
+    const set = await loadPracticeSet({ exam: "toeic", level: "all", section: "REA", questionTypes: ["toeic_incomplete_sentences"] });
+    expect(set.questions.length).toBeGreaterThan(0);
+    expect(set.questions.every((question) => question.questionType === "toeic_incomplete_sentences")).toBe(true);
+    expect(set.questions.every((question) => question.id.startsWith("TOEIC-REA-"))).toBe(true);
+  });
+
+  it("attaches the passage to Part 7 questions", async () => {
+    const set = await loadPracticeSet({
+      exam: "toeic",
+      level: "all",
+      section: "REA",
+      questionTypes: ["toeic_single_passages", "toeic_multiple_passages"],
+    });
+    expect(set.questions.length).toBeGreaterThan(0);
+    expect(set.questions.every((question) => Boolean(question.passage?.body))).toBe(true);
+  });
+
+  it("keeps TOEIC questions out of JLPT sets", async () => {
+    const set = await loadPracticeSet({ exam: "jlpt", level: "n5", section: "REA", questionTypes: null });
+    expect(set.questions.some((question) => question.id.startsWith("TOEIC-"))).toBe(false);
+  });
+
+  it("counts questions per type for one exam", async () => {
+    const counts = await countQuestionTypes("toeic", "all");
+    expect(counts.toeic_question_response).toBeGreaterThan(0);
+    expect(Object.keys(counts).every((type) => type.startsWith("toeic_"))).toBe(true);
+  });
+
+  it("grades a free TOEIC question with an explanation in the reader's language", async () => {
+    const graded = await gradeAnswer("TOEIC-REA-0001", 1, "ja");
+    expect(graded).toMatchObject({ correct: true, answer: 1, explanationLanguage: "ja" });
   });
 });

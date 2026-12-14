@@ -7,6 +7,7 @@ type QuestionTypeDefinition = {
   name: string;
   section: string;
   grouped: boolean;
+  blind?: true;
 };
 
 export const QUESTION_TYPES = {
@@ -31,8 +32,8 @@ export const QUESTION_TYPES = {
   verbal_expression: { exam: "jlpt", name: "発話表現", section: "LIS", grouped: false },
   quick_response: { exam: "jlpt", name: "即時応答", section: "LIS", grouped: false },
   integrated_listening: { exam: "jlpt", name: "統合理解", section: "LIS", grouped: false },
-  toeic_photographs: { exam: "toeic", name: "Part 1 Photographs", section: "LIS", grouped: false },
-  toeic_question_response: { exam: "toeic", name: "Part 2 Question-Response", section: "LIS", grouped: false },
+  toeic_photographs: { exam: "toeic", name: "Part 1 Photographs", section: "LIS", grouped: false, blind: true },
+  toeic_question_response: { exam: "toeic", name: "Part 2 Question-Response", section: "LIS", grouped: false, blind: true },
   toeic_conversations: { exam: "toeic", name: "Part 3 Conversations", section: "LIS", grouped: true },
   toeic_talks: { exam: "toeic", name: "Part 4 Talks", section: "LIS", grouped: true },
   toeic_incomplete_sentences: { exam: "toeic", name: "Part 5 Incomplete Sentences", section: "REA", grouped: false },
@@ -73,4 +74,9 @@ export function questionTypeInComposition(type: QuestionType, exam: ExamId, leve
   if (exam !== "jlpt") return true;
   const jlptLevel = parseLevel(level);
   return jlptLevel !== null && isJlptQuestionType(type) && blueprintCount(jlptLevel, type) > 0;
+}
+
+export function hidesTextBeforeAnswer(question: { questionType?: string; audioId: string | null }): boolean {
+  const type = question.questionType === undefined ? null : parseQuestionType(question.questionType);
+  return type !== null && "blind" in QUESTION_TYPES[type] && question.audioId !== null;
 }

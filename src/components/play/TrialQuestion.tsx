@@ -7,6 +7,7 @@ import { track } from "@/analytics/client";
 import { Markup } from "@/components/Markup";
 import { ChoiceButton, type ChoiceState } from "@/components/practice/ChoiceButton";
 import type { SessionQuestion } from "@/components/practice/types";
+import { EXAMS, examOfQuestion } from "@/domain/exams";
 import { Link } from "@/i18n/navigation";
 import { useProgress } from "@/practice/useLearner";
 import { localizedPath } from "@/seo/site";
@@ -15,6 +16,7 @@ import type { GradedAnswer } from "@/server/practiceContent";
 import { WasureFace } from "@/components/wasure/WasureFace";
 
 export function TrialQuestion({ question, onAnswered }: { question: SessionQuestion; onAnswered?: () => void }) {
+  const exam = EXAMS[examOfQuestion(question.id)];
   const t = useTranslations("play.trial");
   const practice = useTranslations("practice");
   const locale = useLocale();
@@ -82,15 +84,16 @@ export function TrialQuestion({ question, onAnswered }: { question: SessionQuest
           className={`size-14 shrink-0 origin-bottom ${result ? (result.correct ? "animate-wasure-starve" : "wasure-chomp animate-wasure-gulp") : "animate-wasure-idle"}`}
         />
       </div>
-      <Markup text={question.stem} className="block text-xl leading-loose font-medium" />
+      <Markup text={question.stem} lang={exam.questionLanguage} className="block text-xl leading-loose font-medium" />
       <div className="flex flex-col gap-2.5">
         {question.choices.map((choice, index) => (
           <ChoiceButton
             key={index}
-            number={index + 1}
+            marker={exam.choiceMarkers[index]}
             text={choice}
+            lang={exam.questionLanguage}
             state={stateOf(index + 1)}
-            label={practice("choiceLabel", { number: index + 1 })}
+            label={practice("choiceLabel", { number: exam.choiceMarkers[index] })}
             disabled={checking !== null || result !== null}
             burstSeed={result?.correct && result.answer === index + 1 ? 1 : null}
             onChoose={() => void choose(index + 1)}
