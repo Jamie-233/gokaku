@@ -59,7 +59,7 @@ function JlptResultSummary({ mockId, mode, score, breakdown, onRetake }: JlptRes
   const focusSections = recommendedPracticeSections(score);
 
   useEffect(() => {
-    track("mock_result_viewed", { mock: mockId, mode, level: score.level, passed: score.passed });
+    track("mock_result_viewed", { exam: "jlpt", mock: mockId, mode, level: score.level, passed: score.passed });
   }, [mockId, mode, score.level, score.passed]);
 
   const shareData = {

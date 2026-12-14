@@ -246,7 +246,7 @@ describe("purchaseAnalytics", () => {
       ),
     ).toEqual({
       userId: "user-1",
-      properties: { scope: "exam:jlpt", mode: "subscription", currency: "usd", amount_minor: 799, source: "x", medium: "social", campaign: null, country: null },
+      properties: { exam: "jlpt", scope: "exam:jlpt", mode: "subscription", currency: "usd", amount_minor: 799, source: "x", medium: "social", campaign: null, country: null },
     });
   });
 

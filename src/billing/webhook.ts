@@ -1,5 +1,6 @@
 import { parseScope, type Scope } from "@/domain/access";
 import { createServiceClient } from "@/server/admin";
+import { passKeyOfScope } from "./plans";
 import { fetchStripeSubscriptionPeriodEnd } from "./stripe";
 
 export type StripeEvent = {
@@ -254,10 +255,13 @@ export function purchaseAnalytics(event: StripeEvent): PurchaseAnalytics | null 
   const userId = asString(metadata?.user_id) ?? asString(object.client_reference_id);
   if (!userId) return null;
   const amount = typeof object.amount_total === "number" ? object.amount_total : null;
+  const scope = asString(metadata?.scope);
+  const parsedScope = scope ? parseScope(scope) : null;
   return {
     userId,
     properties: {
-      scope: asString(metadata?.scope),
+      exam: parsedScope ? passKeyOfScope(parsedScope) : null,
+      scope,
       mode: asString(object.mode),
       currency: asString(object.currency),
       amount_minor: amount,

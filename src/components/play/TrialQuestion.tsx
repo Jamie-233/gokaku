@@ -37,7 +37,7 @@ export function TrialQuestion({ question, onAnswered }: { question: SessionQuest
       }
       onAnswered?.();
       setResult(graded);
-      track("trial_answered", { level: question.level, section: question.section, correct: graded.correct });
+      track("trial_answered", { exam: exam.id, level: question.level, section: question.section, correct: graded.correct });
       try {
         recordProgress({
           questionId: question.id,
