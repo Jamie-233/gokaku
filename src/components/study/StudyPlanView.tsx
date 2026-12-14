@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, BookOpen, Calendar, Clock, GraduationCap, Sparkles, Target } from "lucide-react";
+import { ArrowRight, BookOpen, Calendar, Clock, Compass, GraduationCap, Sparkles, Target } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import type { Level } from "@/domain/jlpt";
@@ -9,7 +9,7 @@ import type { StudyStatus } from "@/study/model";
 import { computeDailyStudyPlan, DAILY_MINUTE_OPTIONS, jstTodayIso, type DailyMinutes } from "@/study/plan";
 import { buildSrsQueue } from "@/study/srs";
 import { useStudyProgress } from "@/study/useStudyProgress";
-import { useStudyPlanSettings, useStudySrs } from "@/study/useStudySrs";
+import { useDiagnosticResult, useStudyPlanSettings, useStudySrs } from "@/study/useStudySrs";
 
 type StudyPlanViewProps = {
   level: Level;
@@ -29,11 +29,13 @@ export function StudyPlanView({
   signedIn,
 }: StudyPlanViewProps) {
   const t = useTranslations("studyLoop");
+  const sectionT = useTranslations("sections");
   const [settings, updateSettings] = useStudyPlanSettings(level);
   const [vocabProgress] = useStudyProgress("vocab", initialVocabProgress, signedIn);
   const [grammarProgress] = useStudyProgress("grammar", initialGrammarProgress, signedIn);
-  const [vocabSrs] = useStudySrs("vocab");
-  const [grammarSrs] = useStudySrs("grammar");
+  const [vocabSrs] = useStudySrs("vocab", signedIn);
+  const [grammarSrs] = useStudySrs("grammar", signedIn);
+  const [diagnostic] = useDiagnosticResult(level);
 
   const [nowMs] = useState(() => Date.now());
   const todayIso = useMemo(() => jstTodayIso(new Date(nowMs)), [nowMs]);
@@ -82,9 +84,37 @@ export function StudyPlanView({
   const vocabPercent = vocabIds.length > 0 ? Math.round((vocabMastered / vocabIds.length) * 100) : 0;
   const grammarPercent = grammarIds.length > 0 ? Math.round((grammarMastered / grammarIds.length) * 100) : 0;
   const levelUpper = level.toUpperCase();
+  const focusSection = diagnostic?.weakestSection ?? "VOC";
+  const focusSectionName = sectionT(`${focusSection}.name`);
 
   return (
     <div className="flex flex-col gap-5">
+      <section className="card flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-500/15 text-brand-500">
+            <Compass className="size-5" aria-hidden />
+          </span>
+          <div>
+            <h2 className="text-base font-extrabold">{t("planDiagBannerTitle")}</h2>
+            <p className="mt-0.5 text-xs font-semibold text-[var(--text-secondary)]">
+              {diagnostic
+                ? t("planDiagBannerDone", {
+                    accuracy: diagnostic.accuracy,
+                    section: focusSectionName,
+                  })
+                : t("planDiagBannerEmpty", { level: levelUpper })}
+            </p>
+          </div>
+        </div>
+        <Link
+          href={`/jlpt/${level}/diagnostic`}
+          className="pressable pop inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand-500 px-4 text-xs font-extrabold text-white"
+        >
+          {diagnostic ? t("diagRetakeCta") : t("planDiagBannerCta")}
+          <ArrowRight className="size-3.5" aria-hidden />
+        </Link>
+      </section>
+
       <section className="card flex flex-col gap-4 p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
@@ -211,7 +241,7 @@ export function StudyPlanView({
           </Link>
 
           <Link
-            href={`/jlpt/${level}/practice/voc`}
+            href={`/jlpt/${level}/practice/${focusSection.toLowerCase()}`}
             className="pressable flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-4 hover:border-brand-500"
           >
             <div className="flex items-start gap-3">
@@ -219,7 +249,11 @@ export function StudyPlanView({
                 <Target className="size-5" aria-hidden />
               </span>
               <div>
-                <p className="text-sm font-extrabold text-[var(--text-primary)]">{t("taskPracticeTitle")}</p>
+                <p className="text-sm font-extrabold text-[var(--text-primary)]">
+                  {diagnostic
+                    ? t("taskPracticeFocusTitle", { section: focusSectionName })
+                    : t("taskPracticeTitle")}
+                </p>
                 <p className="mt-0.5 text-xs font-semibold text-[var(--text-secondary)]">
                   {t("taskPracticeDesc", { count: plan.practiceQuestionsTarget })}
                 </p>

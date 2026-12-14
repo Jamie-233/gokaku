@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   buildSrsQueue,
+  diffUnsyncedSrs,
   gradeSrsCard,
   isSrsDue,
   memoryStrength,
+  mergeSrsMaps,
   previewIntervals,
+  sanitizeSrsCard,
   studyStatusFromSrs,
 } from "./srs";
 
@@ -71,5 +74,45 @@ describe("SRS scheduling", () => {
     expect(preview.hard.days).toBe(1);
     expect(preview.good.days).toBe(1);
     expect(preview.easy.days).toBe(4);
+  });
+
+  it("merges local and remote SRS maps by latest review timestamp and computes upload delta", () => {
+    const older = gradeSrsCard(undefined, "good", BASE_TIME);
+    const newer = gradeSrsCard(older, "good", BASE_TIME + DAY_MS);
+    const localOnly = gradeSrsCard(undefined, "easy", BASE_TIME + 2 * DAY_MS);
+    const remoteOnly = gradeSrsCard(undefined, "hard", BASE_TIME + 3 * DAY_MS);
+
+    const local = { A: newer, B: older, C: localOnly };
+    const remote = { A: older, B: newer, D: remoteOnly };
+    const merged = mergeSrsMaps(local, remote);
+
+    expect(merged.A).toEqual(newer);
+    expect(merged.B).toEqual(newer);
+    expect(merged.C).toEqual(localOnly);
+    expect(merged.D).toEqual(remoteOnly);
+
+    const delta = diffUnsyncedSrs(merged, remote);
+    expect(delta.map((item) => item.id).sort()).toEqual(["A", "C"]);
+  });
+
+  it("sanitizes SRS card payloads within database check bounds", () => {
+    expect(sanitizeSrsCard(null)).toBeNull();
+    expect(sanitizeSrsCard({ dueAt: BASE_TIME })).toBeNull();
+    const cleaned = sanitizeSrsCard({
+      dueAt: BASE_TIME + 0.4,
+      intervalDays: 500,
+      ease: 9.5,
+      reps: 4,
+      lapses: 1,
+      lastReviewedAt: BASE_TIME,
+    });
+    expect(cleaned).toEqual({
+      dueAt: BASE_TIME,
+      intervalDays: 365,
+      ease: 4,
+      reps: 4,
+      lapses: 1,
+      lastReviewedAt: BASE_TIME,
+    });
   });
 });

@@ -55,7 +55,7 @@ export function GrammarList({ entries, initialProgress, lockedCount, signedIn }:
   const [statusFilter, setStatusFilter] = useState<"all" | StudyStatus>("all");
   const [query, setQuery] = useState("");
   const [progress, updateStatus, assignStatus] = useStudyProgress("grammar", initialProgress, signedIn);
-  const [srs, reviewSrs] = useStudySrs("grammar");
+  const [srs, reviewSrs] = useStudySrs("grammar", signedIn);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   const handleSrsGrade = useCallback(
