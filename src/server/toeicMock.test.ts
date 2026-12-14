@@ -21,7 +21,7 @@ vi.mock("@/content/snapshotFs", async (importOriginal) => {
     ...original,
     readWorkingSnapshot: async (root: string) => {
       const snapshot = await original.readWorkingSnapshot(root);
-      if (!state.withMock) return snapshot;
+      if (!state.withMock) return new Map([...snapshot].filter(([file]) => file !== "content/toeic/all/mocks.csv"));
       const rows = MOCK_QUESTIONS.map((id, index) => `toeic-01,${index + 1},${id}`);
       return new Map([...snapshot, ["content/toeic/all/mocks.csv", ["mock_id,position,question_id", ...rows, ""].join("\n")]]);
     },

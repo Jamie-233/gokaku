@@ -11,7 +11,11 @@ type ServiceClient = NonNullable<ReturnType<typeof createServiceClient>>;
 
 async function readMockIds(service: ServiceClient, questionIds: string[]): Promise<string[]> {
   if (questionIds.length === 0) return [];
-  const { data: mockRows } = await service.from("mock_questions").select("mock_id").in("question_id", questionIds);
+  const { data: mockRows } = await service
+    .from("mock_questions")
+    .select("mock_id, mocks!inner(is_active)")
+    .in("question_id", questionIds)
+    .eq("mocks.is_active", true);
   return [...new Set((mockRows ?? []).map((row) => String(row.mock_id)))];
 }
 
