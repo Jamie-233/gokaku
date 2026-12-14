@@ -253,7 +253,9 @@
     "back": "復活道場に戻る",
     "filterAll": "すべて",
     "filterLabel": "問題タイプで絞り込む",
-    "filterEmpty": "このタイプの間違えた問題はありません。ほかのタイプを選ぶか、すべて表示してください。"
+    "filterEmpty": "このタイプの間違えた問題はありません。ほかのタイプを選ぶか、すべて表示してください。",
+    "startFilteredReview": "この形式だけ復習（{count}問）",
+    "startAllReview": "すべて復習（{count}問）"
   },
   "account": {
     "loginTitle": "gokaku にログイン",

@@ -253,7 +253,9 @@
     "back": "Back to review",
     "filterAll": "All",
     "filterLabel": "Filter by question type",
-    "filterEmpty": "No mistakes of this type. Pick another type or view all."
+    "filterEmpty": "No mistakes of this type. Pick another type or view all.",
+    "startFilteredReview": "Review this type ({count})",
+    "startAllReview": "Review all ({count})"
   },
   "account": {
     "loginTitle": "Sign in to gokaku",
