@@ -35,7 +35,7 @@ export function examOfScope(scope: Scope): ExamId | null {
   return scopeTarget(scope)?.exam ?? null;
 }
 
-function covers(granted: Scope, requested: Scope): boolean {
+export function covers(granted: Scope, requested: Scope): boolean {
   if (granted === "all" || granted === requested) return true;
   if (granted.startsWith("exam:")) return requested !== "all" && examOfScope(requested) === examOfScope(granted);
   if (granted.startsWith("level:") && requested.startsWith("mock:")) {

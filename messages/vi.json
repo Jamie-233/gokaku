@@ -269,7 +269,6 @@
       "freeBody": "Câu hỏi luyện tập, giải thích, Võ đường hồi sinh và đề thi thử số 01 đều miễn phí. Gói mở thêm đề số 02 và 03, chế độ thi thật không giới hạn và phân tích điểm yếu theo dạng câu hỏi.",
       "active": "Đang hoạt động",
       "lifetime": "Thẻ trọn đời",
-      "lifetimeBody": "Truy cập vĩnh viễn mọi cấp độ và câu hỏi JLPT.",
       "renewsAt": "Hiệu lực đến {date} JST",
       "scopeAll": "Thẻ toàn quyền",
       "scopeLevel": "Thẻ {exam} {level}",
@@ -921,9 +920,6 @@
     }
   },
   "pricing": {
-    "eyebrow": "Thẻ JLPT",
-    "title": "Một thẻ mở khóa mọi cấp độ JLPT",
-    "description": "Mọi câu hỏi luyện tập, lời giải thích và Võ đường hồi sinh đều miễn phí. Gói mở thêm đề thi thử số 02 và 03, chế độ thi thật không giới hạn và phân tích điểm yếu theo dạng câu hỏi.",
     "freeTitle": "Miễn phí, không cần gói",
     "freeItem1": "Mọi câu hỏi luyện tập kèm giải thích",
     "freeItem2": "Võ đường hồi sinh để ôn lại câu sai",
@@ -932,6 +928,7 @@
     "badgePopular": "Phổ biến nhất",
     "badgeEarlyBird": "Ưu đãi sớm",
     "earlyBirdRemaining": "Đã đăng ký {claimed} / {limit}",
+    "earlyBirdEndsAt": "Ưu đãi sớm kết thúc {deadline} (JST)",
     "perMonth": "/ tháng",
     "perYear": "/ năm",
     "oneTime": "một lần",
@@ -946,6 +943,7 @@
     "checkoutSuccess": "Thanh toán thành công. Quyền hội viên của bạn đã được kích hoạt.",
     "checkoutCanceled": "Đã hủy thanh toán. Bạn chưa bị trừ tiền.",
     "checkoutError": "Không thể khởi tạo thanh toán. Vui lòng thử lại.",
+    "earlyBirdClosed": "Ưu đãi sớm đã kết thúc (hết suất hoặc đã quá hạn). Hãy tải lại trang để xem giá hiện tại.",
     "note": "Thanh toán được xử lý an toàn qua Stripe (thẻ, Apple Pay và Google Pay). Gói tháng và gói năm tự động gia hạn cho đến khi bạn hủy. Ngày gia hạn hiển thị theo giờ Nhật (JST).",
     "catalogSummary": "{questions} câu hỏi luyện tập · {vocab} từ vựng · {grammar} mẫu ngữ pháp",
     "selectedPlanHint": "Đã đăng nhập. Gói bạn đã chọn đang được làm nổi bật bên dưới.",
@@ -953,25 +951,78 @@
       "monthly": {
         "name": "Tăng tốc tháng",
         "tagline": "Linh hoạt cho giai đoạn ôn gấp trước kỳ thi",
-        "feature1": "Đề thi thử số 02 và 03 của mọi cấp độ JLPT",
         "feature2": "Chế độ thi thật không giới hạn và phân tích điểm yếu theo dạng câu hỏi",
         "feature3": "Tự động gia hạn hằng tháng cho đến khi bạn hủy"
       },
       "annual": {
         "name": "Hội viên năm",
-        "tagline": "Đồng hành trọn vẹn hành trình lên N1",
         "feature1": "Bao gồm toàn bộ quyền lợi gói tháng",
-        "feature2": "Mỗi kỳ thi mới sẽ có thẻ riêng khi ra mắt",
-        "feature3": "Tự động gia hạn hằng năm cho đến khi bạn hủy"
+        "feature2": "Mỗi kỳ thi mới sẽ có thẻ riêng khi ra mắt"
       },
       "lifetime": {
         "name": "Thẻ trọn đời",
-        "tagline": "Trả một lần, dùng JLPT mãi mãi",
-        "feature1": "Truy cập vĩnh viễn mọi cấp độ JLPT N5–N1",
         "feature2": "Thanh toán một lần, không tự động gia hạn",
         "feature3": "Ưu đãi ra mắt dành cho người ủng hộ sớm"
       }
-    }
+    },
+    "passes": {
+      "jlpt": {
+        "tab": "JLPT",
+        "eyebrow": "Thẻ JLPT",
+        "title": "Một thẻ mở khóa mọi cấp độ JLPT",
+        "description": "Mọi câu hỏi luyện tập, lời giải thích và Võ đường hồi sinh đều miễn phí. Gói mở thêm đề thi thử số 02 và 03, chế độ thi thật không giới hạn và phân tích điểm yếu theo dạng câu hỏi.",
+        "monthlyFeature1": "Đề thi thử số 02 và 03 của mọi cấp độ JLPT",
+        "annualTagline": "Đồng hành trọn vẹn hành trình lên N1",
+        "annualFeature3": "Tự động gia hạn hằng năm cho đến khi bạn hủy",
+        "lifetimeTagline": "Trả một lần, dùng JLPT mãi mãi",
+        "lifetimeFeature1": "Truy cập vĩnh viễn mọi cấp độ JLPT N5–N1"
+      },
+      "toeic": {
+        "tab": "TOEIC",
+        "eyebrow": "Thẻ TOEIC",
+        "title": "Một thẻ mở khóa toàn bộ TOEIC L&R",
+        "description": "Bắt đầu miễn phí, mua thẻ để mở khóa toàn bộ câu hỏi và giải thích TOEIC Listening & Reading.",
+        "monthlyFeature1": "Mở khóa toàn bộ câu hỏi TOEIC L&R",
+        "annualTagline": "Đồng hành đến điểm số mục tiêu",
+        "annualFeature3": "Tự động gia hạn hằng năm cho đến khi bạn hủy",
+        "lifetimeTagline": "Trả một lần, dùng TOEIC mãi mãi",
+        "lifetimeFeature1": "Truy cập vĩnh viễn toàn bộ TOEIC L&R"
+      },
+      "itpassport": {
+        "tab": "IT Passport",
+        "eyebrow": "Thẻ IT Passport",
+        "title": "Một thẻ mở khóa cả ba lĩnh vực IT Passport",
+        "description": "Bắt đầu miễn phí, mua thẻ để mở khóa toàn bộ câu hỏi và giải thích của ba lĩnh vực Chiến lược, Quản lý và Công nghệ.",
+        "monthlyFeature1": "Mở khóa mọi lĩnh vực IT Passport",
+        "annualTagline": "Ôn chắc cả ba lĩnh vực",
+        "annualFeature3": "Tự động gia hạn hằng năm cho đến khi bạn hủy",
+        "lifetimeTagline": "Trả một lần, dùng IT Passport mãi mãi",
+        "lifetimeFeature1": "Truy cập vĩnh viễn mọi lĩnh vực IT Passport"
+      },
+      "eiken": {
+        "tab": "Eiken",
+        "eyebrow": "Thẻ Eiken",
+        "title": "Một thẻ mở khóa mọi cấp Eiken",
+        "description": "Bắt đầu miễn phí, mua thẻ để mở khóa toàn bộ câu hỏi và giải thích Eiken từ cấp 3 đến cấp 1.",
+        "monthlyFeature1": "Mở khóa toàn bộ các cấp Eiken",
+        "annualTagline": "Đồng hành lên các cấp Eiken cao hơn",
+        "annualFeature3": "Tự động gia hạn hằng năm cho đến khi bạn hủy",
+        "lifetimeTagline": "Trả một lần, dùng Eiken mãi mãi",
+        "lifetimeFeature1": "Truy cập vĩnh viễn mọi cấp Eiken 3–1"
+      },
+      "all": {
+        "tab": "Tất cả kỳ thi",
+        "eyebrow": "Gói tất cả kỳ thi",
+        "title": "Một thẻ cho mọi kỳ thi đang mở",
+        "description": "Mở khóa toàn bộ câu hỏi và giải thích của mọi kỳ thi đang mở trên gokaku.me.",
+        "monthlyFeature1": "Mở khóa mọi kỳ thi đang mở",
+        "annualTagline": "Tiết kiệm nhất khi ôn nhiều kỳ thi cùng lúc",
+        "annualFeature3": "Bao gồm mọi kỳ thi đang mở trên gokaku.me",
+        "lifetimeTagline": "Trả một lần, dùng mọi kỳ thi đang mở mãi mãi",
+        "lifetimeFeature1": "Truy cập vĩnh viễn mọi kỳ thi đang mở hiện nay"
+      }
+    },
+    "passTabsLabel": "Chọn kỳ thi"
   },
   "mock": {
     "title": "Đề thi thử JLPT {level} {id}",

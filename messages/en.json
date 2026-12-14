@@ -269,7 +269,6 @@
       "freeBody": "Practice questions, explanations, the Comeback dojo and mock set 01 are free. A pass adds mock sets 02 and 03, unlimited exam mode and your weak spots by question type.",
       "active": "Active pass",
       "lifetime": "Lifetime Pass",
-      "lifetimeBody": "Permanent access to every JLPT level and question.",
       "renewsAt": "Access until {date} JST",
       "scopeAll": "All-access pass",
       "scopeLevel": "{exam} {level} pass",
@@ -921,9 +920,6 @@
     }
   },
   "pricing": {
-    "eyebrow": "JLPT pass",
-    "title": "One pass for every JLPT level",
-    "description": "Every practice question, explanation and the Comeback dojo are free. A pass adds mock sets 02 and 03, unlimited exam mode and your weak spots by question type.",
     "freeTitle": "Free, no pass needed",
     "freeItem1": "Every practice question with explanations",
     "freeItem2": "Comeback dojo to review your mistakes",
@@ -932,6 +928,7 @@
     "badgePopular": "Most popular",
     "badgeEarlyBird": "Early bird",
     "earlyBirdRemaining": "{claimed} / {limit} claimed",
+    "earlyBirdEndsAt": "Early-bird ends {deadline} (JST)",
     "perMonth": "/ month",
     "perYear": "/ year",
     "oneTime": "one-time",
@@ -946,6 +943,7 @@
     "checkoutSuccess": "Payment received. Your membership is now active.",
     "checkoutCanceled": "Checkout was canceled. You were not charged.",
     "checkoutError": "Couldn't start checkout. Please try again.",
+    "earlyBirdClosed": "Early-bird pricing has ended (spots filled or deadline passed). Refresh the page to see the current price.",
     "note": "Payments are processed securely by Stripe (cards, Apple Pay and Google Pay). Monthly and annual plans renew automatically until you cancel. Renewal dates are shown in JST.",
     "catalogSummary": "{questions} practice questions · {vocab} vocabulary entries · {grammar} grammar notes",
     "selectedPlanHint": "You're signed in. Your chosen plan is highlighted below.",
@@ -953,25 +951,78 @@
       "monthly": {
         "name": "Monthly Sprint",
         "tagline": "Flexible short-term exam prep",
-        "feature1": "Mock sets 02 and 03 for every JLPT level",
         "feature2": "Unlimited exam mode and your weak spots by question type",
         "feature3": "Renews every month until you cancel"
       },
       "annual": {
         "name": "Annual Pro",
-        "tagline": "Built for the full journey to N1",
         "feature1": "Everything in Monthly Sprint",
-        "feature2": "Each upcoming exam will have its own pass",
-        "feature3": "Renews every year until you cancel"
+        "feature2": "Each upcoming exam will have its own pass"
       },
       "lifetime": {
         "name": "Lifetime Pass",
-        "tagline": "Pay once, keep JLPT practice forever",
-        "feature1": "Permanent access to every JLPT level, N5 to N1",
         "feature2": "One-time payment that never renews",
         "feature3": "Early supporter launch offer"
       }
-    }
+    },
+    "passes": {
+      "jlpt": {
+        "tab": "JLPT",
+        "eyebrow": "JLPT pass",
+        "title": "One pass for every JLPT level",
+        "description": "Every practice question, explanation and the Comeback dojo are free. A pass adds mock sets 02 and 03, unlimited exam mode and your weak spots by question type.",
+        "monthlyFeature1": "Mock sets 02 and 03 for every JLPT level",
+        "annualTagline": "Built for the full journey to N1",
+        "annualFeature3": "Renews every year until you cancel",
+        "lifetimeTagline": "Pay once, keep JLPT practice forever",
+        "lifetimeFeature1": "Permanent access to every JLPT level, N5 to N1"
+      },
+      "toeic": {
+        "tab": "TOEIC",
+        "eyebrow": "TOEIC pass",
+        "title": "One pass for all TOEIC L&R practice",
+        "description": "Start free, then unlock every TOEIC Listening & Reading question and explanation with a single pass.",
+        "monthlyFeature1": "Full access to TOEIC L&R practice",
+        "annualTagline": "Built for steady prep toward your target score",
+        "annualFeature3": "Renews every year until you cancel",
+        "lifetimeTagline": "Pay once, keep TOEIC forever",
+        "lifetimeFeature1": "Permanent access to all TOEIC L&R practice"
+      },
+      "itpassport": {
+        "tab": "IT Passport",
+        "eyebrow": "IT Passport pass",
+        "title": "One pass for all three IT Passport fields",
+        "description": "Start free, then unlock every Strategy, Management and Technology question and explanation with a single pass.",
+        "monthlyFeature1": "Full access to all IT Passport fields",
+        "annualTagline": "Built for steady prep through all three fields",
+        "annualFeature3": "Renews every year until you cancel",
+        "lifetimeTagline": "Pay once, keep IT Passport forever",
+        "lifetimeFeature1": "Permanent access to all IT Passport fields"
+      },
+      "eiken": {
+        "tab": "Eiken",
+        "eyebrow": "Eiken pass",
+        "title": "One pass for every Eiken grade",
+        "description": "Start free, then unlock every Eiken question and explanation from Grade 3 to Grade 1 with a single pass.",
+        "monthlyFeature1": "Full access across all Eiken grades",
+        "annualTagline": "Built for the full journey up the Eiken grades",
+        "annualFeature3": "Renews every year until you cancel",
+        "lifetimeTagline": "Pay once, keep Eiken forever",
+        "lifetimeFeature1": "Permanent access to all Eiken grades 3–1"
+      },
+      "all": {
+        "tab": "All exams",
+        "eyebrow": "All-exam bundle",
+        "title": "One pass for every live exam",
+        "description": "Unlock every question and explanation for all exams currently live on gokaku.me.",
+        "monthlyFeature1": "Full access to every live exam",
+        "annualTagline": "Best for preparing several exams at once",
+        "annualFeature3": "Covers every exam currently live on gokaku.me",
+        "lifetimeTagline": "Pay once, keep every live exam forever",
+        "lifetimeFeature1": "Permanent access to every exam live today"
+      }
+    },
+    "passTabsLabel": "Choose an exam"
   },
   "mock": {
     "title": "JLPT {level} Mock {id}",

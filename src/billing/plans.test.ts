@@ -2,6 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   annualSavingsPercent,
   currencyForLocale,
+  earlyBirdClosed,
+  earlyBirdScopes,
+  groupPlansForLocale,
+  passKeyOfScope,
+  scopeOfPassKey,
+  scopeOnSale,
   formatJstDate,
   formatMoney,
   parseStripePrices,
@@ -18,7 +24,7 @@ describe("parseStripePrices", () => {
         unit_amount: 5900,
         currency: "usd",
         type: "one_time",
-        metadata: { scope: "all", plan: "lifetime", compare_at_amount: "11900", early_bird_limit: "100" },
+        metadata: { scope: "exam:jlpt", plan: "lifetime", compare_at_amount: "11900", early_bird_limit: "100" },
       },
       {
         id: "price_year",
@@ -64,6 +70,58 @@ describe("parseStripePrices", () => {
     ]);
     expect(plans[2].compareAtAmount).toBe(11900);
     expect(plans[2].earlyBirdLimit).toBe(100);
+  });
+
+  it("hides the early-bird lifetime price once its limit is claimed and falls back to the regular price", () => {
+    const allPlans = parseStripePrices([
+      { id: "price_month", active: true, unit_amount: 799, currency: "usd", type: "recurring", recurring: { interval: "month" }, metadata: { scope: "exam:jlpt" } },
+      { id: "price_early", active: true, unit_amount: 5900, currency: "usd", type: "one_time", metadata: { scope: "exam:jlpt", plan: "lifetime", compare_at_amount: "11900", early_bird_limit: "100" } },
+      { id: "price_regular", active: true, unit_amount: 11900, currency: "usd", type: "one_time", metadata: { scope: "exam:jlpt", plan: "lifetime" } },
+    ]);
+    const early = allPlans.find((plan) => plan.id === "price_early")!;
+    const regular = allPlans.find((plan) => plan.id === "price_regular")!;
+
+    expect(selectPlansForLocale(allPlans, "en", { "exam:jlpt": 99 }).map((p) => p.id)).toEqual(["price_month", "price_early"]);
+    expect(selectPlansForLocale(allPlans, "en", { "exam:jlpt": 100 }).map((p) => p.id)).toEqual(["price_month", "price_regular"]);
+    expect(selectPlansForLocale(allPlans, "en", { "exam:jlpt": 150 }).some((p) => p.id === "price_early")).toBe(false);
+    expect(earlyBirdClosed(early, { "exam:jlpt": 99 })).toBe(false);
+    expect(earlyBirdClosed(early, { "exam:jlpt": 100 })).toBe(true);
+    expect(earlyBirdClosed(regular, { "exam:jlpt": 10_000 })).toBe(false);
+  });
+
+  it("counts early-bird spots per exam pass and never applies early-bird to the all-exam bundle", () => {
+    const allPlans = parseStripePrices([
+      { id: "price_jlpt_early", active: true, unit_amount: 5900, currency: "usd", type: "one_time", metadata: { scope: "exam:jlpt", plan: "lifetime", early_bird_limit: "100" } },
+      { id: "price_toeic_early", active: true, unit_amount: 5900, currency: "usd", type: "one_time", metadata: { scope: "exam:toeic", plan: "lifetime", early_bird_limit: "100" } },
+      { id: "price_bundle", active: true, unit_amount: 19900, currency: "usd", type: "one_time", metadata: { scope: "all", plan: "lifetime", early_bird_limit: "10", early_bird_ends_at: "2020-01-01T00:00:00Z" } },
+    ]);
+    const byId = (id: string) => allPlans.find((plan) => plan.id === id)!;
+    const claims = { "exam:jlpt": 100, "exam:toeic": 3 } as const;
+
+    expect(earlyBirdClosed(byId("price_jlpt_early"), claims)).toBe(true);
+    expect(earlyBirdClosed(byId("price_toeic_early"), claims)).toBe(false);
+    expect(byId("price_bundle").earlyBirdLimit).toBeNull();
+    expect(byId("price_bundle").earlyBirdEndsAt).toBeNull();
+    expect(earlyBirdClosed(byId("price_bundle"), { all: 500 })).toBe(false);
+    expect(earlyBirdScopes(allPlans)).toEqual(["exam:jlpt", "exam:toeic"]);
+  });
+
+  it("closes the early-bird price at its deadline even when spots remain", () => {
+    const allPlans = parseStripePrices([
+      { id: "price_early", active: true, unit_amount: 5900, currency: "usd", type: "one_time", metadata: { scope: "exam:jlpt", plan: "lifetime", early_bird_limit: "100", early_bird_ends_at: "2027-04-07T17:00:00+09:00" } },
+      { id: "price_regular", active: true, unit_amount: 11900, currency: "usd", type: "one_time", metadata: { scope: "exam:jlpt", plan: "lifetime" } },
+      { id: "price_bad_date", active: true, unit_amount: 6900, currency: "jpy", type: "one_time", metadata: { scope: "exam:jlpt", plan: "lifetime", early_bird_ends_at: "next spring" } },
+    ]);
+    const early = allPlans.find((plan) => plan.id === "price_early")!;
+    const beforeDeadline = new Date("2027-04-07T07:59:59Z");
+    const atDeadline = new Date("2027-04-07T08:00:00Z");
+
+    expect(early.earlyBirdEndsAt).toBe("2027-04-07T08:00:00.000Z");
+    expect(allPlans.find((plan) => plan.id === "price_bad_date")!.earlyBirdEndsAt).toBeNull();
+    expect(earlyBirdClosed(early, {}, beforeDeadline)).toBe(false);
+    expect(earlyBirdClosed(early, {}, atDeadline)).toBe(true);
+    expect(selectPlansForLocale(allPlans, "en", {}, beforeDeadline).map((p) => p.id)).toEqual(["price_early"]);
+    expect(selectPlansForLocale(allPlans, "en", {}, atDeadline).map((p) => p.id)).toEqual(["price_regular"]);
   });
 
   it("selects plans matching locale currency and falls back to USD when unavailable", () => {
@@ -114,5 +172,38 @@ describe("billing formatters", () => {
     expect(annualSavingsPercent(799, 4900)).toBe(49);
     expect(annualSavingsPercent(1200, 7400)).toBe(49);
     expect(annualSavingsPercent(500, 7000)).toBeNull();
+  });
+
+  it("groups plans by pass so one exam's prices never fill another exam's tiers", () => {
+    const allPlans = parseStripePrices([
+      { id: "price_jlpt_m", active: true, unit_amount: 799, currency: "usd", type: "recurring", recurring: { interval: "month" }, metadata: { scope: "exam:jlpt" } },
+      { id: "price_jlpt_life", active: true, unit_amount: 5900, currency: "usd", type: "one_time", metadata: { scope: "exam:jlpt", plan: "lifetime" } },
+      { id: "price_toeic_m", active: true, unit_amount: 499, currency: "usd", type: "recurring", recurring: { interval: "month" }, metadata: { scope: "exam:toeic" } },
+      { id: "price_bundle_y", active: true, unit_amount: 9900, currency: "usd", type: "recurring", recurring: { interval: "year" }, metadata: { scope: "all" } },
+      { id: "price_level", active: true, unit_amount: 1999, currency: "usd", type: "one_time", metadata: { scope: "level:n3" } },
+    ]);
+
+    const groups = groupPlansForLocale(allPlans, "en");
+
+    expect(groups.map((group) => [group.key, group.plans.map((plan) => plan.id)])).toEqual([
+      ["jlpt", ["price_jlpt_m", "price_jlpt_life"]],
+      ["all", ["price_bundle_y"]],
+    ]);
+  });
+
+  it("only sells passes for live exams", () => {
+    expect(scopeOnSale("exam:jlpt")).toBe(true);
+    expect(scopeOnSale("exam:toeic")).toBe(false);
+    expect(scopeOnSale("level:n3")).toBe(true);
+    expect(scopeOnSale("all")).toBe(true);
+  });
+
+  it("maps pass keys and scopes both ways", () => {
+    expect(scopeOfPassKey("eiken")).toBe("exam:eiken");
+    expect(scopeOfPassKey("all")).toBe("all");
+    expect(scopeOfPassKey("bogus")).toBeNull();
+    expect(scopeOfPassKey(["jlpt"])).toBeNull();
+    expect(passKeyOfScope("exam:itpassport")).toBe("itpassport");
+    expect(passKeyOfScope("level:n3")).toBeNull();
   });
 });
