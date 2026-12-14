@@ -3,7 +3,7 @@ export const AI_FOLLOWUP_PASS_DAILY = 30;
 export const AI_FOLLOWUP_MAX_CHARS = 300;
 export const AI_FOLLOWUP_MAX_TURNS = 3;
 export const AI_FOLLOWUP_SITE_DAILY_USD = 5;
-export const AI_FOLLOWUP_SITE_DAILY_REQUESTS = 2000;
+export const AI_FOLLOWUP_SITE_DAILY_REQUESTS = 200;
 export const AI_FOLLOWUP_MAX_OUTPUT_TOKENS = 1024;
 
 export type FollowupRefusal =
