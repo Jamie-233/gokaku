@@ -87,7 +87,9 @@
       "languageReading": "Kiến thức ngôn ngữ và đọc hiểu",
       "vocabulary": "Kiến thức ngôn ngữ: từ vựng",
       "grammarReading": "Kiến thức ngôn ngữ: ngữ pháp và đọc hiểu",
-      "listening": "Nghe hiểu"
+      "listening": "Nghe hiểu",
+      "toeicListening": "Nghe",
+      "toeicReading": "Đọc"
     },
     "questionCount": "{count} câu",
     "comingSoon": "Sắp ra mắt",
@@ -1020,7 +1022,18 @@
       "breakdownBody": "Các dạng câu hỏi xếp từ yếu nhất đến mạnh nhất. Chạm để luyện phần đó.",
       "breakdownLockedBody": "Đề thi này gồm {count} dạng câu hỏi chính thức. Mở khóa thẻ toàn quyền để xem tỷ lệ đúng theo từng dạng và luyện ngay phần yếu.",
       "typeScore": "{correct} / {total}",
-      "practiceSection": "Luyện {section}"
+      "practiceSection": "Luyện {section}",
+      "toeic": {
+        "badge": "Tỉ lệ đúng",
+        "heading": "Tỉ lệ đúng của bạn",
+        "percent": "{percent}%",
+        "correctCount": "Đúng {correct}/{total} câu",
+        "disclaimer": "Điểm TOEIC chính thức được quy đổi theo bảng không công khai, nên trang này chỉ hiển thị tỉ lệ trả lời đúng, không phải điểm TOEIC.",
+        "backToHub": "Quay lại TOEIC",
+        "partsTitle": "Tỉ lệ đúng theo Part",
+        "partsBody": "Chạm vào một Part để luyện tập.",
+        "partsLockedBody": "Đề thi thử này gồm {count} Part. Mở khóa gói TOEIC để xem tỉ lệ đúng theo từng Part và luyện ngay Part còn yếu."
+      }
     },
     "questionMap": "Bảng câu hỏi",
     "chooseTitle": "Bạn muốn làm đề thi thử này theo cách nào?",
@@ -1068,6 +1081,16 @@
       "playing": "Đang phát…",
       "played": "Đã phát xong",
       "onceNote": "Chỉ phát một lần, như trong kỳ thi thật."
+    },
+    "blindHint": "Hãy nghe âm thanh rồi chọn đáp án. Nội dung tiếng Anh sẽ hiện trong phần xem lại sau khi nộp bài.",
+    "toeic": {
+      "title": "Đề thi thử TOEIC L&R {id}",
+      "chooseBody": "Cả hai chế độ dùng cùng bộ câu hỏi và hiển thị tỉ lệ đúng theo phần thi và theo Part.",
+      "examSummary": "Thời gian như bài thi chính thức, mỗi đoạn âm thanh chỉ phát một lần.",
+      "lockedBody": "Đề thi thử 01 miễn phí. Mở khóa đề này và chế độ thi thật không giới hạn với gói TOEIC.",
+      "freeLeft": "Còn {remaining}/{total} lượt thi thật TOEIC miễn phí.",
+      "signInNote": "Đăng nhập để nhận {total} lượt thi thật TOEIC có tính giờ miễn phí.",
+      "usedUpNote": "Bạn đã dùng hết {total} lượt thi thật TOEIC miễn phí. Chế độ học vẫn miễn phí, hoặc mở khóa để thi thật không giới hạn."
     }
   },
   "shareCard": {
