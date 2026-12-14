@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { freeWeakSpots, localWeakSpot, pickWeakSpots, practiceHref, tallyAttempts, type TypeTally } from "./weakSpots.ts";
+import { localWeakSpot, pickWeakSpots, practiceHref, tallyAttempts, visibleWeakSpots, type TypeTally } from "./weakSpots.ts";
 
 function tally(section: string, attempts: number, correct: number, level = "n3"): TypeTally {
   return { exam: "jlpt", level, section, attempts, correct };
@@ -43,10 +43,40 @@ describe("pickWeakSpots", () => {
   });
 });
 
-describe("freeWeakSpots", () => {
-  it("keeps only the weakest type and drops its accuracy", () => {
-    const spots = pickWeakSpots([tally("VOC", 50, 50), tally("REA", 10, 3), tally("LIS", 10, 1)]);
-    expect(freeWeakSpots(spots)).toEqual([{ exam: "jlpt", level: "n3", section: "LIS", attempts: 10, accuracy: null }]);
+describe("visibleWeakSpots", () => {
+  const spots = pickWeakSpots([
+    tally("VOC", 50, 50),
+    tally("VOC", 10, 1, "n4"),
+    tally("REA", 10, 2),
+    tally("LIS", 10, 3, "n5"),
+  ]);
+
+  it("shows every spot with accuracy when all are accessible", () => {
+    expect(visibleWeakSpots(spots, [true, true, true])).toEqual({ spots, locked: false });
+  });
+
+  it("keeps only the weakest locked spot without accuracy when none are accessible", () => {
+    expect(visibleWeakSpots(spots, [false, false, false])).toEqual({
+      spots: [{ exam: "jlpt", level: "n4", section: "VOC", attempts: 10, accuracy: null }],
+      locked: true,
+    });
+  });
+
+  it("shows accessible spots in full and only the weakest locked one with mixed access", () => {
+    expect(visibleWeakSpots(spots, [false, true, false])).toEqual({
+      spots: [
+        { exam: "jlpt", level: "n4", section: "VOC", attempts: 10, accuracy: null },
+        { exam: "jlpt", level: "n3", section: "REA", attempts: 10, accuracy: 20 },
+      ],
+      locked: true,
+    });
+    expect(visibleWeakSpots(spots, [true, false, false])).toEqual({
+      spots: [
+        { exam: "jlpt", level: "n4", section: "VOC", attempts: 10, accuracy: 10 },
+        { exam: "jlpt", level: "n3", section: "REA", attempts: 10, accuracy: null },
+      ],
+      locked: true,
+    });
   });
 });
 

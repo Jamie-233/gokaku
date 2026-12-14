@@ -85,7 +85,7 @@ export function WeakSpotsCard({ cloud }: { cloud: WeakSpotsView | null }) {
           ))}
         </ul>
       )}
-      {!cloud.full && cloud.spots.length > 0 && (
+      {cloud.locked && (
         <Link
           href="/pricing"
           className="inline-flex items-center gap-1.5 text-xs font-bold text-brand-500 underline-offset-2 hover:underline"

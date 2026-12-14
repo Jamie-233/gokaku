@@ -12,7 +12,7 @@ export type TypeTally = QuestionType & { attempts: number; correct: number };
 
 export type WeakSpot = QuestionType & { attempts: number; accuracy: number | null };
 
-export type WeakSpotsView = { spots: WeakSpot[]; full: boolean };
+export type WeakSpotsView = { spots: WeakSpot[]; locked: boolean };
 
 export function typeKey({ exam, level, section }: QuestionType): string {
   return `${exam}:${level}:${section}`;
@@ -46,8 +46,15 @@ export function pickWeakSpots(tallies: readonly TypeTally[]): WeakSpot[] {
     .map((row) => ({ ...row, accuracy: Math.round(row.accuracy) }));
 }
 
-export function freeWeakSpots(spots: readonly WeakSpot[]): WeakSpot[] {
-  return spots.slice(0, 1).map((spot) => ({ ...spot, accuracy: null }));
+export function visibleWeakSpots(spots: readonly WeakSpot[], access: readonly boolean[]): WeakSpotsView {
+  const firstLocked = access.findIndex((open) => !open);
+  return {
+    spots: spots.flatMap((spot, index) => {
+      if (access[index]) return [spot];
+      return index === firstLocked ? [{ ...spot, accuracy: null }] : [];
+    }),
+    locked: firstLocked !== -1,
+  };
 }
 
 export type LocalWeakSpot = QuestionType & { misses: number };
