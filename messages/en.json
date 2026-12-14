@@ -1430,6 +1430,16 @@
       }
     }
   },
+  "weakSpots": {
+    "title": "Weak spots",
+    "subtitle": "Question types below your overall accuracy in the last 30 days",
+    "localHint": "Based on the mistakes saved on this device",
+    "none": "No clear weak spot yet. Keep it up!",
+    "accuracy": "{percent}% correct · {count} answered",
+    "misses": "{count, plural, one {# miss} other {# misses}}",
+    "practice": "Practice",
+    "unlock": "Get a pass to see every weak type with its accuracy"
+  },
   "plan": {
     "title": "My exam",
     "prompt": "Set your exam date to get a daily target",

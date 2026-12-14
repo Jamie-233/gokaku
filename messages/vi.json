@@ -1430,6 +1430,16 @@
       }
     }
   },
+  "weakSpots": {
+    "title": "Dạng bài còn yếu",
+    "subtitle": "Các dạng bài có tỉ lệ đúng thấp hơn mức chung của bạn trong 30 ngày qua",
+    "localHint": "Dựa trên các câu sai lưu trên thiết bị này",
+    "none": "Chưa thấy dạng bài nào yếu rõ rệt. Cố lên nhé!",
+    "accuracy": "Đúng {percent}% · {count} câu",
+    "misses": "Sai {count} lần",
+    "practice": "Luyện tập",
+    "unlock": "Mua vé để xem tất cả dạng bài còn yếu kèm tỉ lệ đúng"
+  },
   "plan": {
     "title": "Kỳ thi của tôi",
     "prompt": "Đặt ngày thi để nhận mục tiêu mỗi ngày",
