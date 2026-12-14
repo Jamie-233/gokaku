@@ -9,7 +9,13 @@ import { signR2GetUrl } from "@/server/r2Sign";
 
 type ServiceClient = NonNullable<ReturnType<typeof createServiceClient>>;
 
-async function readExamAudio(service: ServiceClient, audioId: string): Promise<{ gate: AudioGate; questionIds: string[] }> {
+async function readMockIds(service: ServiceClient, questionIds: string[]): Promise<string[]> {
+  if (questionIds.length === 0) return [];
+  const { data: mockRows } = await service.from("mock_questions").select("mock_id").in("question_id", questionIds);
+  return [...new Set((mockRows ?? []).map((row) => String(row.mock_id)))];
+}
+
+async function readExamAudio(service: ServiceClient, audioId: string): Promise<{ gate: AudioGate; mockIds: string[] }> {
   const [{ data: directQuestions }, { data: matchingPassages }] = await Promise.all([
     service.from("questions").select("id, is_free").eq("audio_id", audioId).eq("is_active", true),
     service.from("passages").select("id").or(`audio_id.eq.${audioId},id.eq.${audioId}`),
@@ -24,7 +30,8 @@ async function readExamAudio(service: ServiceClient, audioId: string): Promise<{
     ...((directQuestions ?? []) as { id: string; is_free: boolean }[]),
     ...((groupedQuestions ?? []) as { id: string; is_free: boolean }[]),
   ];
-  return { gate: examAudioGate(linked), questionIds: [...new Set(linked.map((question) => question.id))] };
+  const mockIds = await readMockIds(service, [...new Set(linked.map((question) => question.id))]);
+  return { gate: examAudioGate(linked, mockIds), mockIds };
 }
 
 async function readStudyGate(service: ServiceClient, ref: Exclude<AudioRef, { kind: "exam" }>): Promise<AudioGate> {
@@ -38,10 +45,8 @@ async function readStudyGate(service: ServiceClient, ref: Exclude<AudioRef, { ki
   return studyAudioGate(data as { is_free: boolean; examples: unknown } | null, ref.kind === "example" ? ref.exampleIndex : null);
 }
 
-async function ownsMockWith(service: ServiceClient, user: { id: string }, questionIds: string[]): Promise<boolean> {
-  if (questionIds.length === 0) return false;
-  const { data: mockRows } = await service.from("mock_questions").select("mock_id").in("question_id", questionIds);
-  for (const mockId of new Set((mockRows ?? []).map((row) => String(row.mock_id)))) {
+async function ownsMockWith(user: { id: string }, mockIds: string[]): Promise<boolean> {
+  for (const mockId of mockIds) {
     const mockScope = parseScope(`mock:${mockId}`);
     if (mockScope && (await hasAccess(user, mockScope))) return true;
   }
@@ -56,14 +61,14 @@ export async function GET(_request: Request, context: { params: Promise<{ audioI
   const service = createServiceClient();
   if (!service) return NextResponse.json({ error: "unavailable" }, { status: 503 });
 
-  const { gate, questionIds } =
-    ref.kind === "exam" ? await readExamAudio(service, audioId) : { gate: await readStudyGate(service, ref), questionIds: [] };
+  const { gate, mockIds } =
+    ref.kind === "exam" ? await readExamAudio(service, audioId) : { gate: await readStudyGate(service, ref), mockIds: [] };
   if (gate === "missing") return NextResponse.json({ error: "not_found" }, { status: 404 });
 
   if (gate === "paid") {
     const user = await getSignedInUser();
     if (!user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-    const allowed = (await hasAccess(user, contentScope(ref))) || (await ownsMockWith(service, user, questionIds));
+    const allowed = (await hasAccess(user, contentScope(ref))) || (await ownsMockWith(user, mockIds));
     if (!allowed) return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }
 

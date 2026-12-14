@@ -42,7 +42,7 @@
 ## 权限模型
 - `entitlements` 表：user_id × scope（`all` | `exam:{exam}` | `level:n3` | `level:eiken:pre2` | `mock:n3-01` | `mock:toeic-01` …；`exam:{exam}` 覆盖该考试全部级别和模拟题，`level:` 只用于多级别考试，JLPT 保持旧写法 `level:n3`）× expires_at（单次永久购买为 null）
 - 所有付费内容的访问检查都在服务端做，统一调用 `hasAccess(user, scope)`，不要分散写判断逻辑。
-- 免费题由题目的 `is_free` 字段控制。免费模拟考试是每个级别的第 01 套（`src/domain/mockAccess.ts`）。
+- 免费题由题目的 `is_free` 字段控制。免费模拟考试是每个级别的第 01 套（`src/domain/mockAccess.ts`），其中题目的听力音频对所有人开放（`src/server/audioAccess.ts`）。
 - 免费用户的实战模式次数记录在 `free_exam_runs`（主键 user_id × exam × level，每门考试的每个级别各一次，只有 service role 可读写），开始实战时用 `insert … on conflict do nothing` 原子占用，插入成功才开始；查询失败或没有 service client 时拒绝。
 
 ## 数据安全
