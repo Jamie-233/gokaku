@@ -6,37 +6,13 @@ import { useTranslations } from "next-intl";
 import { useSyncExternalStore } from "react";
 import { track } from "@/analytics/client";
 import type { ExamPickerEntry } from "@/domain/examUi";
-import { parseExamId, type ExamId } from "@/domain/exams";
 import { Link } from "@/i18n/navigation";
+import { readRememberedExam, rememberExam, subscribeExamMemory } from "@/practice/examMemory";
 import { EXAM_ICONS } from "./examIcons";
-
-const EXAM_KEY = "gokaku:exam:v1";
-const CHANGE_EVENT = "gokaku:exam-change";
-
-function subscribe(onChange: () => void): () => void {
-  const handleStorage = (event: StorageEvent) => {
-    if (event.key === EXAM_KEY) onChange();
-  };
-  window.addEventListener("storage", handleStorage);
-  window.addEventListener(CHANGE_EVENT, onChange);
-  return () => {
-    window.removeEventListener("storage", handleStorage);
-    window.removeEventListener(CHANGE_EVENT, onChange);
-  };
-}
-
-function readRememberedExam(): ExamId | null {
-  return parseExamId(window.localStorage.getItem(EXAM_KEY) ?? "");
-}
-
-function rememberExam(exam: ExamId) {
-  window.localStorage.setItem(EXAM_KEY, exam);
-  window.dispatchEvent(new Event(CHANGE_EVENT));
-}
 
 export function ExamPicker({ entries }: { entries: ExamPickerEntry[] }) {
   const t = useTranslations("examPicker");
-  const remembered = useSyncExternalStore(subscribe, readRememberedExam, () => null);
+  const remembered = useSyncExternalStore(subscribeExamMemory, readRememberedExam, () => null);
   return (
     <section aria-labelledby="exam-picker-title" className="flex flex-col gap-2.5">
       <h2 id="exam-picker-title" className="text-base font-extrabold tracking-tight sm:text-lg">

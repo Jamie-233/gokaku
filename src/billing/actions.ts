@@ -61,6 +61,7 @@ export async function startCheckout(priceId: unknown, rawLocale: unknown): Promi
   if (url) {
     after(() =>
       captureUserEvent("checkout_started", user.id, {
+        exam: passKeyOfScope(plan.scope),
         plan: plan.tier,
         scope: plan.scope,
         mode: plan.mode,

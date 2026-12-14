@@ -24,7 +24,7 @@
 - JEES 公布 2027 年第 1 回日程后更新 `src/domain/jlptSchedule.ts`。
 - [x] 清理主目录（`feat/growth-ux-perf-optimization`）未提交的 Umami 草稿（已归档到本地 `archive/root-wip-20261211`，主检出已切回干净 `main`）。
 - [ ] 在 PostHog 搭漏斗看板：着陆（`$pageview`）→ 试玩（`trial_answered`）→ 注册（`signed_up`）→ 发起结账（`checkout_started`）→ 付款（`purchase_completed`），并按 `source` / `country` 拆分。原因：前端的步骤（着陆、试玩、点击购买）只有 PostHog 有，数据库漏斗（`/admin/growth`）从注册才开始；两者合起来才能看出流失发生在注册前还是注册后。时机：上线后积累 1～2 周数据，否则样本太少看不出结论。
-- [ ] 多考试上线时为新考试补埋点：所有事件带 `exam` 属性，等待名单用 `track("waitlist_joined", { exam })`。原因：按考试售卖通行证后，要能分别看每门考试的转化，用等待名单人数决定先补哪门题库（见 `docs/MULTI_EXAM_PLAN.md` 2.5）。
+- [ ] 多考试等待名单埋点：等待名单上线时补 `track("waitlist_joined", { exam })`（核心转化与刷题/模考事件均已补齐 `exam` 属性）。原因：用等待名单人数决定后续优先补哪门题库（见 `docs/MULTI_EXAM_PLAN.md` 2.5）。
 - [x] 薄弱题型卡片加 TOEIC：按 Part 统计并补 Part 名称文案，点击直达对应 Part 练习页。
 - [x] 模拟考试成绩页加「练这个 Part」链接，并高亮正确率最低的 Part。
 - [x] TOEIC 免费模拟考试次数查询（`src/server/mockAccess.ts` 按 exam 过滤）补测试，并验证第 01 套音频放行时停用的模拟卷不算数。

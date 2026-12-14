@@ -52,7 +52,9 @@
       "toeic": "Listening about 45 min, 100 questions · Reading 75 min, 100 questions",
       "itpassport": "120 minutes, 100 four-option questions",
       "eiken": "6 grades, Grade 3 to Grade 1 · First stage: reading, writing, listening · Second stage: interview"
-    }
+    },
+    "switcherLabel": "Switch exam",
+    "preview": "Preview"
   },
   "stages": {
     "beginner": "Beginner",
