@@ -64,8 +64,12 @@ export function parsePlan(raw: unknown): StudyPlan | null {
   return { exam, level, examDate, createdAt };
 }
 
-export function newerPlan(local: StudyPlan | null, cloud: StudyPlan | null): StudyPlan | null {
-  if (!local) return cloud;
-  if (!cloud) return local;
-  return local.createdAt > cloud.createdAt ? local : cloud;
+export type CloudPlan = { plan: StudyPlan | null } | null;
+
+export type PlanMerge = "push" | "pull" | "keep";
+
+export function mergePlan(local: StudyPlan | null, dirty: boolean, cloud: CloudPlan): PlanMerge {
+  if (dirty) return "push";
+  if (cloud) return "pull";
+  return local ? "push" : "keep";
 }

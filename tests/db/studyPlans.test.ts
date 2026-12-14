@@ -54,10 +54,10 @@ describe("study_plans", () => {
   it("lets a user upsert their own plan", async () => {
     const rows = await asRole(db, "authenticated", userA, async (tx) => {
       await tx.query(
-        `insert into public.study_plans (user_id, exam, level, exam_date, timezone, updated_at)
-           values ($1, 'jlpt', 'n2', '2027-12-06', 'Asia/Tokyo', now())
+        `insert into public.study_plans (user_id, exam, level, exam_date, timezone)
+           values ($1, 'jlpt', 'n2', '2027-12-06', 'Asia/Tokyo')
            on conflict (user_id) do update set user_id = excluded.user_id, exam = excluded.exam, level = excluded.level,
-             exam_date = excluded.exam_date, timezone = excluded.timezone, updated_at = excluded.updated_at`,
+             exam_date = excluded.exam_date, timezone = excluded.timezone`,
         [userA],
       );
       return (await tx.query("select level, timezone from public.study_plans")).rows;
@@ -109,4 +109,24 @@ describe("study_plans", () => {
     expect(rows).toEqual([{ reminder_enabled: false, reminder_hour: null, has_token: true }]);
   });
 
+  it("lets a user keep their deletion as a tombstone", async () => {
+    const rows = await asRole(db, "authenticated", userA, async (tx) => {
+      await tx.query("update public.study_plans set exam = null, level = null, exam_date = null, reminder_enabled = false");
+      return (await tx.query("select exam, level, exam_date, reminder_enabled from public.study_plans")).rows;
+    });
+    expect(rows).toEqual([{ exam: null, level: null, exam_date: null, reminder_enabled: false }]);
+  });
+
+  it("does not let a user set updated_at", async () => {
+    await expect(
+      asRole(db, "authenticated", userA, (tx) => tx.query("update public.study_plans set updated_at = '2000-01-01'")),
+    ).rejects.toMatchObject({ code: "42501" });
+  });
+
+  it.each([
+    ["a partly cleared plan", "update public.study_plans set exam_date = null where user_id = $1"],
+    ["a deleted plan with reminders on", "update public.study_plans set exam = null, level = null, exam_date = null, reminder_enabled = true where user_id = $1"],
+  ])("rejects %s", async (_, sql) => {
+    await expect(asRole(db, "service_role", null, (tx) => tx.query(sql, [userA]))).rejects.toMatchObject({ code: "23514" });
+  });
 });
