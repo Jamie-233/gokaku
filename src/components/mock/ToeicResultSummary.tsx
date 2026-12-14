@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, Lock, RotateCcw, Undo2 } from "lucide-react";
+import { ArrowRight, Lock, RotateCcw, Undo2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { track } from "@/analytics/client";
@@ -8,7 +8,7 @@ import { SECTION_ICONS } from "@/components/SectionIcon";
 import { examHomePath, mockPath, type MockGrade, type MockTarget } from "@/domain/mockExam";
 import type { MockMode } from "@/domain/mockMode";
 import { toeicPartSlug } from "@/domain/toeic";
-import { accuracyPercent } from "@/domain/toeicScore";
+import { accuracyPercent, weakestToeicPart } from "@/domain/toeicScore";
 import { Link } from "@/i18n/navigation";
 import { useMockTitle } from "./useMockTitle";
 
@@ -26,10 +26,11 @@ export function ToeicResultSummary({ target, mode, grade, onRetake }: ToeicResul
   const practiceT = useTranslations("practice");
   const title = useMockTitle(target);
   const { score, breakdown } = grade;
+  const weakestPart = breakdown.kind === "full" ? weakestToeicPart(breakdown.rows) : null;
 
   useEffect(() => {
-    track("mock_result_viewed", { mock: target.mockId, mode, level: target.level });
-  }, [target.mockId, target.level, mode]);
+    track("mock_result_viewed", { exam: target.exam, mock: target.mockId, mode, level: target.level });
+  }, [target.exam, target.mockId, target.level, mode]);
 
   const retakeClass = "pressable pop inline-flex h-12 w-full max-w-xs items-center justify-center gap-2 rounded-2xl bg-brand-500 px-5 font-bold text-white";
 
@@ -109,6 +110,7 @@ export function ToeicResultSummary({ target, mode, grade, onRetake }: ToeicResul
           <ul className="card flex flex-col divide-y divide-[var(--border-subtle)] overflow-hidden p-0">
             {breakdown.rows.map((row) => {
               const percent = accuracyPercent(row);
+              const isWeakest = row.part === weakestPart;
               return (
                 <li key={row.part}>
                   <Link
@@ -125,11 +127,22 @@ export function ToeicResultSummary({ target, mode, grade, onRetake }: ToeicResul
                       <div className="h-2 overflow-hidden rounded-full bg-[var(--surface-subtle)]">
                         <div className="h-full bg-brand-500" style={{ width: `${percent}%` }} />
                       </div>
-                      <span className="text-xs font-semibold tabular-nums text-[var(--text-muted)]">
-                        {t("toeic.correctCount", { correct: row.correct, total: row.total })}
-                      </span>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-semibold tabular-nums text-[var(--text-muted)]">
+                          {t("toeic.correctCount", { correct: row.correct, total: row.total })}
+                        </span>
+                        <span
+                          className={
+                            isWeakest
+                              ? "inline-flex shrink-0 items-center gap-1 rounded-full bg-brand-500 px-2.5 py-1 text-[11px] font-bold text-white"
+                              : "inline-flex shrink-0 items-center gap-1 text-xs font-bold text-brand-500"
+                          }
+                        >
+                          {t("toeic.practicePart")}
+                          <ArrowRight className="size-3.5" aria-hidden />
+                        </span>
+                      </div>
                     </div>
-                    <ChevronRight className="size-5 shrink-0 text-[var(--text-muted)]" aria-hidden />
                   </Link>
                 </li>
               );

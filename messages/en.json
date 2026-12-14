@@ -1095,8 +1095,8 @@
         "description": "Unlock every question and explanation for all exams currently live on gokaku.me.",
         "freeItem1": "Every practice question with explanations",
         "freeItem2": "Comeback dojo to review your mistakes",
-        "freeItem3": "Mock set 01 of every level in study mode, no sign-in needed",
-        "freeItem4": "One exam-mode run per level once you sign in",
+        "freeItem3": "Mock set 01 of every live exam in study mode, no sign-in needed",
+        "freeItem4": "One exam-mode run per live exam (or level) once you sign in",
         "monthlyFeature1": "Full access to every live exam",
         "monthlyFeature2": "Unlimited exam mode and your weak spots by question type",
         "annualTagline": "Best for preparing several exams at once",
@@ -1172,7 +1172,8 @@
         "backToHub": "Back to TOEIC",
         "partsTitle": "Accuracy by Part",
         "partsBody": "Tap a Part to practise it.",
-        "partsLockedBody": "This mock covered {count} Parts. Unlock a TOEIC pass to see your accuracy by Part and jump straight to weak Parts."
+        "partsLockedBody": "This mock covered {count} Parts. Unlock a TOEIC pass to see your accuracy by Part and jump straight to weak Parts.",
+        "practicePart": "Practice this Part"
       }
     },
     "questionMap": "Questions",

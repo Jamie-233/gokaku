@@ -1095,8 +1095,8 @@
         "description": "gokaku.me で公開中のすべての試験の全問題・解説が解放されます。",
         "freeItem1": "すべての練習問題と解説",
         "freeItem2": "間違えた問題を復習する復活道場",
-        "freeItem3": "各レベルの模擬試験第1回（学習モード、ログイン不要）",
-        "freeItem4": "ログインすると各レベル1回の実戦モード",
+        "freeItem3": "公開中の各試験の模擬試験第1回（学習モード、ログイン不要）",
+        "freeItem4": "ログインすると各試験（レベル別試験は各レベル）1回の実戦モード",
         "monthlyFeature1": "公開中の全試験を無制限に演習",
         "monthlyFeature2": "実戦モード無制限と問題形式別の弱点分析",
         "annualTagline": "複数の試験を同時に対策するなら最適",
@@ -1172,7 +1172,8 @@
         "backToHub": "TOEIC トップへ戻る",
         "partsTitle": "Part 別の正答率",
         "partsBody": "Part をタップするとその Part を練習できます。",
-        "partsLockedBody": "この模擬試験は {count} 個の Part を含みます。TOEIC パスで Part 別の正答率を確認し、苦手な Part をすぐ練習できます。"
+        "partsLockedBody": "この模擬試験は {count} 個の Part を含みます。TOEIC パスで Part 別の正答率を確認し、苦手な Part をすぐ練習できます。",
+        "practicePart": "この Part を練習"
       }
     },
     "questionMap": "問題番号",

@@ -1,7 +1,24 @@
 import { contentScope } from "@/domain/access";
+import { parseContentId } from "@/domain/exams";
 import { pickWeakSpots, tallyAttempts, visibleWeakSpots, WEAK_SPOT_WINDOW_DAYS, type WeakSpotsView } from "@/practice/weakSpots";
 import { createServiceClient } from "./admin";
 import { getSignedInUser, hasAccess } from "./access";
+
+type ServiceClient = NonNullable<ReturnType<typeof createServiceClient>>;
+
+async function loadQuestionTypes(service: ServiceClient, questionIds: readonly string[]): Promise<Map<string, string>> {
+  const types = new Map<string, string>();
+  const chunkSize = 500;
+  for (let from = 0; from < questionIds.length; from += chunkSize) {
+    const chunk = questionIds.slice(from, from + chunkSize);
+    const { data, error } = await service.from("questions").select("id, question_type").in("id", chunk);
+    if (error || !data) continue;
+    for (const row of data as { id: string; question_type: string | null }[]) {
+      if (row.question_type) types.set(row.id, row.question_type);
+    }
+  }
+  return types;
+}
 
 export async function loadWeakSpots(now = Date.now()): Promise<WeakSpotsView | null> {
   const user = await getSignedInUser();
@@ -24,7 +41,10 @@ export async function loadWeakSpots(now = Date.now()): Promise<WeakSpotsView | n
     if (batch.length < pageSize) break;
   }
   if (rows.length === 0) return null;
-  const spots = pickWeakSpots(tallyAttempts(rows));
+  const toeicIds = [...new Set(rows.filter((row) => parseContentId(row.questionId)?.exam === "toeic").map((row) => row.questionId))];
+  const questionTypes = toeicIds.length > 0 ? await loadQuestionTypes(service, toeicIds) : new Map<string, string>();
+  const enriched = rows.map((row) => ({ ...row, questionType: questionTypes.get(row.questionId) ?? null }));
+  const spots = pickWeakSpots(tallyAttempts(enriched));
   const access = await Promise.all(spots.map((spot) => hasAccess(user, contentScope(spot))));
   return visibleWeakSpots(spots, access);
 }

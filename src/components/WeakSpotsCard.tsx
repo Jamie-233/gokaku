@@ -10,14 +10,19 @@ import { localWeakSpot, practiceHref, typeKey, type QuestionType, type WeakSpots
 function WeakSpotRow({ type, detail, accuracy }: { type: QuestionType; detail: string | null; accuracy: number | null }) {
   const t = useTranslations("weakSpots");
   const sections = useTranslations("sections");
+  const toeicT = useTranslations("toeic");
   const mistakeType = type.exam === "jlpt" ? parseMistakeType(type.level, type.section) : null;
+  const label =
+    type.exam === "toeic"
+      ? type.part === undefined
+        ? `TOEIC · ${toeicT(`sections.${type.section as "LIS" | "REA"}`)}`
+        : `TOEIC · ${toeicT(`parts.${type.part}.name`)}`
+      : `${type.level.toUpperCase()} · ${sections(`${type.section}.name` as Parameters<typeof sections>[0])}`;
   return (
     <li className="flex flex-col gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2.5">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-extrabold">
-            {type.level.toUpperCase()} · {sections(`${type.section}.name` as Parameters<typeof sections>[0])}
-          </p>
+          <p className="text-sm font-extrabold">{label}</p>
           {detail && <p className="text-[11px] tabular-nums text-[var(--text-muted)]">{detail}</p>}
         </div>
         <div className="flex shrink-0 items-center gap-2">
