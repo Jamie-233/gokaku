@@ -9,7 +9,7 @@ import { Markup } from "@/components/Markup";
 import { EXAMS, examOfQuestion } from "@/domain/exams";
 import { OriginChip } from "./OriginChip";
 import { Link } from "@/i18n/navigation";
-import { matchesType, mistakeTypes, mistakesHref, type MistakeType } from "@/practice/mistakeFilter";
+import { matchesType, mistakeTypes, mistakesHref, reviewHref, type MistakeType } from "@/practice/mistakeFilter";
 import { REVIEW_INTERVALS, dueReviews, type Progress } from "@/practice/progress";
 import { useNow, useProgress } from "@/practice/useLearner";
 import type { CloudMistakeItem } from "@/server/attempts";
@@ -145,13 +145,35 @@ export function MistakesBoard({ cloudItems, userId, type }: MistakesBoardProps) 
           <div className="absolute -end-10 -top-10 size-40 rounded-full bg-white/10" aria-hidden />
           <p className="text-sm font-semibold text-white/85">{t("dueTitle")}</p>
           <p className="mt-1 text-4xl font-extrabold tabular-nums">{t("cloudCount", { count: cloudItems.length })}</p>
-          <Link
-            href="/mistakes/review"
-            className="pressable pop relative mt-4 inline-flex h-12 items-center gap-2 rounded-full bg-[var(--surface-card)] px-6 font-bold text-[var(--text-primary)]"
-          >
-            {t("startReview")}
-            <ArrowRight className="size-5" aria-hidden />
-          </Link>
+          <div className="relative mt-4 flex flex-wrap gap-2.5">
+            {type && shownCloud.length > 0 ? (
+              <>
+                <Link
+                  href={reviewHref(type)}
+                  className="pressable pop inline-flex h-12 items-center gap-2 rounded-full bg-[var(--surface-card)] px-5 font-bold text-[var(--text-primary)]"
+                >
+                  {t("startFilteredReview", { count: shownCloud.length })}
+                  <ArrowRight className="size-5" aria-hidden />
+                </Link>
+                {shownCloud.length < cloudItems.length && (
+                  <Link
+                    href={reviewHref(null)}
+                    className="pressable inline-flex h-12 items-center gap-2 rounded-full border border-white/40 bg-white/15 px-5 font-bold text-white hover:bg-white/25"
+                  >
+                    {t("startAllReview", { count: cloudItems.length })}
+                  </Link>
+                )}
+              </>
+            ) : (
+              <Link
+                href={reviewHref(null)}
+                className="pressable pop inline-flex h-12 items-center gap-2 rounded-full bg-[var(--surface-card)] px-6 font-bold text-[var(--text-primary)]"
+              >
+                {t("startReview")}
+                <ArrowRight className="size-5" aria-hidden />
+              </Link>
+            )}
+          </div>
         </section>
 
         <TypeFilter items={cloudItems} active={type} />
@@ -185,6 +207,7 @@ export function MistakesBoard({ cloudItems, userId, type }: MistakesBoardProps) 
 
   const items = Object.values(progress.reviews).sort((a, b) => a.dueAt - b.dueAt);
   const due = dueReviews(progress, now);
+  const dueFiltered = due.filter((item) => matchesType(item, type));
   const shown = items.filter((item) => matchesType(item, type));
 
   if (items.length === 0) {
@@ -215,13 +238,35 @@ export function MistakesBoard({ cloudItems, userId, type }: MistakesBoardProps) 
         <p className="text-sm font-semibold text-white/80">{t("dueTitle")}</p>
         <p className="mt-1 text-4xl font-extrabold tabular-nums">{t("dueCount", { count: due.length })}</p>
         {due.length > 0 ? (
-          <Link
-            href="/mistakes/review"
-            className="pressable pop relative mt-4 inline-flex h-12 items-center gap-2 rounded-full bg-[var(--surface-card)] px-6 font-bold text-[var(--text-primary)]"
-          >
-            {t("startReview")}
-            <ArrowRight className="size-5" aria-hidden />
-          </Link>
+          <div className="relative mt-4 flex flex-wrap gap-2.5">
+            {type && dueFiltered.length > 0 ? (
+              <>
+                <Link
+                  href={reviewHref(type)}
+                  className="pressable pop inline-flex h-12 items-center gap-2 rounded-full bg-[var(--surface-card)] px-5 font-bold text-[var(--text-primary)]"
+                >
+                  {t("startFilteredReview", { count: dueFiltered.length })}
+                  <ArrowRight className="size-5" aria-hidden />
+                </Link>
+                {dueFiltered.length < due.length && (
+                  <Link
+                    href={reviewHref(null)}
+                    className="pressable inline-flex h-12 items-center gap-2 rounded-full border border-white/40 bg-white/15 px-5 font-bold text-white hover:bg-white/25"
+                  >
+                    {t("startAllReview", { count: due.length })}
+                  </Link>
+                )}
+              </>
+            ) : (
+              <Link
+                href={reviewHref(null)}
+                className="pressable pop inline-flex h-12 items-center gap-2 rounded-full bg-[var(--surface-card)] px-6 font-bold text-[var(--text-primary)]"
+              >
+                {t("startReview")}
+                <ArrowRight className="size-5" aria-hidden />
+              </Link>
+            )}
+          </div>
         ) : (
           <p className="mt-3 text-sm text-white/85">{t("nextDue", { time: relativeTime(locale, items[0].dueAt, now) })}</p>
         )}

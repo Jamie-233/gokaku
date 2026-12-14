@@ -41,7 +41,7 @@
 ## 等站长
 
 - [ ] AI 讲解追问：#74、#76 已于 2026-12-14 用 Jamie-233 账号合并，数据库开关 `ai_followup_enabled` 已是 true，但 Vercel 没有 `AI_API_BASE_URL` / `AI_API_KEY` / `AI_MODEL`，所以功能实际关闭。站长决定暂不上线。上线时要：填这三个变量（可选两个单价变量，不填则每天 200 次封顶），并把 #83 删掉的隐私政策「AI 追问」条款加回来。
-- [ ] 错题本筛选后「开始复习」仍复习全部错题（#78），确认是否要按题型复习。
+- [x] 错题本筛选后「开始复习」支持由用户选择只复习当前筛选题型或复习全部错题。
 - [x] 主目录 `gokaku` 的 103 个未提交文件已过时（已无损归档到本地分支 `archive/root-wip-20261211`，主目录已切回最新 `main`）。
 - [ ] 在 Stripe Dashboard 提交身份与网站审核材料后切入 Live 支付密钥并写入 Vercel Production。
 - [ ] 在 Supabase 后台轮换旧的 service role key。

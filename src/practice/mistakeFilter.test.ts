@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { matchesType, mistakeTypes, mistakesHref, parseMistakeType } from "./mistakeFilter.ts";
+import { matchesType, mistakeTypes, mistakesHref, parseMistakeType, reviewHref } from "./mistakeFilter.ts";
 
 describe("parseMistakeType", () => {
   it("accepts a known level and section", () => {
@@ -43,5 +43,14 @@ describe("mistakesHref", () => {
     const url = new URL(mistakesHref({ level: "n2", section: "REA" }), "https://x.test");
     expect(parseMistakeType(url.searchParams.get("level") ?? undefined, url.searchParams.get("section") ?? undefined)).toEqual({ level: "n2", section: "REA" });
     expect(mistakesHref(null)).toBe("/mistakes");
+  });
+});
+
+describe("reviewHref", () => {
+  it("builds filtered and unfiltered review links", () => {
+    const url = new URL(reviewHref({ level: "n3", section: "VOC" }), "https://x.test");
+    expect(url.pathname).toBe("/mistakes/review");
+    expect(parseMistakeType(url.searchParams.get("level") ?? undefined, url.searchParams.get("section") ?? undefined)).toEqual({ level: "n3", section: "VOC" });
+    expect(reviewHref(null)).toBe("/mistakes/review");
   });
 });

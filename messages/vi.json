@@ -253,7 +253,9 @@
     "back": "Quay lại ôn tập",
     "filterAll": "Tất cả",
     "filterLabel": "Lọc theo dạng câu hỏi",
-    "filterEmpty": "Không có câu sai ở dạng này. Hãy chọn dạng khác hoặc xem tất cả."
+    "filterEmpty": "Không có câu sai ở dạng này. Hãy chọn dạng khác hoặc xem tất cả.",
+    "startFilteredReview": "Ôn riêng dạng này ({count})",
+    "startAllReview": "Ôn tất cả ({count})"
   },
   "account": {
     "loginTitle": "Đăng nhập gokaku",

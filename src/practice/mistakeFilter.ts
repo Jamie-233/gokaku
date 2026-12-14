@@ -28,3 +28,7 @@ export function matchesType(item: TaggedItem, type: MistakeType | null): boolean
 export function mistakesHref(type: MistakeType | null): string {
   return type ? `/mistakes?level=${type.level}&section=${type.section}` : "/mistakes";
 }
+
+export function reviewHref(type: MistakeType | null): string {
+  return type ? `/mistakes/review?level=${type.level}&section=${type.section}` : "/mistakes/review";
+}
