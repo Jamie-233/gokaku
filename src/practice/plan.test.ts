@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dailyTarget, daysUntil, isValidPlanDate, newerPlan, parsePlan, planStatus, solvedForPlan, type StudyPlan } from "./plan";
+import { dailyTarget, daysUntil, isValidPlanDate, mergePlan, parsePlan, planStatus, solvedForPlan, type StudyPlan } from "./plan";
 import { emptyProgress, parseProgress } from "./progress";
 
 const now = Date.parse("2026-12-14T03:00:00Z");
@@ -76,18 +76,21 @@ describe("parsePlan", () => {
   });
 });
 
-describe("newerPlan", () => {
-  const older: StudyPlan = { exam: "jlpt", level: "n3", examDate: "2027-07-05", createdAt: 1_000 };
-  const newer: StudyPlan = { exam: "jlpt", level: "n2", examDate: "2027-12-06", createdAt: 2_000 };
+describe("mergePlan", () => {
+  const local = plan("2027-07-05");
 
-  it("keeps whichever side has a plan", () => {
-    expect(newerPlan(null, older)).toBe(older);
-    expect(newerPlan(older, null)).toBe(older);
-    expect(newerPlan(null, null)).toBeNull();
+  it("pushes unsynced local changes, including a deletion", () => {
+    expect(mergePlan(local, true, { plan: null })).toBe("push");
+    expect(mergePlan(null, true, { plan: local })).toBe("push");
   });
 
-  it("prefers the most recently saved plan", () => {
-    expect(newerPlan(older, newer)).toBe(newer);
-    expect(newerPlan(newer, older)).toBe(newer);
+  it("follows the cloud once it holds a plan or a deletion", () => {
+    expect(mergePlan(local, false, { plan: null })).toBe("pull");
+    expect(mergePlan(null, false, { plan: local })).toBe("pull");
+  });
+
+  it("uploads a local plan only when the account never had one", () => {
+    expect(mergePlan(local, false, null)).toBe("push");
+    expect(mergePlan(null, false, null)).toBe("keep");
   });
 });

@@ -42,6 +42,7 @@ export type Progress = {
   solved: Record<string, true>;
   stamps: Record<string, true>;
   plan: StudyPlan | null;
+  planDirty: boolean;
 };
 
 export type AnsweredQuestion = {
@@ -52,7 +53,7 @@ export type AnsweredQuestion = {
   snapshot: QuestionSnapshot;
 };
 
-export const emptyProgress: Progress = { version: 1, reviews: {}, days: {}, xp: 0, goal: null, solved: {}, stamps: {}, plan: null };
+export const emptyProgress: Progress = { version: 1, reviews: {}, days: {}, xp: 0, goal: null, solved: {}, stamps: {}, plan: null, planDirty: false };
 
 export function jstDay(now: number): string {
   return new Date(now + JST_OFFSET).toISOString().slice(0, 10);
@@ -142,5 +143,6 @@ export function parseProgress(raw: unknown): Progress {
     solved: isRecord(candidate.solved) ? candidate.solved : {},
     stamps: isRecord(candidate.stamps) ? candidate.stamps : {},
     plan: parsePlan(candidate.plan),
+    planDirty: candidate.planDirty === true,
   };
 }
