@@ -1,5 +1,6 @@
 import { LEVELS, type Level, type Section } from "../domain/jlpt.ts";
 import type { LanguageCode } from "../i18n/languages.ts";
+import { parsePlan, type StudyPlan } from "./plan.ts";
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
@@ -40,6 +41,7 @@ export type Progress = {
   goal: Level | null;
   solved: Record<string, true>;
   stamps: Record<string, true>;
+  plan: StudyPlan | null;
 };
 
 export type AnsweredQuestion = {
@@ -50,7 +52,7 @@ export type AnsweredQuestion = {
   snapshot: QuestionSnapshot;
 };
 
-export const emptyProgress: Progress = { version: 1, reviews: {}, days: {}, xp: 0, goal: null, solved: {}, stamps: {} };
+export const emptyProgress: Progress = { version: 1, reviews: {}, days: {}, xp: 0, goal: null, solved: {}, stamps: {}, plan: null };
 
 export function jstDay(now: number): string {
   return new Date(now + JST_OFFSET).toISOString().slice(0, 10);
@@ -139,5 +141,6 @@ export function parseProgress(raw: unknown): Progress {
     goal: typeof goal === "string" && (LEVELS as readonly string[]).includes(goal) ? (goal as Level) : null,
     solved: isRecord(candidate.solved) ? candidate.solved : {},
     stamps: isRecord(candidate.stamps) ? candidate.stamps : {},
+    plan: parsePlan(candidate.plan),
   };
 }

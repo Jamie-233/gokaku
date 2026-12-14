@@ -278,7 +278,8 @@
     "goal": "今日目标",
     "streak": "连续天数",
     "due": "待复习",
-    "night": "日本已经是深夜了。先睡觉，明天再复习。"
+    "night": "日本已经是深夜了。先睡觉，明天再复习。",
+    "planGoal": "{days, plural, =0 {考试当天} other {距考试 # 天}} · 今日目标 {target} 题"
   },
   "eggs": {
     "sakura": "你发现了樱花！",
@@ -1227,5 +1228,19 @@
     "practiceLink": "练习 {level}",
     "source": "来源：{title}",
     "estimateNote": "官方分数为尺度得分。本站模拟考试的分数按各得分项目的正确率折算，属于推定分。"
+  },
+  "plan": {
+    "title": "我的考试",
+    "prompt": "设定考试日期，获取每日目标",
+    "set": "设定我的考试",
+    "edit": "修改考试",
+    "level": "级别",
+    "examDate": "考试日期（JST）",
+    "hint": "每日目标 = 尚未做对的题数分摊到剩余天数，最后 7 天留作复习。",
+    "save": "保存",
+    "cancel": "取消",
+    "remove": "删除计划",
+    "examLabel": "JLPT {level}",
+    "ended": "考试日期已过，请设定下一次考试。"
   }
 }

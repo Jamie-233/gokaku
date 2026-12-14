@@ -278,7 +278,8 @@
     "goal": "Today's goal",
     "streak": "Day streak",
     "due": "To review",
-    "night": "It's late in Japan. Sleep now and review tomorrow."
+    "night": "It's late in Japan. Sleep now and review tomorrow.",
+    "planGoal": "{days, plural, =0 {Exam day} one {# day to go} other {# days to go}} · {target} today"
   },
   "eggs": {
     "sakura": "You found the cherry blossoms!",
@@ -1227,5 +1228,19 @@
     "practiceLink": "Practice {level}",
     "source": "Source: {title}",
     "estimateNote": "Official scores are scaled scores. Mock exam scores here are estimates from the share of correct answers in each section."
+  },
+  "plan": {
+    "title": "My exam",
+    "prompt": "Set your exam date to get a daily target",
+    "set": "Set my exam",
+    "edit": "Change my exam",
+    "level": "Level",
+    "examDate": "Exam date (JST)",
+    "hint": "Your daily target spreads the questions you have not solved over the days left, keeping the last 7 days for review.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "remove": "Remove plan",
+    "examLabel": "JLPT {level}",
+    "ended": "Your exam date has passed. Set your next one."
   }
 }
