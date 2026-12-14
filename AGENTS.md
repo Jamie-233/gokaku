@@ -104,6 +104,15 @@
 - 以仓库所有者本人的身份提交，不要用 agent 自己的作者信息。
 - 不要直接推到 `main`：开分支 → 提 PR → CI 通过后合并。
 
+## 多 Agent 协作
+- 子 Agent 同时定义在 `.claude/agents/`（Claude Code）和 `.codex/agents/`（Codex），同名 Agent 的职责说明逐字一致，修改时两边同步：
+  - `explorer`：只读调研，不改文件、不动 git。规划改动前用 `gh pr list --state open --json number,headRefName,files` 查开放 PR 是否改到同一文件，只返回文件路径、行号范围和冲突风险。
+  - `reviewer`：只读审查，对比 `origin/main` 按严重度列出缺陷，重点核查 RLS 与 `hasAccess()`、答案不提前下发、`entitlements` 仅 service role 可写、零注释、四种语言 key 一致、三套主题的语义变量和 375px 移动端、热点文件改动、单测和 PGlite 测试覆盖。
+  - `content-editor`：只改 `content/` 下的题库 CSV、`passages.csv`（含作为 TTS 脚本的 `transcript`）和 `mocks.csv`，不改前端和 migration；完成前必须通过 `pnpm validate:content --base origin/main` 和 `pnpm build:mocks --check`。
+- 并行任务各用独立的 worktree 和分支。`.worktreeinclude` 列出新 worktree 需要复制的未跟踪文件（`.env.local`）。
+- 热点共享文件 `messages/*.json`、`AGENTS.md`、`tests/db/rls.test.ts`：开工前确认没有开放 PR 在改；只做必要的最小改动；提交前用 `git merge-tree --write-tree origin/main HEAD` 确认与 `main` 无冲突。
+- migration 文件名的时间戳必须晚于 `main` 上最新的 migration，且不能与开放 PR 中的 migration 重复。合并前 `main` 新增了 migration 时，把本分支的 migration 改名排到最后再合并：`supabase db push` 不会应用排在已上线版本之前的 migration，重复的版本号会导致生产迁移失败。
+
 ## 自动化部署（CI/CD）
 - **Vercel 绑定 GitHub 仓库**：
   - 推送到 `main` → 自动部署到生产环境（gokaku.me）
