@@ -1,4 +1,5 @@
 import { parseContentId, type ExamId } from "../domain/exams.ts";
+import { toeicPartOfQuestionType, toeicPartSlug, type ToeicPartNumber } from "../domain/toeic.ts";
 import type { ReviewItem } from "./progress.ts";
 
 export const WEAK_SPOT_WINDOW_DAYS = 30;
@@ -6,7 +7,7 @@ export const WEAK_SPOT_MIN_ATTEMPTS = 10;
 export const WEAK_SPOT_MARGIN = 10;
 export const WEAK_SPOT_LIMIT = 3;
 
-export type QuestionType = { exam: ExamId; level: string; section: string };
+export type QuestionType = { exam: ExamId; level: string; section: string; part?: ToeicPartNumber };
 
 export type TypeTally = QuestionType & { attempts: number; correct: number };
 
@@ -14,16 +15,18 @@ export type WeakSpot = QuestionType & { attempts: number; accuracy: number | nul
 
 export type WeakSpotsView = { spots: WeakSpot[]; locked: boolean };
 
-export function typeKey({ exam, level, section }: QuestionType): string {
-  return `${exam}:${level}:${section}`;
+export function typeKey({ exam, level, section, part }: QuestionType): string {
+  return part === undefined ? `${exam}:${level}:${section}` : `${exam}:${level}:${section}:part-${part}`;
 }
 
-export function tallyAttempts(rows: readonly { questionId: string; correct: boolean }[]): TypeTally[] {
+export function tallyAttempts(rows: readonly { questionId: string; correct: boolean; questionType?: string | null }[]): TypeTally[] {
   const tallies = new Map<string, TypeTally>();
   for (const row of rows) {
     const id = parseContentId(row.questionId);
     if (!id || id.kind !== "question" || !id.section) continue;
-    const type = { exam: id.exam, level: id.level, section: id.section };
+    const part = id.exam === "toeic" && row.questionType ? toeicPartOfQuestionType(row.questionType) : null;
+    const type: QuestionType =
+      part === null ? { exam: id.exam, level: id.level, section: id.section } : { exam: id.exam, level: id.level, section: id.section, part };
     const key = typeKey(type);
     const tally = tallies.get(key) ?? { ...type, attempts: 0, correct: 0 };
     tally.attempts += 1;
@@ -39,7 +42,14 @@ export function pickWeakSpots(tallies: readonly TypeTally[]): WeakSpot[] {
   const overall = (tallies.reduce((sum, row) => sum + row.correct, 0) / attempts) * 100;
   return tallies
     .filter((row) => row.attempts >= WEAK_SPOT_MIN_ATTEMPTS)
-    .map((row) => ({ exam: row.exam, level: row.level, section: row.section, attempts: row.attempts, accuracy: (row.correct / row.attempts) * 100 }))
+    .map((row) => ({
+      exam: row.exam,
+      level: row.level,
+      section: row.section,
+      ...(row.part === undefined ? {} : { part: row.part }),
+      attempts: row.attempts,
+      accuracy: (row.correct / row.attempts) * 100,
+    }))
     .filter((row) => row.accuracy <= overall - WEAK_SPOT_MARGIN)
     .sort((a, b) => a.accuracy - b.accuracy || typeKey(a).localeCompare(typeKey(b)))
     .slice(0, WEAK_SPOT_LIMIT)
@@ -69,6 +79,7 @@ export function localWeakSpot(reviews: readonly Pick<ReviewItem, "level" | "sect
   return [...tallies.values()].sort((a, b) => b.misses - a.misses || typeKey(a).localeCompare(typeKey(b)))[0] ?? null;
 }
 
-export function practiceHref({ exam, level, section }: QuestionType): string {
+export function practiceHref({ exam, level, section, part }: QuestionType): string {
+  if (exam === "toeic") return part === undefined ? "/toeic" : `/toeic/practice/${toeicPartSlug(part)}`;
   return `/${exam}/${level}/practice/${section.toLowerCase()}`;
 }

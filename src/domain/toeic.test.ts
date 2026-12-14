@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { hidesTextBeforeAnswer } from "../content/questionTypes.ts";
 import { EXAMS, examOfQuestion } from "./exams.ts";
 import { nextToeicPart, parseToeicPartSlug, toeicBlankMarker, toeicPartCount, toeicPartSlug } from "./toeic.ts";
+import { weakestToeicPart } from "./toeicScore.ts";
 
 describe("TOEIC parts", () => {
   it("round-trips part slugs and rejects anything else", () => {
@@ -48,5 +49,22 @@ describe("TOEIC Part 6 blanks", () => {
   it("ignores other question types and stems without a blank", () => {
     expect(toeicBlankMarker({ questionType: "toeic_single_passages", stem: "What is [1] about?" })).toBeNull();
     expect(toeicBlankMarker({ questionType: "toeic_text_completion", stem: "Choose the best sentence." })).toBeNull();
+  });
+});
+
+describe("weakestToeicPart", () => {
+  it("picks the lowest accuracy part and breaks ties by lower part number", () => {
+    expect(
+      weakestToeicPart([
+        { part: 2, correct: 4, total: 5 },
+        { part: 5, correct: 1, total: 2 },
+        { part: 7, correct: 2, total: 4 },
+      ]),
+    ).toBe(5);
+  });
+
+  it("returns null when empty or every part is perfect", () => {
+    expect(weakestToeicPart([])).toBeNull();
+    expect(weakestToeicPart([{ part: 5, correct: 10, total: 10 }])).toBeNull();
   });
 });

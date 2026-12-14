@@ -39,3 +39,10 @@ export function toeicPartBreakdown(
   });
   return visible ? { kind: "full", rows } : { kind: "teaser", typeCount: rows.length };
 }
+
+export function weakestToeicPart(rows: readonly ToeicPartAccuracy[]): ToeicPartNumber | null {
+  const candidates = rows.filter((row) => row.total > 0 && row.correct < row.total);
+  if (candidates.length === 0) return null;
+  candidates.sort((a, b) => a.correct / a.total - b.correct / b.total || a.part - b.part);
+  return candidates[0].part;
+}

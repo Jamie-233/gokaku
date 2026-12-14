@@ -55,7 +55,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   }
 
   return (
-    <div className="flex flex-col gap-12">
+    <div className={showPicker ? "flex flex-col gap-8 sm:gap-10" : "flex flex-col gap-12"}>
       <JsonLd
         data={{
           "@type": "WebSite",

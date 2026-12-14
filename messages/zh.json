@@ -1095,8 +1095,8 @@
         "description": "一次解锁 gokaku.me 当前已上线的全部考试题库和多语解析。",
         "freeItem1": "全部练习题及解析",
         "freeItem2": "复活道场，复习做错的题",
-        "freeItem3": "每个级别第 1 套模拟考试（学习模式，无需登录）",
-        "freeItem4": "登录后每个级别 1 次实战模式",
+        "freeItem3": "每门已上线考试第 1 套模拟考试（学习模式，无需登录）",
+        "freeItem4": "登录后每门考试（分级别考试为每个级别）1 次实战模式",
         "monthlyFeature1": "解锁所有已上线考试的题库",
         "monthlyFeature2": "不限次实战模式与按题型的弱项分析",
         "annualTagline": "同时准备多门考试最划算",
@@ -1172,7 +1172,8 @@
         "backToHub": "返回 TOEIC",
         "partsTitle": "各 Part 正确率",
         "partsBody": "点击某个 Part 即可练习。",
-        "partsLockedBody": "这套模拟考试包含 {count} 个 Part。开通 TOEIC 通行证即可查看各 Part 正确率，并直接练习薄弱 Part。"
+        "partsLockedBody": "这套模拟考试包含 {count} 个 Part。开通 TOEIC 通行证即可查看各 Part 正确率，并直接练习薄弱 Part。",
+        "practicePart": "练这个 Part"
       }
     },
     "questionMap": "题号卡",

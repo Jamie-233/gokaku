@@ -15,6 +15,21 @@ describe("tallyAttempts", () => {
     ];
     expect(tallyAttempts(rows)).toEqual([tally("VOC", 2, 1), tally("LIS", 1, 1, "n5")]);
   });
+
+  it("groups TOEIC attempts by Part when questionType is present", () => {
+    const rows = [
+      { questionId: "TOEIC-REA-0001", correct: false, questionType: "toeic_incomplete_sentences" },
+      { questionId: "TOEIC-REA-0002", correct: true, questionType: "toeic_incomplete_sentences" },
+      { questionId: "TOEIC-REA-0081", correct: false, questionType: "toeic_single_passages" },
+      { questionId: "TOEIC-REA-0095", correct: true, questionType: "toeic_multiple_passages" },
+      { questionId: "TOEIC-LIS-0001", correct: false, questionType: null },
+    ];
+    expect(tallyAttempts(rows)).toEqual([
+      { exam: "toeic", level: "all", section: "REA", part: 5, attempts: 2, correct: 1 },
+      { exam: "toeic", level: "all", section: "REA", part: 7, attempts: 2, correct: 1 },
+      { exam: "toeic", level: "all", section: "LIS", attempts: 1, correct: 0 },
+    ]);
+  });
 });
 
 describe("pickWeakSpots", () => {
@@ -93,7 +108,9 @@ describe("localWeakSpot", () => {
 });
 
 describe("practiceHref", () => {
-  it("links to the section practice page", () => {
+  it("links to the section practice page for JLPT and Part page for TOEIC", () => {
     expect(practiceHref({ exam: "jlpt", level: "n3", section: "REA" })).toBe("/jlpt/n3/practice/rea");
+    expect(practiceHref({ exam: "toeic", level: "all", section: "REA", part: 5 })).toBe("/toeic/practice/part-5");
+    expect(practiceHref({ exam: "toeic", level: "all", section: "LIS" })).toBe("/toeic");
   });
 });
