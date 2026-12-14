@@ -1,5 +1,5 @@
 import type { Content, ContentError, ContentSnapshot } from "./model.ts";
-import { jlptContent, loadContent } from "./model.ts";
+import { loadContent } from "./model.ts";
 import { audioObjectKey, parseAudioId } from "../audio/keys.ts";
 import { listeningSegments, listeningStyle, readingSegments } from "../audio/script.ts";
 import { EXAM_BLUEPRINT } from "./examBlueprint.ts";
@@ -173,7 +173,7 @@ export function validateContent(
 ): { content: Content; errors: ContentError[] } {
   const { content, errors } = loadContent(snapshot);
   if (errors.length > 0) return { content, errors };
-  const allErrors = [...crossCheck(content), ...(blueprint === null ? [] : checkMockComposition(jlptContent(content), blueprint))];
+  const allErrors = [...crossCheck(content), ...(blueprint === null ? [] : checkMockComposition(content, blueprint))];
   if (baseSnapshot) {
     allErrors.push(...baseCheck(content, loadContent(baseSnapshot).content));
   }

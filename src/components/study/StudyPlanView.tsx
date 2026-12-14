@@ -1,0 +1,293 @@
+"use client";
+
+import { ArrowRight, BookOpen, Calendar, Clock, Compass, GraduationCap, Sparkles, Target } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useMemo, useState } from "react";
+import type { Level } from "@/domain/jlpt";
+import { Link } from "@/i18n/navigation";
+import type { StudyStatus } from "@/study/model";
+import { computeDailyStudyPlan, DAILY_MINUTE_OPTIONS, jstTodayIso, type DailyMinutes } from "@/study/plan";
+import { buildSrsQueue } from "@/study/srs";
+import { useStudyProgress } from "@/study/useStudyProgress";
+import { useDiagnosticResult, useStudyPlanSettings, useStudySrs } from "@/study/useStudySrs";
+
+type StudyPlanViewProps = {
+  level: Level;
+  vocabIds: string[];
+  grammarIds: string[];
+  initialVocabProgress: Record<string, StudyStatus>;
+  initialGrammarProgress: Record<string, StudyStatus>;
+  signedIn: boolean;
+};
+
+export function StudyPlanView({
+  level,
+  vocabIds,
+  grammarIds,
+  initialVocabProgress,
+  initialGrammarProgress,
+  signedIn,
+}: StudyPlanViewProps) {
+  const t = useTranslations("studyLoop");
+  const sectionT = useTranslations("sections");
+  const [settings, updateSettings] = useStudyPlanSettings(level);
+  const [vocabProgress] = useStudyProgress("vocab", initialVocabProgress, signedIn);
+  const [grammarProgress] = useStudyProgress("grammar", initialGrammarProgress, signedIn);
+  const [vocabSrs] = useStudySrs("vocab", signedIn);
+  const [grammarSrs] = useStudySrs("grammar", signedIn);
+  const [diagnostic] = useDiagnosticResult(level);
+
+  const [nowMs] = useState(() => Date.now());
+  const todayIso = useMemo(() => jstTodayIso(new Date(nowMs)), [nowMs]);
+
+  const vocabEntries = useMemo(() => vocabIds.map((id) => ({ id })), [vocabIds]);
+  const grammarEntries = useMemo(() => grammarIds.map((id) => ({ id })), [grammarIds]);
+
+  const vocabMastered = vocabIds.filter((id) => vocabProgress[id] === "mastered").length;
+  const grammarMastered = grammarIds.filter((id) => grammarProgress[id] === "mastered").length;
+
+  const vocabDue = useMemo(
+    () => buildSrsQueue(vocabEntries, vocabSrs, vocabProgress, nowMs).due.length,
+    [vocabEntries, vocabSrs, vocabProgress, nowMs],
+  );
+  const grammarDue = useMemo(
+    () => buildSrsQueue(grammarEntries, grammarSrs, grammarProgress, nowMs).due.length,
+    [grammarEntries, grammarSrs, grammarProgress, nowMs],
+  );
+
+  const plan = useMemo(
+    () =>
+      computeDailyStudyPlan({
+        targetDate: settings.targetDate,
+        dailyMinutes: settings.dailyMinutes,
+        todayIso,
+        vocabTotal: vocabIds.length,
+        vocabMastered,
+        vocabDue,
+        grammarTotal: grammarIds.length,
+        grammarMastered,
+        grammarDue,
+      }),
+    [
+      settings.targetDate,
+      settings.dailyMinutes,
+      todayIso,
+      vocabIds.length,
+      vocabMastered,
+      vocabDue,
+      grammarIds.length,
+      grammarMastered,
+      grammarDue,
+    ],
+  );
+
+  const vocabPercent = vocabIds.length > 0 ? Math.round((vocabMastered / vocabIds.length) * 100) : 0;
+  const grammarPercent = grammarIds.length > 0 ? Math.round((grammarMastered / grammarIds.length) * 100) : 0;
+  const levelUpper = level.toUpperCase();
+  const focusSection = diagnostic?.weakestSection ?? "VOC";
+  const focusSectionName = sectionT(`${focusSection}.name`);
+
+  return (
+    <div className="flex flex-col gap-5">
+      <section className="card flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-500/15 text-brand-500">
+            <Compass className="size-5" aria-hidden />
+          </span>
+          <div>
+            <h2 className="text-base font-extrabold">{t("planDiagBannerTitle")}</h2>
+            <p className="mt-0.5 text-xs font-semibold text-[var(--text-secondary)]">
+              {diagnostic
+                ? t("planDiagBannerDone", {
+                    accuracy: diagnostic.accuracy,
+                    section: focusSectionName,
+                  })
+                : t("planDiagBannerEmpty", { level: levelUpper })}
+            </p>
+          </div>
+        </div>
+        <Link
+          href={`/jlpt/${level}/diagnostic`}
+          className="pressable pop inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand-500 px-4 text-xs font-extrabold text-white"
+        >
+          {diagnostic ? t("diagRetakeCta") : t("planDiagBannerCta")}
+          <ArrowRight className="size-3.5" aria-hidden />
+        </Link>
+      </section>
+
+      <section className="card flex flex-col gap-4 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <span className="grid size-10 place-items-center rounded-xl bg-brand-500/15 text-brand-500">
+              <Target className="size-5" aria-hidden />
+            </span>
+            <div>
+              <h2 className="text-base font-extrabold">{t("planSettingsTitle")}</h2>
+              <p className="text-xs text-[var(--text-secondary)]">{t("planJstNote")}</p>
+            </div>
+          </div>
+          <span className="rounded-full border border-brand-500/30 bg-brand-500/15 px-3 py-1 text-xs font-extrabold tabular-nums text-brand-500">
+            {t("planDaysLeft", { days: plan.daysRemaining })}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <label className="flex flex-col gap-1.5">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--text-secondary)]">
+              <Calendar className="size-3.5" aria-hidden />
+              {t("planTargetDateLabel")}
+            </span>
+            <input
+              type="date"
+              min={todayIso}
+              value={settings.targetDate}
+              onChange={(event) => {
+                if (event.target.value) updateSettings({ targetDate: event.target.value });
+              }}
+              className="h-11 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3.5 text-sm font-bold text-[var(--text-primary)] outline-none focus:border-brand-500"
+            />
+          </label>
+
+          <div className="flex flex-col gap-1.5">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--text-secondary)]">
+              <Clock className="size-3.5" aria-hidden />
+              {t("planDailyMinutesLabel")}
+            </span>
+            <div className="grid grid-cols-4 gap-2">
+              {DAILY_MINUTE_OPTIONS.map((minutes: DailyMinutes) => (
+                <button
+                  key={minutes}
+                  type="button"
+                  onClick={() => updateSettings({ dailyMinutes: minutes })}
+                  className={`pressable h-11 rounded-xl border text-xs font-extrabold tabular-nums ${
+                    settings.dailyMinutes === minutes
+                      ? "border-brand-500 bg-brand-500 text-white"
+                      : "border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-secondary)]"
+                  }`}
+                >
+                  {t("planMinutesOption", { minutes })}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="card flex flex-col gap-4 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-extrabold">{t("planTodayTitle", { level: levelUpper })}</h2>
+          {plan.estimatedDaysToFinishDecks > 0 && (
+            <span className="text-xs font-bold text-[var(--text-muted)]">
+              {t("planPaceEstimate", { days: plan.estimatedDaysToFinishDecks })}
+            </span>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <Link
+            href={`/jlpt/${level}/vocab?mode=review`}
+            className="pressable flex items-center justify-between gap-3 rounded-2xl border border-brand-500/40 bg-brand-500/10 p-4"
+          >
+            <div className="flex items-start gap-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-500 text-white">
+                <Sparkles className="size-5" aria-hidden />
+              </span>
+              <div>
+                <p className="text-sm font-extrabold text-[var(--text-primary)]">{t("taskSrsTitle")}</p>
+                <p className="mt-0.5 text-xs font-semibold text-[var(--text-secondary)]">
+                  {plan.reviewTarget > 0
+                    ? t("taskSrsDueDesc", { count: plan.reviewTarget })
+                    : t("taskSrsClearDesc")}
+                </p>
+              </div>
+            </div>
+            <ArrowRight className="size-4 shrink-0 text-brand-500" aria-hidden />
+          </Link>
+
+          <Link
+            href={`/jlpt/${level}/vocab?mode=quiz`}
+            className="pressable flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-4 hover:border-brand-500"
+          >
+            <div className="flex items-start gap-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] text-brand-500">
+                <BookOpen className="size-5" aria-hidden />
+              </span>
+              <div>
+                <p className="text-sm font-extrabold text-[var(--text-primary)]">{t("taskVocabTitle")}</p>
+                <p className="mt-0.5 text-xs font-semibold text-[var(--text-secondary)]">
+                  {t("taskVocabDesc", { count: plan.newVocabTarget })}
+                </p>
+              </div>
+            </div>
+            <ArrowRight className="size-4 shrink-0 text-[var(--text-muted)]" aria-hidden />
+          </Link>
+
+          <Link
+            href={`/jlpt/${level}/grammar?mode=quiz`}
+            className="pressable flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-4 hover:border-brand-500"
+          >
+            <div className="flex items-start gap-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] text-brand-500">
+                <GraduationCap className="size-5" aria-hidden />
+              </span>
+              <div>
+                <p className="text-sm font-extrabold text-[var(--text-primary)]">{t("taskGrammarTitle")}</p>
+                <p className="mt-0.5 text-xs font-semibold text-[var(--text-secondary)]">
+                  {t("taskGrammarDesc", { count: plan.newGrammarTarget })}
+                </p>
+              </div>
+            </div>
+            <ArrowRight className="size-4 shrink-0 text-[var(--text-muted)]" aria-hidden />
+          </Link>
+
+          <Link
+            href={`/jlpt/${level}/practice/${focusSection.toLowerCase()}`}
+            className="pressable flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-4 hover:border-brand-500"
+          >
+            <div className="flex items-start gap-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] text-brand-500">
+                <Target className="size-5" aria-hidden />
+              </span>
+              <div>
+                <p className="text-sm font-extrabold text-[var(--text-primary)]">
+                  {diagnostic
+                    ? t("taskPracticeFocusTitle", { section: focusSectionName })
+                    : t("taskPracticeTitle")}
+                </p>
+                <p className="mt-0.5 text-xs font-semibold text-[var(--text-secondary)]">
+                  {t("taskPracticeDesc", { count: plan.practiceQuestionsTarget })}
+                </p>
+              </div>
+            </div>
+            <ArrowRight className="size-4 shrink-0 text-[var(--text-muted)]" aria-hidden />
+          </Link>
+        </div>
+      </section>
+
+      <section className="card grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between text-xs font-bold">
+            <span>{t("planVocabMastery")}</span>
+            <span className="tabular-nums text-[var(--text-muted)]">
+              {vocabMastered} / {vocabIds.length} ({vocabPercent}%)
+            </span>
+          </div>
+          <div className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--surface-subtle)]">
+            <div className="h-full rounded-full bg-brand-500" style={{ width: `${vocabPercent}%` }} />
+          </div>
+        </div>
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between text-xs font-bold">
+            <span>{t("planGrammarMastery")}</span>
+            <span className="tabular-nums text-[var(--text-muted)]">
+              {grammarMastered} / {grammarIds.length} ({grammarPercent}%)
+            </span>
+          </div>
+          <div className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--surface-subtle)]">
+            <div className="h-full rounded-full bg-success-500" style={{ width: `${grammarPercent}%` }} />
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

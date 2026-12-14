@@ -1,10 +1,9 @@
-import type { Level, Section } from "@/domain/jlpt";
 import type { LanguageCode } from "@/i18n/languages";
 
 export type SessionQuestion = {
   id: string;
-  level: Level;
-  section: Section;
+  level: string;
+  section: string;
   questionType?: string;
   stem: string;
   choices: string[];

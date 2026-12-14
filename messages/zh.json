@@ -39,6 +39,21 @@
     "tryNow": "先试 1 道题",
     "replay": "重播动画"
   },
+  "examPicker": {
+    "title": "选择你的考试",
+    "live": "已上线",
+    "soon": "即将上线",
+    "selected": "当前考试",
+    "questionCount": "{count, number} 道题",
+    "sellingPoint": "原创题目，附解析",
+    "previewCta": "试用预览版",
+    "format": {
+      "jlpt": "N5～N1 共 5 个级别 · 语言知识、阅读、听力",
+      "toeic": "听力约 45 分钟 100 题 · 阅读 75 分钟 100 题",
+      "itpassport": "120 分钟，100 道四选一",
+      "eiken": "3 级到 1 级共 6 个级别 · 一次：阅读、写作、听力 · 二次：面试"
+    }
+  },
   "stages": {
     "beginner": "初级",
     "intermediate": "中级",
@@ -87,7 +102,9 @@
       "languageReading": "语言知识与阅读",
       "vocabulary": "语言知识：文字词汇",
       "grammarReading": "语言知识：语法与阅读",
-      "listening": "听力"
+      "listening": "听力",
+      "toeicListening": "听力",
+      "toeicReading": "阅读"
     },
     "questionCount": "{count} 题",
     "comingSoon": "即将上线",
@@ -162,8 +179,20 @@
       "summary_listening": "概要理解",
       "verbal_expression": "发话表现",
       "quick_response": "即时应答",
-      "integrated_listening": "综合理解"
-    }
+      "integrated_listening": "综合理解",
+      "toeic_photographs": "Part 1 照片描述",
+      "toeic_question_response": "Part 2 应答问题",
+      "toeic_conversations": "Part 3 简短对话",
+      "toeic_talks": "Part 4 简短独白",
+      "toeic_incomplete_sentences": "Part 5 句子填空",
+      "toeic_text_completion": "Part 6 段落填空",
+      "toeic_single_passages": "Part 7 单篇阅读",
+      "toeic_multiple_passages": "Part 7 多篇阅读",
+      "itpassport_strategy": "战略类",
+      "itpassport_management": "管理类",
+      "itpassport_technology": "技术类"
+    },
+    "blindHint": "请先听音频再选择答案，英文原文会在作答后显示。"
   },
   "cheers": {
     "correct": [
@@ -257,7 +286,6 @@
       "freeBody": "练习题、解析、复活道场和第 1 套模拟考试免费。通行证再加上第 2、3 套模拟考试、不限次实战模式和按题型的弱项分析。",
       "active": "已开通会员",
       "lifetime": "终身通行证",
-      "lifetimeBody": "永久使用 JLPT 全级别和全部题库。",
       "renewsAt": "有效期至 {date} JST",
       "scopeAll": "全站通行证",
       "scopeLevel": "{exam} {level} 通行证",
@@ -271,7 +299,8 @@
         "toeic": "TOEIC",
         "itpassport": "IT Passport",
         "eiken": "英検"
-      }
+      },
+      "lifetimeBody": "永久使用 JLPT 全级别和全部题库。"
     }
   },
   "daily": {
@@ -784,6 +813,14 @@
           "title": "数据存储和服务商",
           "body": "你的数据存放在我们使用的云服务上，通过加密连接传输。其他用户看不到你的数据。为了运营网站，管理员能看到你的邮箱、登录方式和购买记录。"
         },
+        "reminders": {
+          "title": "学习提醒邮件",
+          "body": "提醒邮件默认关闭，只有你在账户页开启后才会发送。开启后，我们会使用你的账户邮箱和学习计划（考试、级别、考试日期、时区和你选择的时间），以及你当天的练习量，从 study@gokaku.me 每天最多发送一封提醒。邮件通过邮件服务商 Resend 发送。\n\n你可以随时通过每封邮件中的一键退订链接或账户页的提醒开关停止接收。提醒设置随学习计划保存，直到你删除学习计划或账户。"
+        },
+        "aiFollowup": {
+          "title": "AI 追问",
+          "body": "当你就解析提出追问时，我们会保存你的问题、AI 的回答和使用的 token 数。问题和回答的文本在 90 天后删除，token 数会保留，用于计算使用额度。\n\n为生成回答，你的问题、你此前就同一道题的提问和回答，以及这道题和它的解析，会通过 OpenAI 兼容接口发送给我们选择的第三方 AI 服务商。请不要在问题中输入个人信息。"
+        },
         "cookies": {
           "title": "Cookie",
           "body": "我们使用网站运行所必需的 Cookie，用来保持登录状态和记住界面语言；另外有一个 Cookie 记录你第一次是从哪里来的（例如点了哪个链接）以及所在国家/地区，用来了解学习者来自哪些渠道，其中不含任何身份标识。我们不使用广告 Cookie。"
@@ -910,17 +947,11 @@
     }
   },
   "pricing": {
-    "eyebrow": "JLPT 通行证",
-    "title": "一张通行证，练遍 JLPT 全级别",
-    "description": "全部练习题、解析和复活道场都免费。通行证再加上第 2、3 套模拟考试、不限次实战模式和按题型的弱项分析。",
     "freeTitle": "无需通行证，免费使用",
-    "freeItem1": "全部练习题及解析",
-    "freeItem2": "复活道场，复习做错的题",
-    "freeItem3": "每个级别第 1 套模拟考试（学习模式，无需登录）",
-    "freeItem4": "登录后每个级别 1 次实战模式",
     "badgePopular": "最推荐",
     "badgeEarlyBird": "限时早鸟",
     "earlyBirdRemaining": "已认领 {claimed} / {limit}",
+    "earlyBirdEndsAt": "早鸟截止：{deadline}（JST）",
     "perMonth": "/ 月",
     "perYear": "/ 年",
     "oneTime": "一次性买断",
@@ -935,6 +966,7 @@
     "checkoutSuccess": "付款已确认，你的会员权限已生效。",
     "checkoutCanceled": "已取消结账，未产生任何扣款。",
     "checkoutError": "无法启动结账流程，请稍后再试。",
+    "earlyBirdClosed": "早鸟优惠已结束（名额已满或已过截止时间），请刷新页面查看最新价格。",
     "note": "支付由 Stripe 安全处理，支持银行卡、Apple Pay 和 Google Pay。月付和年付方案会自动续费，直到你取消。到期时间按日本时间（JST）显示。",
     "catalogSummary": "{questions} 道练习题 · {vocab} 条核心词汇 · {grammar} 条原创语法",
     "selectedPlanHint": "已登录，已为你高亮之前选择的方案。",
@@ -942,25 +974,120 @@
       "monthly": {
         "name": "月度冲刺",
         "tagline": "适合考前 1–2 个月灵活刷题",
+        "feature3": "按月自动续费，直到你取消",
         "feature1": "全部级别第 2、3 套模拟考试",
-        "feature2": "不限次实战模式与按题型的弱项分析",
-        "feature3": "按月自动续费，直到你取消"
+        "feature2": "不限次实战模式与按题型的弱项分析"
       },
       "annual": {
         "name": "年度会员",
-        "tagline": "陪伴从基础一路冲刺到 N1",
         "feature1": "包含月度冲刺全部权益",
         "feature2": "后续上线的考试将各自单独提供通行证",
+        "tagline": "陪伴从基础一路冲刺到 N1",
         "feature3": "按年自动续费，直到你取消"
       },
       "lifetime": {
         "name": "终身通行证",
+        "feature2": "一次付款，不会自动续费",
         "tagline": "一次买断，永久畅练 JLPT",
         "feature1": "永久使用 JLPT N5～N1 全级别题库",
-        "feature2": "一次付款，不会自动续费",
         "feature3": "早期支持者首发优惠价"
       }
-    }
+    },
+    "passes": {
+      "jlpt": {
+        "tab": "JLPT",
+        "eyebrow": "JLPT 通行证",
+        "title": "一张通行证，练遍 JLPT 全级别",
+        "description": "全部练习题、解析和复活道场都免费。通行证再加上第 2、3 套模拟考试、不限次实战模式和按题型的弱项分析。",
+        "freeItem1": "全部练习题及解析",
+        "freeItem2": "复活道场，复习做错的题",
+        "freeItem3": "每个级别第 1 套模拟考试（学习模式，无需登录）",
+        "freeItem4": "登录后每个级别 1 次实战模式",
+        "monthlyFeature1": "全部级别第 2、3 套模拟考试",
+        "monthlyFeature2": "不限次实战模式与按题型的弱项分析",
+        "annualTagline": "陪伴从基础一路冲刺到 N1",
+        "annualFeature3": "按年自动续费，直到你取消",
+        "lifetimeTagline": "一次买断，永久畅练 JLPT",
+        "lifetimeFeature1": "永久使用 JLPT N5～N1 全级别题库",
+        "lifetimeFeature3": "早期支持者首发优惠价"
+      },
+      "toeic": {
+        "tab": "TOEIC",
+        "eyebrow": "TOEIC 通行证",
+        "title": "一张通行证，练遍 TOEIC L&R 全部题库",
+        "description": "免费起步，购买通行证即可解锁 TOEIC Listening & Reading 全部题库和多语解析。",
+        "freeItem1": "免费试做 Listening 和 Reading 题目，无需登录",
+        "freeItem2": "每道免费题都附解析",
+        "freeItem3": "按 Part 练习，与正式考试的结构一致",
+        "freeItem4": "复活道场，复习做错的题",
+        "monthlyFeature1": "解锁 TOEIC L&R 全部题库",
+        "monthlyFeature2": "全部题目的解析和听力音频",
+        "annualTagline": "陪伴你稳步冲刺目标分数",
+        "annualFeature3": "按年自动续费，直到你取消",
+        "lifetimeTagline": "一次买断，永久畅练 TOEIC",
+        "lifetimeFeature1": "永久使用 TOEIC L&R 全部题库",
+        "lifetimeFeature3": "今后新增的 TOEIC 题目同样可用"
+      },
+      "itpassport": {
+        "tab": "IT Passport",
+        "eyebrow": "IT Passport 通行证",
+        "title": "一张通行证，练遍 IT Passport 三大分野",
+        "description": "免费起步，购买通行证即可解锁策略、管理、技术三大分野全部题库和多语解析。",
+        "freeItem1": "免费试做三大分野的题目，无需登录",
+        "freeItem2": "每道免费题都附解析",
+        "freeItem3": "按策略、管理、技术三大分野练习",
+        "freeItem4": "复活道场，复习做错的题",
+        "monthlyFeature1": "解锁 IT Passport 全分野题库",
+        "monthlyFeature2": "全部题目的解析",
+        "annualTagline": "三大分野稳扎稳打",
+        "annualFeature3": "按年自动续费，直到你取消",
+        "lifetimeTagline": "一次买断，永久畅练 IT Passport",
+        "lifetimeFeature1": "永久使用 IT Passport 全分野题库",
+        "lifetimeFeature3": "今后新增的 IT Passport 题目同样可用"
+      },
+      "eiken": {
+        "tab": "英检",
+        "eyebrow": "英检通行证",
+        "title": "一张通行证，练遍英检全级别",
+        "description": "免费起步，购买通行证即可解锁英检 3 级～1 级全部题库和多语解析。",
+        "freeItem1": "免费试做各级别题目，无需登录",
+        "freeItem2": "每道免费题都附解析",
+        "freeItem3": "按级别练习，从 3 级到 1 级",
+        "freeItem4": "复活道场，复习做错的题",
+        "monthlyFeature1": "解锁英检全级别题库",
+        "monthlyFeature2": "全部题目的解析和听力音频",
+        "annualTagline": "陪伴你一路考到更高级别",
+        "annualFeature3": "按年自动续费，直到你取消",
+        "lifetimeTagline": "一次买断，永久畅练英检",
+        "lifetimeFeature1": "永久使用英检 3 级～1 级全级别题库",
+        "lifetimeFeature3": "今后新增的英检题目同样可用"
+      },
+      "all": {
+        "tab": "全部考试",
+        "eyebrow": "全部考试捆绑包",
+        "title": "一张通行证，练遍所有已上线考试",
+        "description": "一次解锁 gokaku.me 当前已上线的全部考试题库和多语解析。",
+        "freeItem1": "全部练习题及解析",
+        "freeItem2": "复活道场，复习做错的题",
+        "freeItem3": "每个级别第 1 套模拟考试（学习模式，无需登录）",
+        "freeItem4": "登录后每个级别 1 次实战模式",
+        "monthlyFeature1": "解锁所有已上线考试的题库",
+        "monthlyFeature2": "不限次实战模式与按题型的弱项分析",
+        "annualTagline": "同时准备多门考试最划算",
+        "annualFeature3": "覆盖 gokaku.me 当前已上线的全部考试",
+        "lifetimeTagline": "一次买断，永久畅练所有已上线考试",
+        "lifetimeFeature1": "永久使用当前已上线的全部考试题库",
+        "lifetimeFeature3": "早期支持者首发优惠价"
+      }
+    },
+    "passTabsLabel": "选择考试",
+    "eyebrow": "JLPT 通行证",
+    "title": "一张通行证，练遍 JLPT 全级别",
+    "description": "全部练习题、解析和复活道场都免费。通行证再加上第 2、3 套模拟考试、不限次实战模式和按题型的弱项分析。",
+    "freeItem1": "全部练习题及解析",
+    "freeItem2": "复活道场，复习做错的题",
+    "freeItem3": "每个级别第 1 套模拟考试（学习模式，无需登录）",
+    "freeItem4": "登录后每个级别 1 次实战模式"
   },
   "mock": {
     "title": "JLPT {level} 模拟考试 {id}",
@@ -1009,7 +1136,18 @@
       "breakdownBody": "按正确率从低到高排列题型，点按即可练习该科目。",
       "breakdownLockedBody": "本套模考覆盖 {count} 种官方题型。开通全站通行证即可查看各题型正确率，直达薄弱项练习。",
       "typeScore": "{correct} / {total}",
-      "practiceSection": "练习{section}"
+      "practiceSection": "练习{section}",
+      "toeic": {
+        "badge": "正确率",
+        "heading": "你的正确率",
+        "percent": "{percent}%",
+        "correctCount": "{total} 题中答对 {correct} 题",
+        "disclaimer": "TOEIC 官方分数由未公开的换算表得出，因此本页只显示答题正确率，不是 TOEIC 分数。",
+        "backToHub": "返回 TOEIC",
+        "partsTitle": "各 Part 正确率",
+        "partsBody": "点击某个 Part 即可练习。",
+        "partsLockedBody": "这套模拟考试包含 {count} 个 Part。开通 TOEIC 通行证即可查看各 Part 正确率，并直接练习薄弱 Part。"
+      }
     },
     "questionMap": "题号卡",
     "chooseTitle": "选择这次模考的方式",
@@ -1057,6 +1195,16 @@
       "playing": "播放中…",
       "played": "音频已播放完毕",
       "onceNote": "和正式考试一样只播放一次。"
+    },
+    "blindHint": "请先听音频再选择答案，英文原文会在交卷后的答案解析中显示。",
+    "toeic": {
+      "title": "TOEIC L&R 模拟考试 {id}",
+      "chooseBody": "两种模式题目相同，都会显示各部分和各 Part 的正确率。",
+      "examSummary": "按正式考试的时间作答，每段音频只播放一次。",
+      "lockedBody": "模拟考试 01 免费。开通 TOEIC 通行证即可使用这套模拟考试和不限次的实战模式。",
+      "freeLeft": "TOEIC 免费实战模式还剩 {remaining} / {total} 次。",
+      "signInNote": "登录后可免费参加 {total} 次 TOEIC 计时实战模式。",
+      "usedUpNote": "你已用完 {total} 次 TOEIC 免费实战模式。学习模式仍然免费，开通通行证可不限次使用实战模式。"
     }
   },
   "shareCard": {
@@ -1228,6 +1376,59 @@
     "practiceLink": "练习 {level}",
     "source": "来源：{title}",
     "estimateNote": "官方分数为尺度得分。本站模拟考试的分数按各得分项目的正确率折算，属于推定分。"
+  },
+  "exams": {
+    "jlpt": "JLPT",
+    "toeic": "TOEIC",
+    "itpassport": "IT Passport",
+    "eiken": "英检"
+  },
+  "toeic": {
+    "sections": {
+      "LIS": "听力",
+      "REA": "阅读"
+    },
+    "title": "TOEIC L&R 练习",
+    "intro": "按 Part 练习原创商务英语题，解析支持中文、英语、日语和越南语。",
+    "preview": "预览版：TOEIC 练习仍在准备中，题目和功能可能会调整。",
+    "format": "正式考试共 200 题：听力约 45 分钟，阅读 75 分钟。",
+    "listeningTitle": "听力 · Part 1–4",
+    "readingTitle": "阅读 · Part 5–7",
+    "officialCount": "正式考试 {count} 题",
+    "practiceCount": "练习 {count} 题",
+    "noQuestions": "题目准备中",
+    "back": "首页",
+    "trademark": "TOEIC 是 ETS 的注册商标。本网站未经 ETS 认可或批准。",
+    "parts": {
+      "1": {
+        "name": "Part 1 · 照片描述",
+        "description": "选出最符合照片内容的描述"
+      },
+      "2": {
+        "name": "Part 2 · 应答问题",
+        "description": "听问题，选出最合适的回答"
+      },
+      "3": {
+        "name": "Part 3 · 简短对话",
+        "description": "听一段对话，回答 3 个问题"
+      },
+      "4": {
+        "name": "Part 4 · 简短独白",
+        "description": "听一段独白，回答 3 个问题"
+      },
+      "5": {
+        "name": "Part 5 · 句子填空",
+        "description": "选出填入句子空格的词句"
+      },
+      "6": {
+        "name": "Part 6 · 段落填空",
+        "description": "为商务短文的空格选出词句或句子"
+      },
+      "7": {
+        "name": "Part 7 · 阅读理解",
+        "description": "阅读一篇或多篇文档后回答问题"
+      }
+    }
   },
   "plan": {
     "title": "我的考试",

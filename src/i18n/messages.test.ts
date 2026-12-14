@@ -10,8 +10,8 @@ function keyPaths(value: unknown, prefix = ""): string[] {
   );
 }
 
-function loadKeys(locale: string): string[] {
-  const file = join(process.cwd(), "messages", `${locale}.json`);
+function loadKeys(segments: string[]): string[] {
+  const file = join(process.cwd(), ...segments);
   return keyPaths(JSON.parse(readFileSync(file, "utf8"))).sort();
 }
 
@@ -19,6 +19,12 @@ describe("messages", () => {
   const [reference, ...others] = routing.locales;
 
   it.each(others)(`%s has the same keys as ${reference}`, (locale) => {
-    expect(loadKeys(locale)).toEqual(loadKeys(reference));
+    expect(loadKeys(["messages", `${locale}.json`])).toEqual(loadKeys(["messages", `${reference}.json`]));
+  });
+
+  it.each(others)(`studyLoop/%s has the same keys as studyLoop/${reference}`, (locale) => {
+    expect(loadKeys(["messages", "studyLoop", `${locale}.json`])).toEqual(
+      loadKeys(["messages", "studyLoop", `${reference}.json`]),
+    );
   });
 });
