@@ -299,7 +299,8 @@
         "toeic": "TOEIC",
         "itpassport": "IT Passport",
         "eiken": "Eiken"
-      }
+      },
+      "lifetimeBody": "Permanent access to every JLPT level and question."
     }
   },
   "daily": {
@@ -972,16 +973,23 @@
       "monthly": {
         "name": "Monthly Sprint",
         "tagline": "Flexible short-term exam prep",
-        "feature3": "Renews every month until you cancel"
+        "feature3": "Renews every month until you cancel",
+        "feature1": "Mock sets 02 and 03 for every JLPT level",
+        "feature2": "Unlimited exam mode and your weak spots by question type"
       },
       "annual": {
         "name": "Annual Pro",
         "feature1": "Everything in Monthly Sprint",
-        "feature2": "Each upcoming exam will have its own pass"
+        "feature2": "Each upcoming exam will have its own pass",
+        "tagline": "Built for the full journey to N1",
+        "feature3": "Renews every year until you cancel"
       },
       "lifetime": {
         "name": "Lifetime Pass",
-        "feature2": "One-time payment that never renews"
+        "feature2": "One-time payment that never renews",
+        "tagline": "Pay once, keep JLPT practice forever",
+        "feature1": "Permanent access to every JLPT level, N5 to N1",
+        "feature3": "Early supporter launch offer"
       }
     },
     "passes": {
@@ -1071,7 +1079,14 @@
         "lifetimeFeature3": "Early supporter launch offer"
       }
     },
-    "passTabsLabel": "Choose an exam"
+    "passTabsLabel": "Choose an exam",
+    "eyebrow": "JLPT pass",
+    "title": "One pass for every JLPT level",
+    "description": "Every practice question, explanation and the Comeback dojo are free. A pass adds mock sets 02 and 03, unlimited exam mode and your weak spots by question type.",
+    "freeItem1": "Every practice question with explanations",
+    "freeItem2": "Comeback dojo to review your mistakes",
+    "freeItem3": "Mock set 01 of every level in study mode, no sign-in needed",
+    "freeItem4": "One exam-mode run per level once you sign in"
   },
   "mock": {
     "title": "JLPT {level} Mock {id}",
@@ -1413,5 +1428,15 @@
         "description": "Answer questions on one or more documents"
       }
     }
+  },
+  "weakSpots": {
+    "title": "Weak spots",
+    "subtitle": "Question types below your overall accuracy in the last 30 days",
+    "localHint": "Based on the mistakes saved on this device",
+    "none": "No clear weak spot yet. Keep it up!",
+    "accuracy": "{percent}% correct · {count} answered",
+    "misses": "{count, plural, one {# miss} other {# misses}}",
+    "practice": "Practice",
+    "unlock": "Get a pass to see every weak type with its accuracy"
   }
 }

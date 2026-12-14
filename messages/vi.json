@@ -299,7 +299,8 @@
         "toeic": "TOEIC",
         "itpassport": "IT Passport",
         "eiken": "Eiken"
-      }
+      },
+      "lifetimeBody": "Truy cập vĩnh viễn mọi cấp độ và câu hỏi JLPT."
     }
   },
   "daily": {
@@ -972,16 +973,23 @@
       "monthly": {
         "name": "Tăng tốc tháng",
         "tagline": "Linh hoạt cho giai đoạn ôn gấp trước kỳ thi",
-        "feature3": "Tự động gia hạn hằng tháng cho đến khi bạn hủy"
+        "feature3": "Tự động gia hạn hằng tháng cho đến khi bạn hủy",
+        "feature1": "Đề thi thử số 02 và 03 của mọi cấp độ JLPT",
+        "feature2": "Chế độ thi thật không giới hạn và phân tích điểm yếu theo dạng câu hỏi"
       },
       "annual": {
         "name": "Hội viên năm",
         "feature1": "Bao gồm toàn bộ quyền lợi gói tháng",
-        "feature2": "Mỗi kỳ thi mới sẽ có thẻ riêng khi ra mắt"
+        "feature2": "Mỗi kỳ thi mới sẽ có thẻ riêng khi ra mắt",
+        "tagline": "Đồng hành trọn vẹn hành trình lên N1",
+        "feature3": "Tự động gia hạn hằng năm cho đến khi bạn hủy"
       },
       "lifetime": {
         "name": "Thẻ trọn đời",
-        "feature2": "Thanh toán một lần, không tự động gia hạn"
+        "feature2": "Thanh toán một lần, không tự động gia hạn",
+        "tagline": "Trả một lần, dùng JLPT mãi mãi",
+        "feature1": "Truy cập vĩnh viễn mọi cấp độ JLPT N5–N1",
+        "feature3": "Ưu đãi ra mắt dành cho người ủng hộ sớm"
       }
     },
     "passes": {
@@ -1071,7 +1079,14 @@
         "lifetimeFeature3": "Ưu đãi ra mắt dành cho người ủng hộ sớm"
       }
     },
-    "passTabsLabel": "Chọn kỳ thi"
+    "passTabsLabel": "Chọn kỳ thi",
+    "eyebrow": "Thẻ JLPT",
+    "title": "Một thẻ mở khóa mọi cấp độ JLPT",
+    "description": "Mọi câu hỏi luyện tập, lời giải thích và Võ đường hồi sinh đều miễn phí. Gói mở thêm đề thi thử số 02 và 03, chế độ thi thật không giới hạn và phân tích điểm yếu theo dạng câu hỏi.",
+    "freeItem1": "Mọi câu hỏi luyện tập kèm giải thích",
+    "freeItem2": "Võ đường hồi sinh để ôn lại câu sai",
+    "freeItem3": "Đề thi thử số 01 của mỗi cấp độ ở chế độ luyện tập, không cần đăng nhập",
+    "freeItem4": "Một lượt thi thật cho mỗi cấp độ sau khi đăng nhập"
   },
   "mock": {
     "title": "Đề thi thử JLPT {level} {id}",
@@ -1413,5 +1428,15 @@
         "description": "Đọc một hoặc nhiều văn bản rồi trả lời câu hỏi"
       }
     }
+  },
+  "weakSpots": {
+    "title": "Dạng bài còn yếu",
+    "subtitle": "Các dạng bài có tỉ lệ đúng thấp hơn mức chung của bạn trong 30 ngày qua",
+    "localHint": "Dựa trên các câu sai lưu trên thiết bị này",
+    "none": "Chưa thấy dạng bài nào yếu rõ rệt. Cố lên nhé!",
+    "accuracy": "Đúng {percent}% · {count} câu",
+    "misses": "Sai {count} lần",
+    "practice": "Luyện tập",
+    "unlock": "Mua vé để xem tất cả dạng bài còn yếu kèm tỉ lệ đúng"
   }
 }

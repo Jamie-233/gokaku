@@ -21,7 +21,9 @@ import { WasureArt } from "./wasure/WasureArt";
 import { ADMIN_PATH } from "@/admin/routes";
 import { useFurigana } from "@/practice/useLearner";
 import type { PersonalLearningStats } from "@/server/studyContent";
+import type { WeakSpotsView } from "@/practice/weakSpots";
 import { PersonalStatsCard } from "./PersonalStatsCard";
+import { WeakSpotsCard } from "./WeakSpotsCard";
 
 function GoogleMark() {
   return (
@@ -309,9 +311,11 @@ export function AccountPanel({
 
   auth,
   stats,
+  weakSpots,
 }: {
   auth: AuthState;
   stats: PersonalLearningStats | null;
+  weakSpots: WeakSpotsView | null;
 }) {
   const t = useTranslations("account");
   const themes = useTranslations("themeSwitcher");
@@ -355,6 +359,8 @@ export function AccountPanel({
       )}
 
       <PersonalStatsCard cloudStats={stats} />
+
+      <WeakSpotsCard cloud={weakSpots} />
 
       <section className="card divide-y divide-[var(--border-nav)]">
         <h2 className="px-5 pt-4 pb-3 text-sm font-semibold text-[var(--text-muted)]">{t("settings")}</h2>
