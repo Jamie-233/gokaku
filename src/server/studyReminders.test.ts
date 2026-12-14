@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { ReminderCandidate } from "@/practice/reminder";
-import type { EmailMessage } from "./email";
+import type { EmailMessage, EmailResult } from "./email";
 import { parseRemindersSetting, runStudyReminders, type ReminderStore } from "./studyReminders";
 
 const now = Date.parse("2027-01-10T11:00:00Z");
@@ -31,6 +31,9 @@ function memoryStore(candidates: ReminderCandidate[], options: { enabled?: boole
       claims.add(key);
       return true;
     },
+    release: async (userId, sentOn) => {
+      claims.delete(`${userId}:${sentOn}`);
+    },
     recipient: async (userId) => `${userId}@example.com`,
   };
   return store;
@@ -55,7 +58,7 @@ describe("runStudyReminders", () => {
     expect(store.listCandidates).not.toHaveBeenCalled();
   });
 
-  it("sends only to users whose local hour matches", async () => {
+  it("sends only to users whose local reminder window is open", async () => {
     const { sent, send } = sender();
     const summary = await runStudyReminders(memoryStore([candidate(), candidate({ userId: "london", timezone: "Europe/London" })]), send, now);
     expect(summary).toMatchObject({ enabled: true, due: 1, sent: 1 });
@@ -89,6 +92,25 @@ describe("runStudyReminders", () => {
     await runStudyReminders(store, send, now);
     await runStudyReminders(store, send, now + 30 * 60 * 1000);
     expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it("catches up when the hourly run at the chosen hour was missed", async () => {
+    const { send } = sender();
+    const summary = await runStudyReminders(memoryStore([candidate()]), send, now + 2 * 60 * 60 * 1000);
+    expect(summary).toMatchObject({ due: 1, sent: 1 });
+  });
+
+  it("retries a failed send on a later run the same day, then stops after it succeeds", async () => {
+    const store = memoryStore([candidate()]);
+    const send = vi
+      .fn<(message: EmailMessage) => Promise<EmailResult>>()
+      .mockResolvedValueOnce({ sent: false, reason: "http_error" })
+      .mockResolvedValue({ sent: true });
+    const first = await runStudyReminders(store, send, now);
+    const second = await runStudyReminders(store, send, now + 60 * 60 * 1000);
+    const third = await runStudyReminders(store, send, now + 2 * 60 * 60 * 1000);
+    expect([first.failures, second.sent, third.sent]).toEqual([1, 1, 0]);
+    expect(send).toHaveBeenCalledTimes(2);
   });
 });
 

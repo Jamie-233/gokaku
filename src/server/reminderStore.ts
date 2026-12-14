@@ -27,6 +27,7 @@ export function supabaseReminderStore(): ReminderStore | null {
         .from("study_plans")
         .select("user_id, exam, level, exam_date, reminder_hour, timezone, unsubscribe_token")
         .eq("reminder_enabled", true)
+        .not("exam", "is", null)
         .returns<CandidateRow[]>();
       if (error || !data) return [];
       const ids = data.map((row) => row.user_id);
@@ -72,6 +73,9 @@ export function supabaseReminderStore(): ReminderStore | null {
         .upsert({ user_id: userId, sent_on: sentOn }, { onConflict: "user_id,sent_on", ignoreDuplicates: true })
         .select("user_id");
       return !error && (data?.length ?? 0) > 0;
+    },
+    async release(userId, sentOn) {
+      await service.from("reminder_sends").delete().eq("user_id", userId).eq("sent_on", sentOn);
     },
     async recipient(userId) {
       const { data, error } = await service.auth.admin.getUserById(userId);

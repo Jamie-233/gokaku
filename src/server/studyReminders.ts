@@ -10,6 +10,7 @@ export type ReminderStore = {
   listCandidates(): Promise<ReminderCandidate[]>;
   progress(candidate: ReminderCandidate, since: number): Promise<PlanProgress | null>;
   claim(userId: string, sentOn: string): Promise<boolean>;
+  release(userId: string, sentOn: string): Promise<void>;
   recipient(userId: string): Promise<string | null>;
 };
 
@@ -53,8 +54,12 @@ export async function runStudyReminders(
     const result = to
       ? await send(reminderEmail(to, candidate, { target, done: progress.today, daysLeft: daysUntil(candidate.examDate, now) }))
       : null;
-    if (result?.sent) summary.sent += 1;
-    else summary.failures += 1;
+    if (result?.sent) {
+      summary.sent += 1;
+      continue;
+    }
+    summary.failures += 1;
+    await store.release(candidate.userId, clock.date);
   }
   return summary;
 }

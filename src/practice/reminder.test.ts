@@ -25,11 +25,16 @@ describe("localClock", () => {
 });
 
 describe("isReminderDue", () => {
-  it("is due only during the chosen local hour", () => {
+  it("is due from the chosen local hour until 23:00", () => {
+    expect(isReminderDue(candidate, Date.parse("2027-01-10T10:59:00Z"))).toBe(false);
     expect(isReminderDue(candidate, Date.parse("2027-01-10T11:00:00Z"))).toBe(true);
-    expect(isReminderDue(candidate, Date.parse("2027-01-10T11:59:00Z"))).toBe(true);
-    expect(isReminderDue(candidate, Date.parse("2027-01-10T12:00:00Z"))).toBe(false);
+    expect(isReminderDue(candidate, Date.parse("2027-01-10T13:59:00Z"))).toBe(true);
+    expect(isReminderDue(candidate, Date.parse("2027-01-10T14:00:00Z"))).toBe(false);
     expect(isReminderDue({ ...candidate, timezone: "Europe/London" }, Date.parse("2027-01-10T11:00:00Z"))).toBe(false);
+  });
+
+  it("keeps a 23:00 reminder within its own hour", () => {
+    expect(isReminderDue({ ...candidate, reminderHour: 23 }, Date.parse("2027-01-10T14:30:00Z"))).toBe(true);
   });
 
   it("uses the default hour when none is set", () => {

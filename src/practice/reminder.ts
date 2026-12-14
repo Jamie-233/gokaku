@@ -4,6 +4,7 @@ import { dailyTarget, daysUntil } from "./plan.ts";
 
 export const DEFAULT_REMINDER_HOUR = 20;
 export const FALLBACK_TIMEZONE = "UTC";
+export const LAST_REMINDER_HOUR = 22;
 
 export type ReminderCandidate = {
   userId: string;
@@ -56,7 +57,8 @@ export function localClock(now: number, timezone: string | null): LocalClock {
 
 export function isReminderDue(candidate: ReminderCandidate, now: number): boolean {
   const clock = localClock(now, candidate.timezone);
-  return clock.hour === (candidate.reminderHour ?? DEFAULT_REMINDER_HOUR) && candidate.examDate >= clock.date;
+  const hour = candidate.reminderHour ?? DEFAULT_REMINDER_HOUR;
+  return clock.hour >= hour && clock.hour <= Math.max(hour, LAST_REMINDER_HOUR) && candidate.examDate >= clock.date;
 }
 
 export function reminderTarget(candidate: ReminderCandidate, progress: PlanProgress, now: number): number {
