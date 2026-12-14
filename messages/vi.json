@@ -783,6 +783,14 @@
           "title": "Lưu trữ và nhà cung cấp",
           "body": "Dữ liệu của bạn được lưu trên các dịch vụ đám mây chúng tôi sử dụng và được truyền qua kết nối mã hóa. Người dùng khác không xem được dữ liệu của bạn. Để vận hành trang, quản trị viên xem được email, cách đăng nhập và các giao dịch mua của bạn."
         },
+        "reminders": {
+          "title": "Email nhắc học",
+          "body": "Email nhắc học chỉ được gửi khi bạn bật trong trang tài khoản. Khi bạn bật, chúng tôi dùng địa chỉ email tài khoản và kế hoạch học của bạn (kỳ thi, cấp độ, ngày thi, múi giờ và giờ bạn chọn), cùng lượng bài bạn đã luyện trong ngày, để gửi tối đa một email nhắc mỗi ngày từ study@gokaku.me. Email được gửi qua nhà cung cấp dịch vụ email Resend.\n\nBạn có thể dừng bất cứ lúc nào bằng liên kết hủy đăng ký một lần nhấp trong mỗi email hoặc công tắc nhắc học trên trang tài khoản. Cài đặt nhắc học được lưu cùng kế hoạch học cho đến khi bạn xóa kế hoạch hoặc tài khoản."
+        },
+        "aiFollowup": {
+          "title": "Câu hỏi thêm cho AI",
+          "body": "Khi bạn hỏi thêm về một lời giải thích, chúng tôi lưu câu hỏi của bạn, câu trả lời của AI và số token đã dùng. Nội dung câu hỏi và câu trả lời bị xóa sau 90 ngày; số token được giữ lại để áp dụng giới hạn sử dụng.\n\nĐể tạo câu trả lời, câu hỏi của bạn, các câu hỏi và câu trả lời trước đó của bạn về cùng câu hỏi luyện tập, cùng câu hỏi luyện tập đó và lời giải thích của nó được gửi tới một nhà cung cấp AI bên thứ ba do chúng tôi chọn qua API tương thích OpenAI. Vui lòng không nhập thông tin cá nhân vào câu hỏi."
+        },
         "cookies": {
           "title": "Cookie",
           "body": "Chúng tôi dùng cookie cần thiết để giữ trạng thái đăng nhập và ghi nhớ ngôn ngữ, cùng một cookie ghi nhớ bạn đến trang lần đầu từ đâu (ví dụ bạn bấm vào liên kết nào) và quốc gia hoặc khu vực của bạn để biết người học đến từ những kênh nào. Cookie này không chứa thông tin nhận diện. Chúng tôi không dùng cookie quảng cáo."

@@ -783,6 +783,14 @@
           "title": "Storage and providers",
           "body": "Your data is stored with the cloud services we use and travels over encrypted connections. Other users cannot see your data. To run the site, the administrator can see your email address, sign-in method and purchases."
         },
+        "reminders": {
+          "title": "Study reminder emails",
+          "body": "Reminder emails are off unless you turn them on in your account. If you do, we use your account email address and your study plan (exam, level, exam date, time zone and the hour you chose), together with how much you practiced that day, to send at most one reminder a day from study@gokaku.me. Emails are sent through our email provider, Resend.\n\nYou can stop them at any time with the one-click unsubscribe link in each email or the reminder switch on your account page. Your reminder settings are stored with your study plan until you delete the plan or your account."
+        },
+        "aiFollowup": {
+          "title": "AI follow-up questions",
+          "body": "When you ask a follow-up question about an explanation, we store your question, the AI's answer and the number of tokens used. The question and answer text is deleted after 90 days; the token counts are kept to enforce usage limits.\n\nTo generate the answer, your question, your earlier questions and answers about the same practice question, and that practice question with its explanation are sent to a third-party AI provider chosen by us through an OpenAI-compatible API. Please do not enter personal information in your questions."
+        },
         "cookies": {
           "title": "Cookies",
           "body": "We use cookies the site needs to work, to keep you signed in and remember your language, and one cookie that remembers how you first arrived (for example, which link you followed) and your country or region so we can see which channels bring learners. It contains no identifier. We do not use advertising cookies."
