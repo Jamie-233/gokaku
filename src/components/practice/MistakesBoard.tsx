@@ -9,6 +9,7 @@ import { Markup } from "@/components/Markup";
 import { EXAMS, examOfQuestion } from "@/domain/exams";
 import { OriginChip } from "./OriginChip";
 import { Link } from "@/i18n/navigation";
+import { matchesType, mistakeTypes, mistakesHref, type MistakeType } from "@/practice/mistakeFilter";
 import { REVIEW_INTERVALS, dueReviews, type Progress } from "@/practice/progress";
 import { useNow, useProgress } from "@/practice/useLearner";
 import type { CloudMistakeItem } from "@/server/attempts";
@@ -46,12 +47,48 @@ function buildSyncSignature(entries: readonly { questionId: string; correct: boo
     .join(",");
 }
 
+function TypeFilter({ items, active }: { items: readonly { level: string; section: string }[]; active: MistakeType | null }) {
+  const t = useTranslations("mistakes");
+  const sections = useTranslations("sections");
+  const types = mistakeTypes(items);
+  if (types.length < 2 && active === null) return null;
+  const chip = "pressable inline-flex shrink-0 items-center rounded-full px-3 py-1.5 text-xs font-bold";
+  const idle = "border border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-secondary)]";
+  const on = "bg-brand-500 text-white";
+  return (
+    <nav aria-label={t("filterLabel")} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+      <Link href={mistakesHref(null)} aria-current={active === null ? "page" : undefined} className={`${chip} ${active === null ? on : idle}`}>
+        {t("filterAll")}
+      </Link>
+      {types.map((type) => {
+        const selected = active !== null && matchesType(type, active);
+        return (
+          <Link
+            key={`${type.level}:${type.section}`}
+            href={mistakesHref(type)}
+            aria-current={selected ? "page" : undefined}
+            className={`${chip} ${selected ? on : idle}`}
+          >
+            {type.level.toUpperCase()} · {sections(`${type.section}.name`)}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+function FilteredEmpty() {
+  const t = useTranslations("mistakes");
+  return <p className="card p-4 text-sm text-[var(--text-secondary)]">{t("filterEmpty")}</p>;
+}
+
 type MistakesBoardProps = {
   cloudItems: CloudMistakeItem[] | null;
   userId: string | null;
+  type: MistakeType | null;
 };
 
-export function MistakesBoard({ cloudItems, userId }: MistakesBoardProps) {
+export function MistakesBoard({ cloudItems, userId, type }: MistakesBoardProps) {
   const t = useTranslations("mistakes");
   const locale = useLocale();
   const router = useRouter();
@@ -96,6 +133,7 @@ export function MistakesBoard({ cloudItems, userId }: MistakesBoardProps) {
       );
     }
 
+    const shownCloud = cloudItems.filter((item) => matchesType(item, type));
     return (
       <div className="mx-auto flex max-w-2xl flex-col gap-6">
         <header>
@@ -116,8 +154,11 @@ export function MistakesBoard({ cloudItems, userId }: MistakesBoardProps) {
           </Link>
         </section>
 
+        <TypeFilter items={cloudItems} active={type} />
+
+        {shownCloud.length === 0 && <FilteredEmpty />}
         <ul className="flex flex-col gap-3">
-          {cloudItems.map((item) => {
+          {shownCloud.map((item) => {
             return (
               <li key={item.questionId} className="card flex flex-col gap-3 p-4">
                 <div className="flex items-center gap-2 text-xs font-semibold">
@@ -144,6 +185,7 @@ export function MistakesBoard({ cloudItems, userId }: MistakesBoardProps) {
 
   const items = Object.values(progress.reviews).sort((a, b) => a.dueAt - b.dueAt);
   const due = dueReviews(progress, now);
+  const shown = items.filter((item) => matchesType(item, type));
 
   if (items.length === 0) {
     return (
@@ -185,8 +227,11 @@ export function MistakesBoard({ cloudItems, userId }: MistakesBoardProps) {
         )}
       </section>
 
+      <TypeFilter items={items} active={type} />
+
+      {shown.length === 0 && <FilteredEmpty />}
       <ul className="flex flex-col gap-3">
-        {items.map((item) => {
+        {shown.map((item) => {
           return (
             <li key={item.questionId} className="card flex flex-col gap-3 p-4">
               <div className="flex items-center gap-2 text-xs font-semibold">

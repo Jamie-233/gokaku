@@ -248,7 +248,10 @@
     "startPractice": "練習を始める",
     "nothingDueTitle": "復習完了！",
     "nothingDueBody": "いま復習する問題はありません。また後で挑戦しましょう。",
-    "back": "復活道場に戻る"
+    "back": "復活道場に戻る",
+    "filterAll": "すべて",
+    "filterLabel": "問題タイプで絞り込む",
+    "filterEmpty": "このタイプの間違えた問題はありません。ほかのタイプを選ぶか、すべて表示してください。"
   },
   "account": {
     "loginTitle": "gokaku にログイン",
@@ -1438,7 +1441,8 @@
     "accuracy": "正答率 {percent}%・{count}問",
     "misses": "{count}回まちがい",
     "practice": "練習する",
-    "unlock": "パスがあれば、すべての苦手タイプと正答率を確認できます"
+    "unlock": "パスがあれば、すべての苦手タイプと正答率を確認できます",
+    "mistakes": "間違えた問題"
   },
   "plan": {
     "title": "わたしの試験",

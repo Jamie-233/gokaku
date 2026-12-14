@@ -3,12 +3,14 @@
 import { ArrowRight, Lock, Target } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { parseMistakeType, mistakesHref } from "@/practice/mistakeFilter";
 import { useProgress } from "@/practice/useLearner";
 import { localWeakSpot, practiceHref, typeKey, type QuestionType, type WeakSpotsView } from "@/practice/weakSpots";
 
 function WeakSpotRow({ type, detail, accuracy }: { type: QuestionType; detail: string | null; accuracy: number | null }) {
   const t = useTranslations("weakSpots");
   const sections = useTranslations("sections");
+  const mistakeType = type.exam === "jlpt" ? parseMistakeType(type.level, type.section) : null;
   return (
     <li className="flex flex-col gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2.5">
       <div className="flex items-center justify-between gap-3">
@@ -18,13 +20,23 @@ function WeakSpotRow({ type, detail, accuracy }: { type: QuestionType; detail: s
           </p>
           {detail && <p className="text-[11px] tabular-nums text-[var(--text-muted)]">{detail}</p>}
         </div>
-        <Link
-          href={practiceHref(type)}
-          className="pressable inline-flex shrink-0 items-center gap-1 rounded-full bg-brand-500 px-3.5 py-2 text-xs font-bold text-white"
-        >
-          {t("practice")}
-          <ArrowRight className="size-3.5" aria-hidden />
-        </Link>
+        <div className="flex shrink-0 items-center gap-2">
+          {mistakeType && (
+            <Link
+              href={mistakesHref(mistakeType)}
+              className="pressable inline-flex items-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2 text-xs font-bold text-[var(--text-secondary)]"
+            >
+              {t("mistakes")}
+            </Link>
+          )}
+          <Link
+            href={practiceHref(type)}
+            className="pressable inline-flex items-center gap-1 rounded-full bg-brand-500 px-3.5 py-2 text-xs font-bold text-white"
+          >
+            {t("practice")}
+            <ArrowRight className="size-3.5" aria-hidden />
+          </Link>
+        </div>
       </div>
       {accuracy !== null && (
         <div className="h-1.5 overflow-hidden rounded-full bg-[var(--border-subtle)]">
