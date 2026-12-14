@@ -97,7 +97,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
       <ExamCountdown />
 
-      <DailyCard />
+      <DailyCard totals={totals} />
 
       <section aria-labelledby="levels-title" className="flex flex-col gap-4">
         <h2

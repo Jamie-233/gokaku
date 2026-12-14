@@ -307,7 +307,8 @@
     "goal": "Mục tiêu hôm nay",
     "streak": "Ngày liên tiếp",
     "due": "Cần ôn",
-    "night": "Ở Nhật đã khuya rồi. Đi ngủ thôi, mai ôn tiếp."
+    "night": "Ở Nhật đã khuya rồi. Đi ngủ thôi, mai ôn tiếp.",
+    "planGoal": "{days, plural, =0 {Hôm nay thi} other {Còn # ngày}} · {target} câu hôm nay"
   },
   "eggs": {
     "sakura": "Bạn đã tìm thấy hoa anh đào!",
@@ -1438,5 +1439,19 @@
     "misses": "Sai {count} lần",
     "practice": "Luyện tập",
     "unlock": "Mua vé để xem tất cả dạng bài còn yếu kèm tỉ lệ đúng"
+  },
+  "plan": {
+    "title": "Kỳ thi của tôi",
+    "prompt": "Đặt ngày thi để nhận mục tiêu mỗi ngày",
+    "set": "Đặt kỳ thi của tôi",
+    "edit": "Đổi kỳ thi",
+    "level": "Cấp độ",
+    "examDate": "Ngày thi (JST)",
+    "hint": "Mục tiêu mỗi ngày chia số câu chưa làm đúng cho số ngày còn lại, chừa 7 ngày cuối để ôn tập.",
+    "save": "Lưu",
+    "cancel": "Hủy",
+    "remove": "Xóa kế hoạch",
+    "examLabel": "JLPT {level}",
+    "ended": "Ngày thi đã qua. Hãy đặt kỳ thi tiếp theo."
   }
 }

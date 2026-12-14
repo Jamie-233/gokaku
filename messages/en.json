@@ -307,7 +307,8 @@
     "goal": "Today's goal",
     "streak": "Day streak",
     "due": "To review",
-    "night": "It's late in Japan. Sleep now and review tomorrow."
+    "night": "It's late in Japan. Sleep now and review tomorrow.",
+    "planGoal": "{days, plural, =0 {Exam day} one {# day to go} other {# days to go}} · {target} today"
   },
   "eggs": {
     "sakura": "You found the cherry blossoms!",
@@ -1438,5 +1439,19 @@
     "misses": "{count, plural, one {# miss} other {# misses}}",
     "practice": "Practice",
     "unlock": "Get a pass to see every weak type with its accuracy"
+  },
+  "plan": {
+    "title": "My exam",
+    "prompt": "Set your exam date to get a daily target",
+    "set": "Set my exam",
+    "edit": "Change my exam",
+    "level": "Level",
+    "examDate": "Exam date (JST)",
+    "hint": "Your daily target spreads the questions you have not solved over the days left, keeping the last 7 days for review.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "remove": "Remove plan",
+    "examLabel": "JLPT {level}",
+    "ended": "Your exam date has passed. Set your next one."
   }
 }
