@@ -250,7 +250,7 @@ describe("service_role", () => {
       textbooks: 1,
       vocab_entries: 1,
       grammar_entries: 1,
-      app_settings: 2,
+      app_settings: 3,
       profiles: 3,
       attempts: 2,
       mock_sessions: 2,
