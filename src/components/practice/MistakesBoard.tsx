@@ -47,7 +47,7 @@ function buildSyncSignature(entries: readonly { questionId: string; correct: boo
     .join(",");
 }
 
-function TypeFilter({ items, active }: { items: readonly MistakeType[]; active: MistakeType | null }) {
+function TypeFilter({ items, active }: { items: readonly { level: string; section: string }[]; active: MistakeType | null }) {
   const t = useTranslations("mistakes");
   const sections = useTranslations("sections");
   const types = mistakeTypes(items);

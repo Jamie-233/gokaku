@@ -8,15 +8,20 @@ export function parseMistakeType(level: string | undefined, section: string | un
   return parsedLevel && parsedSection ? { level: parsedLevel, section: parsedSection } : null;
 }
 
-export function mistakeTypes(items: readonly MistakeType[]): MistakeType[] {
+type TaggedItem = { level: string; section: string };
+
+export function mistakeTypes(items: readonly TaggedItem[]): MistakeType[] {
   const seen = new Map<string, MistakeType>();
-  for (const { level, section } of items) seen.set(`${level}:${section}`, { level, section });
+  for (const item of items) {
+    const type = parseMistakeType(item.level, item.section);
+    if (type) seen.set(`${type.level}:${type.section}`, type);
+  }
   return [...seen.values()].sort(
     (a, b) => LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level) || SECTIONS.indexOf(a.section) - SECTIONS.indexOf(b.section),
   );
 }
 
-export function matchesType(item: MistakeType, type: MistakeType | null): boolean {
+export function matchesType(item: TaggedItem, type: MistakeType | null): boolean {
   return type === null || (item.level === type.level && item.section === type.section);
 }
 
