@@ -1,8 +1,9 @@
+import { escapeHtml, sendEmail, type EmailFailure, type EmailResult } from "@/server/email";
 import { TASK_PURPOSE, utcIsoToJstParts, type ScheduleDefault, type ScheduledTask, type TaskPurpose } from "@/schedule/model";
 
-export type NotifyReason = "missing_api_key" | "missing_recipient" | "http_error" | "network_error";
+export type NotifyReason = EmailFailure;
 
-export type NotifyResult = { sent: true } | { sent: false; reason: NotifyReason };
+export type NotifyResult = EmailResult;
 
 export type NotifyMode = "review_reminder" | "publish_due";
 
@@ -16,15 +17,6 @@ const EMAIL_COPY: Record<TaskPurpose, Record<NotifyMode, { subject: string; head
     publish_due: { subject: "已到巡检时间，请完成检查并记录", heading: "巡检任务已到预定时间（需人工检查并记录结果）" },
   },
 };
-
-function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
 
 function siteOrigin(): string {
   const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
@@ -53,13 +45,7 @@ export async function sendScheduleNotification(
   mode: NotifyMode = "review_reminder",
   fetchImpl: typeof fetch = fetch,
 ): Promise<NotifyResult> {
-  const apiKey = process.env.RESEND_API_KEY?.trim();
-  if (!apiKey) return { sent: false, reason: "missing_api_key" };
-
-  const recipient = (taskDefault?.notifyEmail || process.env.ADMIN_NOTIFY_EMAIL || "").trim();
-  if (!recipient) return { sent: false, reason: "missing_recipient" };
-
-  const from = process.env.RESEND_FROM?.trim() || "gokaku.me <noreply@gokaku.me>";
+  const recipient = taskDefault?.notifyEmail || process.env.ADMIN_NOTIFY_EMAIL || "";
   const jst = utcIsoToJstParts(task.scheduledAt);
   const reviewUrl = `${siteOrigin()}/admin/schedule?task=${encodeURIComponent(task.id)}`;
   const preview = buildPreview(task);
@@ -93,24 +79,5 @@ export async function sendScheduleNotification(
     `</div>`,
   ].join("");
 
-  try {
-    const response = await fetchImpl("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from,
-        to: [recipient],
-        subject,
-        text,
-        html,
-      }),
-    });
-    if (!response.ok) return { sent: false, reason: "http_error" };
-    return { sent: true };
-  } catch {
-    return { sent: false, reason: "network_error" };
-  }
+  return sendEmail({ to: recipient, subject, text, html }, fetchImpl);
 }
