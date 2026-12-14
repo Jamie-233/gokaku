@@ -115,7 +115,7 @@
 - 路由 `/api/ai/followup`（POST，流式响应），流程：登录检查 → 题目权限检查（`is_free` 或 `hasAccess()`）→ **确认该用户已作答此题**（`attempts` 中存在该 `question_id`，或本地作答时由服务端 `checkAnswer` 签发的短时凭证），保证答案和解析不在作答前泄露 → 额度检查 → 从数据库取题干、选项、正确答案、解析拼 prompt → 调用 `AI_API_BASE_URL` 的 Chat Completions 接口 → 写入 `ai_followups`。
 - 题目内容一律从服务端数据库取，不信任前端传来的题干或解析。
 - AI 服务商由站长自选（已定，站长确认），不绑定某一家：服务端用 `fetch` 调用任意 OpenAI 兼容的 Chat Completions 接口，不新增 SDK 依赖。`AI_API_BASE_URL`、`AI_API_KEY`、`AI_MODEL` 只在服务端使用，加入 `.env.example`。实现见 PR #74。
-- 功能开关：`app_settings`（已有表，`20261207010000_app_settings.sql`）加 `ai_followup_enabled`，默认关闭；关闭或无密钥时按钮不渲染、接口返回 404。
+- 功能开关：`app_settings`（已有表，`20261207010000_app_settings.sql`）的 `ai_followup_enabled` 由 #74 的 migration `20261214130000_enable_ai_followup.sql` 设为 `true`；`AI_*` 环境变量未配置时功能仍关闭，按钮不渲染、接口返回 404。
 - system prompt 限定只回答与本题相关的语言学习问题，拒绝无关请求；日志只记 token 数，不记用户输入。
 
 ### 风格一致
@@ -139,9 +139,9 @@
 2. 重置周期：已采用（默认，站长可改）：每天按 JST 0 点重置（与 `answeredToday()` 的日界一致）。
 3. "付费"的含义：已采用（默认，站长可改）：包含在现有考试通行证内（通行证用户每天 30 次作为公平使用上限），不另售加购包；若以后单独售卖，需新增 scope 并经 Stripe webhook 写入 `entitlements`。
 4. 服务商和模型：已定（站长确认）：由站长自选，通过 `AI_API_BASE_URL` 和 `AI_MODEL` 配置；已采用（默认，站长可改）：先选成本较低的小模型，质量不够再换。
-5. 成本上限：已采用（默认，站长可改）：按 `AI_INPUT_PRICE_PER_MTOK` / `AI_OUTPUT_PRICE_PER_MTOK`（每百万 token 价格）计算全站每日花费，上限约合 $5/天；未设置价格时退回全站每天 2000 次请求。超出后全站降级为"今日已用完"。
+5. 成本上限：已采用（默认，站长可改）：按 `AI_INPUT_PRICE_PER_MTOK` / `AI_OUTPUT_PRICE_PER_MTOK`（每百万 token 价格）计算全站每日花费，上限约合 $5/天；未设置价格时退回全站每天 200 次请求（站长确认）。超出后全站降级为"今日已用完"。
 6. 提问原文保存：已采用（默认，站长可改）：保存 90 天。站长操作：隐私政策补充说明的措辞由站长审定。
-7. 站长操作：选定服务商，在 Vercel 配置 `AI_API_BASE_URL`、`AI_API_KEY`、`AI_MODEL`（以及价格变量），再把 `app_settings` 的 `ai_followup_enabled` 设为 `true`。
+7. 站长操作：选定服务商，在 Vercel 配置 `AI_API_BASE_URL`、`AI_API_KEY`、`AI_MODEL`（以及价格变量）；`ai_followup_enabled` 已由 migration 打开，配好变量即上线。
 
 ## 实施顺序
 
@@ -156,6 +156,6 @@
 | 5 | `feat(stats): show weak question types`：`pickWeakSpots()` + `loadWeakSpots()` + 首页卡片，免费范围按已采用默认值在服务端裁剪 | #66 合并（TOEIC Part 口径） | 否；TOEIC 部分等 #66 |
 | 6 | `feat(mistakes): filter mistakes by question type and link from weak spots` | 5 | 否 |
 | 7 | `feat(ai): answer follow-up questions on explanations behind a disabled flag`：依赖、`ai_followups` migration、`/api/ai/followup`、界面、额度 | 无（技术上）；`app_settings` 开关默认关 | 可以在开关关闭、无密钥的状态下先开发并合并；规则已采用，额度和周期做成常量；**打开开关**前站长需配置密钥并审定隐私条款 |
-| 8 | `feat(admin): show AI follow-up usage` | 7 | 否 |
+| 8 | `feat(admin): show AI follow-up usage`（#76） | 7 | 否 |
 
-1～8 现在都可以开发。上线前的站长操作只有：验证 `study@gokaku.me` 发件地址（4）、审定隐私政策措辞（4、7）、配置 `AI_*` 环境变量并打开 `ai_followup_enabled`（7）。
+1～8 现在都可以开发。上线前的站长操作只有：验证 `study@gokaku.me` 发件地址（4）、审定隐私政策措辞（4、7）、配置 `AI_*` 环境变量（7）。
