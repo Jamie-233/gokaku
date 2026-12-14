@@ -25,6 +25,13 @@
 - [ ] 清理主目录（`feat/growth-ux-perf-optimization`）未提交的 Umami 草稿（`src/analytics/{client,server,utm}.ts`、`AnalyticsTracker`、layout 里的 Umami 脚本和各组件的 `trackEvent` 调用）。原因：站长 2026-12-11 决定统计只用 PostHog；草稿与已合并的 PR #57 同名文件冲突，留着会让那条分支合并时覆盖或打乱 PostHog 埋点。时机：该分支的会话停止后再清，避免打断正在进行的工作。
 - [ ] 在 PostHog 搭漏斗看板：着陆（`$pageview`）→ 试玩（`trial_answered`）→ 注册（`signed_up`）→ 发起结账（`checkout_started`）→ 付款（`purchase_completed`），并按 `source` / `country` 拆分。原因：前端的步骤（着陆、试玩、点击购买）只有 PostHog 有，数据库漏斗（`/admin/growth`）从注册才开始；两者合起来才能看出流失发生在注册前还是注册后。时机：上线后积累 1～2 周数据，否则样本太少看不出结论。
 - [ ] 多考试上线时为新考试补埋点：所有事件带 `exam` 属性，等待名单用 `track("waitlist_joined", { exam })`。原因：按考试售卖通行证后，要能分别看每门考试的转化，用等待名单人数决定先补哪门题库（见 `docs/MULTI_EXAM_PLAN.md` 2.5）。
+- [ ] 薄弱题型卡片加 TOEIC：按 Part 统计（现在从题号只能拿到 LIS/REA），并补 Part 名称文案。原因：#71 只做了 JLPT，数据结构已留好位置。
+- [ ] 模拟考试成绩页加「练这个 Part」链接。原因：增长计划里的一项，#78 没做，因为当时 #66 还没合并。
+- [ ] TOEIC 免费模拟考试次数查询（`src/server/mockAccess.ts` 按 exam 过滤）补测试，并检查第 01 套音频放行时停用的模拟卷不算数。原因：#66 复核留下的未测项。
+- [ ] 定价页 TOEIC 文案：现在写了题库里没有的 Part 1，「全部考试」套餐文案仍是 JLPT 的。时机：TOEIC 正式收费前。
+- [ ] 首页考试卡片：日语界面主按钮在首屏之下，「近日公開」标签对比度偏低（#65 复核）。
+- [ ] 学习计划云端同步、薄弱题型卡片的登录态流程只在单元测试和测试库里验证过，没在真实数据库的浏览器里走过。上线后用测试账号走一遍。
+- [ ] 提醒邮件已知小缺口：发信中途进程崩溃时这个用户当天收不到；离线时改的计划会覆盖另一台设备之后的修改。只少发、不多发，先观察。
 
 ## 以后（触发条件出现时再做）
 
@@ -33,6 +40,9 @@
 
 ## 等站长
 
+- [ ] AI 讲解追问：#74、#76 已于 2026-12-14 用 Jamie-233 账号合并，数据库开关 `ai_followup_enabled` 已是 true，但 Vercel 没有 `AI_API_BASE_URL` / `AI_API_KEY` / `AI_MODEL`，所以功能实际关闭。站长决定暂不上线。上线时要：填这三个变量（可选两个单价变量，不填则每天 200 次封顶），并把 #83 删掉的隐私政策「AI 追问」条款加回来。
+- [ ] 错题本筛选后「开始复习」仍复习全部错题（#78），确认是否要按题型复习。
+- [ ] 主目录 `gokaku` 的 103 个未提交文件已过时（内容都已在 main 或被取代），确认后归档或丢弃。
 - [ ] 在 Stripe Dashboard 提交身份与网站审核材料后切入 Live 支付密钥并写入 Vercel Production。
 - [ ] 在 Supabase 后台轮换旧的 service role key。
 - [ ] Google、Facebook 登录的 OAuth 密钥。
