@@ -1,6 +1,6 @@
 # 留存功能规划：学习计划、薄弱点分析、AI 讲解追问
 
-本文只是规划，不含实现。价格、免费额度、成本和模型选择按站长"默认值你先决定"（2026-12-14）全部采用推荐默认值，标为"已采用（默认，站长可改）"；只有 API 密钥申请和隐私政策措辞仍是站长操作。
+本文只是规划，不含实现。价格、免费额度、成本和模型选择按站长"默认值你先决定"（2026-12-14）全部采用推荐默认值，标为"已采用（默认，站长可改）"；只有 AI 服务商配置和隐私政策措辞仍是站长操作。
 
 ## 现状盘点（避免重复造轮子）
 
@@ -13,7 +13,7 @@
 | 个人统计 | `src/components/PersonalStatsCard.tsx` + `loadPersonalStats()`（`src/server/studyContent.ts`）：7 天柱状图、模拟考试成绩、本地进度上传 | 薄弱点卡片放在它下方，沿用 `DailyBars` 的容器样式 |
 | 错题本 | `/[locale]/mistakes`、`MistakesBoard.tsx`、`ReviewRunner.tsx` | 薄弱点的"去练习"可以落到错题本按题型筛选 |
 | 邮件 | `src/server/scheduleNotify.ts` 通过 Resend（`RESEND_API_KEY`、`RESEND_FROM`）只给站长发**排期/巡检**提醒（`ADMIN_NOTIFY_EMAIL`），由 `/api/cron/schedule` 触发 | 给学习者发提醒可以复用 Resend 调用方式和 cron 入口，但收件人、退订、频率都是新逻辑 |
-| LLM | `package.json` 和 `.env.example` 中**没有** Anthropic / LLM 依赖或密钥 | AI 追问需要新增依赖 `@anthropic-ai/sdk` 和服务端密钥 `ANTHROPIC_API_KEY` |
+| LLM | `package.json` 和 `.env.example` 中**没有** LLM 依赖或密钥 | AI 追问接站长自选的 OpenAI 兼容 Chat Completions 接口，服务端环境变量 `AI_API_BASE_URL`、`AI_API_KEY`、`AI_MODEL` |
 | 权限 | `hasAccess()`；AGENTS.md 规定"按题型的得分分析需要通行证" | 薄弱点分析的完整版必须走 `hasAccess()`，免费版范围见功能二的决策 |
 
 进行中的 PR：#61（TOEIC 按 Part 练习）、#66（TOEIC 模拟考试按 section/Part 正确率）、#64（TOEIC 价格页）、#65（首页考试选择卡）。#66 已经在做"按 Part 正确率"，薄弱点分析要复用它的分类口径；#65 改首页布局，学习计划卡片的插入位置要在它合并后再定。本规划的实现 PR 都应在 #61、#65、#66 合并后基于 `main` 开分支。
@@ -112,9 +112,9 @@
 - 用量额度用 `count(*) where user_id = ? and created_at >= 当天 JST 0 点` 计算，加索引 `(user_id, created_at desc)`。
 
 ### 服务端边界
-- 路由 `/api/ai/followup`（POST，流式响应），流程：登录检查 → 题目权限检查（`is_free` 或 `hasAccess()`）→ **确认该用户已作答此题**（`attempts` 中存在该 `question_id`，或本地作答时由服务端 `checkAnswer` 签发的短时凭证），保证答案和解析不在作答前泄露 → 额度检查 → 从数据库取题干、选项、正确答案、解析拼 prompt → 调用 Claude → 写入 `ai_followups`。
+- 路由 `/api/ai/followup`（POST，流式响应），流程：登录检查 → 题目权限检查（`is_free` 或 `hasAccess()`）→ **确认该用户已作答此题**（`attempts` 中存在该 `question_id`，或本地作答时由服务端 `checkAnswer` 签发的短时凭证），保证答案和解析不在作答前泄露 → 额度检查 → 从数据库取题干、选项、正确答案、解析拼 prompt → 调用 `AI_API_BASE_URL` 的 Chat Completions 接口 → 写入 `ai_followups`。
 - 题目内容一律从服务端数据库取，不信任前端传来的题干或解析。
-- 新依赖 `@anthropic-ai/sdk`（理由：官方 SDK，处理流式和重试，现有依赖无替代）。密钥 `ANTHROPIC_API_KEY` 只在服务端使用，加入 `.env.example`。
+- AI 服务商由站长自选（已定，站长确认），不绑定某一家：服务端用 `fetch` 调用任意 OpenAI 兼容的 Chat Completions 接口，不新增 SDK 依赖。`AI_API_BASE_URL`、`AI_API_KEY`、`AI_MODEL` 只在服务端使用，加入 `.env.example`。实现见 PR #74。
 - 功能开关：`app_settings`（已有表，`20261207010000_app_settings.sql`）加 `ai_followup_enabled`，默认关闭；关闭或无密钥时按钮不渲染、接口返回 404。
 - system prompt 限定只回答与本题相关的语言学习问题，拒绝无关请求；日志只记 token 数，不记用户输入。
 
@@ -138,10 +138,10 @@
 1. 免费额度次数：已采用（默认，站长可改）：每个登录用户 3 次。
 2. 重置周期：已采用（默认，站长可改）：每天按 JST 0 点重置（与 `answeredToday()` 的日界一致）。
 3. "付费"的含义：已采用（默认，站长可改）：包含在现有考试通行证内（通行证用户每天 30 次作为公平使用上限），不另售加购包；若以后单独售卖，需新增 scope 并经 Stripe webhook 写入 `entitlements`。
-4. 模型：已采用（默认，站长可改）：先用成本较低的 Haiku 级模型，质量不够再换 Sonnet 级；模型名放环境变量 `ANTHROPIC_MODEL`。
-5. 成本上限：已采用（默认，站长可改）：全站每日 token 上限约合 $5/天，超出后全站降级为"今日已用完"。
+4. 服务商和模型：已定（站长确认）：由站长自选，通过 `AI_API_BASE_URL` 和 `AI_MODEL` 配置；已采用（默认，站长可改）：先选成本较低的小模型，质量不够再换。
+5. 成本上限：已采用（默认，站长可改）：按 `AI_INPUT_PRICE_PER_MTOK` / `AI_OUTPUT_PRICE_PER_MTOK`（每百万 token 价格）计算全站每日花费，上限约合 $5/天；未设置价格时退回全站每天 2000 次请求。超出后全站降级为"今日已用完"。
 6. 提问原文保存：已采用（默认，站长可改）：保存 90 天。站长操作：隐私政策补充说明的措辞由站长审定。
-7. 站长操作：申请 Anthropic API 密钥并配置到 Vercel（`ANTHROPIC_API_KEY`）。
+7. 站长操作：选定服务商，在 Vercel 配置 `AI_API_BASE_URL`、`AI_API_KEY`、`AI_MODEL`（以及价格变量），再把 `app_settings` 的 `ai_followup_enabled` 设为 `true`。
 
 ## 实施顺序
 
@@ -158,4 +158,4 @@
 | 7 | `feat(ai): answer follow-up questions on explanations behind a disabled flag`：依赖、`ai_followups` migration、`/api/ai/followup`、界面、额度 | 无（技术上）；`app_settings` 开关默认关 | 可以在开关关闭、无密钥的状态下先开发并合并；规则已采用，额度和周期做成常量；**打开开关**前站长需配置密钥并审定隐私条款 |
 | 8 | `feat(admin): show AI follow-up usage` | 7 | 否 |
 
-1～8 现在都可以开发。上线前的站长操作只有：验证 `study@gokaku.me` 发件地址（4）、审定隐私政策措辞（4、7）、配置 `ANTHROPIC_API_KEY`（7）。
+1～8 现在都可以开发。上线前的站长操作只有：验证 `study@gokaku.me` 发件地址（4）、审定隐私政策措辞（4、7）、配置 `AI_*` 环境变量并打开 `ai_followup_enabled`（7）。
