@@ -23,7 +23,7 @@ export default async function LevelDiagnosticPage({
     getTranslations({ locale, namespace: "studyLoop" }),
     getTranslations({ locale, namespace: "level" }),
     getTranslations({ locale, namespace: "practice" }),
-    Promise.all(SECTIONS.map(async (section) => [section, await loadPracticeSet(level, section)] as const)),
+    Promise.all(SECTIONS.map(async (section) => [section, await loadPracticeSet({ exam: "jlpt", level, section, questionTypes: null })] as const)),
   ]);
 
   const bySection: Partial<Record<Section, DiagnosticQuestion[]>> = {};
@@ -32,7 +32,7 @@ export default async function LevelDiagnosticPage({
       .filter((question) => question.level === level)
       .map((question) => ({
         id: question.id,
-        level: question.level,
+        level,
         section,
         questionType: question.questionType,
         stem: question.stem,
