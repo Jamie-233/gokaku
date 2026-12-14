@@ -24,7 +24,7 @@ import { LEVEL_COLORS, LEVEL_STAGE } from "@/domain/jlptStage";
 import { LANGUAGES } from "@/i18n/languages";
 import { resolveLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
-import { listLevelMocks } from "@/server/mockContent";
+import { listMocks } from "@/server/mockContent";
 import { countQuestions } from "@/server/practiceContent";
 import { countStudyItems } from "@/server/studyContent";
 
@@ -70,7 +70,7 @@ export default async function LevelPage({
 
   const [counts, mocks, studyCounts, faqItems] = await Promise.all([
     countQuestions(level),
-    listLevelMocks(level),
+    listMocks({ exam: "jlpt", level }),
     countStudyItems(level),
     levelFaq(locale, level),
   ]);

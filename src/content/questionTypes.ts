@@ -76,7 +76,7 @@ export function questionTypeInComposition(type: QuestionType, exam: ExamId, leve
   return jlptLevel !== null && isJlptQuestionType(type) && blueprintCount(jlptLevel, type) > 0;
 }
 
-export function hidesTextBeforeAnswer(question: { questionType?: string; audioId: string | null }): boolean {
-  const type = question.questionType === undefined ? null : parseQuestionType(question.questionType);
+export function hidesTextBeforeAnswer(question: { questionType?: string | null; audioId: string | null }): boolean {
+  const type = question.questionType ? parseQuestionType(question.questionType) : null;
   return type !== null && "blind" in QUESTION_TYPES[type] && question.audioId !== null;
 }

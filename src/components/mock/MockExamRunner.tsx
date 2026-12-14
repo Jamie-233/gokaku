@@ -2,14 +2,14 @@
 
 import { Check, ChevronLeft, ChevronRight, Clock, Flag, Hourglass, LayoutGrid, Lock, Send, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FuriganaIcon } from "@/components/FuriganaIcon";
 import { Markup } from "@/components/Markup";
 import { AudioPlayer } from "@/components/practice/AudioPlayer";
-import type { Level } from "@/domain/jlpt";
-import type { ExamPartKey } from "@/domain/jlptExam";
-import type { MockScoreResult } from "@/domain/jlptScore";
+import { hidesTextBeforeAnswer } from "@/content/questionTypes";
+import { EXAMS } from "@/domain/exams";
 import { canStartMode, type MockAccess } from "@/domain/mockAccess";
+import { examHomePath, mockPath, mockQuestionTag, type MockGrade, type MockPartKey, type MockTarget } from "@/domain/mockExam";
 import {
   examDeadline,
   examPartEndsAt,
@@ -18,7 +18,7 @@ import {
   type ExamProgress,
   type MockMode,
 } from "@/domain/mockMode";
-import type { BreakdownView } from "@/domain/questionTypeBreakdown";
+import { toeicBlankMarker } from "@/domain/toeic";
 import { Link, useRouter } from "@/i18n/navigation";
 import { mockDraftKey, parseMockDraft, type MockDraft, type OnceAudioProgress } from "@/practice/mockDraft";
 import { useFurigana } from "@/practice/useLearner";
@@ -27,19 +27,19 @@ import type { MockPart, MockQuestionReview } from "@/server/mockContent";
 import { ExamAudioPlayer } from "./ExamAudioPlayer";
 import { MockModePicker } from "./MockModePicker";
 import { MockResultView } from "./MockResultView";
+import { useMockTitle } from "./useMockTitle";
 
 type MockExamRunnerProps = {
-  level: Level;
-  mockId: string;
+  target: MockTarget;
   access: MockAccess;
   parts: MockPart[];
 };
 
 type Phase = "loading" | "choosing" | "running" | "result";
 
-type GradedResult = { score: MockScoreResult; review: MockQuestionReview[]; mode: MockMode; breakdown: BreakdownView };
+type GradedResult = { grade: MockGrade; review: MockQuestionReview[]; mode: MockMode };
 
-type PartNotice = { part: ExamPartKey; next: ExamPartKey };
+type PartNotice = { part: MockPartKey; next: MockPartKey };
 
 const LOW_TIME_SECONDS = 300;
 const MAP_AUTO_OPEN_LIMIT = 20;
@@ -55,7 +55,9 @@ function formatClock(seconds: number): string {
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 
-export function MockExamRunner({ level, mockId, access, parts }: MockExamRunnerProps) {
+export function MockExamRunner({ target, access, parts }: MockExamRunnerProps) {
+  const { mockId } = target;
+  const { questionLanguage, choiceMarkers } = EXAMS[target.exam];
   const t = useTranslations("mock");
   const levelT = useTranslations("level");
   const practiceT = useTranslations("practice");
@@ -106,9 +108,9 @@ export function MockExamRunner({ level, mockId, access, parts }: MockExamRunnerP
   const checkpoint = useCallback(
     (current: MockDraft) => {
       if (current.mode !== "exam" || !current.sessionId) return;
-      void saveExamCheckpoint({ level, mockId, sessionId: current.sessionId, answers: current.answers });
+      void saveExamCheckpoint({ mockId, sessionId: current.sessionId, answers: current.answers });
     },
-    [level, mockId],
+    [mockId],
   );
 
   const submit = useCallback(async () => {
@@ -119,7 +121,6 @@ export function MockExamRunner({ level, mockId, access, parts }: MockExamRunnerP
     setSubmitting(true);
     setFailed(false);
     const graded = await submitMockExam({
-      level,
       mockId,
       answers: current.answers,
       mode: current.mode,
@@ -134,14 +135,14 @@ export function MockExamRunner({ level, mockId, access, parts }: MockExamRunnerP
     }
     window.localStorage.removeItem(storageKey);
     if (graded.sessionId) {
-      router.replace(`/jlpt/${level}/mock/${mockId}/result/${graded.sessionId}`);
+      router.replace(`${mockPath(target)}/result/${graded.sessionId}`);
       return;
     }
     draftRef.current = null;
     setDraft(null);
-    setResult({ score: graded.score, review: graded.review, mode: graded.mode, breakdown: graded.breakdown });
+    setResult({ grade: graded.grade, review: graded.review, mode: graded.mode });
     setPhase("result");
-  }, [level, mockId, locale, router, storageKey]);
+  }, [target, mockId, locale, router, storageKey]);
 
   const settleAt = useCallback(
     (at: number) => {
@@ -183,7 +184,7 @@ export function MockExamRunner({ level, mockId, access, parts }: MockExamRunnerP
         saved = null;
       }
       if (saved?.sessionId) {
-        const resumed = await resumeMockSession(level, mockId, saved.sessionId);
+        const resumed = await resumeMockSession(mockId, saved.sessionId);
         if (!active) return;
         if (resumed.kind === "open") {
           const { clock } = resumed;
@@ -214,7 +215,7 @@ export function MockExamRunner({ level, mockId, access, parts }: MockExamRunnerP
     return () => {
       active = false;
     };
-  }, [access, allQuestions, begin, level, mockId, parts.length, storageKey]);
+  }, [access, allQuestions, begin, mockId, parts.length, storageKey]);
 
   useEffect(() => {
     if (phase !== "running") return;
@@ -229,7 +230,7 @@ export function MockExamRunner({ level, mockId, access, parts }: MockExamRunnerP
   const start = async (mode: MockMode) => {
     setStartingMode(mode);
     setStartError(null);
-    const started = await startMockSession(level, mockId, mode);
+    const started = await startMockSession(mockId, mode);
     setStartingMode(null);
     if (started.kind !== "started") {
       setStartError(started.kind === "denied" ? "denied" : "failed");
@@ -310,7 +311,7 @@ export function MockExamRunner({ level, mockId, access, parts }: MockExamRunnerP
     });
   }, []);
 
-  const title = t("title", { level: level.toUpperCase(), id: mockId.toUpperCase() });
+  const title = useMockTitle(target);
 
   if (phase === "loading") {
     return <div className="card mx-auto h-64 w-full max-w-3xl animate-pulse" aria-busy="true" />;
@@ -319,8 +320,7 @@ export function MockExamRunner({ level, mockId, access, parts }: MockExamRunnerP
   if (phase === "choosing") {
     return (
       <MockModePicker
-        level={level}
-        mockId={mockId}
+        target={target}
         title={title}
         parts={parts}
         examAccess={access.exam}
@@ -334,11 +334,10 @@ export function MockExamRunner({ level, mockId, access, parts }: MockExamRunnerP
   if (phase === "result" && result) {
     return (
       <MockResultView
-        mockId={mockId}
+        target={target}
         mode={result.mode}
-        score={result.score}
+        grade={result.grade}
         review={result.review}
-        breakdown={result.breakdown}
         onRetake={() => {
           setResult(null);
           setPhase("choosing");
@@ -363,6 +362,8 @@ export function MockExamRunner({ level, mockId, access, parts }: MockExamRunnerP
   const unansweredCount = rangeQuestions.filter((item) => draft.answers[item.id] === undefined).length;
   const answeredCount = allQuestions.filter((item) => draft.answers[item.id] !== undefined).length;
   const isFlagged = Boolean(draft.flagged[question.id]);
+  const textHidden = hidesTextBeforeAnswer(question);
+  const blankMarker = toeicBlankMarker(question);
   const secondsLeft = exam ? (examPartEndsAt(partMinutes, exam, examDeadline(draft.startedAt, examMinutes)) - now) / 1000 : 0;
   const lowTime = exam !== null && secondsLeft <= LOW_TIME_SECONDS;
   const finishLabel = exam && !isLastPart ? t("finishPart") : t("submit");
@@ -378,7 +379,7 @@ export function MockExamRunner({ level, mockId, access, parts }: MockExamRunnerP
     <div className={`mx-auto flex w-full max-w-3xl flex-col gap-5 ${furiganaVisible ? "" : "furigana-hidden"}`}>
       <div className="card sticky top-16 z-30 flex flex-wrap items-center gap-2 p-2.5 sm:top-18 sm:gap-3 sm:p-3.5">
         <Link
-          href={`/jlpt/${level}`}
+          href={examHomePath(target)}
           aria-label={practiceT("close")}
           className="pressable grid size-9 shrink-0 place-items-center rounded-xl text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]"
         >
@@ -402,15 +403,17 @@ export function MockExamRunner({ level, mockId, access, parts }: MockExamRunnerP
           {exam ? <Hourglass className="size-4" aria-hidden /> : <Clock className="size-4" aria-hidden />}
           {formatClock(exam ? secondsLeft : (now - draft.startedAt) / 1000)}
         </span>
-        <button
-          type="button"
-          onClick={() => setFuriganaVisible(!furiganaVisible)}
-          aria-pressed={furiganaVisible}
-          aria-label={furiganaVisible ? practiceT("furiganaHide") : practiceT("furiganaShow")}
-          className="pressable grid size-9 shrink-0 place-items-center rounded-xl text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]"
-        >
-          <FuriganaIcon visible={furiganaVisible} />
-        </button>
+        {questionLanguage === "ja" && (
+          <button
+            type="button"
+            onClick={() => setFuriganaVisible(!furiganaVisible)}
+            aria-pressed={furiganaVisible}
+            aria-label={furiganaVisible ? practiceT("furiganaHide") : practiceT("furiganaShow")}
+            className="pressable grid size-9 shrink-0 place-items-center rounded-xl text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]"
+          >
+            <FuriganaIcon visible={furiganaVisible} />
+          </button>
+        )}
         <button
           type="button"
           onClick={() => setMapOpen((prev) => !prev)}
@@ -541,7 +544,7 @@ export function MockExamRunner({ level, mockId, access, parts }: MockExamRunnerP
       <article key={question.id} className="card flex flex-col gap-5 p-5 sm:p-6">
         <div className="flex items-center justify-between gap-2">
           <span className="rounded-lg bg-[var(--surface-subtle)] px-2.5 py-1 text-xs font-extrabold tabular-nums text-[var(--text-secondary)]">
-            Q{index + 1} / {allQuestions.length} · {question.section}
+            Q{index + 1} / {allQuestions.length} · {mockQuestionTag(question)}
           </span>
           <button
             type="button"
@@ -570,11 +573,22 @@ export function MockExamRunner({ level, mockId, access, parts }: MockExamRunnerP
             <summary className="cursor-pointer list-none text-xs font-bold text-[var(--text-secondary)]">
               {practiceT("passage")}
             </summary>
-            <Markup text={question.passage} className="mt-3 block text-lg leading-loose" />
+            <span lang={questionLanguage} className="mt-3 block text-lg leading-loose">
+              {(blankMarker ? question.passage.split(blankMarker) : [question.passage]).map((part, partIndex) => (
+                <Fragment key={partIndex}>
+                  {partIndex > 0 && <mark className="rounded-md bg-brand-500 px-1.5 font-bold text-white">{blankMarker}</mark>}
+                  <Markup text={part} lang={questionLanguage} />
+                </Fragment>
+              ))}
+            </span>
           </details>
         )}
 
-        {question.stem && <Markup text={question.stem} className="block text-xl leading-loose font-medium" />}
+        {textHidden && <p className="text-sm font-semibold text-[var(--text-secondary)]">{t("blindHint")}</p>}
+
+        {question.stem && !textHidden && (
+          <Markup text={question.stem} lang={questionLanguage} className="block text-xl leading-loose font-medium" />
+        )}
 
         <div className="flex flex-col gap-2.5">
           {question.choices.map((choice, choiceIndex) => {
@@ -585,6 +599,7 @@ export function MockExamRunner({ level, mockId, access, parts }: MockExamRunnerP
                 key={number}
                 type="button"
                 aria-pressed={selected}
+                aria-label={textHidden ? practiceT("choiceLabel", { number: choiceMarkers[choiceIndex] }) : undefined}
                 onClick={() => updateDraft((current) => ({ ...current, answers: { ...current.answers, [question.id]: number } }))}
                 className={`pressable flex min-h-14 w-full items-center gap-4 rounded-2xl border-[length:var(--pop-border-width)] px-4 py-3 text-start font-medium transition-colors ${
                   selected
@@ -599,9 +614,9 @@ export function MockExamRunner({ level, mockId, access, parts }: MockExamRunnerP
                       : "border-[var(--border-strong)] bg-[var(--choice-badge-bg)] text-[var(--text-primary)]"
                   }`}
                 >
-                  {number}
+                  {choiceMarkers[choiceIndex]}
                 </span>
-                <Markup text={choice} className="text-lg leading-relaxed" />
+                {!textHidden && <Markup text={choice} lang={questionLanguage} className="text-lg leading-relaxed" />}
               </button>
             );
           })}

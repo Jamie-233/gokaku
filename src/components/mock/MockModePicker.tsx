@@ -2,15 +2,14 @@
 
 import { BookOpen, Compass, Headphones, Hourglass, Lock, LogIn, Timer, type LucideIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import type { Level } from "@/domain/jlpt";
 import type { ExamModeAccess } from "@/domain/mockAccess";
+import { mockPath, type MockTarget } from "@/domain/mockExam";
 import { MOCK_MODES, type MockMode } from "@/domain/mockMode";
 import { Link } from "@/i18n/navigation";
 import type { MockPart } from "@/server/mockContent";
 
 type MockModePickerProps = {
-  level: Level;
-  mockId: string;
+  target: MockTarget;
   title: string;
   parts: MockPart[];
   examAccess: ExamModeAccess;
@@ -26,18 +25,19 @@ const POINT_ICONS: { key: "pointTime" | "pointNav" | "pointAudio"; icon: LucideI
   { key: "pointAudio", icon: Headphones },
 ];
 
-export function MockModePicker({ level, mockId, title, parts, examAccess, busy, error, onChoose }: MockModePickerProps) {
+export function MockModePicker({ target, title, parts, examAccess, busy, error, onChoose }: MockModePickerProps) {
   const t = useTranslations("mock");
   const levelT = useTranslations("level");
   const locale = useLocale();
   const totalMinutes = parts.reduce((sum, part) => sum + part.minutes, 0);
+  const toeic = target.exam === "toeic";
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
       <header className="flex flex-col gap-1.5 text-center">
         <p className="text-sm font-bold text-[var(--text-secondary)]">{title}</p>
         <h1 className="text-2xl font-extrabold sm:text-3xl">{t("chooseTitle")}</h1>
-        <p className="text-sm text-[var(--text-muted)]">{t("chooseBody")}</p>
+        <p className="text-sm text-[var(--text-muted)]">{toeic ? t("toeic.chooseBody") : t("chooseBody")}</p>
       </header>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -52,7 +52,9 @@ export function MockModePicker({ level, mockId, title, parts, examAccess, busy, 
                 </span>
                 <div className="min-w-0">
                   <h2 className="text-lg font-extrabold">{t(`modes.${mode}.name`)}</h2>
-                  <p className="text-sm text-[var(--text-secondary)]">{t(`modes.${mode}.summary`)}</p>
+                  <p className="text-sm text-[var(--text-secondary)]">
+                    {toeic && mode === "exam" ? t("toeic.examSummary") : t(`modes.${mode}.summary`)}
+                  </p>
                 </div>
               </div>
               <ul className="flex flex-col gap-2.5 text-sm">
@@ -78,23 +80,23 @@ export function MockModePicker({ level, mockId, title, parts, examAccess, busy, 
               )}
               {mode === "exam" && examAccess.kind === "free" && (
                 <p className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)]">
-                  {t("examAccess.freeLeft", { remaining: examAccess.remaining, total: examAccess.total })}
+                  {t(toeic ? "toeic.freeLeft" : "examAccess.freeLeft", { remaining: examAccess.remaining, total: examAccess.total })}
                 </p>
               )}
               {mode === "exam" && examAccess.kind === "signIn" && (
                 <p className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)]">
-                  {t("examAccess.signInNote", { total: examAccess.total })}
+                  {t(toeic ? "toeic.signInNote" : "examAccess.signInNote", { total: examAccess.total })}
                 </p>
               )}
               {mode === "exam" && examAccess.kind === "usedUp" && (
                 <p className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)]">
-                  {t("examAccess.usedUpNote", { total: examAccess.total })}
+                  {t(toeic ? "toeic.usedUpNote" : "examAccess.usedUpNote", { total: examAccess.total })}
                 </p>
               )}
               {examBlocked ? (
                 examAccess.kind === "signIn" ? (
                   <Link
-                    href={`/login?next=/${locale}/jlpt/${level}/mock/${mockId}`}
+                    href={`/login?next=/${locale}${mockPath(target)}`}
                     className="pressable pop mt-auto inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-brand-500 px-5 font-bold text-white"
                   >
                     <LogIn className="size-4" aria-hidden />

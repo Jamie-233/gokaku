@@ -102,7 +102,9 @@
       "languageReading": "语言知识与阅读",
       "vocabulary": "语言知识：文字词汇",
       "grammarReading": "语言知识：语法与阅读",
-      "listening": "听力"
+      "listening": "听力",
+      "toeicListening": "听力",
+      "toeicReading": "阅读"
     },
     "questionCount": "{count} 题",
     "comingSoon": "即将上线",
@@ -1094,7 +1096,18 @@
       "breakdownBody": "按正确率从低到高排列题型，点按即可练习该科目。",
       "breakdownLockedBody": "本套模考覆盖 {count} 种官方题型。开通全站通行证即可查看各题型正确率，直达薄弱项练习。",
       "typeScore": "{correct} / {total}",
-      "practiceSection": "练习{section}"
+      "practiceSection": "练习{section}",
+      "toeic": {
+        "badge": "正确率",
+        "heading": "你的正确率",
+        "percent": "{percent}%",
+        "correctCount": "{total} 题中答对 {correct} 题",
+        "disclaimer": "TOEIC 官方分数由未公开的换算表得出，因此本页只显示答题正确率，不是 TOEIC 分数。",
+        "backToHub": "返回 TOEIC",
+        "partsTitle": "各 Part 正确率",
+        "partsBody": "点击某个 Part 即可练习。",
+        "partsLockedBody": "这套模拟考试包含 {count} 个 Part。开通 TOEIC 通行证即可查看各 Part 正确率，并直接练习薄弱 Part。"
+      }
     },
     "questionMap": "题号卡",
     "chooseTitle": "选择这次模考的方式",
@@ -1142,6 +1155,16 @@
       "playing": "播放中…",
       "played": "音频已播放完毕",
       "onceNote": "和正式考试一样只播放一次。"
+    },
+    "blindHint": "请先听音频再选择答案，英文原文会在交卷后的答案解析中显示。",
+    "toeic": {
+      "title": "TOEIC L&R 模拟考试 {id}",
+      "chooseBody": "两种模式题目相同，都会显示各部分和各 Part 的正确率。",
+      "examSummary": "按正式考试的时间作答，每段音频只播放一次。",
+      "lockedBody": "模拟考试 01 免费。开通 TOEIC 通行证即可使用这套模拟考试和不限次的实战模式。",
+      "freeLeft": "TOEIC 免费实战模式还剩 {remaining} / {total} 次。",
+      "signInNote": "登录后可免费参加 {total} 次 TOEIC 计时实战模式。",
+      "usedUpNote": "你已用完 {total} 次 TOEIC 免费实战模式。学习模式仍然免费，开通通行证可不限次使用实战模式。"
     }
   },
   "shareCard": {

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, FlaskConical } from "lucide-react";
+import { ChevronLeft, ChevronRight, FlaskConical, Timer } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { EXAM_ICONS } from "@/components/exams/examIcons";
 import { SECTION_ICONS, SECTION_TINTS } from "@/components/SectionIcon";
@@ -9,6 +9,7 @@ import { TOEIC_PART_NUMBERS, TOEIC_PARTS, toeicPartCount, toeicPartSlug, type To
 import { resolveLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
 import { PRIVATE_PAGE, pageMetadata } from "@/seo/metadata";
+import { listMocks, type MockSummary } from "@/server/mockContent";
 import { countQuestionTypes } from "@/server/practiceContent";
 
 const TOEIC = EXAMS.toeic;
@@ -23,7 +24,8 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/toeic">)
 export default async function ToeicPage({ params }: PageProps<"/[locale]/toeic">) {
   const locale = await resolveLocale(params);
   const t = await getTranslations({ locale, namespace: "toeic" });
-  const counts = await countQuestionTypes(TOEIC.id, "all");
+  const levelT = await getTranslations({ locale, namespace: "level" });
+  const [counts, mocks] = await Promise.all([countQuestionTypes(TOEIC.id, "all"), listMocks({ exam: "toeic", level: "all" })]);
   const groups = (["LIS", "REA"] as const).map((section) => ({
     section,
     title: section === "LIS" ? t("listeningTitle") : t("readingTitle"),
@@ -55,6 +57,8 @@ export default async function ToeicPage({ params }: PageProps<"/[locale]/toeic">
       )}
 
       <p className="text-sm text-[var(--text-secondary)]">{t("format")}</p>
+
+      {mocks.length > 0 && <MockList mocks={mocks} t={levelT} />}
 
       {groups.map((group) => {
         const Icon = SECTION_ICONS[group.section];
@@ -114,5 +118,45 @@ function PartCard({ part, count, t }: { part: ToeicPartNumber; count: number; t:
         <ChevronRight className="size-5 shrink-0 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5" aria-hidden />
       </Link>
     </li>
+  );
+}
+
+type LevelTranslator = Awaited<ReturnType<typeof getTranslations<"level">>>;
+
+function MockList({ mocks, t }: { mocks: MockSummary[]; t: LevelTranslator }) {
+  return (
+    <section aria-labelledby="toeic-mocks" className="flex flex-col gap-4">
+      <h2 id="toeic-mocks" className="text-lg font-bold tracking-tight">
+        {t("mocksTitle")}
+      </h2>
+      <ul className="grid gap-3 sm:grid-cols-2">
+        {mocks.map((mock) => (
+          <li key={mock.mockId}>
+            <Link
+              href={`/toeic/mock/${mock.mockId}`}
+              className="card pressable group flex min-h-20 items-center gap-4 p-4 hover:ring-2 hover:ring-brand-400/50"
+            >
+              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[var(--highlight-bg)] text-[var(--highlight-text)]">
+                <Timer className="size-6" aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold">{t("mockTitle", { id: mock.mockId.toUpperCase() })}</span>
+                <span className="text-xs text-[var(--text-muted)]">
+                  {t("questionCount", { count: mock.questionCount })} · {t("minutes", { minutes: mock.totalMinutes })}
+                </span>
+              </span>
+              <span
+                className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${
+                  mock.isFree ? "bg-success-500/15 text-success-600 dark:text-success-500" : "bg-brand-500/15 text-brand-500"
+                }`}
+              >
+                {mock.isFree ? t("mockFree") : t("mockMember")}
+              </span>
+              <ChevronRight className="size-5 shrink-0 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5" aria-hidden />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

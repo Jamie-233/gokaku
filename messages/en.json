@@ -102,7 +102,9 @@
       "languageReading": "Language knowledge and reading",
       "vocabulary": "Language knowledge: vocabulary",
       "grammarReading": "Language knowledge: grammar and reading",
-      "listening": "Listening"
+      "listening": "Listening",
+      "toeicListening": "Listening",
+      "toeicReading": "Reading"
     },
     "questionCount": "{count, plural, one {# question} other {# questions}}",
     "comingSoon": "Coming soon",
@@ -1094,7 +1096,18 @@
       "breakdownBody": "Question types from weakest to strongest. Tap one to practise that section.",
       "breakdownLockedBody": "This mock covered {count} official question types. Unlock an all-access pass to see your accuracy by question type and jump straight to weak areas.",
       "typeScore": "{correct} / {total}",
-      "practiceSection": "Practise {section}"
+      "practiceSection": "Practise {section}",
+      "toeic": {
+        "badge": "Accuracy",
+        "heading": "Your accuracy",
+        "percent": "{percent}%",
+        "correctCount": "{correct} / {total} correct",
+        "disclaimer": "Official TOEIC scores come from a conversion table that is not published, so this page shows the share of questions you answered correctly, not a TOEIC score.",
+        "backToHub": "Back to TOEIC",
+        "partsTitle": "Accuracy by Part",
+        "partsBody": "Tap a Part to practise it.",
+        "partsLockedBody": "This mock covered {count} Parts. Unlock a TOEIC pass to see your accuracy by Part and jump straight to weak Parts."
+      }
     },
     "questionMap": "Questions",
     "chooseTitle": "How do you want to take this mock?",
@@ -1142,6 +1155,16 @@
       "playing": "Playing…",
       "played": "Audio finished",
       "onceNote": "Plays once, as in the real test."
+    },
+    "blindHint": "Listen to the audio, then choose an answer. The text appears in the review after you submit.",
+    "toeic": {
+      "title": "TOEIC L&R Mock Test {id}",
+      "chooseBody": "Both modes use the same questions and show your accuracy by section and by Part.",
+      "examSummary": "Official TOEIC timing, and each recording plays once.",
+      "lockedBody": "Mock test 01 is free. Unlock this mock test and unlimited timed runs with a TOEIC pass.",
+      "freeLeft": "{remaining} of {total} free TOEIC exam run left.",
+      "signInNote": "Sign in to get {total} free timed TOEIC exam run.",
+      "usedUpNote": "You've used your {total} free TOEIC exam run. Study mode stays free, or unlock unlimited exam runs."
     }
   },
   "shareCard": {
