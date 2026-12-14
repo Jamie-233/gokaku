@@ -219,7 +219,10 @@
     "startPractice": "Start practicing",
     "nothingDueTitle": "All caught up",
     "nothingDueBody": "Nothing to review right now. Come back later.",
-    "back": "Back to review"
+    "back": "Back to review",
+    "filterAll": "All",
+    "filterLabel": "Filter by question type",
+    "filterEmpty": "No mistakes of this type. Pick another type or view all."
   },
   "account": {
     "loginTitle": "Sign in to gokaku",
@@ -1236,6 +1239,7 @@
     "accuracy": "{percent}% correct · {count} answered",
     "misses": "{count, plural, one {# miss} other {# misses}}",
     "practice": "Practice",
-    "unlock": "Get a pass to see every weak type with its accuracy"
+    "unlock": "Get a pass to see every weak type with its accuracy",
+    "mistakes": "Mistakes"
   }
 }

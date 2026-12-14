@@ -219,7 +219,10 @@
     "startPractice": "开始练习",
     "nothingDueTitle": "都复习完了",
     "nothingDueBody": "现在没有需要复习的题，晚点再来吧。",
-    "back": "返回复习"
+    "back": "返回复习",
+    "filterAll": "全部",
+    "filterLabel": "按题型筛选",
+    "filterEmpty": "这个题型没有错题。换一个题型或查看全部。"
   },
   "account": {
     "loginTitle": "登录 gokaku",
@@ -1236,6 +1239,7 @@
     "accuracy": "正确率 {percent}% · 已做 {count} 题",
     "misses": "错 {count} 次",
     "practice": "去练习",
-    "unlock": "开通通行证可查看全部薄弱题型和正确率"
+    "unlock": "开通通行证可查看全部薄弱题型和正确率",
+    "mistakes": "错题"
   }
 }

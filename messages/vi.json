@@ -219,7 +219,10 @@
     "startPractice": "Bắt đầu luyện tập",
     "nothingDueTitle": "Đã ôn xong",
     "nothingDueBody": "Hiện chưa có câu cần ôn. Hãy quay lại sau nhé.",
-    "back": "Quay lại ôn tập"
+    "back": "Quay lại ôn tập",
+    "filterAll": "Tất cả",
+    "filterLabel": "Lọc theo dạng câu hỏi",
+    "filterEmpty": "Không có câu sai ở dạng này. Hãy chọn dạng khác hoặc xem tất cả."
   },
   "account": {
     "loginTitle": "Đăng nhập gokaku",
@@ -1236,6 +1239,7 @@
     "accuracy": "Đúng {percent}% · {count} câu",
     "misses": "Sai {count} lần",
     "practice": "Luyện tập",
-    "unlock": "Mua vé để xem tất cả dạng bài còn yếu kèm tỉ lệ đúng"
+    "unlock": "Mua vé để xem tất cả dạng bài còn yếu kèm tỉ lệ đúng",
+    "mistakes": "Câu sai"
   }
 }
