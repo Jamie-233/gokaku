@@ -1242,5 +1242,33 @@
     "remove": "Xóa kế hoạch",
     "examLabel": "JLPT {level}",
     "ended": "Ngày thi đã qua. Hãy đặt kỳ thi tiếp theo."
+  },
+  "reminder": {
+    "account": {
+      "title": "Nhắc học mỗi ngày",
+      "body": "Mỗi ngày một email vào giờ bạn chọn, chỉ gửi khi bạn chưa đạt mục tiêu hôm đó.",
+      "toggle": "Nhắc tôi qua email",
+      "hour": "Giờ gửi",
+      "hourOption": "{hour}:00",
+      "needsPlan": "Hãy đặt ngày thi ở trang chủ để bật nhắc học.",
+      "saved": "Đã lưu",
+      "failed": "Không lưu được. Vui lòng thử lại."
+    },
+    "email": {
+      "subject": "Hôm nay {done}/{target} câu, cố thêm chút cho {exam}",
+      "heading": "Mục tiêu hôm nay: {target} câu",
+      "body": "Hôm nay bạn đã làm {done} câu, còn {days} ngày nữa là đến {exam}. Làm thêm vài câu ngay bây giờ để Wasure không ăn mất những gì bạn đã học.",
+      "cta": "Luyện ngay",
+      "footer": "Bạn nhận email này vì đã bật nhắc học trên gokaku.me.",
+      "unsubscribe": "Hủy đăng ký"
+    },
+    "unsubscribe": {
+      "title": "Email nhắc học",
+      "confirm": "Ngừng gửi email nhắc học mỗi ngày cho tôi.",
+      "button": "Hủy đăng ký",
+      "done": "Xong. Bạn sẽ không nhận email nhắc học nữa. Bạn có thể bật lại trong trang tài khoản.",
+      "invalid": "Liên kết không hợp lệ hoặc đã hết hạn. Bạn có thể tắt nhắc học trong trang tài khoản.",
+      "account": "Đến tài khoản của tôi"
+    }
   }
 }

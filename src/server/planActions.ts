@@ -2,17 +2,9 @@
 
 import { createSupabaseServer } from "@/auth/server";
 import { isValidPlanDate, newerPlan, parsePlan, type StudyPlan } from "@/practice/plan";
+import { parseTimezone } from "@/practice/reminder";
 
 type PlanRow = { exam: string; level: string; exam_date: string; updated_at: string };
-
-function parseTimezone(raw: unknown): string | null {
-  if (typeof raw !== "string" || raw.length > 64) return null;
-  try {
-    return new Intl.DateTimeFormat("en", { timeZone: raw }).resolvedOptions().timeZone;
-  } catch {
-    return null;
-  }
-}
 
 async function signedInClient() {
   const supabase = await createSupabaseServer();

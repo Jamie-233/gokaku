@@ -22,6 +22,8 @@ import { ADMIN_PATH } from "@/admin/routes";
 import { useFurigana } from "@/practice/useLearner";
 import type { PersonalLearningStats } from "@/server/studyContent";
 import { PersonalStatsCard } from "./PersonalStatsCard";
+import type { ReminderSettings } from "@/server/reminderActions";
+import { StudyReminderCard } from "./StudyReminderCard";
 
 function GoogleMark() {
   return (
@@ -56,6 +58,7 @@ export type AuthState =
       admin: boolean;
       entitlements: ActiveEntitlementSummary[];
       hasBillingCustomer: boolean;
+      reminder: ReminderSettings;
     };
 
 function XMark() {
@@ -358,6 +361,8 @@ export function AccountPanel({
           hasBillingCustomer={auth.hasBillingCustomer}
         />
       )}
+
+      {auth.kind === "signedIn" && <StudyReminderCard initial={auth.reminder} />}
 
       <PersonalStatsCard cloudStats={stats} />
 

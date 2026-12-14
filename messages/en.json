@@ -1242,5 +1242,33 @@
     "remove": "Remove plan",
     "examLabel": "JLPT {level}",
     "ended": "Your exam date has passed. Set your next one."
+  },
+  "reminder": {
+    "account": {
+      "title": "Daily study reminder",
+      "body": "One email a day at the hour you pick, only on days you have not reached your target yet.",
+      "toggle": "Email me a reminder",
+      "hour": "Send at",
+      "hourOption": "{hour}:00",
+      "needsPlan": "Set your exam date on the home page to turn on reminders.",
+      "saved": "Saved",
+      "failed": "Couldn't save. Please try again."
+    },
+    "email": {
+      "subject": "{done} of {target} today. A few more for {exam}",
+      "heading": "Today's target: {target} questions",
+      "body": "You have solved {done} so far today, and {days} days are left until {exam}. A few questions now keep Wasure from eating what you learned.",
+      "cta": "Practice now",
+      "footer": "You get this email because you turned on study reminders on gokaku.me.",
+      "unsubscribe": "Unsubscribe"
+    },
+    "unsubscribe": {
+      "title": "Study reminder emails",
+      "confirm": "Stop sending me daily study reminders.",
+      "button": "Unsubscribe",
+      "done": "Done. You won't get study reminders anymore. You can turn them back on from your account page.",
+      "invalid": "This link is invalid or has expired. You can turn reminders off from your account page.",
+      "account": "Go to my account"
+    }
   }
 }
