@@ -946,10 +946,6 @@
   },
   "pricing": {
     "freeTitle": "无需通行证，免费使用",
-    "freeItem1": "全部练习题及解析",
-    "freeItem2": "复活道场，复习做错的题",
-    "freeItem3": "每个级别第 1 套模拟考试（学习模式，无需登录）",
-    "freeItem4": "登录后每个级别 1 次实战模式",
     "badgePopular": "最推荐",
     "badgeEarlyBird": "限时早鸟",
     "earlyBirdRemaining": "已认领 {claimed} / {limit}",
@@ -976,7 +972,6 @@
       "monthly": {
         "name": "月度冲刺",
         "tagline": "适合考前 1–2 个月灵活刷题",
-        "feature2": "不限次实战模式与按题型的弱项分析",
         "feature3": "按月自动续费，直到你取消"
       },
       "annual": {
@@ -986,8 +981,7 @@
       },
       "lifetime": {
         "name": "终身通行证",
-        "feature2": "一次付款，不会自动续费",
-        "feature3": "早期支持者首发优惠价"
+        "feature2": "一次付款，不会自动续费"
       }
     },
     "passes": {
@@ -996,55 +990,85 @@
         "eyebrow": "JLPT 通行证",
         "title": "一张通行证，练遍 JLPT 全级别",
         "description": "全部练习题、解析和复活道场都免费。通行证再加上第 2、3 套模拟考试、不限次实战模式和按题型的弱项分析。",
+        "freeItem1": "全部练习题及解析",
+        "freeItem2": "复活道场，复习做错的题",
+        "freeItem3": "每个级别第 1 套模拟考试（学习模式，无需登录）",
+        "freeItem4": "登录后每个级别 1 次实战模式",
         "monthlyFeature1": "全部级别第 2、3 套模拟考试",
+        "monthlyFeature2": "不限次实战模式与按题型的弱项分析",
         "annualTagline": "陪伴从基础一路冲刺到 N1",
         "annualFeature3": "按年自动续费，直到你取消",
         "lifetimeTagline": "一次买断，永久畅练 JLPT",
-        "lifetimeFeature1": "永久使用 JLPT N5～N1 全级别题库"
+        "lifetimeFeature1": "永久使用 JLPT N5～N1 全级别题库",
+        "lifetimeFeature3": "早期支持者首发优惠价"
       },
       "toeic": {
         "tab": "TOEIC",
         "eyebrow": "TOEIC 通行证",
         "title": "一张通行证，练遍 TOEIC L&R 全部题库",
         "description": "免费起步，购买通行证即可解锁 TOEIC Listening & Reading 全部题库和多语解析。",
+        "freeItem1": "免费试做 Listening 和 Reading 题目，无需登录",
+        "freeItem2": "每道免费题都附解析",
+        "freeItem3": "按 Part 练习，与正式考试的结构一致",
+        "freeItem4": "复活道场，复习做错的题",
         "monthlyFeature1": "解锁 TOEIC L&R 全部题库",
+        "monthlyFeature2": "全部题目的解析和听力音频",
         "annualTagline": "陪伴你稳步冲刺目标分数",
         "annualFeature3": "按年自动续费，直到你取消",
         "lifetimeTagline": "一次买断，永久畅练 TOEIC",
-        "lifetimeFeature1": "永久使用 TOEIC L&R 全部题库"
+        "lifetimeFeature1": "永久使用 TOEIC L&R 全部题库",
+        "lifetimeFeature3": "今后新增的 TOEIC 题目同样可用"
       },
       "itpassport": {
         "tab": "IT Passport",
         "eyebrow": "IT Passport 通行证",
         "title": "一张通行证，练遍 IT Passport 三大分野",
         "description": "免费起步，购买通行证即可解锁策略、管理、技术三大分野全部题库和多语解析。",
+        "freeItem1": "免费试做三大分野的题目，无需登录",
+        "freeItem2": "每道免费题都附解析",
+        "freeItem3": "按策略、管理、技术三大分野练习",
+        "freeItem4": "复活道场，复习做错的题",
         "monthlyFeature1": "解锁 IT Passport 全分野题库",
+        "monthlyFeature2": "全部题目的解析",
         "annualTagline": "三大分野稳扎稳打",
         "annualFeature3": "按年自动续费，直到你取消",
         "lifetimeTagline": "一次买断，永久畅练 IT Passport",
-        "lifetimeFeature1": "永久使用 IT Passport 全分野题库"
+        "lifetimeFeature1": "永久使用 IT Passport 全分野题库",
+        "lifetimeFeature3": "今后新增的 IT Passport 题目同样可用"
       },
       "eiken": {
         "tab": "英检",
         "eyebrow": "英检通行证",
         "title": "一张通行证，练遍英检全级别",
         "description": "免费起步，购买通行证即可解锁英检 3 级～1 级全部题库和多语解析。",
+        "freeItem1": "免费试做各级别题目，无需登录",
+        "freeItem2": "每道免费题都附解析",
+        "freeItem3": "按级别练习，从 3 级到 1 级",
+        "freeItem4": "复活道场，复习做错的题",
         "monthlyFeature1": "解锁英检全级别题库",
+        "monthlyFeature2": "全部题目的解析和听力音频",
         "annualTagline": "陪伴你一路考到更高级别",
         "annualFeature3": "按年自动续费，直到你取消",
         "lifetimeTagline": "一次买断，永久畅练英检",
-        "lifetimeFeature1": "永久使用英检 3 级～1 级全级别题库"
+        "lifetimeFeature1": "永久使用英检 3 级～1 级全级别题库",
+        "lifetimeFeature3": "今后新增的英检题目同样可用"
       },
       "all": {
         "tab": "全部考试",
         "eyebrow": "全部考试捆绑包",
         "title": "一张通行证，练遍所有已上线考试",
         "description": "一次解锁 gokaku.me 当前已上线的全部考试题库和多语解析。",
+        "freeItem1": "全部练习题及解析",
+        "freeItem2": "复活道场，复习做错的题",
+        "freeItem3": "每个级别第 1 套模拟考试（学习模式，无需登录）",
+        "freeItem4": "登录后每个级别 1 次实战模式",
         "monthlyFeature1": "解锁所有已上线考试的题库",
+        "monthlyFeature2": "不限次实战模式与按题型的弱项分析",
         "annualTagline": "同时准备多门考试最划算",
         "annualFeature3": "覆盖 gokaku.me 当前已上线的全部考试",
         "lifetimeTagline": "一次买断，永久畅练所有已上线考试",
-        "lifetimeFeature1": "永久使用当前已上线的全部考试题库"
+        "lifetimeFeature1": "永久使用当前已上线的全部考试题库",
+        "lifetimeFeature3": "早期支持者首发优惠价"
       }
     },
     "passTabsLabel": "选择考试"

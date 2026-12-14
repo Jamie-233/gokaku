@@ -43,12 +43,21 @@ function planCopy(
   passKey: PassKey,
   tier: PlanTier,
 ): { tagline: string; features: string[] } {
-  const pass = (key: "monthlyFeature1" | "annualTagline" | "annualFeature3" | "lifetimeTagline" | "lifetimeFeature1") =>
+  const pass = (
+    key:
+      | "monthlyFeature1"
+      | "monthlyFeature2"
+      | "annualTagline"
+      | "annualFeature3"
+      | "lifetimeTagline"
+      | "lifetimeFeature1"
+      | "lifetimeFeature3",
+  ) =>
     t(`passes.${passKey}.${key}`);
   if (tier === "monthly") {
     return {
       tagline: t("plans.monthly.tagline"),
-      features: [pass("monthlyFeature1"), t("plans.monthly.feature2"), t("plans.monthly.feature3")],
+      features: [pass("monthlyFeature1"), pass("monthlyFeature2"), t("plans.monthly.feature3")],
     };
   }
   if (tier === "annual") {
@@ -59,7 +68,7 @@ function planCopy(
   }
   return {
     tagline: pass("lifetimeTagline"),
-    features: [pass("lifetimeFeature1"), t("plans.lifetime.feature2"), t("plans.lifetime.feature3")],
+    features: [pass("lifetimeFeature1"), t("plans.lifetime.feature2"), pass("lifetimeFeature3")],
   };
 }
 
@@ -189,7 +198,7 @@ export function PricingGrid({
               <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-success-500/15 text-success-600 dark:text-success-500">
                 <Check className="size-3.5" strokeWidth={3} aria-hidden />
               </span>
-              <span>{t(key)}</span>
+              <span>{t(`passes.${passKey}.${key}`)}</span>
             </li>
           ))}
         </ul>

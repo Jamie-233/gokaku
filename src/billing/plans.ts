@@ -252,6 +252,24 @@ export function groupPlansForLocale(
   return groups;
 }
 
+export type PricingView = { live: boolean; tabs: PlanGroup[]; active: PlanGroup };
+
+export function selectPricingView(
+  stripePlans: readonly DisplayPlan[] | null,
+  locale: string,
+  requestedPass: unknown,
+  claims: LifetimeClaims = {},
+  now: Date = new Date(),
+): PricingView {
+  const liveTabs = groupPlansForLocale(stripePlans ?? [], locale, claims, now);
+  const live = liveTabs.length > 0;
+  const tabs: PlanGroup[] = live
+    ? liveTabs
+    : [{ scope: "exam:jlpt", key: "jlpt", plans: previewPlansForLocale(locale) }];
+  const requestedScope = scopeOfPassKey(requestedPass);
+  return { live, tabs, active: tabs.find((tab) => tab.scope === requestedScope) ?? tabs[0] };
+}
+
 export function formatMoney(amount: number, currency: string, locale: string): string {
   const code = currency.toLowerCase();
   const value = ZERO_DECIMAL_CURRENCIES.has(code) ? amount : amount / 100;

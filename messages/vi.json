@@ -946,10 +946,6 @@
   },
   "pricing": {
     "freeTitle": "Miễn phí, không cần gói",
-    "freeItem1": "Mọi câu hỏi luyện tập kèm giải thích",
-    "freeItem2": "Võ đường hồi sinh để ôn lại câu sai",
-    "freeItem3": "Đề thi thử số 01 của mỗi cấp độ ở chế độ luyện tập, không cần đăng nhập",
-    "freeItem4": "Một lượt thi thật cho mỗi cấp độ sau khi đăng nhập",
     "badgePopular": "Phổ biến nhất",
     "badgeEarlyBird": "Ưu đãi sớm",
     "earlyBirdRemaining": "Đã đăng ký {claimed} / {limit}",
@@ -976,7 +972,6 @@
       "monthly": {
         "name": "Tăng tốc tháng",
         "tagline": "Linh hoạt cho giai đoạn ôn gấp trước kỳ thi",
-        "feature2": "Chế độ thi thật không giới hạn và phân tích điểm yếu theo dạng câu hỏi",
         "feature3": "Tự động gia hạn hằng tháng cho đến khi bạn hủy"
       },
       "annual": {
@@ -986,8 +981,7 @@
       },
       "lifetime": {
         "name": "Thẻ trọn đời",
-        "feature2": "Thanh toán một lần, không tự động gia hạn",
-        "feature3": "Ưu đãi ra mắt dành cho người ủng hộ sớm"
+        "feature2": "Thanh toán một lần, không tự động gia hạn"
       }
     },
     "passes": {
@@ -996,55 +990,85 @@
         "eyebrow": "Thẻ JLPT",
         "title": "Một thẻ mở khóa mọi cấp độ JLPT",
         "description": "Mọi câu hỏi luyện tập, lời giải thích và Võ đường hồi sinh đều miễn phí. Gói mở thêm đề thi thử số 02 và 03, chế độ thi thật không giới hạn và phân tích điểm yếu theo dạng câu hỏi.",
+        "freeItem1": "Mọi câu hỏi luyện tập kèm giải thích",
+        "freeItem2": "Võ đường hồi sinh để ôn lại câu sai",
+        "freeItem3": "Đề thi thử số 01 của mỗi cấp độ ở chế độ luyện tập, không cần đăng nhập",
+        "freeItem4": "Một lượt thi thật cho mỗi cấp độ sau khi đăng nhập",
         "monthlyFeature1": "Đề thi thử số 02 và 03 của mọi cấp độ JLPT",
+        "monthlyFeature2": "Chế độ thi thật không giới hạn và phân tích điểm yếu theo dạng câu hỏi",
         "annualTagline": "Đồng hành trọn vẹn hành trình lên N1",
         "annualFeature3": "Tự động gia hạn hằng năm cho đến khi bạn hủy",
         "lifetimeTagline": "Trả một lần, dùng JLPT mãi mãi",
-        "lifetimeFeature1": "Truy cập vĩnh viễn mọi cấp độ JLPT N5–N1"
+        "lifetimeFeature1": "Truy cập vĩnh viễn mọi cấp độ JLPT N5–N1",
+        "lifetimeFeature3": "Ưu đãi ra mắt dành cho người ủng hộ sớm"
       },
       "toeic": {
         "tab": "TOEIC",
         "eyebrow": "Thẻ TOEIC",
         "title": "Một thẻ mở khóa toàn bộ TOEIC L&R",
         "description": "Bắt đầu miễn phí, mua thẻ để mở khóa toàn bộ câu hỏi và giải thích TOEIC Listening & Reading.",
+        "freeItem1": "Câu hỏi Listening và Reading miễn phí để làm thử, không cần đăng nhập",
+        "freeItem2": "Mỗi câu hỏi miễn phí đều có giải thích",
+        "freeItem3": "Luyện theo từng Part, giống cấu trúc đề thi thật",
+        "freeItem4": "Võ đường hồi sinh để ôn lại câu sai",
         "monthlyFeature1": "Mở khóa toàn bộ câu hỏi TOEIC L&R",
+        "monthlyFeature2": "Toàn bộ giải thích và audio phần nghe",
         "annualTagline": "Đồng hành đến điểm số mục tiêu",
         "annualFeature3": "Tự động gia hạn hằng năm cho đến khi bạn hủy",
         "lifetimeTagline": "Trả một lần, dùng TOEIC mãi mãi",
-        "lifetimeFeature1": "Truy cập vĩnh viễn toàn bộ TOEIC L&R"
+        "lifetimeFeature1": "Truy cập vĩnh viễn toàn bộ TOEIC L&R",
+        "lifetimeFeature3": "Bao gồm cả câu hỏi TOEIC được thêm sau này"
       },
       "itpassport": {
         "tab": "IT Passport",
         "eyebrow": "Thẻ IT Passport",
         "title": "Một thẻ mở khóa cả ba lĩnh vực IT Passport",
         "description": "Bắt đầu miễn phí, mua thẻ để mở khóa toàn bộ câu hỏi và giải thích của ba lĩnh vực Chiến lược, Quản lý và Công nghệ.",
+        "freeItem1": "Câu hỏi miễn phí của cả ba lĩnh vực để làm thử, không cần đăng nhập",
+        "freeItem2": "Mỗi câu hỏi miễn phí đều có giải thích",
+        "freeItem3": "Luyện theo lĩnh vực: Chiến lược, Quản lý và Công nghệ",
+        "freeItem4": "Võ đường hồi sinh để ôn lại câu sai",
         "monthlyFeature1": "Mở khóa mọi lĩnh vực IT Passport",
+        "monthlyFeature2": "Giải thích cho mọi câu hỏi",
         "annualTagline": "Ôn chắc cả ba lĩnh vực",
         "annualFeature3": "Tự động gia hạn hằng năm cho đến khi bạn hủy",
         "lifetimeTagline": "Trả một lần, dùng IT Passport mãi mãi",
-        "lifetimeFeature1": "Truy cập vĩnh viễn mọi lĩnh vực IT Passport"
+        "lifetimeFeature1": "Truy cập vĩnh viễn mọi lĩnh vực IT Passport",
+        "lifetimeFeature3": "Bao gồm cả câu hỏi IT Passport được thêm sau này"
       },
       "eiken": {
         "tab": "Eiken",
         "eyebrow": "Thẻ Eiken",
         "title": "Một thẻ mở khóa mọi cấp Eiken",
         "description": "Bắt đầu miễn phí, mua thẻ để mở khóa toàn bộ câu hỏi và giải thích Eiken từ cấp 3 đến cấp 1.",
+        "freeItem1": "Câu hỏi miễn phí của mọi cấp để làm thử, không cần đăng nhập",
+        "freeItem2": "Mỗi câu hỏi miễn phí đều có giải thích",
+        "freeItem3": "Luyện theo cấp, từ cấp 3 đến cấp 1",
+        "freeItem4": "Võ đường hồi sinh để ôn lại câu sai",
         "monthlyFeature1": "Mở khóa toàn bộ các cấp Eiken",
+        "monthlyFeature2": "Toàn bộ giải thích và audio phần nghe",
         "annualTagline": "Đồng hành lên các cấp Eiken cao hơn",
         "annualFeature3": "Tự động gia hạn hằng năm cho đến khi bạn hủy",
         "lifetimeTagline": "Trả một lần, dùng Eiken mãi mãi",
-        "lifetimeFeature1": "Truy cập vĩnh viễn mọi cấp Eiken 3–1"
+        "lifetimeFeature1": "Truy cập vĩnh viễn mọi cấp Eiken 3–1",
+        "lifetimeFeature3": "Bao gồm cả câu hỏi Eiken được thêm sau này"
       },
       "all": {
         "tab": "Tất cả kỳ thi",
         "eyebrow": "Gói tất cả kỳ thi",
         "title": "Một thẻ cho mọi kỳ thi đang mở",
         "description": "Mở khóa toàn bộ câu hỏi và giải thích của mọi kỳ thi đang mở trên gokaku.me.",
+        "freeItem1": "Mọi câu hỏi luyện tập kèm giải thích",
+        "freeItem2": "Võ đường hồi sinh để ôn lại câu sai",
+        "freeItem3": "Đề thi thử số 01 của mỗi cấp độ ở chế độ luyện tập, không cần đăng nhập",
+        "freeItem4": "Một lượt thi thật cho mỗi cấp độ sau khi đăng nhập",
         "monthlyFeature1": "Mở khóa mọi kỳ thi đang mở",
+        "monthlyFeature2": "Chế độ thi thật không giới hạn và phân tích điểm yếu theo dạng câu hỏi",
         "annualTagline": "Tiết kiệm nhất khi ôn nhiều kỳ thi cùng lúc",
         "annualFeature3": "Bao gồm mọi kỳ thi đang mở trên gokaku.me",
         "lifetimeTagline": "Trả một lần, dùng mọi kỳ thi đang mở mãi mãi",
-        "lifetimeFeature1": "Truy cập vĩnh viễn mọi kỳ thi đang mở hiện nay"
+        "lifetimeFeature1": "Truy cập vĩnh viễn mọi kỳ thi đang mở hiện nay",
+        "lifetimeFeature3": "Ưu đãi ra mắt dành cho người ủng hộ sớm"
       }
     },
     "passTabsLabel": "Chọn kỳ thi"
