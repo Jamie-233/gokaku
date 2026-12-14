@@ -6,8 +6,9 @@ import { routing } from "@/i18n/routing";
 import { localizedPath, SITE_URL } from "@/seo/site";
 import { after } from "next/server";
 import { captureUserEvent } from "@/server/analytics";
-import { getSignedInUser, listUserEntitlements } from "@/server/access";
+import { countLifetimeClaims, getSignedInUser, listUserEntitlements } from "@/server/access";
 import { attributionProperties, readAttribution } from "@/server/attribution";
+import { earlyBirdClosed, isEarlyBirdPlan, passKeyOfScope, scopeOnSale } from "./plans";
 import { createBillingPortalSession, createCheckoutSession, listStripePlans, stripeConfigured } from "./stripe";
 
 async function currentOrigin(): Promise<string> {
@@ -22,7 +23,7 @@ async function currentOrigin(): Promise<string> {
 
 export type CheckoutActionResult =
   | { ok: true; url: string }
-  | { ok: false; reason: "unauthenticated" | "unavailable" | "invalidPrice" | "failed" };
+  | { ok: false; reason: "unauthenticated" | "unavailable" | "invalidPrice" | "earlyBirdClosed" | "failed" };
 
 export async function startCheckout(priceId: unknown, rawLocale: unknown): Promise<CheckoutActionResult> {
   if (typeof priceId !== "string" || !priceId.startsWith("price_")) {
@@ -35,12 +36,16 @@ export async function startCheckout(priceId: unknown, rawLocale: unknown): Promi
 
   const plans = await listStripePlans();
   const plan = plans?.find((candidate) => candidate.priceId === priceId);
-  if (!plan || !plan.priceId) return { ok: false, reason: "invalidPrice" };
+  if (!plan || !plan.priceId || !scopeOnSale(plan.scope)) return { ok: false, reason: "invalidPrice" };
+  if (isEarlyBirdPlan(plan) && earlyBirdClosed(plan, await countLifetimeClaims([plan.scope]))) {
+    return { ok: false, reason: "earlyBirdClosed" };
+  }
 
   const entitlements = await listUserEntitlements(user.id);
   const customerId = entitlements.find((item) => item.stripeCustomerId)?.stripeCustomerId ?? null;
   const origin = await currentOrigin();
-  const pricingPath = localizedPath(locale, "/pricing");
+  const passKey = passKeyOfScope(plan.scope);
+  const pricingPath = `${localizedPath(locale, "/pricing")}${passKey ? `?exam=${passKey}&` : "?"}`;
   const attribution = await readAttribution();
   const url = await createCheckoutSession({
     priceId: plan.priceId,
@@ -49,8 +54,8 @@ export async function startCheckout(priceId: unknown, rawLocale: unknown): Promi
     email: user.email,
     scope: plan.scope,
     customerId,
-    successUrl: `${origin}${pricingPath}?checkout=success`,
-    cancelUrl: `${origin}${pricingPath}?checkout=canceled`,
+    successUrl: `${origin}${pricingPath}checkout=success`,
+    cancelUrl: `${origin}${pricingPath}checkout=canceled`,
     attribution,
   });
   if (url) {

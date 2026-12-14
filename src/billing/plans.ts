@@ -1,4 +1,5 @@
-import { parseScope, type Scope } from "@/domain/access";
+import { examOfScope, parseScope, type Scope } from "@/domain/access";
+import { EXAM_IDS, EXAMS, parseExamId } from "@/domain/exams";
 
 export type PlanTier = "monthly" | "annual" | "lifetime";
 
@@ -17,6 +18,7 @@ export type DisplayPlan = {
   currency: string;
   interval: "month" | "year" | null;
   earlyBirdLimit: number | null;
+  earlyBirdEndsAt: string | null;
 };
 
 export type RawStripePrice = {
@@ -76,6 +78,7 @@ export function previewPlansForLocale(locale: string): DisplayPlan[] {
       currency,
       interval: "month",
       earlyBirdLimit: null,
+      earlyBirdEndsAt: null,
     },
     {
       id: `preview-${currency}-annual`,
@@ -88,6 +91,7 @@ export function previewPlansForLocale(locale: string): DisplayPlan[] {
       currency,
       interval: "year",
       earlyBirdLimit: null,
+      earlyBirdEndsAt: null,
     },
     {
       id: `preview-${currency}-lifetime`,
@@ -100,6 +104,7 @@ export function previewPlansForLocale(locale: string): DisplayPlan[] {
       currency,
       interval: null,
       earlyBirdLimit: 100,
+      earlyBirdEndsAt: null,
     },
   ];
 }
@@ -110,6 +115,12 @@ function parsePositiveInt(raw: string | undefined): number | null {
   if (!raw || !/^[1-9][0-9]*$/.test(raw.trim())) return null;
   const parsed = Number.parseInt(raw.trim(), 10);
   return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
+}
+
+function parseInstant(raw: string | undefined): string | null {
+  if (!raw || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?(Z|[+-]\d{2}:\d{2})$/.test(raw.trim())) return null;
+  const parsed = Date.parse(raw.trim());
+  return Number.isNaN(parsed) ? null : new Date(parsed).toISOString();
 }
 
 function resolveTier(price: RawStripePrice): PlanTier | null {
@@ -130,6 +141,7 @@ export function parseStripePrices(rawPrices: readonly RawStripePrice[]): Display
     const tier = resolveTier(price);
     if (!tier) continue;
     const mode: BillingMode = price.type === "recurring" ? "subscription" : "payment";
+    const examPass = scope.startsWith("exam:");
     const interval =
       mode === "subscription"
         ? price.recurring?.interval === "year"
@@ -146,13 +158,39 @@ export function parseStripePrices(rawPrices: readonly RawStripePrice[]): Display
       compareAtAmount: parsePositiveInt(price.metadata?.compare_at_amount),
       currency: price.currency.toLowerCase(),
       interval,
-      earlyBirdLimit: parsePositiveInt(price.metadata?.early_bird_limit),
+      earlyBirdLimit: examPass ? parsePositiveInt(price.metadata?.early_bird_limit) : null,
+      earlyBirdEndsAt: examPass ? parseInstant(price.metadata?.early_bird_ends_at) : null,
     });
   }
   return plans.sort((a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier] || a.amount - b.amount);
 }
 
-export function selectPlansForLocale(plans: readonly DisplayPlan[], locale: string): DisplayPlan[] {
+export type LifetimeClaims = Readonly<Partial<Record<Scope, number>>>;
+
+export function lifetimeClaimsFor(plan: DisplayPlan, claims: LifetimeClaims): number {
+  return claims[plan.scope] ?? 0;
+}
+
+export function earlyBirdScopes(plans: readonly DisplayPlan[]): Scope[] {
+  return [...new Set(plans.filter(isEarlyBirdPlan).map((plan) => plan.scope))];
+}
+
+export function isEarlyBirdPlan(plan: DisplayPlan): boolean {
+  return plan.earlyBirdLimit !== null || plan.earlyBirdEndsAt !== null;
+}
+
+export function earlyBirdClosed(plan: DisplayPlan, claims: LifetimeClaims, now: Date = new Date()): boolean {
+  if (plan.earlyBirdLimit !== null && lifetimeClaimsFor(plan, claims) >= plan.earlyBirdLimit) return true;
+  return plan.earlyBirdEndsAt !== null && now.getTime() >= Date.parse(plan.earlyBirdEndsAt);
+}
+
+export function selectPlansForLocale(
+  allPlans: readonly DisplayPlan[],
+  locale: string,
+  claims: LifetimeClaims = {},
+  now: Date = new Date(),
+): DisplayPlan[] {
+  const plans = allPlans.filter((plan) => !earlyBirdClosed(plan, claims, now));
   const preferred = currencyForLocale(locale);
   const byCurrency = (currency: string) => plans.filter((plan) => plan.currency === currency);
   const candidates = byCurrency(preferred).length > 0
@@ -170,6 +208,66 @@ export function selectPlansForLocale(plans: readonly DisplayPlan[], locale: stri
     picked.push(plan);
   }
   return picked.sort((a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier]);
+}
+
+export type PassKey = (typeof EXAM_IDS)[number] | "all";
+
+export type PlanGroup = { scope: Scope; key: PassKey; plans: DisplayPlan[] };
+
+export function passKeyOfScope(scope: Scope): PassKey | null {
+  if (scope === "all") return "all";
+  return scope.startsWith("exam:") ? examOfScope(scope) : null;
+}
+
+export function scopeOfPassKey(raw: unknown): Scope | null {
+  if (raw === "all") return "all";
+  return typeof raw === "string" && parseExamId(raw) ? (`exam:${raw}` as Scope) : null;
+}
+
+export function scopeOnSale(scope: Scope): boolean {
+  const exam = examOfScope(scope);
+  return exam === null ? scope === "all" : EXAMS[exam].status === "live";
+}
+
+const PASS_ORDER: readonly PassKey[] = [...EXAM_IDS, "all"];
+
+export function groupPlansForLocale(
+  allPlans: readonly DisplayPlan[],
+  locale: string,
+  claims: LifetimeClaims = {},
+  now: Date = new Date(),
+): PlanGroup[] {
+  const groups: PlanGroup[] = [];
+  for (const key of PASS_ORDER) {
+    const scope = scopeOfPassKey(key);
+    if (!scope || !scopeOnSale(scope)) continue;
+    const plans = selectPlansForLocale(
+      allPlans.filter((plan) => plan.scope === scope),
+      locale,
+      claims,
+      now,
+    );
+    if (plans.length > 0) groups.push({ scope, key, plans });
+  }
+  return groups;
+}
+
+export type PricingView = { live: boolean; tabs: PlanGroup[]; active: PlanGroup };
+
+export function selectPricingView(
+  stripePlans: readonly DisplayPlan[] | null,
+  locale: string,
+  requestedPass: unknown,
+  claims: LifetimeClaims = {},
+  now: Date = new Date(),
+): PricingView {
+  const liveTabs = groupPlansForLocale(stripePlans ?? [], locale, claims, now);
+  const live = liveTabs.length > 0;
+  const tabs: PlanGroup[] = live
+    ? liveTabs
+    : [{ scope: "exam:jlpt", key: "jlpt", plans: previewPlansForLocale(locale) }];
+  const requestedScope = scopeOfPassKey(requestedPass);
+  return { live, tabs, active: tabs.find((tab) => tab.scope === requestedScope) ?? tabs[0] };
 }
 
 export function formatMoney(amount: number, currency: string, locale: string): string {
@@ -192,6 +290,17 @@ export function formatJstDate(input: string | Date, locale: string): string {
     month: "short",
     day: "numeric",
   }).format(date);
+}
+
+export function formatJstDateTime(input: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    timeZone: "Asia/Tokyo",
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(input));
 }
 
 export function annualSavingsPercent(monthlyAmount: number, annualAmount: number): number | null {

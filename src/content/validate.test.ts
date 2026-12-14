@@ -4,6 +4,7 @@ import { parseCsv } from "./csv.ts";
 import { readWorkingSnapshot } from "./snapshotFs.ts";
 import type { ContentErrorCode, ContentSnapshot } from "./model.ts";
 import { FIXTURE_BLUEPRINT } from "../../tests/fixtures/content/blueprint.ts";
+import { EXAM_BLUEPRINT } from "./examBlueprint.ts";
 import { checkAssets, validateContent as validateWithBlueprint } from "./validate.ts";
 
 const fixtureRoot = path.join(import.meta.dirname, "../../tests/fixtures/content/valid");
@@ -281,11 +282,26 @@ describe("validateContent for exams beyond JLPT", () => {
     expect(examCodes(files)).toContain(code);
   });
 
-  it("accepts a TOEIC mock without checking it against the JLPT composition", () => {
+  it("checks a TOEIC mock against the official TOEIC composition", () => {
+    const { errors } = validateWithBlueprint(
+      new Map([
+        ["content/toeic/all/rea.csv", questionFile(questionRow("TOEIC-REA-0001", "toeic_incomplete_sentences"))],
+        ["content/toeic/all/mocks.csv", "mock_id,position,question_id\ntoeic-01,1,TOEIC-REA-0001\n"],
+      ]),
+      null,
+      EXAM_BLUEPRINT,
+    );
+    expect(errors.every((error) => error.code === "mock_composition")).toBe(true);
+    expect(errors.map((error) => error.message)).toContain(
+      "toeic-01: toeic_incomplete_sentences has 1 questions; the official composition has 30",
+    );
+  });
+
+  it("accepts a TOEIC mocks file with no mocks yet", () => {
     expect(
       examCodes({
         "content/toeic/all/rea.csv": questionFile(questionRow("TOEIC-REA-0001", "toeic_incomplete_sentences")),
-        "content/toeic/all/mocks.csv": "mock_id,position,question_id\ntoeic-01,1,TOEIC-REA-0001\n",
+        "content/toeic/all/mocks.csv": "mock_id,position,question_id\n",
       }),
     ).toEqual([]);
   });
