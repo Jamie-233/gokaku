@@ -104,7 +104,7 @@
 ### 用户看到什么
 - 练习页（`PracticeSession.tsx`）和错题本作答后，解析区（`Markup` 渲染的 explanation 下方）出现"还有疑问？问问 AI"按钮。点开后是一个输入框（最多 300 字）和发送按钮，回答以流式显示在解析下方，最多保留本题 3 轮对话。
 - 回答使用用户界面语言；回答下方小字标明"AI 生成，可能有误"并提供"反馈有误"按钮。
-- 达到每日额度后按钮变为"今日次数已用完"，免费用户看到通行证引导（是否付费见待决事项）。
+- 免费额度用完后按钮变为"免费次数已用完"，并显示付费引导（额度、周期和付费形式见待决事项）。
 - 模拟考试实战模式交卷前不出现该按钮。
 
 ### 数据形状
@@ -125,14 +125,19 @@
 - 开关关闭（默认）时页面与当前 `main` 一致，接口 404。
 - 未作答直接请求接口返回 403，响应不含答案或解析。
 - 无通行证用户请求付费题返回 403。
-- 超出每日额度返回 429，界面显示对应文案（四种语言）。
+- 超出免费额度且无付费权限返回 402，付费用户超出公平使用上限返回 429，均，界面显示对应文案（四种语言）。
 - 回答语言与界面语言一致；`ai_followups` 记录 token 用量；`/admin` 可看到当日总调用数和 token 数（可放到后续 PR）。
 
 ### 不做什么
 不做通用聊天机器人；不做跨题的长期对话记忆；不让 AI 改写或生成题库内容；不在未作答时提供提示。
 
 ### 需要站长决定的事
-1. 是否收费：推荐免费用户每天 3 次、通行证用户每天 30 次，作为通行证卖点之一；文案不得承诺未上线能力。
+已定（站长确认）：AI 讲解追问有免费额度，超出额度后需要付费。
+
+仍待决定：
+1. 免费额度的次数：推荐每个登录用户 3 次。
+2. 额度的重置周期：推荐每天按 JST 0 点重置（与 `answeredToday()` 的日界一致）。
+3. "付费"的含义：推荐包含在现有考试通行证内（通行证用户每天 30 次作为公平使用上限），不另售加购包；若以后单独售卖，需新增 scope 并经 Stripe webhook 写入 `entitlements`。
 2. 使用哪个模型：推荐先用成本较低的 Haiku 级模型，质量不够再换 Sonnet 级；模型名放环境变量 `ANTHROPIC_MODEL`，不写死。
 3. 月度成本上限：推荐设一个全站每日 token 上限（例如对应 $5/天），超出后全站自动降级为"今日已用完"。
 4. 是否保存用户提问原文（用于质量改进）及保存期限：推荐保存 90 天，隐私政策补充说明。
@@ -150,7 +155,7 @@
 | 4 | `feat(plan): send daily study reminder emails`：`reminder_sends` migration、cron、退订、账户页开关 | 2、3 | 是（免费是否可用、发件地址、隐私条款），可先合并但 cron 不在 `vercel.json` 启用 |
 | 5 | `feat(stats): show weak question types`：`pickWeakSpots()` + `loadWeakSpots()` + 首页卡片，免费范围按推荐默认值在服务端裁剪 | #66 合并（TOEIC Part 口径） | 免费范围需确认；JLPT 部分可先做 |
 | 6 | `feat(mistakes): filter mistakes by question type and link from weak spots` | 5 | 否 |
-| 7 | `feat(ai): answer follow-up questions on explanations behind a disabled flag`：依赖、`ai_followups` migration、`/api/ai/followup`、界面、额度 | 无（技术上）；`app_settings` 开关默认关 | 可以在开关关闭、无密钥的状态下先开发并合并；**打开开关**前必须由站长决定价格、额度、模型、成本上限并配置密钥 |
+| 7 | `feat(ai): answer follow-up questions on explanations behind a disabled flag`：依赖、`ai_followups` migration、`/api/ai/followup`、界面、额度 | 无（技术上）；`app_settings` 开关默认关 | 可以在开关关闭、无密钥的状态下先开发并合并；"免费额度 + 超出付费"已定，额度数值和周期做成常量；**打开开关**前必须由站长确定额度、周期、付费形式、模型、成本上限并配置密钥 |
 | 8 | `feat(admin): show AI follow-up usage` | 7 | 否 |
 
 现在不需要站长决定就能做的：1、2、3、6，以及 5 的 JLPT 部分和 7 的"默认关闭"版本。4 的发信和 7 的上线需要站长先回答对应的待决事项。
