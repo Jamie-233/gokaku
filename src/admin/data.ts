@@ -1,4 +1,5 @@
 import path from "node:path";
+import { aiProviderConfig } from "@/ai/chatStream";
 import { readWorkingSnapshot } from "@/content/snapshotFs";
 import { jlptContent } from "@/content/model";
 import { validateContent } from "@/content/validate";
@@ -7,6 +8,7 @@ import type { Level, Section } from "@/domain/jlpt";
 import { isLanguageCode, type Explanations } from "@/i18n/languages";
 import { createServiceClient } from "@/server/admin";
 import { buildGrowthFunnel, buildOmikujiMetrics, buildSegmentFunnel, cohortStart, type AttributionRow, type SegmentRow, type GrowthFunnel, type GrowthInput, type OmikujiMetrics } from "./growth";
+import { aiUsageCap, aiUsageSince, summarizeAiUsage, type AiUsageCap, type AiUsageDay, type AiUsageRow } from "./aiUsage";
 import type { SocialQuestion } from "./social";
 import { activeScopes, signInProviders, type EntitlementRow } from "./view";
 
@@ -199,6 +201,31 @@ export async function loadGrowthOverview(now: Date): Promise<GrowthOverview | nu
     countries: buildSegmentFunnel(input, attributions, "country"),
     omikuji: buildOmikujiMetrics(attempts),
   };
+}
+
+export type FlaggedFollowup = { id: number; question_id: string; locale: string; question: string | null; answer: string | null; created_at: string };
+
+export type AiUsageOverview = { days: AiUsageDay[]; cap: AiUsageCap; configured: boolean; flagged: FlaggedFollowup[] };
+
+export async function loadAiUsage(now: Date): Promise<AiUsageOverview | null> {
+  const service = createServiceClient();
+  if (!service) return null;
+  const since = aiUsageSince(now).toISOString();
+  const [rows, flagged] = await Promise.all([
+    readAllPages<AiUsageRow>((from, to) =>
+      service.from("ai_followups").select("created_at, input_tokens, output_tokens, flagged").gte("created_at", since).order("id").range(from, to),
+    ),
+    service
+      .from("ai_followups")
+      .select("id, question_id, locale, question, answer, created_at")
+      .eq("flagged", true)
+      .order("created_at", { ascending: false })
+      .limit(50),
+  ]);
+  if (flagged.error) throw new Error(flagged.error.message);
+  const config = aiProviderConfig(process.env);
+  const prices = config?.prices ?? null;
+  return { days: summarizeAiUsage(rows, prices, now), cap: aiUsageCap(prices), configured: config !== null, flagged: (flagged.data ?? []) as FlaggedFollowup[] };
 }
 
 export async function loadGrowthFunnel(now: Date): Promise<GrowthFunnel | null> {

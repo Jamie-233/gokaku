@@ -351,6 +351,7 @@
       "social": "社媒工坊",
       "study": "词法教材",
       "growth": "增长",
+      "ai": "AI 追问",
       "schedule": "定时发布",
       "tts": "语音合成"
     },
@@ -755,6 +756,32 @@
           "trial": "首页试做"
         }
       }
+    },
+    "ai": {
+      "title": "AI 追问用量",
+      "intro": "按日本时间每天统计 AI 讲解追问的调用数、token 数和估算花费，对照全站每日上限。",
+      "status": "功能状态",
+      "on": "已开启",
+      "off": "已关闭",
+      "notConfigured": "未配置密钥",
+      "todayRequests": "今日调用数",
+      "todayTokens": "今日 token 数",
+      "todayCost": "今日估算花费",
+      "noPrice": "未设置价格",
+      "capUsd": "今日已用 / 上限 {limit}",
+      "capRequests": "今日已用 / 上限 {limit} 次",
+      "daily": "最近 14 天",
+      "day": "日期",
+      "requests": "调用数",
+      "inputTokens": "输入 token",
+      "outputTokens": "输出 token",
+      "cost": "估算花费",
+      "capUsed": "占上限",
+      "flagged": "反馈有误",
+      "flaggedTitle": "用户反馈有误的回答",
+      "flaggedIntro": "最近 50 条。提问原文保存 90 天，过期后只保留用量。",
+      "flaggedEmpty": "还没有用户反馈有误。",
+      "expired": "（已过保存期限）"
     }
   },
   "legal": {

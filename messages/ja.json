@@ -351,6 +351,7 @@
       "social": "SNS素材",
       "study": "語彙・文法",
       "growth": "成長",
+      "ai": "AI 質問",
       "schedule": "配信予定",
       "tts": "音声合成"
     },
@@ -755,6 +756,32 @@
           "trial": "トップお試し"
         }
       }
+    },
+    "ai": {
+      "title": "AI 質問の利用状況",
+      "intro": "AI 解説質問の呼び出し数、トークン数、推定費用を日本時間の日ごとに集計し、サイト全体の 1 日上限と比べます。",
+      "status": "機能の状態",
+      "on": "オン",
+      "off": "オフ",
+      "notConfigured": "API キー未設定",
+      "todayRequests": "今日の呼び出し数",
+      "todayTokens": "今日のトークン数",
+      "todayCost": "今日の推定費用",
+      "noPrice": "価格未設定",
+      "capUsd": "今日の使用 / 上限 {limit}",
+      "capRequests": "今日の使用 / 上限 {limit} 回",
+      "daily": "直近 14 日",
+      "day": "日付",
+      "requests": "呼び出し数",
+      "inputTokens": "入力トークン",
+      "outputTokens": "出力トークン",
+      "cost": "推定費用",
+      "capUsed": "上限比",
+      "flagged": "誤り報告",
+      "flaggedTitle": "誤りと報告された回答",
+      "flaggedIntro": "最新 50 件。質問の原文は 90 日間保存され、その後は利用量のみ残ります。",
+      "flaggedEmpty": "誤りの報告はまだありません。",
+      "expired": "（保存期間を過ぎました）"
     }
   },
   "legal": {
