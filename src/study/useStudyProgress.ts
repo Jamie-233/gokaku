@@ -68,7 +68,11 @@ export function useStudyProgress(
   kind: "vocab" | "grammar",
   initialCloud: Record<string, StudyStatus>,
   signedIn: boolean,
-): [Record<string, StudyStatus>, (id: string, next: StudyStatus) => void] {
+): [
+  Record<string, StudyStatus>,
+  (id: string, next: StudyStatus) => void,
+  (id: string, next: StudyStatus) => void,
+] {
   const local = useLocalStudyProgress(kind);
   const [cloud, setCloud] = useState<Record<string, StudyStatus>>(initialCloud);
   const progress = signedIn ? cloud : local;
@@ -90,5 +94,20 @@ export function useStudyProgress(
     [signedIn, cloud, kind],
   );
 
-  return [progress, toggle];
+  const assign = useCallback(
+    (id: string, next: StudyStatus) => {
+      const current = signedIn ? cloud : readLocal(kind);
+      if (current[id] === next) return;
+      const updated = { ...current, [id]: next };
+      if (signedIn) {
+        setCloud(updated);
+        void setStudyItemStatus(kind, id, next);
+      } else {
+        writeLocal(kind, updated);
+      }
+    },
+    [signedIn, cloud, kind],
+  );
+
+  return [progress, toggle, assign];
 }

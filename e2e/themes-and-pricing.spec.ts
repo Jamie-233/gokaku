@@ -28,12 +28,12 @@ test("switches between all three themes and persists across reload", async ({ pa
 test("pricing page renders localized currencies without horizontal overflow on mobile", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/en/pricing");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(en.pricing.title);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(en.pricing.passes.jlpt.title);
   await expect(page.getByText("$49", { exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
   await page.goto("/ja/pricing");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ja.pricing.title);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ja.pricing.passes.jlpt.title);
   await expect(page.getByText(/7,400/)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 

@@ -8,30 +8,52 @@ import { WasureArt } from "@/components/wasure/WasureArt";
 import { WasureSays } from "@/components/wasure/WasureSays";
 import { Markup } from "@/components/Markup";
 import { ShareCardButton } from "@/components/ShareCardModal";
+import { EXAMS } from "@/domain/exams";
 import { recommendedPracticeSections, type MockScoreResult } from "@/domain/jlptScore";
+import type { MockGrade, MockTarget } from "@/domain/mockExam";
 import type { MockMode } from "@/domain/mockMode";
 import type { BreakdownView } from "@/domain/questionTypeBreakdown";
 import { LANGUAGES } from "@/i18n/languages";
 import { Link } from "@/i18n/navigation";
 import type { MockQuestionReview } from "@/server/mockContent";
+import { ToeicResultSummary } from "./ToeicResultSummary";
 
 type MockResultViewProps = {
+  target: MockTarget;
+  mode: MockMode | null;
+  grade: MockGrade;
+  review: MockQuestionReview[];
+  onRetake?: () => void;
+};
+
+export function MockResultView({ target, mode, grade, review, onRetake }: MockResultViewProps) {
+  return (
+    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+      {grade.exam === "toeic" ? (
+        <ToeicResultSummary target={target} mode={mode} grade={grade} onRetake={onRetake} />
+      ) : (
+        <JlptResultSummary mockId={target.mockId} mode={mode} score={grade.score} breakdown={grade.breakdown} onRetake={onRetake} />
+      )}
+      <MockReviewList target={target} review={review} />
+    </div>
+  );
+}
+
+type JlptResultSummaryProps = {
   mockId: string;
   mode: MockMode | null;
   score: MockScoreResult;
-  review: MockQuestionReview[];
   breakdown: BreakdownView;
   onRetake?: () => void;
 };
 
-export function MockResultView({ mockId, mode, score, review, breakdown, onRetake }: MockResultViewProps) {
+function JlptResultSummary({ mockId, mode, score, breakdown, onRetake }: JlptResultSummaryProps) {
   const t = useTranslations("mock.result");
   const mockT = useTranslations("mock");
   const practiceT = useTranslations("practice");
   const shareT = useTranslations("shareCard");
   const sectionsT = useTranslations("sections");
   const wasure = useTranslations("wasure");
-  const locale = useLocale();
   const levelName = score.level.toUpperCase();
   const mockLabel = mockId.toUpperCase();
   const focusSections = recommendedPracticeSections(score);
@@ -55,7 +77,7 @@ export function MockResultView({ mockId, mode, score, review, breakdown, onRetak
   };
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <>
       <section className="card flex flex-col items-center gap-5 p-6 text-center sm:p-8">
         <div className="flex flex-wrap items-center justify-center gap-2">
           <span className="rounded-full border border-[var(--border-strong)] bg-[var(--highlight-bg)] px-3 py-1 text-xs font-extrabold text-[var(--highlight-text)]">
@@ -257,65 +279,80 @@ export function MockResultView({ mockId, mode, score, review, breakdown, onRetak
         </section>
       )}
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-extrabold">{t("reviewTitle")}</h2>
-        <ul className="flex flex-col gap-3">
-          {review.map((item) => (
-            <li key={item.questionId} className="card flex flex-col gap-3 p-4 sm:p-5">
-              <div className="flex items-center gap-2 text-xs font-bold">
-                <span className="rounded-lg bg-[var(--surface-subtle)] px-2 py-0.5 tabular-nums">#{item.position}</span>
-                <span className="font-mono text-[var(--text-muted)]">{item.questionId}</span>
-                <span className="ms-auto inline-flex items-center gap-1">
-                  {item.correct ? (
-                    <CheckCircle2 className="size-4 text-success-500" aria-hidden />
-                  ) : (
-                    <XCircle className="size-4 text-brand-500" aria-hidden />
-                  )}
+    </>
+  );
+}
+
+function MockReviewList({ target, review }: { target: MockTarget; review: MockQuestionReview[] }) {
+  const t = useTranslations("mock.result");
+  const practiceT = useTranslations("practice");
+  const locale = useLocale();
+  const { questionLanguage, choiceMarkers } = EXAMS[target.exam];
+  const choiceText = (item: MockQuestionReview, choice: number) => `${choiceMarkers[choice - 1] ?? choice}. ${item.choices[choice - 1] ?? ""}`;
+
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="text-xl font-extrabold">{t("reviewTitle")}</h2>
+      <ul className="flex flex-col gap-3">
+        {review.map((item) => (
+          <li key={item.questionId} className="card flex flex-col gap-3 p-4 sm:p-5">
+            <div className="flex items-center gap-2 text-xs font-bold">
+              <span className="rounded-lg bg-[var(--surface-subtle)] px-2 py-0.5 tabular-nums">#{item.position}</span>
+              <span className="font-mono text-[var(--text-muted)]">{item.questionId}</span>
+              <span className="ms-auto inline-flex items-center gap-1">
+                {item.correct ? (
+                  <CheckCircle2 className="size-4 text-success-500" aria-hidden />
+                ) : (
+                  <XCircle className="size-4 text-brand-500" aria-hidden />
+                )}
+              </span>
+            </div>
+            {item.passage && (
+              <details className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3">
+                <summary className="cursor-pointer text-xs font-bold text-[var(--text-secondary)]">
+                  {practiceT("passage")}
+                </summary>
+                <Markup text={item.passage} lang={questionLanguage} className="mt-2 block text-base leading-relaxed" />
+              </details>
+            )}
+            {item.transcript && (
+              <details className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3">
+                <summary className="cursor-pointer text-xs font-bold text-[var(--text-secondary)]">
+                  {practiceT("transcript")}
+                </summary>
+                <Markup
+                  text={item.transcript}
+                  lang={questionLanguage}
+                  className={`mt-2 block whitespace-pre-line text-sm leading-relaxed ${questionLanguage === "ja" ? "font-jp" : ""}`}
+                />
+              </details>
+            )}
+            {item.stem && <Markup text={item.stem} lang={questionLanguage} className="block text-lg leading-relaxed font-medium" />}
+            <div className="flex flex-wrap gap-3 text-xs font-bold">
+              <span className={item.correct ? "text-success-600 dark:text-success-500" : "text-brand-500"}>
+                {item.choice === null
+                  ? t("unanswered")
+                  : t("yourAnswer", { choice: choiceText(item, item.choice) })}
+              </span>
+              {!item.correct && (
+                <span className="text-success-600 dark:text-success-500">
+                  {t("correctAnswer", { answer: choiceText(item, item.answer) })}
                 </span>
-              </div>
-              {item.passage && (
-                <details className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3">
-                  <summary className="cursor-pointer text-xs font-bold text-[var(--text-secondary)]">
-                    {practiceT("passage")}
-                  </summary>
-                  <Markup text={item.passage} className="mt-2 block text-base leading-relaxed" />
-                </details>
               )}
-              {item.transcript && (
-                <details className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3">
-                  <summary className="cursor-pointer text-xs font-bold text-[var(--text-secondary)]">
-                    {practiceT("transcript")}
-                  </summary>
-                  <Markup text={item.transcript} lang="ja" className="mt-2 block whitespace-pre-line font-jp text-sm leading-relaxed" />
-                </details>
-              )}
-              {item.stem && <Markup text={item.stem} className="block text-lg leading-relaxed font-medium" />}
-              <div className="flex flex-wrap gap-3 text-xs font-bold">
-                <span className={item.correct ? "text-success-600 dark:text-success-500" : "text-brand-500"}>
-                  {item.choice === null
-                    ? t("unanswered")
-                    : t("yourAnswer", { choice: `${item.choice}. ${item.choices[item.choice - 1] ?? ""}` })}
-                </span>
-                {!item.correct && (
-                  <span className="text-success-600 dark:text-success-500">
-                    {t("correctAnswer", { answer: `${item.answer}. ${item.choices[item.answer - 1] ?? ""}` })}
+            </div>
+            {item.explanation && (
+              <p className="rounded-xl bg-[var(--surface-subtle)] p-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+                {item.explanationLanguage !== locale && (
+                  <span className="mb-1 block text-xs font-semibold text-[var(--text-muted)]">
+                    {practiceT("explanationIn", { language: LANGUAGES[item.explanationLanguage].nativeName })}
                   </span>
                 )}
-              </div>
-              {item.explanation && (
-                <p className="rounded-xl bg-[var(--surface-subtle)] p-3 text-sm leading-relaxed text-[var(--text-secondary)]">
-                  {item.explanationLanguage !== locale && (
-                    <span className="mb-1 block text-xs font-semibold text-[var(--text-muted)]">
-                      {practiceT("explanationIn", { language: LANGUAGES[item.explanationLanguage].nativeName })}
-                    </span>
-                  )}
-                  <Markup text={item.explanation} lang={item.explanationLanguage} />
-                </p>
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
-    </div>
+                <Markup text={item.explanation} lang={item.explanationLanguage} />
+              </p>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

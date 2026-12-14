@@ -39,6 +39,21 @@
     "tryNow": "Try 1 question",
     "replay": "Replay animation"
   },
+  "examPicker": {
+    "title": "Choose your exam",
+    "live": "Available",
+    "soon": "Coming soon",
+    "selected": "Your exam",
+    "questionCount": "{count, number} questions",
+    "sellingPoint": "Original questions with explanations",
+    "previewCta": "Try the preview",
+    "format": {
+      "jlpt": "5 levels, N5 to N1 · Language knowledge, reading, listening",
+      "toeic": "Listening about 45 min, 100 questions · Reading 75 min, 100 questions",
+      "itpassport": "120 minutes, 100 four-option questions",
+      "eiken": "6 grades, Grade 3 to Grade 1 · First stage: reading, writing, listening · Second stage: interview"
+    }
+  },
   "stages": {
     "beginner": "Beginner",
     "intermediate": "Intermediate",
@@ -87,7 +102,9 @@
       "languageReading": "Language knowledge and reading",
       "vocabulary": "Language knowledge: vocabulary",
       "grammarReading": "Language knowledge: grammar and reading",
-      "listening": "Listening"
+      "listening": "Listening",
+      "toeicListening": "Listening",
+      "toeicReading": "Reading"
     },
     "questionCount": "{count, plural, one {# question} other {# questions}}",
     "comingSoon": "Coming soon",
@@ -162,8 +179,20 @@
       "summary_listening": "Summary",
       "verbal_expression": "Expressions",
       "quick_response": "Quick response",
-      "integrated_listening": "Integrated"
-    }
+      "integrated_listening": "Integrated",
+      "toeic_photographs": "Part 1 Photographs",
+      "toeic_question_response": "Part 2 Question-Response",
+      "toeic_conversations": "Part 3 Conversations",
+      "toeic_talks": "Part 4 Talks",
+      "toeic_incomplete_sentences": "Part 5 Incomplete Sentences",
+      "toeic_text_completion": "Part 6 Text Completion",
+      "toeic_single_passages": "Part 7 Single passages",
+      "toeic_multiple_passages": "Part 7 Multiple passages",
+      "itpassport_strategy": "Strategy",
+      "itpassport_management": "Management",
+      "itpassport_technology": "Technology"
+    },
+    "blindHint": "Listen to the audio, then choose an answer. The text appears after you answer."
   },
   "cheers": {
     "correct": [
@@ -260,7 +289,6 @@
       "freeBody": "Practice questions, explanations, the Comeback dojo and mock set 01 are free. A pass adds mock sets 02 and 03, unlimited exam mode and your weak spots by question type.",
       "active": "Active pass",
       "lifetime": "Lifetime Pass",
-      "lifetimeBody": "Permanent access to every JLPT level and question.",
       "renewsAt": "Access until {date} JST",
       "scopeAll": "All-access pass",
       "scopeLevel": "{exam} {level} pass",
@@ -274,14 +302,16 @@
         "toeic": "TOEIC",
         "itpassport": "IT Passport",
         "eiken": "Eiken"
-      }
+      },
+      "lifetimeBody": "Permanent access to every JLPT level and question."
     }
   },
   "daily": {
     "goal": "Today's goal",
     "streak": "Day streak",
     "due": "To review",
-    "night": "It's late in Japan. Sleep now and review tomorrow."
+    "night": "It's late in Japan. Sleep now and review tomorrow.",
+    "planGoal": "{days, plural, =0 {Exam day} one {# day to go} other {# days to go}} · {target} today"
   },
   "eggs": {
     "sakura": "You found the cherry blossoms!",
@@ -786,6 +816,14 @@
           "title": "Storage and providers",
           "body": "Your data is stored with the cloud services we use and travels over encrypted connections. Other users cannot see your data. To run the site, the administrator can see your email address, sign-in method and purchases."
         },
+        "reminders": {
+          "title": "Study reminder emails",
+          "body": "Reminder emails are off unless you turn them on in your account. If you do, we use your account email address and your study plan (exam, level, exam date, time zone and the hour you chose), together with how much you practiced that day, to send at most one reminder a day from study@gokaku.me. Emails are sent through our email provider, Resend.\n\nYou can stop them at any time with the one-click unsubscribe link in each email or the reminder switch on your account page. Your reminder settings are stored with your study plan until you delete the plan or your account."
+        },
+        "aiFollowup": {
+          "title": "AI follow-up questions",
+          "body": "When you ask a follow-up question about an explanation, we store your question, the AI's answer and the number of tokens used. The question and answer text is deleted after 90 days; the token counts are kept to enforce usage limits.\n\nTo generate the answer, your question, your earlier questions and answers about the same practice question, and that practice question with its explanation are sent to a third-party AI provider chosen by us through an OpenAI-compatible API. Please do not enter personal information in your questions."
+        },
         "cookies": {
           "title": "Cookies",
           "body": "We use cookies the site needs to work, to keep you signed in and remember your language, and one cookie that remembers how you first arrived (for example, which link you followed) and your country or region so we can see which channels bring learners. It contains no identifier. We do not use advertising cookies."
@@ -912,17 +950,11 @@
     }
   },
   "pricing": {
-    "eyebrow": "JLPT pass",
-    "title": "One pass for every JLPT level",
-    "description": "Every practice question, explanation and the Comeback dojo are free. A pass adds mock sets 02 and 03, unlimited exam mode and your weak spots by question type.",
     "freeTitle": "Free, no pass needed",
-    "freeItem1": "Every practice question with explanations",
-    "freeItem2": "Comeback dojo to review your mistakes",
-    "freeItem3": "Mock set 01 of every level in study mode, no sign-in needed",
-    "freeItem4": "One exam-mode run per level once you sign in",
     "badgePopular": "Most popular",
     "badgeEarlyBird": "Early bird",
     "earlyBirdRemaining": "{claimed} / {limit} claimed",
+    "earlyBirdEndsAt": "Early-bird ends {deadline} (JST)",
     "perMonth": "/ month",
     "perYear": "/ year",
     "oneTime": "one-time",
@@ -937,6 +969,7 @@
     "checkoutSuccess": "Payment received. Your membership is now active.",
     "checkoutCanceled": "Checkout was canceled. You were not charged.",
     "checkoutError": "Couldn't start checkout. Please try again.",
+    "earlyBirdClosed": "Early-bird pricing has ended (spots filled or deadline passed). Refresh the page to see the current price.",
     "note": "Payments are processed securely by Stripe (cards, Apple Pay and Google Pay). Monthly and annual plans renew automatically until you cancel. Renewal dates are shown in JST.",
     "catalogSummary": "{questions} practice questions · {vocab} vocabulary entries · {grammar} grammar notes",
     "selectedPlanHint": "You're signed in. Your chosen plan is highlighted below.",
@@ -944,25 +977,120 @@
       "monthly": {
         "name": "Monthly Sprint",
         "tagline": "Flexible short-term exam prep",
+        "feature3": "Renews every month until you cancel",
         "feature1": "Mock sets 02 and 03 for every JLPT level",
-        "feature2": "Unlimited exam mode and your weak spots by question type",
-        "feature3": "Renews every month until you cancel"
+        "feature2": "Unlimited exam mode and your weak spots by question type"
       },
       "annual": {
         "name": "Annual Pro",
-        "tagline": "Built for the full journey to N1",
         "feature1": "Everything in Monthly Sprint",
         "feature2": "Each upcoming exam will have its own pass",
+        "tagline": "Built for the full journey to N1",
         "feature3": "Renews every year until you cancel"
       },
       "lifetime": {
         "name": "Lifetime Pass",
+        "feature2": "One-time payment that never renews",
         "tagline": "Pay once, keep JLPT practice forever",
         "feature1": "Permanent access to every JLPT level, N5 to N1",
-        "feature2": "One-time payment that never renews",
         "feature3": "Early supporter launch offer"
       }
-    }
+    },
+    "passes": {
+      "jlpt": {
+        "tab": "JLPT",
+        "eyebrow": "JLPT pass",
+        "title": "One pass for every JLPT level",
+        "description": "Every practice question, explanation and the Comeback dojo are free. A pass adds mock sets 02 and 03, unlimited exam mode and your weak spots by question type.",
+        "freeItem1": "Every practice question with explanations",
+        "freeItem2": "Comeback dojo to review your mistakes",
+        "freeItem3": "Mock set 01 of every level in study mode, no sign-in needed",
+        "freeItem4": "One exam-mode run per level once you sign in",
+        "monthlyFeature1": "Mock sets 02 and 03 for every JLPT level",
+        "monthlyFeature2": "Unlimited exam mode and your weak spots by question type",
+        "annualTagline": "Built for the full journey to N1",
+        "annualFeature3": "Renews every year until you cancel",
+        "lifetimeTagline": "Pay once, keep JLPT practice forever",
+        "lifetimeFeature1": "Permanent access to every JLPT level, N5 to N1",
+        "lifetimeFeature3": "Early supporter launch offer"
+      },
+      "toeic": {
+        "tab": "TOEIC",
+        "eyebrow": "TOEIC pass",
+        "title": "One pass for all TOEIC L&R practice",
+        "description": "Start free, then unlock every TOEIC Listening & Reading question and explanation with a single pass.",
+        "freeItem1": "Free Listening and Reading questions to try, no sign-in needed",
+        "freeItem2": "An explanation with every free question",
+        "freeItem3": "Practice by Part, laid out like the real test",
+        "freeItem4": "Comeback dojo to review your mistakes",
+        "monthlyFeature1": "Full access to TOEIC L&R practice",
+        "monthlyFeature2": "Every explanation and listening track",
+        "annualTagline": "Built for steady prep toward your target score",
+        "annualFeature3": "Renews every year until you cancel",
+        "lifetimeTagline": "Pay once, keep TOEIC forever",
+        "lifetimeFeature1": "Permanent access to all TOEIC L&R practice",
+        "lifetimeFeature3": "New TOEIC questions included as they are added"
+      },
+      "itpassport": {
+        "tab": "IT Passport",
+        "eyebrow": "IT Passport pass",
+        "title": "One pass for all three IT Passport fields",
+        "description": "Start free, then unlock every Strategy, Management and Technology question and explanation with a single pass.",
+        "freeItem1": "Free questions from all three fields to try, no sign-in needed",
+        "freeItem2": "An explanation with every free question",
+        "freeItem3": "Practice by field: Strategy, Management and Technology",
+        "freeItem4": "Comeback dojo to review your mistakes",
+        "monthlyFeature1": "Full access to all IT Passport fields",
+        "monthlyFeature2": "An explanation for every question",
+        "annualTagline": "Built for steady prep through all three fields",
+        "annualFeature3": "Renews every year until you cancel",
+        "lifetimeTagline": "Pay once, keep IT Passport forever",
+        "lifetimeFeature1": "Permanent access to all IT Passport fields",
+        "lifetimeFeature3": "New IT Passport questions included as they are added"
+      },
+      "eiken": {
+        "tab": "Eiken",
+        "eyebrow": "Eiken pass",
+        "title": "One pass for every Eiken grade",
+        "description": "Start free, then unlock every Eiken question and explanation from Grade 3 to Grade 1 with a single pass.",
+        "freeItem1": "Free questions for every grade to try, no sign-in needed",
+        "freeItem2": "An explanation with every free question",
+        "freeItem3": "Practice by grade, from Grade 3 to Grade 1",
+        "freeItem4": "Comeback dojo to review your mistakes",
+        "monthlyFeature1": "Full access across all Eiken grades",
+        "monthlyFeature2": "Every explanation and listening track",
+        "annualTagline": "Built for the full journey up the Eiken grades",
+        "annualFeature3": "Renews every year until you cancel",
+        "lifetimeTagline": "Pay once, keep Eiken forever",
+        "lifetimeFeature1": "Permanent access to all Eiken grades 3–1",
+        "lifetimeFeature3": "New Eiken questions included as they are added"
+      },
+      "all": {
+        "tab": "All exams",
+        "eyebrow": "All-exam bundle",
+        "title": "One pass for every live exam",
+        "description": "Unlock every question and explanation for all exams currently live on gokaku.me.",
+        "freeItem1": "Every practice question with explanations",
+        "freeItem2": "Comeback dojo to review your mistakes",
+        "freeItem3": "Mock set 01 of every level in study mode, no sign-in needed",
+        "freeItem4": "One exam-mode run per level once you sign in",
+        "monthlyFeature1": "Full access to every live exam",
+        "monthlyFeature2": "Unlimited exam mode and your weak spots by question type",
+        "annualTagline": "Best for preparing several exams at once",
+        "annualFeature3": "Covers every exam currently live on gokaku.me",
+        "lifetimeTagline": "Pay once, keep every live exam forever",
+        "lifetimeFeature1": "Permanent access to every exam live today",
+        "lifetimeFeature3": "Early supporter launch offer"
+      }
+    },
+    "passTabsLabel": "Choose an exam",
+    "eyebrow": "JLPT pass",
+    "title": "One pass for every JLPT level",
+    "description": "Every practice question, explanation and the Comeback dojo are free. A pass adds mock sets 02 and 03, unlimited exam mode and your weak spots by question type.",
+    "freeItem1": "Every practice question with explanations",
+    "freeItem2": "Comeback dojo to review your mistakes",
+    "freeItem3": "Mock set 01 of every level in study mode, no sign-in needed",
+    "freeItem4": "One exam-mode run per level once you sign in"
   },
   "mock": {
     "title": "JLPT {level} Mock {id}",
@@ -1011,7 +1139,18 @@
       "breakdownBody": "Question types from weakest to strongest. Tap one to practise that section.",
       "breakdownLockedBody": "This mock covered {count} official question types. Unlock an all-access pass to see your accuracy by question type and jump straight to weak areas.",
       "typeScore": "{correct} / {total}",
-      "practiceSection": "Practise {section}"
+      "practiceSection": "Practise {section}",
+      "toeic": {
+        "badge": "Accuracy",
+        "heading": "Your accuracy",
+        "percent": "{percent}%",
+        "correctCount": "{correct} / {total} correct",
+        "disclaimer": "Official TOEIC scores come from a conversion table that is not published, so this page shows the share of questions you answered correctly, not a TOEIC score.",
+        "backToHub": "Back to TOEIC",
+        "partsTitle": "Accuracy by Part",
+        "partsBody": "Tap a Part to practise it.",
+        "partsLockedBody": "This mock covered {count} Parts. Unlock a TOEIC pass to see your accuracy by Part and jump straight to weak Parts."
+      }
     },
     "questionMap": "Questions",
     "chooseTitle": "How do you want to take this mock?",
@@ -1059,6 +1198,16 @@
       "playing": "Playing…",
       "played": "Audio finished",
       "onceNote": "Plays once, as in the real test."
+    },
+    "blindHint": "Listen to the audio, then choose an answer. The text appears in the review after you submit.",
+    "toeic": {
+      "title": "TOEIC L&R Mock Test {id}",
+      "chooseBody": "Both modes use the same questions and show your accuracy by section and by Part.",
+      "examSummary": "Official TOEIC timing, and each recording plays once.",
+      "lockedBody": "Mock test 01 is free. Unlock this mock test and unlimited timed runs with a TOEIC pass.",
+      "freeLeft": "{remaining} of {total} free TOEIC exam run left.",
+      "signInNote": "Sign in to get {total} free timed TOEIC exam run.",
+      "usedUpNote": "You've used your {total} free TOEIC exam run. Study mode stays free, or unlock unlimited exam runs."
     }
   },
   "shareCard": {
@@ -1231,6 +1380,59 @@
     "source": "Source: {title}",
     "estimateNote": "Official scores are scaled scores. Mock exam scores here are estimates from the share of correct answers in each section."
   },
+  "exams": {
+    "jlpt": "JLPT",
+    "toeic": "TOEIC",
+    "itpassport": "IT Passport",
+    "eiken": "Eiken"
+  },
+  "toeic": {
+    "sections": {
+      "LIS": "Listening",
+      "REA": "Reading"
+    },
+    "title": "TOEIC L&R practice",
+    "intro": "Original business-English questions organised by Part, with explanations in English, Japanese, Chinese and Vietnamese.",
+    "preview": "Preview: TOEIC practice is still being prepared, so questions and features may change.",
+    "format": "The official test has 200 questions: Listening about 45 minutes, Reading 75 minutes.",
+    "listeningTitle": "Listening · Part 1–4",
+    "readingTitle": "Reading · Part 5–7",
+    "officialCount": "{count} in the test",
+    "practiceCount": "{count} practice questions",
+    "noQuestions": "Questions coming",
+    "back": "Home",
+    "trademark": "TOEIC is a registered trademark of ETS. This site is not endorsed or approved by ETS.",
+    "parts": {
+      "1": {
+        "name": "Part 1 · Photographs",
+        "description": "Pick the statement that best describes a photo"
+      },
+      "2": {
+        "name": "Part 2 · Question-Response",
+        "description": "Pick the best reply to a spoken question"
+      },
+      "3": {
+        "name": "Part 3 · Conversations",
+        "description": "Answer three questions about a short conversation"
+      },
+      "4": {
+        "name": "Part 4 · Talks",
+        "description": "Answer three questions about a short talk"
+      },
+      "5": {
+        "name": "Part 5 · Incomplete Sentences",
+        "description": "Fill the blank in a single sentence"
+      },
+      "6": {
+        "name": "Part 6 · Text Completion",
+        "description": "Fill the blanks in a short business text"
+      },
+      "7": {
+        "name": "Part 7 · Reading Comprehension",
+        "description": "Answer questions on one or more documents"
+      }
+    }
+  },
   "weakSpots": {
     "title": "Weak spots",
     "subtitle": "Question types below your overall accuracy in the last 30 days",
@@ -1241,5 +1443,19 @@
     "practice": "Practice",
     "unlock": "Get a pass to see every weak type with its accuracy",
     "mistakes": "Mistakes"
+  },
+  "plan": {
+    "title": "My exam",
+    "prompt": "Set your exam date to get a daily target",
+    "set": "Set my exam",
+    "edit": "Change my exam",
+    "level": "Level",
+    "examDate": "Exam date (JST)",
+    "hint": "Your daily target spreads the questions you have not solved over the days left, keeping the last 7 days for review.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "remove": "Remove plan",
+    "examLabel": "JLPT {level}",
+    "ended": "Your exam date has passed. Set your next one."
   }
 }

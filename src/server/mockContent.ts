@@ -2,22 +2,28 @@ import path from "node:path";
 import { cache } from "react";
 import type { Locale } from "next-intl";
 import { readWorkingSnapshot } from "@/content/snapshotFs";
-import { jlptContent, type JlptContent } from "@/content/model";
-import { parseJlptQuestionType, type JlptQuestionType } from "@/content/questionTypes";
+import type { Content } from "@/content/model";
+import { parseQuestionType, type QuestionType } from "@/content/questionTypes";
 import { validateContent } from "@/content/validate";
-import type { Level, Section } from "@/domain/jlpt";
-import { EXAM_STRUCTURE, totalMinutes, type ExamPartKey } from "@/domain/jlptExam";
 import { isFreeMock, type MockAccess } from "@/domain/mockAccess";
+import {
+  gradeMock,
+  mockMinutes,
+  mockParts,
+  parseMockTarget,
+  type MockExamId,
+  type MockGrade,
+  type MockPartKey,
+  type MockTarget,
+} from "@/domain/mockExam";
 import { answersCountedAtSubmit, parseMockMode, type MockMode, type TimedSession } from "@/domain/mockMode";
-import { scoreMockExam, type MockScoreResult } from "@/domain/jlptScore";
-import { breakdownView, type BreakdownView } from "@/domain/questionTypeBreakdown";
 import { isLanguageCode, pickExplanation, type Explanations, type LanguageCode } from "@/i18n/languages";
 import { createServiceClient } from "./admin";
 import { resolveMockAccess } from "./mockAccess";
 
 export type MockSummary = {
   mockId: string;
-  level: Level;
+  level: string;
   questionCount: number;
   totalMinutes: number;
   isFree: boolean;
@@ -27,7 +33,8 @@ export type MockSummary = {
 export type MockQuestionItem = {
   position: number;
   id: string;
-  section: Section;
+  section: string;
+  questionType: QuestionType | null;
   stem: string;
   choices: string[];
   passage: string | null;
@@ -35,7 +42,7 @@ export type MockQuestionItem = {
 };
 
 export type MockPart = {
-  key: ExamPartKey;
+  key: MockPartKey;
   officialName: string;
   minutes: number;
   questions: MockQuestionItem[];
@@ -43,12 +50,11 @@ export type MockPart = {
 
 export type MockExamLoad =
   | { kind: "notFound" }
-  | { kind: "locked"; mockId: string; level: Level; signedIn: boolean }
+  | { kind: "locked"; target: MockTarget; signedIn: boolean }
   | {
       kind: "ready";
       source: "database" | "sample";
-      mockId: string;
-      level: Level;
+      target: MockTarget;
       totalMinutes: number;
       access: MockAccess;
       parts: MockPart[];
@@ -57,7 +63,7 @@ export type MockExamLoad =
 export type MockQuestionReview = {
   position: number;
   questionId: string;
-  section: Section;
+  section: string;
   stem: string;
   choices: string[];
   passage: string | null;
@@ -70,37 +76,35 @@ export type MockQuestionReview = {
 };
 
 export type MockResultDetail = {
-  mockId: string;
-  level: Level;
+  target: MockTarget;
   submittedAt: string;
   mode: MockMode | null;
-  score: MockScoreResult;
+  grade: MockGrade;
   review: MockQuestionReview[];
-  breakdown: BreakdownView;
 };
 
 type InternalMockQuestion = MockQuestionItem & {
   transcript: string | null;
-  questionType: JlptQuestionType | null;
   answer: number;
   explanations: Explanations;
 };
 
 type InternalMock = {
   source: "database" | "sample";
-  mockId: string;
-  level: Level;
+  target: MockTarget;
   questions: InternalMockQuestion[];
 };
 
-const loadSampleContent = cache(async (): Promise<JlptContent> => {
+type ServiceClient = NonNullable<ReturnType<typeof createServiceClient>>;
+
+const loadSampleContent = cache(async (): Promise<Content> => {
   const { content, errors } = validateContent(await readWorkingSnapshot(path.join(process.cwd(), "samples")), null, null);
   if (errors.length > 0) throw new Error(`sample content is invalid: ${errors.length} errors`);
-  return jlptContent(content);
+  return content;
 });
 
-function groupIntoParts(level: Level, questions: readonly MockQuestionItem[]): MockPart[] {
-  return EXAM_STRUCTURE[level]
+function groupIntoParts(target: MockTarget, questions: readonly MockQuestionItem[]): MockPart[] {
+  return mockParts(target)
     .map((part) => ({
       key: part.key,
       officialName: part.officialName,
@@ -110,15 +114,13 @@ function groupIntoParts(level: Level, questions: readonly MockQuestionItem[]): M
     .filter((part) => part.questions.length > 0);
 }
 
-async function loadInternalMockFromDb(level: Level, mockId: string): Promise<InternalMock | null> {
-  const service = createServiceClient();
-  if (!service) return null;
-
+async function loadInternalMockFromDb(service: ServiceClient, target: MockTarget): Promise<InternalMock | null> {
+  const { mockId } = target;
   const { data: mockRow } = await service
     .from("mocks")
     .select("id, level, is_active")
     .eq("id", mockId)
-    .eq("level", level)
+    .eq("level", target.level)
     .eq("is_active", true)
     .maybeSingle();
   if (!mockRow) return null;
@@ -168,7 +170,7 @@ async function loadInternalMockFromDb(level: Level, mockId: string): Promise<Int
     (
       questionRows as {
         id: string;
-        section: Section;
+        section: string;
         question_type: string;
         group_id: string | null;
         stem: string | null;
@@ -188,7 +190,7 @@ async function loadInternalMockFromDb(level: Level, mockId: string): Promise<Int
       position: entry.position,
       id: q.id,
       section: q.section,
-      questionType: parseJlptQuestionType(q.question_type),
+      questionType: parseQuestionType(q.question_type),
       stem: q.stem ?? "",
       choices: q.choices,
       passage: passage?.body ?? null,
@@ -199,13 +201,13 @@ async function loadInternalMockFromDb(level: Level, mockId: string): Promise<Int
     });
   }
 
-  return questions.length > 0 ? { source: "database", mockId, level, questions } : null;
+  return questions.length > 0 ? { source: "database", target, questions } : null;
 }
 
-async function loadInternalMockFromSamples(level: Level, mockId: string): Promise<InternalMock | null> {
+async function loadInternalMockFromSamples(target: MockTarget): Promise<InternalMock | null> {
   const content = await loadSampleContent();
   const entries = content.mockEntries
-    .filter((entry) => entry.level === level && entry.mockId === mockId)
+    .filter((entry) => entry.mockId === target.mockId)
     .sort((a, b) => a.position - b.position);
   if (entries.length === 0) return null;
 
@@ -230,88 +232,71 @@ async function loadInternalMockFromSamples(level: Level, mockId: string): Promis
       explanations: q.explanations,
     });
   }
-  return questions.length > 0 ? { source: "sample", mockId, level, questions } : null;
+  return questions.length > 0 ? { source: "sample", target, questions } : null;
 }
 
-async function loadInternalMock(level: Level, mockId: string): Promise<InternalMock | null> {
-  const dbMock = await loadInternalMockFromDb(level, mockId);
-  if (dbMock) return dbMock;
-  return loadInternalMockFromSamples(level, mockId);
+async function loadInternalMock(target: MockTarget): Promise<InternalMock | null> {
+  const service = createServiceClient();
+  return (service && (await loadInternalMockFromDb(service, target))) || loadInternalMockFromSamples(target);
 }
 
-export async function listLevelMocks(level: Level): Promise<MockSummary[]> {
+function mockSummary(mockId: string, questionCount: number, source: MockSummary["source"]): MockSummary[] {
+  const target = parseMockTarget(mockId);
+  if (!target || questionCount === 0) return [];
+  return [{ mockId, level: target.level, questionCount, totalMinutes: mockMinutes(target), isFree: isFreeMock(mockId), source }];
+}
+
+export async function listMocks({ exam, level }: { exam: MockExamId; level: string }): Promise<MockSummary[]> {
   const service = createServiceClient();
   if (service) {
     const { data: mocks } = await service
       .from("mocks")
       .select("id")
+      .eq("exam", exam)
       .eq("level", level)
       .eq("is_active", true)
       .order("id", { ascending: true });
     if (mocks && mocks.length > 0) {
       const mockIds = mocks.map((m) => String(m.id));
-      const { data: mqRows } = await service
-        .from("mock_questions")
-        .select("mock_id, question_id")
-        .in("mock_id", mockIds);
+      const { data: mqRows } = await service.from("mock_questions").select("mock_id, question_id").in("mock_id", mockIds);
       const qIds = [...new Set((mqRows ?? []).map((row) => String(row.question_id)))];
       const { data: qRows } = qIds.length
         ? await service.from("questions").select("id").in("id", qIds).eq("is_active", true)
         : { data: [] };
       const activeIds = new Set(((qRows ?? []) as { id: string }[]).map((row) => row.id));
-      const byMock = new Map<string, string[]>();
+      const counts = new Map<string, number>();
       for (const row of (mqRows ?? []) as { mock_id: string; question_id: string }[]) {
-        if (!activeIds.has(row.question_id)) continue;
-        byMock.set(row.mock_id, [...(byMock.get(row.mock_id) ?? []), row.question_id]);
+        if (activeIds.has(row.question_id)) counts.set(row.mock_id, (counts.get(row.mock_id) ?? 0) + 1);
       }
-      const minutes = totalMinutes(level);
-      return mockIds
-        .filter((id) => (byMock.get(id)?.length ?? 0) > 0)
-        .map((mockId) => {
-          const ids = byMock.get(mockId) ?? [];
-          return {
-            mockId,
-            level,
-            questionCount: ids.length,
-            totalMinutes: minutes,
-            isFree: isFreeMock(mockId),
-            source: "database" as const,
-          };
-        });
+      return mockIds.flatMap((mockId) => mockSummary(mockId, counts.get(mockId) ?? 0, "database"));
     }
   }
 
   const content = await loadSampleContent();
-  const byMock = new Map<string, string[]>();
+  const counts = new Map<string, number>();
   const activeIds = new Set(content.questions.filter((q) => q.isActive).map((q) => q.id));
   for (const entry of content.mockEntries) {
-    if (entry.level !== level || !activeIds.has(entry.questionId)) continue;
-    byMock.set(entry.mockId, [...(byMock.get(entry.mockId) ?? []), entry.questionId]);
+    if (entry.exam !== exam || entry.level !== level || !activeIds.has(entry.questionId)) continue;
+    counts.set(entry.mockId, (counts.get(entry.mockId) ?? 0) + 1);
   }
-  const minutes = totalMinutes(level);
-  return [...byMock.entries()]
+  return [...counts.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([mockId, ids]) => ({
-      mockId,
-      level,
-      questionCount: ids.length,
-      totalMinutes: minutes,
-      isFree: isFreeMock(mockId),
-      source: "sample" as const,
-    }));
+    .flatMap(([mockId, count]) => mockSummary(mockId, count, "sample"));
 }
 
-export async function loadMockExam(level: Level, mockId: string): Promise<MockExamLoad> {
-  const mock = await loadInternalMock(level, mockId);
-  if (!mock) return { kind: "notFound" };
+export async function loadMockExam(mockId: string): Promise<MockExamLoad> {
+  const target = parseMockTarget(mockId);
+  const mock = target ? await loadInternalMock(target) : null;
+  if (!target || !mock) return { kind: "notFound" };
 
-  const { user, access } = await resolveMockAccess(level, mockId);
-  if (!access.study) return { kind: "locked", mockId, level, signedIn: user !== null };
+  const { user, access } = await resolveMockAccess(target);
+  if (!access.study) return { kind: "locked", target, signedIn: user !== null };
 
   const sanitized: MockQuestionItem[] = mock.questions.map((question) => ({
     position: question.position,
     id: question.id,
     section: question.section,
+    questionType: question.questionType,
     stem: question.stem,
     choices: question.choices,
     passage: question.passage,
@@ -321,11 +306,10 @@ export async function loadMockExam(level: Level, mockId: string): Promise<MockEx
   return {
     kind: "ready",
     source: mock.source,
-    mockId,
-    level,
-    totalMinutes: totalMinutes(level),
+    target,
+    totalMinutes: mockMinutes(target),
     access,
-    parts: groupIntoParts(level, sanitized),
+    parts: groupIntoParts(target, sanitized),
   };
 }
 
@@ -355,36 +339,43 @@ export type GradedMockExam = {
   sessionId: string | null;
   submittedAt: string;
   mode: MockMode;
-  score: MockScoreResult;
+  grade: MockGrade;
   review: MockQuestionReview[];
-  breakdown: BreakdownView;
 };
 
-function breakdownFor(visible: boolean, questions: readonly InternalMockQuestion[], review: readonly MockQuestionReview[]): BreakdownView {
-  return breakdownView(
-    visible,
-    questions.map((question, index) => ({ questionType: question.questionType, correct: review[index]?.correct ?? false })),
-  );
+function gradeOf(
+  target: MockTarget,
+  visible: boolean,
+  questions: readonly InternalMockQuestion[],
+  review: readonly MockQuestionReview[],
+  storedScore?: unknown,
+): MockGrade {
+  const items = questions.map((question, index) => ({
+    section: question.section,
+    questionType: question.questionType,
+    correct: review[index]?.correct ?? false,
+  }));
+  return gradeMock(target, items, visible, storedScore);
 }
 
 export async function gradeAndSaveMockExam(input: {
-  level: Level;
   mockId: string;
   answers: Record<string, number>;
   mode: MockMode;
   locale: Locale;
   sessionId: string | null;
 }): Promise<GradedMockExam | null> {
-  const mock = await loadInternalMock(input.level, input.mockId);
-  if (!mock) return null;
+  const target = parseMockTarget(input.mockId);
+  const mock = target ? await loadInternalMock(target) : null;
+  if (!target || !mock) return null;
 
-  const { user, access } = await resolveMockAccess(input.level, input.mockId);
+  const { user, access } = await resolveMockAccess(target);
   if (!access.study) return null;
 
   const service = mock.source === "database" && user ? createServiceClient() : null;
   const session = service && user && input.sessionId ? await loadOpenMockSession(user.id, input.mockId, input.sessionId) : null;
   const now = Date.now();
-  const answers = answersCountedAtSubmit(session, input.answers, totalMinutes(input.level), now);
+  const answers = answersCountedAtSubmit(session, input.answers, mockMinutes(target), now);
 
   const review: MockQuestionReview[] = mock.questions.map((question) => {
     const rawChoice = answers[question.id];
@@ -410,15 +401,12 @@ export async function gradeAndSaveMockExam(input: {
     };
   });
 
-  const score = scoreMockExam(
-    input.level,
-    review.map((item) => ({ section: item.section, correct: item.correct })),
-  );
+  const grade = gradeOf(target, access.breakdown, mock.questions, review);
+  const { score } = grade;
   const submittedAt = new Date(now).toISOString();
-  const breakdown = breakdownFor(access.breakdown, mock.questions, review);
 
   if (!service || !user) {
-    return { sessionId: null, submittedAt, mode: input.mode, score, review, breakdown };
+    return { sessionId: null, submittedAt, mode: input.mode, grade, review };
   }
 
   let persistedSessionId: string | null = null;
@@ -463,17 +451,13 @@ export async function gradeAndSaveMockExam(input: {
     }
   }
 
-  return { sessionId: persistedSessionId, submittedAt, mode: session?.mode ?? "study", score, review, breakdown };
+  return { sessionId: persistedSessionId, submittedAt, mode: session?.mode ?? "study", grade, review };
 }
 
-export async function loadMockResult(
-  level: Level,
-  mockId: string,
-  sessionId: string,
-  locale: Locale,
-): Promise<MockResultDetail | null> {
-  if (!/^[0-9a-f-]{36}$/i.test(sessionId)) return null;
-  const { user, access } = await resolveMockAccess(level, mockId);
+export async function loadMockResult(mockId: string, sessionId: string, locale: Locale): Promise<MockResultDetail | null> {
+  const target = parseMockTarget(mockId);
+  if (!target || !/^[0-9a-f-]{36}$/i.test(sessionId)) return null;
+  const { user, access } = await resolveMockAccess(target);
   const service = createServiceClient();
   if (!user || !service) return null;
 
@@ -487,7 +471,7 @@ export async function loadMockResult(
     .maybeSingle();
   if (!session || !session.score || !session.submitted_at) return null;
 
-  const mock = await loadInternalMockFromDb(level, mockId);
+  const mock = await loadInternalMockFromDb(service, target);
   if (!mock) return null;
 
   const { data: attemptRows } = await service
@@ -519,12 +503,10 @@ export async function loadMockResult(
   });
 
   return {
-    mockId,
-    level,
+    target,
     submittedAt: String(session.submitted_at),
     mode: parseMockMode(session.mode),
-    score: session.score as MockScoreResult,
+    grade: gradeOf(target, access.breakdown, mock.questions, review, session.score),
     review,
-    breakdown: breakdownFor(access.breakdown, mock.questions, review),
   };
 }
