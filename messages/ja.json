@@ -1227,5 +1227,15 @@
     "practiceLink": "{level} を練習する",
     "source": "出典：{title}",
     "estimateNote": "公式の得点は尺度得点です。当サイトの模擬試験の得点は、得点区分ごとの正答率から出した推定値です。"
+  },
+  "weakSpots": {
+    "title": "苦手な問題タイプ",
+    "subtitle": "直近30日で全体の正答率より低い問題タイプ",
+    "localHint": "この端末に保存したまちがいから分析",
+    "none": "目立った苦手はまだありません。この調子で！",
+    "accuracy": "正答率 {percent}%・{count}問",
+    "misses": "{count}回まちがい",
+    "practice": "練習する",
+    "unlock": "パスがあれば、すべての苦手タイプと正答率を確認できます"
   }
 }

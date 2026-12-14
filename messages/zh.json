@@ -1227,5 +1227,15 @@
     "practiceLink": "练习 {level}",
     "source": "来源：{title}",
     "estimateNote": "官方分数为尺度得分。本站模拟考试的分数按各得分项目的正确率折算，属于推定分。"
+  },
+  "weakSpots": {
+    "title": "薄弱题型",
+    "subtitle": "近 30 天正确率低于你整体水平的题型",
+    "localHint": "根据本设备保存的错题分析",
+    "none": "暂无明显薄弱项，继续保持！",
+    "accuracy": "正确率 {percent}% · 已做 {count} 题",
+    "misses": "错 {count} 次",
+    "practice": "去练习",
+    "unlock": "开通通行证可查看全部薄弱题型和正确率"
   }
 }
