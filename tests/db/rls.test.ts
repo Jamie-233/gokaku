@@ -484,6 +484,36 @@ describe("free_exam_runs", () => {
     ).rejects.toMatchObject({ code: "23505" });
   });
 
+  it("keeps one free run per exam, so TOEIC and IT Passport do not share level all", async () => {
+    const claimFor = "insert into public.free_exam_runs (user_id, exam, level) values ($1, $2, $3) on conflict do nothing returning user_id";
+    const claimed = await asRole(db, "service_role", null, async (tx) => {
+      const results = [];
+      for (const [exam, level] of [
+        ["toeic", "all"],
+        ["toeic", "all"],
+        ["itpassport", "all"],
+        ["jlpt", "n5"],
+      ]) {
+        results.push((await tx.query(claimFor, [userA, exam, level])).rows.length);
+      }
+      results.push((await tx.query(claim, [userA, "n5"])).rows.length);
+      return results;
+    });
+    expect(claimed).toEqual([1, 0, 1, 1, 0]);
+  });
+
+  it.each([
+    ["toeic", "n5"],
+    ["jlpt", "all"],
+    ["gre", "all"],
+  ])("rejects a %s run at level %s", async (exam, level) => {
+    await expect(
+      asRole(db, "service_role", null, (tx) =>
+        tx.query("insert into public.free_exam_runs (user_id, exam, level) values ($1, $2, $3)", [userA, exam, level]),
+      ),
+    ).rejects.toMatchObject({ code: "23514" });
+  });
+
   it.each([
     ["anon", null],
     ["authenticated", userA],

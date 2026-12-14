@@ -14,13 +14,16 @@ import {
   X,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo, useReducer, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useReducer, useState } from "react";
 import { FuriganaIcon } from "@/components/FuriganaIcon";
 import { WasureFace } from "@/components/wasure/WasureFace";
+import { OriginChip } from "./OriginChip";
 import { Markup } from "@/components/Markup";
 import { LANGUAGES } from "@/i18n/languages";
 import type { AttemptSource } from "@/domain/attemptSource";
-import type { Section } from "@/domain/jlpt";
+import { hidesTextBeforeAnswer, parseQuestionType, type QuestionType } from "@/content/questionTypes";
+import { EXAMS, examOfQuestion } from "@/domain/exams";
+import { toeicBlankMarker } from "@/domain/toeic";
 import { Link } from "@/i18n/navigation";
 import { stampOmikuji } from "@/practice/play";
 import { REVIVAL_XP, xpFor } from "@/practice/progress";
@@ -39,46 +42,8 @@ type PracticeSessionProps = {
   lockedCount: number;
   omikuji?: boolean;
   source?: AttemptSource;
+  next?: { href: string; label: string };
   aiFollowup?: boolean;
-};
-
-const KNOWN_QUESTION_TYPE_LIST = [
-  "kanji_reading",
-  "orthography",
-  "word_formation",
-  "contextual_definition",
-  "paraphrase",
-  "usage",
-  "grammar_form",
-  "sentence_composition",
-  "text_grammar",
-  "short_passage",
-  "mid_passage",
-  "long_passage",
-  "integrated_reading",
-  "thematic_reading",
-  "information_retrieval",
-  "task_listening",
-  "point_listening",
-  "summary_listening",
-  "verbal_expression",
-  "quick_response",
-  "integrated_listening",
-] as const;
-
-type KnownQuestionType = (typeof KNOWN_QUESTION_TYPE_LIST)[number];
-
-const KNOWN_QUESTION_TYPES = new Set<string>(KNOWN_QUESTION_TYPE_LIST);
-
-function isKnownQuestionType(value: string | undefined): value is KnownQuestionType {
-  return Boolean(value && KNOWN_QUESTION_TYPES.has(value));
-}
-
-const NEXT_SECTION: Record<Section, Section> = {
-  VOC: "GRA",
-  GRA: "REA",
-  REA: "LIS",
-  LIS: "VOC",
 };
 
 function pick<T>(items: readonly T[], seed: number): T {
@@ -112,10 +77,10 @@ export function PracticeSession({
   lockedCount,
   omikuji = false,
   source = "practice",
+  next: nextPractice,
   aiFollowup = false,
 }: PracticeSessionProps) {
   const t = useTranslations("practice");
-  const sections = useTranslations("sections");
   const play = useTranslations("play");
   const cheers = useTranslations("cheers");
   const locale = useLocale();
@@ -132,11 +97,10 @@ export function PracticeSession({
   const [largeText, setLargeText] = useState(false);
 
   const availableTypes = useMemo(() => {
-    const unique = new Set<KnownQuestionType>();
+    const unique = new Set<QuestionType>();
     for (const item of initialQuestions) {
-      if (isKnownQuestionType(item.questionType)) {
-        unique.add(item.questionType);
-      }
+      const type = item.questionType === undefined ? null : parseQuestionType(item.questionType);
+      if (type !== null) unique.add(type);
     }
     return [...unique];
   }, [initialQuestions]);
@@ -240,8 +204,11 @@ export function PracticeSession({
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       const target = event.target as HTMLElement | null;
       if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT")) return;
-      if (state.status === "answering" && question && /^[1-4]$/.test(event.key)) {
-        const choice = Number(event.key);
+      const markerIndex = question
+        ? EXAMS[examOfQuestion(question.id)].choiceMarkers.findIndex((marker) => marker.toLowerCase() === event.key.toLowerCase())
+        : -1;
+      const choice = /^[1-4]$/.test(event.key) ? Number(event.key) : markerIndex + 1;
+      if (state.status === "answering" && question && choice >= 1) {
         if (choice <= question.choices.length) void choose(choice);
       } else if (state.status === "revealed" && (event.key === "Enter" || event.key === " ")) {
         event.preventDefault();
@@ -284,14 +251,6 @@ export function PracticeSession({
   }, [state, cheers]);
 
   if (state.status === "finished") {
-    const firstQuestion = initialQuestions[0];
-    const nextSection = !omikuji && firstQuestion ? NEXT_SECTION[firstQuestion.section] : null;
-    const nextSectionHref =
-      nextSection && firstQuestion
-        ? `/jlpt/${firstQuestion.level}/practice/${nextSection.toLowerCase()}`
-        : undefined;
-    const nextSectionLabel = nextSection ? sections(`${nextSection}.name`) : undefined;
-
     return (
       <div className="flex flex-col gap-6">
         {omikuji && (
@@ -308,8 +267,8 @@ export function PracticeSession({
           lockedCount={lockedCount}
           exitHref={exitHref}
           onRestart={restart}
-          nextSectionHref={nextSectionHref}
-          nextSectionLabel={nextSectionLabel}
+          nextSectionHref={nextPractice?.href}
+          nextSectionLabel={nextPractice?.label}
         />
       </div>
     );
@@ -317,6 +276,11 @@ export function PracticeSession({
   if (!question) return null;
 
   const isFlagged = Boolean(flagged[question.id]);
+  const exam = EXAMS[examOfQuestion(question.id)];
+  const questionLanguage = exam.questionLanguage;
+  const hidden = state.status !== "revealed" && hidesTextBeforeAnswer(question);
+  const blankMarker = toeicBlankMarker(question);
+  const questionTypeLabel = question.questionType === undefined ? null : parseQuestionType(question.questionType);
 
   const choiceState = (number: number): ChoiceState => {
     if (state.status === "checking") return state.choice === number ? "checking" : "idle";
@@ -385,16 +349,18 @@ export function PracticeSession({
         >
           <ALargeSmall className="size-5" aria-hidden />
         </button>
-        <button
-          type="button"
-          onClick={() => setFuriganaVisible(!furiganaVisible)}
-          aria-pressed={furiganaVisible}
-          aria-label={furiganaVisible ? t("furiganaHide") : t("furiganaShow")}
-          title={furiganaVisible ? t("furiganaHide") : t("furiganaShow")}
-          className="pressable grid size-10 shrink-0 place-items-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)] sm:size-9"
-        >
-          <FuriganaIcon visible={furiganaVisible} />
-        </button>
+        {questionLanguage === "ja" && (
+          <button
+            type="button"
+            onClick={() => setFuriganaVisible(!furiganaVisible)}
+            aria-pressed={furiganaVisible}
+            aria-label={furiganaVisible ? t("furiganaHide") : t("furiganaShow")}
+            title={furiganaVisible ? t("furiganaHide") : t("furiganaShow")}
+            className="pressable grid size-10 shrink-0 place-items-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)] sm:size-9"
+          >
+            <FuriganaIcon visible={furiganaVisible} />
+          </button>
+        )}
       </div>
 
       {!omikuji && (availableTypes.length >= 2 || initialQuestions.length >= 6) && (
@@ -481,13 +447,10 @@ export function PracticeSession({
       <div key={question.id} className="flex animate-rise flex-col gap-5">
         <div className="flex items-center justify-between gap-2 text-xs font-bold text-[var(--text-muted)]">
           <div className="flex items-center gap-2">
-            <span className="rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2.5 py-0.5 uppercase text-[var(--text-primary)]">
-              {question.level}
-            </span>
-            <span>{sections(`${question.section}.name`)}</span>
-            {isKnownQuestionType(question.questionType) && (
+            <OriginChip questionId={question.id} />
+            {questionTypeLabel !== null && (
               <span className="rounded-lg bg-[var(--surface-subtle)] px-2 py-0.5 text-[11px] font-semibold">
-                {t(`types.${question.questionType}`)}
+                {t(`types.${questionTypeLabel}`)}
               </span>
             )}
           </div>
@@ -515,17 +478,27 @@ export function PracticeSession({
         {question.passage && (
           <details open className="card group p-4">
             <summary className="cursor-pointer list-none text-sm font-semibold text-[var(--text-muted)]">{t("passage")}</summary>
-            <Markup
-              text={question.passage}
-              className={`mt-3 block leading-loose ${largeText ? "text-xl" : "text-lg"}`}
-            />
+            <span lang={questionLanguage} className={`mt-3 block leading-loose ${largeText ? "text-xl" : "text-lg"}`}>
+              {(blankMarker ? question.passage.split(blankMarker) : [question.passage]).map((part, index) => (
+                <Fragment key={index}>
+                  {index > 0 && (
+                    <mark className="rounded-md bg-brand-500 px-1.5 font-bold text-white">{blankMarker}</mark>
+                  )}
+                  <Markup text={part} lang={questionLanguage} />
+                </Fragment>
+              ))}
+            </span>
           </details>
         )}
         {question.readingAudioId && <AudioPlayer audioId={question.readingAudioId} variant="reading" />}
         {question.audioId && <AudioPlayer audioId={question.audioId} />}
-        {question.stem && (
+        {hidden && (
+          <p className="text-sm font-semibold text-[var(--text-secondary)]">{t("blindHint")}</p>
+        )}
+        {question.stem && !hidden && (
           <Markup
             text={question.stem}
+            lang={questionLanguage}
             className={`block leading-loose font-medium ${largeText ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl"}`}
           />
         )}
@@ -536,10 +509,11 @@ export function PracticeSession({
             return (
               <ChoiceButton
                 key={number}
-                number={number}
-                text={choice}
+                marker={exam.choiceMarkers[index]}
+                text={hidden ? null : choice}
+                lang={questionLanguage}
                 state={choiceStateValue}
-                label={t("choiceLabel", { number })}
+                label={t("choiceLabel", { number: exam.choiceMarkers[index] })}
                 disabled={state.status !== "answering"}
                 burstSeed={choiceStateValue === "correct" ? state.results.length : null}
                 onChoose={() => void choose(number)}
@@ -594,7 +568,7 @@ export function PracticeSession({
                   {state.result.correct ? cheer : play("revival.title")}
                 </p>
                 <p className="text-sm font-medium text-[var(--text-secondary)]">
-                  {state.result.correct ? t("correctTitle") : t("wrongTitle", { number: state.result.answer })}
+                  {state.result.correct ? t("correctTitle") : t("wrongTitle", { number: exam.choiceMarkers[state.result.answer - 1] })}
                 </p>
                 {!state.result.correct && <p className="text-sm text-[var(--text-secondary)]">{play("revival.body")}</p>}
               </div>
@@ -622,8 +596,8 @@ export function PracticeSession({
                 </summary>
                 <Markup
                   text={state.result.transcript}
-                  lang="ja"
-                  className="mt-2 block max-h-44 overflow-y-auto whitespace-pre-line font-jp text-sm leading-relaxed text-[var(--text-primary)]"
+                  lang={questionLanguage}
+                  className={`mt-2 block max-h-44 overflow-y-auto whitespace-pre-line text-sm leading-relaxed text-[var(--text-primary)] ${questionLanguage === "ja" ? "font-jp" : ""}`}
                 />
               </details>
             )}

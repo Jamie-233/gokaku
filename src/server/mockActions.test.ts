@@ -7,7 +7,7 @@ type Row = Record<string, unknown>;
 type Result = { data: unknown; error: { message: string } | null };
 type Write = { kind: "insert"; rows: Row[]; ignoreDuplicates: boolean } | { kind: "update"; patch: Row };
 
-const PRIMARY_KEYS: Record<string, string[]> = { free_exam_runs: ["user_id", "level"] };
+const PRIMARY_KEYS: Record<string, string[]> = { free_exam_runs: ["user_id", "exam", "level"] };
 const DEFAULTS: Record<string, () => Row> = {
   mock_sessions: () => ({ id: randomUUID(), started_at: new Date().toISOString(), status: "in_progress" }),
   free_exam_runs: () => ({ started_at: new Date().toISOString() }),
@@ -156,22 +156,22 @@ beforeEach(() => {
 
 describe("startMockSession", () => {
   it("denies a free user every mode on set 02", async () => {
-    expect(await startMockSession("n5", "n5-02", "study")).toEqual({ kind: "denied" });
-    expect(await startMockSession("n5", "n5-02", "exam")).toEqual({ kind: "denied" });
+    expect(await startMockSession("n5-02", "study")).toEqual({ kind: "denied" });
+    expect(await startMockSession("n5-02", "exam")).toEqual({ kind: "denied" });
     expect(tables.mock_sessions ?? []).toEqual([]);
   });
 
   it("gives a signed-in free user one exam run on set 01 and keeps study mode open", async () => {
-    const first = await startMockSession("n5", "n5-01", "exam");
+    const first = await startMockSession("n5-01", "exam");
     expect(first.kind).toBe("started");
     expect(first.kind === "started" && first.clock.sessionId).toBeTruthy();
-    expect(await startMockSession("n5", "n5-01", "exam")).toEqual({ kind: "denied" });
-    expect((await startMockSession("n5", "n5-01", "study")).kind).toBe("started");
+    expect(await startMockSession("n5-01", "exam")).toEqual({ kind: "denied" });
+    expect((await startMockSession("n5-01", "study")).kind).toBe("started");
     expect(examSessions()).toHaveLength(1);
   });
 
   it("starts exactly one exam session from five parallel starts", async () => {
-    const results = await Promise.all(Array.from({ length: 5 }, () => startMockSession("n5", "n5-01", "exam")));
+    const results = await Promise.all(Array.from({ length: 5 }, () => startMockSession("n5-01", "exam")));
     expect(results.filter((result) => result.kind === "started")).toHaveLength(1);
     expect(results.filter((result) => result.kind === "denied")).toHaveLength(4);
     expect(examSessions()).toHaveLength(1);
@@ -179,50 +179,77 @@ describe("startMockSession", () => {
 
   it("does not spend the free run on a paid set the user bought", async () => {
     seed(["mock:n5-02"]);
-    expect((await startMockSession("n5", "n5-02", "exam")).kind).toBe("started");
-    expect((await startMockSession("n5", "n5-02", "exam")).kind).toBe("started");
-    expect((await startMockSession("n5", "n5-01", "exam")).kind).toBe("started");
-    expect(await startMockSession("n5", "n5-01", "exam")).toEqual({ kind: "denied" });
+    expect((await startMockSession("n5-02", "exam")).kind).toBe("started");
+    expect((await startMockSession("n5-02", "exam")).kind).toBe("started");
+    expect((await startMockSession("n5-01", "exam")).kind).toBe("started");
+    expect(await startMockSession("n5-01", "exam")).toEqual({ kind: "denied" });
   });
 
   it("gives an all-access pass holder unlimited exam runs", async () => {
     seed(["all"]);
     for (const mockId of ["n5-01", "n5-01", "n5-02"]) {
-      expect((await startMockSession("n5", mockId, "exam")).kind).toBe("started");
+      expect((await startMockSession(mockId, "exam")).kind).toBe("started");
     }
     expect(tables.free_exam_runs ?? []).toEqual([]);
   });
 
   it("denies the free exam run when the run table errors", async () => {
     state.service = fakeService(tables, ["free_exam_runs"]);
-    expect(await startMockSession("n5", "n5-01", "exam")).toEqual({ kind: "denied" });
-    expect((await startMockSession("n5", "n5-01", "study")).kind).toBe("started");
+    expect(await startMockSession("n5-01", "exam")).toEqual({ kind: "denied" });
+    expect((await startMockSession("n5-01", "study")).kind).toBe("started");
     expect(examSessions()).toEqual([]);
   });
 
   it("denies the free exam run without a service client", async () => {
     state.service = null;
-    expect(await startMockSession("n5", "n5-01", "exam")).toEqual({ kind: "denied" });
-    expect((await startMockSession("n5", "n5-01", "study")).kind).toBe("started");
+    expect(await startMockSession("n5-01", "exam")).toEqual({ kind: "denied" });
+    expect((await startMockSession("n5-01", "study")).kind).toBe("started");
   });
 
   it("asks an anonymous user to sign in for exam mode and lets them study set 01", async () => {
     state.user = null;
-    const loaded = await loadMockExam("n5", "n5-01");
+    const loaded = await loadMockExam("n5-01");
     expect(loaded.kind === "ready" && loaded.access.exam).toEqual({ kind: "signIn", total: 1 });
-    expect(await startMockSession("n5", "n5-01", "exam")).toEqual({ kind: "denied" });
-    const study = await startMockSession("n5", "n5-01", "study");
+    expect(await startMockSession("n5-01", "exam")).toEqual({ kind: "denied" });
+    const study = await startMockSession("n5-01", "study");
     expect(study.kind === "started" && study.clock.sessionId).toBeNull();
     expect(tables.free_exam_runs ?? []).toEqual([]);
-    expect((await loadMockExam("n5", "n5-02")).kind).toBe("locked");
-    expect(await startMockSession("n5", "n5-02", "study")).toEqual({ kind: "denied" });
+    expect((await loadMockExam("n5-02")).kind).toBe("locked");
+    expect(await startMockSession("n5-02", "study")).toEqual({ kind: "denied" });
+  });
+});
+
+describe("startMockSession for TOEIC", () => {
+  function addToeicMock() {
+    tables.mocks.push({ id: "toeic-01", exam: "toeic", level: "all", is_active: true });
+    tables.mock_questions.push({ mock_id: "toeic-01", position: 1, question_id: "TOEIC-REA-0001" });
+    tables.questions.push(question("TOEIC-REA-0001", "REA", "toeic_incomplete_sentences"));
+  }
+
+  beforeEach(addToeicMock);
+
+  it("gives a free user one TOEIC exam run that does not use up the JLPT one", async () => {
+    expect((await startMockSession("toeic-01", "exam")).kind).toBe("started");
+    expect(await startMockSession("toeic-01", "exam")).toEqual({ kind: "denied" });
+    expect((await startMockSession("n5-01", "exam")).kind).toBe("started");
+    expect(tables.free_exam_runs.map(({ exam, level }) => ({ exam, level }))).toEqual([
+      { exam: "toeic", level: "all" },
+      { exam: "jlpt", level: "n5" },
+    ]);
+  });
+
+  it("gives an exam:toeic pass holder unlimited TOEIC exam runs but not JLPT ones", async () => {
+    seed(["exam:toeic"]);
+    addToeicMock();
+    expect((await startMockSession("toeic-01", "exam")).kind).toBe("started");
+    expect((await startMockSession("toeic-01", "exam")).kind).toBe("started");
+    expect(await startMockSession("n5-02", "study")).toEqual({ kind: "denied" });
   });
 });
 
 describe("gradeAndSaveMockExam", () => {
   const grade = (mockId: string) =>
     gradeAndSaveMockExam({
-      level: "n5",
       mockId,
       answers: { [`N5-VOC-000${mockId.slice(-1)}`]: 2, [`N5-GRA-000${mockId.slice(-1)}`]: 1 },
       mode: "study",
@@ -232,14 +259,14 @@ describe("gradeAndSaveMockExam", () => {
 
   it("gives a signed-in free user the breakdown teaser", async () => {
     const graded = await grade("n5-01");
-    expect(graded?.breakdown).toEqual({ kind: "teaser", typeCount: 2 });
+    expect(graded?.grade.breakdown).toEqual({ kind: "teaser", typeCount: 2 });
     expect(graded?.review.map((item) => item.correct)).toEqual([true, false]);
   });
 
   it("gives a pass holder the breakdown by question type", async () => {
     seed(["level:n5"]);
     const graded = await grade("n5-02");
-    expect(graded?.breakdown).toEqual({
+    expect(graded?.grade.breakdown).toEqual({
       kind: "full",
       rows: [
         { type: "grammar_form", name: "文法形式の判断", section: "GRA", correct: 0, total: 1 },

@@ -7,11 +7,12 @@ import { WasureFace } from "@/components/wasure/WasureFace";
 import { WasureSays } from "@/components/wasure/WasureSays";
 import { Link } from "@/i18n/navigation";
 import { DAILY_GOAL, answeredToday, dayStreak, dueReviews, jstHour } from "@/practice/progress";
+import { planStatus, solvedForPlan } from "@/practice/plan";
 import { useNow, useProgress } from "@/practice/useLearner";
 
-function GoalRing({ value }: { value: number }) {
+function GoalRing({ value, goal }: { value: number; goal: number }) {
   const circumference = 2 * Math.PI * 22;
-  const ratio = Math.min(value / DAILY_GOAL, 1);
+  const ratio = Math.min(value / goal, 1);
   return (
     <svg viewBox="0 0 52 52" className="size-14 -rotate-90" aria-hidden>
       <circle cx="26" cy="26" r="22" fill="none" strokeWidth="6" className="stroke-[var(--surface-subtle)]" />
@@ -30,7 +31,7 @@ function GoalRing({ value }: { value: number }) {
   );
 }
 
-export function DailyCard() {
+export function DailyCard({ totals }: { totals: Record<string, number> }) {
   const t = useTranslations("daily");
   const wasure = useTranslations("wasure");
   const [progress] = useProgress();
@@ -41,7 +42,11 @@ export function DailyCard() {
   const streak = dayStreak(progress, now);
   const due = dueReviews(progress, now).length;
   const night = jstHour(now) < 5;
-  const hasActivity = today > 0 || streak > 0 || due > 0;
+  const plan = progress.plan;
+  const status = plan ? planStatus(plan, totals[plan.level] ?? 0, solvedForPlan(progress.solved, plan), now) : null;
+  const active = status?.kind === "active" ? status : null;
+  const goal = active?.target ?? DAILY_GOAL;
+  const hasActivity = today > 0 || streak > 0 || due > 0 || active !== null;
 
   if (!hasActivity && !night) return null;
 
@@ -58,12 +63,14 @@ export function DailyCard() {
         <div className="card grid grid-cols-3 divide-x divide-[var(--border-nav)]">
           <div className="flex flex-col items-center justify-center gap-1 p-3 sm:p-4">
             <span className="relative grid place-items-center">
-              <GoalRing value={today} />
+              <GoalRing value={today} goal={goal} />
               <span className="absolute text-sm font-extrabold tabular-nums">
-                {Math.min(today, DAILY_GOAL)}/{DAILY_GOAL}
+                {Math.min(today, goal)}/{goal}
               </span>
             </span>
-            <span className="text-center text-xs text-[var(--text-muted)]">{t("goal")}</span>
+            <span className="text-center text-xs text-[var(--text-muted)]">
+              {active ? t("planGoal", { days: active.daysLeft, target: active.target }) : t("goal")}
+            </span>
           </div>
           <div className="flex flex-col items-center justify-center gap-1 p-3 sm:p-4">
             <span className={`inline-flex items-center gap-1 text-2xl font-extrabold tabular-nums ${streak > 0 ? "text-orange-500" : "text-[var(--text-muted)]"}`}>

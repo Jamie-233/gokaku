@@ -11,7 +11,12 @@ export type ExamDefinition = {
   idPrefix: (level: string) => string;
   mockPrefix: (level: string) => string;
   levelScope: ((level: string) => string) | null;
+  choiceMarkers: readonly string[];
 };
+
+const NUMBER_MARKERS = ["1", "2", "3", "4"] as const;
+const LETTER_MARKERS = ["A", "B", "C", "D"] as const;
+const KATAKANA_MARKERS = ["ア", "イ", "ウ", "エ"] as const;
 
 export const EXAMS: Record<ExamId, ExamDefinition> = {
   jlpt: {
@@ -23,6 +28,7 @@ export const EXAMS: Record<ExamId, ExamDefinition> = {
     idPrefix: (level) => level.toUpperCase(),
     mockPrefix: (level) => level,
     levelScope: (level) => `level:${level}`,
+    choiceMarkers: NUMBER_MARKERS,
   },
   toeic: {
     id: "toeic",
@@ -33,6 +39,7 @@ export const EXAMS: Record<ExamId, ExamDefinition> = {
     idPrefix: () => "TOEIC",
     mockPrefix: () => "toeic",
     levelScope: null,
+    choiceMarkers: LETTER_MARKERS,
   },
   itpassport: {
     id: "itpassport",
@@ -43,6 +50,7 @@ export const EXAMS: Record<ExamId, ExamDefinition> = {
     idPrefix: () => "ITPASS",
     mockPrefix: () => "itpassport",
     levelScope: null,
+    choiceMarkers: KATAKANA_MARKERS,
   },
   eiken: {
     id: "eiken",
@@ -53,6 +61,7 @@ export const EXAMS: Record<ExamId, ExamDefinition> = {
     idPrefix: (level) => `EIKEN-${level.toUpperCase()}`,
     mockPrefix: (level) => `eiken-${level}`,
     levelScope: (level) => `level:eiken:${level}`,
+    choiceMarkers: NUMBER_MARKERS,
   },
 };
 
@@ -101,4 +110,8 @@ export function parseMockId(id: string): ExamLevel | null {
 
 export function exampleContentId(exam: ExamId, level: string, section: string, number = "0001"): string {
   return `${EXAMS[exam].idPrefix(level)}-${section}-${number}`;
+}
+
+export function examOfQuestion(questionId: string): ExamId {
+  return parseContentId(questionId)?.exam ?? "jlpt";
 }

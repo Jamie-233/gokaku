@@ -1,7 +1,9 @@
-import type { Level } from "../domain/jlpt.ts";
-import type { JlptQuestionType } from "./questionTypes.ts";
+import type { ExamLevel } from "../domain/exams.ts";
+import { LEVELS, type Level } from "../domain/jlpt.ts";
+import { TOEIC_FORMAT_SOURCE } from "../domain/toeic.ts";
+import type { JlptQuestionType, QuestionType, QuestionTypeOf } from "./questionTypes.ts";
 
-export type BlueprintItem = { type: JlptQuestionType; count: number };
+export type BlueprintItem<Type extends QuestionType = QuestionType> = { type: Type; count: number };
 
 export const EXAM_BLUEPRINT_SOURCES = [
   {
@@ -19,9 +21,14 @@ export const EXAM_BLUEPRINT_SOURCES = [
     url: "https://www.jlpt.jp/topics/202208051659676565.html",
     covers: "N1 聴解",
   },
+  { ...TOEIC_FORMAT_SOURCE, covers: "TOEIC L&R" },
 ] as const;
 
-export const EXAM_BLUEPRINT: Record<Level, readonly BlueprintItem[]> = {
+export type BlueprintKey = Level | "toeic";
+
+export const EXAM_BLUEPRINT: Record<Level, readonly BlueprintItem<JlptQuestionType>[]> & {
+  toeic: readonly BlueprintItem<QuestionTypeOf<"toeic">>[];
+} = {
   n1: [
     { type: "kanji_reading", count: 6 },
     { type: "contextual_definition", count: 7 },
@@ -115,12 +122,31 @@ export const EXAM_BLUEPRINT: Record<Level, readonly BlueprintItem[]> = {
     { type: "verbal_expression", count: 5 },
     { type: "quick_response", count: 6 },
   ],
+  toeic: [
+    { type: "toeic_photographs", count: 6 },
+    { type: "toeic_question_response", count: 25 },
+    { type: "toeic_conversations", count: 39 },
+    { type: "toeic_talks", count: 30 },
+    { type: "toeic_incomplete_sentences", count: 30 },
+    { type: "toeic_text_completion", count: 16 },
+    { type: "toeic_single_passages", count: 29 },
+    { type: "toeic_multiple_passages", count: 25 },
+  ],
 };
+
+export const BLUEPRINT_TARGETS: readonly (ExamLevel & { key: BlueprintKey })[] = [
+  ...[...LEVELS].reverse().map((level) => ({ key: level, exam: "jlpt" as const, level })),
+  { key: "toeic", exam: "toeic", level: "all" },
+];
+
+export function blueprintKey({ exam, level }: ExamLevel): BlueprintKey | null {
+  return BLUEPRINT_TARGETS.find((target) => target.exam === exam && target.level === level)?.key ?? null;
+}
 
 export function blueprintCount(level: Level, type: JlptQuestionType): number {
   return EXAM_BLUEPRINT[level].find((item) => item.type === type)?.count ?? 0;
 }
 
-export function blueprintTotal(level: Level): number {
-  return EXAM_BLUEPRINT[level].reduce((sum, item) => sum + item.count, 0);
+export function blueprintTotal(key: BlueprintKey): number {
+  return EXAM_BLUEPRINT[key].reduce((sum, item) => sum + item.count, 0);
 }
