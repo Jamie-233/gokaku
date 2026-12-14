@@ -114,10 +114,7 @@ export function checkMockComposition(content: Content, blueprint: Blueprint = EX
     const file = entries[0].source.file;
     const fail = (message: string, row: number | null = null) =>
       errors.push({ file, row, column: row === null ? null : "question_id", code: "mock_composition", message: `${mockId}: ${message}` });
-    if (key === null) {
-      fail(`${entries[0].exam} has no official mock composition yet`);
-      continue;
-    }
+    if (key === null) continue;
     const examName = key.toUpperCase();
     const ordered = [...entries].sort((a, b) => a.position - b.position);
     const order = blueprint[key].map((item) => item.type);

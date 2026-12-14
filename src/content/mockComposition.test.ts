@@ -249,11 +249,9 @@ describe("TOEIC mock composition", () => {
     );
   });
 
-  it("rejects a mock for an exam with no official composition", () => {
+  it("skips the composition check for an exam with no official composition", () => {
     const question: Question = { ...toeicBank()[0], id: "ITPASS-STR-0001", exam: "itpassport", section: "STR", questionType: "itpassport_strategy", group: null };
     const entry: MockEntry = { mockId: "itpassport-01", exam: "itpassport", level: "all", position: 1, questionId: question.id, source: { file: "content/itpassport/all/mocks.csv", row: 2 } };
-    expect(checkMockComposition(content([question], [entry])).map((error) => error.message)).toEqual([
-      "itpassport-01: itpassport has no official mock composition yet",
-    ]);
+    expect(checkMockComposition(content([question], [entry]))).toEqual([]);
   });
 });
