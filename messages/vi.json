@@ -39,6 +39,21 @@
     "tryNow": "Thử 1 câu ngay",
     "replay": "Xem lại hiệu ứng"
   },
+  "examPicker": {
+    "title": "Chọn kỳ thi của bạn",
+    "live": "Đã mở",
+    "soon": "Sắp ra mắt",
+    "selected": "Kỳ thi của bạn",
+    "questionCount": "{count, number} câu hỏi",
+    "sellingPoint": "Câu hỏi gốc kèm giải thích",
+    "previewCta": "Dùng thử bản xem trước",
+    "format": {
+      "jlpt": "5 cấp từ N5 đến N1 · Kiến thức ngôn ngữ, đọc hiểu, nghe hiểu",
+      "toeic": "Nghe khoảng 45 phút, 100 câu · Đọc 75 phút, 100 câu",
+      "itpassport": "120 phút, 100 câu trắc nghiệm 4 lựa chọn",
+      "eiken": "6 cấp từ cấp 3 đến cấp 1 · Vòng 1: đọc, viết, nghe · Vòng 2: phỏng vấn"
+    }
+  },
   "stages": {
     "beginner": "Sơ cấp",
     "intermediate": "Trung cấp",
@@ -87,7 +102,9 @@
       "languageReading": "Kiến thức ngôn ngữ và đọc hiểu",
       "vocabulary": "Kiến thức ngôn ngữ: từ vựng",
       "grammarReading": "Kiến thức ngôn ngữ: ngữ pháp và đọc hiểu",
-      "listening": "Nghe hiểu"
+      "listening": "Nghe hiểu",
+      "toeicListening": "Nghe",
+      "toeicReading": "Đọc"
     },
     "questionCount": "{count} câu",
     "comingSoon": "Sắp ra mắt",
@@ -162,8 +179,20 @@
       "summary_listening": "Nghe khái quát",
       "verbal_expression": "Biểu đạt",
       "quick_response": "Phản xạ nhanh",
-      "integrated_listening": "Nghe tổng hợp"
-    }
+      "integrated_listening": "Nghe tổng hợp",
+      "toeic_photographs": "Part 1 Mô tả tranh",
+      "toeic_question_response": "Part 2 Hỏi – đáp",
+      "toeic_conversations": "Part 3 Hội thoại ngắn",
+      "toeic_talks": "Part 4 Bài nói ngắn",
+      "toeic_incomplete_sentences": "Part 5 Hoàn thành câu",
+      "toeic_text_completion": "Part 6 Hoàn thành đoạn văn",
+      "toeic_single_passages": "Part 7 Đọc một văn bản",
+      "toeic_multiple_passages": "Part 7 Đọc nhiều văn bản",
+      "itpassport_strategy": "Chiến lược",
+      "itpassport_management": "Quản lý",
+      "itpassport_technology": "Công nghệ"
+    },
+    "blindHint": "Hãy nghe âm thanh rồi chọn đáp án. Nội dung tiếng Anh sẽ hiện sau khi bạn trả lời."
   },
   "cheers": {
     "correct": [
@@ -219,7 +248,10 @@
     "startPractice": "Bắt đầu luyện tập",
     "nothingDueTitle": "Đã ôn xong",
     "nothingDueBody": "Hiện chưa có câu cần ôn. Hãy quay lại sau nhé.",
-    "back": "Quay lại ôn tập"
+    "back": "Quay lại ôn tập",
+    "filterAll": "Tất cả",
+    "filterLabel": "Lọc theo dạng câu hỏi",
+    "filterEmpty": "Không có câu sai ở dạng này. Hãy chọn dạng khác hoặc xem tất cả."
   },
   "account": {
     "loginTitle": "Đăng nhập gokaku",
@@ -257,7 +289,6 @@
       "freeBody": "Câu hỏi luyện tập, giải thích, Võ đường hồi sinh và đề thi thử số 01 đều miễn phí. Gói mở thêm đề số 02 và 03, chế độ thi thật không giới hạn và phân tích điểm yếu theo dạng câu hỏi.",
       "active": "Đang hoạt động",
       "lifetime": "Thẻ trọn đời",
-      "lifetimeBody": "Truy cập vĩnh viễn mọi cấp độ và câu hỏi JLPT.",
       "renewsAt": "Hiệu lực đến {date} JST",
       "scopeAll": "Thẻ toàn quyền",
       "scopeLevel": "Thẻ {exam} {level}",
@@ -271,7 +302,8 @@
         "toeic": "TOEIC",
         "itpassport": "IT Passport",
         "eiken": "Eiken"
-      }
+      },
+      "lifetimeBody": "Truy cập vĩnh viễn mọi cấp độ và câu hỏi JLPT."
     }
   },
   "daily": {
@@ -784,6 +816,14 @@
           "title": "Lưu trữ và nhà cung cấp",
           "body": "Dữ liệu của bạn được lưu trên các dịch vụ đám mây chúng tôi sử dụng và được truyền qua kết nối mã hóa. Người dùng khác không xem được dữ liệu của bạn. Để vận hành trang, quản trị viên xem được email, cách đăng nhập và các giao dịch mua của bạn."
         },
+        "reminders": {
+          "title": "Email nhắc học",
+          "body": "Email nhắc học chỉ được gửi khi bạn bật trong trang tài khoản. Khi bạn bật, chúng tôi dùng địa chỉ email tài khoản và kế hoạch học của bạn (kỳ thi, cấp độ, ngày thi, múi giờ và giờ bạn chọn), cùng lượng bài bạn đã luyện trong ngày, để gửi tối đa một email nhắc mỗi ngày từ study@gokaku.me. Email được gửi qua nhà cung cấp dịch vụ email Resend.\n\nBạn có thể dừng bất cứ lúc nào bằng liên kết hủy đăng ký một lần nhấp trong mỗi email hoặc công tắc nhắc học trên trang tài khoản. Cài đặt nhắc học được lưu cùng kế hoạch học cho đến khi bạn xóa kế hoạch hoặc tài khoản."
+        },
+        "aiFollowup": {
+          "title": "Câu hỏi thêm cho AI",
+          "body": "Khi bạn hỏi thêm về một lời giải thích, chúng tôi lưu câu hỏi của bạn, câu trả lời của AI và số token đã dùng. Nội dung câu hỏi và câu trả lời bị xóa sau 90 ngày; số token được giữ lại để áp dụng giới hạn sử dụng.\n\nĐể tạo câu trả lời, câu hỏi của bạn, các câu hỏi và câu trả lời trước đó của bạn về cùng câu hỏi luyện tập, cùng câu hỏi luyện tập đó và lời giải thích của nó được gửi tới một nhà cung cấp AI bên thứ ba do chúng tôi chọn qua API tương thích OpenAI. Vui lòng không nhập thông tin cá nhân vào câu hỏi."
+        },
         "cookies": {
           "title": "Cookie",
           "body": "Chúng tôi dùng cookie cần thiết để giữ trạng thái đăng nhập và ghi nhớ ngôn ngữ, cùng một cookie ghi nhớ bạn đến trang lần đầu từ đâu (ví dụ bạn bấm vào liên kết nào) và quốc gia hoặc khu vực của bạn để biết người học đến từ những kênh nào. Cookie này không chứa thông tin nhận diện. Chúng tôi không dùng cookie quảng cáo."
@@ -910,17 +950,11 @@
     }
   },
   "pricing": {
-    "eyebrow": "Thẻ JLPT",
-    "title": "Một thẻ mở khóa mọi cấp độ JLPT",
-    "description": "Mọi câu hỏi luyện tập, lời giải thích và Võ đường hồi sinh đều miễn phí. Gói mở thêm đề thi thử số 02 và 03, chế độ thi thật không giới hạn và phân tích điểm yếu theo dạng câu hỏi.",
     "freeTitle": "Miễn phí, không cần gói",
-    "freeItem1": "Mọi câu hỏi luyện tập kèm giải thích",
-    "freeItem2": "Võ đường hồi sinh để ôn lại câu sai",
-    "freeItem3": "Đề thi thử số 01 của mỗi cấp độ ở chế độ luyện tập, không cần đăng nhập",
-    "freeItem4": "Một lượt thi thật cho mỗi cấp độ sau khi đăng nhập",
     "badgePopular": "Phổ biến nhất",
     "badgeEarlyBird": "Ưu đãi sớm",
     "earlyBirdRemaining": "Đã đăng ký {claimed} / {limit}",
+    "earlyBirdEndsAt": "Ưu đãi sớm kết thúc {deadline} (JST)",
     "perMonth": "/ tháng",
     "perYear": "/ năm",
     "oneTime": "một lần",
@@ -935,6 +969,7 @@
     "checkoutSuccess": "Thanh toán thành công. Quyền hội viên của bạn đã được kích hoạt.",
     "checkoutCanceled": "Đã hủy thanh toán. Bạn chưa bị trừ tiền.",
     "checkoutError": "Không thể khởi tạo thanh toán. Vui lòng thử lại.",
+    "earlyBirdClosed": "Ưu đãi sớm đã kết thúc (hết suất hoặc đã quá hạn). Hãy tải lại trang để xem giá hiện tại.",
     "note": "Thanh toán được xử lý an toàn qua Stripe (thẻ, Apple Pay và Google Pay). Gói tháng và gói năm tự động gia hạn cho đến khi bạn hủy. Ngày gia hạn hiển thị theo giờ Nhật (JST).",
     "catalogSummary": "{questions} câu hỏi luyện tập · {vocab} từ vựng · {grammar} mẫu ngữ pháp",
     "selectedPlanHint": "Đã đăng nhập. Gói bạn đã chọn đang được làm nổi bật bên dưới.",
@@ -942,25 +977,120 @@
       "monthly": {
         "name": "Tăng tốc tháng",
         "tagline": "Linh hoạt cho giai đoạn ôn gấp trước kỳ thi",
+        "feature3": "Tự động gia hạn hằng tháng cho đến khi bạn hủy",
         "feature1": "Đề thi thử số 02 và 03 của mọi cấp độ JLPT",
-        "feature2": "Chế độ thi thật không giới hạn và phân tích điểm yếu theo dạng câu hỏi",
-        "feature3": "Tự động gia hạn hằng tháng cho đến khi bạn hủy"
+        "feature2": "Chế độ thi thật không giới hạn và phân tích điểm yếu theo dạng câu hỏi"
       },
       "annual": {
         "name": "Hội viên năm",
-        "tagline": "Đồng hành trọn vẹn hành trình lên N1",
         "feature1": "Bao gồm toàn bộ quyền lợi gói tháng",
         "feature2": "Mỗi kỳ thi mới sẽ có thẻ riêng khi ra mắt",
+        "tagline": "Đồng hành trọn vẹn hành trình lên N1",
         "feature3": "Tự động gia hạn hằng năm cho đến khi bạn hủy"
       },
       "lifetime": {
         "name": "Thẻ trọn đời",
+        "feature2": "Thanh toán một lần, không tự động gia hạn",
         "tagline": "Trả một lần, dùng JLPT mãi mãi",
         "feature1": "Truy cập vĩnh viễn mọi cấp độ JLPT N5–N1",
-        "feature2": "Thanh toán một lần, không tự động gia hạn",
         "feature3": "Ưu đãi ra mắt dành cho người ủng hộ sớm"
       }
-    }
+    },
+    "passes": {
+      "jlpt": {
+        "tab": "JLPT",
+        "eyebrow": "Thẻ JLPT",
+        "title": "Một thẻ mở khóa mọi cấp độ JLPT",
+        "description": "Mọi câu hỏi luyện tập, lời giải thích và Võ đường hồi sinh đều miễn phí. Gói mở thêm đề thi thử số 02 và 03, chế độ thi thật không giới hạn và phân tích điểm yếu theo dạng câu hỏi.",
+        "freeItem1": "Mọi câu hỏi luyện tập kèm giải thích",
+        "freeItem2": "Võ đường hồi sinh để ôn lại câu sai",
+        "freeItem3": "Đề thi thử số 01 của mỗi cấp độ ở chế độ luyện tập, không cần đăng nhập",
+        "freeItem4": "Một lượt thi thật cho mỗi cấp độ sau khi đăng nhập",
+        "monthlyFeature1": "Đề thi thử số 02 và 03 của mọi cấp độ JLPT",
+        "monthlyFeature2": "Chế độ thi thật không giới hạn và phân tích điểm yếu theo dạng câu hỏi",
+        "annualTagline": "Đồng hành trọn vẹn hành trình lên N1",
+        "annualFeature3": "Tự động gia hạn hằng năm cho đến khi bạn hủy",
+        "lifetimeTagline": "Trả một lần, dùng JLPT mãi mãi",
+        "lifetimeFeature1": "Truy cập vĩnh viễn mọi cấp độ JLPT N5–N1",
+        "lifetimeFeature3": "Ưu đãi ra mắt dành cho người ủng hộ sớm"
+      },
+      "toeic": {
+        "tab": "TOEIC",
+        "eyebrow": "Thẻ TOEIC",
+        "title": "Một thẻ mở khóa toàn bộ TOEIC L&R",
+        "description": "Bắt đầu miễn phí, mua thẻ để mở khóa toàn bộ câu hỏi và giải thích TOEIC Listening & Reading.",
+        "freeItem1": "Câu hỏi Listening và Reading miễn phí để làm thử, không cần đăng nhập",
+        "freeItem2": "Mỗi câu hỏi miễn phí đều có giải thích",
+        "freeItem3": "Luyện theo từng Part, giống cấu trúc đề thi thật",
+        "freeItem4": "Võ đường hồi sinh để ôn lại câu sai",
+        "monthlyFeature1": "Mở khóa toàn bộ câu hỏi TOEIC L&R",
+        "monthlyFeature2": "Toàn bộ giải thích và audio phần nghe",
+        "annualTagline": "Đồng hành đến điểm số mục tiêu",
+        "annualFeature3": "Tự động gia hạn hằng năm cho đến khi bạn hủy",
+        "lifetimeTagline": "Trả một lần, dùng TOEIC mãi mãi",
+        "lifetimeFeature1": "Truy cập vĩnh viễn toàn bộ TOEIC L&R",
+        "lifetimeFeature3": "Bao gồm cả câu hỏi TOEIC được thêm sau này"
+      },
+      "itpassport": {
+        "tab": "IT Passport",
+        "eyebrow": "Thẻ IT Passport",
+        "title": "Một thẻ mở khóa cả ba lĩnh vực IT Passport",
+        "description": "Bắt đầu miễn phí, mua thẻ để mở khóa toàn bộ câu hỏi và giải thích của ba lĩnh vực Chiến lược, Quản lý và Công nghệ.",
+        "freeItem1": "Câu hỏi miễn phí của cả ba lĩnh vực để làm thử, không cần đăng nhập",
+        "freeItem2": "Mỗi câu hỏi miễn phí đều có giải thích",
+        "freeItem3": "Luyện theo lĩnh vực: Chiến lược, Quản lý và Công nghệ",
+        "freeItem4": "Võ đường hồi sinh để ôn lại câu sai",
+        "monthlyFeature1": "Mở khóa mọi lĩnh vực IT Passport",
+        "monthlyFeature2": "Giải thích cho mọi câu hỏi",
+        "annualTagline": "Ôn chắc cả ba lĩnh vực",
+        "annualFeature3": "Tự động gia hạn hằng năm cho đến khi bạn hủy",
+        "lifetimeTagline": "Trả một lần, dùng IT Passport mãi mãi",
+        "lifetimeFeature1": "Truy cập vĩnh viễn mọi lĩnh vực IT Passport",
+        "lifetimeFeature3": "Bao gồm cả câu hỏi IT Passport được thêm sau này"
+      },
+      "eiken": {
+        "tab": "Eiken",
+        "eyebrow": "Thẻ Eiken",
+        "title": "Một thẻ mở khóa mọi cấp Eiken",
+        "description": "Bắt đầu miễn phí, mua thẻ để mở khóa toàn bộ câu hỏi và giải thích Eiken từ cấp 3 đến cấp 1.",
+        "freeItem1": "Câu hỏi miễn phí của mọi cấp để làm thử, không cần đăng nhập",
+        "freeItem2": "Mỗi câu hỏi miễn phí đều có giải thích",
+        "freeItem3": "Luyện theo cấp, từ cấp 3 đến cấp 1",
+        "freeItem4": "Võ đường hồi sinh để ôn lại câu sai",
+        "monthlyFeature1": "Mở khóa toàn bộ các cấp Eiken",
+        "monthlyFeature2": "Toàn bộ giải thích và audio phần nghe",
+        "annualTagline": "Đồng hành lên các cấp Eiken cao hơn",
+        "annualFeature3": "Tự động gia hạn hằng năm cho đến khi bạn hủy",
+        "lifetimeTagline": "Trả một lần, dùng Eiken mãi mãi",
+        "lifetimeFeature1": "Truy cập vĩnh viễn mọi cấp Eiken 3–1",
+        "lifetimeFeature3": "Bao gồm cả câu hỏi Eiken được thêm sau này"
+      },
+      "all": {
+        "tab": "Tất cả kỳ thi",
+        "eyebrow": "Gói tất cả kỳ thi",
+        "title": "Một thẻ cho mọi kỳ thi đang mở",
+        "description": "Mở khóa toàn bộ câu hỏi và giải thích của mọi kỳ thi đang mở trên gokaku.me.",
+        "freeItem1": "Mọi câu hỏi luyện tập kèm giải thích",
+        "freeItem2": "Võ đường hồi sinh để ôn lại câu sai",
+        "freeItem3": "Đề thi thử số 01 của mỗi cấp độ ở chế độ luyện tập, không cần đăng nhập",
+        "freeItem4": "Một lượt thi thật cho mỗi cấp độ sau khi đăng nhập",
+        "monthlyFeature1": "Mở khóa mọi kỳ thi đang mở",
+        "monthlyFeature2": "Chế độ thi thật không giới hạn và phân tích điểm yếu theo dạng câu hỏi",
+        "annualTagline": "Tiết kiệm nhất khi ôn nhiều kỳ thi cùng lúc",
+        "annualFeature3": "Bao gồm mọi kỳ thi đang mở trên gokaku.me",
+        "lifetimeTagline": "Trả một lần, dùng mọi kỳ thi đang mở mãi mãi",
+        "lifetimeFeature1": "Truy cập vĩnh viễn mọi kỳ thi đang mở hiện nay",
+        "lifetimeFeature3": "Ưu đãi ra mắt dành cho người ủng hộ sớm"
+      }
+    },
+    "passTabsLabel": "Chọn kỳ thi",
+    "eyebrow": "Thẻ JLPT",
+    "title": "Một thẻ mở khóa mọi cấp độ JLPT",
+    "description": "Mọi câu hỏi luyện tập, lời giải thích và Võ đường hồi sinh đều miễn phí. Gói mở thêm đề thi thử số 02 và 03, chế độ thi thật không giới hạn và phân tích điểm yếu theo dạng câu hỏi.",
+    "freeItem1": "Mọi câu hỏi luyện tập kèm giải thích",
+    "freeItem2": "Võ đường hồi sinh để ôn lại câu sai",
+    "freeItem3": "Đề thi thử số 01 của mỗi cấp độ ở chế độ luyện tập, không cần đăng nhập",
+    "freeItem4": "Một lượt thi thật cho mỗi cấp độ sau khi đăng nhập"
   },
   "mock": {
     "title": "Đề thi thử JLPT {level} {id}",
@@ -1009,7 +1139,18 @@
       "breakdownBody": "Các dạng câu hỏi xếp từ yếu nhất đến mạnh nhất. Chạm để luyện phần đó.",
       "breakdownLockedBody": "Đề thi này gồm {count} dạng câu hỏi chính thức. Mở khóa thẻ toàn quyền để xem tỷ lệ đúng theo từng dạng và luyện ngay phần yếu.",
       "typeScore": "{correct} / {total}",
-      "practiceSection": "Luyện {section}"
+      "practiceSection": "Luyện {section}",
+      "toeic": {
+        "badge": "Tỉ lệ đúng",
+        "heading": "Tỉ lệ đúng của bạn",
+        "percent": "{percent}%",
+        "correctCount": "Đúng {correct}/{total} câu",
+        "disclaimer": "Điểm TOEIC chính thức được quy đổi theo bảng không công khai, nên trang này chỉ hiển thị tỉ lệ trả lời đúng, không phải điểm TOEIC.",
+        "backToHub": "Quay lại TOEIC",
+        "partsTitle": "Tỉ lệ đúng theo Part",
+        "partsBody": "Chạm vào một Part để luyện tập.",
+        "partsLockedBody": "Đề thi thử này gồm {count} Part. Mở khóa gói TOEIC để xem tỉ lệ đúng theo từng Part và luyện ngay Part còn yếu."
+      }
     },
     "questionMap": "Bảng câu hỏi",
     "chooseTitle": "Bạn muốn làm đề thi thử này theo cách nào?",
@@ -1057,6 +1198,16 @@
       "playing": "Đang phát…",
       "played": "Đã phát xong",
       "onceNote": "Chỉ phát một lần, như trong kỳ thi thật."
+    },
+    "blindHint": "Hãy nghe âm thanh rồi chọn đáp án. Nội dung tiếng Anh sẽ hiện trong phần xem lại sau khi nộp bài.",
+    "toeic": {
+      "title": "Đề thi thử TOEIC L&R {id}",
+      "chooseBody": "Cả hai chế độ dùng cùng bộ câu hỏi và hiển thị tỉ lệ đúng theo phần thi và theo Part.",
+      "examSummary": "Thời gian như bài thi chính thức, mỗi đoạn âm thanh chỉ phát một lần.",
+      "lockedBody": "Đề thi thử 01 miễn phí. Mở khóa đề này và chế độ thi thật không giới hạn với gói TOEIC.",
+      "freeLeft": "Còn {remaining}/{total} lượt thi thật TOEIC miễn phí.",
+      "signInNote": "Đăng nhập để nhận {total} lượt thi thật TOEIC có tính giờ miễn phí.",
+      "usedUpNote": "Bạn đã dùng hết {total} lượt thi thật TOEIC miễn phí. Chế độ học vẫn miễn phí, hoặc mở khóa để thi thật không giới hạn."
     }
   },
   "shareCard": {
@@ -1228,6 +1379,70 @@
     "practiceLink": "Luyện {level}",
     "source": "Nguồn: {title}",
     "estimateNote": "Điểm chính thức là điểm quy đổi theo thang chuẩn hóa. Điểm bài thi thử tại đây là ước tính theo tỷ lệ đúng của từng phần."
+  },
+  "exams": {
+    "jlpt": "JLPT",
+    "toeic": "TOEIC",
+    "itpassport": "IT Passport",
+    "eiken": "Eiken"
+  },
+  "toeic": {
+    "sections": {
+      "LIS": "Nghe",
+      "REA": "Đọc"
+    },
+    "title": "Luyện thi TOEIC L&R",
+    "intro": "Luyện câu hỏi tiếng Anh thương mại tự biên soạn theo từng Part, có giải thích bằng tiếng Việt, tiếng Anh, tiếng Nhật và tiếng Trung.",
+    "preview": "Bản xem trước: phần luyện TOEIC vẫn đang được chuẩn bị nên câu hỏi và tính năng có thể thay đổi.",
+    "format": "Bài thi chính thức có 200 câu: phần Nghe khoảng 45 phút, phần Đọc 75 phút.",
+    "listeningTitle": "Nghe · Part 1–4",
+    "readingTitle": "Đọc · Part 5–7",
+    "officialCount": "{count} câu trong bài thi",
+    "practiceCount": "{count} câu luyện tập",
+    "noQuestions": "Đang chuẩn bị câu hỏi",
+    "back": "Trang chủ",
+    "trademark": "TOEIC là nhãn hiệu đã đăng ký của ETS. Trang web này không được ETS bảo trợ hay chấp thuận.",
+    "parts": {
+      "1": {
+        "name": "Part 1 · Mô tả tranh",
+        "description": "Chọn câu mô tả đúng nhất bức ảnh"
+      },
+      "2": {
+        "name": "Part 2 · Hỏi – đáp",
+        "description": "Chọn câu đáp phù hợp nhất với câu hỏi nghe được"
+      },
+      "3": {
+        "name": "Part 3 · Hội thoại ngắn",
+        "description": "Nghe một đoạn hội thoại và trả lời 3 câu hỏi"
+      },
+      "4": {
+        "name": "Part 4 · Bài nói ngắn",
+        "description": "Nghe một bài nói ngắn và trả lời 3 câu hỏi"
+      },
+      "5": {
+        "name": "Part 5 · Hoàn thành câu",
+        "description": "Chọn từ hoặc cụm từ điền vào chỗ trống trong câu"
+      },
+      "6": {
+        "name": "Part 6 · Hoàn thành đoạn văn",
+        "description": "Điền vào chỗ trống trong văn bản thương mại ngắn"
+      },
+      "7": {
+        "name": "Part 7 · Đọc hiểu",
+        "description": "Đọc một hoặc nhiều văn bản rồi trả lời câu hỏi"
+      }
+    }
+  },
+  "weakSpots": {
+    "title": "Dạng bài còn yếu",
+    "subtitle": "Các dạng bài có tỉ lệ đúng thấp hơn mức chung của bạn trong 30 ngày qua",
+    "localHint": "Dựa trên các câu sai lưu trên thiết bị này",
+    "none": "Chưa thấy dạng bài nào yếu rõ rệt. Cố lên nhé!",
+    "accuracy": "Đúng {percent}% · {count} câu",
+    "misses": "Sai {count} lần",
+    "practice": "Luyện tập",
+    "unlock": "Mua vé để xem tất cả dạng bài còn yếu kèm tỉ lệ đúng",
+    "mistakes": "Câu sai"
   },
   "plan": {
     "title": "Kỳ thi của tôi",

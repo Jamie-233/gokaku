@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { audioObjectKey, parseAudioId } from "@/audio/keys";
 import { MANUAL_AUDIO_METADATA } from "@/audio/targets";
 import { parseScope } from "@/domain/access";
-import { EXAMS, isExamLevel, parseExamId } from "@/domain/exams";
+import { EXAMS, isExamLevel, parseContentId, parseExamId } from "@/domain/exams";
 import { parseLevel } from "@/domain/jlpt";
 import { normalizePracticeMixConfig, type PracticeMixConfig } from "@/practice/mixMode";
 import { planImport, runImport, supabaseImportWriter, type ImportStep, type ImportTable } from "@/content/importPlan";
@@ -144,7 +144,7 @@ export async function toggleQuestionFlag(
   value: unknown,
 ): Promise<{ ok: boolean }> {
   if (!(await isAdmin())) return { ok: false };
-  if (typeof questionId !== "string" || !/^N[1-5]-(VOC|GRA|REA|LIS)-[0-9]{4}$/.test(questionId)) return { ok: false };
+  if (typeof questionId !== "string" || parseContentId(questionId)?.kind !== "question") return { ok: false };
   if (field !== "is_free" && field !== "is_active") return { ok: false };
   if (typeof value !== "boolean") return { ok: false };
   const service = createServiceClient();
