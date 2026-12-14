@@ -2,32 +2,53 @@
 
 import {
   BookOpen,
+  Calendar,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Eye,
   EyeOff,
   Flame,
+  HelpCircle,
   Layers,
   Lock,
   RotateCcw,
   Search,
+  Sparkles,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { exampleAudioId } from "@/audio/keys";
 import { PlaybackRateButton } from "@/components/audio/PlaybackRateButton";
 import { Markup } from "@/components/Markup";
 import type { LanguageCode } from "@/i18n/languages";
 import { Link } from "@/i18n/navigation";
 import { pickLocalizedText, type FrequencyTier, type StudyStatus, type VocabEntry } from "@/study/model";
+import {
+  buildSrsQueue,
+  isSrsDue,
+  memoryStrength,
+  studyStatusFromSrs,
+  type MemoryStrength,
+  type SrsRating,
+} from "@/study/srs";
 import { useStudyProgress } from "@/study/useStudyProgress";
+import { useStudySrs, useStudyUrlMode } from "@/study/useStudySrs";
 import { SpeakButton } from "./SpeakButton";
+import { SrsReviewPanel } from "./SrsReviewPanel";
+import { StudyQuizPanel } from "./StudyQuizPanel";
 
 function freqBadgeStyle(tier: FrequencyTier): string {
   if (tier === "high") return "bg-brand-500/15 text-brand-500 border-brand-500/30";
   if (tier === "medium") return "bg-[var(--highlight-bg)] text-[var(--highlight-text)] border-[var(--border-strong)]";
   return "bg-[var(--surface-subtle)] text-[var(--text-muted)] border-[var(--border-subtle)]";
+}
+
+function strengthBadgeStyle(strength: MemoryStrength): string {
+  if (strength === "strong") return "border-success-500/40 bg-success-500/15 text-success-600 dark:text-success-500";
+  if (strength === "medium") return "border-brand-500/40 bg-brand-500/15 text-brand-500";
+  if (strength === "weak") return "border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-300";
+  return "border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-muted)]";
 }
 
 type VocabDeckProps = {
@@ -39,14 +60,37 @@ type VocabDeckProps = {
 
 export function VocabDeck({ entries, initialProgress, lockedCount, signedIn }: VocabDeckProps) {
   const t = useTranslations("study");
+  const loopT = useTranslations("studyLoop");
   const locale = useLocale() as LanguageCode;
-  const [mode, setMode] = useState<"flashcard" | "list">("list");
+  const urlMode = useStudyUrlMode();
+  const [selectedMode, setMode] = useState<"list" | "flashcard" | "review" | "quiz" | null>(null);
+  const mode: "list" | "flashcard" | "review" | "quiz" =
+    selectedMode ??
+    (urlMode === "review" || urlMode === "quiz" || urlMode === "flashcard" ? urlMode : "list");
   const [freq, setFreq] = useState<"all" | FrequencyTier>("all");
   const [statusFilter, setStatusFilter] = useState<"all" | StudyStatus>("all");
   const [query, setQuery] = useState("");
-  const [progress, updateStatus] = useStudyProgress("vocab", initialProgress, signedIn);
+  const [progress, updateStatus, assignStatus] = useStudyProgress("vocab", initialProgress, signedIn);
+  const [srs, reviewSrs] = useStudySrs("vocab");
+  const [nowMs, setNowMs] = useState(() => Date.now());
   const [cardIndex, setCardIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
+
+  const handleSrsGrade = useCallback(
+    (id: string, rating: SrsRating) => {
+      const card = reviewSrs(id, rating);
+      assignStatus(id, studyStatusFromSrs(card, rating));
+      setNowMs(Date.now());
+    },
+    [reviewSrs, assignStatus],
+  );
+
+  const dueCount = useMemo(
+    () => buildSrsQueue(entries, srs, progress, nowMs).due.length,
+    [entries, srs, progress, nowMs],
+  );
+
+  const deckLevel = entries[0]?.level ?? null;
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -139,7 +183,7 @@ export function VocabDeck({ entries, initialProgress, lockedCount, signedIn }: V
     <div className="flex flex-col gap-5">
       <div className="card flex flex-col gap-3 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-1">
+          <div className="inline-flex flex-wrap rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-1">
             <button
               type="button"
               onClick={() => {
@@ -154,6 +198,41 @@ export function VocabDeck({ entries, initialProgress, lockedCount, signedIn }: V
             >
               <BookOpen className="size-3.5" aria-hidden />
               {t("modeList")}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode("review");
+                setRevealed(false);
+              }}
+              className={`pressable inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold ${
+                mode === "review"
+                  ? "bg-brand-500 text-white"
+                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              <Sparkles className="size-3.5" aria-hidden />
+              {loopT("modeReview")}
+              {dueCount > 0 && (
+                <span className="rounded-full bg-white/20 px-1.5 py-0.2 text-[10px] font-extrabold tabular-nums">
+                  {dueCount}
+                </span>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode("quiz");
+                setRevealed(false);
+              }}
+              className={`pressable inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold ${
+                mode === "quiz"
+                  ? "bg-brand-500 text-white"
+                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              <HelpCircle className="size-3.5" aria-hidden />
+              {loopT("modeQuiz")}
             </button>
             <button
               type="button"
@@ -173,9 +252,20 @@ export function VocabDeck({ entries, initialProgress, lockedCount, signedIn }: V
             </button>
           </div>
 
-          <p className="text-xs font-bold text-[var(--text-secondary)]">
-            {t("progressSummary", { mastered: masteredCount, learning: learningCount })}
-          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-xs font-bold text-[var(--text-secondary)]">
+              {t("progressSummary", { mastered: masteredCount, learning: learningCount })}
+            </p>
+            {deckLevel && (
+              <Link
+                href={`/jlpt/${deckLevel}/plan`}
+                className="pressable inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2.5 py-1 text-xs font-bold text-[var(--text-primary)] hover:border-brand-500"
+              >
+                <Calendar className="size-3.5 text-brand-500" aria-hidden />
+                {loopT("planShortcut")}
+              </Link>
+            )}
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -245,7 +335,23 @@ export function VocabDeck({ entries, initialProgress, lockedCount, signedIn }: V
         </div>
       </div>
 
-      {filtered.length === 0 ? (
+      {mode === "review" ? (
+        <SrsReviewPanel
+          kind="vocab"
+          entries={entries}
+          srs={srs}
+          progress={progress}
+          onGrade={handleSrsGrade}
+        />
+      ) : mode === "quiz" ? (
+        <StudyQuizPanel
+          kind="vocab"
+          entries={entries}
+          srs={srs}
+          progress={progress}
+          onGrade={handleSrsGrade}
+        />
+      ) : filtered.length === 0 ? (
         <p className="card p-8 text-center text-sm text-[var(--text-secondary)]">{t("emptyFilter")}</p>
       ) : mode === "flashcard" && activeCard ? (
         <article className="card flex flex-col gap-5 p-6">
@@ -366,6 +472,9 @@ export function VocabDeck({ entries, initialProgress, lockedCount, signedIn }: V
         <ul className="flex flex-col gap-4">
           {filtered.map((entry) => {
             const status = progress[entry.id];
+            const card = srs[entry.id];
+            const strength = memoryStrength(card, status);
+            const due = isSrsDue(card, nowMs);
             return (
               <li key={entry.id} className="card flex flex-col gap-4 p-5">
                 <div className="flex flex-wrap items-start gap-3">
@@ -398,6 +507,11 @@ export function VocabDeck({ entries, initialProgress, lockedCount, signedIn }: V
                             ? t("freqMedium")
                             : t("freqLow")}
                       </span>
+                      {strength !== "new" && (
+                        <span className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${strengthBadgeStyle(strength)}`}>
+                          {due ? loopT("badgeDue") : loopT(`strength_${strength}`)}
+                        </span>
+                      )}
                       {entry.frequencyRank && (
                         <span className="rounded-full bg-[var(--surface-subtle)] px-2 py-0.5 text-[11px] font-semibold tabular-nums text-[var(--text-muted)]">
                           {t("rankBadge", { rank: entry.frequencyRank })}
