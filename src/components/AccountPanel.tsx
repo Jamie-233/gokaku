@@ -170,7 +170,6 @@ function MembershipCard({
   const [pending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
 
-  const hasLifetime = entitlements.some((item) => (item.scope === "all" || item.scope === "exam:jlpt") && item.expiresAt === null);
 
   return (
     <section className="card flex flex-col gap-4 p-5">
@@ -180,14 +179,12 @@ function MembershipCard({
         </span>
         <h2 className="text-base font-extrabold">{t("title")}</h2>
         <span className="ms-auto rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2.5 py-0.5 text-xs font-bold">
-          {hasLifetime ? t("lifetime") : entitlements.length > 0 ? t("active") : t("free")}
+          {entitlements.length > 0 ? t("active") : t("free")}
         </span>
       </div>
 
       {entitlements.length === 0 ? (
         <p className="text-sm text-[var(--text-secondary)]">{t("freeBody")}</p>
-      ) : hasLifetime ? (
-        <p className="text-sm text-[var(--text-secondary)]">{t("lifetimeBody")}</p>
       ) : (
         <ul className="flex flex-col gap-2 text-sm">
           {entitlements.map((item, index) => (
@@ -210,14 +207,12 @@ function MembershipCard({
       )}
 
       <div className="flex flex-wrap gap-2">
-        {!hasLifetime && (
-          <Link
-            href="/pricing"
-            className="pressable pop flex h-11 flex-1 items-center justify-center rounded-2xl bg-brand-500 px-4 text-sm font-bold text-white"
-          >
-            {t("upgrade")}
-          </Link>
-        )}
+        <Link
+          href="/pricing"
+          className="pressable pop flex h-11 flex-1 items-center justify-center rounded-2xl bg-brand-500 px-4 text-sm font-bold text-white"
+        >
+          {t("upgrade")}
+        </Link>
         {hasBillingCustomer && (
           <button
             type="button"

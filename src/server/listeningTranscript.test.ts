@@ -30,7 +30,7 @@ vi.mock("@/content/snapshotFs", async (importOriginal) => {
 
 describe("listening transcript before submit", () => {
   it("keeps the transcript out of practice questions", async () => {
-    const set = await loadPracticeSet("n4", "LIS");
+    const set = await loadPracticeSet({ exam: "jlpt", level: "n4", section: "LIS", questionTypes: null });
     expect(set.questions.map((question) => question.id)).toEqual(["N4-LIS-0001"]);
     expect(set.questions[0].audioId).toBe("N4-LIS-G001");
     expect(JSON.stringify(set)).not.toContain(SPOKEN_LINE);
@@ -44,7 +44,7 @@ describe("listening transcript before submit", () => {
   });
 
   it("keeps the transcript out of mock exam questions", async () => {
-    const loaded = await loadMockExam("n4", "n4-01");
+    const loaded = await loadMockExam("n4-01");
     expect(loaded.kind).toBe("ready");
     expect(JSON.stringify(loaded)).not.toContain(SPOKEN_LINE);
   });
@@ -58,7 +58,6 @@ describe("listening transcript after submit", () => {
 
   it("returns the transcript in the mock exam review", async () => {
     const graded = await gradeAndSaveMockExam({
-      level: "n4",
       mockId: "n4-01",
       answers: { "N4-LIS-0001": 2 },
       mode: "exam",

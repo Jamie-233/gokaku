@@ -39,6 +39,21 @@
     "tryNow": "1問ためしてみる",
     "replay": "アニメーションを再生"
   },
+  "examPicker": {
+    "title": "受ける試験を選ぶ",
+    "live": "公開中",
+    "soon": "近日公開",
+    "selected": "選択中の試験",
+    "questionCount": "{count, number}問",
+    "sellingPoint": "解説つきのオリジナル問題",
+    "previewCta": "プレビュー版で練習する",
+    "format": {
+      "jlpt": "N5〜N1の5レベル・言語知識、読解、聴解",
+      "toeic": "リスニング約45分・100問／リーディング75分・100問",
+      "itpassport": "120分・100問の四肢択一",
+      "eiken": "3級〜1級の6グレード・一次はリーディング、ライティング、リスニング、二次は面接"
+    }
+  },
   "stages": {
     "beginner": "初級",
     "intermediate": "中級",
@@ -87,7 +102,9 @@
       "languageReading": "言語知識（文字・語彙・文法）・読解",
       "vocabulary": "言語知識（文字・語彙）",
       "grammarReading": "言語知識（文法）・読解",
-      "listening": "聴解"
+      "listening": "聴解",
+      "toeicListening": "リスニング",
+      "toeicReading": "リーディング"
     },
     "questionCount": "{count} 問",
     "comingSoon": "準備中",
@@ -136,7 +153,7 @@
     "questionGrid": "問題一覧",
     "flag": "見直す",
     "flagged": "マーク済",
-    "transcript": "聴解スクリプトを見る",
+    "transcript": "スクリプトを見る",
     "allTypes": "すべて",
     "shuffle": "ランダム",
     "shuffled": "ランダム順",
@@ -162,8 +179,20 @@
       "summary_listening": "概要理解",
       "verbal_expression": "発話表現",
       "quick_response": "即時応答",
-      "integrated_listening": "統合理解"
-    }
+      "integrated_listening": "統合理解",
+      "toeic_photographs": "Part 1 写真描写問題",
+      "toeic_question_response": "Part 2 応答問題",
+      "toeic_conversations": "Part 3 会話問題",
+      "toeic_talks": "Part 4 説明文問題",
+      "toeic_incomplete_sentences": "Part 5 短文穴埋め問題",
+      "toeic_text_completion": "Part 6 長文穴埋め問題",
+      "toeic_single_passages": "Part 7 シングルパッセージ",
+      "toeic_multiple_passages": "Part 7 マルチプルパッセージ",
+      "itpassport_strategy": "ストラテジ系",
+      "itpassport_management": "マネジメント系",
+      "itpassport_technology": "テクノロジ系"
+    },
+    "blindHint": "音声を聞いて答えを選んでください。英文は解答後に表示されます。"
   },
   "cheers": {
     "correct": [
@@ -257,7 +286,6 @@
       "freeBody": "練習問題・解説・復活道場・模擬試験第1回は無料です。パスを購入すると、第2回・第3回、実戦モードの無制限利用、問題形式別の弱点分析が加わります。",
       "active": "有効なパス",
       "lifetime": "買い切りパス（永久会員）",
-      "lifetimeBody": "JLPT の全レベル・全問題を永久に利用できます。",
       "renewsAt": "{date} JST まで有効",
       "scopeAll": "オールアクセスパス",
       "scopeLevel": "{exam} {level} パス",
@@ -271,7 +299,8 @@
         "toeic": "TOEIC",
         "itpassport": "IT Passport",
         "eiken": "英検"
-      }
+      },
+      "lifetimeBody": "JLPT の全レベル・全問題を永久に利用できます。"
     }
   },
   "daily": {
@@ -783,6 +812,14 @@
           "title": "保管と外部サービス",
           "body": "データは当サービスが利用するクラウド環境に保管され、暗号化された通信で送受信されます。他のユーザーがあなたのデータを閲覧することはありません。運営上、管理者はメールアドレス、ログイン方法、購入履歴を確認できます。"
         },
+        "reminders": {
+          "title": "学習リマインドメール",
+          "body": "リマインドメールは、アカウントページでオンにしない限り送信されません。オンにした場合、アカウントのメールアドレスと学習プラン（試験、レベル、試験日、タイムゾーン、選んだ時刻）、およびその日の練習量を使い、study@gokaku.me から 1 日に最大 1 通のリマインドを送信します。メールの送信にはメール配信サービス Resend を利用します。\n\n各メールのワンクリック配信停止リンク、またはアカウントページのリマインド設定から、いつでも停止できます。リマインド設定は、学習プランまたはアカウントを削除するまで学習プランと一緒に保存されます。"
+        },
+        "aiFollowup": {
+          "title": "AI への追加質問",
+          "body": "解説について追加質問をすると、質問内容、AI の回答、使用したトークン数を保存します。質問と回答の本文は 90 日後に削除し、トークン数は利用上限の管理のために保持します。\n\n回答を生成するため、お客様の質問、同じ問題についてのそれまでの質問と回答、その問題と解説を、当サイトが選んだ外部の AI 事業者に OpenAI 互換 API を通じて送信します。質問には個人情報を入力しないでください。"
+        },
         "cookies": {
           "title": "Cookie について",
           "body": "ログイン状態の維持と言語設定の記憶など、サイト動作に必要な Cookie に加え、最初にどこから訪れたか（たとえばどのリンクから来たか）と国・地域を記録する Cookie を 1 つ使い、どの経路から学習者が来ているかを把握します。この Cookie に個人を識別する情報は含まれません。広告目的の Cookie は使用しません。"
@@ -909,17 +946,11 @@
     }
   },
   "pricing": {
-    "eyebrow": "JLPT パス",
-    "title": "ひとつのパスで、JLPT 全レベルへ",
-    "description": "練習問題・解説・復活道場はすべて無料です。パスを購入すると、模擬試験の第2回・第3回、実戦モードの無制限利用、問題形式別の弱点分析が加わります。",
     "freeTitle": "パスなしで無料",
-    "freeItem1": "すべての練習問題と解説",
-    "freeItem2": "間違えた問題を復習する復活道場",
-    "freeItem3": "各レベルの模擬試験第1回（学習モード、ログイン不要）",
-    "freeItem4": "ログインすると各レベル1回の実戦モード",
     "badgePopular": "一番人気",
     "badgeEarlyBird": "早期割引",
     "earlyBirdRemaining": "残り枠 {claimed} / {limit} 申込済",
+    "earlyBirdEndsAt": "早割締切：{deadline}（JST）",
     "perMonth": "/ 月",
     "perYear": "/ 年",
     "oneTime": "買い切り",
@@ -934,6 +965,7 @@
     "checkoutSuccess": "お支払いが完了しました。メンバーシップが有効になりました。",
     "checkoutCanceled": "決済はキャンセルされました。請求は発生していません。",
     "checkoutError": "決済画面を開けませんでした。もう一度お試しください。",
+    "earlyBirdClosed": "早割は終了しました（枠が埋まったか締切を過ぎました）。ページを再読み込みして最新の価格をご確認ください。",
     "note": "決済は Stripe により安全に処理されます（クレジットカード・Apple Pay・Google Pay 対応）。月額・年額プランは解約するまで自動更新されます。更新日時は日本時間（JST）で表示されます。",
     "catalogSummary": "練習問題 {questions} 問 ・ 語彙 {vocab} 語 ・ 文法 {grammar} 項目",
     "selectedPlanHint": "ログインしました。選択したプランを下にハイライト表示しています。",
@@ -941,25 +973,120 @@
       "monthly": {
         "name": "月額スプリント",
         "tagline": "試験直前1〜2ヶ月の短期集中に",
+        "feature3": "解約するまで毎月自動更新",
         "feature1": "全レベルの模擬試験 第2回・第3回",
-        "feature2": "実戦モード無制限と問題形式別の弱点分析",
-        "feature3": "解約するまで毎月自動更新"
+        "feature2": "実戦モード無制限と問題形式別の弱点分析"
       },
       "annual": {
         "name": "年額プロ",
-        "tagline": "基礎から N1 合格までじっくり対策",
         "feature1": "月額スプリントの全機能を含む",
         "feature2": "今後追加される試験は、それぞれ別のパスで提供します",
+        "tagline": "基礎から N1 合格までじっくり対策",
         "feature3": "解約するまで毎年自動更新"
       },
       "lifetime": {
         "name": "買い切りパス",
+        "feature2": "一度の支払いのみ、自動更新なし",
         "tagline": "一度の支払いで、JLPT 対策を永久に",
         "feature1": "JLPT N5〜N1 の全レベルに永久アクセス",
-        "feature2": "一度の支払いのみ、自動更新なし",
         "feature3": "初期サポーター向けの特別価格"
       }
-    }
+    },
+    "passes": {
+      "jlpt": {
+        "tab": "JLPT",
+        "eyebrow": "JLPT パス",
+        "title": "ひとつのパスで、JLPT 全レベルへ",
+        "description": "練習問題・解説・復活道場はすべて無料です。パスを購入すると、模擬試験の第2回・第3回、実戦モードの無制限利用、問題形式別の弱点分析が加わります。",
+        "freeItem1": "すべての練習問題と解説",
+        "freeItem2": "間違えた問題を復習する復活道場",
+        "freeItem3": "各レベルの模擬試験第1回（学習モード、ログイン不要）",
+        "freeItem4": "ログインすると各レベル1回の実戦モード",
+        "monthlyFeature1": "全レベルの模擬試験 第2回・第3回",
+        "monthlyFeature2": "実戦モード無制限と問題形式別の弱点分析",
+        "annualTagline": "基礎から N1 合格までじっくり対策",
+        "annualFeature3": "解約するまで毎年自動更新",
+        "lifetimeTagline": "一度の支払いで、JLPT 対策を永久に",
+        "lifetimeFeature1": "JLPT N5〜N1 の全レベルに永久アクセス",
+        "lifetimeFeature3": "初期サポーター向けの特別価格"
+      },
+      "toeic": {
+        "tab": "TOEIC",
+        "eyebrow": "TOEIC パス",
+        "title": "ひとつのパスで、TOEIC L&R 全問題へ",
+        "description": "まずは無料で体験。パスを購入すると TOEIC Listening & Reading の全問題・解説が解放されます。",
+        "freeItem1": "Listening・Reading の問題を無料で体験（ログイン不要）",
+        "freeItem2": "無料問題にはすべて解説付き",
+        "freeItem3": "本番と同じ Part 別に練習",
+        "freeItem4": "間違えた問題を復習する復活道場",
+        "monthlyFeature1": "TOEIC L&R の全問題を無制限に演習",
+        "monthlyFeature2": "全問題の解説とリスニング音声",
+        "annualTagline": "目標スコアまでじっくり対策",
+        "annualFeature3": "解約するまで毎年自動更新",
+        "lifetimeTagline": "一度の支払いで、TOEIC を永久に",
+        "lifetimeFeature1": "TOEIC L&R の全問題に永久アクセス",
+        "lifetimeFeature3": "今後追加される TOEIC の問題も対象"
+      },
+      "itpassport": {
+        "tab": "ITパスポート",
+        "eyebrow": "ITパスポート パス",
+        "title": "ひとつのパスで、ITパスポート全分野へ",
+        "description": "まずは無料で体験。パスを購入するとストラテジ・マネジメント・テクノロジの全問題・解説が解放されます。",
+        "freeItem1": "3分野の問題を無料で体験（ログイン不要）",
+        "freeItem2": "無料問題にはすべて解説付き",
+        "freeItem3": "ストラテジ・マネジメント・テクノロジの分野別に練習",
+        "freeItem4": "間違えた問題を復習する復活道場",
+        "monthlyFeature1": "ITパスポート全分野の問題を無制限に演習",
+        "monthlyFeature2": "全問題の解説",
+        "annualTagline": "3分野をじっくり対策",
+        "annualFeature3": "解約するまで毎年自動更新",
+        "lifetimeTagline": "一度の支払いで、ITパスポートを永久に",
+        "lifetimeFeature1": "ITパスポート全分野に永久アクセス",
+        "lifetimeFeature3": "今後追加される ITパスポートの問題も対象"
+      },
+      "eiken": {
+        "tab": "英検",
+        "eyebrow": "英検パス",
+        "title": "ひとつのパスで、英検全級へ",
+        "description": "まずは無料で体験。パスを購入すると英検3級〜1級の全問題・解説が解放されます。",
+        "freeItem1": "各級の問題を無料で体験（ログイン不要）",
+        "freeItem2": "無料問題にはすべて解説付き",
+        "freeItem3": "3級から1級まで級別に練習",
+        "freeItem4": "間違えた問題を復習する復活道場",
+        "monthlyFeature1": "英検全級の問題を無制限に演習",
+        "monthlyFeature2": "全問題の解説とリスニング音声",
+        "annualTagline": "上の級までじっくり対策",
+        "annualFeature3": "解約するまで毎年自動更新",
+        "lifetimeTagline": "一度の支払いで、英検を永久に",
+        "lifetimeFeature1": "英検3級〜1級の全級に永久アクセス",
+        "lifetimeFeature3": "今後追加される英検の問題も対象"
+      },
+      "all": {
+        "tab": "全試験",
+        "eyebrow": "全試験セット",
+        "title": "ひとつのパスで、公開中の全試験へ",
+        "description": "gokaku.me で公開中のすべての試験の全問題・解説が解放されます。",
+        "freeItem1": "すべての練習問題と解説",
+        "freeItem2": "間違えた問題を復習する復活道場",
+        "freeItem3": "各レベルの模擬試験第1回（学習モード、ログイン不要）",
+        "freeItem4": "ログインすると各レベル1回の実戦モード",
+        "monthlyFeature1": "公開中の全試験を無制限に演習",
+        "monthlyFeature2": "実戦モード無制限と問題形式別の弱点分析",
+        "annualTagline": "複数の試験を同時に対策するなら最適",
+        "annualFeature3": "gokaku.me で公開中のすべての試験が対象",
+        "lifetimeTagline": "一度の支払いで、公開中の全試験を永久に",
+        "lifetimeFeature1": "現在公開中の全試験に永久アクセス",
+        "lifetimeFeature3": "初期サポーター向けの特別価格"
+      }
+    },
+    "passTabsLabel": "試験を選ぶ",
+    "eyebrow": "JLPT パス",
+    "title": "ひとつのパスで、JLPT 全レベルへ",
+    "description": "練習問題・解説・復活道場はすべて無料です。パスを購入すると、模擬試験の第2回・第3回、実戦モードの無制限利用、問題形式別の弱点分析が加わります。",
+    "freeItem1": "すべての練習問題と解説",
+    "freeItem2": "間違えた問題を復習する復活道場",
+    "freeItem3": "各レベルの模擬試験第1回（学習モード、ログイン不要）",
+    "freeItem4": "ログインすると各レベル1回の実戦モード"
   },
   "mock": {
     "title": "JLPT {level} 模擬試験 {id}",
@@ -1008,7 +1135,18 @@
       "breakdownBody": "正答率の低い大問から順に並べています。タップするとその科目を練習できます。",
       "breakdownLockedBody": "この模擬試験では {count} 種類の公式出題形式を測定しました。オールアクセスパスを解放すると、大問別の正答率と弱点を確認できます。",
       "typeScore": "{correct} / {total}",
-      "practiceSection": "{section}を練習"
+      "practiceSection": "{section}を練習",
+      "toeic": {
+        "badge": "正答率",
+        "heading": "あなたの正答率",
+        "percent": "{percent}%",
+        "correctCount": "{total} 問中 {correct} 問正解",
+        "disclaimer": "TOEIC の公式スコアは非公開の換算表で算出されるため、このページでは TOEIC スコアではなく正答率を表示しています。",
+        "backToHub": "TOEIC トップへ戻る",
+        "partsTitle": "Part 別の正答率",
+        "partsBody": "Part をタップするとその Part を練習できます。",
+        "partsLockedBody": "この模擬試験は {count} 個の Part を含みます。TOEIC パスで Part 別の正答率を確認し、苦手な Part をすぐ練習できます。"
+      }
     },
     "questionMap": "問題番号",
     "chooseTitle": "受験モードを選んでください",
@@ -1056,6 +1194,16 @@
       "playing": "再生中…",
       "played": "音声は終了しました",
       "onceNote": "本番と同じく一度だけ流れます。"
+    },
+    "blindHint": "音声を聞いて答えを選んでください。英文は提出後の解答確認で表示されます。",
+    "toeic": {
+      "title": "TOEIC L&R 模擬試験 {id}",
+      "chooseBody": "どちらのモードも同じ問題で、セクション別と Part 別の正答率を表示します。",
+      "examSummary": "公開テストと同じ制限時間で、音声は 1 回だけ流れます。",
+      "lockedBody": "模擬試験 01 は無料です。TOEIC パスでこの模擬試験と本番モードの無制限受験が利用できます。",
+      "freeLeft": "TOEIC の無料本番モードは残り {remaining} / {total} 回です。",
+      "signInNote": "ログインすると TOEIC の本番モードを {total} 回無料で受けられます。",
+      "usedUpNote": "TOEIC の無料本番モード {total} 回を使い切りました。学習モードは引き続き無料です。本番モードを無制限にするにはパスが必要です。"
     }
   },
   "shareCard": {
@@ -1227,6 +1375,59 @@
     "practiceLink": "{level} を練習する",
     "source": "出典：{title}",
     "estimateNote": "公式の得点は尺度得点です。当サイトの模擬試験の得点は、得点区分ごとの正答率から出した推定値です。"
+  },
+  "exams": {
+    "jlpt": "JLPT",
+    "toeic": "TOEIC",
+    "itpassport": "ITパスポート",
+    "eiken": "英検"
+  },
+  "toeic": {
+    "sections": {
+      "LIS": "リスニング",
+      "REA": "リーディング"
+    },
+    "title": "TOEIC L&R 練習問題",
+    "intro": "ビジネス英語のオリジナル問題を Part 別に練習できます。解説は日本語・英語・中国語・ベトナム語に対応しています。",
+    "preview": "プレビュー版：TOEIC の練習問題は準備中のため、問題や機能は変更されることがあります。",
+    "format": "公開テストは全 200 問。リスニング約 45 分、リーディング 75 分です。",
+    "listeningTitle": "リスニング · Part 1〜4",
+    "readingTitle": "リーディング · Part 5〜7",
+    "officialCount": "本番 {count} 問",
+    "practiceCount": "練習 {count} 問",
+    "noQuestions": "問題を準備中",
+    "back": "ホーム",
+    "trademark": "TOEIC は ETS の登録商標です。このサイトは ETS の検定を受けたり、その承認を得たりしたものではありません。",
+    "parts": {
+      "1": {
+        "name": "Part 1 · 写真描写問題",
+        "description": "写真を最もよく描写している英文を選ぶ"
+      },
+      "2": {
+        "name": "Part 2 · 応答問題",
+        "description": "問いかけに対する最も適切な応答を選ぶ"
+      },
+      "3": {
+        "name": "Part 3 · 会話問題",
+        "description": "短い会話を聞いて 3 つの設問に答える"
+      },
+      "4": {
+        "name": "Part 4 · 説明文問題",
+        "description": "短いトークを聞いて 3 つの設問に答える"
+      },
+      "5": {
+        "name": "Part 5 · 短文穴埋め問題",
+        "description": "1 文の空所に入る語句を選ぶ"
+      },
+      "6": {
+        "name": "Part 6 · 長文穴埋め問題",
+        "description": "ビジネス文書の空所に入る語句や文を選ぶ"
+      },
+      "7": {
+        "name": "Part 7 · 読解問題",
+        "description": "1 つまたは複数の文書を読んで設問に答える"
+      }
+    }
   },
   "weakSpots": {
     "title": "苦手な問題タイプ",

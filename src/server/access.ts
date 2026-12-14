@@ -88,14 +88,20 @@ export async function hasAccess(
   return checkUserAccess(rows, scope, now);
 }
 
-export async function countLifetimeClaims(): Promise<number> {
+export async function countLifetimeClaims(scopes: readonly Scope[]): Promise<Partial<Record<Scope, number>>> {
+  const claims: Partial<Record<Scope, number>> = {};
+  if (scopes.length === 0) return claims;
   const service = createServiceClient();
-  if (!service) return 0;
-  const { count, error } = await service
+  if (!service) return claims;
+  const { data, error } = await service
     .from("entitlements")
-    .select("id", { count: "exact", head: true })
-    .in("scope", ["all", "exam:jlpt"])
-    .is("expires_at", null);
-  if (error || typeof count !== "number") return 0;
-  return count;
+    .select("scope")
+    .in("scope", [...scopes])
+    .is("expires_at", null)
+    .not("stripe_checkout_session_id", "is", null);
+  if (error || !data) return claims;
+  for (const row of data as { scope: Scope }[]) {
+    claims[row.scope] = (claims[row.scope] ?? 0) + 1;
+  }
+  return claims;
 }
