@@ -1,4 +1,5 @@
 import { parseScope } from "@/domain/access";
+import { isFreeExam } from "@/domain/exams";
 import { mockAccess, type MockAccess, type MockViewer } from "@/domain/mockAccess";
 import type { MockTarget } from "@/domain/mockExam";
 import { createServiceClient } from "./admin";
@@ -31,6 +32,7 @@ export async function claimFreeExamRun(userId: string, { exam, level }: MockTarg
 
 async function viewerOf(user: SignedInUser | null, target: MockTarget): Promise<MockViewer> {
   if (!user) return { kind: "guest" };
+  if (isFreeExam(target.exam)) return { kind: "passHolder" };
   const scope = parseScope(`mock:${target.mockId}`);
   if (scope && (await hasAccess(user, scope))) return { kind: "passHolder" };
   return { kind: "free", freeExamRunUsed: await freeExamRunUsed(user.id, target) };

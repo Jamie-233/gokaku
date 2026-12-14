@@ -372,6 +372,10 @@
     "scoring": {
       "title": "JLPT の合格点・基準点と得点の仕組み（N1～N5） · gokaku.me",
       "description": "日本語能力試験の得点の仕組みを解説。0～180 点の総合得点、得点区分、N1～N5 の合格点と基準点を公式情報へのリンク付きで確認できます。"
+    },
+    "toeic": {
+      "title": "TOEIC L&R 練習問題・模擬試験（Part 1〜7） · gokaku.me",
+      "description": "TOEIC Listening & Reading の Part 1〜7 練習問題と 200 問の本番形式模擬試験を解説・英語音声付きで無料演習。"
     }
   },
   "admin": {
@@ -1457,7 +1461,8 @@
         "name": "Part 7 · 読解問題",
         "description": "1 つまたは複数の文書を読んで設問に答える"
       }
-    }
+    },
+    "freeLaunch": "TOEIC の全練習問題・解説・模擬試験第1回を現在すべて無料で利用できます。"
   },
   "weakSpots": {
     "title": "苦手な問題タイプ",

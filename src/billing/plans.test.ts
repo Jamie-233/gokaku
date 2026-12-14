@@ -181,6 +181,7 @@ describe("billing formatters", () => {
       { id: "price_jlpt_m", active: true, unit_amount: 799, currency: "usd", type: "recurring", recurring: { interval: "month" }, metadata: { scope: "exam:jlpt" } },
       { id: "price_jlpt_life", active: true, unit_amount: 5900, currency: "usd", type: "one_time", metadata: { scope: "exam:jlpt", plan: "lifetime" } },
       { id: "price_toeic_m", active: true, unit_amount: 499, currency: "usd", type: "recurring", recurring: { interval: "month" }, metadata: { scope: "exam:toeic" } },
+      { id: "price_itpass_m", active: true, unit_amount: 499, currency: "usd", type: "recurring", recurring: { interval: "month" }, metadata: { scope: "exam:itpassport" } },
       { id: "price_bundle_y", active: true, unit_amount: 9900, currency: "usd", type: "recurring", recurring: { interval: "year" }, metadata: { scope: "all" } },
       { id: "price_level", active: true, unit_amount: 1999, currency: "usd", type: "one_time", metadata: { scope: "level:n3" } },
     ]);
@@ -189,13 +190,15 @@ describe("billing formatters", () => {
 
     expect(groups.map((group) => [group.key, group.plans.map((plan) => plan.id)])).toEqual([
       ["jlpt", ["price_jlpt_m", "price_jlpt_life"]],
+      ["toeic", ["price_toeic_m"]],
       ["all", ["price_bundle_y"]],
     ]);
   });
 
   it("only sells passes for live exams", () => {
     expect(scopeOnSale("exam:jlpt")).toBe(true);
-    expect(scopeOnSale("exam:toeic")).toBe(false);
+    expect(scopeOnSale("exam:toeic")).toBe(true);
+    expect(scopeOnSale("exam:itpassport")).toBe(false);
     expect(scopeOnSale("level:n3")).toBe(true);
     expect(scopeOnSale("all")).toBe(true);
   });
@@ -227,6 +230,7 @@ describe("pricing tabs", () => {
   const tabKeys = (view: ReturnType<typeof selectPricingView>) => view.tabs.map((tab) => tab.key);
 
   it("shows only JLPT while TOEIC is not live, even when Stripe already has TOEIC prices", () => {
+    EXAMS.toeic.status = "coming_soon";
     const view = selectPricingView(parseStripePrices([...jlptPrices, ...toeicPrices]), "en", "toeic");
 
     expect(tabKeys(view)).toEqual(["jlpt"]);

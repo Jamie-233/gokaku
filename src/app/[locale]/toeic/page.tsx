@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, FlaskConical, Timer } from "lucide-react";
+import { ChevronLeft, ChevronRight, FlaskConical, Sparkles, Timer } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { EXAM_ICONS } from "@/components/exams/examIcons";
 import { SECTION_ICONS, SECTION_TINTS } from "@/components/SectionIcon";
@@ -17,8 +17,8 @@ const TOEIC = EXAMS.toeic;
 export async function generateMetadata({ params }: PageProps<"/[locale]/toeic">): Promise<Metadata> {
   if (TOEIC.status !== "live") return PRIVATE_PAGE;
   const locale = await resolveLocale(params);
-  const t = await getTranslations({ locale, namespace: "toeic" });
-  return pageMetadata({ locale, path: "/toeic", title: t("title"), description: t("intro") });
+  const t = await getTranslations({ locale, namespace: "seo.toeic" });
+  return pageMetadata({ locale, path: "/toeic", title: t("title"), description: t("description") });
 }
 
 export default async function ToeicPage({ params }: PageProps<"/[locale]/toeic">) {
@@ -49,11 +49,18 @@ export default async function ToeicPage({ params }: PageProps<"/[locale]/toeic">
 
       <p className="-mt-4 text-[var(--text-secondary)]">{t("intro")}</p>
 
-      {TOEIC.status !== "live" && (
+      {TOEIC.status !== "live" ? (
         <p className="inline-flex items-start gap-2 rounded-2xl border-2 border-[var(--border-strong)] bg-[var(--highlight-bg)] px-4 py-3 text-sm font-semibold text-[var(--highlight-text)]">
           <FlaskConical className="mt-0.5 size-4 shrink-0" aria-hidden />
           {t("preview")}
         </p>
+      ) : (
+        TOEIC.pricing === "free" && (
+          <p className="inline-flex items-start gap-2 rounded-2xl border-2 border-[var(--border-strong)] bg-[var(--highlight-bg)] px-4 py-3 text-sm font-semibold text-[var(--highlight-text)]">
+            <Sparkles className="mt-0.5 size-4 shrink-0" aria-hidden />
+            {t("freeLaunch")}
+          </p>
+        )
       )}
 
       <p className="text-sm text-[var(--text-secondary)]">{t("format")}</p>

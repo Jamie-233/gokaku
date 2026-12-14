@@ -6,6 +6,7 @@ export type ExamDefinition = {
   id: ExamId;
   questionLanguage: "ja" | "en";
   status: "live" | "coming_soon";
+  pricing: "free" | "paid";
   levels: readonly string[];
   sections: readonly string[];
   idPrefix: (level: string) => string;
@@ -23,6 +24,7 @@ export const EXAMS: Record<ExamId, ExamDefinition> = {
     id: "jlpt",
     questionLanguage: "ja",
     status: "live",
+    pricing: "paid",
     levels: ["n5", "n4", "n3", "n2", "n1"],
     sections: ["VOC", "GRA", "REA", "LIS"],
     idPrefix: (level) => level.toUpperCase(),
@@ -33,7 +35,8 @@ export const EXAMS: Record<ExamId, ExamDefinition> = {
   toeic: {
     id: "toeic",
     questionLanguage: "en",
-    status: "coming_soon",
+    status: "live",
+    pricing: "free",
     levels: ["all"],
     sections: ["LIS", "REA"],
     idPrefix: () => "TOEIC",
@@ -45,6 +48,7 @@ export const EXAMS: Record<ExamId, ExamDefinition> = {
     id: "itpassport",
     questionLanguage: "ja",
     status: "coming_soon",
+    pricing: "free",
     levels: ["all"],
     sections: ["STR", "MGT", "TEC"],
     idPrefix: () => "ITPASS",
@@ -56,6 +60,7 @@ export const EXAMS: Record<ExamId, ExamDefinition> = {
     id: "eiken",
     questionLanguage: "en",
     status: "coming_soon",
+    pricing: "paid",
     levels: ["3", "pre2", "pre2plus", "2", "pre1", "1"],
     sections: ["REA", "LIS", "WRI"],
     idPrefix: (level) => `EIKEN-${level.toUpperCase()}`,
@@ -64,6 +69,10 @@ export const EXAMS: Record<ExamId, ExamDefinition> = {
     choiceMarkers: NUMBER_MARKERS,
   },
 };
+
+export function isFreeExam(exam: ExamId): boolean {
+  return EXAMS[exam].pricing === "free";
+}
 
 export function parseExamId(value: string): ExamId | null {
   return (EXAM_IDS as readonly string[]).includes(value) ? (value as ExamId) : null;

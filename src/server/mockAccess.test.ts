@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { EXAMS } from "@/domain/exams";
 import { claimFreeExamRun, resolveMockAccess } from "./mockAccess";
 
 const mocks = vi.hoisted(() => ({
@@ -54,6 +55,8 @@ function createFreeRunQuery(rows: { user_id: string; exam: string; level: string
   };
 }
 
+const initialToeicPricing = EXAMS.toeic.pricing;
+
 beforeEach(() => {
   mocks.service = null;
   mocks.user = { id: "user-1" };
@@ -61,8 +64,19 @@ beforeEach(() => {
   mocks.hasAccess.mockResolvedValue(false);
 });
 
+afterEach(() => {
+  EXAMS.toeic.pricing = initialToeicPricing;
+});
+
 describe("resolveMockAccess", () => {
-  it("isolates free exam runs by exam and level so JLPT usage does not block TOEIC", async () => {
+  it("grants unlimited exam mode and full breakdown for signed-in users while an exam is free", async () => {
+    EXAMS.toeic.pricing = "free";
+    const toeic = await resolveMockAccess({ exam: "toeic", level: "all", mockId: "toeic-01" });
+    expect(toeic.access).toEqual({ study: true, exam: { kind: "unlimited" }, breakdown: true });
+  });
+
+  it("isolates free exam runs by exam and level so JLPT usage does not block TOEIC when paid", async () => {
+    EXAMS.toeic.pricing = "paid";
     const query = createFreeRunQuery([{ user_id: "user-1", exam: "jlpt", level: "n3" }]);
     mocks.service = query.client;
 
@@ -74,7 +88,8 @@ describe("resolveMockAccess", () => {
     expect(jlpt.access.exam).toEqual({ kind: "usedUp", total: 1 });
   });
 
-  it("denies free exam runs when the service client is missing or errors", async () => {
+  it("denies free exam runs when the service client is missing or errors on a paid exam", async () => {
+    EXAMS.toeic.pricing = "paid";
     const noClient = await resolveMockAccess({ exam: "toeic", level: "all", mockId: "toeic-01" });
     expect(noClient.access.exam).toEqual({ kind: "usedUp", total: 1 });
 

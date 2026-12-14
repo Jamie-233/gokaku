@@ -24,6 +24,7 @@ vi.mock("next-intl/server", () => ({
 vi.mock("@/i18n/navigation", () => ({ Link: () => null }));
 
 const { generateMetadata: jlptMetadata } = await import("@/app/[locale]/jlpt/page");
+const { generateMetadata: toeicMetadata } = await import("@/app/[locale]/toeic/page");
 const { generateMetadata: levelMetadata } = await import("@/app/[locale]/jlpt/[level]/page");
 const { generateMetadata: vocabMetadata } = await import("@/app/[locale]/jlpt/[level]/vocab/page");
 const { generateMetadata: grammarMetadata } = await import("@/app/[locale]/jlpt/[level]/grammar/page");
@@ -37,6 +38,7 @@ type MetadataLoader = (props: never) => Promise<{ title?: unknown }>;
 function pages(locale: string): Array<[string, MetadataLoader, Record<string, string>]> {
   return [
     ["/jlpt", jlptMetadata as MetadataLoader, { locale }],
+    ["/toeic", toeicMetadata as MetadataLoader, { locale }],
     ...LEVELS.flatMap((level): Array<[string, MetadataLoader, Record<string, string>]> => [
       [`/jlpt/${level}`, levelMetadata as MetadataLoader, { locale, level }],
       [`/jlpt/${level}/vocab`, vocabMetadata as MetadataLoader, { locale, level }],

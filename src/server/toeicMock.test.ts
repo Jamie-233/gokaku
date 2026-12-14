@@ -43,7 +43,7 @@ describe("TOEIC mock exam", () => {
     if (loaded.kind !== "ready") throw new Error(`expected a ready mock, got ${loaded.kind}`);
     expect(loaded.target).toEqual({ exam: "toeic", level: "all", mockId: "toeic-01" });
     expect(loaded.totalMinutes).toBe(120);
-    expect(loaded.access).toEqual({ study: true, exam: { kind: "signIn", total: 1 }, breakdown: false });
+    expect(loaded.access).toEqual({ study: true, exam: { kind: "signIn", total: 1 }, breakdown: true });
     expect(loaded.parts.map((part) => ({ key: part.key, minutes: part.minutes, ids: part.questions.map((q) => q.id) }))).toEqual([
       { key: "toeicListening", minutes: 45, ids: MOCK_QUESTIONS.slice(0, 4) },
       { key: "toeicReading", minutes: 75, ids: MOCK_QUESTIONS.slice(4) },
@@ -66,7 +66,15 @@ describe("TOEIC mock exam", () => {
         { section: "REA", correct: 2, total: 4 },
       ],
     });
-    expect(graded.grade.breakdown).toEqual({ kind: "teaser", typeCount: 4 });
+    expect(graded.grade.breakdown).toEqual({
+      kind: "full",
+      rows: [
+        { part: 2, correct: 1, total: 1 },
+        { part: 3, correct: 0, total: 3 },
+        { part: 5, correct: 1, total: 1 },
+        { part: 7, correct: 1, total: 3 },
+      ],
+    });
     expect(graded.review.map((item) => item.correct)).toEqual([true, false, false, false, true, true, false, false]);
     expect(graded.review[1].transcript).toContain("automated packaging line");
   });

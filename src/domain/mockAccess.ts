@@ -1,3 +1,4 @@
+import { isFreeExam, parseMockId } from "./exams.ts";
 import type { MockMode } from "./mockMode.ts";
 
 export const FREE_MOCK_SET = "01";
@@ -33,8 +34,14 @@ const LOCKED: MockAccess = { study: false, exam: { kind: "locked" }, breakdown: 
 
 export function mockAccess(mockId: string, viewer: MockViewer): MockAccess {
   if (viewer.kind === "passHolder") return { study: true, exam: { kind: "unlimited" }, breakdown: true };
-  if (!isFreeMock(mockId)) return LOCKED;
+  const parsed = parseMockId(mockId);
   const total = FREE_EXAM_SESSIONS_PER_LEVEL;
+  if (parsed && isFreeExam(parsed.exam)) {
+    return viewer.kind === "guest"
+      ? { study: true, exam: { kind: "signIn", total }, breakdown: true }
+      : { study: true, exam: { kind: "unlimited" }, breakdown: true };
+  }
+  if (!isFreeMock(mockId)) return LOCKED;
   if (viewer.kind === "guest") return { study: true, exam: { kind: "signIn", total }, breakdown: false };
   return {
     study: true,

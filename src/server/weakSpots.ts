@@ -1,5 +1,5 @@
 import { contentScope } from "@/domain/access";
-import { parseContentId } from "@/domain/exams";
+import { isFreeExam, parseContentId } from "@/domain/exams";
 import { pickWeakSpots, tallyAttempts, visibleWeakSpots, WEAK_SPOT_WINDOW_DAYS, type WeakSpotsView } from "@/practice/weakSpots";
 import { createServiceClient } from "./admin";
 import { getSignedInUser, hasAccess } from "./access";
@@ -45,6 +45,6 @@ export async function loadWeakSpots(now = Date.now()): Promise<WeakSpotsView | n
   const questionTypes = toeicIds.length > 0 ? await loadQuestionTypes(service, toeicIds) : new Map<string, string>();
   const enriched = rows.map((row) => ({ ...row, questionType: questionTypes.get(row.questionId) ?? null }));
   const spots = pickWeakSpots(tallyAttempts(enriched));
-  const access = await Promise.all(spots.map((spot) => hasAccess(user, contentScope(spot))));
+  const access = await Promise.all(spots.map((spot) => (isFreeExam(spot.exam) ? true : hasAccess(user, contentScope(spot)))));
   return visibleWeakSpots(spots, access);
 }
