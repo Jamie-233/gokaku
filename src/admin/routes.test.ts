@@ -38,6 +38,7 @@ describe("ADMIN_SECTIONS", () => {
       "/admin/import",
       "/admin/tts",
       "/admin/growth",
+      "/admin/ai",
       "/admin/users",
       "/admin/social",
       "/admin/schedule",

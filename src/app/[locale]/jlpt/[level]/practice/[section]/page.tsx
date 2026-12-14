@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { PracticeSetView } from "@/components/practice/PracticeSetView";
 import { parseLevel, parseSection, type Section } from "@/domain/jlpt";
 import { resolveLocale } from "@/i18n/locale";
+import { isAiFollowupEnabled } from "@/server/aiFollowup";
 import { loadPracticeSet } from "@/server/practiceContent";
 
 export const metadata = PRIVATE_PAGE;
@@ -39,6 +40,7 @@ export default async function PracticePage({
       exitHref={exitHref}
       next={{ href: `/jlpt/${level}/practice/${nextSection.toLowerCase()}`, label: sections(`${nextSection}.name`) }}
       readingAudio={section === "REA"}
+      aiFollowup={await isAiFollowupEnabled()}
     />
   );
 }

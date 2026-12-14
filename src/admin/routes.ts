@@ -9,6 +9,7 @@ export const ADMIN_SECTIONS = [
   { key: "import", href: `${ADMIN_PATH}/import` },
   { key: "tts", href: `${ADMIN_PATH}/tts` },
   { key: "growth", href: `${ADMIN_PATH}/growth` },
+  { key: "ai", href: `${ADMIN_PATH}/ai` },
   { key: "users", href: `${ADMIN_PATH}/users` },
   { key: "social", href: `${ADMIN_PATH}/social` },
   { key: "schedule", href: `${ADMIN_PATH}/schedule` },

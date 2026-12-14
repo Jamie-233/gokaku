@@ -13,9 +13,10 @@ import type { SessionQuestion } from "./types";
 type ReviewRunnerProps = {
   cloudQuestions: SessionQuestion[] | null;
   source?: AttemptSource;
+  aiFollowup?: boolean;
 };
 
-export function ReviewRunner({ cloudQuestions, source = "mistakes" }: ReviewRunnerProps) {
+export function ReviewRunner({ cloudQuestions, source = "mistakes", aiFollowup = false }: ReviewRunnerProps) {
   const t = useTranslations("mistakes");
   const [progress] = useProgress();
   const now = useNow();
@@ -37,7 +38,7 @@ export function ReviewRunner({ cloudQuestions, source = "mistakes" }: ReviewRunn
         />
       );
     }
-    return <PracticeSession questions={cloudQuestions} exitHref="/mistakes" lockedCount={0} source={source} />;
+    return <PracticeSession questions={cloudQuestions} exitHref="/mistakes" lockedCount={0} source={source} aiFollowup={aiFollowup} />;
   }
 
   if (now === null) return null;
@@ -77,5 +78,5 @@ export function ReviewRunner({ cloudQuestions, source = "mistakes" }: ReviewRunn
   }
 
   if (frozen === null) setFrozen(due);
-  return <PracticeSession questions={due} exitHref="/mistakes" lockedCount={0} source={source} />;
+  return <PracticeSession questions={due} exitHref="/mistakes" lockedCount={0} source={source} aiFollowup={aiFollowup} />;
 }

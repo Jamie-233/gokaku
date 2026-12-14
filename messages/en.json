@@ -289,6 +289,7 @@
       "freeBody": "Practice questions, explanations, the Comeback dojo and mock set 01 are free. A pass adds mock sets 02 and 03, unlimited exam mode and your weak spots by question type.",
       "active": "Active pass",
       "lifetime": "Lifetime Pass",
+      "lifetimeBody": "Permanent access to every JLPT level and question.",
       "renewsAt": "Access until {date} JST",
       "scopeAll": "All-access pass",
       "scopeLevel": "{exam} {level} pass",
@@ -302,8 +303,7 @@
         "toeic": "TOEIC",
         "itpassport": "IT Passport",
         "eiken": "Eiken"
-      },
-      "lifetimeBody": "Permanent access to every JLPT level and question."
+      }
     }
   },
   "daily": {
@@ -384,6 +384,7 @@
       "social": "Social Studio",
       "study": "Study decks",
       "growth": "Growth",
+      "ai": "AI follow-ups",
       "schedule": "Schedule",
       "tts": "Voice Studio"
     },
@@ -788,6 +789,32 @@
           "trial": "Home trial"
         }
       }
+    },
+    "ai": {
+      "title": "AI follow-up usage",
+      "intro": "Daily AI follow-up requests, tokens and estimated cost in Japan time, against the site-wide daily cap.",
+      "status": "Status",
+      "on": "On",
+      "off": "Off",
+      "notConfigured": "No API key",
+      "todayRequests": "Requests today",
+      "todayTokens": "Tokens today",
+      "todayCost": "Estimated cost today",
+      "noPrice": "No prices set",
+      "capUsd": "Used today / cap {limit}",
+      "capRequests": "Used today / cap {limit} requests",
+      "daily": "Last 14 days",
+      "day": "Day",
+      "requests": "Requests",
+      "inputTokens": "Input tokens",
+      "outputTokens": "Output tokens",
+      "cost": "Estimated cost",
+      "capUsed": "Of cap",
+      "flagged": "Reported",
+      "flaggedTitle": "Answers reported as wrong",
+      "flaggedIntro": "Latest 50. Question text is kept for 90 days, then only usage remains.",
+      "flaggedEmpty": "No answers have been reported yet.",
+      "expired": "(past the retention period)"
     }
   },
   "legal": {
@@ -1481,5 +1508,23 @@
       "invalid": "This link is invalid or has expired. You can turn reminders off from your account page.",
       "account": "Go to my account"
     }
+  },
+  "aiFollowup": {
+    "open": "Still unsure? Ask AI",
+    "placeholder": "Ask about this question (up to {max} characters)",
+    "send": "Send",
+    "you": "You",
+    "disclaimer": "AI-generated. It may be wrong.",
+    "report": "Report a mistake",
+    "reported": "Thanks, reported",
+    "signIn": "Sign in to ask AI",
+    "errors": {
+      "quota": "Today's free questions are used up. A pass gives you more each day.",
+      "fair_use": "You've reached today's limit. It resets at midnight JST.",
+      "site_cap": "AI follow-ups are used up for today. Please try again tomorrow.",
+      "turn_limit": "That's the limit for this question.",
+      "failed": "Couldn't get an answer. Please try again."
+    },
+    "upgrade": "View plans"
   }
 }

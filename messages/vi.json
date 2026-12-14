@@ -289,6 +289,7 @@
       "freeBody": "Câu hỏi luyện tập, giải thích, Võ đường hồi sinh và đề thi thử số 01 đều miễn phí. Gói mở thêm đề số 02 và 03, chế độ thi thật không giới hạn và phân tích điểm yếu theo dạng câu hỏi.",
       "active": "Đang hoạt động",
       "lifetime": "Thẻ trọn đời",
+      "lifetimeBody": "Truy cập vĩnh viễn mọi cấp độ và câu hỏi JLPT.",
       "renewsAt": "Hiệu lực đến {date} JST",
       "scopeAll": "Thẻ toàn quyền",
       "scopeLevel": "Thẻ {exam} {level}",
@@ -302,8 +303,7 @@
         "toeic": "TOEIC",
         "itpassport": "IT Passport",
         "eiken": "Eiken"
-      },
-      "lifetimeBody": "Truy cập vĩnh viễn mọi cấp độ và câu hỏi JLPT."
+      }
     }
   },
   "daily": {
@@ -384,6 +384,7 @@
       "social": "Nội dung MXH",
       "study": "Từ vựng & ngữ pháp",
       "growth": "Tăng trưởng",
+      "ai": "Hỏi AI",
       "schedule": "Lịch đăng",
       "tts": "Tổng hợp giọng nói"
     },
@@ -788,6 +789,32 @@
           "trial": "Thử trang chủ"
         }
       }
+    },
+    "ai": {
+      "title": "Mức dùng hỏi AI",
+      "intro": "Số lượt gọi, token và chi phí ước tính của tính năng hỏi AI theo từng ngày giờ Nhật, so với giới hạn mỗi ngày của toàn trang.",
+      "status": "Trạng thái",
+      "on": "Đang bật",
+      "off": "Đang tắt",
+      "notConfigured": "Chưa có khóa API",
+      "todayRequests": "Lượt gọi hôm nay",
+      "todayTokens": "Token hôm nay",
+      "todayCost": "Chi phí ước tính hôm nay",
+      "noPrice": "Chưa đặt giá",
+      "capUsd": "Đã dùng hôm nay / giới hạn {limit}",
+      "capRequests": "Đã dùng hôm nay / giới hạn {limit} lượt",
+      "daily": "14 ngày gần đây",
+      "day": "Ngày",
+      "requests": "Lượt gọi",
+      "inputTokens": "Token vào",
+      "outputTokens": "Token ra",
+      "cost": "Chi phí ước tính",
+      "capUsed": "So với giới hạn",
+      "flagged": "Báo sai",
+      "flaggedTitle": "Câu trả lời bị báo sai",
+      "flaggedIntro": "50 mục mới nhất. Nội dung câu hỏi được lưu 90 ngày, sau đó chỉ còn số liệu sử dụng.",
+      "flaggedEmpty": "Chưa có câu trả lời nào bị báo sai.",
+      "expired": "(đã quá thời hạn lưu)"
     }
   },
   "legal": {
@@ -1481,5 +1508,23 @@
       "invalid": "Liên kết không hợp lệ hoặc đã hết hạn. Bạn có thể tắt nhắc học trong trang tài khoản.",
       "account": "Đến tài khoản của tôi"
     }
+  },
+  "aiFollowup": {
+    "open": "Vẫn còn thắc mắc? Hỏi AI",
+    "placeholder": "Hỏi về câu này (tối đa {max} ký tự)",
+    "send": "Gửi",
+    "you": "Bạn",
+    "disclaimer": "Do AI tạo, có thể sai.",
+    "report": "Báo lỗi",
+    "reported": "Đã báo, cảm ơn bạn",
+    "signIn": "Đăng nhập để hỏi AI",
+    "errors": {
+      "quota": "Bạn đã dùng hết lượt miễn phí hôm nay. Có vé thì mỗi ngày hỏi được nhiều hơn.",
+      "fair_use": "Bạn đã đạt giới hạn hôm nay. Giới hạn đặt lại lúc 0 giờ giờ Nhật.",
+      "site_cap": "Lượt hỏi AI hôm nay đã hết. Vui lòng thử lại vào ngày mai.",
+      "turn_limit": "Câu này đã đạt số lượt hỏi tối đa.",
+      "failed": "Không lấy được câu trả lời. Vui lòng thử lại."
+    },
+    "upgrade": "Xem các gói"
   }
 }

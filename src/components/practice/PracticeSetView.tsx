@@ -14,9 +14,18 @@ type PracticeSetViewProps = {
   exitHref: string;
   next: { href: string; label: string };
   readingAudio: boolean;
+  aiFollowup?: boolean;
 };
 
-export async function PracticeSetView({ locale, set, section, exitHref, next, readingAudio }: PracticeSetViewProps) {
+export async function PracticeSetView({
+  locale,
+  set,
+  section,
+  exitHref,
+  next,
+  readingAudio,
+  aiFollowup = false,
+}: PracticeSetViewProps) {
   const t = await getTranslations({ locale, namespace: "practice" });
 
   if (set.questions.length === 0 && set.lockedCount > 0) {
@@ -91,6 +100,7 @@ export async function PracticeSetView({ locale, set, section, exitHref, next, re
         lockedCount={set.lockedCount}
         source="practice"
         next={next}
+        aiFollowup={aiFollowup}
       />
     </div>
   );
