@@ -351,6 +351,7 @@
       "social": "Social Studio",
       "study": "Study decks",
       "growth": "Growth",
+      "ai": "AI follow-ups",
       "schedule": "Schedule",
       "tts": "Voice Studio"
     },
@@ -755,6 +756,32 @@
           "trial": "Home trial"
         }
       }
+    },
+    "ai": {
+      "title": "AI follow-up usage",
+      "intro": "Daily AI follow-up requests, tokens and estimated cost in Japan time, against the site-wide daily cap.",
+      "status": "Status",
+      "on": "On",
+      "off": "Off",
+      "notConfigured": "No API key",
+      "todayRequests": "Requests today",
+      "todayTokens": "Tokens today",
+      "todayCost": "Estimated cost today",
+      "noPrice": "No prices set",
+      "capUsd": "Used today / cap {limit}",
+      "capRequests": "Used today / cap {limit} requests",
+      "daily": "Last 14 days",
+      "day": "Day",
+      "requests": "Requests",
+      "inputTokens": "Input tokens",
+      "outputTokens": "Output tokens",
+      "cost": "Estimated cost",
+      "capUsed": "Of cap",
+      "flagged": "Reported",
+      "flaggedTitle": "Answers reported as wrong",
+      "flaggedIntro": "Latest 50. Question text is kept for 90 days, then only usage remains.",
+      "flaggedEmpty": "No answers have been reported yet.",
+      "expired": "(past the retention period)"
     }
   },
   "legal": {

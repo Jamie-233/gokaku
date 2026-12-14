@@ -351,6 +351,7 @@
       "social": "Nội dung MXH",
       "study": "Từ vựng & ngữ pháp",
       "growth": "Tăng trưởng",
+      "ai": "Hỏi AI",
       "schedule": "Lịch đăng",
       "tts": "Tổng hợp giọng nói"
     },
@@ -755,6 +756,32 @@
           "trial": "Thử trang chủ"
         }
       }
+    },
+    "ai": {
+      "title": "Mức dùng hỏi AI",
+      "intro": "Số lượt gọi, token và chi phí ước tính của tính năng hỏi AI theo từng ngày giờ Nhật, so với giới hạn mỗi ngày của toàn trang.",
+      "status": "Trạng thái",
+      "on": "Đang bật",
+      "off": "Đang tắt",
+      "notConfigured": "Chưa có khóa API",
+      "todayRequests": "Lượt gọi hôm nay",
+      "todayTokens": "Token hôm nay",
+      "todayCost": "Chi phí ước tính hôm nay",
+      "noPrice": "Chưa đặt giá",
+      "capUsd": "Đã dùng hôm nay / giới hạn {limit}",
+      "capRequests": "Đã dùng hôm nay / giới hạn {limit} lượt",
+      "daily": "14 ngày gần đây",
+      "day": "Ngày",
+      "requests": "Lượt gọi",
+      "inputTokens": "Token vào",
+      "outputTokens": "Token ra",
+      "cost": "Chi phí ước tính",
+      "capUsed": "So với giới hạn",
+      "flagged": "Báo sai",
+      "flaggedTitle": "Câu trả lời bị báo sai",
+      "flaggedIntro": "50 mục mới nhất. Nội dung câu hỏi được lưu 90 ngày, sau đó chỉ còn số liệu sử dụng.",
+      "flaggedEmpty": "Chưa có câu trả lời nào bị báo sai.",
+      "expired": "(đã quá thời hạn lưu)"
     }
   },
   "legal": {
