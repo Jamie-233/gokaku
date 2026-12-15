@@ -1,7 +1,15 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { auditContent, isAnswerOnlyExplanation, normalizeText, sourceSignals, type AuditCheck } from "./audit.ts";
-import { auditItemsCsv, auditSummaryMarkdown, mockMembershipCsv } from "./auditReport.ts";
+import { AUDIT_CHECK_IDS, auditContent, isAnswerOnlyExplanation, isFreeAccessMock, normalizeText, sourceSignals, type AuditCheck } from "./audit.ts";
+import {
+  REPORT_FILES,
+  auditItemsCsv,
+  auditSummaryMarkdown,
+  mockMembershipCsv,
+  reviewQueue,
+  reviewQueueCsv,
+  unexpectedOutputEntries,
+} from "./auditReport.ts";
 import { loadContent, type Content, type MockEntry, type Passage, type Question } from "./model.ts";
 import { readWorkingSnapshot } from "./snapshotFs.ts";
 
@@ -97,6 +105,16 @@ describe("isAnswerOnlyExplanation", () => {
     expect(isAnswerOnlyExplanation("正解は 3「につれて」です。気温の変化に合わせて売上が変わるから。", "ja", "につれて")).toBe(false);
     expect(isAnswerOnlyExplanation("Correct answer: 2. The speaker postpones the meeting.", "en", "postpone")).toBe(false);
   });
+
+  it("keeps a reason written in parentheses", () => {
+    expect(isAnswerOnlyExplanation("正解は 1。（二つの変化が連動するから）", "ja", "とともに")).toBe(false);
+    expect(isAnswerOnlyExplanation("Correct answer: 1 (both values rise together over time).", "en", "together")).toBe(false);
+  });
+
+  it("removes a short answer choice only where it restates the answer", () => {
+    expect(isAnswerOnlyExplanation("正解は 3「ている」。ている形→継続", "ja", "ている")).toBe(false);
+    expect(isAnswerOnlyExplanation("正解は 3「ている」です。", "ja", "ている")).toBe(true);
+  });
 });
 
 describe("sourceSignals", () => {
@@ -177,6 +195,7 @@ describe("auditContent", () => {
           question("N3-LIS-0004", { audioId: "N3-LIS-G001" }),
           question("N3-LIS-0005"),
           question("N3-LIS-0006", { group: { id: "N3-LIS-G003", order: 1 } }),
+          question("N3-LIS-0007", { audioId: "N3-LIS-G003" }),
         ],
         [
           passage("N3-LIS-G001", { transcript: "男：はい。", audioId: "N3-LIS-G001" }),
@@ -191,7 +210,25 @@ describe("auditContent", () => {
       ["N3-LIS-0005", "listening_no_audio_source", "technical"],
       ["N3-LIS-0006", "group_unavailable", "technical"],
       ["N3-LIS-0006", "listening_no_audio_source", "technical"],
+      ["N3-LIS-0007", "listening_manual_audio", "needs_verification"],
     ]);
+  });
+
+  it("does not treat listening questions from different script-less groups as duplicates", () => {
+    const shared = { stem: "", choices: ["はい", "いいえ", "たぶん"] };
+    const result = auditContent(
+      content(
+        [
+          question("N3-LIS-0001", { ...shared, group: { id: "N3-LIS-G001", order: 1 } }),
+          question("N3-LIS-0002", { ...shared, group: { id: "N3-LIS-G002", order: 1 } }),
+          question("N3-LIS-0003", { ...shared, audioId: "N3-LIS-0003" }),
+          question("N3-LIS-0004", { ...shared, audioId: "N3-LIS-0004" }),
+        ],
+        [passage("N3-LIS-G001", { audioId: "N3-LIS-G001" }), passage("N3-LIS-G002", { audioId: "N3-LIS-G002" })],
+      ),
+    );
+    expect(result.checkCounts.duplicate_question).toBe(0);
+    expect(result.checkCounts.duplicate_passage).toBe(0);
   });
 
   it("finds exact duplicates, shared stems and repeated passages", () => {
@@ -232,10 +269,50 @@ describe("auditContent", () => {
     expect(checksOf(result, "N5-GRA-0003")).toEqual(["mock_question_unavailable"]);
     expect(result.items.find((item) => item.id === "N5-GRA-0001")?.mocks).toEqual(["n5-01", "n5-02"]);
     expect(result.mockOverlap).toEqual([
-      { mockId: "n5-01", exam: "jlpt", level: "n5", freeMock: true, questions: 1, inPracticePool: 1, freeInPractice: 1, sharedWithOtherMocks: 1 },
-      { mockId: "n5-02", exam: "jlpt", level: "n5", freeMock: false, questions: 3, inPracticePool: 2, freeInPractice: 1, sharedWithOtherMocks: 1 },
+      { mockId: "n5-01", exam: "jlpt", level: "n5", firstSet: true, freeExam: false, questions: 1, inPracticePool: 1, freeInPractice: 1, sharedWithOtherMocks: 1 },
+      { mockId: "n5-02", exam: "jlpt", level: "n5", firstSet: false, freeExam: false, questions: 3, inPracticePool: 2, freeInPractice: 1, sharedWithOtherMocks: 1 },
     ]);
     expect(mockMembershipCsv(result).split("\n")[4]).toBe("n5-02,3,N5-GRA-0003,false,true");
+  });
+
+  it("reports an inactive question once however many mocks use it, and mock entries with no question", () => {
+    const result = auditContent(
+      content(
+        [question("N5-GRA-0001", { isActive: false })],
+        [],
+        [mock("n5-01", 1, "N5-GRA-0001"), mock("n5-02", 1, "N5-GRA-0001"), mock("n5-03", 1, "N5-GRA-0001"), mock("n5-02", 2, "N5-GRA-0099"), mock("n5-03", 2, "N5-GRA-0099")],
+      ),
+    );
+    expect(result.items.map((item) => [item.id, item.check, item.mocks.join(" "), item.detail])).toEqual([
+      ["N5-GRA-0001", "mock_question_unavailable", "n5-01 n5-02 n5-03", "inactive question used by n5-01 n5-02 n5-03"],
+      ["N5-GRA-0099", "mock_question_missing", "n5-02 n5-03", "not defined in any question CSV"],
+    ]);
+    expect(result.checkCounts.mock_question_unavailable).toBe(1);
+    expect(result.checkCounts.mock_question_missing).toBe(1);
+    expect(result.categoryQuestionCounts.technical).toBe(2);
+  });
+
+  it("tells the first set of a paid exam apart from any set of a free exam", () => {
+    expect(isFreeAccessMock("n3-01")).toBe(true);
+    expect(isFreeAccessMock("n3-02")).toBe(false);
+    expect(isFreeAccessMock("toeic-01")).toBe(true);
+    expect(isFreeAccessMock("toeic-02")).toBe(true);
+    expect(isFreeAccessMock("unknown-01")).toBe(false);
+    const result = auditContent(content([question("TOEIC-REA-0001", { questionType: "toeic_incomplete_sentences" } as Partial<Question>)], [], [mock("toeic-02", 1, "TOEIC-REA-0001")]));
+    expect(result.mockOverlap[0]).toMatchObject({ mockId: "toeic-02", firstSet: false, freeExam: true });
+  });
+
+  it("counts each check by question so totals match the per-level columns", () => {
+    const result = auditContent(
+      content(
+        [question("N5-GRA-0001", { explanations: { ...TEMPLATE }, tags: ["2023-07"] }), question("N5-GRA-0002", { isActive: false })],
+        [],
+        [mock("n5-01", 1, "N5-GRA-0001"), mock("n5-02", 1, "N5-GRA-0002"), mock("n5-03", 1, "N5-GRA-0002")],
+      ),
+    );
+    for (const check of AUDIT_CHECK_IDS) {
+      expect(result.checkCounts[check]).toBe(new Set(result.items.filter((item) => item.check === check).map((item) => item.id)).size);
+    }
   });
 });
 
@@ -263,5 +340,50 @@ describe("audit report output", () => {
     expect(csv).toContain("teaching_risk,answer_only_explanation,en/ja/zh/vi of en/ja/zh/vi");
     expect(summary).toContain("审计 1 道");
     expect(summary).toContain("| source_suspect | 待核实 |");
+    expect(reviewQueueCsv(result)).not.toContain(stem);
+  });
+
+  it("lists validation errors in the summary", () => {
+    const summary = auditSummaryMarkdown(auditContent(content([])), "working tree", ["mocks.csv:2:question_id [missing_question] N5-GRA-0099 does not exist"]);
+    expect(summary).toContain("报告 1 条错误");
+    expect(summary).toContain("- mocks.csv:2:question_id [missing_question] N5-GRA-0099 does not exist");
+  });
+
+  it("merges findings by question and puts free-set source and template reviews first", () => {
+    const result = auditContent(
+      content(
+        [
+          question("N2-GRA-0001", { explanations: { ...TEMPLATE }, tags: ["2023-07"] }),
+          question("N2-GRA-0002", { explanations: { ...TEMPLATE }, tags: ["2023-07"] }),
+          question("N2-GRA-0003", { explanations: { en: FULL.en, zh: FULL.zh, vi: FULL.vi } }),
+          question("TOEIC-LIS-0001", {
+            questionType: "toeic_photographs",
+            group: { id: "TOEIC-LIS-G001", order: 1 },
+            explanations: { en: FULL.en, zh: FULL.zh, vi: FULL.vi },
+          } as Partial<Question>),
+          question("N2-GRA-0004", { group: { id: "N2-GRA-G001", order: 1 } }),
+          question("N2-GRA-0005"),
+          question("N2-GRA-0006"),
+        ],
+        [passage("TOEIC-LIS-G001", { body: "Photograph Scene: a desk", transcript: "M-US:\n(A) One.", audioId: "TOEIC-LIS-G001" })],
+        [mock("n2-02", 1, "N2-GRA-0001"), mock("n2-01", 1, "N2-GRA-0002"), mock("toeic-02", 1, "TOEIC-LIS-0001"), mock("n2-01", 2, "N2-GRA-0005"), mock("n2-02", 2, "N2-GRA-0005")],
+      ),
+    );
+    const queue = reviewQueue(result);
+    expect(queue.map((entry) => [entry.priority, entry.id, entry.checks.join(" "), entry.freeAccessMocks.join(" ")])).toEqual([
+      [1, "N2-GRA-0002", "source_suspect answer_only_explanation", "n2-01"],
+      [2, "N2-GRA-0001", "source_suspect answer_only_explanation", ""],
+      [3, "N2-GRA-0004", "group_unavailable", ""],
+      [4, "TOEIC-LIS-0001", "optional_explanation_missing photograph_no_image", "toeic-02"],
+      [4, "N2-GRA-0003", "optional_explanation_missing", ""],
+      [6, "N2-GRA-0005", "question_in_multiple_mocks", "n2-01"],
+    ]);
+    expect(new Set(queue.map((entry) => entry.id)).size).toBe(queue.length);
+    expect(reviewQueueCsv(result).split("\n")[1]).toBe("1,免费卷：待核来源或答案模板,jlpt,n2,N2-GRA-0002,待核实 教学风险,source_suspect answer_only_explanation,n2-01,n2-01");
+  });
+
+  it("allows only its own report files in the output directory", () => {
+    expect(unexpectedOutputEntries([...REPORT_FILES, ".DS_Store"])).toEqual([]);
+    expect(unexpectedOutputEntries(["summary.md", "voc.csv", "notes"])).toEqual(["notes", "voc.csv"]);
   });
 });
