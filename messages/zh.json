@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "gokaku.me · 考试在线刷题",
-    "description": "JLPT 日语能力考 N5–N1 在线模拟题，即时看答案和解析，可免费试做。托业（TOEIC）、IT Passport、英検即将上线。"
+    "description": "JLPT 日语能力考 N5–N1 与托业（TOEIC L&R）在线模拟题，即时看答案和解析，可免费试做。IT Passport、英検即将上线。"
   },
   "nav": {
     "main": "主导航",
@@ -331,9 +331,9 @@
   },
   "seo": {
     "home": {
-      "title": "gokaku.me · JLPT 日语能力考 N5–N1 模拟题在线刷题，可免费试做",
-      "description": "JLPT 日语能力考 N1–N5 在线模拟题：分项刷题，立即看答案和中文解析，手机也能练，可免费试做。托业（TOEIC）、IT Passport、英検即将上线。",
-      "organization": "Gokaku（gokaku.me）— 带多语解析的 JLPT 刷题网站，可免费试做"
+      "title": "gokaku.me · JLPT 日语能力考与托业 TOEIC 模拟题在线刷题，可免费试做",
+      "description": "JLPT 日语能力考 N1–N5 与托业（TOEIC L&R）在线模拟题：分项刷题，立即看答案和中文解析，手机也能练，可免费试做。IT Passport、英検即将上线。",
+      "organization": "Gokaku（gokaku.me）— 带多语解析的 JLPT 与托业刷题网站，可免费试做"
     },
     "jlpt": {
       "title": "JLPT N5–N1 模拟题 · 日语能力考在线刷题 选择级别 · gokaku.me",
