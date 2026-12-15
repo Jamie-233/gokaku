@@ -1,4 +1,6 @@
 gokaku.me 终审意见（基于 docs/handoff-gemini-to-opus.md 现存版本）                  
+
+> 历史记录。当前工作看 [BACKLOG.md](BACKLOG.md)，产品与权限规则看 [AGENTS.md](../AGENTS.md)。旧计划不授予操作权限。
   
   │ Important                                                        
   │ 这次审查的范围有限，先说明三点：                                                   

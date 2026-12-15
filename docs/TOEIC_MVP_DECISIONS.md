@@ -1,14 +1,12 @@
 # TOEIC 练习 MVP 决策记录（分支 `feat/toeic-mvp`）
 
-2026-12-14 起，站长授权由 Claude 自行决策、不逐项询问。每条记录决策内容和理由。站长审阅后可以逐条推翻。
+> 历史记录。当前工作看 [BACKLOG.md](BACKLOG.md)，产品与权限规则看 [AGENTS.md](../AGENTS.md)。旧计划不授予操作权限。
+
 
 ## 工作范围
 
 | # | 决策 | 理由 |
 | --- | --- | --- |
-| 1 | 本轮做 `docs/MULTI_EXAM_PLAN.md` PR 4 的第一块：TOEIC 按 Part 刷题（`/[locale]/toeic`、`/[locale]/toeic/practice/part-N`），在 `feat/toeic-mvp` 上继续 | 决策 7 定了 TOEIC 是下一门考试；PR 1～3（#51、#53、#54、#55）已合并，后端题型、英语音色和权限都已具备；这个分支上已经有未提交的 `src/domain/toeic.ts`，说明工作从这里开始 |
-| 2 | 本轮不做：TOEIC 模拟考试、定价页 TOEIC Tab、首页考试选择卡片、错题本按考试分栏 | 先打通「题库 → 刷题 → 判分 → 记录」的最短闭环。模拟考试需要 Part 1 配图和整套 200 题，现在都没有。定价按考试分开售卖在 `feat/pricing-per-exam` 分支上，还没合并，在它之上做会把两个 PR 绑在一起 |
-| 3 | `EXAMS.toeic.status` 保持 `coming_soon`。TOEIC 页面可以直接访问，但设为 `noindex`，不出现在导航和 sitemap 里 | 切换为 `live` 需要 Stripe 的 `exam:toeic` Price 和站长审过的题库（`docs/TOEIC_LAUNCH_PLAN.md` Step 4），AGENTS.md 也不允许页面承诺未上线的考试。直接访问让站长能在 Preview 环境验收 |
 | 4 | Part 的 URL 用 `part-1`～`part-7` | 决策 4 定了单级别考试用扁平路径；Part 是 TOEIC 考生熟悉的单位，`part-5` 比 `rea` 更容易理解，也更适合搜索 |
 | 5 | 刷题加载函数改为接收 `{ exam, level, section, questionTypes }`，JLPT 和 TOEIC 共用。混合相邻级别出题仍然只用于 JLPT | AGENTS.md 要求代码不能写成只服务 JLPT。共用一个加载函数，比再复制一份 TOEIC 版本好维护。TOEIC 没有相邻级别，混合出题对它没有意义 |
 | 6 | Part 1、Part 2 采用「盲听」：作答前不显示题干和选项文字，只显示 (A)～(D)；作答后显示原文和解析 | 正式考试的试题册上 Part 1、2 不印选项（`docs/TOEIC_LAUNCH_PLAN.md` 注意点 1）。选项文字不是机密（答案和解析仍然要作答后才发送），所以随题目一起下发，只在界面上隐藏 |

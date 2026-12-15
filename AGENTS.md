@@ -1,14 +1,14 @@
 # AGENTS.md — gokaku.me
 
-多种考试的在线练习网站，从 JLPT（日本語能力試験）开始，之后加入 TOEIC、IT Passport、英検 等考试。不要把网站、文案、SEO 或代码结构写成只服务 JLPT。
-详细规划见 `docs/PLAN.md`，题目数据格式见 `docs/QUESTION_FORMAT.md`。
+gokaku.me 是多语言备考站。当前工作看 `docs/BACKLOG.md`，对外口径看 `docs/brand-facts.md`。旧规划、交接和审查记录只提供历史背景，不代表当前功能、授权或待办。考试状态和免费策略以 `src/domain/exams.ts` 为准，题库格式见 `docs/QUESTION_FORMAT.md`。
 
 ## 产品要点
-- 用户：面向全球备考的学习者，英语国家用户占比最高且付费意愿强，其次是日本、中国，最后是越南。现阶段的内容是 JLPT（N5～N1）。
-- 界面语言：英语（en）、日语（ja）、中文（zh）、越南语（vi）。题目语言跟随考试：JLPT、IT Passport 是日语，TOEIC、英検 是英语。语言统一在 `src/i18n/languages.ts` 登记，新增语言按 `docs/ADDING_A_LANGUAGE.md` 操作。
-- 免费与付费：首页试玩题、`is_free = true` 的免费题（练习题和解析）、错题本，以及每个级别第 01 套模拟考试的学习模式都可免登录使用（未登录时成绩不保存到云端）；实战模式需要登录，免费用户每个级别只有一次（只能用第 01 套）。第 02、03 套模拟考试、不限次实战模式和按题型的得分分析需要通行证（`hasAccess()`：`all`、`exam:jlpt`、`level:nX` 或 `mock:id`）。云端做题记录和云端错题本需要登录。付费按考试单独售卖通行证：JLPT 通行证分三档（月付订阅 $7.99/月、年付订阅 $49/年、终身买断原价 $119 / 早鸟 $59，对应 `scope = exam:jlpt`），以后每门考试各自一个 `exam:{exam}` 通行证；`all` 只作为覆盖所有考试的捆绑包和旧购买的兼容值。文案不得承诺未上线的考试包含在现有通行证内。权限模型同时兼容单级别或单套模拟题购买。
-- 题目是原创内容：由站长编写，或由 Claude 起草。Claude 起草的题以 PR 提交，站长审核通过后才能合并。听力 mp3 由站长提供。
-- 允许搜索引擎搜索互联网上面的语法, 允许在适合的范围内由AI生成适合的内容, 允许使用任何公开的材料
+- 首页让学习者自主选择考试。JLPT 按级别与科目，TOEIC L&R 按 Part。直接访问考试内页时以 URL 为准，导航、错题、复习、学习统计与薄弱项按考试隔离。不要按界面语言推断考试、国籍或付费意愿。
+- 界面与解析支持英语、日语、中文、越南语。语言在 `src/i18n/languages.ts` 登记，新增语言按 `docs/ADDING_A_LANGUAGE.md` 操作。
+- 免登录可用免费练习、解析、本地错题本和第 01 套学习模式。云端记录与实战需要登录。
+- JLPT 免费用户每级可用第 01 套实战一次。第 02、03 套、无限实战和完整题型分析按权限开放。通行证按考试售卖，不承诺覆盖未上线的考试。价格和名额以实际结账配置为准。
+- TOEIC 当前免费，登录后实战不限次，按 Part 的分析免费。不要套用 JLPT 的次数或付费提示。
+- 题目须原创。可查阅公开知识点，不复制、改写或还原试题。AI 起草的题目和解析单独提 PR，须经站长审核后合并。来源存疑时保留追溯信息，按 `docs/CONTENT_RULES.md` 复核。
 
 ## 技术栈
 - Next.js（App Router）+ TypeScript（strict）+ Tailwind CSS
@@ -43,11 +43,11 @@
 - `entitlements` 表：user_id × scope（`all` | `exam:{exam}` | `level:n3` | `level:eiken:pre2` | `mock:n3-01` | `mock:toeic-01` …；`exam:{exam}` 覆盖该考试全部级别和模拟题，`level:` 只用于多级别考试，JLPT 保持旧写法 `level:n3`）× expires_at（单次永久购买为 null）
 - 所有付费内容的访问检查都在服务端做，统一调用 `hasAccess(user, scope)`，不要分散写判断逻辑。
 - 免费题由题目的 `is_free` 字段控制。免费模拟考试是每个级别的第 01 套（`src/domain/mockAccess.ts`），其中题目的听力音频对所有人开放（`src/server/audioAccess.ts`）。
-- 免费用户的实战模式次数记录在 `free_exam_runs`（主键 user_id × exam × level，每门考试的每个级别各一次，只有 service role 可读写），开始实战时用 `insert … on conflict do nothing` 原子占用，插入成功才开始；查询失败或没有 service client 时拒绝。
+- 收费考试中免费用户的实战模式次数记录在 `free_exam_runs`（主键 user_id × exam × level，每门考试的每个级别各一次，只有 service role 可读写），开始实战时用 `insert … on conflict do nothing` 原子占用，插入成功才开始；查询失败或没有 service client 时拒绝。
 
 ## 数据安全
 - Supabase 的**所有表都必须开启 RLS**，新表在同一个 migration 里同时写好 policy。
-- 用户只能读写自己的记录（做题记录、错题、进度、购买记录）。
+- 用户只能访问自己的学习和购买记录。购买权益本人只读。
 - 付费题目的题干、选项、答案和解析不能通过 anon key 直接查询，只能经服务端在 `hasAccess()` 检查后返回。
 - 正确答案和解析在用户作答之前不发送到前端。
 - `entitlements` 只允许 service role（Stripe webhook）写入。
@@ -69,14 +69,14 @@
 - 主题系统：支持 `zen`（默认，和风手账）、`pop`（达摩波普）、`arcade`（暗夜街机深色）三套可切换主题（配置见 `src/theme/themes.ts`）。所有页面和组件必须使用 `src/app/globals.css` 中的主题语义变量（`--surface-*`、`--text-*`、`--border-*`、`--highlight-*`）和 `card` / `pop` 工具类，禁止写死仅适配浅色或单一风格的 `bg-white`、`text-ink-900`、`border-ink-900`。
 - 导航栏（桌面顶栏和移动端底栏）必须同时展示图标和清晰文字标签，不做纯图标盲猜入口。
 - 吉祥物是橙色小怪兽「ワスレ」（专吃忘掉的单词）。品牌图标与吉祥物（`src/app/icon.svg`、`src/app/[locale]/jlpt/icon.svg`、`src/components/Logo.tsx`、`src/components/wasure/`、`src/assets/wasure/`）统一使用矢量 SVG，不引入位图自动描边 SVG。全站图标用不带考试文字的中性版，各考试页面用该考试的图标。品牌主色为橙色（`--color-brand-*`），合格印章保持红色（`--color-stamp-*`）。
-- 首页避免向无记录的新用户展示全零的空统计条，进度卡在产生学习记录或夜间提示时再呈现。
+- 考区首页避免向无记录的新用户展示全零的空统计条，进度卡在产生学习记录或夜间提示时再呈现。
 - 做题和听力页面要能单手操作，按钮足够大。
 - 音频播放器支持暂停、拖动进度和重播。例外：模拟考试的实战模式按正式考试，听力音频只播放一次，不能暂停、拖动、重播或调速。
 - 模拟考试分学习模式和实战模式（`src/domain/mockMode.ts`）。实战模式每个科目按 `EXAM_STRUCTURE` 的官方时间单独计时，服务端在 `started_at` + 该级别总时长 + 宽限期之后不再接受提交的答案，只计入科目结束时保存的答案。
 
 ## 统计和归因
 - 首次访问由 `src/proxy.ts` 写入 `gk_ft` Cookie（首次来源：UTM、来源网站、着陆页、Vercel 判定的国家/地区代码，不含身份标识，90 天）。新用户注册时写入 `user_attributions` 表（仅 service role 写入），结账时写入 Stripe Checkout metadata。
-- 渠道和国家对比看 `/admin/growth` 的"按来源渠道""按国家/地区"表（以数据库为准）；页面行为漏斗看 PostHog。新增埋点用 `src/analytics/client.ts` 的 `track()`，服务端用 `captureServerEvent()`，事件名用 `snake_case`。
+- 渠道和国家对比看 `/admin/growth` 的"按来源渠道""按国家/地区"表（以数据库为准）；页面行为漏斗看 PostHog。新增埋点用 `src/analytics/client.ts` 的 `track()`，服务端用户事件用 `captureUserEvent()`，事件名用 `snake_case`。
 - 站长访问不计入统计：打开过 `/admin` 的浏览器会在本地写入 `gk_analytics_off`，之后不加载 PostHog；服务端事件经 `captureUserEvent()` 跳过 `profiles.role = admin` 的账号。新增服务端用户事件一律用 `captureUserEvent()`。
 - PostHog 前端用 cookieless 模式，不弹 Cookie 同意框（2026-12-11 站长确认）。cookieless 的匿名标识每天轮换、不带 GeoIP；国家看 Vercel Web Analytics、Stripe 账单国家和 `user_attributions.country`，已登录用户的留存按用户 ID 计算，不受影响。只有出现以下需求时才重新评估：对未登录访客做跨天 A/B 测试或回访分析（优先用自有第一方 Cookie 记分组，仍不需要同意框）；开始投放广告并需要广告平台像素或转化回传（此时必须加 Cookie 同意框，PostHog 改为 `cookieless_mode: "on_reject"`）。
 
@@ -94,6 +94,7 @@
 - 各考试的结构和计分规则以官方公布的信息为准；没有确认来源的内容不要写进页面。
 
 ## 完成标准
+- 开工前明确目标行为和验收证据。区分本地测试、部署状态和实际用户结果，无法核实的指标标记为未知。改变业务规则或完成待办时同步更新对应记录。
 - lint、typecheck、test、build 全部通过。
 - 新增的界面文字所有已登记语言都已补齐。
 - 涉及数据库的改动有 migration 和 RLS policy。
@@ -144,7 +145,7 @@
 - `pnpm test:e2e` — Playwright E2E 测试
 - `pnpm validate:content` — 校验 `content/` 下的题目 CSV；`--base <git-ref>` 检查已有 ID 未被删除，`--root <dir>` 指定其他内容目录
 - `pnpm import:questions` — 把 `content/` 下的题目 upsert 到数据库
-- `pnpm build:mocks [--sets 3] [--check]` — 按官方构成从题库组出每级的模拟考试并写入 `mocks.csv`；`--check` 只报告每个题型还缺多少题
+- `pnpm build:mocks [--sets 3] [--check]` — 按官方构成从题库组出每级的模拟考试并写入 `mocks.csv`；`--check` 不写文件，已上线考试缺套时退出非零
 - `pnpm blind:review sheet|grade --mock n3-01` — 生成不含答案的模拟考试答卷供盲答复核，或把盲答结果与答案对比
 - `pnpm social:daily [--date YYYY-MM-DD] [--level n3] [--out .social]` — 生成当天的社媒素材：小红书、Instagram、X 的题目图片，≤ 20 秒的听力短视频和各平台文案，写入 `.social/{日期}/`。需要 ffmpeg、Playwright Chromium、R2 凭据和网络（Google Fonts），用法和发布顺序见 `docs/SOCIAL_DAILY.md`
 - `pnpm generate:audio [--kind listening|reading|word|example] [--level n3] [ID ...] [--upload]` — 从数据库读取内容，用 Google Cloud Text-to-Speech（Chirp 3 HD）生成音频。默认写入 `.audio/` 供试听；`--upload` 只生成 R2 中缺失或脚本已变化的音频并上传。ID 可以是音频 ID（如 `N5-WORD-0001-EX1`）或词条/文章 ID（包含其例句）
