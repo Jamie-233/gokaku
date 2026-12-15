@@ -3,7 +3,6 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { EmptyState } from "@/components/EmptyState";
-import { isLocalImageId } from "@/content/localImages";
 import type { AttemptSource } from "@/domain/attemptSource";
 import type { ExamId } from "@/domain/exams";
 import { Link } from "@/i18n/navigation";
@@ -11,6 +10,7 @@ import { matchesMistakeFilter, mistakesHref, type MistakeFilter } from "@/practi
 import { dueReviews } from "@/practice/progress";
 import { useNow, useProgress } from "@/practice/useLearner";
 import { PracticeSession } from "./PracticeSession";
+import { localReviewQuestion } from "./localReviewQuestion";
 import type { SessionQuestion } from "./types";
 
 type ReviewRunnerProps = {
@@ -53,24 +53,7 @@ export function ReviewRunner({ exam, cloudQuestions, filter = null, source = "mi
     frozen ??
     dueReviews(progress, now)
       .filter((item) => matchesMistakeFilter(exam, item, filter))
-      .map(
-        (item): SessionQuestion => ({
-          id: item.questionId,
-          level: item.level,
-          section: item.section,
-          questionType: item.questionType ?? undefined,
-          stem: item.snapshot.stem,
-          choices: item.snapshot.choices,
-          passage: item.snapshot.passage,
-          audioId: null,
-          imageId: isLocalImageId(item.snapshot.imageId) ? item.snapshot.imageId : null,
-          known: {
-            answer: item.snapshot.answer,
-            explanation: item.snapshot.explanation,
-            explanationLanguage: item.snapshot.explanationLanguage ?? locale,
-          },
-        }),
-      );
+      .map((item) => localReviewQuestion(item, locale));
 
   if (due.length === 0) {
     return (

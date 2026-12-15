@@ -15,6 +15,26 @@ type SceneImageProps = {
   lang: string;
 };
 
+const sceneCache = new Map<string, string>();
+const inFlightScenes = new Map<string, Promise<string | null>>();
+
+function fetchSceneOnce(questionId: string): Promise<string | null> {
+  const cached = sceneCache.get(questionId);
+  if (cached !== undefined) return Promise.resolve(cached);
+  const existing = inFlightScenes.get(questionId);
+  if (existing) return existing;
+  const pending = revealScene(questionId)
+    .then((result) => {
+      if (result !== null) sceneCache.set(questionId, result);
+      return result;
+    })
+    .finally(() => {
+      inFlightScenes.delete(questionId);
+    });
+  inFlightScenes.set(questionId, pending);
+  return pending;
+}
+
 export function SceneImage(props: SceneImageProps) {
   return <SceneImageCard key={`${props.questionId}:${props.imageId}`} {...props} />;
 }
@@ -29,6 +49,7 @@ function SceneImageCard({ imageId, questionId, scene, lang }: SceneImageProps) {
   const [fetchFailed, setFetchFailed] = useState(false);
   const [loading, setLoading] = useState(false);
   const mountedRef = useRef(true);
+  const inFlightRef = useRef(false);
   const requestRef = useRef(0);
   const panelId = useId();
   const text = scene ?? fetched;
@@ -41,13 +62,20 @@ function SceneImageCard({ imageId, questionId, scene, lang }: SceneImageProps) {
   }, []);
 
   const loadScene = async () => {
-    if (text !== null || loading) return;
+    if (text !== null || inFlightRef.current) return;
+    const cached = sceneCache.get(questionId);
+    if (cached !== undefined) {
+      setFetched(cached);
+      setFetchFailed(false);
+      return;
+    }
     const requestId = requestRef.current + 1;
     requestRef.current = requestId;
+    inFlightRef.current = true;
     setLoading(true);
     setFetchFailed(false);
     try {
-      const result = await revealScene(questionId);
+      const result = await fetchSceneOnce(questionId);
       if (!mountedRef.current || requestRef.current !== requestId) return;
       if (result === null) setFetchFailed(true);
       else setFetched(result);
@@ -55,7 +83,10 @@ function SceneImageCard({ imageId, questionId, scene, lang }: SceneImageProps) {
       if (!mountedRef.current || requestRef.current !== requestId) return;
       setFetchFailed(true);
     } finally {
-      if (mountedRef.current && requestRef.current === requestId) setLoading(false);
+      if (mountedRef.current && requestRef.current === requestId) {
+        inFlightRef.current = false;
+        setLoading(false);
+      }
     }
   };
 

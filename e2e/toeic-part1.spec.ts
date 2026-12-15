@@ -20,7 +20,7 @@ const SPOKEN_SNIPPETS = [
   "Someone is tending shrubs near a paved path.",
 ];
 
-test("TOEIC Part 1 practice protects pre-answer privacy, retries failures, clears text on switch, and shows review after answering", async ({
+test("TOEIC Part 1 practice protects pre-answer privacy, retries failures, deduplicates queries, clears text on switch, and restores blind local review", async ({
   page,
   request,
 }) => {
@@ -43,16 +43,21 @@ test("TOEIC Part 1 practice protects pre-answer privacy, retries failures, clear
   const panelId = await toggle.getAttribute("aria-controls");
   expect(panelId).toBeTruthy();
   await expect(page.locator(`#${panelId}`)).toBeHidden();
+  expect(await page.locator("main").innerHTML()).not.toContain("rolled-out floor plan");
   await expect(page.getByText(en.practice.scene.loading)).toHaveCount(0);
   await expect(page.getByText(en.practice.blindHint)).toBeVisible();
   await expect(page.getByText("She is typing on a laptop computer.")).toHaveCount(0);
 
   let blockScene = true;
+  let scenePostCount = 0;
   await page.route("**/toeic/practice/part-1", async (route) => {
-    if (blockScene && route.request().method() === "POST") {
-      blockScene = false;
-      await route.abort("failed");
-      return;
+    if (route.request().method() === "POST") {
+      scenePostCount += 1;
+      if (blockScene) {
+        blockScene = false;
+        await route.abort("failed");
+        return;
+      }
     }
     await route.continue();
   });
@@ -65,7 +70,7 @@ test("TOEIC Part 1 practice protects pre-answer privacy, retries failures, clear
   await retryButton.click();
   await expect(page.locator(`#${panelId}`)).toContainText("rolled-out floor plan");
   await expect(img).toHaveAttribute("aria-describedby", panelId as string);
-  await page.unroute("**/toeic/practice/part-1");
+  expect(scenePostCount).toBe(2);
 
   let blockSecondImage = true;
   await page.route("**/*TOEIC-LIS-0086*", async (route) => {
@@ -79,7 +84,7 @@ test("TOEIC Part 1 practice protects pre-answer privacy, retries failures, clear
 
   await page.getByRole("button", { name: en.practice.nextQuestion, exact: true }).click();
   await expect(page.getByText("2/6")).toBeVisible();
-  await expect(page.getByText("rolled-out floor plan")).toHaveCount(0);
+  expect(await page.locator("main").innerHTML()).not.toContain("rolled-out floor plan");
   await expect(page.getByRole("button", { name: en.practice.scene.show })).toHaveAttribute("aria-expanded", "false");
 
   await expect(page.getByText(en.practice.scene.failed)).toBeVisible();
@@ -94,7 +99,15 @@ test("TOEIC Part 1 practice protects pre-answer privacy, retries failures, clear
 
   await page.getByRole("button", { name: en.practice.prev }).click();
   await expect(page.getByText("1/6")).toBeVisible();
-  await expect(page.getByText(/yellow safety line/)).toHaveCount(0);
+  expect(await page.locator("main").innerHTML()).not.toContain("yellow safety line");
+  expect(await page.locator("main").innerHTML()).not.toContain("rolled-out floor plan");
+
+  const postsBeforeCachedOpen = scenePostCount;
+  await page.getByRole("button", { name: en.practice.scene.show }).click();
+  await expect(page.getByText(/rolled-out floor plan/)).toBeVisible();
+  expect(scenePostCount).toBe(postsBeforeCachedOpen);
+  await page.getByRole("button", { name: en.practice.scene.hide }).click();
+  await page.unroute("**/toeic/practice/part-1");
 
   await page.getByRole("button", { name: "Answer A" }).click();
   await expect(page.getByRole("button", { name: "Answer B" })).toContainText("She is looking over a blueprint on a table.");
@@ -118,14 +131,82 @@ test("TOEIC Part 1 practice protects pre-answer privacy, retries failures, clear
 
   await page.goto("/en/toeic/mistakes");
   await expect(page.getByText("Look at the photograph scene and select the statement that best describes it.")).toBeVisible();
-  await expect(page.getByText("rolled-out floor plan")).toHaveCount(0);
+  expect(await page.locator("main").innerHTML()).not.toContain("rolled-out floor plan");
+
+  let reviewPosts = 0;
+  await page.route("**/toeic/mistakes/review**", async (route) => {
+    if (route.request().method() === "POST") reviewPosts += 1;
+    await route.continue();
+  });
 
   await page.goto("/en/toeic/mistakes/review");
   await expect(page.locator("figure img").first()).toBeVisible();
   const reviewToggle = page.getByRole("button", { name: en.practice.scene.show });
   await expect(reviewToggle).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByText(en.practice.blindHint)).toBeVisible();
+  expect(await page.locator("main").innerHTML()).not.toContain("rolled-out floor plan");
+  expect(await page.locator("main").innerHTML()).not.toContain("She is looking over a blueprint on a table.");
+
   await reviewToggle.click();
   await expect(page.getByText(/rolled-out floor plan/)).toBeVisible();
+  expect(reviewPosts).toBe(0);
+
+  await page.getByRole("button", { name: "Answer A" }).click();
+  await expect(page.getByRole("button", { name: "Answer B" })).toContainText("She is looking over a blueprint on a table.");
+  await expect(page.getByText(en.practice.transcript)).toBeVisible();
+
+  const savedAfterReanswer = await page.evaluate(() => {
+    const raw = window.localStorage.getItem("gokaku:progress:v1");
+    return raw ? JSON.parse(raw) : null;
+  });
+  expect(savedAfterReanswer?.reviews?.["TOEIC-LIS-0085"]?.snapshot).toMatchObject({
+    audioId: "TOEIC-LIS-G049",
+    imageId: "TOEIC-LIS-0085",
+    transcript: expect.stringContaining("blueprint"),
+  });
+  await page.unroute("**/toeic/mistakes/review**");
+
+  await page.evaluate(() => {
+    const legacy = {
+      version: 1,
+      reviews: {
+        "TOEIC-LIS-0086": {
+          questionId: "TOEIC-LIS-0086",
+          level: "all",
+          section: "LIS",
+          questionType: "toeic_photographs",
+          stage: 0,
+          dueAt: Date.now() - 120_000,
+          misses: 1,
+          snapshot: {
+            stem: "Look at the photograph scene and select the statement that best describes it.",
+            choices: [
+              "Commuters are waiting behind a marked line on the platform.",
+              "Passengers are sitting crowded together on a metal bench.",
+              "A technician is repainting the yellow safety line.",
+              "Everyone on the platform is opening an umbrella indoors.",
+            ],
+            answer: 1,
+            explanation: "Commuters are standing behind the yellow safety line.",
+            explanationLanguage: "en",
+            passage: "Photograph Scene: At a commuter train platform, passengers stand behind a yellow safety line.",
+          },
+        },
+      },
+      days: {},
+      xp: 0,
+      goal: null,
+      solved: {},
+      stamps: {},
+      plan: null,
+      planDirty: false,
+    };
+    window.localStorage.setItem("gokaku:progress:v1", JSON.stringify(legacy));
+  });
+
+  await page.goto("/en/toeic/mistakes/review");
+  await expect(page.getByText("Commuters are waiting behind a marked line on the platform.")).toBeVisible();
+  await expect(page.getByText(en.practice.blindHint)).toHaveCount(0);
 
   expect(errors).toEqual([]);
 });
@@ -151,6 +232,7 @@ test("TOEIC mock exam hides Part 1 text before submit, resets on switch, and sho
   await expect(img).toBeVisible();
   await expect.poll(() => img.evaluate((node: HTMLImageElement) => node.naturalWidth)).toBeGreaterThan(0);
   await expect(page.getByText(en.mock.blindHint)).toBeVisible();
+  expect(await page.locator("main").innerHTML()).not.toContain("rolled-out floor plan");
 
   await page.getByRole("button", { name: en.practice.scene.show }).click();
   await expect(page.getByText(/rolled-out floor plan/)).toBeVisible();
@@ -158,7 +240,7 @@ test("TOEIC mock exam hides Part 1 text before submit, resets on switch, and sho
   await page.getByRole("button", { name: "Answer B" }).click();
   await page.getByRole("button", { name: en.mock.next, exact: true }).click();
   await expect(page.getByText(/^Q2 \/ 200 · /)).toBeVisible();
-  await expect(page.getByText(/rolled-out floor plan/)).toHaveCount(0);
+  expect(await page.locator("main").innerHTML()).not.toContain("rolled-out floor plan");
   await expect(page.getByRole("button", { name: en.practice.scene.show })).toHaveAttribute("aria-expanded", "false");
 
   await page.getByRole("button", { name: en.mock.submit }).click();
@@ -169,6 +251,7 @@ test("TOEIC mock exam hides Part 1 text before submit, resets on switch, and sho
   const firstReview = page.locator("main li", { hasText: "TOEIC-LIS-0085" }).first();
   await expect(firstReview.locator("figure img")).toBeVisible();
   await expect(firstReview).toContainText("She is looking over a blueprint on a table.");
+  expect(await firstReview.innerHTML()).not.toContain("rolled-out floor plan");
   await firstReview.getByRole("button", { name: en.practice.scene.show }).click();
   await expect(firstReview).toContainText("rolled-out floor plan");
 

@@ -21,6 +21,7 @@ import { OriginChip } from "./OriginChip";
 import { Markup } from "@/components/Markup";
 import { LANGUAGES } from "@/i18n/languages";
 import type { AttemptSource } from "@/domain/attemptSource";
+import { isLocalImageId } from "@/content/localImages";
 import { hidesTextBeforeAnswer, parseQuestionType, type QuestionType } from "@/content/questionTypes";
 import { EXAMS, examOfQuestion } from "@/domain/exams";
 import { toeicBlankMarker } from "@/domain/toeic";
@@ -67,7 +68,15 @@ async function grade(
   source: AttemptSource,
 ): Promise<AnswerResult | null> {
   if (question.known) {
-    return { questionId: question.id, choice, correct: choice === question.known.answer, transcript: null, ...question.known };
+    return {
+      questionId: question.id,
+      choice,
+      correct: choice === question.known.answer,
+      answer: question.known.answer,
+      explanation: question.known.explanation,
+      explanationLanguage: question.known.explanationLanguage,
+      transcript: question.known.transcript ?? null,
+    };
   }
   return checkAnswer(question.id, choice, locale, source);
 }
@@ -148,6 +157,7 @@ export function PracticeSession({
         return;
       }
       dispatch({ type: "resolved", result });
+      const localPicture = isLocalImageId(question.imageId);
       const answered = {
         questionId: question.id,
         level: question.level,
@@ -161,7 +171,13 @@ export function PracticeSession({
           explanation: result.explanation,
           explanationLanguage: result.explanationLanguage,
           passage: result.scene ?? question.passage,
-          imageId: question.imageId ?? null,
+          ...(localPicture
+            ? {
+                audioId: question.audioId ?? null,
+                imageId: question.imageId ?? null,
+                transcript: result.transcript ?? question.known?.transcript ?? null,
+              }
+            : {}),
         },
       };
       setGained(xpFor(progress, answered));
@@ -607,7 +623,10 @@ export function PracticeSession({
               <Markup text={state.result.explanation} lang={state.result.explanationLanguage} />
             </p>
             {state.result.transcript && (
-              <details className="mt-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3.5 py-2.5">
+              <details
+                key={state.result.questionId}
+                className="mt-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3.5 py-2.5"
+              >
                 <summary className="flex cursor-pointer list-none items-center gap-2 text-xs font-bold text-[var(--text-secondary)]">
                   <FileText className="size-3.5 text-brand-500" aria-hidden />
                   {t("transcript")}

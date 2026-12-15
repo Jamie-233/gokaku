@@ -11,5 +11,5 @@ export type SessionQuestion = {
   readingAudioId?: string | null;
   audioId: string | null;
   imageId?: string | null;
-  known: { answer: number; explanation: string; explanationLanguage: LanguageCode } | null;
+  known: { answer: number; explanation: string; explanationLanguage: LanguageCode; transcript?: string | null } | null;
 };

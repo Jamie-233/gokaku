@@ -22,7 +22,9 @@ export type QuestionSnapshot = {
   explanation: string;
   explanationLanguage?: LanguageCode;
   passage: string | null;
+  audioId?: string | null;
   imageId?: string | null;
+  transcript?: string | null;
 };
 
 export type ReviewItem = {
