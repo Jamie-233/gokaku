@@ -5,7 +5,6 @@ import { ArrowUpRight, BookOpenText, ClipboardCheck, Headphones } from "lucide-r
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
-import { DailyCard } from "@/components/DailyCard";
 import { HomeExamTiles, type HomeExamTile } from "@/components/exams/HomeExamTiles";
 import { LevelCard } from "@/components/LevelCard";
 import { WasureAction } from "@/components/wasure/WasureAction";
@@ -119,8 +118,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </div>
         <HomeExamTiles tiles={tiles} />
       </section>
-
-      <DailyCard totals={totals} />
 
       {tiles.map((tile) => sections[tile.exam])}
 

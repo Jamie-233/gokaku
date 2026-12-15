@@ -1,3 +1,4 @@
+import { examOfQuestion, type ExamId } from "../domain/exams.ts";
 import { LEVELS, type Level } from "../domain/jlpt.ts";
 import type { LanguageCode } from "../i18n/languages.ts";
 import { parsePlan, type StudyPlan } from "./plan.ts";
@@ -112,6 +113,10 @@ export function dueReviews(progress: Progress, now: number): ReviewItem[] {
   return Object.values(progress.reviews)
     .filter((item) => item.dueAt <= now)
     .sort((a, b) => a.dueAt - b.dueAt);
+}
+
+export function dueReviewsForExam(progress: Progress, exam: ExamId, now: number): ReviewItem[] {
+  return dueReviews(progress, now).filter((item) => examOfQuestion(item.questionId) === exam);
 }
 
 export function answeredToday(progress: Progress, now: number): number {

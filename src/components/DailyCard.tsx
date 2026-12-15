@@ -6,7 +6,9 @@ import { WasureArt } from "@/components/wasure/WasureArt";
 import { WasureFace } from "@/components/wasure/WasureFace";
 import { WasureSays } from "@/components/wasure/WasureSays";
 import { Link } from "@/i18n/navigation";
-import { DAILY_GOAL, answeredToday, dayStreak, dueReviews, jstHour } from "@/practice/progress";
+import type { ExamId } from "@/domain/exams";
+import { examMistakesHref } from "@/practice/examContext";
+import { DAILY_GOAL, answeredToday, dayStreak, dueReviewsForExam, jstHour } from "@/practice/progress";
 import { planStatus, solvedForPlan } from "@/practice/plan";
 import { useNow, useProgress } from "@/practice/useLearner";
 
@@ -31,7 +33,7 @@ function GoalRing({ value, goal }: { value: number; goal: number }) {
   );
 }
 
-export function DailyCard({ totals }: { totals: Record<string, number> }) {
+export function DailyCard({ exam, totals }: { exam: ExamId; totals?: Record<string, number> }) {
   const t = useTranslations("daily");
   const wasure = useTranslations("wasure");
   const [progress] = useProgress();
@@ -40,13 +42,14 @@ export function DailyCard({ totals }: { totals: Record<string, number> }) {
 
   const today = answeredToday(progress, now);
   const streak = dayStreak(progress, now);
-  const due = dueReviews(progress, now).length;
+  const due = dueReviewsForExam(progress, exam, now).length;
   const night = jstHour(now) < 5;
-  const plan = progress.plan;
-  const status = plan ? planStatus(plan, totals[plan.level] ?? 0, solvedForPlan(progress.solved, plan), now) : null;
+  const plan = exam === "jlpt" && totals ? progress.plan : null;
+  const status = plan && totals ? planStatus(plan, totals[plan.level] ?? 0, solvedForPlan(progress.solved, plan), now) : null;
   const active = status?.kind === "active" ? status : null;
   const goal = active?.target ?? DAILY_GOAL;
   const hasActivity = today > 0 || streak > 0 || due > 0 || active !== null;
+  const mistakesHref = examMistakesHref(exam);
 
   if (!hasActivity && !night) return null;
 
@@ -79,7 +82,7 @@ export function DailyCard({ totals }: { totals: Record<string, number> }) {
             </span>
             <span className="text-xs text-[var(--text-muted)]">{t("streak")}</span>
           </div>
-          <Link href="/jlpt/mistakes" className="group flex flex-col items-center justify-center gap-1 p-3 sm:p-4">
+          <Link href={mistakesHref} className="group flex flex-col items-center justify-center gap-1 p-3 sm:p-4">
             <span className="inline-flex items-center gap-1 text-2xl font-extrabold tabular-nums text-brand-500">
               <NotebookPen className="size-5" aria-hidden />
               {due}
@@ -92,7 +95,7 @@ export function DailyCard({ totals }: { totals: Record<string, number> }) {
         </div>
       )}
       {due > 0 && (
-        <Link href="/jlpt/mistakes" className="group flex animate-rise items-center gap-2 self-start">
+        <Link href={mistakesHref} className="group flex animate-rise items-center gap-2 self-start">
           <WasureArt scene="eat-words" className="size-16 shrink-0 origin-bottom animate-wasure-idle" />
           <WasureSays line={wasure("eatWords")} />
         </Link>
