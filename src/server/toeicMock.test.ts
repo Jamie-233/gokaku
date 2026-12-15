@@ -43,7 +43,7 @@ describe("TOEIC mock exam", () => {
     if (loaded.kind !== "ready") throw new Error(`expected a ready mock, got ${loaded.kind}`);
     expect(loaded.target).toEqual({ exam: "toeic", level: "all", mockId: "toeic-01" });
     expect(loaded.totalMinutes).toBe(120);
-    expect(loaded.access).toEqual({ study: true, exam: { kind: "signIn", total: 1 }, breakdown: true });
+    expect(loaded.access).toEqual({ study: true, exam: { kind: "signIn", total: null }, breakdown: true });
     expect(loaded.parts.map((part) => ({ key: part.key, minutes: part.minutes, ids: part.questions.map((q) => q.id) }))).toEqual([
       { key: "toeicListening", minutes: 45, ids: MOCK_QUESTIONS.slice(0, 4) },
       { key: "toeicReading", minutes: 75, ids: MOCK_QUESTIONS.slice(4) },

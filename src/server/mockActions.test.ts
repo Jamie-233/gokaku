@@ -234,6 +234,19 @@ describe("startMockSession for TOEIC", () => {
     EXAMS.toeic.pricing = initialToeicPricing;
   });
 
+  it("shows guests the signed-in TOEIC allowance without granting anonymous timed access", async () => {
+    state.user = null;
+    for (const pricing of ["free", "paid"] as const) {
+      EXAMS.toeic.pricing = pricing;
+      const loaded = await loadMockExam("toeic-01");
+      expect(loaded.kind === "ready" && loaded.access.exam).toEqual({
+        kind: "signIn",
+        total: pricing === "free" ? null : 1,
+      });
+      expect(await startMockSession("toeic-01", "exam")).toEqual({ kind: "denied" });
+    }
+  });
+
   it("gives signed-in users unlimited TOEIC exam runs while TOEIC is free", async () => {
     EXAMS.toeic.pricing = "free";
     expect((await startMockSession("toeic-01", "exam")).kind).toBe("started");
