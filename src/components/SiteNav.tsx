@@ -1,7 +1,6 @@
 import { Crown } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { ExamSwitcher } from "./exams/ExamSwitcher";
 import { LocaleMenu } from "./LocaleMenu";
 import { Logo } from "./Logo";
 import { NavLink } from "./NavLink";
@@ -16,7 +15,6 @@ export async function SiteHeader() {
           <Link href="/" aria-label={t("home")} data-logo className="group flex shrink-0 items-center">
             <Logo />
           </Link>
-          <ExamSwitcher />
         </div>
         <nav aria-label={t("main")} className="hidden items-center gap-1 md:flex">
           <NavLink href="/jlpt" label={t("levels")} icon="levels" variant="top" />

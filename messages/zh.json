@@ -39,11 +39,7 @@
     "toeicMockDetail": "200 题 · 120 分钟"
   },
   "examPicker": {
-    "live": "已上线",
-    "soon": "即将上线",
-    "questionCount": "{count, number} 道题",
-    "switcherLabel": "切换考试",
-    "preview": "预览"
+    "questionCount": "{count, number} 道题"
   },
   "stages": {
     "beginner": "初级",

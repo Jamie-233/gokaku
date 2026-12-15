@@ -39,11 +39,7 @@
     "toeicMockDetail": "200 questions · 120 min"
   },
   "examPicker": {
-    "live": "Available",
-    "soon": "Coming soon",
-    "questionCount": "{count, number} questions",
-    "switcherLabel": "Switch exam",
-    "preview": "Preview"
+    "questionCount": "{count, number} questions"
   },
   "stages": {
     "beginner": "Beginner",

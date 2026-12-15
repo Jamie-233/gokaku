@@ -39,11 +39,7 @@
     "toeicMockDetail": "200 câu · 120 phút"
   },
   "examPicker": {
-    "live": "Đã mở",
-    "soon": "Sắp ra mắt",
-    "questionCount": "{count, number} câu hỏi",
-    "switcherLabel": "Đổi kỳ thi",
-    "preview": "Xem thử"
+    "questionCount": "{count, number} câu hỏi"
   },
   "stages": {
     "beginner": "Sơ cấp",

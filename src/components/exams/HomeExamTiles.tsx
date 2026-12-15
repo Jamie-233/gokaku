@@ -6,7 +6,6 @@ import { useTranslations } from "next-intl";
 import { track } from "@/analytics/client";
 import type { ExamId } from "@/domain/exams";
 import { Link } from "@/i18n/navigation";
-import { rememberExam } from "@/practice/examMemory";
 import { EXAM_ICONS } from "./examIcons";
 
 export type HomeExamTile = { exam: ExamId; href: string; questionCount: number | null };
@@ -21,10 +20,7 @@ export function HomeExamTiles({ tiles }: { tiles: HomeExamTile[] }) {
         <li key={tile.exam}>
           <Link
             href={tile.href}
-            onClick={() => {
-              rememberExam(tile.exam);
-              track("exam_selected", { exam: tile.exam, kind: "live", source: "home_hero" });
-            }}
+            onClick={() => track("exam_selected", { exam: tile.exam, kind: "live", source: "home_hero" })}
             className="card pressable group flex h-full items-center gap-4 p-4 hover:bg-[var(--surface-subtle)] sm:p-5"
           >
             <Image
