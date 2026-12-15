@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "gokaku.me · Luyện thi online",
-    "description": "Đề thi thử JLPT N5–N1 online, có đáp án và giải thích ngay, bắt đầu miễn phí. TOEIC, IT Passport, Eiken sẽ ra mắt sau."
+    "description": "Đề thi thử JLPT N5–N1 và TOEIC L&R online, có đáp án và giải thích ngay, bắt đầu miễn phí. IT Passport, Eiken sẽ ra mắt sau."
   },
   "nav": {
     "main": "Điều hướng chính",
@@ -331,9 +331,9 @@
   },
   "seo": {
     "home": {
-      "title": "gokaku.me · Luyện thi JLPT N5–N1 online, bắt đầu miễn phí",
-      "description": "Đề thi thử JLPT N1–N5 online: luyện theo từng phần, có đáp án và giải thích tiếng Việt ngay sau khi làm, bắt đầu miễn phí. TOEIC, IT Passport, Eiken sẽ ra mắt sau.",
-      "organization": "Gokaku (gokaku.me) — Luyện đề JLPT có giải thích, bắt đầu miễn phí"
+      "title": "gokaku.me · Luyện thi JLPT N5–N1 và TOEIC online, bắt đầu miễn phí",
+      "description": "Đề thi thử JLPT N1–N5 và TOEIC L&R online: luyện theo từng phần, có đáp án và giải thích tiếng Việt ngay sau khi làm, bắt đầu miễn phí. IT Passport, Eiken sẽ ra mắt sau.",
+      "organization": "Gokaku (gokaku.me) — Luyện đề JLPT và TOEIC có giải thích, bắt đầu miễn phí"
     },
     "jlpt": {
       "title": "Đề thi thử JLPT N5, N4, N3, N2, N1 online · Chọn cấp độ · gokaku.me",

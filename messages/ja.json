@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "gokaku.me · オンライン試験対策",
-    "description": "JLPT N5〜N1 のオリジナル練習問題。解答直後に解説を確認でき、無料問題から始められます。TOEIC・ITパスポート・英検は近日公開予定です。"
+    "description": "TOEIC L&R と JLPT N5〜N1 のオリジナル練習問題。解答直後に解説を確認でき、無料問題から始められます。ITパスポート・英検は近日公開予定です。"
   },
   "nav": {
     "main": "メインナビゲーション",
@@ -331,9 +331,9 @@
   },
   "seo": {
     "home": {
-      "title": "gokaku.me · JLPT N5–N1 オンライン問題演習・解説付き",
-      "description": "JLPT N1–N5 のオリジナル練習問題。解答直後に解説を表示。スマホ対応で無料から始められます。TOEIC・ITパスポート・英検は近日公開予定です。",
-      "organization": "Gokaku（gokaku.me）— 解説付きの JLPT 問題演習サイト（無料問題あり）"
+      "title": "gokaku.me · TOEIC・JLPT オンライン問題演習・解説付き",
+      "description": "TOEIC L&R と JLPT N1–N5 のオリジナル練習問題・模擬試験。解答直後に解説を表示。スマホ対応で無料から始められます。ITパスポート・英検は近日公開予定です。",
+      "organization": "Gokaku（gokaku.me）— 解説付きの TOEIC・JLPT 問題演習サイト（無料問題あり）"
     },
     "jlpt": {
       "title": "JLPT N5〜N1 練習問題 · レベルを選ぶ · gokaku.me",

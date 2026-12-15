@@ -1,7 +1,7 @@
 {
   "metadata": {
     "title": "gokaku.me · Online exam practice",
-    "description": "JLPT N5–N1 practice tests online with instant answers and explanations, free to start. TOEIC, IT Passport and Eiken are coming later."
+    "description": "JLPT N5–N1 and TOEIC L&R practice tests online with instant answers and explanations, free to start. IT Passport and Eiken are coming later."
   },
   "nav": {
     "main": "Main",
@@ -331,9 +331,9 @@
   },
   "seo": {
     "home": {
-      "title": "gokaku.me · JLPT N5–N1 Practice Tests Online, Free to Start",
-      "description": "JLPT N1–N5 practice tests online with instant answers and explanations. Free to start and works on your phone. TOEIC, IT Passport and Eiken are coming later.",
-      "organization": "Gokaku (gokaku.me) — JLPT practice with explanations, free to start"
+      "title": "gokaku.me · JLPT & TOEIC Practice Tests Online, Free to Start",
+      "description": "Original JLPT N5–N1 and TOEIC L&R practice questions and mock exams with instant explanations. Free to start and works on your phone. IT Passport and Eiken are coming later.",
+      "organization": "Gokaku (gokaku.me) — JLPT and TOEIC practice with explanations, free to start"
     },
     "jlpt": {
       "title": "JLPT N5, N4, N3, N2, N1 Practice Tests · Choose your level · gokaku.me",
