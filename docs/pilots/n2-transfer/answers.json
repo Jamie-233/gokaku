@@ -1,0 +1,606 @@
+{
+  "status": "unreviewed-draft",
+  "production": false,
+  "pilot": "n2-transfer",
+  "version": 1,
+  "languages": [
+    "ja",
+    "zh",
+    "en",
+    "vi"
+  ],
+  "points": [
+    {
+      "id": "P01",
+      "forms": [
+        "〜わけにはいかない",
+        "〜わけがない"
+      ]
+    },
+    {
+      "id": "P02",
+      "forms": [
+        "〜ものの",
+        "〜ものだから"
+      ]
+    },
+    {
+      "id": "P03",
+      "forms": [
+        "〜からといって",
+        "〜からには"
+      ]
+    },
+    {
+      "id": "P04",
+      "forms": [
+        "〜にもかかわらず",
+        "〜にかかわらず"
+      ]
+    },
+    {
+      "id": "P05",
+      "forms": [
+        "〜かねない",
+        "〜かねる"
+      ]
+    },
+    {
+      "id": "P06",
+      "forms": [
+        "〜ばかりに",
+        "〜ばかりか"
+      ]
+    },
+    {
+      "id": "P07",
+      "forms": [
+        "〜次第",
+        "〜たとたん"
+      ]
+    },
+    {
+      "id": "P08",
+      "forms": [
+        "〜に限って",
+        "〜に限らず"
+      ]
+    },
+    {
+      "id": "P09",
+      "forms": [
+        "〜どころか",
+        "〜どころではない"
+      ]
+    },
+    {
+      "id": "P10",
+      "forms": [
+        "〜ずにはいられない",
+        "〜ざるを得ない"
+      ]
+    }
+  ],
+  "answers": {
+    "pilot-01": {
+      "answer": 4,
+      "point": "P01",
+      "form": "〜わけにはいかない",
+      "stage": "pretest",
+      "strongest_distractor": 2,
+      "explanation": {
+        "ja": "「帰りたいが」という本人の希望があるのに、司会という立場上それができないので「わけにはいかない」。最強の誤答「わけがない」は「ありえない」という判断で、帰りたい気持ちと合わない。",
+        "zh": "线索是“虽然想回去”和“我是主持人”：出于立场不能那样做，用「わけにはいかない」。最强干扰项「わけがない」表示“不可能”的判断，与“想回去”矛盾。",
+        "en": "Clue: the speaker wants to leave but is chairing the meeting, so leaving is not acceptable: わけにはいかない. The strongest distractor わけがない judges something impossible, which clashes with the speaker's wish to go home.",
+        "vi": "Manh mối: người nói muốn về nhưng đang làm chủ tọa cuộc họp nên không thể về: わけにはいかない. Phương án gây nhiễu mạnh nhất わけがない là phán đoán “không thể có chuyện đó”, mâu thuẫn với mong muốn được về."
+      }
+    },
+    "pilot-02": {
+      "answer": 2,
+      "point": "P09",
+      "form": "〜どころか",
+      "stage": "pretest",
+      "strongest_distractor": 3,
+      "explanation": {
+        "ja": "「下がる」と期待したのに「かえって上がった」と正反対になったので「どころか」。「かえって」が手がかり。最強の誤答「どころではない」は「〜する余裕がない」という意味で、熱には使えない。",
+        "zh": "本以为会退烧，结果“反而升高”，完全相反，用「どころか」，「かえって」是线索。最强干扰项「どころではない」表示“没有余力做……”，不能用于发烧。",
+        "en": "Expected to fall, the fever “actually rose”, the exact opposite: どころか; かえって is the clue. The strongest distractor どころではない means “in no position to do”, which cannot apply to a fever.",
+        "vi": "Tưởng sẽ hạ sốt nhưng “ngược lại còn tăng”, hoàn toàn trái ngược: どころか; かえって là manh mối. Phương án gây nhiễu mạnh nhất どころではない nghĩa “không có điều kiện để làm”, không dùng cho cơn sốt."
+      }
+    },
+    "pilot-03": {
+      "answer": 1,
+      "point": "P08",
+      "form": "〜に限って",
+      "stage": "pretest",
+      "strongest_distractor": 2,
+      "explanation": {
+        "ja": "「どういうわけか」と不満を込めて、よりによって傘のない日に雨になると言っているので「に限って」。最強の誤答「に限らず」は「〜だけでなく」という意味で、不運の皮肉を表せない。",
+        "zh": "用「どういうわけか」抱怨偏偏在没带伞的日子下大雨，用「に限って」。最强干扰项「に限らず」表示“不仅限于”，表达不出这种倒霉的讽刺。",
+        "en": "どういうわけか signals a complaint that it pours precisely on days without an umbrella: に限って. The strongest distractor に限らず (“not only”) cannot express this ironic bad luck.",
+        "vi": "どういうわけか cho thấy sự than phiền rằng trời lại mưa to đúng vào hôm không mang ô: に限って. Phương án gây nhiễu mạnh nhất に限らず (“không chỉ”) không diễn tả được sự trớ trêu, xui xẻo này."
+      }
+    },
+    "pilot-04": {
+      "answer": 3,
+      "point": "P03",
+      "form": "〜からといって",
+      "stage": "pretest",
+      "strongest_distractor": 1,
+      "explanation": {
+        "ja": "文末の「とは限らない」と呼応し、「それだけの理由で〜とは言えない」を表す「からといって」。最強の誤答「からには」は「〜以上は当然」と義務や決意につながり、「とは限らない」と合わない。",
+        "zh": "与句末「とは限らない」呼应，表示“不能仅凭……就……”，用「からといって」。最强干扰项「からには」表示“既然……就应该……”，后接义务或决心，与「とは限らない」不搭。",
+        "en": "It pairs with とは限らない at the end: “just because X doesn't mean Y” is からといって. The strongest distractor からには (“now that X, surely Y”) leads to obligation or resolve and cannot pair with とは限らない.",
+        "vi": "Đi cùng とは限らない ở cuối câu, nghĩa “không phải cứ vì… mà…”: からといって. Phương án gây nhiễu mạnh nhất からには (“một khi đã… thì phải…”) dẫn tới nghĩa vụ, quyết tâm, không hợp với とは限らない."
+      }
+    },
+    "pilot-05": {
+      "answer": 3,
+      "point": "P07",
+      "form": "〜次第",
+      "stage": "pretest",
+      "strongest_distractor": 4,
+      "explanation": {
+        "ja": "後ろが「お知らせいたします」という話し手のこれからの行為なので、「〜したらすぐ」の「次第」。最強の誤答「たとたん」は過去の予想外の出来事に使い、後ろに意志的な行為や予定は来ない。",
+        "zh": "后面是说话人将来要做的「お知らせいたします」，用表示“一……就立即”的「次第」。最强干扰项「たとたん」用于过去意外发生的事，后面不接意志行为或计划。",
+        "en": "The main clause is the speaker's future action (お知らせいたします), so “as soon as” 次第 fits. The strongest distractor たとたん describes a sudden, unexpected past event and cannot be followed by a planned action.",
+        "vi": "Vế sau là hành động sắp tới của người nói (お知らせいたします) nên dùng 次第 (ngay khi). Phương án gây nhiễu mạnh nhất たとたん dùng cho sự việc bất ngờ trong quá khứ, không đi với hành động có kế hoạch."
+      }
+    },
+    "pilot-06": {
+      "answer": 4,
+      "point": "P04",
+      "form": "〜にもかかわらず",
+      "stage": "pretest",
+      "strongest_distractor": 2,
+      "explanation": {
+        "ja": "大雨という一つの事実があるのに試合が行われたという逆接なので「にもかかわらず」。最強の誤答「にかかわらず」は「天候」「有無」のように幅のある語につき、「大雨」という一つの状況にはつかない。",
+        "zh": "下大雨这一事实与比赛照常举行构成转折，用「にもかかわらず」。最强干扰项「にかかわらず」接“天气”“有无”等包含多种情况的词，不接“大雨”这种单一情况。",
+        "en": "Despite the single fact of heavy rain, the match went ahead: にもかかわらず. The strongest distractor にかかわらず attaches to words that cover a range (weather, whether or not), not to one fixed situation like 大雨.",
+        "vi": "Dù có một sự thật là mưa lớn, trận đấu vẫn diễn ra: にもかかわらず. Phương án gây nhiễu mạnh nhất にかかわらず đi với từ bao hàm nhiều trường hợp (thời tiết, có hay không), không đi với một tình huống cố định như 大雨."
+      }
+    },
+    "pilot-07": {
+      "answer": 3,
+      "point": "P02",
+      "form": "〜ものの",
+      "stage": "pretest",
+      "strongest_distractor": 1,
+      "explanation": {
+        "ja": "「免許を取った」のに「運転していない」という予想と逆の展開なので、逆接の「ものの」。最強の誤答「ものだから」は理由を表し、前後がつながらない。",
+        "zh": "“拿了驾照”却“没开车”，与预想相反，用表示转折的「ものの」。最强干扰项「ものだから」表示原因，前后接不上。",
+        "en": "Getting a licence but not driving is a reversal of expectation, so the concessive ものの fits. The strongest distractor ものだから gives a reason, which makes no sense here.",
+        "vi": "Đã lấy bằng lái nhưng lại không lái xe là kết quả trái với dự đoán, nên dùng ものの (tuy… nhưng). Phương án gây nhiễu mạnh nhất ものだから chỉ lý do, không nối được hai vế."
+      }
+    },
+    "pilot-08": {
+      "answer": 3,
+      "point": "P05",
+      "form": "〜かねない",
+      "stage": "pretest",
+      "strongest_distractor": 4,
+      "explanation": {
+        "ja": "危険な行為が悪い結果を招くおそれを述べているので「かねない」。最強の誤答「かねる」は話し手が「〜しにくい、できない」と断るときの表現で、「事故につながる」には使えない。",
+        "zh": "说明危险行为可能导致坏结果，用「かねない」。最强干扰项「かねる」表示说话人“难以做到”，用于委婉拒绝，不能用于「事故につながる」。",
+        "en": "It warns that a dangerous act may lead to a bad outcome: かねない. The strongest distractor かねる means the speaker finds something hard to do (a polite refusal) and cannot describe an accident happening.",
+        "vi": "Câu cảnh báo hành vi nguy hiểm có thể dẫn tới kết quả xấu: かねない. Phương án gây nhiễu mạnh nhất かねる là người nói thấy khó làm (từ chối lịch sự), không dùng cho việc gây tai nạn."
+      }
+    },
+    "pilot-09": {
+      "answer": 2,
+      "point": "P06",
+      "form": "〜ばかりに",
+      "stage": "pretest",
+      "strongest_distractor": 1,
+      "explanation": {
+        "ja": "「たった一度」のうそが原因で信用を失ったという後悔なので「ばかりに」（〜だけのせいで）。最強の誤答「ばかりか」は「〜だけでなく、さらに」と同じ方向のことを加える表現で、原因と結果を表さない。",
+        "zh": "“仅仅一次”说谎就导致失去信任，带有懊悔，用「ばかりに」（就因为……）。最强干扰项「ばかりか」表示“不仅……而且”，追加同方向的事，不表示因果。",
+        "en": "Losing trust because of “just one” lie is a regretful cause and effect: ばかりに (“simply because”). The strongest distractor ばかりか adds a further fact in the same direction (“not only… but also”) and does not express cause.",
+        "vi": "Chỉ vì “một lần” nói dối mà mất lòng tin, mang ý hối tiếc: ばかりに (chỉ vì). Phương án gây nhiễu mạnh nhất ばかりか là “không những… mà còn”, thêm sự việc cùng chiều, không diễn tả nhân quả."
+      }
+    },
+    "pilot-10": {
+      "answer": 3,
+      "point": "P10",
+      "form": "〜ずにはいられない",
+      "stage": "pretest",
+      "strongest_distractor": 2,
+      "explanation": {
+        "ja": "「あまりに切なくて」と感情があふれ、自然に泣いてしまったので「ずにはいられない」。最強の誤答「ざるを得ない」は事情によってしかたなくする意味で、感情による行為には合わない。",
+        "zh": "“太让人心酸”，情不自禁地哭了，用「ずにはいられない」。最强干扰项「ざるを得ない」表示因客观情况不得不做，不适合情感引发的行为。",
+        "en": "Overwhelmed by sadness, the speaker could not help crying: ずにはいられない. The strongest distractor ざるを得ない means being forced by circumstances, not an emotional urge.",
+        "vi": "Quá xúc động nên không kìm được nước mắt: ずにはいられない. Phương án gây nhiễu mạnh nhất ざるを得ない nghĩa là buộc phải làm vì hoàn cảnh, không hợp với hành động do cảm xúc."
+      }
+    },
+    "pilot-11": {
+      "answer": 4,
+      "point": "P05",
+      "form": "〜かねない",
+      "stage": "practice",
+      "strongest_distractor": 3,
+      "explanation": {
+        "ja": "「このまま続けていると」悪い結果になるおそれがあるという警告なので「かねない」。最強の誤答「かねる」は話し手が意図的な行為をためらう表現で、「体を壊す」には合わない。",
+        "zh": "“照这样下去”可能导致坏结果，是警告，用「かねない」。最强干扰项「かねる」表示说话人难以做出某个意志行为，不适合「体を壊す」。",
+        "en": "“If you go on like this” warns of a possible bad result: かねない. The strongest distractor かねる expresses the speaker's reluctance to do something and does not fit 体を壊す.",
+        "vi": "“Cứ tiếp tục thế này” là lời cảnh báo về kết quả xấu có thể xảy ra: かねない. Phương án gây nhiễu mạnh nhất かねる diễn tả người nói khó làm một việc có chủ ý, không hợp với 体を壊す."
+      }
+    },
+    "pilot-12": {
+      "answer": 1,
+      "point": "P09",
+      "form": "〜どころか",
+      "stage": "practice",
+      "strongest_distractor": 4,
+      "explanation": {
+        "ja": "「使いこなす」とは正反対に、電話のかけ方さえ分からないので「どころか」。最強の誤答「ばかりか」は同じ方向のことを付け加える表現で、プラスとマイナスを結べない。",
+        "zh": "与“熟练使用”完全相反，连打电话都不会，用「どころか」。最强干扰项「ばかりか」用于追加同方向的事，不能连接正反两面。",
+        "en": "Far from mastering the smartphone, he cannot even make a call, the opposite: どころか. The strongest distractor ばかりか adds something in the same direction and cannot join a positive to a negative.",
+        "vi": "Không những không thành thạo mà còn chưa biết cách gọi điện, hoàn toàn ngược lại: どころか. Phương án gây nhiễu mạnh nhất ばかりか thêm sự việc cùng chiều, không nối được mặt tích cực với tiêu cực."
+      }
+    },
+    "pilot-13": {
+      "answer": 2,
+      "point": "P10",
+      "form": "〜ずにはいられない",
+      "stage": "practice",
+      "strongest_distractor": 4,
+      "explanation": {
+        "ja": "困っている人を見ると自然に体が動く「性格」の話なので「ずにはいられない」。最強の誤答「ざるを得ない」はしかたなくする意味で、性格の説明に合わない。",
+        "zh": "讲的是看到有困难的人就忍不住上前的“性格”，用「ずにはいられない」。最强干扰项「ざるを得ない」表示无奈地做，不适合描述性格。",
+        "en": "It describes a personality that cannot help reaching out to people in need: ずにはいられない. The strongest distractor ざるを得ない means doing something reluctantly and does not describe character.",
+        "vi": "Đây là tính cách hễ thấy người gặp khó khăn là không thể không hỏi han: ずにはいられない. Phương án gây nhiễu mạnh nhất ざるを得ない nghĩa là làm một cách bất đắc dĩ, không dùng để nói về tính cách."
+      }
+    },
+    "pilot-14": {
+      "answer": 2,
+      "point": "P04",
+      "form": "〜にかかわらず",
+      "stage": "practice",
+      "strongest_distractor": 4,
+      "explanation": {
+        "ja": "「有無」は「ある場合もない場合も」という幅を持つ語なので、「関係なく」の意味の「にかかわらず」。最強の誤答「にもかかわらず」は一つの事実に対する逆接で、「有無」にはつかない。",
+        "zh": "「有無」包含“有”和“无”两种情况，用表示“不论”的「にかかわらず」。最强干扰项「にもかかわらず」针对单一事实表示转折，不接「有無」。",
+        "en": "有無 covers both cases (with or without), so “regardless of” にかかわらず fits. The strongest distractor にもかかわらず contrasts with one fact and cannot follow 有無.",
+        "vi": "有無 bao gồm cả trường hợp có và không, nên dùng にかかわらず (bất kể). Phương án gây nhiễu mạnh nhất にもかかわらず là tương phản với một sự thật cụ thể, không đi sau 有無."
+      }
+    },
+    "pilot-15": {
+      "answer": 4,
+      "point": "P10",
+      "form": "〜ざるを得ない",
+      "stage": "practice",
+      "strongest_distractor": 1,
+      "explanation": {
+        "ja": "欠航という外部の事情によって、しかたなく中止したので「ざるを得ない」。最強の誤答「ずにはいられない」は感情や衝動を抑えられないときの表現で、中止の理由に合わない。",
+        "zh": "因航班取消这一外部原因不得不取消旅行，用「ざるを得ない」。最强干扰项「ずにはいられない」用于抑制不住情感或冲动，不符合取消的理由。",
+        "en": "The flight cancellation, an outside circumstance, forced the trip to be called off: ざるを得ない. The strongest distractor ずにはいられない is for an emotion or urge one cannot hold back.",
+        "vi": "Do chuyến bay bị hủy, một hoàn cảnh bên ngoài, nên buộc phải hủy chuyến du lịch: ざるを得ない. Phương án gây nhiễu mạnh nhất ずにはいられない dùng khi không kìm được cảm xúc hay thôi thúc."
+      }
+    },
+    "pilot-16": {
+      "answer": 1,
+      "point": "P01",
+      "form": "〜わけがない",
+      "stage": "practice",
+      "strongest_distractor": 3,
+      "explanation": {
+        "ja": "予約が三か月先まで埋まっているという根拠から「入れるはずがない」と判断しているので「わけがない」。最強の誤答「わけにはいかない」は意志的な行為を立場上できないときの表現で、可能形「入れる」にはつかない。",
+        "zh": "根据“预约排到三个月后”推断“不可能进得去”，用「わけがない」。最强干扰项「わけにはいかない」用于出于立场不能做某个意志行为，不接可能形「入れる」。",
+        "en": "From the evidence (fully booked for three months) the speaker concludes that getting in is impossible: わけがない. The strongest distractor わけにはいかない is for deliberate acts one cannot do for social reasons; it does not follow the potential form 入れる.",
+        "vi": "Từ căn cứ “đã kín chỗ đến ba tháng sau”, người nói kết luận không thể vào được: わけがない. Phương án gây nhiễu mạnh nhất わけにはいかない dùng cho hành động có chủ ý mà vì hoàn cảnh không thể làm, không đi sau thể khả năng 入れる."
+      }
+    },
+    "pilot-17": {
+      "answer": 1,
+      "point": "P03",
+      "form": "〜からには",
+      "stage": "practice",
+      "strongest_distractor": 3,
+      "explanation": {
+        "ja": "「引き受けた以上は当然」という気持ちで、後ろに「べきだ」が来るので「からには」。最強の誤答「からといって」の後ろには、ふつう「〜わけではない」「〜てはいけない」のような否定的な判断が来る。",
+        "zh": "“既然接受了就理应……”，后接「べきだ」，用「からには」。最强干扰项「からといって」后面通常接「わけではない」「てはいけない」等否定判断。",
+        "en": "“Once you have taken it on, you should…” with べきだ calls for からには. The strongest distractor からといって normally leads to a negative judgment such as わけではない or てはいけない.",
+        "vi": "“Một khi đã nhận thì phải…”, phía sau là べきだ nên dùng からには. Phương án gây nhiễu mạnh nhất からといって thường đi với phán đoán phủ định như わけではない, てはいけない."
+      }
+    },
+    "pilot-18": {
+      "answer": 2,
+      "point": "P06",
+      "form": "〜ばかりに",
+      "stage": "practice",
+      "strongest_distractor": 1,
+      "explanation": {
+        "ja": "確認しなかったことが原因で、みんなを待たせる結果になったという後悔なので「ばかりに」。「ことになってしまった」が手がかり。最強の誤答「ばかりか」は同じ方向のことを付け加える表現で、原因と結果を結べない。",
+        "zh": "因为没确认才让大家久等，表示懊悔，用「ばかりに」，「ことになってしまった」是线索。最强干扰项「ばかりか」用于追加同方向的事，不能连接原因与结果。",
+        "en": "Failing to check caused everyone to wait, said with regret: ばかりに; ことになってしまった is the clue. The strongest distractor ばかりか adds a parallel fact and cannot link a cause to its result.",
+        "vi": "Vì không kiểm tra trước mà khiến mọi người phải chờ, mang ý hối tiếc: ばかりに; ことになってしまった là manh mối. Phương án gây nhiễu mạnh nhất ばかりか dùng để thêm sự việc cùng chiều, không nối nguyên nhân với kết quả."
+      }
+    },
+    "pilot-19": {
+      "answer": 3,
+      "point": "P01",
+      "form": "〜わけにはいかない",
+      "stage": "practice",
+      "strongest_distractor": 2,
+      "explanation": {
+        "ja": "「断りたい。でも」と本音がありながら、恩のある先輩の頼みなので断れない。義理による不可能は「わけにはいかない」。最強の誤答「わけがない」だと断る可能性そのものを否定してしまい、本音と矛盾する。",
+        "zh": "心里“想拒绝”，但因为是有恩的前辈的请求而不能拒绝，这种情理上的不能用「わけにはいかない」。最强干扰项「わけがない」否定了拒绝的可能性本身，与真心话矛盾。",
+        "en": "The speaker honestly wants to refuse but cannot, out of obligation to a senior who helped them: わけにはいかない. The strongest distractor わけがない would deny that refusing is even possible, contradicting the stated wish.",
+        "vi": "Người nói thật lòng muốn từ chối nhưng vì là lời nhờ của tiền bối từng giúp đỡ nên không thể từ chối: わけにはいかない. Phương án gây nhiễu mạnh nhất わけがない phủ nhận ngay khả năng từ chối, mâu thuẫn với điều vừa nói."
+      }
+    },
+    "pilot-20": {
+      "answer": 3,
+      "point": "P08",
+      "form": "〜に限らず",
+      "stage": "practice",
+      "strongest_distractor": 2,
+      "explanation": {
+        "ja": "後ろの「平日も」が手がかりで、「週末だけでなく」の意味の「に限らず」。最強の誤答「に限って」は「よりによってその時だけ」という意味で、「も」と合わない。",
+        "zh": "后面的「平日も」是线索，表示“不仅周末”，用「に限らず」。最强干扰项「に限って」意为“偏偏只在那时”，与「も」不搭。",
+        "en": "平日も is the clue: “not only on weekends” is に限らず. The strongest distractor に限って means “precisely at that time” and clashes with も.",
+        "vi": "平日も là manh mối: “không chỉ cuối tuần” là に限らず. Phương án gây nhiễu mạnh nhất に限って nghĩa “đúng vào lúc đó”, không hợp với も."
+      }
+    },
+    "pilot-21": {
+      "answer": 2,
+      "point": "P07",
+      "form": "〜たとたん",
+      "stage": "practice",
+      "strongest_distractor": 3,
+      "explanation": {
+        "ja": "窓を開けた瞬間に予想外のことが起きた過去の出来事なので「たとたん」。最強の誤答「次第」はこれからの予定や依頼に使い、過去の偶然の出来事には使えない。",
+        "zh": "开窗的一瞬间发生了意外，是过去的事，用「たとたん」。最强干扰项「次第」用于将来的计划或请求，不能用于过去的偶发事件。",
+        "en": "The moment the window was opened, something unexpected happened: a past event, so たとたん. The strongest distractor 次第 is for future plans or requests, not past chance events.",
+        "vi": "Ngay lúc mở cửa sổ thì xảy ra chuyện bất ngờ trong quá khứ: たとたん. Phương án gây nhiễu mạnh nhất 次第 dùng cho kế hoạch hay yêu cầu sắp tới, không dùng cho sự việc ngẫu nhiên đã qua."
+      }
+    },
+    "pilot-22": {
+      "answer": 2,
+      "point": "P08",
+      "form": "〜に限って",
+      "stage": "practice",
+      "strongest_distractor": 3,
+      "explanation": {
+        "ja": "「うちの子だけは絶対に」という信頼を表し、後ろに「はずがありません」が来るので「に限って」。最強の誤答「に限らず」だと「うちの子以外も」となり、後半と合わない。",
+        "zh": "表达“唯独我家孩子绝对不会”的信任，后接「はずがありません」，用「に限って」。用最强干扰项「に限らず」会变成“不只我家孩子”，与后半句不符。",
+        "en": "It expresses trust that “my child, of all children, would never”, followed by はずがありません: に限って. The strongest distractor に限らず would mean “not only my child”, which does not fit the rest.",
+        "vi": "Diễn tả niềm tin “riêng con nhà tôi thì không bao giờ”, phía sau là はずがありません: に限って. Phương án gây nhiễu mạnh nhất に限らず sẽ thành “không chỉ con nhà tôi”, không khớp với vế sau."
+      }
+    },
+    "pilot-23": {
+      "answer": 4,
+      "point": "P09",
+      "form": "〜どころではない",
+      "stage": "practice",
+      "strongest_distractor": 1,
+      "explanation": {
+        "ja": "レポートに追われて旅行する余裕がない状況なので、文末に置ける「どころではない」。最強の誤答「どころか」は後ろに文が続く接続の表現で、文末には置けない。",
+        "zh": "忙于写报告，没有去旅行的余力，用可以放在句末的「どころではない」。最强干扰项「どころか」用于连接后句，不能放在句末。",
+        "en": "Swamped with reports, the speaker has no room for a trip: どころではない, which can end a sentence. The strongest distractor どころか links to a following clause and cannot end the sentence.",
+        "vi": "Bị báo cáo dồn dập nên không có thời gian đi du lịch: どころではない, có thể đứng cuối câu. Phương án gây nhiễu mạnh nhất どころか dùng để nối với vế sau, không đứng cuối câu được."
+      }
+    },
+    "pilot-24": {
+      "answer": 3,
+      "point": "P02",
+      "form": "〜ものだから",
+      "stage": "practice",
+      "strongest_distractor": 1,
+      "explanation": {
+        "ja": "遅刻の言い訳として理由を述べているので「ものだから」。最強の誤答「ものの」は逆接で、「電車が止まった」と「遅れた」は逆の関係ではない。",
+        "zh": "道歉时说明迟到的理由，用「ものだから」。最强干扰项「ものの」表示转折，“电车停了”和“迟到”并不是相反关系。",
+        "en": "The speaker excuses the delay by giving its cause: ものだから. The strongest distractor ものの is concessive, but the train stopping and being late are not in contrast.",
+        "vi": "Người nói đưa ra lý do để xin lỗi vì đến muộn: ものだから. Phương án gây nhiễu mạnh nhất ものの là quan hệ tương phản, trong khi tàu dừng và đến muộn không trái ngược nhau."
+      }
+    },
+    "pilot-25": {
+      "answer": 4,
+      "point": "P05",
+      "form": "〜かねる",
+      "stage": "practice",
+      "strongest_distractor": 2,
+      "explanation": {
+        "ja": "「申し訳ございませんが」に続く丁寧な断りなので「かねます」（できません）。最強の誤答「かねません」は「〜するおそれがある」という意味で、断りの文にならない。",
+        "zh": "接在「申し訳ございませんが」之后表示礼貌拒绝，用「かねます」（无法做到）。最强干扰项「かねません」意为“有可能会……”，构不成拒绝。",
+        "en": "After 申し訳ございませんが this is a polite refusal: かねます (“we are unable to”). The strongest distractor かねません means “might well happen” and does not refuse anything.",
+        "vi": "Sau 申し訳ございませんが là lời từ chối lịch sự: かねます (không thể đáp ứng). Phương án gây nhiễu mạnh nhất かねません nghĩa là “có thể xảy ra”, không phải lời từ chối."
+      }
+    },
+    "pilot-26": {
+      "answer": 2,
+      "point": "P02",
+      "form": "〜ものの",
+      "stage": "practice",
+      "strongest_distractor": 3,
+      "explanation": {
+        "ja": "「頭では分かっている」のに「つい手が伸びる」という食い違いなので「ものの」。最強の誤答「ものだから」では、分かっていることが食べる理由になってしまう。",
+        "zh": "“道理都懂”却“忍不住伸手”，前后矛盾，用「ものの」。用最强干扰项「ものだから」则变成“因为懂所以吃”，不合逻辑。",
+        "en": "Knowing sweets are bad yet reaching for them anyway is a contrast: ものの. With the strongest distractor ものだから, knowing would become the reason for eating, which is illogical.",
+        "vi": "Biết rõ là có hại nhưng vẫn với tay lấy đồ ngọt là quan hệ tương phản: ものの. Nếu dùng phương án gây nhiễu mạnh nhất ものだから thì việc biết lại trở thành lý do để ăn, không hợp lý."
+      }
+    },
+    "pilot-27": {
+      "answer": 4,
+      "point": "P07",
+      "form": "〜次第",
+      "stage": "practice",
+      "strongest_distractor": 1,
+      "explanation": {
+        "ja": "部品が届いたらすぐに修理を始めるという話し手の予定なので「次第」。最強の誤答「たとたん」の後ろには「取りかかります」のような意志の文は来ない。",
+        "zh": "部件一到就开始修理，是说话人的计划，用「次第」。最强干扰项「たとたん」后面不能接「取りかかります」这样的意志句。",
+        "en": "Starting repairs as soon as the parts arrive is the speaker's plan: 次第. The strongest distractor たとたん cannot be followed by a volitional clause like 取りかかります.",
+        "vi": "Linh kiện đến là bắt tay sửa ngay, đây là kế hoạch của người nói: 次第. Sau phương án gây nhiễu mạnh nhất たとたん không thể là câu ý chí như 取りかかります."
+      }
+    },
+    "pilot-28": {
+      "answer": 4,
+      "point": "P03",
+      "form": "〜からといって",
+      "stage": "practice",
+      "strongest_distractor": 1,
+      "explanation": {
+        "ja": "「熱が下がった」ことを理由に無理をするな、と後ろで否定しているので「からといって」。最強の誤答「からには」だと「下がった以上は無理をしてはいけない」となり、意味が通らない。",
+        "zh": "后半句否定“因为退烧就勉强自己”，用「からといって」。用最强干扰项「からには」会变成“既然退烧了就不能勉强”，说不通。",
+        "en": "The second half rejects using the lowered fever as a reason to overdo things: からといって. With the strongest distractor からには it would read “now that the fever is down, you must not overdo it”, which is illogical.",
+        "vi": "Vế sau phủ định việc lấy lý do “đã hạ sốt” để cố quá sức: からといって. Dùng phương án gây nhiễu mạnh nhất からには sẽ thành “một khi đã hạ sốt thì không được cố quá”, vô lý."
+      }
+    },
+    "pilot-29": {
+      "answer": 1,
+      "point": "P04",
+      "form": "〜にもかかわらず",
+      "stage": "practice",
+      "strongest_distractor": 3,
+      "explanation": {
+        "ja": "「十分に準備した」のに「何も言えなかった」という予想外の結果なので「にもかかわらず」。最強の誤答「にかかわらず」は、動詞の過去形「準備した」に直接つかない。",
+        "zh": "“充分准备了”却“什么也没说出来”，结果出乎意料，用「にもかかわらず」。最强干扰项「にかかわらず」不直接接动词过去式「準備した」。",
+        "en": "Prepared well, yet could say nothing: an unexpected result, so にもかかわらず. The strongest distractor にかかわらず does not attach directly to a past-tense verb like 準備した.",
+        "vi": "Đã chuẩn bị kỹ mà vẫn không nói được gì là kết quả ngoài dự đoán: にもかかわらず. Phương án gây nhiễu mạnh nhất にかかわらず không gắn trực tiếp vào động từ quá khứ như 準備した."
+      }
+    },
+    "pilot-30": {
+      "answer": 3,
+      "point": "P06",
+      "form": "〜ばかりか",
+      "stage": "practice",
+      "strongest_distractor": 2,
+      "explanation": {
+        "ja": "「安い」に加えて「味も」良いと、プラスの評価を重ねているので「ばかりか」。「も」が手がかり。最強の誤答「ばかりに」は悪い結果の原因を表すので合わない。",
+        "zh": "在“便宜”之外再加上“味道也好”，是同方向的叠加，用「ばかりか」，「も」是线索。最强干扰项「ばかりに」表示坏结果的原因，不合适。",
+        "en": "“Cheap” plus “the taste too” stacks positive points: ばかりか; the particle も is the clue. The strongest distractor ばかりに introduces the cause of a bad result and does not fit.",
+        "vi": "Ngoài “rẻ” còn thêm “vị cũng ngon”, hai điểm cộng cùng chiều: ばかりか; trợ từ も là manh mối. Phương án gây nhiễu mạnh nhất ばかりに chỉ nguyên nhân của kết quả xấu nên không hợp."
+      }
+    },
+    "pilot-31": {
+      "answer": 1,
+      "point": "P10",
+      "form": "〜ざるを得ない",
+      "stage": "retest",
+      "strongest_distractor": 2,
+      "explanation": {
+        "ja": "「命令なので」「納得できなくても」と、本意ではないがしかたなく従うので「ざるを得ない」。最強の誤答「ずにはいられない」は内側からの衝動を表し、合わない。",
+        "zh": "“因为是命令”“即使不认同”，并非本意但不得不服从，用「ざるを得ない」。最强干扰项「ずにはいられない」表示发自内心的冲动，不合适。",
+        "en": "“It is an order” and “even if I'm not convinced”: obeying unwillingly is ざるを得ない. The strongest distractor ずにはいられない expresses an inner urge and does not fit.",
+        "vi": "“Vì là mệnh lệnh”, “dù không đồng tình”, miễn cưỡng phải tuân theo: ざるを得ない. Phương án gây nhiễu mạnh nhất ずにはいられない diễn tả thôi thúc từ bên trong, không hợp."
+      }
+    },
+    "pilot-32": {
+      "answer": 4,
+      "point": "P03",
+      "form": "〜からには",
+      "stage": "retest",
+      "strongest_distractor": 2,
+      "explanation": {
+        "ja": "「決めた以上は」という覚悟を受けて、後ろに希望や決意（〜ようになりたい）が来るので「からには」。最強の誤答「からといって」は後ろに否定的な判断が必要で、合わない。",
+        "zh": "“既然决定了”，后接愿望和决心「ようになりたい」，用「からには」。最强干扰项「からといって」后面需要否定判断，不合适。",
+        "en": "“Now that I've decided” followed by a resolve (〜ようになりたい) fits からには. The strongest distractor からといって requires a negative judgment afterwards.",
+        "vi": "“Một khi đã quyết định” và phía sau là mong muốn, quyết tâm (〜ようになりたい) nên dùng からには. Phương án gây nhiễu mạnh nhất からといって cần phán đoán phủ định ở phía sau."
+      }
+    },
+    "pilot-33": {
+      "answer": 1,
+      "point": "P02",
+      "form": "〜ものだから",
+      "stage": "retest",
+      "strongest_distractor": 3,
+      "explanation": {
+        "ja": "母が何度も勧めたことが食べ過ぎた理由で、言い訳の気持ちがこもっているので「ものだから」。最強の誤答「ものの」は逆接で、因果関係を表せない。",
+        "zh": "妈妈一再劝是吃多了的原因，带有辩解语气，用「ものだから」。最强干扰项「ものの」表示转折，不能表示因果。",
+        "en": "Mother's repeated urging is the excuse for overeating: ものだから. The strongest distractor ものの is concessive and cannot express cause and effect.",
+        "vi": "Việc mẹ mời nhiều lần là lý do (mang ý biện minh) khiến người nói ăn quá nhiều: ものだから. Phương án gây nhiễu mạnh nhất ものの là tương phản nên không diễn tả được nhân quả."
+      }
+    },
+    "pilot-34": {
+      "answer": 2,
+      "point": "P09",
+      "form": "〜どころではない",
+      "stage": "retest",
+      "strongest_distractor": 3,
+      "explanation": {
+        "ja": "工事の音で昼寝をするような状況ではなかったので「どころではなかった」。否定と呼応する「とても」が手がかり。最強の誤答「どころか」は文末に置けない。",
+        "zh": "因为施工噪音根本没法午睡，用「どころではなかった」，与否定呼应的「とても」是线索。最强干扰项「どころか」不能放在句末。",
+        "en": "The construction noise left no chance for a nap: どころではなかった; とても pairing with a negative is the clue. The strongest distractor どころか cannot end a sentence.",
+        "vi": "Tiếng ồn công trình khiến không thể ngủ trưa: どころではなかった; とても đi với phủ định là manh mối. Phương án gây nhiễu mạnh nhất どころか không đứng cuối câu được."
+      }
+    },
+    "pilot-35": {
+      "answer": 1,
+      "point": "P07",
+      "form": "〜たとたん",
+      "stage": "retest",
+      "strongest_distractor": 2,
+      "explanation": {
+        "ja": "社長を見た瞬間に急に話し方が変わったという過去の観察なので「たとたん」。「急に」が手がかり。最強の誤答「次第」は未来の行為にしか使えない。",
+        "zh": "一看到社长，说话方式就突然变了，是对过去的观察，用「たとたん」，「急に」是线索。最强干扰项「次第」只能用于将来的行为。",
+        "en": "The moment he saw the president his manner suddenly changed, a past observation: たとたん; 急に is the clue. The strongest distractor 次第 is used only for future actions.",
+        "vi": "Vừa thấy giám đốc thì cách nói chuyện của anh ta thay đổi đột ngột, một quan sát trong quá khứ: たとたん; 急に là manh mối. Phương án gây nhiễu mạnh nhất 次第 chỉ dùng cho hành động tương lai."
+      }
+    },
+    "pilot-36": {
+      "answer": 1,
+      "point": "P06",
+      "form": "〜ばかりか",
+      "stage": "retest",
+      "strongest_distractor": 4,
+      "explanation": {
+        "ja": "遅刻に加えて「謝りもしなかった」と悪い点を重ねているので「ばかりか」。「〜も」が手がかり。最強の誤答「ばかりに」だと遅刻が謝らなかった原因になり、意味が通らない。",
+        "zh": "迟到之外还“连道歉都没有”，叠加负面情况，用「ばかりか」，「も」是线索。用最强干扰项「ばかりに」则迟到变成不道歉的原因，说不通。",
+        "en": "On top of being late he “did not even apologise”, stacking faults: ばかりか; も is the clue. The strongest distractor ばかりに would make lateness the cause of not apologising, which is illogical.",
+        "vi": "Đã đến muộn lại “còn không xin lỗi”, chồng thêm điểm xấu: ばかりか; も là manh mối. Dùng phương án gây nhiễu mạnh nhất ばかりに thì việc đến muộn trở thành nguyên nhân không xin lỗi, vô lý."
+      }
+    },
+    "pilot-37": {
+      "answer": 3,
+      "point": "P08",
+      "form": "〜に限らず",
+      "stage": "retest",
+      "strongest_distractor": 2,
+      "explanation": {
+        "ja": "「高齢者の間でも」の「でも」が手がかりで、範囲を広げる「に限らず」。最強の誤答「に限って」は範囲を一つに絞る表現で、「でも」と合わない。",
+        "zh": "「高齢者の間でも」中的「でも」是线索，表示扩大范围，用「に限らず」。最强干扰项「に限って」是把范围限定为一个，与「でも」不搭。",
+        "en": "でも in 高齢者の間でも widens the scope: に限らず. The strongest distractor に限って narrows it to one case and clashes with でも.",
+        "vi": "でも trong 高齢者の間でも mở rộng phạm vi: に限らず. Phương án gây nhiễu mạnh nhất に限って thu hẹp vào một trường hợp nên không hợp với でも."
+      }
+    },
+    "pilot-38": {
+      "answer": 2,
+      "point": "P04",
+      "form": "〜にかかわらず",
+      "stage": "retest",
+      "strongest_distractor": 3,
+      "explanation": {
+        "ja": "「大小」は大きい場合も小さい場合も含むので「にかかわらず」。最強の誤答「にもかかわらず」は逆接で、「金額の大小」の後ろに置くと意味が通らない。",
+        "zh": "「大小」包含金额大和小两种情况，用「にかかわらず」。最强干扰项「にもかかわらず」表示转折，接在「大小」后说不通。",
+        "en": "大小 covers both large and small amounts, so にかかわらず. The strongest distractor にもかかわらず is concessive and makes no sense after 大小.",
+        "vi": "大小 bao gồm cả số tiền lớn và nhỏ nên dùng にかかわらず. Phương án gây nhiễu mạnh nhất にもかかわらず là tương phản, đặt sau 大小 thì không có nghĩa."
+      }
+    },
+    "pilot-39": {
+      "answer": 4,
+      "point": "P01",
+      "form": "〜わけがない",
+      "stage": "retest",
+      "strongest_distractor": 2,
+      "explanation": {
+        "ja": "「買ったばかり」「電池も新しい」という根拠から、止まるはずがないと判断しているので「わけがない」。最強の誤答「わけにはいかない」は意志的な行為につく表現で、無意志動詞「止まる」には使えない。",
+        "zh": "根据“刚买”“电池也是新的”判断不可能停，用「わけがない」。最强干扰项「わけにはいかない」用于意志行为，不能接非意志动词「止まる」。",
+        "en": "Based on “just bought” and “new battery”, the speaker judges that stopping is impossible: わけがない. The strongest distractor わけにはいかない needs a deliberate act, so it cannot follow the non-volitional verb 止まる.",
+        "vi": "Dựa vào “vừa mới mua” và “pin còn mới”, người nói phán đoán không thể nào dừng: わけがない. Phương án gây nhiễu mạnh nhất わけにはいかない cần hành động có chủ ý nên không đi sau động từ không chủ ý 止まる."
+      }
+    },
+    "pilot-40": {
+      "answer": 1,
+      "point": "P05",
+      "form": "〜かねる",
+      "stage": "retest",
+      "strongest_distractor": 2,
+      "explanation": {
+        "ja": "一人では判断できないので上司と相談する、という流れなので「できない」の意味の「かねる」。最強の誤答「かねない」は「判断してしまうおそれがある」となり、後ろの「相談してから」と合わない。",
+        "zh": "一个人无法判断，所以要和上司商量，用表示“难以……”的「かねる」。最强干扰项「かねない」意为“可能会判断”，与后面的“商量之后”不符。",
+        "en": "The speaker cannot decide alone and will consult the boss: かねる (“unable to”). The strongest distractor かねない would mean “might end up deciding”, which conflicts with consulting first.",
+        "vi": "Một mình không thể quyết định nên sẽ bàn với cấp trên: かねる (khó có thể). Phương án gây nhiễu mạnh nhất かねない sẽ thành “có thể sẽ quyết định”, không khớp với “bàn rồi mới trả lời”."
+      }
+    }
+  }
+}
