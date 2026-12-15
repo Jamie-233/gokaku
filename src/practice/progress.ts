@@ -22,6 +22,7 @@ export type QuestionSnapshot = {
   explanation: string;
   explanationLanguage?: LanguageCode;
   passage: string | null;
+  imageId?: string | null;
 };
 
 export type ReviewItem = {

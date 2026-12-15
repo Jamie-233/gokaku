@@ -42,6 +42,7 @@ export type ContentErrorCode =
   | "mock_composition"
   | "audio_script"
   | "missing_asset"
+  | "local_image_scope"
   | "asset_check_unavailable";
 
 export type ContentError = {

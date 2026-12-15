@@ -4,6 +4,7 @@ import { audioObjectKey, parseAudioId } from "../audio/keys.ts";
 import { listeningSegments, listeningStyle, readingSegments } from "../audio/script.ts";
 import { EXAM_BLUEPRINT } from "./examBlueprint.ts";
 import { checkMockComposition, type Blueprint } from "./mockComposition.ts";
+import { isLocalImageId, localImagePublicPath } from "./localImages.ts";
 
 export type AssetKey = { key: string; file: string; row: number; column: "audio_id" | "image_id" };
 
@@ -28,6 +29,17 @@ function crossCheck(content: Content): ContentError[] {
       });
     } else {
       seen.set(record.id, `${record.source.file}:${record.source.row}`);
+    }
+    if (isLocalImageId(record.imageId)) {
+      const ownQuestion = questions.get(record.id);
+      if (ownQuestion !== record || record.imageId !== record.id || !ownQuestion.isFree) {
+        errors.push({
+          ...record.source,
+          column: "image_id",
+          code: "local_image_scope",
+          message: `${record.imageId} is bundled for the free question of the same id only`,
+        });
+      }
     }
     if (record.audioId !== null && parseAudioId(record.audioId) === null) {
       errors.push({
@@ -141,9 +153,18 @@ export function collectAssetKeys(content: Content): AssetKey[] {
     const generated = "transcript" in record && record.transcript !== null;
     const audioRef = record.audioId !== null && !generated ? parseAudioId(record.audioId) : null;
     if (audioRef) keys.push({ key: audioObjectKey(audioRef), ...record.source, column: "audio_id" });
-    if (record.imageId) keys.push({ key: `${record.imageId}.png`, ...record.source, column: "image_id" });
+    if (record.imageId && !isLocalImageId(record.imageId)) keys.push({ key: `${record.imageId}.png`, ...record.source, column: "image_id" });
   }
   return keys;
+}
+
+export function missingLocalImages(content: Content, fileExists: (repoPath: string) => boolean): ContentError[] {
+  return [...content.passages, ...content.questions].flatMap((record) => {
+    if (!isLocalImageId(record.imageId)) return [];
+    const repoPath = `public/${localImagePublicPath(record.imageId)}`;
+    if (fileExists(repoPath)) return [];
+    return [{ ...record.source, column: "image_id", code: "missing_asset" as const, message: `${repoPath} is not in the repository` }];
+  });
 }
 
 export async function checkAssets(content: Content, store: AssetStore): Promise<ContentError[]> {

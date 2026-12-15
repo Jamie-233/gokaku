@@ -33,6 +33,7 @@ import { checkAnswer } from "@/server/practiceActions";
 import { AiFollowup } from "./AiFollowup";
 import { AudioPlayer } from "./AudioPlayer";
 import { ChoiceButton, type ChoiceState } from "./ChoiceButton";
+import { SceneImage } from "./SceneImage";
 import { SessionResults } from "./SessionResults";
 import type { SessionQuestion } from "./types";
 
@@ -95,6 +96,7 @@ export function PracticeSession({
   const [activeType, setActiveType] = useState<string>("all");
   const [shuffled, setShuffled] = useState(false);
   const [largeText, setLargeText] = useState(false);
+  const [sessionGeneration, setSessionGeneration] = useState(0);
 
   const availableTypes = useMemo(() => {
     const unique = new Set<QuestionType>();
@@ -125,6 +127,7 @@ export function PracticeSession({
       setQuestions(nextList);
       setGridOpen(false);
       setFailed(false);
+      setSessionGeneration((generation) => generation + 1);
       dispatch({ type: "restart" });
     },
     [initialQuestions],
@@ -153,11 +156,12 @@ export function PracticeSession({
         correct: result.correct,
         snapshot: {
           stem: question.stem,
-          choices: question.choices,
+          choices: result.choices ?? question.choices,
           answer: result.answer,
           explanation: result.explanation,
           explanationLanguage: result.explanationLanguage,
-          passage: question.passage,
+          passage: result.scene ?? question.passage,
+          imageId: question.imageId ?? null,
         },
       };
       setGained(xpFor(progress, answered));
@@ -212,6 +216,7 @@ export function PracticeSession({
       if (state.status === "answering" && question && choice >= 1) {
         if (choice <= question.choices.length) void choose(choice);
       } else if (state.status === "revealed" && (event.key === "Enter" || event.key === " ")) {
+        if (target?.closest("button:not(:disabled), a[href], summary, [role='button']")) return;
         event.preventDefault();
         next();
       } else if (event.key === "ArrowLeft") {
@@ -237,6 +242,7 @@ export function PracticeSession({
         setQuestions(initialQuestions);
       }
       setGridOpen(false);
+      setSessionGeneration((generation) => generation + 1);
       dispatch({ type: "restart" });
     },
     [state.results, questions, initialQuestions],
@@ -281,6 +287,8 @@ export function PracticeSession({
   const questionLanguage = exam.questionLanguage;
   const hidden = state.status !== "revealed" && hidesTextBeforeAnswer(question);
   const blankMarker = toeicBlankMarker(question);
+  const revealed = state.status === "revealed" ? state.result : null;
+  const shownChoices = revealed?.choices ?? question.choices;
   const questionTypeLabel = question.questionType === undefined ? null : parseQuestionType(question.questionType);
 
   const choiceState = (number: number): ChoiceState => {
@@ -445,7 +453,7 @@ export function PracticeSession({
         </div>
       )}
 
-      <div key={question.id} className="flex animate-rise flex-col gap-5">
+      <div key={`${sessionGeneration}:${question.id}`} className="flex animate-rise flex-col gap-5">
         <div className="flex items-center justify-between gap-2 text-xs font-bold text-[var(--text-muted)]">
           <div className="flex items-center gap-2">
             <OriginChip questionId={question.id} />
@@ -476,7 +484,16 @@ export function PracticeSession({
             {isFlagged ? t("flagged") : t("flag")}
           </button>
         </div>
-        {question.passage && (
+        {question.imageId && (
+          <SceneImage
+            key={`${sessionGeneration}:${question.id}`}
+            imageId={question.imageId}
+            questionId={question.id}
+            scene={question.passage ?? revealed?.scene ?? null}
+            lang={questionLanguage}
+          />
+        )}
+        {question.passage && !question.imageId && (
           <details open className="card group p-4">
             <summary className="cursor-pointer list-none text-sm font-semibold text-[var(--text-muted)]">{t("passage")}</summary>
             <span lang={questionLanguage} className={`mt-3 block leading-loose ${largeText ? "text-xl" : "text-lg"}`}>
@@ -504,7 +521,7 @@ export function PracticeSession({
           />
         )}
         <div className="flex flex-col gap-3">
-          {question.choices.map((choice, index) => {
+          {shownChoices.map((choice, index) => {
             const number = index + 1;
             const choiceStateValue = choiceState(number);
             return (

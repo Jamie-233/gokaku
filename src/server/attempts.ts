@@ -3,6 +3,7 @@ import { createServiceClient } from "./admin";
 import { hasAccess } from "./access";
 import { contentScope } from "@/domain/access";
 import { isFreeExam, parseExamId, type ExamId } from "@/domain/exams";
+import { preAnswerImage, withheldChoices } from "@/content/localImages";
 
 export type AttemptRow = {
   question_id: string;
@@ -27,6 +28,7 @@ export type CloudMistakeItem = {
   choices: string[];
   passage: string | null;
   audioId: string | null;
+  imageId: string | null;
   misses: number;
   lastAnsweredAt: string;
 };
@@ -135,7 +137,7 @@ export async function mergeLocalAttempts(userId: string, entries: readonly Local
   return error ? { synced: 0, ok: false } : { synced: toInsert.length, ok: true };
 }
 
-type DbQuestionRow = {
+export type DbQuestionRow = {
   id: string;
   exam: string;
   level: string;
@@ -145,15 +147,40 @@ type DbQuestionRow = {
   stem: string | null;
   choices: string[];
   audio_id: string | null;
+  image_id: string | null;
   is_free: boolean;
   is_active: boolean;
 };
 
-type DbPassageRow = {
+export type DbPassageRow = {
   id: string;
   body: string | null;
   audio_id: string | null;
 };
+
+export function cloudMistakeItem(
+  question: DbQuestionRow,
+  exam: ExamId,
+  passage: DbPassageRow | undefined,
+  summary: CloudMistakeSummary,
+): CloudMistakeItem {
+  const audioId = question.audio_id ?? passage?.audio_id ?? null;
+  const image = preAnswerImage({ questionType: question.question_type, audioId, imageId: question.image_id });
+  return {
+    questionId: question.id,
+    exam,
+    level: question.level,
+    section: question.section,
+    questionType: question.question_type,
+    stem: question.stem ?? "",
+    choices: image.withholdChoices ? withheldChoices(question.choices) : question.choices,
+    passage: image.withholdScene ? null : (passage?.body ?? null),
+    audioId,
+    imageId: image.imageId,
+    misses: summary.misses,
+    lastAnsweredAt: summary.lastAnsweredAt,
+  };
+}
 
 export async function loadCloudMistakes(userId: string, examFilter?: ExamId): Promise<CloudMistakeItem[] | null> {
   const service = createServiceClient();
@@ -179,7 +206,7 @@ export async function loadCloudMistakes(userId: string, examFilter?: ExamId): Pr
   const questionIds = summaries.map((item) => item.questionId);
   let questionQuery = service
     .from("questions")
-    .select("id, exam, level, section, question_type, group_id, stem, choices, audio_id, is_free, is_active")
+    .select("id, exam, level, section, question_type, group_id, stem, choices, audio_id, image_id, is_free, is_active")
     .in("id", questionIds)
     .eq("is_active", true);
   if (examFilter) questionQuery = questionQuery.eq("exam", examFilter);
@@ -214,19 +241,7 @@ export async function loadCloudMistakes(userId: string, examFilter?: ExamId): Pr
       if (!allowed) continue;
     }
     const passage = question.group_id ? passages.get(question.group_id) : undefined;
-    items.push({
-      questionId: question.id,
-      exam,
-      level: question.level,
-      section: question.section,
-      questionType: question.question_type,
-      stem: question.stem ?? "",
-      choices: question.choices,
-      passage: passage?.body ?? null,
-      audioId: question.audio_id ?? passage?.audio_id ?? null,
-      misses: summary.misses,
-      lastAnsweredAt: summary.lastAnsweredAt,
-    });
+    items.push(cloudMistakeItem(question, exam, passage, summary));
   }
   return items;
 }

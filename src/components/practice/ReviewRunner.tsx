@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { EmptyState } from "@/components/EmptyState";
+import { isLocalImageId } from "@/content/localImages";
 import type { AttemptSource } from "@/domain/attemptSource";
 import type { ExamId } from "@/domain/exams";
 import { Link } from "@/i18n/navigation";
@@ -62,6 +63,7 @@ export function ReviewRunner({ exam, cloudQuestions, filter = null, source = "mi
           choices: item.snapshot.choices,
           passage: item.snapshot.passage,
           audioId: null,
+          imageId: isLocalImageId(item.snapshot.imageId) ? item.snapshot.imageId : null,
           known: {
             answer: item.snapshot.answer,
             explanation: item.snapshot.explanation,
