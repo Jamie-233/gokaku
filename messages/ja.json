@@ -39,11 +39,7 @@
     "toeicMockDetail": "200 問 · 120 分"
   },
   "examPicker": {
-    "live": "公開中",
-    "soon": "近日公開",
-    "questionCount": "{count, number}問",
-    "switcherLabel": "試験を切り替え",
-    "preview": "プレビュー"
+    "questionCount": "{count, number}問"
   },
   "stages": {
     "beginner": "初級",
