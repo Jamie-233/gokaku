@@ -488,6 +488,13 @@
     .wasure-drool,
     .wasure-zz,
     .wasure-mouth,
+    .wasure-hop,
+    .wasure-juggle,
+    .wasure-run,
+    .wasure-flee,
+    .wasure-kick,
+    .wasure-fly,
+    .wasure-breathe,
     .animate-wasure-idle,
     .animate-float {
       animation: none !important;
@@ -619,6 +626,146 @@
 
 .wasure-zz {
   animation: wasure-zz 2.4s ease-in-out infinite;
+}
+
+.wasure-hop,
+.wasure-juggle,
+.wasure-run,
+.wasure-flee,
+.wasure-kick,
+.wasure-fly,
+.wasure-breathe {
+  transform-box: fill-box;
+}
+
+.wasure-hop {
+  transform-origin: 50% 100%;
+  animation: wasure-hop 1.35s ease-in-out infinite;
+}
+
+.wasure-juggle {
+  transform-origin: 50% 50%;
+  animation: wasure-juggle 1.35s ease-in-out infinite;
+}
+
+.wasure-run {
+  transform-origin: 50% 100%;
+  animation: wasure-run 0.5s ease-in-out infinite;
+}
+
+.wasure-flee {
+  transform-origin: 50% 100%;
+  animation: wasure-flee 0.5s ease-in-out infinite;
+  animation-delay: -0.25s;
+}
+
+.wasure-kick {
+  transform-origin: 40% 100%;
+  animation: wasure-kick 2.4s ease-in-out infinite;
+}
+
+.wasure-fly {
+  transform-origin: 50% 50%;
+  animation: wasure-fly 2.4s ease-out infinite;
+}
+
+.wasure-breathe {
+  transform-origin: 50% 100%;
+  animation: wasure-breathe 3.2s ease-in-out infinite;
+}
+
+@keyframes wasure-hop {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  45% {
+    transform: translateY(0) scale(1.05, 0.95);
+  }
+  70% {
+    transform: translateY(-4%) scale(0.97, 1.03);
+  }
+}
+
+@keyframes wasure-juggle {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-8deg);
+  }
+  50% {
+    transform: translateY(-38%) rotate(10deg);
+  }
+}
+
+@keyframes wasure-run {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-5%) rotate(-2deg);
+  }
+}
+
+@keyframes wasure-flee {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(3deg);
+  }
+  50% {
+    transform: translate(4%, -10%) rotate(-4deg);
+  }
+}
+
+@keyframes wasure-kick {
+  0%,
+  30%,
+  100% {
+    transform: rotate(0deg);
+  }
+  38% {
+    transform: rotate(-6deg);
+  }
+  46% {
+    transform: rotate(4deg);
+  }
+  56% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes wasure-fly {
+  0%,
+  42% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  78% {
+    opacity: 1;
+    transform: translate(70%, -230%) rotate(220deg);
+  }
+  84% {
+    opacity: 0;
+    transform: translate(90%, -280%) rotate(260deg);
+  }
+  92% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg);
+  }
+}
+
+@keyframes wasure-breathe {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.03, 0.96);
+  }
 }
 
 @keyframes omikuji-backdrop {
