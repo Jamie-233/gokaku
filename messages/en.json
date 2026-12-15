@@ -32,7 +32,7 @@
   },
   "home": {
     "title": "Practice every day, <mark>pass your exam</mark>",
-    "description": "Original practice questions and mock exams with an explanation after every answer, in English, Japanese, Chinese and Vietnamese. Free to start, made for your phone.",
+    "description": "Practice by topic or take a mock exam. Review your answers in English, Japanese, Chinese or Vietnamese. Start free on your phone.",
     "examsLabel": "Exams",
     "chooseExam": "Choose your exam",
     "continueBadge": "Continue",
@@ -171,7 +171,7 @@
       "verbal_expression": "Expressions",
       "quick_response": "Quick response",
       "integrated_listening": "Integrated",
-      "toeic_photographs": "Part 1 Photographs",
+      "toeic_photographs": "Part 1 · Written scenes",
       "toeic_question_response": "Part 2 Question-Response",
       "toeic_conversations": "Part 3 Conversations",
       "toeic_talks": "Part 4 Talks",
@@ -324,7 +324,7 @@
   "seo": {
     "home": {
       "title": "gokaku.me · JLPT & TOEIC Practice Tests Online, Free to Start",
-      "description": "Original JLPT N5–N1 and TOEIC L&R practice questions and mock exams with instant explanations. Free to start and works on your phone. IT Passport and Eiken are coming later.",
+      "description": "Practice JLPT N5–N1 and TOEIC L&R by topic, take mock exams and review mistakes. Start free on your phone.",
       "organization": "Gokaku (gokaku.me) — JLPT and TOEIC practice with explanations, free to start"
     },
     "jlpt": {
@@ -369,7 +369,7 @@
     },
     "toeic": {
       "title": "TOEIC L&R Practice Questions & Mock Exam · gokaku.me",
-      "description": "Free TOEIC Listening & Reading practice by Part (Parts 1–7) and a full 200-question mock exam with explanations and multi-accent audio."
+      "description": "Practice TOEIC Listening and Reading Parts 1–7 with audio, explanations and a 200-question mock exam. Part 1 uses written scenes instead of photos."
     }
   },
   "admin": {
@@ -1165,7 +1165,8 @@
       "signInNote": "Sign in to get {total} free timed exam run per level.",
       "signInCta": "Sign in for exam mode",
       "usedUpNote": "You've used your {total} free exam run for this level. Study mode stays free, or unlock unlimited exam runs.",
-      "unlockCta": "Unlock unlimited exam mode"
+      "unlockCta": "Unlock unlimited exam mode",
+      "signInUnlimited": "Sign in for unlimited timed attempts while this exam is free."
     },
     "elapsed": "Elapsed time",
     "partTimeLeft": "Time left in this part",
@@ -1204,7 +1205,7 @@
     "blindHint": "Listen to the audio, then choose an answer. The text appears in the review after you submit.",
     "toeic": {
       "title": "TOEIC L&R Mock Test {id}",
-      "chooseBody": "Both modes use the same questions and show your accuracy by section and by Part.",
+      "chooseBody": "Both modes use the same questions and show your accuracy by section and by Part. In Part 1, both practice and the mock exam use written scenes instead of the photos used on the official test.",
       "examSummary": "Official TOEIC timing, and each recording plays once.",
       "lockedBody": "Mock test 01 is free. Unlock this mock test and unlimited timed runs with a TOEIC pass.",
       "freeLeft": "{remaining} of {total} free TOEIC exam run left.",
@@ -1397,7 +1398,7 @@
     "title": "TOEIC L&R practice",
     "intro": "Original business-English questions organised by Part, with explanations in English, Japanese, Chinese and Vietnamese.",
     "preview": "Preview: TOEIC practice is still being prepared, so questions and features may change.",
-    "format": "The official test has 200 questions: Listening about 45 minutes, Reading 75 minutes.",
+    "format": "The official test has 200 questions: Listening about 45 minutes, Reading 75 minutes. In Part 1, both practice and the mock exam use written scenes instead of the photos used on the official test.",
     "listeningTitle": "Listening · Part 1–4",
     "readingTitle": "Reading · Part 5–7",
     "officialCount": "{count} in the test",
@@ -1407,8 +1408,8 @@
     "trademark": "TOEIC is a registered trademark of ETS. This site is not endorsed or approved by ETS.",
     "parts": {
       "1": {
-        "name": "Part 1 · Photographs",
-        "description": "Pick the statement that best describes a photo"
+        "name": "Part 1 · Written scenes",
+        "description": "Read the scene and choose the spoken statement that best matches it."
       },
       "2": {
         "name": "Part 2 · Question-Response",

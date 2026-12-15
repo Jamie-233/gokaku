@@ -20,7 +20,7 @@ export type MockViewer =
 export type ExamModeAccess =
   | { kind: "unlimited" }
   | { kind: "free"; remaining: number; total: number }
-  | { kind: "signIn"; total: number }
+  | { kind: "signIn"; total: number | null }
   | { kind: "usedUp"; total: number }
   | { kind: "locked" };
 
@@ -38,7 +38,7 @@ export function mockAccess(mockId: string, viewer: MockViewer): MockAccess {
   const total = FREE_EXAM_SESSIONS_PER_LEVEL;
   if (parsed && isFreeExam(parsed.exam)) {
     return viewer.kind === "guest"
-      ? { study: true, exam: { kind: "signIn", total }, breakdown: true }
+      ? { study: true, exam: { kind: "signIn", total: null }, breakdown: true }
       : { study: true, exam: { kind: "unlimited" }, breakdown: true };
   }
   if (!isFreeMock(mockId)) return LOCKED;

@@ -32,7 +32,7 @@
   },
   "home": {
     "title": "Luyện mỗi ngày, <mark>đỗ kỳ thi của bạn</mark>",
-    "description": "Câu hỏi luyện tập và đề thi thử tự biên soạn, có giải thích sau mỗi câu bằng tiếng Việt, Anh, Nhật và Trung. Bắt đầu miễn phí ngay trên điện thoại.",
+    "description": "Luyện theo dạng câu hỏi hoặc làm đề thi thử. Xem lại câu trả lời bằng tiếng Việt, Anh, Nhật hoặc Trung. Bắt đầu miễn phí trên điện thoại.",
     "examsLabel": "Kỳ thi",
     "chooseExam": "Chọn kỳ thi bạn đang ôn luyện",
     "continueBadge": "Tiếp tục",
@@ -171,7 +171,7 @@
       "verbal_expression": "Biểu đạt",
       "quick_response": "Phản xạ nhanh",
       "integrated_listening": "Nghe tổng hợp",
-      "toeic_photographs": "Part 1 Mô tả tranh",
+      "toeic_photographs": "Part 1 · Bối cảnh bằng chữ",
       "toeic_question_response": "Part 2 Hỏi – đáp",
       "toeic_conversations": "Part 3 Hội thoại ngắn",
       "toeic_talks": "Part 4 Bài nói ngắn",
@@ -324,7 +324,7 @@
   "seo": {
     "home": {
       "title": "gokaku.me · Luyện thi JLPT N5–N1 và TOEIC online, bắt đầu miễn phí",
-      "description": "Đề thi thử JLPT N1–N5 và TOEIC L&R online: luyện theo từng phần, có đáp án và giải thích tiếng Việt ngay sau khi làm, bắt đầu miễn phí. IT Passport, Eiken sẽ ra mắt sau.",
+      "description": "Luyện thi JLPT N1–N5 và TOEIC L&R theo từng phần, làm đề thi thử và ôn lại câu sai. Bắt đầu miễn phí trên điện thoại.",
       "organization": "Gokaku (gokaku.me) — Luyện đề JLPT và TOEIC có giải thích, bắt đầu miễn phí"
     },
     "jlpt": {
@@ -369,7 +369,7 @@
     },
     "toeic": {
       "title": "Luyện thi TOEIC L&R & Đề thi thử (Part 1–7) · gokaku.me",
-      "description": "Luyện tập TOEIC Listening & Reading theo từng Part 1–7 và đề thi thử 200 câu kèm giải thích và audio nhiều giọng Anh."
+      "description": "Luyện TOEIC L&R Part 1–7 với âm thanh, lời giải và đề thi thử 200 câu. Part 1 dùng mô tả bằng chữ thay cho ảnh."
     }
   },
   "admin": {
@@ -1165,7 +1165,8 @@
       "signInNote": "Đăng nhập để nhận {total} lượt thi thật bấm giờ miễn phí mỗi cấp độ.",
       "signInCta": "Đăng nhập để thi thật",
       "usedUpNote": "Bạn đã dùng hết {total} lượt thi thật miễn phí cho cấp độ này. Chế độ học vẫn miễn phí, hoặc mở khóa không giới hạn.",
-      "unlockCta": "Mở khóa thi thật không giới hạn"
+      "unlockCta": "Mở khóa thi thật không giới hạn",
+      "signInUnlimited": "Đăng nhập để thi thử có tính giờ không giới hạn số lần trong thời gian miễn phí."
     },
     "elapsed": "Thời gian đã làm",
     "partTimeLeft": "Thời gian còn lại của phần này",
@@ -1204,7 +1205,7 @@
     "blindHint": "Hãy nghe âm thanh rồi chọn đáp án. Nội dung tiếng Anh sẽ hiện trong phần xem lại sau khi nộp bài.",
     "toeic": {
       "title": "Đề thi thử TOEIC L&R {id}",
-      "chooseBody": "Cả hai chế độ dùng cùng bộ câu hỏi và hiển thị tỉ lệ đúng theo phần thi và theo Part.",
+      "chooseBody": "Cả hai chế độ dùng cùng bộ câu hỏi và hiển thị tỉ lệ đúng theo phần thi và theo Part. Ở Part 1, đề thi chính thức dùng ảnh, còn bài luyện tập và đề thi thử trên trang này dùng đoạn văn mô tả bối cảnh.",
       "examSummary": "Thời gian như bài thi chính thức, mỗi đoạn âm thanh chỉ phát một lần.",
       "lockedBody": "Đề thi thử 01 miễn phí. Mở khóa đề này và chế độ thi thật không giới hạn với gói TOEIC.",
       "freeLeft": "Còn {remaining}/{total} lượt thi thật TOEIC miễn phí.",
@@ -1397,7 +1398,7 @@
     "title": "Luyện thi TOEIC L&R",
     "intro": "Luyện câu hỏi tiếng Anh thương mại tự biên soạn theo từng Part, có giải thích bằng tiếng Việt, tiếng Anh, tiếng Nhật và tiếng Trung.",
     "preview": "Bản xem trước: phần luyện TOEIC vẫn đang được chuẩn bị nên câu hỏi và tính năng có thể thay đổi.",
-    "format": "Bài thi chính thức có 200 câu: phần Nghe khoảng 45 phút, phần Đọc 75 phút.",
+    "format": "Bài thi chính thức có 200 câu: phần Nghe khoảng 45 phút, phần Đọc 75 phút. Ở Part 1, đề thi chính thức dùng ảnh, còn bài luyện tập và đề thi thử trên trang này dùng đoạn văn mô tả bối cảnh.",
     "listeningTitle": "Nghe · Part 1–4",
     "readingTitle": "Đọc · Part 5–7",
     "officialCount": "{count} câu trong bài thi",
@@ -1407,8 +1408,8 @@
     "trademark": "TOEIC là nhãn hiệu đã đăng ký của ETS. Trang web này không được ETS bảo trợ hay chấp thuận.",
     "parts": {
       "1": {
-        "name": "Part 1 · Mô tả tranh",
-        "description": "Chọn câu mô tả đúng nhất bức ảnh"
+        "name": "Part 1 · Bối cảnh bằng chữ",
+        "description": "Đọc mô tả bối cảnh, nghe và chọn câu phù hợp nhất."
       },
       "2": {
         "name": "Part 2 · Hỏi – đáp",

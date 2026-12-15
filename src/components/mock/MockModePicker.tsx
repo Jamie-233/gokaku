@@ -85,7 +85,9 @@ export function MockModePicker({ target, title, parts, examAccess, busy, error, 
               )}
               {mode === "exam" && examAccess.kind === "signIn" && (
                 <p className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)]">
-                  {t(toeic ? "toeic.signInNote" : "examAccess.signInNote", { total: examAccess.total })}
+                  {examAccess.total === null
+                    ? t("examAccess.signInUnlimited")
+                    : t(toeic ? "toeic.signInNote" : "examAccess.signInNote", { total: examAccess.total })}
                 </p>
               )}
               {mode === "exam" && examAccess.kind === "usedUp" && (

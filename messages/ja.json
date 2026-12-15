@@ -32,7 +32,7 @@
   },
   "home": {
     "title": "毎日の演習で、<mark>試験に合格</mark>しよう",
-    "description": "オリジナルの練習問題と模擬試験。1問ごとに日本語・英語・中国語・ベトナム語の解説つき。スマホで無料から始められます。",
+    "description": "分野別の練習と模擬試験にスマホで無料から取り組めます。解答後の振り返りは日本語・英語・中国語・ベトナム語に対応しています。",
     "examsLabel": "試験",
     "chooseExam": "受験する資格を選ぶ",
     "continueBadge": "続きから",
@@ -171,7 +171,7 @@
       "verbal_expression": "発話表現",
       "quick_response": "即時応答",
       "integrated_listening": "統合理解",
-      "toeic_photographs": "Part 1 写真描写問題",
+      "toeic_photographs": "Part 1 · 場面説明（英文）",
       "toeic_question_response": "Part 2 応答問題",
       "toeic_conversations": "Part 3 会話問題",
       "toeic_talks": "Part 4 説明文問題",
@@ -324,7 +324,7 @@
   "seo": {
     "home": {
       "title": "gokaku.me · TOEIC・JLPT オンライン問題演習・解説付き",
-      "description": "TOEIC L&R と JLPT N1–N5 のオリジナル練習問題・模擬試験。解答直後に解説を表示。スマホ対応で無料から始められます。ITパスポート・英検は近日公開予定です。",
+      "description": "TOEIC L&R と JLPT N1〜N5 の分野別練習・模擬試験・間違えた問題の復習に、スマホで無料から取り組めます。",
       "organization": "Gokaku（gokaku.me）— 解説付きの TOEIC・JLPT 問題演習サイト（無料問題あり）"
     },
     "jlpt": {
@@ -369,7 +369,7 @@
     },
     "toeic": {
       "title": "TOEIC L&R 練習問題・模擬試験（Part 1〜7） · gokaku.me",
-      "description": "TOEIC Listening & Reading の Part 1〜7 練習問題と 200 問の本番形式模擬試験を解説・英語音声付きで無料演習。"
+      "description": "TOEIC L&R の Part 1〜7 を音声と解説付きで練習。200 問の模擬試験も収録。Part 1 は写真の代わりに場面説明の英文を使用します。"
     }
   },
   "admin": {
@@ -1165,7 +1165,8 @@
       "signInNote": "ログインすると各レベル {total} 回まで無料で実戦モードを試せます。",
       "signInCta": "ログインして実戦モードへ",
       "usedUpNote": "このレベルの無料実戦モード（{total} 回）は使用済みです。学習モードは引き続き無料で利用できます。",
-      "unlockCta": "実戦モードを無制限で解放"
+      "unlockCta": "実戦モードを無制限で解放",
+      "signInUnlimited": "無料公開中は、ログインすると本番モードを何度でも利用できます。"
     },
     "elapsed": "経過時間",
     "partTimeLeft": "この科目の残り時間",
@@ -1204,7 +1205,7 @@
     "blindHint": "音声を聞いて答えを選んでください。英文は提出後の解答確認で表示されます。",
     "toeic": {
       "title": "TOEIC L&R 模擬試験 {id}",
-      "chooseBody": "どちらのモードも同じ問題で、セクション別と Part 別の正答率を表示します。",
+      "chooseBody": "どちらのモードも同じ問題で、セクション別と Part 別の正答率を表示します。 Part 1 は練習・模擬試験ともに、本試験の写真の代わりに場面を説明する英文を使います。",
       "examSummary": "公開テストと同じ制限時間で、音声は 1 回だけ流れます。",
       "lockedBody": "模擬試験 01 は無料です。TOEIC パスでこの模擬試験と本番モードの無制限受験が利用できます。",
       "freeLeft": "TOEIC の無料本番モードは残り {remaining} / {total} 回です。",
@@ -1397,7 +1398,7 @@
     "title": "TOEIC L&R 練習問題",
     "intro": "ビジネス英語のオリジナル問題を Part 別に練習できます。解説は日本語・英語・中国語・ベトナム語に対応しています。",
     "preview": "プレビュー版：TOEIC の練習問題は準備中のため、問題や機能は変更されることがあります。",
-    "format": "公開テストは全 200 問。リスニング約 45 分、リーディング 75 分です。",
+    "format": "公開テストは全 200 問。リスニング約 45 分、リーディング 75 分です。 Part 1 は練習・模擬試験ともに、本試験の写真の代わりに場面を説明する英文を使います。",
     "listeningTitle": "リスニング · Part 1〜4",
     "readingTitle": "リーディング · Part 5〜7",
     "officialCount": "本番 {count} 問",
@@ -1407,8 +1408,8 @@
     "trademark": "TOEIC は ETS の登録商標です。このサイトは ETS の検定を受けたり、その承認を得たりしたものではありません。",
     "parts": {
       "1": {
-        "name": "Part 1 · 写真描写問題",
-        "description": "写真を最もよく描写している英文を選ぶ"
+        "name": "Part 1 · 場面説明（英文）",
+        "description": "場面の説明を読み、内容に最も合う英文を音声から選びます。"
       },
       "2": {
         "name": "Part 2 · 応答問題",
