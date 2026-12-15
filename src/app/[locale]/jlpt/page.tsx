@@ -1,11 +1,16 @@
-import { BookMarked, CalendarDays, ChevronRight, Scale } from "lucide-react";
+import { BookMarked, CalendarDays, ChevronLeft, ChevronRight, Scale } from "lucide-react";
 import { pageMetadata } from "@/seo/metadata";
 import type { Metadata } from "next";
+import Image from "next/image";
 import { getTranslations } from "next-intl/server";
+import { DailyCard } from "@/components/DailyCard";
+import { EXAM_ICONS } from "@/components/exams/examIcons";
+import { ExamWorkspaceBar } from "@/components/exams/ExamWorkspaceBar";
 import { LevelCard } from "@/components/LevelCard";
 import { LEVELS } from "@/domain/jlpt";
 import { resolveLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
+import { countAllQuestions } from "@/server/practiceContent";
 
 export async function generateMetadata({
   params,
@@ -24,19 +29,42 @@ export default async function JlptPage({
   params,
 }: PageProps<"/[locale]/jlpt">) {
   const locale = await resolveLocale(params);
-  const t = await getTranslations({ locale, namespace: "jlpt" });
-  const levelT = await getTranslations({ locale, namespace: "level" });
+  const [t, levelT, homeT, totals] = await Promise.all([
+    getTranslations({ locale, namespace: "jlpt" }),
+    getTranslations({ locale, namespace: "level" }),
+    getTranslations({ locale, namespace: "home" }),
+    countAllQuestions(),
+  ]);
 
   return (
     <div className="flex flex-col gap-6">
-      <header>
-        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-          {t("title")}
-        </h1>
-        <p className="mt-1 text-[var(--text-secondary)]">
-          {t("description")}
-        </p>
+      <header className="flex items-center gap-4">
+        <Link
+          href="/"
+          aria-label={homeT("switchExam")}
+          title={homeT("switchExam")}
+          className="pressable grid size-10 shrink-0 place-items-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:bg-[var(--surface-subtle)]"
+        >
+          <ChevronLeft className="size-5" aria-hidden />
+        </Link>
+        <Image
+          src={EXAM_ICONS.jlpt}
+          alt=""
+          aria-hidden
+          unoptimized
+          className="size-14 shrink-0 rounded-2xl border-2 border-[var(--border-strong)] sm:size-16"
+        />
+        <div className="min-w-0 flex-1">
+          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+            {t("title")}
+          </h1>
+          <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
+            {t("description")}
+          </p>
+        </div>
       </header>
+      <ExamWorkspaceBar exam="jlpt" locale={locale} />
+      <DailyCard exam="jlpt" totals={totals} />
       <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0">
         {LEVELS.map((level, index) => (
           <LevelCard key={level} level={level} index={index} />

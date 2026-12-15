@@ -4,6 +4,7 @@ import {
   answeredToday,
   dayStreak,
   dueReviews,
+  dueReviewsForExam,
   emptyProgress,
   jstDay,
   parseProgress,
@@ -55,6 +56,13 @@ describe("review queue", () => {
 
   it("leaves questions answered correctly the first time out of the queue", () => {
     expect(recordAnswer(emptyProgress, answer("q", true), start).reviews).toEqual({});
+  });
+
+  it("filters due reviews by exam", () => {
+    let progress = recordAnswer(emptyProgress, answer("N3-VOC-0001", false), start);
+    progress = recordAnswer(progress, { ...answer("TOEIC-LIS-0001", false), level: "all", section: "LIS" }, start);
+    expect(dueReviewsForExam(progress, "jlpt", start + 4 * HOUR).map((item) => item.questionId)).toEqual(["N3-VOC-0001"]);
+    expect(dueReviewsForExam(progress, "toeic", start + 4 * HOUR).map((item) => item.questionId)).toEqual(["TOEIC-LIS-0001"]);
   });
 });
 

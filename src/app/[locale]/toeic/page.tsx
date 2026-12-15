@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, FlaskConical, Sparkles, Timer } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { DailyCard } from "@/components/DailyCard";
 import { EXAM_ICONS } from "@/components/exams/examIcons";
+import { ExamWorkspaceBar } from "@/components/exams/ExamWorkspaceBar";
 import { SECTION_ICONS, SECTION_TINTS } from "@/components/SectionIcon";
 import { EXAMS } from "@/domain/exams";
 import { TOEIC_PART_NUMBERS, TOEIC_PARTS, toeicPartCount, toeicPartSlug, type ToeicPartNumber } from "@/domain/toeic";
@@ -23,9 +25,13 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/toeic">)
 
 export default async function ToeicPage({ params }: PageProps<"/[locale]/toeic">) {
   const locale = await resolveLocale(params);
-  const t = await getTranslations({ locale, namespace: "toeic" });
-  const levelT = await getTranslations({ locale, namespace: "level" });
-  const [counts, mocks] = await Promise.all([countQuestionTypes(TOEIC.id, "all"), listMocks({ exam: "toeic", level: "all" })]);
+  const [t, levelT, homeT, counts, mocks] = await Promise.all([
+    getTranslations({ locale, namespace: "toeic" }),
+    getTranslations({ locale, namespace: "level" }),
+    getTranslations({ locale, namespace: "home" }),
+    countQuestionTypes(TOEIC.id, "all"),
+    listMocks({ exam: "toeic", level: "all" }),
+  ]);
   const groups = (["LIS", "REA"] as const).map((section) => ({
     section,
     title: section === "LIS" ? t("listeningTitle") : t("readingTitle"),
@@ -37,13 +43,13 @@ export default async function ToeicPage({ params }: PageProps<"/[locale]/toeic">
       <header className="flex items-center gap-4">
         <Link
           href="/"
-          aria-label={t("back")}
-          title={t("back")}
+          aria-label={homeT("switchExam")}
+          title={homeT("switchExam")}
           className="pressable grid size-10 shrink-0 place-items-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:bg-[var(--surface-subtle)]"
         >
           <ChevronLeft className="size-5" aria-hidden />
         </Link>
-        <Image src={EXAM_ICONS.toeic} alt="" aria-hidden unoptimized className="size-16 shrink-0 rounded-2xl" />
+        <Image src={EXAM_ICONS.toeic} alt="" aria-hidden unoptimized className="size-14 shrink-0 rounded-2xl border-2 border-[var(--border-strong)] sm:size-16" />
         <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t("title")}</h1>
       </header>
 
@@ -62,6 +68,9 @@ export default async function ToeicPage({ params }: PageProps<"/[locale]/toeic">
           </p>
         )
       )}
+
+      <ExamWorkspaceBar exam="toeic" locale={locale} />
+      <DailyCard exam="toeic" />
 
       <p className="text-sm text-[var(--text-secondary)]">{t("format")}</p>
 
