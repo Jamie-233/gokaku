@@ -1,5 +1,7 @@
 # gokaku.me 实施计划
 
+> 历史记录。当前工作看 [BACKLOG.md](BACKLOG.md)，产品与权限规则看 [AGENTS.md](../AGENTS.md)。旧计划不授予操作权限。
+
 ## 第一期范围
 
 1. 骨架：Next.js、next-intl（en / ja / zh / vi）、字体、CI。

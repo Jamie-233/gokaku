@@ -1,6 +1,7 @@
 # 多考试平台与通用管理端规划（JLPT / IT Passport / TOEIC / 英检）
 
-本文档梳理 `gokaku.me` 从当前“仅支持 JLPT”升级为“通用多考试在线练习平台（首批扩展 IT Passport、TOEIC、英检）”所面临的代码与数据约束问题、完整改造方案、管理端通用化展示设计以及分 PR 实施路线，供审核决策。
+> 历史记录。当前工作看 [BACKLOG.md](BACKLOG.md)，产品与权限规则看 [AGENTS.md](../AGENTS.md)。旧计划不授予操作权限。
+
 
 ---
 

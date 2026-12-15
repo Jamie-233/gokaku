@@ -1,4 +1,6 @@
 gokaku.me SEO → AEO → GEO 结构化交接摘要                
+
+> 历史记录。当前工作看 [BACKLOG.md](BACKLOG.md)，产品与权限规则看 [AGENTS.md](../AGENTS.md)。旧计划不授予操作权限。
     - **生成日期**：2026-12-07                                                            
     - **来源依据**：`AGENTS.md`、`.agents/rules/AGENTS.md`、`docs/PLAN.md`、仓库源码核验及
     2026-12-07 实时检索抽检                                                               

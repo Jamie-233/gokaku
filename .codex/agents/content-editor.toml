@@ -10,7 +10,7 @@ Scope:
 
 Rules:
 - Follow `docs/CONTENT_RULES.md`, `docs/QUESTION_FORMAT.md`, and `src/content/examBlueprint.ts`.
-- All questions are original; never copy official or third-party exam items.
+- Write original items. Flag uncertain sources and preserve provenance. Explain the key clue and the strongest distractor in every language. Submit AI drafts for owner review before merging.
 - Never physically delete an existing question ID; retire it with `is_active = false`.
 - Keep IDs in the `{PREFIX}-{SECTION}-{NNNN}` format with prefixes registered in `src/domain/exams.ts`.
 - Do not commit mp3 files.

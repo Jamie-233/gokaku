@@ -22,7 +22,7 @@ content/eiken/{3,pre2,pre2plus,2,pre1,1}/   rea.csv  lis.csv  wri.csv  passages.
 
 ID 格式见 `AGENTS.md`（例如 `ITPASS-STR-0001`、`TOEIC-REA-G001`、`toeic-01`）。
 
-`content/` 只放原创题（站长编写，或 Claude 起草并经站长审核）。开发用的示例题放在 `tests/fixtures/content/`，不会导入生产库。
+`content/` 只放原创题（站长编写，或 AI 起草并经站长审核）。开发用的示例题放在 `tests/fixtures/content/`，不会导入生产库。
 
 ## 题目（voc / gra / rea / lis.csv）
 
@@ -116,7 +116,7 @@ ID 格式见 `AGENTS.md`（例如 `ITPASS-STR-0001`、`TOEIC-REA-G001`、`toeic-
 | `itpassport_management` | マネジメント系 | IT Passport | MGT | 否 |
 | `itpassport_technology` | テクノロジ系 | IT Passport | TEC | 否 |
 
-TOEIC 的题型对应官方 Part 1–7，IT Passport 全部为四选一，按分野区分。英検各级的题型还没有登记，在登记之前英検的题目无法通过校验。官方结构和出处见 `docs/MULTI_EXAM_PLAN.md`。只有 JLPT 的模拟考试按官方题型构成校验题数和顺序。
+TOEIC 的题型对应官方 Part 1–7，IT Passport 全部为四选一，按分野区分。英検各级的题型还没有登记，在登记之前英検的题目无法通过校验。官方结构和出处见 `docs/MULTI_EXAM_PLAN.md`。模拟考试组卷目标见 `src/content/examBlueprint.ts`。
 
 ## 校验规则（`pnpm validate:content`）
 
