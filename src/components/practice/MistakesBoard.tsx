@@ -6,14 +6,24 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import { EmptyState } from "@/components/EmptyState";
 import { Markup } from "@/components/Markup";
-import { EXAMS, examOfQuestion } from "@/domain/exams";
-import { OriginChip } from "./OriginChip";
+import { EXAMS, examOfQuestion, type ExamId } from "@/domain/exams";
 import { Link } from "@/i18n/navigation";
-import { matchesType, mistakeTypes, mistakesHref, reviewHref, type MistakeType } from "@/practice/mistakeFilter";
+import { examHomeHref } from "@/practice/examContext";
+import {
+  filterEquals,
+  matchesMistakeFilter,
+  mistakeFilterKey,
+  mistakeFiltersForExam,
+  mistakesHref,
+  reviewHref,
+  type FilterableMistake,
+  type MistakeFilter,
+} from "@/practice/mistakeFilter";
 import { REVIEW_INTERVALS, dueReviews, type Progress } from "@/practice/progress";
 import { useNow, useProgress } from "@/practice/useLearner";
 import type { CloudMistakeItem } from "@/server/attempts";
 import { syncLocalProgress } from "@/server/practiceActions";
+import { OriginChip } from "./OriginChip";
 
 const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ["day", 86_400_000],
@@ -47,29 +57,46 @@ function buildSyncSignature(entries: readonly { questionId: string; correct: boo
     .join(",");
 }
 
-function TypeFilter({ items, active }: { items: readonly { level: string; section: string }[]; active: MistakeType | null }) {
+function TypeFilter({
+  exam,
+  items,
+  active,
+}: {
+  exam: ExamId;
+  items: readonly FilterableMistake[];
+  active: MistakeFilter | null;
+}) {
   const t = useTranslations("mistakes");
   const sections = useTranslations("sections");
-  const types = mistakeTypes(items);
-  if (types.length < 2 && active === null) return null;
+  const toeicT = useTranslations("toeic");
+  const filters = mistakeFiltersForExam(exam, items);
+  if (filters.length < 2 && active === null) return null;
   const chip = "pressable inline-flex shrink-0 items-center rounded-full px-3 py-1.5 text-xs font-bold";
   const idle = "border border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-secondary)]";
   const on = "bg-brand-500 text-white";
   return (
     <nav aria-label={t("filterLabel")} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
-      <Link href={mistakesHref(null)} aria-current={active === null ? "page" : undefined} className={`${chip} ${active === null ? on : idle}`}>
+      <Link
+        href={mistakesHref(exam, null)}
+        aria-current={active === null ? "page" : undefined}
+        className={`${chip} ${active === null ? on : idle}`}
+      >
         {t("filterAll")}
       </Link>
-      {types.map((type) => {
-        const selected = active !== null && matchesType(type, active);
+      {filters.map((filter) => {
+        const selected = filterEquals(filter, active);
+        const label =
+          filter.exam === "jlpt"
+            ? `${filter.level.toUpperCase()} · ${sections(`${filter.section}.name`)}`
+            : toeicT(`parts.${filter.part}.name`);
         return (
           <Link
-            key={`${type.level}:${type.section}`}
-            href={mistakesHref(type)}
+            key={mistakeFilterKey(filter)}
+            href={mistakesHref(exam, filter)}
             aria-current={selected ? "page" : undefined}
             className={`${chip} ${selected ? on : idle}`}
           >
-            {type.level.toUpperCase()} · {sections(`${type.section}.name`)}
+            {label}
           </Link>
         );
       })}
@@ -83,18 +110,22 @@ function FilteredEmpty() {
 }
 
 type MistakesBoardProps = {
+  exam: ExamId;
   cloudItems: CloudMistakeItem[] | null;
   userId: string | null;
-  type: MistakeType | null;
+  filter: MistakeFilter | null;
 };
 
-export function MistakesBoard({ cloudItems, userId, type }: MistakesBoardProps) {
+export function MistakesBoard({ exam, cloudItems, userId, filter }: MistakesBoardProps) {
   const t = useTranslations("mistakes");
+  const examsT = useTranslations("play.exams");
   const locale = useLocale();
   const router = useRouter();
   const [progress] = useProgress();
   const now = useNow();
   const syncingRef = useRef(false);
+  const examName = examsT(exam);
+  const startHref = examHomeHref(exam);
 
   useEffect(() => {
     if (!userId || cloudItems === null || syncingRef.current) return;
@@ -117,14 +148,15 @@ export function MistakesBoard({ cloudItems, userId, type }: MistakesBoardProps) 
   }, [userId, cloudItems, progress, router]);
 
   if (cloudItems !== null) {
-    if (cloudItems.length === 0) {
+    const examCloudItems = cloudItems.filter((item) => examOfQuestion(item.questionId) === exam);
+    if (examCloudItems.length === 0) {
       return (
         <EmptyState
           scene="all-correct"
           title={t("emptyTitle")}
           body={t("emptyBody")}
           action={
-            <Link href="/jlpt" className="pressable pop mt-2 inline-flex h-12 items-center gap-2 rounded-full bg-brand-500 px-6 font-semibold text-white">
+            <Link href={startHref} className="pressable pop mt-2 inline-flex h-12 items-center gap-2 rounded-full bg-brand-500 px-6 font-semibold text-white">
               {t("startPractice")}
               <ArrowRight className="size-5" aria-hidden />
             </Link>
@@ -133,10 +165,11 @@ export function MistakesBoard({ cloudItems, userId, type }: MistakesBoardProps) 
       );
     }
 
-    const shownCloud = cloudItems.filter((item) => matchesType(item, type));
+    const shownCloud = examCloudItems.filter((item) => matchesMistakeFilter(exam, item, filter));
     return (
       <div className="mx-auto flex max-w-2xl flex-col gap-6">
         <header>
+          <p className="text-xs font-extrabold tracking-wide text-brand-500">{examName}</p>
           <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t("title")}</h1>
           <p className="mt-1 text-[var(--text-secondary)]">{t("cloudDescription")}</p>
         </header>
@@ -144,29 +177,29 @@ export function MistakesBoard({ cloudItems, userId, type }: MistakesBoardProps) 
         <section className="relative overflow-hidden rounded-[var(--radius-card)] border-[length:var(--pop-border-width)] border-[var(--pop-border-color)] bg-gradient-to-br from-brand-500 to-amber-500 p-5 text-white shadow-[var(--pop-shadow)]">
           <div className="absolute -end-10 -top-10 size-40 rounded-full bg-white/10" aria-hidden />
           <p className="text-sm font-semibold text-white/85">{t("dueTitle")}</p>
-          <p className="mt-1 text-4xl font-extrabold tabular-nums">{t("cloudCount", { count: cloudItems.length })}</p>
+          <p className="mt-1 text-4xl font-extrabold tabular-nums">{t("cloudCount", { count: examCloudItems.length })}</p>
           <div className="relative mt-4 flex flex-wrap gap-2.5">
-            {type && shownCloud.length > 0 ? (
+            {filter && shownCloud.length > 0 ? (
               <>
                 <Link
-                  href={reviewHref(type)}
+                  href={reviewHref(exam, filter)}
                   className="pressable pop inline-flex h-12 items-center gap-2 rounded-full bg-[var(--surface-card)] px-5 font-bold text-[var(--text-primary)]"
                 >
                   {t("startFilteredReview", { count: shownCloud.length })}
                   <ArrowRight className="size-5" aria-hidden />
                 </Link>
-                {shownCloud.length < cloudItems.length && (
+                {shownCloud.length < examCloudItems.length && (
                   <Link
-                    href={reviewHref(null)}
+                    href={reviewHref(exam, null)}
                     className="pressable inline-flex h-12 items-center gap-2 rounded-full border border-white/40 bg-white/15 px-5 font-bold text-white hover:bg-white/25"
                   >
-                    {t("startAllReview", { count: cloudItems.length })}
+                    {t("startAllReview", { count: examCloudItems.length })}
                   </Link>
                 )}
               </>
             ) : (
               <Link
-                href={reviewHref(null)}
+                href={reviewHref(exam, null)}
                 className="pressable pop inline-flex h-12 items-center gap-2 rounded-full bg-[var(--surface-card)] px-6 font-bold text-[var(--text-primary)]"
               >
                 {t("startReview")}
@@ -176,23 +209,25 @@ export function MistakesBoard({ cloudItems, userId, type }: MistakesBoardProps) 
           </div>
         </section>
 
-        <TypeFilter items={cloudItems} active={type} />
+        <TypeFilter exam={exam} items={examCloudItems} active={filter} />
 
         {shownCloud.length === 0 && <FilteredEmpty />}
         <ul className="flex flex-col gap-3">
-          {shownCloud.map((item) => {
-            return (
-              <li key={item.questionId} className="card flex flex-col gap-3 p-4">
-                <div className="flex items-center gap-2 text-xs font-semibold">
-                  <OriginChip questionId={item.questionId} />
-                  <span className="ms-auto text-xs font-medium text-[var(--text-muted)]">
-                    {t("misses", { count: item.misses })}
-                  </span>
-                </div>
-                <Markup text={item.stem || item.choices[0] || item.questionId} lang={EXAMS[examOfQuestion(item.questionId)].questionLanguage} className="line-clamp-2 text-lg" />
-              </li>
-            );
-          })}
+          {shownCloud.map((item) => (
+            <li key={item.questionId} className="card flex flex-col gap-3 p-4">
+              <div className="flex items-center gap-2 text-xs font-semibold">
+                <OriginChip questionId={item.questionId} />
+                <span className="ms-auto text-xs font-medium text-[var(--text-muted)]">
+                  {t("misses", { count: item.misses })}
+                </span>
+              </div>
+              <Markup
+                text={item.stem || item.choices[0] || item.questionId}
+                lang={EXAMS[exam].questionLanguage}
+                className="line-clamp-2 text-lg"
+              />
+            </li>
+          ))}
         </ul>
 
         <p className="inline-flex items-center gap-2 text-xs text-[var(--text-muted)]">
@@ -205,10 +240,12 @@ export function MistakesBoard({ cloudItems, userId, type }: MistakesBoardProps) 
 
   if (now === null) return null;
 
-  const items = Object.values(progress.reviews).sort((a, b) => a.dueAt - b.dueAt);
-  const due = dueReviews(progress, now);
-  const dueFiltered = due.filter((item) => matchesType(item, type));
-  const shown = items.filter((item) => matchesType(item, type));
+  const items = Object.values(progress.reviews)
+    .filter((item) => examOfQuestion(item.questionId) === exam)
+    .sort((a, b) => a.dueAt - b.dueAt);
+  const due = dueReviews(progress, now).filter((item) => examOfQuestion(item.questionId) === exam);
+  const dueFiltered = due.filter((item) => matchesMistakeFilter(exam, item, filter));
+  const shown = items.filter((item) => matchesMistakeFilter(exam, item, filter));
 
   if (items.length === 0) {
     return (
@@ -217,7 +254,7 @@ export function MistakesBoard({ cloudItems, userId, type }: MistakesBoardProps) 
         title={t("emptyTitle")}
         body={t("emptyBody")}
         action={
-          <Link href="/jlpt" className="pressable pop mt-2 inline-flex h-12 items-center gap-2 rounded-full bg-brand-500 px-6 font-semibold text-white">
+          <Link href={startHref} className="pressable pop mt-2 inline-flex h-12 items-center gap-2 rounded-full bg-brand-500 px-6 font-semibold text-white">
             {t("startPractice")}
             <ArrowRight className="size-5" aria-hidden />
           </Link>
@@ -229,6 +266,7 @@ export function MistakesBoard({ cloudItems, userId, type }: MistakesBoardProps) 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6">
       <header>
+        <p className="text-xs font-extrabold tracking-wide text-brand-500">{examName}</p>
         <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t("title")}</h1>
         <p className="mt-1 text-[var(--text-secondary)]">{t("description")}</p>
       </header>
@@ -239,10 +277,10 @@ export function MistakesBoard({ cloudItems, userId, type }: MistakesBoardProps) 
         <p className="mt-1 text-4xl font-extrabold tabular-nums">{t("dueCount", { count: due.length })}</p>
         {due.length > 0 ? (
           <div className="relative mt-4 flex flex-wrap gap-2.5">
-            {type && dueFiltered.length > 0 ? (
+            {filter && dueFiltered.length > 0 ? (
               <>
                 <Link
-                  href={reviewHref(type)}
+                  href={reviewHref(exam, filter)}
                   className="pressable pop inline-flex h-12 items-center gap-2 rounded-full bg-[var(--surface-card)] px-5 font-bold text-[var(--text-primary)]"
                 >
                   {t("startFilteredReview", { count: dueFiltered.length })}
@@ -250,7 +288,7 @@ export function MistakesBoard({ cloudItems, userId, type }: MistakesBoardProps) 
                 </Link>
                 {dueFiltered.length < due.length && (
                   <Link
-                    href={reviewHref(null)}
+                    href={reviewHref(exam, null)}
                     className="pressable inline-flex h-12 items-center gap-2 rounded-full border border-white/40 bg-white/15 px-5 font-bold text-white hover:bg-white/25"
                   >
                     {t("startAllReview", { count: due.length })}
@@ -259,7 +297,7 @@ export function MistakesBoard({ cloudItems, userId, type }: MistakesBoardProps) 
               </>
             ) : (
               <Link
-                href={reviewHref(null)}
+                href={reviewHref(exam, null)}
                 className="pressable pop inline-flex h-12 items-center gap-2 rounded-full bg-[var(--surface-card)] px-6 font-bold text-[var(--text-primary)]"
               >
                 {t("startReview")}
@@ -272,33 +310,35 @@ export function MistakesBoard({ cloudItems, userId, type }: MistakesBoardProps) 
         )}
       </section>
 
-      <TypeFilter items={items} active={type} />
+      <TypeFilter exam={exam} items={items} active={filter} />
 
       {shown.length === 0 && <FilteredEmpty />}
       <ul className="flex flex-col gap-3">
-        {shown.map((item) => {
-          return (
-            <li key={item.questionId} className="card flex flex-col gap-3 p-4">
-              <div className="flex items-center gap-2 text-xs font-semibold">
-                <OriginChip questionId={item.questionId} />
-                <span className="ms-auto inline-flex items-center gap-1 text-[var(--text-muted)]">
-                  <CalendarClock className="size-3.5" aria-hidden />
-                  {item.dueAt <= now ? t("dueNow") : relativeTime(locale, item.dueAt, now)}
-                </span>
-              </div>
-              <Markup text={item.snapshot.stem || item.snapshot.choices[item.snapshot.answer - 1]} lang={EXAMS[examOfQuestion(item.questionId)].questionLanguage} className="line-clamp-2 text-lg" />
-              <div className="flex items-center gap-1.5" aria-label={t("stage", { stage: item.stage, total: REVIEW_INTERVALS.length })}>
-                {REVIEW_INTERVALS.map((_, index) => (
-                  <span
-                    key={index}
-                    className={`h-1.5 flex-1 rounded-full ${index < item.stage ? "bg-success-500" : "bg-[var(--surface-subtle)]"}`}
-                  />
-                ))}
-                <span className="ms-2 text-xs font-medium text-[var(--text-muted)]">{t("misses", { count: item.misses })}</span>
-              </div>
-            </li>
-          );
-        })}
+        {shown.map((item) => (
+          <li key={item.questionId} className="card flex flex-col gap-3 p-4">
+            <div className="flex items-center gap-2 text-xs font-semibold">
+              <OriginChip questionId={item.questionId} />
+              <span className="ms-auto inline-flex items-center gap-1 text-[var(--text-muted)]">
+                <CalendarClock className="size-3.5" aria-hidden />
+                {item.dueAt <= now ? t("dueNow") : relativeTime(locale, item.dueAt, now)}
+              </span>
+            </div>
+            <Markup
+              text={item.snapshot.stem || item.snapshot.choices[item.snapshot.answer - 1]}
+              lang={EXAMS[exam].questionLanguage}
+              className="line-clamp-2 text-lg"
+            />
+            <div className="flex items-center gap-1.5" aria-label={t("stage", { stage: item.stage, total: REVIEW_INTERVALS.length })}>
+              {REVIEW_INTERVALS.map((_, index) => (
+                <span
+                  key={index}
+                  className={`h-1.5 flex-1 rounded-full ${index < item.stage ? "bg-success-500" : "bg-[var(--surface-subtle)]"}`}
+                />
+              ))}
+              <span className="ms-2 text-xs font-medium text-[var(--text-muted)]">{t("misses", { count: item.misses })}</span>
+            </div>
+          </li>
+        ))}
       </ul>
 
       <p className="inline-flex items-center gap-2 text-xs text-[var(--text-muted)]">

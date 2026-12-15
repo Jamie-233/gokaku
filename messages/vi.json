@@ -240,7 +240,8 @@
     "filterLabel": "Lọc theo dạng câu hỏi",
     "filterEmpty": "Không có câu sai ở dạng này. Hãy chọn dạng khác hoặc xem tất cả.",
     "startFilteredReview": "Ôn riêng dạng này ({count})",
-    "startAllReview": "Ôn tất cả ({count})"
+    "startAllReview": "Ôn tất cả ({count})",
+    "chooseExam": "Chọn kỳ thi bạn muốn ôn lại câu sai."
   },
   "account": {
     "loginTitle": "Đăng nhập gokaku",

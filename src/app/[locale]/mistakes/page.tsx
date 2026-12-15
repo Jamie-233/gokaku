@@ -1,9 +1,9 @@
-import { PRIVATE_PAGE } from "@/seo/metadata";
+import { redirect } from "next/navigation";
+import { LegacyMistakesRedirect } from "@/components/mistakes/LegacyMistakesRedirect";
 import { resolveLocale } from "@/i18n/locale";
-import { MistakesBoard } from "@/components/practice/MistakesBoard";
-import { getSignedInUser } from "@/server/access";
-import { loadCloudMistakes } from "@/server/attempts";
-import { parseMistakeType } from "@/practice/mistakeFilter";
+import { mistakesHref, parseMistakeFilter } from "@/practice/mistakeFilter";
+import { PRIVATE_PAGE } from "@/seo/metadata";
+import { localizedPath } from "@/seo/site";
 
 export const metadata = PRIVATE_PAGE;
 
@@ -11,10 +11,14 @@ export default async function MistakesPage({
   params,
   searchParams,
 }: PageProps<"/[locale]/mistakes">) {
-  await resolveLocale(params);
-  const { level, section } = await searchParams;
-  const type = parseMistakeType(typeof level === "string" ? level : undefined, typeof section === "string" ? section : undefined);
-  const user = await getSignedInUser();
-  const cloudItems = user ? await loadCloudMistakes(user.id) : null;
-  return <MistakesBoard cloudItems={cloudItems} userId={user?.id ?? null} type={type} />;
+  const locale = await resolveLocale(params);
+  const query = await searchParams;
+  const level = typeof query.level === "string" ? query.level : undefined;
+  const section = typeof query.section === "string" ? query.section : undefined;
+  const part = typeof query.part === "string" ? query.part : undefined;
+  const jlptFilter = parseMistakeFilter("jlpt", { level, section });
+  if (jlptFilter) redirect(localizedPath(locale, mistakesHref("jlpt", jlptFilter)));
+  const toeicFilter = parseMistakeFilter("toeic", { part });
+  if (toeicFilter) redirect(localizedPath(locale, mistakesHref("toeic", toeicFilter)));
+  return <LegacyMistakesRedirect mode="board" />;
 }

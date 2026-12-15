@@ -240,7 +240,8 @@
     "filterLabel": "Filter by question type",
     "filterEmpty": "No mistakes of this type. Pick another type or view all.",
     "startFilteredReview": "Review this type ({count})",
-    "startAllReview": "Review all ({count})"
+    "startAllReview": "Review all ({count})",
+    "chooseExam": "Choose which exam's mistakes to review."
   },
   "account": {
     "loginTitle": "Sign in to gokaku",

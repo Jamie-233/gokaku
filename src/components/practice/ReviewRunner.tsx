@@ -4,27 +4,29 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { EmptyState } from "@/components/EmptyState";
 import type { AttemptSource } from "@/domain/attemptSource";
+import type { ExamId } from "@/domain/exams";
 import { Link } from "@/i18n/navigation";
-import { matchesType, mistakesHref, type MistakeType } from "@/practice/mistakeFilter";
+import { matchesMistakeFilter, mistakesHref, type MistakeFilter } from "@/practice/mistakeFilter";
 import { dueReviews } from "@/practice/progress";
 import { useNow, useProgress } from "@/practice/useLearner";
 import { PracticeSession } from "./PracticeSession";
 import type { SessionQuestion } from "./types";
 
 type ReviewRunnerProps = {
+  exam: ExamId;
   cloudQuestions: SessionQuestion[] | null;
-  type?: MistakeType | null;
+  filter?: MistakeFilter | null;
   source?: AttemptSource;
   aiFollowup?: boolean;
 };
 
-export function ReviewRunner({ cloudQuestions, type = null, source = "mistakes", aiFollowup = false }: ReviewRunnerProps) {
+export function ReviewRunner({ exam, cloudQuestions, filter = null, source = "mistakes", aiFollowup = false }: ReviewRunnerProps) {
   const t = useTranslations("mistakes");
   const [progress] = useProgress();
   const now = useNow();
   const locale = useLocale();
   const [frozen, setFrozen] = useState<SessionQuestion[] | null>(null);
-  const exitHref = mistakesHref(type);
+  const exitHref = mistakesHref(exam, filter);
 
   if (cloudQuestions !== null) {
     if (cloudQuestions.length === 0) {
@@ -49,12 +51,13 @@ export function ReviewRunner({ cloudQuestions, type = null, source = "mistakes",
   const due =
     frozen ??
     dueReviews(progress, now)
-      .filter((item) => matchesType(item, type))
+      .filter((item) => matchesMistakeFilter(exam, item, filter))
       .map(
         (item): SessionQuestion => ({
           id: item.questionId,
           level: item.level,
           section: item.section,
+          questionType: item.questionType ?? undefined,
           stem: item.snapshot.stem,
           choices: item.snapshot.choices,
           passage: item.snapshot.passage,
