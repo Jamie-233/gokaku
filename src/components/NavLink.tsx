@@ -1,9 +1,9 @@
 "use client";
 
-import { BookOpen, Crown, House, NotebookPen, UserRound } from "lucide-react";
+import { BarChart3, BookOpen, Crown, House, NotebookPen, UserRound } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 
-const NAV_ICONS = { home: House, levels: BookOpen, mistakes: NotebookPen, pricing: Crown, account: UserRound } as const;
+const NAV_ICONS = { home: House, levels: BookOpen, mistakes: NotebookPen, stats: BarChart3, pricing: Crown, account: UserRound } as const;
 
 type NavLinkProps = {
   href: string;

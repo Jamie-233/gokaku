@@ -5,8 +5,6 @@ import { createSupabaseServer, fetchEnabledProviders } from "@/auth/server";
 import { hasAdminRole } from "@/server/admin";
 import { listUserEntitlements } from "@/server/access";
 import { loadReminderSettings } from "@/server/reminderActions";
-import { loadPersonalStats } from "@/server/studyContent";
-import { loadWeakSpots } from "@/server/weakSpots";
 
 export const metadata = PRIVATE_PAGE;
 
@@ -44,10 +42,6 @@ export default async function AccountPage({
 }: PageProps<"/[locale]/account">) {
   await resolveLocale(params);
   const { login } = await searchParams;
-  const [auth, stats, weakSpots] = await Promise.all([
-    readAuthState(login === "failed"),
-    loadPersonalStats(),
-    loadWeakSpots(),
-  ]);
-  return <AccountPanel auth={auth} stats={stats} weakSpots={weakSpots} />;
+  const auth = await readAuthState(login === "failed");
+  return <AccountPanel auth={auth} />;
 }

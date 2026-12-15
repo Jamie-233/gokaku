@@ -9,7 +9,8 @@
     "levels": "Cấp độ",
     "mistakes": "Võ đường hồi sinh",
     "pricing": "Bảng giá",
-    "account": "Tài khoản"
+    "account": "Tài khoản",
+    "stats": "Thống kê"
   },
   "localeSwitcher": {
     "label": "Ngôn ngữ"
@@ -294,7 +295,9 @@
         "itpassport": "IT Passport",
         "eiken": "Eiken"
       }
-    }
+    },
+    "examsTitle": "Kỳ thi của bạn",
+    "examsSubtitle": "Mỗi kỳ thi có thống kê, điểm yếu và câu sai tách biệt."
   },
   "daily": {
     "goal": "Mục tiêu hôm nay",
@@ -1296,19 +1299,20 @@
   },
   "stats": {
     "title": "Thống kê học tập cá nhân",
-    "subtitle": "Tiến độ luyện tập câu hỏi, từ vựng, ngữ pháp và đề thi thử.",
+    "subtitle": "Tỉ lệ đúng, đề thi thử và tiến độ luyện tập của kỳ thi này.",
     "totalAttempts": "Câu đã làm",
     "accuracy": "Tỉ lệ đúng",
-    "vocabMastered": "Từ đã thuộc",
-    "grammarMastered": "Ngữ pháp đã thuộc",
-    "byLevelTitle": "Theo từng cấp độ JLPT",
+    "byLevelTitle": "Theo từng cấp độ",
+    "byPartTitle": "Theo từng Part",
     "recentMocksTitle": "Đề thi thử gần đây",
-    "empty": "Hãy bắt đầu làm bài hoặc đánh dấu từ vựng đã thuộc để xem thống kê tại đây.",
+    "empty": "Hãy bắt đầu luyện tập hoặc làm đề thi thử để xem thống kê tại đây.",
     "mockPass": "Dự kiến đỗ",
     "mockFail": "Chưa đạt",
+    "mockCorrect": "{correct} / {total} câu đúng",
     "viewResult": "Xem báo cáo",
     "localHint": "Đang hiển thị dữ liệu trình duyệt. Đăng nhập để đồng bộ thống kê trên mọi thiết bị.",
     "questionsDone": "{count} câu",
+    "accuracyShort": "Đúng {percent}%",
     "wordsDone": "{count} từ",
     "grammarDone": "{count} ngữ pháp",
     "last7Days": "7 ngày gần đây (JST)",

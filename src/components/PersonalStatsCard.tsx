@@ -1,16 +1,15 @@
 "use client";
 
-import { BarChart3, BookOpenCheck, CheckCircle2, CloudUpload, FileCheck2, Target } from "lucide-react";
+import { BarChart3, CheckCircle2, CloudUpload, Target } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { formatJstDate } from "@/billing/plans";
-import { LEVELS } from "@/domain/jlpt";
+import { parseContentId, type ExamId } from "@/domain/exams";
+import { buildLocalExamStats, type ExamPersonalStats } from "@/domain/personalStats";
 import { Link } from "@/i18n/navigation";
-import { jstDay } from "@/practice/progress";
-import { useNow, useProgress } from "@/practice/useLearner";
+import { useProgress } from "@/practice/useLearner";
 import { syncLocalStudyProgress } from "@/server/studyActions";
-import type { PersonalLearningStats } from "@/server/studyContent";
 import { useLocalStudyProgress } from "@/study/useStudyProgress";
 
 function DailyBars({ days, label }: { days: { day: string; count: number }[]; label: string }) {
@@ -45,20 +44,24 @@ function DailyBars({ days, label }: { days: { day: string; count: number }[]; la
   );
 }
 
-export function PersonalStatsCard({ cloudStats }: { cloudStats: PersonalLearningStats | null }) {
+export function PersonalStatsCard({ exam, cloudStats }: { exam: ExamId; cloudStats: ExamPersonalStats | null }) {
   const t = useTranslations("stats");
+  const toeicT = useTranslations("toeic");
   const locale = useLocale();
   const router = useRouter();
   const [learner] = useProgress();
-  const now = useNow(60_000);
   const localVocab = useLocalStudyProgress("vocab");
   const localGrammar = useLocalStudyProgress("grammar");
   const [syncing, startSync] = useTransition();
   const [synced, setSynced] = useState(false);
 
   const localPendingEntries = [
-    ...Object.entries(localVocab).map(([itemId, status]) => ({ itemType: "vocab" as const, itemId, status })),
-    ...Object.entries(localGrammar).map(([itemId, status]) => ({ itemType: "grammar" as const, itemId, status })),
+    ...Object.entries(localVocab)
+      .filter(([itemId]) => parseContentId(itemId)?.exam === exam)
+      .map(([itemId, status]) => ({ itemType: "vocab" as const, itemId, status })),
+    ...Object.entries(localGrammar)
+      .filter(([itemId]) => parseContentId(itemId)?.exam === exam)
+      .map(([itemId, status]) => ({ itemType: "grammar" as const, itemId, status })),
   ];
 
   const handleSyncLocal = () => {
@@ -78,21 +81,15 @@ export function PersonalStatsCard({ cloudStats }: { cloudStats: PersonalLearning
     });
   };
 
+  const breakdownTitle = exam === "toeic" ? t("byPartTitle") : t("byLevelTitle");
+
   if (!cloudStats) {
-    const answered = Object.values(learner.days).reduce((sum, count) => sum + count, 0);
-    const vocabMastered = Object.values(localVocab).filter((status) => status === "mastered").length;
-    const grammarMastered = Object.values(localGrammar).filter((status) => status === "mastered").length;
-    const hasLocal = answered > 0 || vocabMastered > 0 || grammarMastered > 0;
-    const localDaily = now
-      ? Array.from({ length: 7 }, (_, index) => {
-          const day = jstDay(now - (6 - index) * 86_400_000);
-          return { day, count: learner.days[day] ?? 0 };
-        })
-      : [];
+    const local = buildLocalExamStats(exam, Object.keys(learner.solved), Object.values(learner.reviews), localVocab, localGrammar);
+    const hasLocal = local.practiced > 0 || local.vocabMastered > 0 || local.grammarMastered > 0;
 
     return (
       <section className="card flex flex-col gap-4 p-5">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           <span className="grid size-9 place-items-center rounded-xl bg-[var(--highlight-bg)] text-[var(--highlight-text)]">
             <BarChart3 className="size-4" aria-hidden />
           </span>
@@ -103,21 +100,35 @@ export function PersonalStatsCard({ cloudStats }: { cloudStats: PersonalLearning
         </div>
         {hasLocal ? (
           <>
-            <div className="grid grid-cols-3 gap-2.5 text-center">
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3">
-                <p className="text-xl font-extrabold tabular-nums">{answered}</p>
-                <p className="text-[11px] font-semibold text-[var(--text-muted)]">{t("totalAttempts")}</p>
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3.5">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-muted)]">
+                <Target className="size-3.5 text-brand-500" aria-hidden />
+                {t("totalAttempts")}
               </div>
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3">
-                <p className="text-xl font-extrabold tabular-nums">{vocabMastered}</p>
-                <p className="text-[11px] font-semibold text-[var(--text-muted)]">{t("vocabMastered")}</p>
-              </div>
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3">
-                <p className="text-xl font-extrabold tabular-nums">{grammarMastered}</p>
-                <p className="text-[11px] font-semibold text-[var(--text-muted)]">{t("grammarMastered")}</p>
-              </div>
+              <p className="mt-1 text-2xl font-extrabold tabular-nums">{local.practiced}</p>
             </div>
-            {localDaily.length > 0 && answered > 0 && <DailyBars days={localDaily} label={t("last7Days")} />}
+            {local.breakdown.length > 0 && (
+              <div className="flex flex-col gap-2">
+                <h3 className="text-xs font-extrabold tracking-wide text-[var(--text-muted)]">{breakdownTitle}</h3>
+                <ul className="grid gap-1.5 text-xs">
+                  {local.breakdown.map((row) => (
+                    <li
+                      key={row.kind === "level" ? row.level : row.part}
+                      className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2"
+                    >
+                      <span className="font-extrabold">
+                        {row.kind === "level" ? row.level.toUpperCase() : toeicT(`parts.${row.part}.name`)}
+                      </span>
+                      <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 tabular-nums text-[var(--text-secondary)]">
+                        {row.practiced > 0 && <span>{t("questionsDone", { count: row.practiced })}</span>}
+                        {row.kind === "level" && row.vocabMastered > 0 && <span>{t("wordsDone", { count: row.vocabMastered })}</span>}
+                        {row.kind === "level" && row.grammarMastered > 0 && <span>{t("grammarDone", { count: row.grammarMastered })}</span>}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </>
         ) : (
           <p className="text-sm text-[var(--text-secondary)]">{t("empty")}</p>
@@ -180,48 +191,35 @@ export function PersonalStatsCard({ cloudStats }: { cloudStats: PersonalLearning
               </div>
               <p className="mt-1 text-2xl font-extrabold tabular-nums">{cloudStats.accuracyPercent}%</p>
             </div>
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3.5">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-muted)]">
-                <BookOpenCheck className="size-3.5 text-brand-500" aria-hidden />
-                {t("vocabMastered")}
-              </div>
-              <p className="mt-1 text-2xl font-extrabold tabular-nums">{cloudStats.vocabMastered}</p>
-            </div>
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3.5">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-muted)]">
-                <FileCheck2 className="size-3.5 text-success-500" aria-hidden />
-                {t("grammarMastered")}
-              </div>
-              <p className="mt-1 text-2xl font-extrabold tabular-nums">{cloudStats.grammarMastered}</p>
-            </div>
           </div>
 
           {cloudStats.totalAttempts > 0 && (
             <DailyBars days={cloudStats.dailyActivity} label={t("last7Days")} />
           )}
 
-          <div className="flex flex-col gap-2">
-            <h3 className="text-xs font-extrabold tracking-wide text-[var(--text-muted)]">{t("byLevelTitle")}</h3>
-            <ul className="grid gap-1.5 text-xs">
-              {LEVELS.map((level) => {
-                const row = cloudStats.byLevel[level];
-                if (row.attempts === 0 && row.vocabMastered === 0 && row.grammarMastered === 0) return null;
-                return (
+          {cloudStats.breakdown.length > 0 && (
+            <div className="flex flex-col gap-2">
+              <h3 className="text-xs font-extrabold tracking-wide text-[var(--text-muted)]">{breakdownTitle}</h3>
+              <ul className="grid gap-1.5 text-xs">
+                {cloudStats.breakdown.map((row) => (
                   <li
-                    key={level}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2"
+                    key={row.kind === "level" ? row.level : row.part}
+                    className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2"
                   >
-                    <span className="font-extrabold">{level.toUpperCase()}</span>
-                    <span className="flex items-center gap-3 tabular-nums text-[var(--text-secondary)]">
-                      <span>{t("questionsDone", { count: row.attempts })}</span>
-                      <span>{t("wordsDone", { count: row.vocabMastered })}</span>
-                      <span>{t("grammarDone", { count: row.grammarMastered })}</span>
+                    <span className="font-extrabold">
+                      {row.kind === "level" ? row.level.toUpperCase() : toeicT(`parts.${row.part}.name`)}
+                    </span>
+                    <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 tabular-nums text-[var(--text-secondary)]">
+                      {row.attempts > 0 && <span>{t("questionsDone", { count: row.attempts })}</span>}
+                      {row.attempts > 0 && <span>{t("accuracyShort", { percent: Math.round((row.correct / row.attempts) * 100) })}</span>}
+                      {row.kind === "level" && row.vocabMastered > 0 && <span>{t("wordsDone", { count: row.vocabMastered })}</span>}
+                      {row.kind === "level" && row.grammarMastered > 0 && <span>{t("grammarDone", { count: row.grammarMastered })}</span>}
                     </span>
                   </li>
-                );
-              })}
-            </ul>
-          </div>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {cloudStats.recentMocks.length > 0 && (
             <div className="flex flex-col gap-2">
@@ -241,22 +239,27 @@ export function PersonalStatsCard({ cloudStats }: { cloudStats: PersonalLearning
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="font-extrabold tabular-nums">
-                        {mock.totalScore}/{mock.totalMax}
-                      </span>
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
-                          mock.passed
-                            ? "bg-success-500/15 text-success-600 dark:text-success-500"
-                            : "bg-brand-500/15 text-brand-500"
-                        }`}
-                      >
-                        {mock.passed ? t("mockPass") : t("mockFail")}
-                      </span>
-                      <Link
-                        href={`/jlpt/${mock.level}/mock/${mock.mockId}/result/${mock.id}`}
-                        className="font-bold text-brand-500 underline-offset-2 hover:underline"
-                      >
+                      {mock.exam === "jlpt" ? (
+                        <>
+                          <span className="font-extrabold tabular-nums">
+                            {mock.totalScore}/{mock.totalMax}
+                          </span>
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                              mock.passed
+                                ? "bg-success-500/15 text-success-600 dark:text-success-500"
+                                : "bg-brand-500/15 text-brand-500"
+                            }`}
+                          >
+                            {mock.passed ? t("mockPass") : t("mockFail")}
+                          </span>
+                        </>
+                      ) : (
+                        <span className="font-extrabold tabular-nums">
+                          {t("mockCorrect", { correct: mock.correct, total: mock.total })}
+                        </span>
+                      )}
+                      <Link href={mock.href} className="font-bold text-brand-500 underline-offset-2 hover:underline">
                         {t("viewResult")}
                       </Link>
                     </div>

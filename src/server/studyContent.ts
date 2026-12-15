@@ -1,10 +1,15 @@
 import fs from "node:fs";
 import path from "node:path";
 import { cache } from "react";
+import { parseContentId, type ExamId } from "@/domain/exams";
 import { LEVELS, type Level } from "@/domain/jlpt";
-import type { MockScoreResult } from "@/domain/jlptScore";
-import { parseMockTarget } from "@/domain/mockExam";
-import { jstDay } from "@/practice/progress";
+import {
+  buildExamPersonalStats,
+  type ExamAttemptRow,
+  type ExamMockRow,
+  type ExamPersonalStats,
+  type ExamProgressRow,
+} from "@/domain/personalStats";
 import type {
   FrequencyTier,
   GrammarEntry,
@@ -38,29 +43,7 @@ export type TextbookDetail = {
   grammarProgress: Record<string, StudyStatus>;
 };
 
-export type PersonalLearningStats = {
-  totalAttempts: number;
-  correctAttempts: number;
-  accuracyPercent: number;
-  vocabMastered: number;
-  vocabLearning: number;
-  grammarMastered: number;
-  grammarLearning: number;
-  byLevel: Record<
-    Level,
-    { attempts: number; correct: number; vocabMastered: number; grammarMastered: number }
-  >;
-  dailyActivity: { day: string; count: number }[];
-  recentMocks: {
-    id: string;
-    mockId: string;
-    level: Level;
-    submittedAt: string;
-    totalScore: number;
-    totalMax: number;
-    passed: boolean;
-  }[];
-};
+export type { ExamPersonalStats };
 
 const loadLocalStudyBundle = cache((): StudyBundle => {
   const studyDir = path.join(process.cwd(), "content/jlpt/study");
@@ -374,97 +357,81 @@ export const loadTextbookDetail = cache(async (slug: string): Promise<TextbookDe
   };
 });
 
-export async function loadPersonalStats(): Promise<PersonalLearningStats | null> {
+async function fetchAllAttempts(service: ServiceClient, userId: string): Promise<ExamAttemptRow[]> {
+  const pageSize = 1000;
+  const rows: ExamAttemptRow[] = [];
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await service
+      .from("attempts")
+      .select("question_id, is_correct, answered_at")
+      .eq("user_id", userId)
+      .order("id", { ascending: true })
+      .range(from, from + pageSize - 1);
+    if (error || !data) break;
+    const batch = data as ExamAttemptRow[];
+    rows.push(...batch);
+    if (batch.length < pageSize) break;
+  }
+  return rows;
+}
+
+async function fetchAllStudyProgress(service: ServiceClient, userId: string): Promise<ExamProgressRow[]> {
+  const pageSize = 1000;
+  const rows: ExamProgressRow[] = [];
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await service
+      .from("user_study_progress")
+      .select("item_type, item_id, status")
+      .eq("user_id", userId)
+      .order("item_id", { ascending: true })
+      .range(from, from + pageSize - 1);
+    if (error || !data) break;
+    const batch = data as ExamProgressRow[];
+    rows.push(...batch);
+    if (batch.length < pageSize) break;
+  }
+  return rows;
+}
+
+async function fetchQuestionTypes(service: ServiceClient, questionIds: readonly string[]): Promise<Map<string, string>> {
+  const types = new Map<string, string>();
+  const chunkSize = 500;
+  for (let from = 0; from < questionIds.length; from += chunkSize) {
+    const chunk = questionIds.slice(from, from + chunkSize);
+    const { data, error } = await service.from("questions").select("id, question_type").in("id", chunk);
+    if (error || !data) continue;
+    for (const row of data as { id: string; question_type: string | null }[]) {
+      if (row.question_type) types.set(row.id, row.question_type);
+    }
+  }
+  return types;
+}
+
+export async function loadExamPersonalStats(exam: ExamId): Promise<ExamPersonalStats | null> {
   const user = await getSignedInUser();
   const service = createServiceClient();
   if (!user || !service) return null;
 
-  const [{ data: attemptRows }, { data: progressRows }, { data: mockRows }] = await Promise.all([
-    service.from("attempts").select("question_id, is_correct, answered_at").eq("user_id", user.id),
-    service.from("user_study_progress").select("item_type, item_id, status").eq("user_id", user.id),
+  const [attempts, progressRows, { data: mockRows }] = await Promise.all([
+    fetchAllAttempts(service, user.id),
+    fetchAllStudyProgress(service, user.id),
     service
       .from("mock_sessions")
       .select("id, mock_id, submitted_at, score")
       .eq("user_id", user.id)
       .eq("status", "submitted")
       .order("submitted_at", { ascending: false })
-      .limit(5),
+      .limit(30),
   ]);
 
-  const byLevel = Object.fromEntries(
-    LEVELS.map((level) => [level, { attempts: 0, correct: 0, vocabMastered: 0, grammarMastered: 0 }]),
-  ) as PersonalLearningStats["byLevel"];
-
-  const dayCounts = new Map<string, number>();
-  let totalAttempts = 0;
-  let correctAttempts = 0;
-  for (const row of (attemptRows ?? []) as { question_id: string; is_correct: boolean; answered_at: string }[]) {
-    totalAttempts += 1;
-    if (row.is_correct) correctAttempts += 1;
-    const dayKey = jstDay(Date.parse(row.answered_at));
-    dayCounts.set(dayKey, (dayCounts.get(dayKey) ?? 0) + 1);
-    const match = /^N([1-5])-/i.exec(row.question_id);
-    if (match) {
-      const level = `n${match[1]}` as Level;
-      byLevel[level].attempts += 1;
-      if (row.is_correct) byLevel[level].correct += 1;
+  let enriched = attempts;
+  if (exam === "toeic") {
+    const toeicIds = [...new Set(attempts.filter((row) => parseContentId(row.question_id)?.exam === "toeic").map((row) => row.question_id))];
+    if (toeicIds.length > 0) {
+      const types = await fetchQuestionTypes(service, toeicIds);
+      enriched = attempts.map((row) => ({ ...row, question_type: types.get(row.question_id) ?? null }));
     }
   }
 
-  const nowMs = Date.now();
-  const dailyActivity = Array.from({ length: 7 }, (_, index) => {
-    const day = jstDay(nowMs - (6 - index) * 86_400_000);
-    return { day, count: dayCounts.get(day) ?? 0 };
-  });
-
-  let vocabMastered = 0;
-  let vocabLearning = 0;
-  let grammarMastered = 0;
-  let grammarLearning = 0;
-  for (const row of (progressRows ?? []) as { item_type: "vocab" | "grammar"; item_id: string; status: StudyStatus }[]) {
-    const match = /^N([1-5])-/i.exec(row.item_id);
-    const level = match ? (`n${match[1]}` as Level) : null;
-    if (row.item_type === "vocab") {
-      if (row.status === "mastered") {
-        vocabMastered += 1;
-        if (level) byLevel[level].vocabMastered += 1;
-      } else {
-        vocabLearning += 1;
-      }
-    } else if (row.item_type === "grammar") {
-      if (row.status === "mastered") {
-        grammarMastered += 1;
-        if (level) byLevel[level].grammarMastered += 1;
-      } else {
-        grammarLearning += 1;
-      }
-    }
-  }
-
-  const recentMocks: PersonalLearningStats["recentMocks"] = [];
-  for (const row of (mockRows ?? []) as { id: string; mock_id: string; submitted_at: string | null; score: MockScoreResult | null }[]) {
-    if (!row.submitted_at || !row.score || parseMockTarget(row.mock_id)?.exam !== "jlpt") continue;
-    recentMocks.push({
-      id: row.id,
-      mockId: row.mock_id,
-      level: row.score.level,
-      submittedAt: row.submitted_at,
-      totalScore: row.score.totalScore,
-      totalMax: row.score.totalMax,
-      passed: row.score.passed,
-    });
-  }
-
-  return {
-    totalAttempts,
-    correctAttempts,
-    accuracyPercent: totalAttempts > 0 ? Math.round((correctAttempts / totalAttempts) * 100) : 0,
-    vocabMastered,
-    vocabLearning,
-    grammarMastered,
-    grammarLearning,
-    byLevel,
-    dailyActivity,
-    recentMocks,
-  };
+  return buildExamPersonalStats(exam, enriched, progressRows, (mockRows ?? []) as ExamMockRow[]);
 }

@@ -34,6 +34,7 @@ export function ExamNavLinks() {
               excludePrefixes={[examMistakesHref(exam), examStatsHref(exam)]}
             />
             <NavLink href={examMistakesHref(exam)} label={t("mistakes")} icon="mistakes" variant="top" />
+            <NavLink href={examStatsHref(exam)} label={t("stats")} icon="stats" variant="top" />
           </>
         )}
         <NavLink href={pricingHref} label={t("pricing")} icon="pricing" variant="top" />

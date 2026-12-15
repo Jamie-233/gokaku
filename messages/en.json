@@ -9,7 +9,8 @@
     "levels": "Levels",
     "mistakes": "Comeback dojo",
     "pricing": "Pricing",
-    "account": "Account"
+    "account": "Account",
+    "stats": "Stats"
   },
   "localeSwitcher": {
     "label": "Language"
@@ -294,7 +295,9 @@
         "itpassport": "IT Passport",
         "eiken": "Eiken"
       }
-    }
+    },
+    "examsTitle": "Your exams",
+    "examsSubtitle": "Each exam keeps its own stats, weak spots, and mistakes."
   },
   "daily": {
     "goal": "Today's goal",
@@ -1296,19 +1299,20 @@
   },
   "stats": {
     "title": "Learning statistics",
-    "subtitle": "Your study progress across practice, decks and mock exams.",
+    "subtitle": "Your practice accuracy, mock exams and progress for this exam.",
     "totalAttempts": "Questions answered",
     "accuracy": "Accuracy",
-    "vocabMastered": "Words mastered",
-    "grammarMastered": "Grammar mastered",
-    "byLevelTitle": "By JLPT level",
+    "byLevelTitle": "By level",
+    "byPartTitle": "By Part",
     "recentMocksTitle": "Recent mock exams",
-    "empty": "Start practicing or mark words as mastered to see your stats here.",
+    "empty": "Start practicing or take a mock exam to see your stats here.",
     "mockPass": "Est. Pass",
     "mockFail": "Not Passed",
+    "mockCorrect": "{correct} / {total}",
     "viewResult": "View report",
     "localHint": "Showing browser progress. Sign in to sync full statistics across devices.",
     "questionsDone": "{count} Qs",
+    "accuracyShort": "{percent}% correct",
     "wordsDone": "{count} words",
     "grammarDone": "{count} grammar",
     "last7Days": "Last 7 days (JST)",
