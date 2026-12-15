@@ -30,29 +30,18 @@
     }
   },
   "home": {
-    "mark": "合格",
-    "title": "JLPT practice by section, <mark>with an explanation after every answer</mark>",
-    "description": "Original questions for vocabulary, grammar, reading and listening, with explanations in English, Chinese and Vietnamese.",
-    "cta": "Start practicing",
-    "continueLevel": "Continue JLPT {level}",
-    "levelsTitle": "Choose your level",
-    "tryNow": "Try 1 question",
-    "replay": "Replay animation"
+    "title": "Practice every day, <mark>pass your exam</mark>",
+    "description": "Original practice questions and mock exams with an explanation after every answer, in English, Japanese, Chinese and Vietnamese. Free to start, made for your phone.",
+    "examsLabel": "Exams",
+    "levelsTitle": "JLPT · Choose your level",
+    "toeicTitle": "TOEIC L&R · Practice by Part",
+    "toeicMock": "Mock test",
+    "toeicMockDetail": "200 questions · 120 min"
   },
   "examPicker": {
-    "title": "Choose your exam",
     "live": "Available",
     "soon": "Coming soon",
-    "selected": "Your exam",
     "questionCount": "{count, number} questions",
-    "sellingPoint": "Original questions with explanations",
-    "previewCta": "Try the preview",
-    "format": {
-      "jlpt": "5 levels, N5 to N1 · Language knowledge, reading, listening",
-      "toeic": "Listening about 45 min, 100 questions · Reading 75 min, 100 questions",
-      "itpassport": "120 minutes, 100 four-option questions",
-      "eiken": "6 grades, Grade 3 to Grade 1 · First stage: reading, writing, listening · Second stage: interview"
-    },
     "switcherLabel": "Switch exam",
     "preview": "Preview"
   },
@@ -828,6 +817,7 @@
   "legal": {
     "footer": {
       "levels": "JLPT Levels",
+      "toeic": "TOEIC",
       "textbooks": "Textbooks",
       "schedule": "Exam Dates",
       "pricing": "Pricing",
@@ -914,17 +904,6 @@
   },
   "play": {
     "goal": {
-      "title": "Starve Wasure",
-      "pick": "Pick your target level. Wasure eats every word you forget.",
-      "progress": "{solved}/{total} answered correctly",
-      "noQuestions": "Questions for this level are still being written.",
-      "hint": "Answer every question in this level correctly to starve Wasure flat.",
-      "done": "Wasure is starved flat and waving the white flag.",
-      "startLevel": "Practice {level}",
-      "change": "Change goal",
-      "share": "Share",
-      "copied": "Link copied",
-      "shareText": "I answered every JLPT {level} question on gokaku.me and starved Wasure flat.",
       "xp": "{count} XP"
     },
     "omikuji": {
@@ -952,10 +931,6 @@
         "kichi": "Blessing"
       }
     },
-    "dojo": {
-      "title": "Exam dojos",
-      "soon": "Coming later"
-    },
     "exams": {
       "jlpt": "JLPT",
       "jlptSub": "Japanese-Language Proficiency Test N5–N1",
@@ -965,14 +940,6 @@
       "itpassportSub": "Japan's national IT exam",
       "eiken": "Eiken",
       "eikenSub": "Test in Practical English Proficiency"
-    },
-    "trial": {
-      "title": "Try one question",
-      "body": "No sign-in needed. Answer it and watch Wasure react.",
-      "correct": "Correct.",
-      "wrong": "The answer is {number}.",
-      "cta": "Sign in to save progress",
-      "moreLevel": "More {level} questions"
     },
     "revival": {
       "title": "七転び八起き",

@@ -16,10 +16,6 @@ const GLOBAL_REVENUE_ORDER: readonly ExamId[] = ["jlpt", "toeic", "itpassport", 
 
 const PREVIEW_PAGES: Partial<Record<ExamId, string>> = { toeic: "/toeic" };
 
-export function showsExamPicker(locale: string, statuses: ExamStatuses = CURRENT_STATUSES): boolean {
-  return locale === "ja" || EXAM_IDS.filter((exam) => statuses[exam] === "live").length >= 2;
-}
-
 export function examPickerEntries(
   locale: string,
   questionCounts: Partial<Record<ExamId, number>>,

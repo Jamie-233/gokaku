@@ -1,28 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { examPickerEntries, showsExamPicker, type ExamStatuses } from "./examUi";
+import { examPickerEntries, type ExamStatuses } from "./examUi";
 
 const JLPT_ONLY: ExamStatuses = { jlpt: "live", toeic: "coming_soon", itpassport: "coming_soon", eiken: "coming_soon" };
 const JLPT_AND_TOEIC: ExamStatuses = { ...JLPT_ONLY, toeic: "live" };
 
 const order = (locale: string, statuses: ExamStatuses) => examPickerEntries(locale, {}, statuses).map((entry) => entry.exam);
-
-describe("showsExamPicker", () => {
-  it("shows the picker only to Japanese visitors while one exam is live", () => {
-    expect(showsExamPicker("ja", JLPT_ONLY)).toBe(true);
-    expect(showsExamPicker("en", JLPT_ONLY)).toBe(false);
-    expect(showsExamPicker("zh", JLPT_ONLY)).toBe(false);
-    expect(showsExamPicker("vi", JLPT_ONLY)).toBe(false);
-  });
-
-  it("shows the picker in every language once two exams are live", () => {
-    for (const locale of ["en", "ja", "zh", "vi"]) expect(showsExamPicker(locale, JLPT_AND_TOEIC)).toBe(true);
-  });
-
-  it("matches the registry today: both Japanese and English see the picker with JLPT and TOEIC live", () => {
-    expect(showsExamPicker("ja")).toBe(true);
-    expect(showsExamPicker("en")).toBe(true);
-  });
-});
 
 describe("examPickerEntries order", () => {
   it("puts the live exam first, then Japanese revenue order", () => {
