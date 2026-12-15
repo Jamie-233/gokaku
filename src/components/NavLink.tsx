@@ -10,15 +10,17 @@ type NavLinkProps = {
   label: string;
   icon: keyof typeof NAV_ICONS;
   variant: "top" | "bottom";
+  excludePrefixes?: readonly string[];
 };
 
-function isActive(pathname: string, href: string): boolean {
+function isActive(pathname: string, href: string, excludePrefixes: readonly string[] = []): boolean {
+  if (excludePrefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) return false;
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function NavLink({ href, label, icon, variant }: NavLinkProps) {
+export function NavLink({ href, label, icon, variant, excludePrefixes }: NavLinkProps) {
   const Icon = NAV_ICONS[icon];
-  const active = isActive(usePathname(), href);
+  const active = isActive(usePathname(), href, excludePrefixes);
 
   if (variant === "top") {
     return (

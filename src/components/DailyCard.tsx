@@ -79,7 +79,7 @@ export function DailyCard({ totals }: { totals: Record<string, number> }) {
             </span>
             <span className="text-xs text-[var(--text-muted)]">{t("streak")}</span>
           </div>
-          <Link href="/mistakes" className="group flex flex-col items-center justify-center gap-1 p-3 sm:p-4">
+          <Link href="/jlpt/mistakes" className="group flex flex-col items-center justify-center gap-1 p-3 sm:p-4">
             <span className="inline-flex items-center gap-1 text-2xl font-extrabold tabular-nums text-brand-500">
               <NotebookPen className="size-5" aria-hidden />
               {due}
@@ -92,7 +92,7 @@ export function DailyCard({ totals }: { totals: Record<string, number> }) {
         </div>
       )}
       {due > 0 && (
-        <Link href="/mistakes" className="group flex animate-rise items-center gap-2 self-start">
+        <Link href="/jlpt/mistakes" className="group flex animate-rise items-center gap-2 self-start">
           <WasureArt scene="eat-words" className="size-16 shrink-0 origin-bottom animate-wasure-idle" />
           <WasureSays line={wasure("eatWords")} />
         </Link>

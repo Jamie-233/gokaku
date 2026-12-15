@@ -1,9 +1,8 @@
 import type { AttemptSource } from "@/domain/attemptSource";
-import type { Level, Section } from "@/domain/jlpt";
 import { createServiceClient } from "./admin";
 import { hasAccess } from "./access";
 import { contentScope } from "@/domain/access";
-import { parseExamId } from "@/domain/exams";
+import { isFreeExam, parseExamId, type ExamId } from "@/domain/exams";
 
 export type AttemptRow = {
   question_id: string;
@@ -20,8 +19,10 @@ export type CloudMistakeSummary = {
 
 export type CloudMistakeItem = {
   questionId: string;
-  level: Level;
-  section: Section;
+  exam: ExamId;
+  level: string;
+  section: string;
+  questionType: string | null;
   stem: string;
   choices: string[];
   passage: string | null;
@@ -137,8 +138,9 @@ export async function mergeLocalAttempts(userId: string, entries: readonly Local
 type DbQuestionRow = {
   id: string;
   exam: string;
-  level: Level;
-  section: Section;
+  level: string;
+  section: string;
+  question_type: string | null;
   group_id: string | null;
   stem: string | null;
   choices: string[];
@@ -153,7 +155,7 @@ type DbPassageRow = {
   audio_id: string | null;
 };
 
-export async function loadCloudMistakes(userId: string): Promise<CloudMistakeItem[] | null> {
+export async function loadCloudMistakes(userId: string, examFilter?: ExamId): Promise<CloudMistakeItem[] | null> {
   const service = createServiceClient();
   if (!service) return null;
 
@@ -175,11 +177,13 @@ export async function loadCloudMistakes(userId: string): Promise<CloudMistakeIte
   if (summaries.length === 0) return [];
 
   const questionIds = summaries.map((item) => item.questionId);
-  const { data: questionRows, error: questionError } = await service
+  let questionQuery = service
     .from("questions")
-    .select("id, exam, level, section, group_id, stem, choices, audio_id, is_free, is_active")
+    .select("id, exam, level, section, question_type, group_id, stem, choices, audio_id, is_free, is_active")
     .in("id", questionIds)
     .eq("is_active", true);
+  if (examFilter) questionQuery = questionQuery.eq("exam", examFilter);
+  const { data: questionRows, error: questionError } = await questionQuery;
   if (questionError || !questionRows) return [];
 
   const questions = new Map((questionRows as DbQuestionRow[]).map((row) => [row.id, row]));
@@ -198,9 +202,9 @@ export async function loadCloudMistakes(userId: string): Promise<CloudMistakeIte
   for (const summary of summaries) {
     const question = questions.get(summary.questionId);
     if (!question) continue;
-    if (!question.is_free) {
-      const exam = parseExamId(question.exam);
-      if (!exam) continue;
+    const exam = parseExamId(question.exam);
+    if (!exam) continue;
+    if (!question.is_free && !isFreeExam(exam)) {
       const scope = contentScope({ exam, level: question.level });
       let allowed = scopeAccess.get(scope);
       if (allowed === undefined) {
@@ -212,8 +216,10 @@ export async function loadCloudMistakes(userId: string): Promise<CloudMistakeIte
     const passage = question.group_id ? passages.get(question.group_id) : undefined;
     items.push({
       questionId: question.id,
+      exam,
       level: question.level,
       section: question.section,
+      questionType: question.question_type,
       stem: question.stem ?? "",
       choices: question.choices,
       passage: passage?.body ?? null,

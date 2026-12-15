@@ -1,6 +1,6 @@
-import { Crown } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { ExamNavLinks } from "./ExamNavLinks";
 import { LocaleMenu } from "./LocaleMenu";
 import { Logo } from "./Logo";
 import { NavLink } from "./NavLink";
@@ -16,19 +16,7 @@ export async function SiteHeader() {
             <Logo />
           </Link>
         </div>
-        <nav aria-label={t("main")} className="hidden items-center gap-1 md:flex">
-          <NavLink href="/jlpt" label={t("levels")} icon="levels" variant="top" />
-          <NavLink href="/mistakes" label={t("mistakes")} icon="mistakes" variant="top" />
-          <NavLink href="/pricing" label={t("pricing")} icon="pricing" variant="top" />
-        </nav>
-        <Link
-          href="/pricing"
-          aria-label={t("pricing")}
-          className="pressable inline-flex h-8 shrink-0 items-center gap-1 rounded-xl px-1.5 text-xs font-bold text-brand-500 hover:bg-[var(--surface-subtle)] sm:h-9 sm:px-2.5 md:hidden"
-        >
-          <Crown className="size-3.5 shrink-0 sm:size-4" aria-hidden />
-          <span>{t("pricing")}</span>
-        </Link>
+        <ExamNavLinks />
         <ThemeMenu />
         <LocaleMenu />
         <div className="hidden md:block">

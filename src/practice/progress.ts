@@ -27,6 +27,7 @@ export type ReviewItem = {
   questionId: string;
   level: string;
   section: string;
+  questionType?: string | null;
   stage: number;
   dueAt: number;
   misses: number;
@@ -49,6 +50,7 @@ export type AnsweredQuestion = {
   questionId: string;
   level: string;
   section: string;
+  questionType?: string | null;
   correct: boolean;
   snapshot: QuestionSnapshot;
 };
@@ -76,6 +78,7 @@ function nextReviews(reviews: Progress["reviews"], answered: AnsweredQuestion, n
         questionId: answered.questionId,
         level: answered.level,
         section: answered.section,
+        ...(answered.questionType ? { questionType: answered.questionType } : {}),
         stage: 0,
         dueAt: now + REVIEW_INTERVALS[0],
         misses: (existing?.misses ?? 0) + 1,

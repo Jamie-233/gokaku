@@ -3,15 +3,21 @@
 import { ArrowRight, Lock, Target } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { parseMistakeType, mistakesHref } from "@/practice/mistakeFilter";
+import { mistakesHref, parseMistakeFilter, type MistakeFilter } from "@/practice/mistakeFilter";
 import { useProgress } from "@/practice/useLearner";
 import { localWeakSpot, practiceHref, typeKey, type QuestionType, type WeakSpotsView } from "@/practice/weakSpots";
+
+function mistakeFilterOf(type: QuestionType): MistakeFilter | null {
+  if (type.exam === "jlpt") return parseMistakeFilter("jlpt", { level: type.level, section: type.section });
+  if (type.exam === "toeic" && type.part !== undefined) return { exam: "toeic", part: type.part };
+  return null;
+}
 
 function WeakSpotRow({ type, detail, accuracy }: { type: QuestionType; detail: string | null; accuracy: number | null }) {
   const t = useTranslations("weakSpots");
   const sections = useTranslations("sections");
   const toeicT = useTranslations("toeic");
-  const mistakeType = type.exam === "jlpt" ? parseMistakeType(type.level, type.section) : null;
+  const mistakeFilter = mistakeFilterOf(type);
   const label =
     type.exam === "toeic"
       ? type.part === undefined
@@ -26,9 +32,9 @@ function WeakSpotRow({ type, detail, accuracy }: { type: QuestionType; detail: s
           {detail && <p className="text-[11px] tabular-nums text-[var(--text-muted)]">{detail}</p>}
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          {mistakeType && (
+          {mistakeFilter && (
             <Link
-              href={mistakesHref(mistakeType)}
+              href={mistakesHref(type.exam, mistakeFilter)}
               className="pressable inline-flex items-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2 text-xs font-bold text-[var(--text-secondary)]"
             >
               {t("mistakes")}

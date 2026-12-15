@@ -149,6 +149,7 @@ export function PracticeSession({
         questionId: question.id,
         level: question.level,
         section: question.section,
+        questionType: question.questionType ?? null,
         correct: result.correct,
         snapshot: {
           stem: question.stem,

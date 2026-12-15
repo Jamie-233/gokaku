@@ -240,7 +240,8 @@
     "filterLabel": "問題タイプで絞り込む",
     "filterEmpty": "このタイプの間違えた問題はありません。ほかのタイプを選ぶか、すべて表示してください。",
     "startFilteredReview": "この形式だけ復習（{count}問）",
-    "startAllReview": "すべて復習（{count}問）"
+    "startAllReview": "すべて復習（{count}問）",
+    "chooseExam": "復習する試験を選んでください。"
   },
   "account": {
     "loginTitle": "gokaku にログイン",

@@ -240,7 +240,8 @@
     "filterLabel": "按题型筛选",
     "filterEmpty": "这个题型没有错题。换一个题型或查看全部。",
     "startFilteredReview": "只复习此题型（{count} 题）",
-    "startAllReview": "复习全部（{count} 题）"
+    "startAllReview": "复习全部（{count} 题）",
+    "chooseExam": "请选择要复习哪门考试的错题。"
   },
   "account": {
     "loginTitle": "登录 gokaku",
