@@ -9,7 +9,8 @@
     "levels": "级别",
     "mistakes": "复活道场",
     "pricing": "价格",
-    "account": "账户"
+    "account": "账户",
+    "stats": "学习统计"
   },
   "localeSwitcher": {
     "label": "语言"
@@ -294,7 +295,9 @@
         "itpassport": "IT Passport",
         "eiken": "英検"
       }
-    }
+    },
+    "examsTitle": "我的备考资格",
+    "examsSubtitle": "每门考试的学习统计、薄弱题型与错题本完全独立。"
   },
   "daily": {
     "goal": "今日目标",
@@ -1296,23 +1299,24 @@
   },
   "stats": {
     "title": "个人学习统计",
-    "subtitle": "汇总你的刷题正确率、词汇/语法掌握量与近期模拟考成绩。",
+    "subtitle": "汇总本考试的刷题正确率、模拟考成绩与学习进度。",
     "totalAttempts": "累计答题",
     "accuracy": "总正确率",
-    "vocabMastered": "已掌握词汇",
-    "grammarMastered": "已掌握语法",
     "byLevelTitle": "各级别学习分布",
+    "byPartTitle": "各 Part 学习分布",
     "recentMocksTitle": "近期模拟考试",
-    "empty": "开始刷题或在词汇/语法页标记掌握状态后，这里将展示你的统计数据。",
+    "empty": "开始刷题或参加模拟考试后，这里将展示你的统计数据。",
     "mockPass": "推定合格",
     "mockFail": "未达合格线",
+    "mockCorrect": "{correct} / {total} 题正确",
     "viewResult": "查看成绩单",
     "localHint": "当前展示本机记录，登录后可跨设备同步完整学习统计。",
     "questionsDone": "{count} 题",
+    "accuracyShort": "正确率 {percent}%",
     "wordsDone": "词汇 {count}",
     "grammarDone": "语法 {count}",
     "last7Days": "最近 7 天答题（JST）",
-    "syncLocal": "将本机 {count} 条词法进度同步到账号",
+    "syncLocal": "将本机 {count} 条学习进度同步到账号",
     "synced": "已同步到云端"
   },
   "countdown": {

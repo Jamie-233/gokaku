@@ -9,7 +9,8 @@
     "levels": "レベル",
     "mistakes": "復活道場",
     "pricing": "料金",
-    "account": "アカウント"
+    "account": "アカウント",
+    "stats": "学習統計"
   },
   "localeSwitcher": {
     "label": "言語"
@@ -294,7 +295,9 @@
         "itpassport": "IT Passport",
         "eiken": "英検"
       }
-    }
+    },
+    "examsTitle": "受験する試験",
+    "examsSubtitle": "試験ごとに学習統計・弱点・復習リストが独立しています。"
   },
   "daily": {
     "goal": "今日の目標",
@@ -1296,19 +1299,20 @@
   },
   "stats": {
     "title": "個人学習統計",
-    "subtitle": "問題演習・単語・文法・模擬試験の学習状況です。",
+    "subtitle": "この試験の演習正答率・模擬試験・学習進捗です。",
     "totalAttempts": "解答数",
     "accuracy": "正答率",
-    "vocabMastered": "習得語彙",
-    "grammarMastered": "習得文法",
     "byLevelTitle": "レベル別の進捗",
+    "byPartTitle": "Part 別の進捗",
     "recentMocksTitle": "最近の模擬試験",
-    "empty": "演習を始めたり語彙を習得済みにすると、ここに統計が表示されます。",
+    "empty": "演習や模擬試験を始めると、ここに統計が表示されます。",
     "mockPass": "推定合格",
     "mockFail": "推定不合格",
+    "mockCorrect": "{correct} / {total} 問正解",
     "viewResult": "成績を見る",
     "localHint": "このブラウザの記録を表示中です。ログインすると全端末で統計が同期されます。",
     "questionsDone": "{count}問",
+    "accuracyShort": "正答率 {percent}%",
     "wordsDone": "語彙 {count}",
     "grammarDone": "文法 {count}",
     "last7Days": "直近7日間（JST）",

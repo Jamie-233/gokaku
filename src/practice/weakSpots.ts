@@ -69,10 +69,16 @@ export function visibleWeakSpots(spots: readonly WeakSpot[], access: readonly bo
 
 export type LocalWeakSpot = QuestionType & { misses: number };
 
-export function localWeakSpot(reviews: readonly Pick<ReviewItem, "level" | "section" | "misses">[]): LocalWeakSpot | null {
+export function localWeakSpot(
+  reviews: readonly (Pick<ReviewItem, "level" | "section" | "misses"> & { questionId?: string })[],
+  examFilter?: ExamId,
+): LocalWeakSpot | null {
   const tallies = new Map<string, LocalWeakSpot>();
   for (const item of reviews) {
-    const type: QuestionType = { exam: "jlpt", level: item.level, section: item.section };
+    const parsed = item.questionId ? parseContentId(item.questionId) : null;
+    const exam = parsed?.exam ?? "jlpt";
+    if (examFilter && exam !== examFilter) continue;
+    const type: QuestionType = { exam, level: parsed?.level ?? item.level, section: parsed?.section ?? item.section };
     const key = typeKey(type);
     tallies.set(key, { ...type, misses: (tallies.get(key)?.misses ?? 0) + item.misses });
   }

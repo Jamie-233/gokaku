@@ -2,6 +2,7 @@
 
 import { ArrowRight, Lock, Target } from "lucide-react";
 import { useTranslations } from "next-intl";
+import type { ExamId } from "@/domain/exams";
 import { Link } from "@/i18n/navigation";
 import { mistakesHref, parseMistakeFilter, type MistakeFilter } from "@/practice/mistakeFilter";
 import { useProgress } from "@/practice/useLearner";
@@ -76,12 +77,12 @@ function CardShell({ hint, children }: { hint: string; children: React.ReactNode
   );
 }
 
-export function WeakSpotsCard({ cloud }: { cloud: WeakSpotsView | null }) {
+export function WeakSpotsCard({ cloud, exam }: { cloud: WeakSpotsView | null; exam?: ExamId }) {
   const t = useTranslations("weakSpots");
   const [progress] = useProgress();
 
   if (!cloud) {
-    const spot = localWeakSpot(Object.values(progress.reviews));
+    const spot = localWeakSpot(Object.values(progress.reviews), exam);
     if (!spot) return null;
     return (
       <CardShell hint={t("localHint")}>

@@ -1,6 +1,7 @@
 "use client";
 
-import { CreditCard, Crown, LayoutDashboard, LogOut, Mail, Palette } from "lucide-react";
+import { BarChart3, CreditCard, Crown, LayoutDashboard, LogOut, Mail, NotebookPen, Palette } from "lucide-react";
+import Image from "next/image";
 import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -10,8 +11,9 @@ import type { OAuthProvider } from "@/auth/oauth";
 import { openBillingPortal } from "@/billing/actions";
 import { formatJstDate } from "@/billing/plans";
 import { scopeTarget, type Scope } from "@/domain/access";
-import type { ExamId } from "@/domain/exams";
+import { EXAM_IDS, EXAMS, type ExamId } from "@/domain/exams";
 import { Link } from "@/i18n/navigation";
+import { examHomeHref, examMistakesHref, examStatsHref, saveActiveExam } from "@/practice/examContext";
 import { THEMES, THEME_SWATCHES } from "@/theme/themes";
 import { useTheme } from "@/theme/useTheme";
 import { LoginForm } from "./LoginForm";
@@ -20,12 +22,9 @@ import { useLocale, useTranslations } from "next-intl";
 import { WasureArt } from "./wasure/WasureArt";
 import { ADMIN_PATH } from "@/admin/routes";
 import { useFurigana } from "@/practice/useLearner";
-import type { PersonalLearningStats } from "@/server/studyContent";
-import type { WeakSpotsView } from "@/practice/weakSpots";
-import { PersonalStatsCard } from "./PersonalStatsCard";
+import { EXAM_ICONS } from "./exams/examIcons";
 import type { ReminderSettings } from "@/server/reminderActions";
 import { StudyReminderCard } from "./StudyReminderCard";
-import { WeakSpotsCard } from "./WeakSpotsCard";
 
 function GoogleMark() {
   return (
@@ -310,15 +309,70 @@ export function LoginCard({
   );
 }
 
-export function AccountPanel({
+function ExamWorkspacesCard() {
+  const t = useTranslations("account");
+  const nav = useTranslations("nav");
+  const examsT = useTranslations("play.exams");
+  const liveExams = EXAM_IDS.filter((exam) => EXAMS[exam].status === "live");
 
+  return (
+    <section className="card flex flex-col gap-3 p-5">
+      <div>
+        <h2 className="text-base font-extrabold">{t("examsTitle")}</h2>
+        <p className="text-xs text-[var(--text-muted)]">{t("examsSubtitle")}</p>
+      </div>
+      <ul className="flex flex-col gap-2.5">
+        {liveExams.map((exam) => (
+          <li
+            key={exam}
+            className="flex flex-col gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3"
+          >
+            <Link
+              href={examHomeHref(exam)}
+              onClick={() => saveActiveExam(exam)}
+              className="flex items-center gap-2.5 hover:opacity-90"
+            >
+              <Image
+                src={EXAM_ICONS[exam]}
+                alt=""
+                aria-hidden
+                unoptimized
+                className="size-9 shrink-0 rounded-lg border border-[var(--border-strong)]"
+              />
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-extrabold text-[var(--text-primary)]">{examsT(exam)}</span>
+                <span className="block truncate text-xs text-[var(--text-secondary)]">{examsT(`${exam}Sub`)}</span>
+              </span>
+            </Link>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href={examStatsHref(exam)}
+                onClick={() => saveActiveExam(exam)}
+                className="pressable inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2 text-xs font-bold text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
+              >
+                <BarChart3 className="size-3.5 text-brand-500" aria-hidden />
+                {nav("stats")}
+              </Link>
+              <Link
+                href={examMistakesHref(exam)}
+                onClick={() => saveActiveExam(exam)}
+                className="pressable inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2 text-xs font-bold text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
+              >
+                <NotebookPen className="size-3.5 text-brand-500" aria-hidden />
+                {nav("mistakes")}
+              </Link>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export function AccountPanel({
   auth,
-  stats,
-  weakSpots,
 }: {
   auth: AuthState;
-  stats: PersonalLearningStats | null;
-  weakSpots: WeakSpotsView | null;
 }) {
   const t = useTranslations("account");
   const themes = useTranslations("themeSwitcher");
@@ -361,11 +415,9 @@ export function AccountPanel({
         />
       )}
 
+      <ExamWorkspacesCard />
+
       {auth.kind === "signedIn" && <StudyReminderCard initial={auth.reminder} />}
-
-      <PersonalStatsCard cloudStats={stats} />
-
-      <WeakSpotsCard cloud={weakSpots} />
 
       <section className="card divide-y divide-[var(--border-nav)]">
         <h2 className="px-5 pt-4 pb-3 text-sm font-semibold text-[var(--text-muted)]">{t("settings")}</h2>

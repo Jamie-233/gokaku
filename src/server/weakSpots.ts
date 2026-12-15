@@ -1,5 +1,5 @@
 import { contentScope } from "@/domain/access";
-import { isFreeExam, parseContentId } from "@/domain/exams";
+import { isFreeExam, parseContentId, type ExamId } from "@/domain/exams";
 import { pickWeakSpots, tallyAttempts, visibleWeakSpots, WEAK_SPOT_WINDOW_DAYS, type WeakSpotsView } from "@/practice/weakSpots";
 import { createServiceClient } from "./admin";
 import { getSignedInUser, hasAccess } from "./access";
@@ -20,7 +20,7 @@ async function loadQuestionTypes(service: ServiceClient, questionIds: readonly s
   return types;
 }
 
-export async function loadWeakSpots(now = Date.now()): Promise<WeakSpotsView | null> {
+export async function loadWeakSpots(now = Date.now(), examFilter?: ExamId): Promise<WeakSpotsView | null> {
   const user = await getSignedInUser();
   const service = createServiceClient();
   if (!user || !service) return null;
@@ -40,10 +40,11 @@ export async function loadWeakSpots(now = Date.now()): Promise<WeakSpotsView | n
     rows.push(...batch.map((row) => ({ questionId: row.question_id, correct: row.is_correct })));
     if (batch.length < pageSize) break;
   }
-  if (rows.length === 0) return null;
-  const toeicIds = [...new Set(rows.filter((row) => parseContentId(row.questionId)?.exam === "toeic").map((row) => row.questionId))];
+  const scopedRows = examFilter ? rows.filter((row) => parseContentId(row.questionId)?.exam === examFilter) : rows;
+  if (scopedRows.length === 0) return null;
+  const toeicIds = [...new Set(scopedRows.filter((row) => parseContentId(row.questionId)?.exam === "toeic").map((row) => row.questionId))];
   const questionTypes = toeicIds.length > 0 ? await loadQuestionTypes(service, toeicIds) : new Map<string, string>();
-  const enriched = rows.map((row) => ({ ...row, questionType: questionTypes.get(row.questionId) ?? null }));
+  const enriched = scopedRows.map((row) => ({ ...row, questionType: questionTypes.get(row.questionId) ?? null }));
   const spots = pickWeakSpots(tallyAttempts(enriched));
   const access = await Promise.all(spots.map((spot) => (isFreeExam(spot.exam) ? true : hasAccess(user, contentScope(spot)))));
   return visibleWeakSpots(spots, access);

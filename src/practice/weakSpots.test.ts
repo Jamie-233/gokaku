@@ -105,6 +105,15 @@ describe("localWeakSpot", () => {
     expect(localWeakSpot(reviews)).toEqual({ exam: "jlpt", level: "n3", section: "GRA", misses: 3 });
     expect(localWeakSpot([])).toBeNull();
   });
+
+  it("filters local mistakes by exam when examFilter is passed", () => {
+    const reviews = [
+      { questionId: "TOEIC-REA-0001", level: "all", section: "REA", misses: 4 },
+      { questionId: "N3-VOC-0001", level: "n3", section: "VOC", misses: 2 },
+    ];
+    expect(localWeakSpot(reviews, "toeic")).toEqual({ exam: "toeic", level: "all", section: "REA", misses: 4 });
+    expect(localWeakSpot(reviews, "jlpt")).toEqual({ exam: "jlpt", level: "n3", section: "VOC", misses: 2 });
+  });
 });
 
 describe("practiceHref", () => {

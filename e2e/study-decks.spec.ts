@@ -20,9 +20,9 @@ test("studies high-frequency vocab with audio, details, frequency filters and pe
   await page.getByRole("button", { name: zh.study.revealDetails }).click();
   await expect(page.getByText(zh.study.usageLabel)).toBeVisible();
 
-  await page.goto("/zh/account");
+  await page.goto("/zh/jlpt/stats");
   await expect(page.getByRole("heading", { level: 2, name: zh.stats.title })).toBeVisible();
-  await expect(page.getByText(zh.stats.vocabMastered)).toBeVisible();
+  await expect(page.getByText(zh.stats.wordsDone.replace("{count}", "1"))).toBeVisible();
 
   expect(errors).toEqual([]);
 });
