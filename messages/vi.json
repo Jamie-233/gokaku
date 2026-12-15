@@ -30,29 +30,18 @@
     }
   },
   "home": {
-    "mark": "合格",
-    "title": "Luyện JLPT theo từng phần, <mark>có giải thích sau mỗi câu</mark>",
-    "description": "Câu hỏi biên soạn riêng cho từ vựng, ngữ pháp, đọc hiểu và nghe hiểu, kèm giải thích bằng tiếng Anh, tiếng Trung và tiếng Việt.",
-    "cta": "Bắt đầu luyện tập",
-    "continueLevel": "Tiếp tục JLPT {level}",
-    "levelsTitle": "Chọn cấp độ của bạn",
-    "tryNow": "Thử 1 câu ngay",
-    "replay": "Xem lại hiệu ứng"
+    "title": "Luyện mỗi ngày, <mark>đỗ kỳ thi của bạn</mark>",
+    "description": "Câu hỏi luyện tập và đề thi thử tự biên soạn, có giải thích sau mỗi câu bằng tiếng Việt, Anh, Nhật và Trung. Bắt đầu miễn phí ngay trên điện thoại.",
+    "examsLabel": "Kỳ thi",
+    "levelsTitle": "JLPT · Chọn cấp độ",
+    "toeicTitle": "TOEIC L&R · Luyện theo Part",
+    "toeicMock": "Đề thi thử",
+    "toeicMockDetail": "200 câu · 120 phút"
   },
   "examPicker": {
-    "title": "Chọn kỳ thi của bạn",
     "live": "Đã mở",
     "soon": "Sắp ra mắt",
-    "selected": "Kỳ thi của bạn",
     "questionCount": "{count, number} câu hỏi",
-    "sellingPoint": "Câu hỏi gốc kèm giải thích",
-    "previewCta": "Dùng thử bản xem trước",
-    "format": {
-      "jlpt": "5 cấp từ N5 đến N1 · Kiến thức ngôn ngữ, đọc hiểu, nghe hiểu",
-      "toeic": "Nghe khoảng 45 phút, 100 câu · Đọc 75 phút, 100 câu",
-      "itpassport": "120 phút, 100 câu trắc nghiệm 4 lựa chọn",
-      "eiken": "6 cấp từ cấp 3 đến cấp 1 · Vòng 1: đọc, viết, nghe · Vòng 2: phỏng vấn"
-    },
     "switcherLabel": "Đổi kỳ thi",
     "preview": "Xem thử"
   },
@@ -828,6 +817,7 @@
   "legal": {
     "footer": {
       "levels": "Cấp độ JLPT",
+      "toeic": "TOEIC",
       "textbooks": "Giáo trình",
       "schedule": "Lịch thi",
       "pricing": "Bảng giá",
@@ -914,17 +904,6 @@
   },
   "play": {
     "goal": {
-      "title": "Bỏ đói Wasure",
-      "pick": "Chọn cấp độ mục tiêu. Từ nào bạn quên, Wasure sẽ ăn mất.",
-      "progress": "Đã đúng {solved}/{total} câu",
-      "noQuestions": "Câu hỏi cho cấp độ này đang được biên soạn.",
-      "hint": "Trả lời đúng hết câu hỏi của cấp độ này để Wasure đói dẹp lép.",
-      "done": "Wasure đói dẹp lép, giơ cờ trắng rồi.",
-      "startLevel": "Luyện {level}",
-      "change": "Đổi mục tiêu",
-      "share": "Chia sẻ",
-      "copied": "Đã sao chép liên kết",
-      "shareText": "Mình đã trả lời đúng hết câu JLPT {level} trên gokaku.me và bỏ đói Wasure dẹp lép.",
       "xp": "{count} XP"
     },
     "omikuji": {
@@ -952,10 +931,6 @@
         "kichi": "Cát"
       }
     },
-    "dojo": {
-      "title": "Võ đường kỳ thi",
-      "soon": "Sắp có"
-    },
     "exams": {
       "jlpt": "JLPT",
       "jlptSub": "Kỳ thi năng lực tiếng Nhật N5–N1",
@@ -965,14 +940,6 @@
       "itpassportSub": "Kỳ thi CNTT quốc gia Nhật Bản",
       "eiken": "Eiken",
       "eikenSub": "Kỳ thi năng lực tiếng Anh thực hành"
-    },
-    "trial": {
-      "title": "Thử một câu",
-      "body": "Không cần đăng nhập. Trả lời rồi xem Wasure phản ứng.",
-      "correct": "Đúng rồi.",
-      "wrong": "Đáp án đúng là {number}.",
-      "cta": "Đăng nhập để lưu tiến độ",
-      "moreLevel": "Làm thêm câu {level}"
     },
     "revival": {
       "title": "七転び八起き",

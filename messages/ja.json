@@ -30,29 +30,18 @@
     }
   },
   "home": {
-    "mark": "合格",
-    "title": "JLPT 分野別演習、<mark>1問ごとに解説つき</mark>",
-    "description": "文字・語彙、文法、読解、聴解のオリジナル問題。英語・中国語・ベトナム語の解説つきで学べます。",
-    "cta": "練習を始める",
-    "continueLevel": "JLPT {level} を続ける",
-    "levelsTitle": "レベルを選ぶ",
-    "tryNow": "1問ためしてみる",
-    "replay": "アニメーションを再生"
+    "title": "毎日の演習で、<mark>試験に合格</mark>しよう",
+    "description": "オリジナルの練習問題と模擬試験。1問ごとに日本語・英語・中国語・ベトナム語の解説つき。スマホで無料から始められます。",
+    "examsLabel": "試験",
+    "levelsTitle": "JLPT · レベルを選ぶ",
+    "toeicTitle": "TOEIC L&R · Part 別に練習",
+    "toeicMock": "模擬試験",
+    "toeicMockDetail": "200 問 · 120 分"
   },
   "examPicker": {
-    "title": "受ける試験を選ぶ",
     "live": "公開中",
     "soon": "近日公開",
-    "selected": "選択中の試験",
     "questionCount": "{count, number}問",
-    "sellingPoint": "解説つきのオリジナル問題",
-    "previewCta": "プレビュー版で練習する",
-    "format": {
-      "jlpt": "N5〜N1の5レベル・言語知識、読解、聴解",
-      "toeic": "リスニング約45分・100問／リーディング75分・100問",
-      "itpassport": "120分・100問の四肢択一",
-      "eiken": "3級〜1級の6グレード・一次はリーディング、ライティング、リスニング、二次は面接"
-    },
     "switcherLabel": "試験を切り替え",
     "preview": "プレビュー"
   },
@@ -828,6 +817,7 @@
   "legal": {
     "footer": {
       "levels": "JLPT レベル",
+      "toeic": "TOEIC",
       "textbooks": "教科書伴走",
       "schedule": "試験日程",
       "pricing": "料金プラン",
@@ -914,17 +904,6 @@
   },
   "play": {
     "goal": {
-      "title": "ワスレを腹ペコに",
-      "pick": "目標レベルを選ぼう。忘れた単語はワスレが食べちゃう。",
-      "progress": "{solved}/{total} 問クリア",
-      "noQuestions": "このレベルの問題は現在制作中です。",
-      "hint": "このレベルの問題を全部正解して、ワスレをぺしゃんこにしよう。",
-      "done": "ワスレはぺしゃんこ。白旗をあげました。",
-      "startLevel": "{level} を練習する",
-      "change": "目標を変える",
-      "share": "シェア",
-      "copied": "リンクをコピーしました",
-      "shareText": "gokaku.me で JLPT {level} を全問正解して、ワスレをぺしゃんこにしました！",
       "xp": "{count} XP"
     },
     "omikuji": {
@@ -952,10 +931,6 @@
         "kichi": "吉"
       }
     },
-    "dojo": {
-      "title": "試験道場",
-      "soon": "近日公開"
-    },
     "exams": {
       "jlpt": "JLPT",
       "jlptSub": "日本語能力試験 N5–N1",
@@ -965,14 +940,6 @@
       "itpassportSub": "国家試験（IT基礎）",
       "eiken": "英検",
       "eikenSub": "実用英語技能検定"
-    },
-    "trial": {
-      "title": "1問ためしてみる",
-      "body": "ログイン不要。答えてワスレの反応を見てみよう。",
-      "correct": "正解！",
-      "wrong": "正解は {number} です。",
-      "cta": "ログインして記録を保存",
-      "moreLevel": "{level} の問題をもっと解く"
     },
     "revival": {
       "title": "七転び八起き",

@@ -15,6 +15,9 @@ export async function SiteFooter() {
       <Link href="/jlpt" className="underline-offset-4 hover:text-[var(--text-primary)] hover:underline">
         {t("levels")}
       </Link>
+      <Link href="/toeic" className="underline-offset-4 hover:text-[var(--text-primary)] hover:underline">
+        {t("toeic")}
+      </Link>
       <Link href="/jlpt/textbooks" className="underline-offset-4 hover:text-[var(--text-primary)] hover:underline">
         {t("textbooks")}
       </Link>

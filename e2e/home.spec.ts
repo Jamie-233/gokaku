@@ -17,7 +17,10 @@ for (const { locale, prefix, messages } of cases) {
     await page.goto(prefix || "/en");
     await expect(page.locator("html")).toHaveAttribute("lang", locale);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(messages.home.title.replace(/<\/?mark>/g, ""));
-    await expect(page.getByRole("link", { name: messages.home.cta })).toHaveAttribute("href", `${prefix}/jlpt`);
+    const exams = page.getByRole("list", { name: messages.home.examsLabel }).getByRole("link");
+    await expect(exams).toHaveCount(2);
+    await expect(exams.filter({ hasText: messages.play.exams.jlpt })).toHaveAttribute("href", `${prefix}/jlpt`);
+    await expect(exams.filter({ hasText: messages.play.exams.toeic })).toHaveAttribute("href", `${prefix}/toeic`);
   });
 }
 

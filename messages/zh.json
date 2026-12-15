@@ -30,29 +30,18 @@
     }
   },
   "home": {
-    "mark": "合格",
-    "title": "JLPT 分项练习，<mark>每道题答完都有解析</mark>",
-    "description": "原创的文字词汇、语法、阅读和听力练习题，配有英文、中文和越南语解析。",
-    "cta": "开始练习",
-    "continueLevel": "继续练 JLPT {level}",
-    "levelsTitle": "选择你的级别",
-    "tryNow": "先试 1 道题",
-    "replay": "重播动画"
+    "title": "每天刷题，<mark>顺利通过考试</mark>",
+    "description": "原创练习题和模拟考试，每道题答完都有中文、英语、日语、越南语解析。手机即可免费开始。",
+    "examsLabel": "考试",
+    "levelsTitle": "JLPT · 选择级别",
+    "toeicTitle": "托业 TOEIC L&R · 按 Part 练习",
+    "toeicMock": "模拟考试",
+    "toeicMockDetail": "200 题 · 120 分钟"
   },
   "examPicker": {
-    "title": "选择你的考试",
     "live": "已上线",
     "soon": "即将上线",
-    "selected": "当前考试",
     "questionCount": "{count, number} 道题",
-    "sellingPoint": "原创题目，附解析",
-    "previewCta": "试用预览版",
-    "format": {
-      "jlpt": "N5～N1 共 5 个级别 · 语言知识、阅读、听力",
-      "toeic": "听力约 45 分钟 100 题 · 阅读 75 分钟 100 题",
-      "itpassport": "120 分钟，100 道四选一",
-      "eiken": "3 级到 1 级共 6 个级别 · 一次：阅读、写作、听力 · 二次：面试"
-    },
     "switcherLabel": "切换考试",
     "preview": "预览"
   },
@@ -828,6 +817,7 @@
   "legal": {
     "footer": {
       "levels": "JLPT 级别",
+      "toeic": "托业 TOEIC",
       "textbooks": "教材伴学",
       "schedule": "考试日程",
       "pricing": "价格方案",
@@ -914,17 +904,6 @@
   },
   "play": {
     "goal": {
-      "title": "饿扁ワスレ",
-      "pick": "选一个目标级别。你忘掉的单词，都会被ワスレ吃掉。",
-      "progress": "已答对 {solved}/{total} 题",
-      "noQuestions": "这个级别的题还在准备中。",
-      "hint": "答对这个级别的全部题目，把ワスレ饿扁。",
-      "done": "ワスレ饿扁了，举起了白旗。",
-      "startLevel": "进入 {level} 练习",
-      "change": "换目标",
-      "share": "分享",
-      "copied": "链接已复制",
-      "shareText": "我在 gokaku.me 答对了 JLPT {level} 的全部题目，把ワスレ饿扁了。",
       "xp": "{count} XP"
     },
     "omikuji": {
@@ -952,10 +931,6 @@
         "kichi": "吉"
       }
     },
-    "dojo": {
-      "title": "考试道场",
-      "soon": "准备中"
-    },
     "exams": {
       "jlpt": "JLPT",
       "jlptSub": "日本语能力测试 N5–N1",
@@ -965,14 +940,6 @@
       "itpassportSub": "日本的 IT 国家考试",
       "eiken": "英検",
       "eikenSub": "实用英语技能检定"
-    },
-    "trial": {
-      "title": "先试一道题",
-      "body": "不用登录。答完看看ワスレ的反应。",
-      "correct": "答对了。",
-      "wrong": "正确答案是 {number}。",
-      "cta": "登录后保存进度",
-      "moreLevel": "继续做 {level} 题"
     },
     "revival": {
       "title": "七転び八起き",

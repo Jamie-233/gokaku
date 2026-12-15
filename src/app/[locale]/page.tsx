@@ -1,22 +1,20 @@
 import { JsonLd } from "@/seo/JsonLd";
 import { pageMetadata } from "@/seo/metadata";
 import { BRAND_NAME, OFFICIAL_PROFILES, SITE_NAME, SITE_URL, absoluteUrl } from "@/seo/site";
+import { ArrowUpRight, BookOpenText, ClipboardCheck, Headphones } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import type { ReactNode } from "react";
 import { DailyCard } from "@/components/DailyCard";
-import { ExamCountdown } from "@/components/ExamCountdown";
-import { ExamPicker } from "@/components/exams/ExamPicker";
-import { DojoRow } from "@/components/play/DojoRow";
-import { GoalWasure } from "@/components/play/GoalWasure";
-import { HeroActions } from "@/components/play/HeroActions";
-import { HomePlayArea } from "@/components/play/HomePlayArea";
+import { HomeExamTiles, type HomeExamTile } from "@/components/exams/HomeExamTiles";
 import { LevelCard } from "@/components/LevelCard";
-import type { SessionQuestion } from "@/components/practice/types";
-import { examPickerEntries, showsExamPicker } from "@/domain/examUi";
-import { LEVELS, type Level } from "@/domain/jlpt";
+import type { ExamId } from "@/domain/exams";
+import { examPickerEntries } from "@/domain/examUi";
+import { LEVELS } from "@/domain/jlpt";
 import { LANGUAGES } from "@/i18n/languages";
 import { resolveLocale } from "@/i18n/locale";
-import { countAllQuestions, countQuestionTypes, loadTrialQuestionsByLevel } from "@/server/practiceContent";
+import { Link } from "@/i18n/navigation";
+import { countAllQuestions, countQuestionTypes } from "@/server/practiceContent";
 
 export async function generateMetadata({
   params,
@@ -34,33 +32,51 @@ export async function generateMetadata({
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const locale = await resolveLocale(params);
   const t = await getTranslations({ locale, namespace: "home" });
+  const toeicT = await getTranslations({ locale, namespace: "toeic" });
   const seo = await getTranslations({ locale, namespace: "seo.home" });
-  const [totals, toeicCounts, trialsByLevel] = await Promise.all([
-    countAllQuestions(),
-    countQuestionTypes("toeic", "all"),
-    loadTrialQuestionsByLevel(),
-  ]);
-  const showPicker = showsExamPicker(locale);
-  const jlptQuestionCount = LEVELS.reduce((sum, level) => sum + totals[level], 0);
-  const toeicQuestionCount = Object.values(toeicCounts).reduce((sum, count) => sum + count, 0);
-  const trials: Partial<Record<Level, SessionQuestion>> = {};
-  for (const level of LEVELS) {
-    const item = trialsByLevel[level];
-    if (!item) continue;
-    trials[level] = {
-      id: item.id,
-      level: item.level,
-      section: item.section,
-      stem: item.stem,
-      choices: item.choices,
-      passage: null,
-      audioId: null,
-      known: null,
-    };
-  }
+  const [totals, toeicCounts] = await Promise.all([countAllQuestions(), countQuestionTypes("toeic", "all")]);
+  const questionCounts: Partial<Record<ExamId, number>> = {
+    jlpt: LEVELS.reduce((sum, level) => sum + totals[level], 0),
+    toeic: Object.values(toeicCounts).reduce((sum, count) => sum + count, 0),
+  };
+  const tiles: HomeExamTile[] = examPickerEntries(locale, questionCounts).flatMap((entry) =>
+    entry.kind === "live" ? [{ exam: entry.exam, href: entry.href, questionCount: entry.questionCount }] : [],
+  );
+
+  const sections: Partial<Record<ExamId, ReactNode>> = {
+    jlpt: (
+      <section key="jlpt" aria-labelledby="home-jlpt" className="flex flex-col gap-4">
+        <h2 id="home-jlpt" className="text-xl font-extrabold tracking-tight sm:text-2xl">
+          {t("levelsTitle")}
+        </h2>
+        <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0">
+          {LEVELS.map((level, index) => (
+            <LevelCard key={level} level={level} index={index} />
+          ))}
+        </div>
+      </section>
+    ),
+    toeic: (
+      <section key="toeic" aria-labelledby="home-toeic" className="flex flex-col gap-4">
+        <h2 id="home-toeic" className="text-xl font-extrabold tracking-tight sm:text-2xl">
+          {t("toeicTitle")}
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <HomeLinkCard href="/toeic/practice/part-1" icon={<Headphones className="size-5" aria-hidden />} title={toeicT("listeningTitle")} />
+          <HomeLinkCard href="/toeic/practice/part-5" icon={<BookOpenText className="size-5" aria-hidden />} title={toeicT("readingTitle")} />
+          <HomeLinkCard
+            href="/toeic#toeic-mocks"
+            icon={<ClipboardCheck className="size-5" aria-hidden />}
+            title={t("toeicMock")}
+            detail={t("toeicMockDetail")}
+          />
+        </div>
+      </section>
+    ),
+  };
 
   return (
-    <div className={showPicker ? "flex flex-col gap-8 sm:gap-10" : "flex flex-col gap-12"}>
+    <div className="flex flex-col gap-12">
       <JsonLd
         data={{
           "@type": "WebSite",
@@ -78,49 +94,42 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           },
         }}
       />
-      {showPicker && <ExamPicker entries={examPickerEntries(locale, { jlpt: jlptQuestionCount, toeic: toeicQuestionCount })} />}
-      <section className="grid items-center gap-8 lg:grid-cols-12">
-        <div className="flex flex-col gap-5 lg:col-span-7">
-          <h1 className="max-w-xl animate-rise text-3xl leading-[1.35] font-extrabold tracking-tight sm:text-[2.65rem]">
+      <section className="flex flex-col gap-6 pt-2 sm:pt-6">
+        <div className="flex flex-col gap-4">
+          <h1 className="max-w-3xl animate-rise text-3xl leading-[1.3] font-extrabold tracking-tight sm:text-5xl">
             {t.rich("title", {
               mark: (chunks) => (
-                <span className="mx-0.5 inline rounded-lg bg-[var(--highlight-bg)] box-decoration-clone px-1.5 py-0.5 text-[var(--highlight-text)]">
+                <span className="mx-0.5 inline-block rounded-lg bg-[var(--highlight-bg)] px-1.5 py-0.5 whitespace-nowrap text-[var(--highlight-text)]">
                   {chunks}
                 </span>
               ),
             })}
           </h1>
-          <p className="max-w-lg animate-rise text-base leading-relaxed text-[var(--text-secondary)] [animation-delay:60ms] sm:text-lg">
+          <p className="max-w-2xl animate-rise text-base leading-relaxed text-[var(--text-secondary)] [animation-delay:60ms] sm:text-lg">
             {t("description")}
           </p>
-          <HeroActions hasTrial={Object.keys(trials).length > 0} />
         </div>
-        <div className="lg:col-span-5">
-          <GoalWasure totals={totals} />
-        </div>
+        <HomeExamTiles tiles={tiles} />
       </section>
-
-      <ExamCountdown />
 
       <DailyCard totals={totals} />
 
-      <section aria-labelledby="levels-title" className="flex flex-col gap-4">
-        <h2
-          id="levels-title"
-          className="text-xl font-extrabold tracking-tight sm:text-2xl"
-        >
-          {t("levelsTitle")}
-        </h2>
-        <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0">
-          {LEVELS.map((level, index) => (
-            <LevelCard key={level} level={level} index={index} />
-          ))}
-        </div>
-      </section>
-
-      <HomePlayArea trials={trials} />
-
-      {!showPicker && <DojoRow locale={locale} />}
+      {tiles.map((tile) => sections[tile.exam])}
     </div>
+  );
+}
+
+function HomeLinkCard({ href, icon, title, detail }: { href: string; icon: ReactNode; title: string; detail?: string }) {
+  return (
+    <Link href={href} className="card pressable group flex items-center gap-3 p-4 hover:bg-[var(--surface-subtle)]">
+      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--highlight-bg)] text-[var(--highlight-text)]">
+        {icon}
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="font-bold text-[var(--text-primary)]">{title}</span>
+        {detail && <span className="text-xs text-[var(--text-secondary)]">{detail}</span>}
+      </span>
+      <ArrowUpRight className="size-5 shrink-0 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5" aria-hidden />
+    </Link>
   );
 }
