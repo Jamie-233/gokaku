@@ -3,6 +3,7 @@ import { cache } from "react";
 import type { Locale } from "next-intl";
 import { readWorkingSnapshot } from "@/content/snapshotFs";
 import { jlptContent, type Content, type JlptPassage, type Passage, type Question } from "@/content/model";
+import { isLocalImageId, preAnswerImage, withheldChoices } from "@/content/localImages";
 import { validateContent } from "@/content/validate";
 import { isLanguageCode, pickExplanation, type Explanations, type LanguageCode } from "@/i18n/languages";
 import type { AttemptSource } from "@/domain/attemptSource";
@@ -25,6 +26,7 @@ export type PracticeQuestion = {
   choices: string[];
   passage: { id: string; body: string | null } | null;
   audioId: string | null;
+  imageId: string | null;
 };
 
 export type PracticeSet = {
@@ -43,6 +45,7 @@ type DbQuestionListRow = {
   stem: string | null;
   choices: string[];
   audio_id: string | null;
+  image_id: string | null;
   is_free: boolean;
   is_active: boolean;
 };
@@ -58,6 +61,7 @@ type DbGradeRow = {
   exam: string;
   level: Level;
   group_id: string | null;
+  image_id: string | null;
   choices: string[];
   answer: number;
   is_free: boolean;
@@ -82,30 +86,46 @@ const hasDatabaseQuestions = cache(async (): Promise<boolean> => {
   return !error && typeof count === "number" && count > 0;
 });
 
+function beforeAnswer(question: Omit<PracticeQuestion, "imageId">, imageId: string | null): PracticeQuestion {
+  const image = preAnswerImage({ questionType: question.questionType, audioId: question.audioId, imageId });
+  return {
+    ...question,
+    choices: image.withholdChoices ? withheldChoices(question.choices) : question.choices,
+    passage: question.passage && image.withholdScene ? { id: question.passage.id, body: null } : question.passage,
+    imageId: image.imageId,
+  };
+}
+
 function toSamplePracticeQuestion(question: Question, passages: ReadonlyMap<string, Passage>): PracticeQuestion {
   const passage = question.group ? passages.get(question.group.id) : undefined;
-  return {
-    id: question.id,
-    level: question.level,
-    questionType: question.questionType,
-    stem: question.stem,
-    choices: question.choices,
-    passage: passage ? { id: passage.id, body: passage.body } : null,
-    audioId: question.audioId ?? passage?.audioId ?? null,
-  };
+  return beforeAnswer(
+    {
+      id: question.id,
+      level: question.level,
+      questionType: question.questionType,
+      stem: question.stem,
+      choices: question.choices,
+      passage: passage ? { id: passage.id, body: passage.body } : null,
+      audioId: question.audioId ?? passage?.audioId ?? null,
+    },
+    question.imageId,
+  );
 }
 
 function toDbPracticeQuestion(question: DbQuestionListRow, passages: Map<string, DbPassageRow>): PracticeQuestion {
   const passage = question.group_id ? passages.get(question.group_id) : undefined;
-  return {
-    id: question.id,
-    level: question.level,
-    questionType: question.question_type,
-    stem: question.stem ?? "",
-    choices: question.choices,
-    passage: passage ? { id: passage.id, body: passage.body } : null,
-    audioId: question.audio_id ?? passage?.audio_id ?? null,
-  };
+  return beforeAnswer(
+    {
+      id: question.id,
+      level: question.level,
+      questionType: question.question_type,
+      stem: question.stem ?? "",
+      choices: question.choices,
+      passage: passage ? { id: passage.id, body: passage.body } : null,
+      audioId: question.audio_id ?? passage?.audio_id ?? null,
+    },
+    question.image_id,
+  );
 }
 
 async function fetchPassagesMap(groupIds: readonly string[]): Promise<Map<string, DbPassageRow>> {
@@ -207,7 +227,7 @@ export async function loadPracticeSet(scope: PracticeScope): Promise<PracticeSet
     const queryLevels = [level, ...(lowerLevel ? [lowerLevel] : []), ...(upperLevel ? [upperLevel] : [])];
     const query = service
       .from("questions")
-      .select("id, level, section, question_type, group_id, group_order, stem, choices, audio_id, is_free, is_active")
+      .select("id, level, section, question_type, group_id, group_order, stem, choices, audio_id, image_id, is_free, is_active")
       .eq("exam", exam)
       .in("level", queryLevels)
       .eq("section", section)
@@ -263,7 +283,7 @@ async function openQuestions(level: Level, includeMemberAccess: boolean): Promis
   if (service && (await hasDatabaseQuestions())) {
     const { data, error } = await service
       .from("questions")
-      .select("id, level, section, question_type, group_id, group_order, stem, choices, audio_id, is_free, is_active")
+      .select("id, level, section, question_type, group_id, group_order, stem, choices, audio_id, image_id, is_free, is_active")
       .eq("level", level)
       .eq("is_active", true)
       .order("id", { ascending: true });
@@ -327,7 +347,7 @@ export const loadTrialQuestionsByLevel = cache(async (): Promise<Partial<Record<
       LEVELS.map(async (level) => {
         const { data, error } = await service
           .from("questions")
-          .select("id, level, section, question_type, group_id, group_order, stem, choices, audio_id, is_free, is_active")
+          .select("id, level, section, question_type, group_id, group_order, stem, choices, audio_id, image_id, is_free, is_active")
           .eq("level", level)
           .eq("is_active", true)
           .eq("is_free", true)
@@ -373,6 +393,8 @@ export type GradedAnswer = {
   explanation: string;
   explanationLanguage: LanguageCode;
   transcript: string | null;
+  choices: string[];
+  scene: string | null;
 };
 
 export async function gradeAnswer(
@@ -387,7 +409,7 @@ export async function gradeAnswer(
   if (service && (await hasDatabaseQuestions())) {
     const { data: questionRow, error: questionError } = await service
       .from("questions")
-      .select("id, exam, level, group_id, choices, answer, is_free, is_active")
+      .select("id, exam, level, group_id, image_id, choices, answer, is_free, is_active")
       .eq("id", questionId)
       .eq("is_active", true)
       .maybeSingle();
@@ -402,7 +424,7 @@ export async function gradeAnswer(
       const [{ data: explanationRows }, { data: passageRow }] = await Promise.all([
         service.from("question_explanations").select("language, body").eq("question_id", questionId),
         question.group_id
-          ? service.from("passages").select("transcript").eq("id", question.group_id).maybeSingle()
+          ? service.from("passages").select("body, transcript").eq("id", question.group_id).maybeSingle()
           : Promise.resolve({ data: null }),
       ]);
       const explanations: Explanations = {};
@@ -413,6 +435,7 @@ export async function gradeAnswer(
       if (!explanation) return null;
 
       const correct = choice === question.answer;
+      const passage = passageRow as { body: string | null; transcript: string | null } | null;
       if (user) {
         await recordAttempt(user.id, questionId, choice, correct, source);
       }
@@ -424,7 +447,9 @@ export async function gradeAnswer(
         answer: question.answer,
         explanation: explanation.text,
         explanationLanguage: explanation.language,
-        transcript: (passageRow as { transcript: string | null } | null)?.transcript ?? null,
+        transcript: passage?.transcript ?? null,
+        choices: question.choices,
+        scene: isLocalImageId(question.image_id) ? (passage?.body ?? null) : null,
       };
     }
   }
@@ -435,6 +460,7 @@ export async function gradeAnswer(
   if (!question.isFree && !(await hasAccess(user, contentScope({ exam: question.exam, level: question.level })))) return null;
   const explanation = pickExplanation(question.explanations, locale);
   if (!explanation) return null;
+  const passage = content.passages.find((candidate) => candidate.id === question.group?.id);
   return {
     questionId,
     choice,
@@ -442,6 +468,35 @@ export async function gradeAnswer(
     answer: question.answer,
     explanation: explanation.text,
     explanationLanguage: explanation.language,
-    transcript: content.passages.find((passage) => passage.id === question.group?.id)?.transcript ?? null,
+    transcript: passage?.transcript ?? null,
+    choices: question.choices,
+    scene: isLocalImageId(question.imageId) ? (passage?.body ?? null) : null,
   };
+}
+
+export async function loadQuestionScene(questionId: string): Promise<string | null> {
+  const user = await getSignedInUser();
+  const service = createServiceClient();
+
+  if (service && (await hasDatabaseQuestions())) {
+    const { data, error } = await service
+      .from("questions")
+      .select("id, exam, level, group_id, image_id, is_free")
+      .eq("id", questionId)
+      .eq("is_active", true)
+      .maybeSingle();
+    if (error || !data) return null;
+    const question = data as { exam: string; level: string; group_id: string | null; image_id: string | null; is_free: boolean };
+    const exam = parseExamId(question.exam);
+    if (!exam || !question.group_id || !isLocalImageId(question.image_id)) return null;
+    if (!question.is_free && !(await hasAccess(user, contentScope({ exam, level: question.level })))) return null;
+    const { data: passage } = await service.from("passages").select("body").eq("id", question.group_id).maybeSingle();
+    return (passage as { body: string | null } | null)?.body ?? null;
+  }
+
+  const content = await loadSampleContent();
+  const question = content.questions.find((candidate) => candidate.id === questionId && candidate.isActive);
+  if (!question?.group || !isLocalImageId(question.imageId)) return null;
+  if (!question.isFree && !(await hasAccess(user, contentScope({ exam: question.exam, level: question.level })))) return null;
+  return content.passages.find((passage) => passage.id === question.group?.id)?.body ?? null;
 }

@@ -171,7 +171,7 @@
       "verbal_expression": "Biểu đạt",
       "quick_response": "Phản xạ nhanh",
       "integrated_listening": "Nghe tổng hợp",
-      "toeic_photographs": "Part 1 · Bối cảnh bằng chữ",
+      "toeic_photographs": "Part 1 · Hình ảnh bối cảnh",
       "toeic_question_response": "Part 2 Hỏi – đáp",
       "toeic_conversations": "Part 3 Hội thoại ngắn",
       "toeic_talks": "Part 4 Bài nói ngắn",
@@ -183,7 +183,16 @@
       "itpassport_management": "Quản lý",
       "itpassport_technology": "Công nghệ"
     },
-    "blindHint": "Hãy nghe âm thanh rồi chọn đáp án. Nội dung tiếng Anh sẽ hiện sau khi bạn trả lời."
+    "blindHint": "Hãy nghe âm thanh rồi chọn đáp án. Nội dung tiếng Anh sẽ hiện sau khi bạn trả lời.",
+    "scene": {
+      "alt": "Hình ảnh bối cảnh của câu này. Có thể mở mô tả bằng chữ ở bên dưới.",
+      "show": "Xem mô tả bằng chữ",
+      "hide": "Ẩn mô tả bằng chữ",
+      "loading": "Đang tải mô tả bằng chữ…",
+      "error": "Không tải được mô tả bằng chữ.",
+      "retry": "Thử lại",
+      "failed": "Không tải được hình. Hãy mở mô tả bằng chữ để thay thế."
+    }
   },
   "cheers": {
     "correct": [
@@ -369,7 +378,7 @@
     },
     "toeic": {
       "title": "Luyện thi TOEIC L&R & Đề thi thử (Part 1–7) · gokaku.me",
-      "description": "Luyện TOEIC L&R Part 1–7 với âm thanh, lời giải và đề thi thử 200 câu. Part 1 dùng mô tả bằng chữ thay cho ảnh."
+      "description": "Luyện TOEIC L&R Part 1–7 với âm thanh, lời giải và đề thi thử 200 câu. Part 1 dùng hình ảnh bối cảnh do trang tự tạo, có thể mở mô tả bằng chữ khi cần."
     }
   },
   "admin": {
@@ -1205,7 +1214,7 @@
     "blindHint": "Hãy nghe âm thanh rồi chọn đáp án. Nội dung tiếng Anh sẽ hiện trong phần xem lại sau khi nộp bài.",
     "toeic": {
       "title": "Đề thi thử TOEIC L&R {id}",
-      "chooseBody": "Cả hai chế độ dùng cùng bộ câu hỏi và hiển thị tỉ lệ đúng theo phần thi và theo Part. Ở Part 1, đề thi chính thức dùng ảnh, còn bài luyện tập và đề thi thử trên trang này dùng đoạn văn mô tả bối cảnh.",
+      "chooseBody": "Cả hai chế độ dùng cùng bộ câu hỏi và hiển thị tỉ lệ đúng theo phần thi và theo Part. Ở Part 1, bài luyện tập và đề thi thử dùng hình ảnh bối cảnh do trang tự tạo, không phải ảnh của đề thi chính thức. Bạn có thể mở phần mô tả bằng chữ của từng bối cảnh.",
       "examSummary": "Thời gian như bài thi chính thức, mỗi đoạn âm thanh chỉ phát một lần.",
       "lockedBody": "Đề thi thử 01 miễn phí. Mở khóa đề này và chế độ thi thật không giới hạn với gói TOEIC.",
       "freeLeft": "Còn {remaining}/{total} lượt thi thật TOEIC miễn phí.",
@@ -1398,7 +1407,7 @@
     "title": "Luyện thi TOEIC L&R",
     "intro": "Luyện câu hỏi tiếng Anh thương mại tự biên soạn theo từng Part, có giải thích bằng tiếng Việt, tiếng Anh, tiếng Nhật và tiếng Trung.",
     "preview": "Bản xem trước: phần luyện TOEIC vẫn đang được chuẩn bị nên câu hỏi và tính năng có thể thay đổi.",
-    "format": "Bài thi chính thức có 200 câu: phần Nghe khoảng 45 phút, phần Đọc 75 phút. Ở Part 1, đề thi chính thức dùng ảnh, còn bài luyện tập và đề thi thử trên trang này dùng đoạn văn mô tả bối cảnh.",
+    "format": "Bài thi chính thức có 200 câu: phần Nghe khoảng 45 phút, phần Đọc 75 phút. Ở Part 1, bài luyện tập và đề thi thử dùng hình ảnh bối cảnh do trang tự tạo, không phải ảnh của đề thi chính thức. Bạn có thể mở phần mô tả bằng chữ của từng bối cảnh.",
     "listeningTitle": "Nghe · Part 1–4",
     "readingTitle": "Đọc · Part 5–7",
     "officialCount": "{count} câu trong bài thi",
@@ -1408,8 +1417,8 @@
     "trademark": "TOEIC là nhãn hiệu đã đăng ký của ETS. Trang web này không được ETS bảo trợ hay chấp thuận.",
     "parts": {
       "1": {
-        "name": "Part 1 · Bối cảnh bằng chữ",
-        "description": "Đọc mô tả bối cảnh, nghe và chọn câu phù hợp nhất."
+        "name": "Part 1 · Hình ảnh bối cảnh",
+        "description": "Xem hình, nghe và chọn câu mô tả đúng nhất."
       },
       "2": {
         "name": "Part 2 · Hỏi – đáp",

@@ -39,6 +39,7 @@ export async function ExamMistakesReviewPage({
           choices: item.choices,
           passage: item.passage,
           audioId: item.audioId,
+          imageId: item.imageId,
           known: null,
         }))
     : null;

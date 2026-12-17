@@ -8,6 +8,8 @@ export type AnswerResult = {
   explanation: string;
   explanationLanguage: LanguageCode;
   transcript: string | null;
+  choices?: string[];
+  scene?: string | null;
 };
 
 export type SessionState =

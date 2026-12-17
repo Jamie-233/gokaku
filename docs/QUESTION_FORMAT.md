@@ -37,7 +37,7 @@ ID 格式见 `AGENTS.md`（例如 `ITPASS-STR-0001`、`TOEIC-REA-G001`、`toeic-
 | `answer` | 是 | 正确选项序号 1～4，必须指向非空选项。 |
 | `explanation_{语言代码}` | 见说明 | 每种语言一列，例如 `explanation_vi`。`src/i18n/languages.ts` 中 `explanationRequired` 为 true 的语言（目前是 vi、zh、en）必须有这一列且不能为空；其他已登记语言的列可以没有或留空，缺少时网站回退到英语解析。未登记的语言列会被拒绝。 |
 | `audio_id` | 听力题按需 | 音频文件 ID，对应 R2 上的 `audio/jlpt/{level}/listening/{audio_id}.mp3`。为空时使用所属音频组的音频。 |
-| `image_id` | 否 | 配图 ID，对应 R2 上的 `{image_id}.png`。 |
+| `image_id` | 否 | 配图 ID，对应 R2 上的 `{image_id}.png`。例外：`src/content/localImages.ts` 登记的配图随仓库放在 `public/images/toeic/{image_id}.jpg`，目前只有 TOEIC Part 1 的 6 道免费题（`TOEIC-LIS-0085`～`0090`），只能填在与配图同 ID 的免费题行上。这类题在作答前不下发所属题组的 `body`（文字场景）和选项文字，文字场景由考生点按后加载。 |
 | `is_free` | 是 | `true` / `false`。免费题未登录也可以看到题干，但作答仍需登录。 |
 | `is_active` | 是 | `true` / `false`。不再使用的题设为 `false`，不要删除行。 |
 
@@ -130,6 +130,6 @@ TOEIC 的题型对应官方 Part 1–7，IT Passport 全部为四选一，按分
 - 标记成对闭合。
 - `mocks.csv` 引用的题目存在且属于同一级别，`position` 连续且不重复。
 - JLPT 的每套模拟考试与官方构成完全一致：题目都是 `is_active = true`，每个题型的题数等于题型表中的数字，按官方大问顺序排列；同一组（文章或音频组）的题全部收录、连续且按 `group_order` 排列；同一级别的两套模拟考试不共用题目。
-- 引用的 `audio_id`、`image_id` 在 R2 中存在（需要 R2 凭证。本地没有凭证时跳过这一项并给出提示，CI 中必须检查）。
+- 引用的 `audio_id`、`image_id` 在 R2 中存在（需要 R2 凭证。本地没有凭证时跳过这一项并给出提示，CI 中必须检查）。随仓库打包的配图改为检查 `public/` 下的文件，并且只能用在登记的免费题上。
 - 已经导入过的 `id` 不能从 CSV 中消失（需要 `is_active = false` 而不是删行）。CI 对比 `main` 上的 CSV 检查。
 - `mocks.csv` 由 `pnpm build:mocks` 生成，导入时每套模拟考试整体替换（一次事务）。从 `mocks.csv` 中拿掉的模拟考试要在同一个 PR 里写 migration 把 `mocks.is_active` 设为 `false`。

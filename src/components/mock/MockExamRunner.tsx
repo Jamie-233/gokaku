@@ -6,6 +6,7 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { FuriganaIcon } from "@/components/FuriganaIcon";
 import { Markup } from "@/components/Markup";
 import { AudioPlayer } from "@/components/practice/AudioPlayer";
+import { SceneImage } from "@/components/practice/SceneImage";
 import { hidesTextBeforeAnswer } from "@/content/questionTypes";
 import { EXAMS } from "@/domain/exams";
 import { canStartMode, type MockAccess } from "@/domain/mockAccess";
@@ -567,6 +568,10 @@ export function MockExamRunner({ target, access, parts }: MockExamRunnerProps) {
             {isFlagged ? t("flagged") : t("flag")}
           </button>
         </div>
+
+        {question.imageId && (
+          <SceneImage key={question.id} imageId={question.imageId} questionId={question.id} scene={null} lang={questionLanguage} />
+        )}
 
         {question.passage && (
           <details open className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-4">

@@ -52,7 +52,7 @@ describe("TOEIC mock exam", () => {
     expect(questions[0]).toMatchObject({ questionType: "toeic_question_response", audioId: "TOEIC-LIS-G001" });
     expect(questions[0].choices).toHaveLength(3);
     for (const question of questions) {
-      expect(Object.keys(question).sort()).toEqual(["audioId", "choices", "id", "passage", "position", "questionType", "section", "stem"]);
+      expect(Object.keys(question).sort()).toEqual(["audioId", "choices", "id", "imageId", "passage", "position", "questionType", "section", "stem"]);
     }
     expect(JSON.stringify(loaded)).not.toContain("automated packaging line");
   });

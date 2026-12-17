@@ -7,6 +7,7 @@ import { track } from "@/analytics/client";
 import { WasureArt } from "@/components/wasure/WasureArt";
 import { WasureSays } from "@/components/wasure/WasureSays";
 import { Markup } from "@/components/Markup";
+import { SceneImage } from "@/components/practice/SceneImage";
 import { ShareCardButton } from "@/components/ShareCardModal";
 import { EXAMS } from "@/domain/exams";
 import { recommendedPracticeSections, type MockScoreResult } from "@/domain/jlptScore";
@@ -307,7 +308,16 @@ function MockReviewList({ target, review }: { target: MockTarget; review: MockQu
                 )}
               </span>
             </div>
-            {item.passage && (
+            {item.imageId && (
+              <SceneImage
+                key={item.questionId}
+                imageId={item.imageId}
+                questionId={item.questionId}
+                scene={item.passage}
+                lang={questionLanguage}
+              />
+            )}
+            {item.passage && !item.imageId && (
               <details className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3">
                 <summary className="cursor-pointer text-xs font-bold text-[var(--text-secondary)]">
                   {practiceT("passage")}

@@ -5,7 +5,7 @@ import { readWorkingSnapshot } from "./snapshotFs.ts";
 import type { ContentErrorCode, ContentSnapshot } from "./model.ts";
 import { FIXTURE_BLUEPRINT } from "../../tests/fixtures/content/blueprint.ts";
 import { EXAM_BLUEPRINT } from "./examBlueprint.ts";
-import { checkAssets, validateContent as validateWithBlueprint } from "./validate.ts";
+import { checkAssets, missingLocalImages, validateContent as validateWithBlueprint } from "./validate.ts";
 
 const fixtureRoot = path.join(import.meta.dirname, "../../tests/fixtures/content/valid");
 const n5 = (name: string) => `content/jlpt/n5/${name}.csv`;
@@ -304,5 +304,55 @@ describe("validateContent for exams beyond JLPT", () => {
         "content/toeic/all/mocks.csv": "mock_id,position,question_id\n",
       }),
     ).toEqual([]);
+  });
+});
+
+function photographRow(id: string, imageId: string, isFree = "true"): string {
+  return `${id},toeic_photographs,,,Look at the picture.,alpha,beta,gamma,delta,2,giải thích,解析,explanation,${id},${imageId},${isFree},true`;
+}
+
+describe("bundled question pictures", () => {
+  it("accepts a free Part 1 question pointing at its own bundled picture and leaves it out of the R2 check", async () => {
+    const { content, errors } = validateContent(
+      new Map([["content/toeic/all/lis.csv", questionFile(photographRow("TOEIC-LIS-0085", "TOEIC-LIS-0085"))]]),
+    );
+    expect(errors).toEqual([]);
+    const checked: string[] = [];
+    await checkAssets(content, {
+      exists: async (key) => {
+        checked.push(key);
+        return true;
+      },
+    });
+    expect(checked.some((key) => key.includes("TOEIC-LIS-0085.png"))).toBe(false);
+    expect(missingLocalImages(content, () => true)).toEqual([]);
+  });
+
+  it("reports a bundled picture missing from public/", () => {
+    const { content } = validateContent(
+      new Map([["content/toeic/all/lis.csv", questionFile(photographRow("TOEIC-LIS-0086", "TOEIC-LIS-0086"))]]),
+    );
+    expect(missingLocalImages(content, (file) => file !== "public/images/toeic/TOEIC-LIS-0086.jpg")).toEqual([
+      {
+        file: "content/toeic/all/lis.csv",
+        row: 2,
+        column: "image_id",
+        code: "missing_asset",
+        message: "public/images/toeic/TOEIC-LIS-0086.jpg is not in the repository",
+      },
+    ]);
+  });
+
+  it.each<[string, Record<string, string>]>([
+    ["on another question", { "content/toeic/all/lis.csv": questionFile(photographRow("TOEIC-LIS-0001", "TOEIC-LIS-0085")) }],
+    ["on a paid question", { "content/toeic/all/lis.csv": questionFile(photographRow("TOEIC-LIS-0085", "TOEIC-LIS-0085", "false")) }],
+    [
+      "on a passage",
+      {
+        "content/toeic/all/passages.csv": "id,body,audio_id,image_id,is_active\nTOEIC-LIS-G049,,TOEIC-LIS-G049,TOEIC-LIS-0085,true\n",
+      },
+    ],
+  ])("rejects a bundled picture %s", (_name, files) => {
+    expect(examCodes(files)).toContain("local_image_scope");
   });
 });

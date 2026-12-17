@@ -83,6 +83,7 @@ export async function PracticeSetView({
     passage: question.passage?.body ?? null,
     readingAudioId: readingAudio ? (question.passage?.id ?? null) : null,
     audioId: question.audioId,
+    imageId: question.imageId,
     known: null,
   }));
 
