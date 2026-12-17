@@ -171,7 +171,7 @@
       "verbal_expression": "发话表现",
       "quick_response": "即时应答",
       "integrated_listening": "综合理解",
-      "toeic_photographs": "Part 1 · 文字场景",
+      "toeic_photographs": "Part 1 · 场景图片",
       "toeic_question_response": "Part 2 应答问题",
       "toeic_conversations": "Part 3 简短对话",
       "toeic_talks": "Part 4 简短独白",
@@ -183,7 +183,16 @@
       "itpassport_management": "管理类",
       "itpassport_technology": "技术类"
     },
-    "blindHint": "请先听音频再选择答案，英文原文会在作答后显示。"
+    "blindHint": "请先听音频再选择答案，英文原文会在作答后显示。",
+    "scene": {
+      "alt": "本题的场景图。可在下方展开文字描述。",
+      "show": "查看文字描述",
+      "hide": "收起文字描述",
+      "loading": "正在加载文字描述…",
+      "error": "文字描述加载失败。",
+      "retry": "重试",
+      "failed": "图片未能加载，可改为查看文字描述。"
+    }
   },
   "cheers": {
     "correct": [
@@ -369,7 +378,7 @@
     },
     "toeic": {
       "title": "TOEIC L&R 练习题与模拟考试（Part 1–7） · gokaku.me",
-      "description": "按 Part 1–7 练习 TOEIC 听力与阅读，含多语解析和 200 题模拟考试。Part 1 用文字描述场景代替照片。"
+      "description": "按 Part 1–7 练习 TOEIC 听力与阅读，含多语解析和 200 题模拟考试。Part 1 使用本站原创场景图，可按需查看文字描述。"
     }
   },
   "admin": {
@@ -1205,7 +1214,7 @@
     "blindHint": "请先听音频再选择答案，英文原文会在交卷后的答案解析中显示。",
     "toeic": {
       "title": "TOEIC L&R 模拟考试 {id}",
-      "chooseBody": "两种模式题目相同，都会显示各部分和各 Part 的正确率。 Part 1 的练习和模拟考试均用文字描述场景，正式考试使用照片。",
+      "chooseBody": "两种模式题目相同，都会显示各部分和各 Part 的正确率。Part 1 的练习和模拟考试均使用本站原创场景图，不是正式考试的照片，可展开查看文字描述。",
       "examSummary": "按正式考试的时间作答，每段音频只播放一次。",
       "lockedBody": "模拟考试 01 免费。开通 TOEIC 通行证即可使用这套模拟考试和不限次的实战模式。",
       "freeLeft": "TOEIC 免费实战模式还剩 {remaining} / {total} 次。",
@@ -1398,7 +1407,7 @@
     "title": "TOEIC L&R 练习",
     "intro": "按 Part 练习原创商务英语题，解析支持中文、英语、日语和越南语。",
     "preview": "预览版：TOEIC 练习仍在准备中，题目和功能可能会调整。",
-    "format": "正式考试共 200 题：听力约 45 分钟，阅读 75 分钟。 Part 1 的练习和模拟考试均用文字描述场景，正式考试使用照片。",
+    "format": "正式考试共 200 题：听力约 45 分钟，阅读 75 分钟。Part 1 的练习和模拟考试均使用本站原创场景图，不是正式考试的照片，可展开查看文字描述。",
     "listeningTitle": "听力 · Part 1–4",
     "readingTitle": "阅读 · Part 5–7",
     "officialCount": "正式考试 {count} 题",
@@ -1408,8 +1417,8 @@
     "trademark": "TOEIC 是 ETS 的注册商标。本网站未经 ETS 认可或批准。",
     "parts": {
       "1": {
-        "name": "Part 1 · 文字场景",
-        "description": "阅读场景，听录音并选出最符合场景的描述"
+        "name": "Part 1 · 场景图片",
+        "description": "看图，听录音并选出最符合图片的描述"
       },
       "2": {
         "name": "Part 2 · 应答问题",

@@ -5,6 +5,7 @@ import { readWorkingSnapshot } from "@/content/snapshotFs";
 import type { Content } from "@/content/model";
 import { parseQuestionType, type QuestionType } from "@/content/questionTypes";
 import { validateContent } from "@/content/validate";
+import { preAnswerImage, withheldChoices } from "@/content/localImages";
 import { isFreeMock, type MockAccess } from "@/domain/mockAccess";
 import {
   gradeMock,
@@ -39,6 +40,7 @@ export type MockQuestionItem = {
   choices: string[];
   passage: string | null;
   audioId: string | null;
+  imageId: string | null;
 };
 
 export type MockPart = {
@@ -67,6 +69,7 @@ export type MockQuestionReview = {
   stem: string;
   choices: string[];
   passage: string | null;
+  imageId: string | null;
   choice: number | null;
   answer: number;
   correct: boolean;
@@ -136,7 +139,7 @@ async function loadInternalMockFromDb(service: ServiceClient, target: MockTarget
   const [{ data: questionRows }, { data: explanationRows }] = await Promise.all([
     service
       .from("questions")
-      .select("id, section, question_type, group_id, stem, choices, answer, audio_id")
+      .select("id, section, question_type, group_id, stem, choices, answer, audio_id, image_id")
       .in("id", questionIds)
       .eq("is_active", true),
     service.from("question_explanations").select("question_id, language, body").in("question_id", questionIds),
@@ -177,6 +180,7 @@ async function loadInternalMockFromDb(service: ServiceClient, target: MockTarget
         choices: string[];
         answer: number;
         audio_id: string | null;
+        image_id: string | null;
       }[]
     ).map((row) => [row.id, row]),
   );
@@ -195,6 +199,7 @@ async function loadInternalMockFromDb(service: ServiceClient, target: MockTarget
       choices: q.choices,
       passage: passage?.body ?? null,
       audioId: q.audio_id ?? passage?.audio_id ?? null,
+      imageId: q.image_id,
       transcript: passage?.transcript ?? null,
       answer: q.answer,
       explanations: explanationsMap.get(q.id) ?? {},
@@ -227,6 +232,7 @@ async function loadInternalMockFromSamples(target: MockTarget): Promise<Internal
       choices: q.choices,
       passage: passage?.body ?? null,
       audioId: q.audioId ?? passage?.audioId ?? null,
+      imageId: q.imageId,
       transcript: passage?.transcript ?? null,
       answer: q.answer,
       explanations: q.explanations,
@@ -292,16 +298,20 @@ export async function loadMockExam(mockId: string): Promise<MockExamLoad> {
   const { user, access } = await resolveMockAccess(target);
   if (!access.study) return { kind: "locked", target, signedIn: user !== null };
 
-  const sanitized: MockQuestionItem[] = mock.questions.map((question) => ({
-    position: question.position,
-    id: question.id,
-    section: question.section,
-    questionType: question.questionType,
-    stem: question.stem,
-    choices: question.choices,
-    passage: question.passage,
-    audioId: question.audioId,
-  }));
+  const sanitized: MockQuestionItem[] = mock.questions.map((question) => {
+    const image = preAnswerImage(question);
+    return {
+      position: question.position,
+      id: question.id,
+      section: question.section,
+      questionType: question.questionType,
+      stem: question.stem,
+      choices: image.withholdChoices ? withheldChoices(question.choices) : question.choices,
+      passage: image.withholdScene ? null : question.passage,
+      audioId: question.audioId,
+      imageId: image.imageId,
+    };
+  });
 
   return {
     kind: "ready",
@@ -392,6 +402,7 @@ export async function gradeAndSaveMockExam(input: {
       stem: question.stem,
       choices: question.choices,
       passage: question.passage,
+      imageId: preAnswerImage(question).imageId,
       choice,
       answer: question.answer,
       correct,
@@ -493,6 +504,7 @@ export async function loadMockResult(mockId: string, sessionId: string, locale: 
       stem: question.stem,
       choices: question.choices,
       passage: question.passage,
+      imageId: preAnswerImage(question).imageId,
       choice: attempt?.choice ?? null,
       answer: question.answer,
       correct: attempt?.is_correct ?? false,

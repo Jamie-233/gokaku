@@ -6,7 +6,7 @@ import { parseContentId } from "@/domain/exams";
 import { routing } from "@/i18n/routing";
 import { getSignedInUser } from "./access";
 import { mergeLocalAttempts, type LocalAttemptInput } from "./attempts";
-import { gradeAnswer, type GradedAnswer } from "./practiceContent";
+import { gradeAnswer, loadQuestionScene, type GradedAnswer } from "./practiceContent";
 
 export async function checkAnswer(
   questionId: unknown,
@@ -18,6 +18,11 @@ export async function checkAnswer(
   if (typeof choice !== "number" || !Number.isInteger(choice) || choice < 1 || choice > 4) return null;
   if (typeof locale !== "string" || !hasLocale(routing.locales, locale)) return null;
   return gradeAnswer(questionId, choice, locale, parseAttemptSource(source) ?? "practice");
+}
+
+export async function revealScene(questionId: unknown): Promise<string | null> {
+  if (typeof questionId !== "string" || parseContentId(questionId)?.kind !== "question") return null;
+  return loadQuestionScene(questionId);
 }
 
 export async function syncLocalProgress(rawEntries: unknown): Promise<{ synced: number; ok: boolean }> {

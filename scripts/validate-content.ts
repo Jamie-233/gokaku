@@ -1,5 +1,7 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { parseArgs } from "node:util";
-import { checkAssets, formatError, validateContent } from "../src/content/validate.ts";
+import { checkAssets, formatError, missingLocalImages, validateContent } from "../src/content/validate.ts";
 import { readGitSnapshot, readWorkingSnapshot } from "../src/content/snapshotFs.ts";
 import { createR2AssetStore, readR2Config } from "./lib/r2.ts";
 
@@ -14,6 +16,11 @@ const root = values.root;
 const snapshot = await readWorkingSnapshot(root);
 const baseSnapshot = values.base ? readGitSnapshot(values.base, root) : null;
 const { content, errors } = validateContent(snapshot, baseSnapshot);
+
+if (errors.length === 0) {
+  const repoRoot = path.join(import.meta.dirname, "..");
+  errors.push(...missingLocalImages(content, (repoPath) => existsSync(path.join(repoRoot, repoPath))));
+}
 
 if (errors.length === 0) {
   const r2 = readR2Config(process.env);
