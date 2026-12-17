@@ -89,6 +89,19 @@
 
 听力组、读解文章、单词和例句的音频由 `pnpm generate:audio` 用 Google Cloud Text-to-Speech（Chirp 3 HD）生成，不需要人工录音。规则在 `src/audio/`：说话人对应的声音、按级别的停顿（取自官方样题实测）、R2 中的路径。合并到 `main` 并导入后，workflow 自动生成缺失或脚本有变化的音频。
 
+TOEIC 英语听力中单独由 `narrator` 播报的 `A`/`B`/`C`/`D` 报号段在裁切静音后的 PCM 阶段会校验有效信号时长（10ms 窗口 RMS ≥ -40 dB 的累计时长需 ≥ 120 ms）。未通过时按既有请求节流间隔最多尝试 3 次；连续失败会报错目标 ID 与报号字母并阻断本地写入或 R2 上传。该校验不作用于非报号段与其他考试，也不改变全局指纹。
+
+如需在不改动全局指纹的前提下重生成个别已存在且 `origin=generated` 的问题音频，可手动指定精确音频 ID：
+
+```
+pnpm generate:audio --upload --regenerate-generated TOEIC-LIS-G018 TOEIC-LIS-G019
+```
+
+限度：
+- `--regenerate-generated` 必须与 `--upload` 及明确的有效音频 ID 同用，不能单独全量执行，也不能与 `--kind` 或 `--level` 组合。
+- 只按精确音频 ID 匹配（不自动展开 `-EX` 例句），且仅覆盖 R2 中已存在并标记 `origin=generated` 的对象；`origin=manual` 手工上传、未标记 `generated` 或尚不存在的对象均会跳过。
+- 常规定时任务和默认 `pnpm generate:audio --upload` 行为不变。
+
 ## 8. 组卷
 
 `mocks.csv` 由脚本生成，不手工编辑：
