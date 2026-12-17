@@ -2,54 +2,44 @@ import { execFileSync } from "node:child_process";
 import { copyFile, mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { parseArgs } from "node:util";
 import { createClient } from "@supabase/supabase-js";
-import { speechVoice, type ScriptSegment, type SpeechLanguage } from "../src/audio/script.ts";
+import {
+  createRequestThrottle,
+  ensureTargetAudio,
+  findMissingAudioIds,
+  parseGenerateAudioCliArgs,
+  renderAudioTarget,
+  selectTargetsForGeneration,
+  type SpeechSegment,
+} from "../src/audio/generation.ts";
+import { speechVoice, type SpeechLanguage } from "../src/audio/script.ts";
 import {
   AUDIO_FORMAT,
-  AUDIO_KINDS,
-  audioFingerprint,
   buildAudioTargets,
   generatedAudioMetadata,
-  isAudioCurrent,
-  selectAudioTargets,
   type AudioSource,
   type AudioTarget,
 } from "../src/audio/targets.ts";
-import { EXAMS, EXAM_IDS, isExamLevel, parseExamId, type ExamId } from "../src/domain/exams.ts";
+import { EXAMS, isExamLevel, parseExamId, type ExamId } from "../src/domain/exams.ts";
 import { readR2Metadata, readR2SignConfig, uploadR2Object } from "../src/server/r2Sign.ts";
 
 const MIN_REQUEST_INTERVAL_MS = 1100;
 const PAGE_SIZE = 1000;
 const OUTPUT_DIR = join(process.cwd(), ".audio");
 
-const { values, positionals } = parseArgs({
-  allowPositionals: true,
-  options: {
-    kind: { type: "string" },
-    level: { type: "string" },
-    upload: { type: "boolean", default: false },
-  },
-});
-
 function fail(message: string): never {
   console.error(message);
   process.exit(1);
 }
 
-const kind = values.kind === undefined ? null : (AUDIO_KINDS.find((item) => item === values.kind) ?? fail(`--kind must be one of ${AUDIO_KINDS.join(", ")}`));
-const knownLevels = new Set(EXAM_IDS.flatMap((exam) => EXAMS[exam].levels));
-const level =
-  values.level === undefined
-    ? null
-    : knownLevels.has(values.level.toLowerCase())
-      ? values.level.toLowerCase()
-      : fail(`--level must be one of ${[...knownLevels].join(", ")}`);
+const parsedCli = parseGenerateAudioCliArgs(process.argv.slice(2));
+if (!parsedCli.ok) fail(parsedCli.message);
+const options = parsedCli.value;
 
 const apiKey = process.env.GOOGLE_TTS_API_KEY ?? fail("GOOGLE_TTS_API_KEY is required");
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? fail("NEXT_PUBLIC_SUPABASE_URL is required");
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? fail("SUPABASE_SERVICE_ROLE_KEY is required");
-const r2 = values.upload
+const r2 = options.upload
   ? (readR2SignConfig() ?? fail("--upload needs R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_BUCKET"))
   : null;
 
@@ -121,12 +111,10 @@ async function readSources(): Promise<AudioSource[]> {
   ];
 }
 
-let lastRequestAt = 0;
+const waitRequestTurn = createRequestThrottle(MIN_REQUEST_INTERVAL_MS);
 
-async function synthesize(segment: Extract<ScriptSegment, { kind: "speech" }>, language: SpeechLanguage, file: string) {
-  const wait = lastRequestAt + MIN_REQUEST_INTERVAL_MS - Date.now();
-  if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
-  lastRequestAt = Date.now();
+async function synthesize(segment: SpeechSegment, language: SpeechLanguage, file: string) {
+  await waitRequestTurn();
   const response = await fetch("https://texttospeech.googleapis.com/v1/text:synthesize", {
     method: "POST",
     headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
@@ -145,50 +133,51 @@ function ffmpeg(args: string[]) {
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...args]);
 }
 
-async function render(segments: ScriptSegment[], language: SpeechLanguage, workDir: string): Promise<string> {
-  const parts: string[] = [];
-  for (const [index, segment] of segments.entries()) {
-    const part = join(workDir, `${index}.wav`);
-    if (segment.kind === "pause") {
+async function render(target: AudioTarget, workDir: string): Promise<string> {
+  return renderAudioTarget(target, workDir, {
+    writePause: (seconds, part) => {
       ffmpeg([
         "-f",
         "lavfi",
         "-i",
         `anullsrc=r=${AUDIO_FORMAT.synthesisSampleRate}:cl=mono`,
         "-t",
-        String(segment.seconds),
+        String(seconds),
         "-c:a",
         "pcm_s16le",
         part,
       ]);
-    } else {
-      const raw = join(workDir, `${index}.raw.wav`);
-      await synthesize(segment, language, raw);
+    },
+    synthesizeSpeech: synthesize,
+    trimSilence: (raw, part) => {
       ffmpeg(["-i", raw, "-af", AUDIO_FORMAT.trimSilence, "-c:a", "pcm_s16le", part]);
-    }
-    parts.push(part);
-  }
-  const list = join(workDir, "list.txt");
-  await writeFile(list, parts.map((part) => `file '${part}'`).join("\n"));
-  const output = join(workDir, "output.mp3");
-  ffmpeg([
-    "-f",
-    "concat",
-    "-safe",
-    "0",
-    "-i",
-    list,
-    "-af",
-    `loudnorm=${AUDIO_FORMAT.loudnorm}`,
-    "-ar",
-    String(AUDIO_FORMAT.outputSampleRate),
-    "-ac",
-    "1",
-    "-b:a",
-    AUDIO_FORMAT.bitrate,
-    output,
-  ]);
-  return output;
+    },
+    readFile: (file) => readFile(file),
+    concatToMp3: async (parts, output) => {
+      const list = join(workDir, "list.txt");
+      await writeFile(list, parts.map((part) => `file '${part}'`).join("\n"));
+      ffmpeg([
+        "-f",
+        "concat",
+        "-safe",
+        "0",
+        "-i",
+        list,
+        "-af",
+        `loudnorm=${AUDIO_FORMAT.loudnorm}`,
+        "-ar",
+        String(AUDIO_FORMAT.outputSampleRate),
+        "-ac",
+        "1",
+        "-b:a",
+        AUDIO_FORMAT.bitrate,
+        output,
+      ]);
+    },
+    onRetry: ({ audioId, label, attempt, maxAttempts, detail }) => {
+      console.warn(`${audioId}: TOEIC choice label "${label}" attempt ${attempt}/${maxAttempts} failed (${detail}); retrying`);
+    },
+  });
 }
 
 async function publish(target: AudioTarget, fingerprint: string, mp3: string) {
@@ -202,32 +191,43 @@ async function publish(target: AudioTarget, fingerprint: string, mp3: string) {
   await rename(`${destination}.partial`, destination);
 }
 
-async function ensureAudio(target: AudioTarget): Promise<"unchanged" | "generated"> {
-  const fingerprint = audioFingerprint(target);
-  if (r2 && isAudioCurrent(fingerprint, await readR2Metadata(target.key, r2))) return "unchanged";
-  const workDir = await mkdtemp(join(tmpdir(), "gokaku-audio-"));
+async function ensureAudio(target: AudioTarget) {
+  let workDir: string | null = null;
   try {
-    await publish(target, fingerprint, await render(target.segments, target.language, workDir));
-    return "generated";
+    return await ensureTargetAudio(target, {
+      regenerateGenerated: options.regenerateGenerated,
+      readStoredMetadata: r2 ? (current) => readR2Metadata(current.key, r2) : undefined,
+      render: async (current) => {
+        workDir = await mkdtemp(join(tmpdir(), "gokaku-audio-"));
+        return render(current, workDir);
+      },
+      publish,
+    });
   } finally {
-    await rm(workDir, { recursive: true, force: true });
+    if (workDir) await rm(workDir, { recursive: true, force: true });
   }
 }
 
 const { targets, errors } = buildAudioTargets(await readSources());
-const filter = { kind, level, ids: positionals };
-const selected = selectAudioTargets(targets, filter);
-const selectedErrors = selectAudioTargets(errors, filter);
+const selected = selectTargetsForGeneration(targets, options);
+const selectedErrors = selectTargetsForGeneration(errors, options);
+const missingIds = options.regenerateGenerated ? findMissingAudioIds(options.ids, selected, selectedErrors) : [];
 
 for (const error of selectedErrors) console.error(`${error.audioId}: ${error.message}`);
+for (const id of missingIds) console.error(`${id}: audio target not found`);
 if (!r2) await mkdir(OUTPUT_DIR, { recursive: true });
 
-const counts = { unchanged: 0, generated: 0, failed: selectedErrors.length };
+const counts = { unchanged: 0, generated: 0, failed: selectedErrors.length + missingIds.length };
 for (const target of selected) {
   try {
-    const outcome = await ensureAudio(target);
-    counts[outcome] += 1;
-    if (outcome === "generated") console.log(`${target.key}: generated${r2 ? " and uploaded" : ` in ${OUTPUT_DIR}`}`);
+    const result = await ensureAudio(target);
+    counts[result.outcome] += 1;
+    if (result.outcome === "generated") {
+      console.log(`${target.key}: generated${r2 ? " and uploaded" : ` in ${OUTPUT_DIR}`}`);
+    } else if (options.regenerateGenerated) {
+      const note = result.reason === "manual" ? "manual upload protected" : "not an existing generated audio object";
+      console.log(`${target.key}: skipped (${note})`);
+    }
   } catch (error) {
     counts.failed += 1;
     console.error(`${target.key}: ${error instanceof Error ? error.message : String(error)}`);
