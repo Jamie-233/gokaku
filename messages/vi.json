@@ -1242,7 +1242,17 @@
     },
     "paperChanged": "Đề thi thử này đã được cập nhật nên bản nháp chưa nộp từ phiên bản cũ không thể chấm theo đề mới. Hãy bắt đầu lại.",
     "retiredQuestion": "Câu hỏi này đã bị gỡ nên nội dung không còn hiển thị. Đáp án bạn đã chọn vẫn được chấm theo đề gốc.",
-    "voided": "Lượt làm bài này bắt đầu trước khi hệ thống lưu đề cho từng lượt nên không thể xác nhận nó khớp với đề hiện tại. Lượt này không được chấm. Nếu đã dùng lượt thi thật miễn phí, lượt đó đã được hoàn lại để bạn bắt đầu lại."
+    "voided": "Lượt làm bài này bắt đầu trước khi hệ thống lưu đề cho từng lượt nên không thể xác nhận nó khớp với đề hiện tại. Lượt này không được chấm. Nếu đã dùng lượt thi thật miễn phí, lượt đó đã được hoàn lại để bạn bắt đầu lại.",
+    "resume": {
+      "signInTitle": "Đăng nhập để tiếp tục",
+      "signInBody": "Lượt làm bài này thuộc về một tài khoản đã đăng nhập. Đáp án của bạn vẫn được lưu trên thiết bị này.",
+      "signIn": "Đăng nhập",
+      "unavailableTitle": "Không tải được đề thi thử",
+      "unavailableBody": "Hệ thống đang gặp sự cố. Đáp án đã lưu trên thiết bị này vẫn được giữ. Vui lòng thử lại sau ít phút.",
+      "retry": "Thử lại",
+      "discard": "Bỏ các đáp án đã lưu",
+      "discardConfirm": "Nhấn lần nữa để bỏ vĩnh viễn"
+    }
   },
   "shareCard": {
     "button": "Chia sẻ thẻ điểm",

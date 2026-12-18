@@ -28,6 +28,7 @@ import type { MockPaper, MockPart, MockPaperSource, MockQuestionItem, MockQuesti
 import { ExamAudioPlayer } from "./ExamAudioPlayer";
 import { MockModePicker } from "./MockModePicker";
 import { MockResultView } from "./MockResultView";
+import { MockResumeBlocked, type MockResumeBlock } from "./MockResumeBlocked";
 import { useMockTitle } from "./useMockTitle";
 
 type MockExamRunnerProps = {
@@ -62,7 +63,7 @@ function rangeOf(layout: PaperLayout, current: MockDraft) {
   return { start, end: start + (layout.parts[current.exam.partIndex]?.questions.length ?? 0) };
 }
 
-type Phase = "loading" | "choosing" | "running" | "result";
+type Phase = "loading" | "choosing" | "blocked" | "running" | "result";
 
 type StartError = "denied" | "failed" | "paperChanged" | "voided";
 
@@ -106,6 +107,7 @@ export function MockExamRunner({ target, access, paper: initialPaper }: MockExam
   const [mapOpen, setMapOpen] = useState(allQuestions.length <= MAP_AUTO_OPEN_LIMIT);
   const [startingMode, setStartingMode] = useState<MockMode | null>(null);
   const [startError, setStartError] = useState<StartError | null>(null);
+  const [blockedBy, setBlockedBy] = useState<MockResumeBlock>("unavailable");
   const [notice, setNotice] = useState<PartNotice | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -162,7 +164,7 @@ export function MockExamRunner({ target, access, paper: initialPaper }: MockExam
       locale,
       sessionId: current.sessionId,
       paperKey: current.paperKey,
-    });
+    }).catch(() => null);
     setSubmitting(false);
     if (!graded) {
       submittedRef.current = false;
@@ -238,8 +240,13 @@ export function MockExamRunner({ target, access, paper: initialPaper }: MockExam
       }
       const sessionId = draftSessionId(raw);
       if (sessionId) {
-        const resumed = await resumeMockSession(mockId, sessionId);
+        const resumed = await resumeMockSession(mockId, sessionId).catch(() => ({ kind: "unavailable" }) as const);
         if (!active) return;
+        if (resumed.kind === "signIn" || resumed.kind === "unavailable") {
+          setBlockedBy(resumed.kind);
+          setPhase("blocked");
+          return;
+        }
         if (resumed.kind === "voided") {
           discard("voided");
           router.refresh();
@@ -303,7 +310,7 @@ export function MockExamRunner({ target, access, paper: initialPaper }: MockExam
   const start = async (mode: MockMode) => {
     setStartingMode(mode);
     setStartError(null);
-    const started = await startMockSession(mockId, mode, initialPaper.key);
+    const started = await startMockSession(mockId, mode, initialPaper.key).catch(() => ({ kind: "failed" }) as const);
     setStartingMode(null);
     if (started.kind !== "started") {
       setStartError(started.kind === "failed" ? "failed" : started.kind);
@@ -381,6 +388,19 @@ export function MockExamRunner({ target, access, paper: initialPaper }: MockExam
 
   if (phase === "loading") {
     return <div className="card mx-auto h-64 w-full max-w-3xl animate-pulse" aria-busy="true" />;
+  }
+
+  if (phase === "blocked") {
+    return (
+      <MockResumeBlocked
+        target={target}
+        reason={blockedBy}
+        onDiscard={() => {
+          window.localStorage.removeItem(storageKey);
+          setPhase("choosing");
+        }}
+      />
+    );
   }
 
   if (phase === "choosing") {

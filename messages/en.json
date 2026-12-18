@@ -1242,7 +1242,17 @@
     },
     "paperChanged": "This mock was updated, so your unsubmitted draft from the earlier version can't be graded on the new paper. Please start again.",
     "retiredQuestion": "This question has been withdrawn, so its content is no longer shown. Any answer you already chose is still graded on the original paper.",
-    "voided": "This attempt started before mock papers were saved per attempt, so we can't confirm it matches the current paper. It wasn't graded. If it used your free timed run, the run has been returned and you can start again."
+    "voided": "This attempt started before mock papers were saved per attempt, so we can't confirm it matches the current paper. It wasn't graded. If it used your free timed run, the run has been returned and you can start again.",
+    "resume": {
+      "signInTitle": "Sign in to continue",
+      "signInBody": "This attempt belongs to a signed-in account. Your answers are still saved on this device.",
+      "signIn": "Sign in",
+      "unavailableTitle": "Couldn't load this mock",
+      "unavailableBody": "Something went wrong on our side. Any answers saved on this device are kept. Please try again in a moment.",
+      "retry": "Try again",
+      "discard": "Discard saved answers",
+      "discardConfirm": "Tap again to discard for good"
+    }
   },
   "shareCard": {
     "button": "Share score card",
