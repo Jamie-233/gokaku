@@ -8,10 +8,10 @@ import { examAcceptsAnswers, parseMockMode, type MockMode } from "@/domain/mockM
 import { routing } from "@/i18n/routing";
 import { createServiceClient } from "./admin";
 import { getSignedInUser } from "./access";
-import { claimFreeExamRun } from "./mockAccess";
-import { gradeAndSaveMockExam, loadMockExam, loadOpenMockSession } from "./mockContent";
+import { gradeAndSaveMockExam, loadMockExam, loadOpenSessionPaper, loadOpenMockSession, type MockPaper } from "./mockContent";
 
 const UUID_PATTERN = /^[0-9a-f-]{36}$/i;
+const PAPER_KEY_PATTERN = /^(?:[0-9a-f]{32}|session:[0-9a-f-]{36})$/i;
 
 export type MockSessionClock = {
   sessionId: string | null;
@@ -20,9 +20,18 @@ export type MockSessionClock = {
   serverNow: number;
 };
 
-export type MockSessionStart = { kind: "started"; clock: MockSessionClock } | { kind: "denied" } | { kind: "failed" };
+export type MockSessionStart =
+  | { kind: "started"; clock: MockSessionClock; paper: MockPaper }
+  | { kind: "denied" }
+  | { kind: "paperChanged" }
+  | { kind: "failed" };
 
-export type MockSessionResume = { kind: "open"; clock: MockSessionClock } | { kind: "closed" };
+export type MockSessionResume =
+  | { kind: "open"; clock: MockSessionClock; paper: MockPaper }
+  | { kind: "closed" }
+  | { kind: "signIn" }
+  | { kind: "unavailable" }
+  | { kind: "voided"; freeRunRestored: boolean };
 
 function parseTarget(rawMockId: unknown): MockTarget | null {
   return typeof rawMockId === "string" ? parseMockTarget(rawMockId) : null;
@@ -30,6 +39,10 @@ function parseTarget(rawMockId: unknown): MockTarget | null {
 
 function parseSessionId(raw: unknown): string | null {
   return typeof raw === "string" && UUID_PATTERN.test(raw) ? raw : null;
+}
+
+function parsePaperKey(raw: unknown): string | null {
+  return typeof raw === "string" && PAPER_KEY_PATTERN.test(raw) ? raw : null;
 }
 
 function parseAnswers(target: MockTarget, raw: unknown): Record<string, number> | null {
@@ -45,34 +58,46 @@ function parseAnswers(target: MockTarget, raw: unknown): Record<string, number> 
   return clean;
 }
 
-export async function startMockSession(rawMockId: unknown, rawMode: unknown): Promise<MockSessionStart> {
+type StartRow = { status: string; session_id: string | null; started_at: string | null };
+
+export async function startMockSession(rawMockId: unknown, rawMode: unknown, rawPaperKey?: unknown): Promise<MockSessionStart> {
   const target = parseTarget(rawMockId);
   const mode = parseMockMode(rawMode);
   if (!target || !mode) return { kind: "failed" };
-  const now = Date.now();
-  const unrecorded: MockSessionStart = { kind: "started", clock: { sessionId: null, mode, startedAt: now, serverNow: now } };
 
   const loaded = await loadMockExam(target.mockId);
-  if (loaded.kind === "notFound") return { kind: "failed" };
+  if (loaded.kind === "notFound" || loaded.kind === "unavailable") return { kind: "failed" };
   if (loaded.kind === "locked" || !canStartMode(loaded.access, mode)) return { kind: "denied" };
 
   const user = await getSignedInUser();
-  if (mode === "exam" && loaded.access.exam.kind === "free") {
-    if (!user || !(await claimFreeExamRun(user.id, target))) return { kind: "denied" };
+  const claimFreeRun = mode === "exam" && loaded.access.exam.kind === "free";
+  if (mode === "exam" && !user) return { kind: "denied" };
+  if (rawPaperKey !== undefined && rawPaperKey !== loaded.paper.key) return { kind: "paperChanged" };
+  if (!user || loaded.source !== "database") {
+    if (claimFreeRun) return { kind: "denied" };
+    const now = Date.now();
+    return { kind: "started", clock: { sessionId: null, mode, startedAt: now, serverNow: now }, paper: loaded.paper };
   }
-  if (loaded.source !== "database" || !user) return unrecorded;
 
   const service = createServiceClient();
-  if (!service) return unrecorded;
-  const { data } = await service
-    .from("mock_sessions")
-    .insert({ user_id: user.id, mock_id: target.mockId, mode, status: "in_progress" })
-    .select("id, started_at")
-    .single();
-  if (!data?.id) return unrecorded;
+  if (!service) return { kind: "failed" };
+  const { data, error } = await service.rpc("start_mock_session", {
+    p_user_id: user.id,
+    p_mock_id: target.mockId,
+    p_mode: mode,
+    p_expected_key: loaded.paper.key,
+    p_claim_free_run: claimFreeRun,
+  });
+  const row = Array.isArray(data) ? (data[0] as StartRow | undefined) : undefined;
+  if (error || !row) return { kind: "failed" };
+  if (row.status === "denied") return { kind: "denied" };
+  if (row.status === "paper_changed") return { kind: "paperChanged" };
+  if (row.status !== "started" || !row.session_id || !row.started_at) return { kind: "failed" };
+
   return {
     kind: "started",
-    clock: { sessionId: String(data.id), mode, startedAt: Date.parse(String(data.started_at)), serverNow: Date.now() },
+    clock: { sessionId: row.session_id, mode, startedAt: Date.parse(row.started_at), serverNow: Date.now() },
+    paper: { ...loaded.paper, key: `session:${row.session_id}` },
   };
 }
 
@@ -81,12 +106,14 @@ export async function resumeMockSession(rawMockId: unknown, rawSessionId: unknow
   const sessionId = parseSessionId(rawSessionId);
   if (!target || !sessionId) return { kind: "closed" };
   const user = await getSignedInUser();
-  if (!user) return { kind: "closed" };
-  const session = await loadOpenMockSession(user.id, target.mockId, sessionId);
-  if (!session) return { kind: "closed" };
+  if (!user) return { kind: "signIn" };
+  const opened = await loadOpenSessionPaper(user.id, target, sessionId);
+  if (opened.kind !== "open") return opened;
+  const { session, paper } = opened;
   return {
     kind: "open",
     clock: { sessionId: session.id, mode: session.mode, startedAt: session.startedAt, serverNow: Date.now() },
+    paper,
   };
 }
 
@@ -98,7 +125,7 @@ export async function saveExamCheckpoint(input: { mockId: unknown; sessionId: un
   const user = await getSignedInUser();
   if (!user) return { saved: false };
   const session = await loadOpenMockSession(user.id, target.mockId, sessionId);
-  if (!session || session.mode !== "exam") return { saved: false };
+  if (!session || session === "unavailable" || session.mode !== "exam" || session.paperSize === null) return { saved: false };
   if (!examAcceptsAnswers(session.startedAt, mockMinutes(target), Date.now())) return { saved: false };
 
   const service = createServiceClient();
@@ -117,6 +144,7 @@ export async function submitMockExam(input: {
   mode: unknown;
   locale: unknown;
   sessionId?: unknown;
+  paperKey?: unknown;
 }) {
   const target = parseTarget(input.mockId);
   if (!target) return null;
@@ -130,5 +158,6 @@ export async function submitMockExam(input: {
     mode: parseMockMode(input.mode) ?? "study",
     locale: input.locale,
     sessionId: parseSessionId(input.sessionId),
+    paperKey: parsePaperKey(input.paperKey),
   });
 }

@@ -14,7 +14,7 @@ type MockModePickerProps = {
   parts: MockPart[];
   examAccess: ExamModeAccess;
   busy: MockMode | null;
-  error: "denied" | "failed" | null;
+  error: "denied" | "failed" | "paperChanged" | "voided" | null;
   onChoose: (mode: MockMode) => void;
 };
 
@@ -135,7 +135,7 @@ export function MockModePicker({ target, title, parts, examAccess, busy, error, 
 
       {error && (
         <p role="alert" className="rounded-xl bg-danger-500/15 px-4 py-3 text-center text-sm font-semibold text-[var(--text-danger)]">
-          {error === "denied" ? t("startDenied") : t("startError")}
+          {error === "denied" ? t("startDenied") : error === "failed" ? t("startError") : t(error)}
         </p>
       )}
     </div>

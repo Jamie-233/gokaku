@@ -4,6 +4,7 @@ export type OnceAudioProgress = number | "done";
 
 export type MockDraft = {
   sessionId: string | null;
+  paperKey: string | null;
   mode: MockMode;
   startedAt: number;
   answers: Record<string, number>;
@@ -30,6 +31,7 @@ export function parseMockDraft(value: unknown, questionIds: readonly string[], p
   const mode = parseMockMode(value.mode);
   if (!mode || !isFiniteNumber(value.startedAt)) return null;
   const sessionId = typeof value.sessionId === "string" ? value.sessionId : null;
+  const paperKey = typeof value.paperKey === "string" ? value.paperKey : null;
   const known = new Set(questionIds);
 
   const answers: Record<string, number> = {};
@@ -58,5 +60,13 @@ export function parseMockDraft(value: unknown, questionIds: readonly string[], p
     };
   }
 
-  return { sessionId, mode, startedAt: value.startedAt, answers, flagged, index, exam, audio };
+  return { sessionId, paperKey, mode, startedAt: value.startedAt, answers, flagged, index, exam, audio };
+}
+
+export function draftAnsweredIds(value: unknown): string[] {
+  return isRecord(value) && isRecord(value.answers) ? Object.keys(value.answers) : [];
+}
+
+export function draftSessionId(value: unknown): string | null {
+  return isRecord(value) && typeof value.sessionId === "string" ? value.sessionId : null;
 }

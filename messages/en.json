@@ -254,7 +254,13 @@
     "filterEmpty": "No mistakes of this type. Pick another type or view all.",
     "startFilteredReview": "Review this type ({count})",
     "startAllReview": "Review all ({count})",
-    "chooseExam": "Choose which exam's mistakes to review."
+    "chooseExam": "Choose which exam's mistakes to review.",
+    "unavailableTitle": "{count, plural, one {# mistake can't be reviewed} other {# mistakes can't be reviewed}}",
+    "unavailableBody": "These questions have been withdrawn or aren't included in your current plan. Your records are kept, but the questions aren't added to review.",
+    "unavailableReason": {
+      "retired": "Withdrawn",
+      "locked": "Not in plan"
+    }
   },
   "account": {
     "loginTitle": "Sign in to gokaku",
@@ -1161,6 +1167,19 @@
         "partsBody": "Tap a Part to practise it.",
         "partsLockedBody": "This mock covered {count} Parts. Unlock a TOEIC pass to see your accuracy by Part and jump straight to weak Parts.",
         "practicePart": "Practice this Part"
+      },
+      "tally": {
+        "correct": "Correct",
+        "wrong": "Wrong",
+        "unanswered": "Unanswered",
+        "unrecoverable": "Can't be restored"
+      },
+      "legacyNote": "This result was saved before mock papers were kept per attempt. Your original score and the answers you gave are kept. {count, plural, =0 {Question text shown below is the current version.} one {The # question you left unanswered can't be identified, so it isn't listed. Question text shown below is the current version.} other {The # questions you left unanswered can't be identified, so they aren't listed. Question text shown below is the current version.}}",
+      "currentVersion": "Current version of this question",
+      "withheld": {
+        "retired": "This question has been withdrawn, so its content is no longer shown. Your answer and result are kept.",
+        "locked": "Your current plan doesn't include this mock, so the question content is hidden. Your answer and result are kept.",
+        "revised": "This question was revised after you answered it, so the original version can't be restored. Your answer and result are kept."
       }
     },
     "questionMap": "Questions",
@@ -1220,6 +1239,19 @@
       "freeLeft": "{remaining} of {total} free TOEIC exam run left.",
       "signInNote": "Sign in to get {total} free timed TOEIC exam run.",
       "usedUpNote": "You've used your {total} free TOEIC exam run. Study mode stays free, or unlock unlimited exam runs."
+    },
+    "paperChanged": "This mock was updated, so your unsubmitted draft from the earlier version can't be graded on the new paper. Please start again.",
+    "retiredQuestion": "This question has been withdrawn, so its content is no longer shown. Any answer you already chose is still graded on the original paper.",
+    "voided": "This attempt started before mock papers were saved per attempt, so we can't confirm it matches the current paper. It wasn't graded. If it used your free timed run, the run has been returned and you can start again.",
+    "resume": {
+      "signInTitle": "Sign in to continue",
+      "signInBody": "This attempt belongs to a signed-in account. Your answers are still saved on this device.",
+      "signIn": "Sign in",
+      "unavailableTitle": "Couldn't load this mock",
+      "unavailableBody": "Something went wrong on our side. Any answers saved on this device are kept. Please try again in a moment.",
+      "retry": "Try again",
+      "discard": "Discard saved answers",
+      "discardConfirm": "Tap again to discard for good"
     }
   },
   "shareCard": {
