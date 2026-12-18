@@ -1,6 +1,8 @@
 import { spawn } from "node:child_process";
+import { readFile } from "node:fs/promises";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
+import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GET as oauthCallback } from "@/app/api/auth/callback/route";
@@ -237,6 +239,99 @@ describe("Middleware, OAuth, server actions, self-check, and CLI zero-request/ze
       ok: false,
       environment: "preview",
       code: "missing_expected_project_ref",
+    });
+  }, 20_000);
+
+  it("preserves compatibility across the automated Migrate database -> Import content -> Generate audio chain", async () => {
+    const workflowsDir = path.join(process.cwd(), ".github/workflows");
+    const [migrateYml, importYml, audioYml] = await Promise.all([
+      readFile(path.join(workflowsDir, "db-migrate.yml"), "utf8"),
+      readFile(path.join(workflowsDir, "content-import.yml"), "utf8"),
+      readFile(path.join(workflowsDir, "audio-generate.yml"), "utf8"),
+    ]);
+
+    expect(migrateYml).toContain("name: Migrate database");
+    expect(migrateYml).toContain("environment: production");
+    expect(importYml).toContain("name: Import content");
+    expect(importYml).toContain("workflows: [Migrate database]");
+    expect(importYml).toContain("SUPABASE_TARGET_ENV: production");
+    expect(importYml).toContain("SUPABASE_PROD_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}");
+    expect(importYml).toContain("NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}");
+    expect(importYml).toContain("SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}");
+    expect(importYml).toContain("GITHUB_WORKFLOW_HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}");
+
+    expect(audioYml).toContain("name: Generate audio");
+    expect(audioYml).toContain("workflows: [Import content]");
+    expect(audioYml).toContain("SUPABASE_TARGET_ENV: production");
+    expect(audioYml).toContain("SUPABASE_PROD_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}");
+    expect(audioYml).toContain("NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}");
+    expect(audioYml).toContain("SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}");
+    expect(audioYml).toContain("GITHUB_WORKFLOW_HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}");
+
+    const migrateGuardScript = [
+      'if [ "$GITHUB_REF" != "refs/heads/main" ]; then exit 1; fi',
+      'PROJECT_REF="$(printf \'%s\' "$SUPABASE_PROJECT_REF" | tr -d \'[:space:]\')"',
+      'CLEAN_URL="$(printf \'%s\' "$SUPABASE_URL" | tr -d \'[:space:]\')"',
+      'CLEAN_URL="${CLEAN_URL%/}"',
+      'if [ "${#PROJECT_REF}" -lt 2 ] || ! [[ "$PROJECT_REF" =~ ^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$ ]]; then exit 1; fi',
+      'if [ -n "$CLEAN_URL" ] && [ "$CLEAN_URL" != "https://${PROJECT_REF}.supabase.co" ]; then exit 1; fi',
+    ].join("\n");
+
+    const runBashGuard = (env: Record<string, string>) =>
+      new Promise<number | null>((resolve, reject) => {
+        const child = spawn("bash", ["-eo", "pipefail", "-c", migrateGuardScript], {
+          env: { PATH: process.env.PATH ?? "", NODE_ENV: "production", ...env },
+          stdio: "ignore",
+        });
+        child.on("error", reject);
+        child.on("close", resolve);
+      });
+
+    expect(
+      await runBashGuard({
+        GITHUB_REF: "refs/heads/main",
+        SUPABASE_PROJECT_REF: `${PROD_REF}\n`,
+        SUPABASE_URL: `${PROD_URL}/ `,
+      }),
+    ).toBe(0);
+
+    expect(
+      await runBashGuard({
+        GITHUB_REF: "refs/heads/main",
+        SUPABASE_PROJECT_REF: PROD_REF,
+        SUPABASE_URL: PREVIEW_URL,
+      }),
+    ).toBe(1);
+
+    const chainedWorkflowRunEnv = {
+      CI: "true",
+      GITHUB_ACTIONS: "true",
+      GITHUB_EVENT_NAME: "workflow_run",
+      GITHUB_REF: "refs/heads/main",
+      GITHUB_WORKFLOW_HEAD_BRANCH: "main",
+      SUPABASE_TARGET_ENV: "production",
+      SUPABASE_PROD_PROJECT_REF: PROD_REF,
+      NEXT_PUBLIC_SUPABASE_URL: PROD_URL,
+      SUPABASE_SERVICE_ROLE_KEY: PROD_SERVICE_JWT,
+    };
+
+    const chainedCheck = await runNodeScript("scripts/check-supabase-env.ts", ["--mode", "script", "--json"], chainedWorkflowRunEnv);
+    expect(chainedCheck.code).toBe(0);
+    expect(JSON.parse(chainedCheck.stdout)).toMatchObject({
+      ok: true,
+      mode: "script",
+      environment: "production",
+      targetKind: "hosted",
+    });
+
+    const nonMainWorkflowRun = await runNodeScript("scripts/check-supabase-env.ts", ["--mode", "script", "--json"], {
+      ...chainedWorkflowRunEnv,
+      GITHUB_WORKFLOW_HEAD_BRANCH: "feature-c12",
+    });
+    expect(nonMainWorkflowRun.code).toBe(1);
+    expect(JSON.parse(nonMainWorkflowRun.stderr)).toMatchObject({
+      ok: false,
+      code: "untrusted_ci_production_context",
     });
   }, 20_000);
 });

@@ -122,6 +122,7 @@ describe("Supabase environment and target database isolation", () => {
             NEXT_PUBLIC_SUPABASE_URL: DEV_URL,
             NEXT_PUBLIC_SUPABASE_ANON_KEY: DEV_ANON_JWT,
             SUPABASE_DEV_PROJECT_REF: DEV_REF,
+            SUPABASE_PROD_PROJECT_REF: PROD_REF,
           },
           { isBrowser: true },
         ),
@@ -175,9 +176,97 @@ describe("Supabase environment and target database isolation", () => {
           NEXT_PUBLIC_SUPABASE_URL: PROD_URL,
           NEXT_PUBLIC_SUPABASE_ANON_KEY: PROD_ANON_JWT,
           SUPABASE_DEV_PROJECT_REF: DEV_REF,
+          SUPABASE_PROD_PROJECT_REF: OTHER_REF,
         }),
       "project_ref_mismatch",
     );
+  });
+
+  it("refuses comparing only two inheritable variables when SUPABASE_PROD_PROJECT_REF is absent and isolates 3-env inherited configs", () => {
+    expectConfigError(
+      () =>
+        readSupabaseConfig({
+          VERCEL: "1",
+          VERCEL_ENV: "preview",
+          NEXT_PUBLIC_SUPABASE_URL: PROD_URL,
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: PROD_ANON_JWT,
+          SUPABASE_PREVIEW_PROJECT_REF: PROD_REF,
+        }),
+      "missing_prod_project_ref_for_nonprod",
+    );
+
+    expectConfigError(
+      () =>
+        readSupabaseConfig({
+          NODE_ENV: "development",
+          NEXT_PUBLIC_SUPABASE_URL: PROD_URL,
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: PROD_ANON_JWT,
+          SUPABASE_DEV_PROJECT_REF: PROD_REF,
+        }),
+      "missing_prod_project_ref_for_nonprod",
+    );
+
+    const sharedInheritedVercelVars: SupabaseEnvInput = {
+      NEXT_PUBLIC_SUPABASE_URL: PROD_URL,
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: PROD_ANON_JWT,
+      SUPABASE_SERVICE_ROLE_KEY: PROD_SERVICE_JWT,
+      SUPABASE_PROD_PROJECT_REF: PROD_REF,
+      SUPABASE_PREVIEW_PROJECT_REF: PREVIEW_REF,
+      SUPABASE_DEV_PROJECT_REF: DEV_REF,
+    };
+
+    expect(
+      readSupabaseConfig({
+        ...sharedInheritedVercelVars,
+        NODE_ENV: "production",
+        VERCEL: "1",
+        VERCEL_ENV: "production",
+      }),
+    ).toEqual({ url: PROD_URL, anonKey: PROD_ANON_JWT });
+
+    expectConfigError(
+      () =>
+        readSupabaseConfig({
+          ...sharedInheritedVercelVars,
+          NODE_ENV: "production",
+          VERCEL: "1",
+          VERCEL_ENV: "preview",
+        }),
+      "nonprod_targets_prod_project",
+    );
+
+    expectConfigError(
+      () =>
+        readSupabaseConfig({
+          ...sharedInheritedVercelVars,
+          NODE_ENV: "development",
+          VERCEL_ENV: "development",
+        }),
+      "nonprod_targets_prod_project",
+    );
+
+    expect(
+      readSupabaseConfig({
+        SUPABASE_PROD_PROJECT_REF: PROD_REF,
+        VERCEL: "1",
+        VERCEL_ENV: "preview",
+      }),
+    ).toBeNull();
+
+    for (const vercelEnv of ["production", "preview", "development"] as const) {
+      expectConfigError(
+        () =>
+          readSupabaseConfig({
+            VERCEL: "1",
+            VERCEL_ENV: vercelEnv,
+            NEXT_PUBLIC_SUPABASE_URL: PROD_URL,
+            NEXT_PUBLIC_SUPABASE_ANON_KEY: PROD_ANON_JWT,
+            SUPABASE_PROD_PROJECT_REF: PROD_REF,
+            SUPABASE_PREVIEW_PROJECT_REF: PROD_REF,
+          }),
+        "nonprod_matches_prod_project_ref",
+      );
+    }
   });
 
   it("allows local loopback in development and rejects hosted project JWTs on loopback or loopback in preview/prod", () => {
@@ -295,6 +384,7 @@ describe("Supabase environment and target database isolation", () => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", PREVIEW_URL);
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", PREVIEW_ANON_JWT);
     vi.stubEnv("SUPABASE_PREVIEW_PROJECT_REF", PREVIEW_REF);
+    vi.stubEnv("SUPABASE_PROD_PROJECT_REF", PROD_REF);
     vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", OTHER_SERVICE_JWT);
     expectConfigError(() => createServiceClient(), "key_project_mismatch");
 
@@ -306,6 +396,7 @@ describe("Supabase environment and target database isolation", () => {
           NEXT_PUBLIC_SUPABASE_URL: PREVIEW_URL,
           NEXT_PUBLIC_SUPABASE_ANON_KEY: PREVIEW_SERVICE_JWT,
           SUPABASE_PREVIEW_PROJECT_REF: PREVIEW_REF,
+          SUPABASE_PROD_PROJECT_REF: PROD_REF,
         }),
       "service_key_in_public_env",
     );
@@ -318,6 +409,7 @@ describe("Supabase environment and target database isolation", () => {
           NEXT_PUBLIC_SUPABASE_URL: PREVIEW_URL,
           NEXT_PUBLIC_SUPABASE_ANON_KEY: "sb_secret_synthetic_key",
           SUPABASE_PREVIEW_PROJECT_REF: PREVIEW_REF,
+          SUPABASE_PROD_PROJECT_REF: PROD_REF,
         }),
       "service_key_in_public_env",
     );
@@ -331,6 +423,7 @@ describe("Supabase environment and target database isolation", () => {
           NEXT_PUBLIC_SUPABASE_ANON_KEY: PREVIEW_ANON_JWT,
           SUPABASE_SERVICE_ROLE_KEY: "sb_publishable_synthetic_key",
           SUPABASE_PREVIEW_PROJECT_REF: PREVIEW_REF,
+          SUPABASE_PROD_PROJECT_REF: PROD_REF,
         }),
       "public_key_in_service_env",
     );
@@ -370,11 +463,15 @@ describe("Supabase environment and target database isolation", () => {
         NEXT_PUBLIC_SUPABASE_URL: DEV_URL,
         NEXT_PUBLIC_SUPABASE_ANON_KEY: DEV_ANON_JWT,
         SUPABASE_DEV_PROJECT_REF: DEV_REF,
+        SUPABASE_PROD_PROJECT_REF: PROD_REF,
         SUPABASE_SERVICE_ROLE_KEY: "",
       }),
     ).toBeNull();
 
-    expectConfigError(() => readSupabaseConfig({ NEXT_PUBLIC_SUPABASE_URL: DEV_URL, SUPABASE_DEV_PROJECT_REF: DEV_REF }), "missing_anon_key");
+    expectConfigError(
+      () => readSupabaseConfig({ NEXT_PUBLIC_SUPABASE_URL: DEV_URL, SUPABASE_DEV_PROJECT_REF: DEV_REF, SUPABASE_PROD_PROJECT_REF: PROD_REF }),
+      "missing_anon_key",
+    );
     expectConfigError(() => readSupabaseServiceConfig({ SUPABASE_SERVICE_ROLE_KEY: DEV_SERVICE_JWT }), "missing_supabase_url");
     expectConfigError(() => readSupabaseConfig({ VERCEL: "1", VERCEL_ENV: "production" }), "missing_supabase_url");
     expectConfigError(

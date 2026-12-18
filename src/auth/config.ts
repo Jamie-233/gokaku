@@ -23,6 +23,7 @@ export type SupabaseEnvInput = {
   GITHUB_ACTIONS?: string;
   GITHUB_REF?: string;
   GITHUB_EVENT_NAME?: string;
+  GITHUB_WORKFLOW_HEAD_BRANCH?: string;
   NEXT_PUBLIC_SUPABASE_URL?: string;
   SUPABASE_URL?: string;
   NEXT_PUBLIC_SUPABASE_ANON_KEY?: string;
@@ -53,6 +54,7 @@ export type SupabaseConfigErrorCode =
   | "loopback_forbidden_in_nondev"
   | "nonprod_targets_prod_project"
   | "missing_expected_project_ref"
+  | "missing_prod_project_ref_for_nonprod"
   | "project_ref_mismatch"
   | "missing_anon_key"
   | "invalid_anon_key"
@@ -97,6 +99,8 @@ const ERROR_MESSAGES: Record<SupabaseConfigErrorCode, string> = {
     "Non-production environment attempted to target the production Supabase project.",
   missing_expected_project_ref:
     "Independent expected project ref is required for remote Supabase targets (SUPABASE_PROD_PROJECT_REF, SUPABASE_PREVIEW_PROJECT_REF, or SUPABASE_DEV_PROJECT_REF).",
+  missing_prod_project_ref_for_nonprod:
+    "Hosted non-production Supabase targets also require SUPABASE_PROD_PROJECT_REF set to a distinct identifier so two inherited variables cannot silently match production.",
   project_ref_mismatch:
     "Supabase target URL does not match the independent expected project ref for the active environment.",
   missing_anon_key:
@@ -159,7 +163,7 @@ export type SupabaseEnvironmentReport =
       notes: string[];
     };
 
-const PROJECT_REF_PATTERN = /^[a-z0-9](?:[a-z0-9-]{1,61}[a-z0-9])?$/;
+const PROJECT_REF_PATTERN = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 const BASE64URL_SEGMENT_PATTERN = /^[A-Za-z0-9_-]+$/;
 const RESERVED_PROJECT_REFS = new Set(["localhost", "www", "api", "app", "db", "studio"]);
 const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
@@ -194,7 +198,7 @@ function isRuntimeEnvironment(value: string): value is SupabaseRuntimeEnvironmen
 function parseProjectRef(raw?: string): ParsedRef {
   const trimmed = raw?.trim() ?? "";
   if (trimmed === "") return { state: "unset" };
-  if (!PROJECT_REF_PATTERN.test(trimmed) || RESERVED_PROJECT_REFS.has(trimmed)) {
+  if (trimmed.length < 2 || !PROJECT_REF_PATTERN.test(trimmed) || RESERVED_PROJECT_REFS.has(trimmed)) {
     return { state: "invalid" };
   }
   return { state: "valid", ref: trimmed };
@@ -407,10 +411,12 @@ function resolveEnvironment(
       if (inGithubActions) {
         const eventName = env.GITHUB_EVENT_NAME?.trim() ?? "";
         const gitRef = env.GITHUB_REF?.trim() ?? "";
+        const workflowHeadBranch = env.GITHUB_WORKFLOW_HEAD_BRANCH?.trim() ?? "";
         if (
           eventName === "pull_request" ||
           eventName === "pull_request_target" ||
-          gitRef !== "refs/heads/main"
+          gitRef !== "refs/heads/main" ||
+          (eventName === "workflow_run" && workflowHeadBranch !== "" && workflowHeadBranch !== "main")
         ) {
           throw new SupabaseConfigError("untrusted_ci_production_context", "production");
         }
@@ -572,6 +578,9 @@ function resolveSupabaseState(
     if (previewRef.state !== "valid") {
       throw new SupabaseConfigError("missing_expected_project_ref", environment);
     }
+    if (!knownProdRef) {
+      throw new SupabaseConfigError("missing_prod_project_ref_for_nonprod", environment);
+    }
     if (target.projectRef !== previewRef.ref) {
       throw new SupabaseConfigError("project_ref_mismatch", environment);
     }
@@ -586,6 +595,9 @@ function resolveSupabaseState(
       }
       if (devRef.state !== "valid") {
         throw new SupabaseConfigError("missing_expected_project_ref", environment);
+      }
+      if (!knownProdRef) {
+        throw new SupabaseConfigError("missing_prod_project_ref_for_nonprod", environment);
       }
       if (target.projectRef !== devRef.ref) {
         throw new SupabaseConfigError("project_ref_mismatch", environment);
@@ -666,6 +678,7 @@ function currentProcessSupabaseEnv(): SupabaseEnvInput {
     GITHUB_ACTIONS: process.env.GITHUB_ACTIONS,
     GITHUB_REF: process.env.GITHUB_REF,
     GITHUB_EVENT_NAME: process.env.GITHUB_EVENT_NAME,
+    GITHUB_WORKFLOW_HEAD_BRANCH: process.env.GITHUB_WORKFLOW_HEAD_BRANCH,
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
     SUPABASE_URL: process.env.SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
