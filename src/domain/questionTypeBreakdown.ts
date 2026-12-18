@@ -37,7 +37,8 @@ export function breakdownByQuestionType(
 
 export type BreakdownView<Row = JlptQuestionTypeResult> =
   | { kind: "full"; rows: Row[] }
-  | { kind: "teaser"; typeCount: number };
+  | { kind: "teaser"; typeCount: number }
+  | { kind: "unavailable" };
 
 export function breakdownView(
   visible: boolean,

@@ -26,7 +26,7 @@ export async function ExamMistakesReviewPage({
     part: readParam(searchParams, "part"),
   });
   const user = await getSignedInUser();
-  const cloudItems = user ? await loadCloudMistakes(user.id, exam) : null;
+  const cloudItems = user ? ((await loadCloudMistakes(user.id, exam))?.items ?? null) : null;
   const cloudQuestions: SessionQuestion[] | null = cloudItems
     ? cloudItems
         .filter((item) => matchesMistakeFilter(exam, item, filter))

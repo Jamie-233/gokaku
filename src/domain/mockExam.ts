@@ -76,3 +76,22 @@ export function gradeMock(
     breakdown: breakdownView(breakdownVisible, typed),
   };
 }
+
+function countField(value: unknown, field: string): number | null {
+  if (!Array.isArray(value)) return null;
+  let total = 0;
+  for (const entry of value) {
+    const count = typeof entry === "object" && entry !== null ? (entry as Record<string, unknown>)[field] : undefined;
+    if (typeof count !== "number" || !Number.isInteger(count) || count < 0) return null;
+    total += count;
+  }
+  return total;
+}
+
+export function storedQuestionCount(score: unknown): number | null {
+  if (typeof score !== "object" || score === null) return null;
+  const record = score as Record<string, unknown>;
+  if ("categories" in record) return countField(record.categories, "questionCount");
+  if ("sections" in record) return countField(record.sections, "total");
+  return null;
+}

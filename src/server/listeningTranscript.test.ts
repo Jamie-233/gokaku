@@ -2,6 +2,17 @@ import { describe, expect, it, vi } from "vitest";
 import { gradeAndSaveMockExam, loadMockExam } from "./mockContent";
 import { gradeAnswer, loadPracticeSet, loadTodaySet, loadTrialQuestion } from "./practiceContent";
 
+async function paperKeyOf(mockId: string): Promise<string> {
+  const loaded = await loadMockExam(mockId);
+  if (loaded.kind !== "ready") throw new Error(`expected a ready mock, got ${loaded.kind}`);
+  return loaded.paper.key;
+}
+
+function gradedOf<T extends { kind: string } | null>(submission: T): Extract<T, { kind: "graded" }> {
+  if (submission?.kind !== "graded") throw new Error(`expected a graded submission, got ${submission?.kind ?? "null"}`);
+  return submission as Extract<T, { kind: "graded" }>;
+}
+
 const TRANSCRIPT = "ナレーター：{男|おとこ}の {人|ひと}と {女|おんな}の {人|ひと}が {話|はな}して います。\n女：あしたは としょかんで あいましょう。\n男：はい、３時に いきます。";
 const SPOKEN_LINE = "としょかんで あいましょう";
 
@@ -57,14 +68,17 @@ describe("listening transcript after submit", () => {
   });
 
   it("returns the transcript in the mock exam review", async () => {
-    const graded = await gradeAndSaveMockExam({
-      mockId: "n4-01",
-      answers: { "N4-LIS-0001": 2 },
-      mode: "exam",
-      locale: "en",
-      sessionId: null,
-    });
-    expect(graded?.review).toEqual([expect.objectContaining({ questionId: "N4-LIS-0001", correct: true, transcript: TRANSCRIPT })]);
+    const graded = gradedOf(
+      await gradeAndSaveMockExam({
+        mockId: "n4-01",
+        answers: { "N4-LIS-0001": 2 },
+        mode: "exam",
+        locale: "en",
+        sessionId: null,
+        paperKey: await paperKeyOf("n4-01"),
+      }),
+    );
+    expect(graded.review).toEqual([expect.objectContaining({ questionId: "N4-LIS-0001", correct: true, transcript: TRANSCRIPT })]);
   });
 
   it("returns no transcript for questions without one", async () => {

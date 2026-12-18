@@ -8,6 +8,17 @@ import { gradeAndSaveMockExam, loadMockExam } from "./mockContent";
 import { revealScene } from "./practiceActions";
 import { gradeAnswer, loadPracticeSet, loadQuestionScene } from "./practiceContent";
 
+async function paperKeyOf(mockId: string): Promise<string> {
+  const loaded = await loadMockExam(mockId);
+  if (loaded.kind !== "ready") throw new Error(`expected a ready mock, got ${loaded.kind}`);
+  return loaded.paper.key;
+}
+
+function gradedOf<T extends { kind: string } | null>(submission: T): Extract<T, { kind: "graded" }> {
+  if (submission?.kind !== "graded") throw new Error(`expected a graded submission, got ${submission?.kind ?? "null"}`);
+  return submission as Extract<T, { kind: "graded" }>;
+}
+
 let sample: Content;
 let photographs: Question[];
 let scenes: Map<string, Passage>;
@@ -122,7 +133,7 @@ describe("TOEIC Part 1 in the mock exam", () => {
   it("shows the picture in both modes without the written scene or the spoken statements", async () => {
     const loaded = await loadMockExam("toeic-01");
     if (loaded.kind !== "ready") throw new Error(`expected a ready mock, got ${loaded.kind}`);
-    const questions = loaded.parts.flatMap((part) => part.questions);
+    const questions = loaded.paper.parts.flatMap((part) => part.questions);
     const part1 = questions.filter((question) => question.questionType === "toeic_photographs");
     expect(part1.map((question) => [question.position, question.id])).toEqual(LOCAL_IMAGE_IDS.map((id, index) => [index + 1, id]));
     for (const question of part1) {
@@ -134,8 +145,10 @@ describe("TOEIC Part 1 in the mock exam", () => {
 
   it("puts the picture, the written scene and the statements in the review after submitting", async () => {
     const answers = Object.fromEntries(photographs.map((question) => [question.id, question.answer]));
-    const graded = await gradeAndSaveMockExam({ mockId: "toeic-01", answers, mode: "exam", locale: "vi", sessionId: null });
-    const review = graded?.review.filter((item) => LOCAL_IMAGE_IDS.includes(item.questionId)) ?? [];
+    const graded = gradedOf(
+      await gradeAndSaveMockExam({ mockId: "toeic-01", answers, mode: "exam", locale: "vi", sessionId: null, paperKey: await paperKeyOf("toeic-01") }),
+    );
+    const review = graded.review.filter((item) => LOCAL_IMAGE_IDS.includes(item.questionId)) ?? [];
     expect(review).toHaveLength(6);
     for (const item of review) {
       const question = photographs.find((candidate) => candidate.id === item.questionId)!;
