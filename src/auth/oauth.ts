@@ -1,7 +1,12 @@
+import { isVercelProductionRuntime, type RuntimePlatformEnv } from "./config";
+
 export const OAUTH_PROVIDERS = ["google", "facebook", "x"] as const;
 export type OAuthProvider = (typeof OAUTH_PROVIDERS)[number];
 
 const FALLBACK_PATH = "/account";
+const CANONICAL_PRODUCTION_ORIGIN = "https://gokaku.me";
+const PRODUCTION_HOSTS = new Set(["gokaku.me", "www.gokaku.me"]);
+const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
 
 export function parseProvider(raw: unknown): OAuthProvider | null {
   return OAUTH_PROVIDERS.find((provider) => provider === raw) ?? null;
@@ -26,4 +31,49 @@ export function unreportedProviders(settings: unknown): OAuthProvider[] {
 export function safeNextPath(raw: unknown): string {
   if (typeof raw !== "string" || !raw.startsWith("/") || raw.startsWith("//") || raw.includes("\\")) return FALLBACK_PATH;
   return raw;
+}
+
+type HeaderReader = { get(name: string): string | null };
+
+function firstHeaderToken(value: string | null): string {
+  if (!value) return "";
+  return value.split(",")[0]?.trim() ?? "";
+}
+
+export function resolveOAuthCallbackUrl(
+  requestHeaders: HeaderReader,
+  rawNext: unknown,
+  env: RuntimePlatformEnv = process.env,
+): string | null {
+  const nextPath = safeNextPath(rawNext);
+  if (isVercelProductionRuntime(env)) {
+    const callback = new URL("/api/auth/callback", CANONICAL_PRODUCTION_ORIGIN);
+    callback.searchParams.set("next", nextPath);
+    return callback.toString();
+  }
+
+  const host = firstHeaderToken(requestHeaders.get("x-forwarded-host")) || firstHeaderToken(requestHeaders.get("host"));
+  if (!host || /[/?#@\\\s]/.test(host)) return null;
+
+  const rawProto = firstHeaderToken(requestHeaders.get("x-forwarded-proto")).toLowerCase();
+  const isPreview = env.VERCEL_ENV?.trim() === "preview";
+
+  let originUrl: URL;
+  try {
+    const defaultProto = isPreview ? "https" : "http";
+    const proto = rawProto === "https" || rawProto === "http" ? rawProto : defaultProto;
+    originUrl = new URL(`${proto}://${host}`);
+  } catch {
+    return null;
+  }
+
+  const hostname = originUrl.hostname.toLowerCase();
+  if (PRODUCTION_HOSTS.has(hostname)) return null;
+  if (isPreview && (originUrl.protocol !== "https:" || LOOPBACK_HOSTS.has(hostname))) {
+    return null;
+  }
+
+  const callback = new URL("/api/auth/callback", originUrl.origin);
+  callback.searchParams.set("next", nextPath);
+  return callback.toString();
 }

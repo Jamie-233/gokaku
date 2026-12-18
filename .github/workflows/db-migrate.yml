@@ -13,14 +13,38 @@ concurrency:
 
 jobs:
   migrate:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: production
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: main
+      - run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "[supabase-migrate] refusing migration outside refs/heads/main" >&2
+            exit 1
+          fi
+          PROJECT_REF="$(printf '%s' "$SUPABASE_PROJECT_REF" | tr -d '[:space:]')"
+          CLEAN_URL="$(printf '%s' "$SUPABASE_URL" | tr -d '[:space:]')"
+          CLEAN_URL="${CLEAN_URL%/}"
+          if [ "${#PROJECT_REF}" -lt 2 ] || ! [[ "$PROJECT_REF" =~ ^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$ ]]; then
+            echo "[supabase-migrate] SUPABASE_PROJECT_REF is missing or invalid" >&2
+            exit 1
+          fi
+          if [ -n "$CLEAN_URL" ] && [ "$CLEAN_URL" != "https://${PROJECT_REF}.supabase.co" ]; then
+            echo "[supabase-migrate] SUPABASE_URL does not match SUPABASE_PROJECT_REF" >&2
+            exit 1
+          fi
+        env:
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
       - uses: supabase/setup-cli@v1
         with:
           version: latest
-      - run: supabase link --project-ref "$SUPABASE_PROJECT_REF"
+      - run: |
+          PROJECT_REF="$(printf '%s' "$SUPABASE_PROJECT_REF" | tr -d '[:space:]')"
+          supabase link --project-ref "$PROJECT_REF"
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}

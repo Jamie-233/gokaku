@@ -3,7 +3,7 @@
 import type { AuthError } from "@supabase/supabase-js";
 import { createSupabaseServer } from "./server";
 import { parseCode, parseEmail } from "./input";
-import { parseProvider, safeNextPath } from "./oauth";
+import { parseProvider, resolveOAuthCallbackUrl } from "./oauth";
 import { headers } from "next/headers";
 import { recordSignIn } from "@/server/attribution";
 
@@ -52,13 +52,14 @@ export async function startOAuth(rawProvider: unknown, rawNext: unknown): Promis
   const supabase = await createSupabaseServer();
   if (!provider || !supabase) return { ok: false, error: "unavailable" };
   const requestHeaders = await headers();
-  const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
-  const protocol = requestHeaders.get("x-forwarded-proto") ?? "https";
-  const callback = new URL(`${protocol}://${host}/api/auth/callback`);
-  callback.searchParams.set("next", safeNextPath(rawNext));
+  const callbackUrl = resolveOAuthCallbackUrl(requestHeaders, rawNext);
+  if (!callbackUrl) {
+    console.error(`oauth start failed: ${provider} invalid callback origin`);
+    return { ok: false, error: "failed" };
+  }
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider,
-    options: { redirectTo: callback.toString(), skipBrowserRedirect: true },
+    options: { redirectTo: callbackUrl, skipBrowserRedirect: true },
   });
   if (error || !data.url) {
     console.error(`oauth start failed: ${provider} ${error?.code ?? "no url"}`);
