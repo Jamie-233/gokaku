@@ -13,19 +13,18 @@ test("practice grades answers, celebrates, and sends misses to review", async ({
   await expect(page.getByText(/Đáp án đúng là [1-3]\./)).toBeVisible();
   await page.keyboard.press("Enter");
 
-  const counterText = (await page.getByText(/^\d+\/\d+$/).first().textContent()) ?? "3/5";
-  const total = Number(counterText.split("/")[1] ?? "5");
-
-  if (total <= 12) {
-    while (true) {
-      await page.keyboard.press("1");
-      const nextButton = page.getByRole("button", { name: new RegExp(`${vi.practice.next}|${vi.practice.finish}`) });
-      const label = (await nextButton.textContent()) ?? "";
-      await nextButton.click();
-      if (label.includes(vi.practice.finish)) break;
-    }
-    await expect(page.getByRole("button", { name: /Làm lại \d+ câu sai/ })).toBeVisible();
+  const counter = page.getByText(/^3\/\d+$/);
+  await expect(counter).toBeVisible();
+  const total = Number((await counter.innerText()).split("/")[1]);
+  for (let index = 3; index <= total; index++) {
+    await expect(page.getByText(`${index}/${total}`, { exact: true })).toBeVisible();
+    await page.keyboard.press("1");
+    await expect(page.getByRole("status")).toBeVisible();
+    const label = index === total ? vi.practice.finish : vi.practice.next;
+    await expect(page.getByRole("button", { name: label, exact: true }).and(page.locator(":focus"))).toBeVisible();
+    await page.keyboard.press("Enter");
   }
+  await expect(page.getByRole("button", { name: /Làm lại \d+ câu sai/ })).toBeVisible();
 
   await page.goto("/vi/mistakes");
   await expect(page.getByRole("heading", { level: 1, name: vi.mistakes.title })).toBeVisible();
