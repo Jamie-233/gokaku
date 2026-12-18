@@ -3,6 +3,7 @@ import { copyFile, mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createClient } from "@supabase/supabase-js";
+import { SupabaseConfigError, supabaseScriptConfig } from "../src/auth/config.ts";
 import {
   createRequestThrottle,
   ensureTargetAudio,
@@ -36,14 +37,19 @@ const parsedCli = parseGenerateAudioCliArgs(process.argv.slice(2));
 if (!parsedCli.ok) fail(parsedCli.message);
 const options = parsedCli.value;
 
+let scriptConfig;
+try {
+  scriptConfig = supabaseScriptConfig();
+} catch (error) {
+  fail(error instanceof SupabaseConfigError ? error.message : "Supabase script configuration validation failed");
+}
+
 const apiKey = process.env.GOOGLE_TTS_API_KEY ?? fail("GOOGLE_TTS_API_KEY is required");
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? fail("NEXT_PUBLIC_SUPABASE_URL is required");
-const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? fail("SUPABASE_SERVICE_ROLE_KEY is required");
 const r2 = options.upload
   ? (readR2SignConfig() ?? fail("--upload needs R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY and R2_BUCKET"))
   : null;
 
-const supabase = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } });
+const supabase = createClient(scriptConfig.url, scriptConfig.serviceRoleKey, { auth: { persistSession: false } });
 
 async function readActiveRows(table: string, columns: string): Promise<Record<string, unknown>[]> {
   const rows: Record<string, unknown>[] = [];

@@ -1,12 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
+import { SupabaseConfigError, supabaseScriptConfig } from "../src/auth/config.ts";
 import { planStudyImport, validateStudyCsvFiles } from "../src/study/validate.ts";
 
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-if (!url || !serviceRoleKey) {
-  console.error("NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required");
+let scriptConfig;
+try {
+  scriptConfig = supabaseScriptConfig();
+} catch (error) {
+  console.error(error instanceof SupabaseConfigError ? error.message : "Supabase script configuration validation failed");
   process.exit(1);
 }
 
@@ -24,7 +26,7 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-const supabase = createClient(url, serviceRoleKey, { auth: { persistSession: false } });
+const supabase = createClient(scriptConfig.url, scriptConfig.serviceRoleKey, { auth: { persistSession: false } });
 const steps = planStudyImport(bundle);
 for (const step of steps) {
   const { error } = await supabase.from(step.table).upsert(step.rows, { onConflict: step.onConflict });

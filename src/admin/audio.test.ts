@@ -51,16 +51,31 @@ describe("readAudioStatus", () => {
     });
   });
 
-  it("offers the workflow button instead of a command when dispatch is configured", async () => {
+  it("offers the workflow button instead of a command when dispatch is configured in Vercel production", async () => {
     withoutR2();
+    vi.stubEnv("VERCEL", "1");
+    vi.stubEnv("VERCEL_ENV", "production");
     vi.stubEnv("GITHUB_ACTIONS_TOKEN", "token");
     vi.stubEnv("GITHUB_REPOSITORY", "owner/gokaku");
     expect((await readAudioStatus(studyAudioSources(bundle))).command).toBeNull();
   });
+
+  it("falls back to local CLI command in preview or local development even if GITHUB_ACTIONS_TOKEN is present", async () => {
+    withoutR2();
+    vi.stubEnv("VERCEL", "1");
+    vi.stubEnv("VERCEL_ENV", "preview");
+    vi.stubEnv("GITHUB_ACTIONS_TOKEN", "token");
+    vi.stubEnv("GITHUB_REPOSITORY", "owner/gokaku");
+    expect((await readAudioStatus(studyAudioSources(bundle))).command).toBe(
+      "pnpm generate:audio --upload N5-WORD-0001 N5-WORD-0001-EX1",
+    );
+  });
 });
 
 describe("dispatchAudioGeneration", () => {
-  it("starts the audio workflow on main with the requested ids", async () => {
+  it("starts the audio workflow on main with the requested ids in Vercel production", async () => {
+    vi.stubEnv("VERCEL", "1");
+    vi.stubEnv("VERCEL_ENV", "production");
     vi.stubEnv("GITHUB_ACTIONS_TOKEN", "token");
     vi.stubEnv("GITHUB_REPOSITORY", "owner/gokaku");
     const fetchMock = vi.fn(async () => new Response(null, { status: 204 }));

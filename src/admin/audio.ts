@@ -1,5 +1,6 @@
 import { parseAudioId } from "@/audio/keys";
 import { audioFingerprint, buildAudioTargets, isAudioCurrent, type AudioSource } from "@/audio/targets";
+import { isVercelProductionRuntime } from "@/auth/config";
 import type { Content } from "@/content/model";
 import { readR2Metadata, readR2SignConfig } from "@/server/r2Sign";
 import type { StudyBundle } from "@/study/model";
@@ -50,6 +51,7 @@ export function studyAudioSources(bundle: StudyBundle): AudioSource[] {
 }
 
 function dispatchConfig(): { token: string; repository: string } | null {
+  if (!isVercelProductionRuntime()) return null;
   const token = process.env.GITHUB_ACTIONS_TOKEN;
   const repository = process.env.GITHUB_REPOSITORY;
   return token && repository ? { token, repository } : null;

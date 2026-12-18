@@ -1,12 +1,14 @@
 import { createClient } from "@supabase/supabase-js";
+import { SupabaseConfigError, supabaseScriptConfig } from "../src/auth/config.ts";
 import { planImport, runImport, supabaseImportWriter } from "../src/content/importPlan.ts";
 import { formatError, validateContent } from "../src/content/validate.ts";
 import { readWorkingSnapshot } from "../src/content/snapshotFs.ts";
 
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-if (!url || !serviceRoleKey) {
-  console.error("NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required");
+let scriptConfig;
+try {
+  scriptConfig = supabaseScriptConfig();
+} catch (error) {
+  console.error(error instanceof SupabaseConfigError ? error.message : "Supabase script configuration validation failed");
   process.exit(1);
 }
 
@@ -17,7 +19,7 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-const supabase = createClient(url, serviceRoleKey, { auth: { persistSession: false } });
+const supabase = createClient(scriptConfig.url, scriptConfig.serviceRoleKey, { auth: { persistSession: false } });
 const writer = supabaseImportWriter(supabase);
 
 const steps = planImport(content);
