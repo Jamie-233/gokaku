@@ -33,6 +33,15 @@ export type CloudMistakeItem = {
   lastAnsweredAt: string;
 };
 
+export type UnavailableMistake = {
+  questionId: string;
+  reason: "retired" | "locked";
+  misses: number;
+  lastAnsweredAt: string;
+};
+
+export type CloudMistakeBook = { items: CloudMistakeItem[]; unavailable: UnavailableMistake[] };
+
 export type LocalAttemptInput = {
   questionId: string;
   choice: number;
@@ -182,7 +191,7 @@ export function cloudMistakeItem(
   };
 }
 
-export async function loadCloudMistakes(userId: string, examFilter?: ExamId): Promise<CloudMistakeItem[] | null> {
+export async function loadCloudMistakes(userId: string, examFilter?: ExamId): Promise<CloudMistakeBook | null> {
   const service = createServiceClient();
   if (!service) return null;
 
@@ -201,20 +210,20 @@ export async function loadCloudMistakes(userId: string, examFilter?: ExamId): Pr
   if (attemptsError) return null;
 
   const summaries = deriveCloudMistakes((attempts ?? []) as AttemptRow[]);
-  if (summaries.length === 0) return [];
+  if (summaries.length === 0) return { items: [], unavailable: [] };
 
   const questionIds = summaries.map((item) => item.questionId);
   let questionQuery = service
     .from("questions")
     .select("id, exam, level, section, question_type, group_id, stem, choices, audio_id, image_id, is_free, is_active")
-    .in("id", questionIds)
-    .eq("is_active", true);
+    .in("id", questionIds);
   if (examFilter) questionQuery = questionQuery.eq("exam", examFilter);
   const { data: questionRows, error: questionError } = await questionQuery;
-  if (questionError || !questionRows) return [];
+  if (questionError || !questionRows) return null;
 
   const questions = new Map((questionRows as DbQuestionRow[]).map((row) => [row.id, row]));
-  const groupIds = [...new Set((questionRows as DbQuestionRow[]).map((row) => row.group_id).filter((id): id is string => Boolean(id)))];
+  const activeRows = (questionRows as DbQuestionRow[]).filter((row) => row.is_active);
+  const groupIds = [...new Set(activeRows.map((row) => row.group_id).filter((id): id is string => Boolean(id)))];
 
   const passages = new Map<string, DbPassageRow>();
   if (groupIds.length > 0) {
@@ -226,11 +235,18 @@ export async function loadCloudMistakes(userId: string, examFilter?: ExamId): Pr
 
   const scopeAccess = new Map<string, boolean>();
   const items: CloudMistakeItem[] = [];
+  const unavailable: UnavailableMistake[] = [];
+  const markUnavailable = (summary: CloudMistakeSummary, reason: UnavailableMistake["reason"]) =>
+    unavailable.push({ questionId: summary.questionId, reason, misses: summary.misses, lastAnsweredAt: summary.lastAnsweredAt });
   for (const summary of summaries) {
     const question = questions.get(summary.questionId);
     if (!question) continue;
     const exam = parseExamId(question.exam);
     if (!exam) continue;
+    if (!question.is_active) {
+      markUnavailable(summary, "retired");
+      continue;
+    }
     if (!question.is_free && !isFreeExam(exam)) {
       const scope = contentScope({ exam, level: question.level });
       let allowed = scopeAccess.get(scope);
@@ -238,10 +254,13 @@ export async function loadCloudMistakes(userId: string, examFilter?: ExamId): Pr
         allowed = await hasAccess({ id: userId }, scope);
         scopeAccess.set(scope, allowed);
       }
-      if (!allowed) continue;
+      if (!allowed) {
+        markUnavailable(summary, "locked");
+        continue;
+      }
     }
     const passage = question.group_id ? passages.get(question.group_id) : undefined;
     items.push(cloudMistakeItem(question, exam, passage, summary));
   }
-  return items;
+  return { items, unavailable };
 }

@@ -71,7 +71,7 @@ export async function MockExamScreen({ locale, target }: { locale: Locale; targe
           {practiceT("sample")}
         </p>
       )}
-      <MockExamRunner target={loaded.target} access={loaded.access} parts={loaded.parts} />
+      <MockExamRunner target={loaded.target} access={loaded.access} paper={loaded.paper} />
     </div>
   );
 }

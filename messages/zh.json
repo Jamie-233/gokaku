@@ -254,7 +254,13 @@
     "filterEmpty": "这个题型没有错题。换一个题型或查看全部。",
     "startFilteredReview": "只复习此题型（{count} 题）",
     "startAllReview": "复习全部（{count} 题）",
-    "chooseExam": "请选择要复习哪门考试的错题。"
+    "chooseExam": "请选择要复习哪门考试的错题。",
+    "unavailableTitle": "有 {count} 道错题无法复习",
+    "unavailableBody": "这些题已下线，或不在你当前的方案内。记录仍然保留，但不会加入复习。",
+    "unavailableReason": {
+      "retired": "已下线",
+      "locked": "不在当前方案"
+    }
   },
   "account": {
     "loginTitle": "登录 gokaku",
@@ -1161,6 +1167,19 @@
         "partsBody": "点击某个 Part 即可练习。",
         "partsLockedBody": "这套模拟考试包含 {count} 个 Part。开通 TOEIC 通行证即可查看各 Part 正确率，并直接练习薄弱 Part。",
         "practicePart": "练这个 Part"
+      },
+      "tally": {
+        "correct": "答对",
+        "wrong": "答错",
+        "unanswered": "未作答",
+        "unrecoverable": "无法还原"
+      },
+      "legacyNote": "这次成绩提交于按场次保存试卷之前。原始分数和已作答记录都已保留；未作答的 {count} 道题无法确定是哪几题，因此不列出。下方显示的是题目的当前版本。",
+      "currentVersion": "显示的是这道题的当前版本",
+      "withheld": {
+        "retired": "这道题已下线，不再显示题目内容。你的作答和结果已保留。",
+        "locked": "当前方案不包含这套模考，题目内容已隐藏。你的作答和结果已保留。",
+        "revised": "这道题在你作答后修订过，无法还原原题。你的作答和结果已保留。"
       }
     },
     "questionMap": "题号卡",
@@ -1220,7 +1239,10 @@
       "freeLeft": "TOEIC 免费实战模式还剩 {remaining} / {total} 次。",
       "signInNote": "登录后可免费参加 {total} 次 TOEIC 计时实战模式。",
       "usedUpNote": "你已用完 {total} 次 TOEIC 免费实战模式。学习模式仍然免费，开通通行证可不限次使用实战模式。"
-    }
+    },
+    "paperChanged": "这套模考已更新，旧版本里未交卷的草稿无法按新试卷计分，请重新开始。",
+    "retiredQuestion": "这道题已下线，不再显示题目内容。已选的答案仍按原试卷计分。",
+    "voided": "这次作答开始于按场次保存试卷之前，无法确认与当前试卷一致，因此没有计分。如果用掉了免费实战次数，已经退回，可以重新开始。"
   },
   "shareCard": {
     "button": "生成成绩分享卡",

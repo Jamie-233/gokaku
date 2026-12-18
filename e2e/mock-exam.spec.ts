@@ -53,3 +53,45 @@ test("JLPT schedule page shows JST badge and no horizontal overflow on mobile", 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(ja.schedule.title);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
+
+test("drops a draft answered on an older paper and shows the result tally on a 375px screen in every theme", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/en/jlpt/n5");
+
+  for (const theme of ["zen", "pop", "arcade"]) {
+    await page.evaluate((selectedTheme) => {
+      window.localStorage.setItem("gokaku:theme:v1", selectedTheme);
+      window.localStorage.setItem(
+        "gokaku:mock-draft:v1:n5-01",
+        JSON.stringify({
+          sessionId: null,
+          paperKey: "0".repeat(32),
+          mode: "study",
+          startedAt: Date.now(),
+          answers: { "N5-VOC-0001": 1 },
+          flagged: {},
+          index: 0,
+          exam: null,
+          audio: {},
+        }),
+      );
+    }, theme);
+    await page.goto("/en/jlpt/n5/mock/n5-01");
+    await expect(page.getByText(en.mock.paperChanged)).toBeVisible();
+    expect(await page.evaluate(() => window.localStorage.getItem("gokaku:mock-draft:v1:n5-01"))).toBeNull();
+
+    await page.getByRole("button", { name: en.mock.modes.study.start }).click();
+    await page.getByRole("button", { name: /^1\s/ }).click();
+    await page.getByRole("button", { name: en.mock.submit }).click();
+    await page.getByRole("button", { name: en.mock.confirmYes }).click();
+    for (const label of [en.mock.result.tally.correct, en.mock.result.tally.wrong, en.mock.result.tally.unanswered]) {
+      await expect(page.getByRole("term").filter({ hasText: new RegExp(`^${label}$`) })).toBeVisible();
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.screenshot({ path: `.context/tmp/mock-result-${theme}.png`, fullPage: false });
+  }
+
+  expect(errors).toEqual([]);
+});

@@ -254,7 +254,13 @@
     "filterEmpty": "Không có câu sai ở dạng này. Hãy chọn dạng khác hoặc xem tất cả.",
     "startFilteredReview": "Ôn riêng dạng này ({count})",
     "startAllReview": "Ôn tất cả ({count})",
-    "chooseExam": "Chọn kỳ thi bạn muốn ôn lại câu sai."
+    "chooseExam": "Chọn kỳ thi bạn muốn ôn lại câu sai.",
+    "unavailableTitle": "Có {count} câu sai không thể ôn tập",
+    "unavailableBody": "Các câu này đã bị gỡ hoặc không thuộc gói hiện tại của bạn. Lịch sử vẫn được giữ nhưng chúng không được đưa vào ôn tập.",
+    "unavailableReason": {
+      "retired": "Đã gỡ",
+      "locked": "Ngoài gói"
+    }
   },
   "account": {
     "loginTitle": "Đăng nhập gokaku",
@@ -1161,6 +1167,19 @@
         "partsBody": "Chạm vào một Part để luyện tập.",
         "partsLockedBody": "Đề thi thử này gồm {count} Part. Mở khóa gói TOEIC để xem tỉ lệ đúng theo từng Part và luyện ngay Part còn yếu.",
         "practicePart": "Luyện Part này"
+      },
+      "tally": {
+        "correct": "Đúng",
+        "wrong": "Sai",
+        "unanswered": "Chưa trả lời",
+        "unrecoverable": "Không khôi phục được"
+      },
+      "legacyNote": "Kết quả này được lưu trước khi hệ thống lưu đề riêng cho từng lượt làm bài. Điểm gốc và các câu bạn đã trả lời vẫn được giữ. Không xác định được {count} câu bạn bỏ trống nên chúng không được liệt kê. Nội dung câu hỏi bên dưới là phiên bản hiện tại.",
+      "currentVersion": "Đang hiển thị phiên bản hiện tại của câu hỏi",
+      "withheld": {
+        "retired": "Câu hỏi này đã bị gỡ nên nội dung không còn hiển thị. Đáp án và kết quả của bạn vẫn được giữ.",
+        "locked": "Gói hiện tại không bao gồm đề thi thử này nên nội dung câu hỏi bị ẩn. Đáp án và kết quả của bạn vẫn được giữ.",
+        "revised": "Câu hỏi đã được sửa sau khi bạn trả lời nên không thể khôi phục phiên bản gốc. Đáp án và kết quả của bạn vẫn được giữ."
       }
     },
     "questionMap": "Bảng câu hỏi",
@@ -1220,7 +1239,10 @@
       "freeLeft": "Còn {remaining}/{total} lượt thi thật TOEIC miễn phí.",
       "signInNote": "Đăng nhập để nhận {total} lượt thi thật TOEIC có tính giờ miễn phí.",
       "usedUpNote": "Bạn đã dùng hết {total} lượt thi thật TOEIC miễn phí. Chế độ học vẫn miễn phí, hoặc mở khóa để thi thật không giới hạn."
-    }
+    },
+    "paperChanged": "Đề thi thử này đã được cập nhật nên bản nháp chưa nộp từ phiên bản cũ không thể chấm theo đề mới. Hãy bắt đầu lại.",
+    "retiredQuestion": "Câu hỏi này đã bị gỡ nên nội dung không còn hiển thị. Đáp án bạn đã chọn vẫn được chấm theo đề gốc.",
+    "voided": "Lượt làm bài này bắt đầu trước khi hệ thống lưu đề cho từng lượt nên không thể xác nhận nó khớp với đề hiện tại. Lượt này không được chấm. Nếu đã dùng lượt thi thật miễn phí, lượt đó đã được hoàn lại để bạn bắt đầu lại."
   },
   "shareCard": {
     "button": "Chia sẻ thẻ điểm",

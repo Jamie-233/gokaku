@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, CheckCircle2, ChevronRight, Info, Lock, RotateCcw, Undo2, XCircle } from "lucide-react";
+import { ArrowRight, CheckCircle2, ChevronRight, CircleDashed, EyeOff, Info, Lock, RotateCcw, Undo2, XCircle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { track } from "@/analytics/client";
@@ -16,7 +16,7 @@ import type { MockMode } from "@/domain/mockMode";
 import type { BreakdownView } from "@/domain/questionTypeBreakdown";
 import { LANGUAGES } from "@/i18n/languages";
 import { Link } from "@/i18n/navigation";
-import type { MockQuestionReview } from "@/server/mockContent";
+import type { MockPaperSource, MockQuestionReview, MockReviewTally } from "@/server/mockContent";
 import { ToeicResultSummary } from "./ToeicResultSummary";
 
 type MockResultViewProps = {
@@ -24,10 +24,12 @@ type MockResultViewProps = {
   mode: MockMode | null;
   grade: MockGrade;
   review: MockQuestionReview[];
+  tally: MockReviewTally;
+  paper: MockPaperSource;
   onRetake?: () => void;
 };
 
-export function MockResultView({ target, mode, grade, review, onRetake }: MockResultViewProps) {
+export function MockResultView({ target, mode, grade, review, tally, paper, onRetake }: MockResultViewProps) {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
       {grade.exam === "toeic" ? (
@@ -35,7 +37,7 @@ export function MockResultView({ target, mode, grade, review, onRetake }: MockRe
       ) : (
         <JlptResultSummary mockId={target.mockId} mode={mode} score={grade.score} breakdown={grade.breakdown} onRetake={onRetake} />
       )}
-      <MockReviewList target={target} review={review} />
+      <MockReviewList target={target} review={review} tally={tally} paper={paper} />
     </div>
   );
 }
@@ -284,30 +286,78 @@ function JlptResultSummary({ mockId, mode, score, breakdown, onRetake }: JlptRes
   );
 }
 
-function MockReviewList({ target, review }: { target: MockTarget; review: MockQuestionReview[] }) {
+function MockReviewList({
+  target,
+  review,
+  tally,
+  paper,
+}: {
+  target: MockTarget;
+  review: MockQuestionReview[];
+  tally: MockReviewTally;
+  paper: MockPaperSource;
+}) {
   const t = useTranslations("mock.result");
   const practiceT = useTranslations("practice");
   const locale = useLocale();
   const { questionLanguage, choiceMarkers } = EXAMS[target.exam];
-  const choiceText = (item: MockQuestionReview, choice: number) => `${choiceMarkers[choice - 1] ?? choice}. ${item.choices[choice - 1] ?? ""}`;
+  const choiceText = (item: MockQuestionReview, choice: number) => {
+    const marker = choiceMarkers[choice - 1] ?? String(choice);
+    const text = item.choices[choice - 1];
+    return text ? `${marker}. ${text}` : marker;
+  };
 
   return (
     <section className="flex flex-col gap-3">
       <h2 className="text-xl font-extrabold">{t("reviewTitle")}</h2>
+      <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {(
+          [
+            ["correct", tally.correct, "text-success-600 dark:text-success-500"],
+            ["wrong", tally.wrong, "text-brand-500"],
+            ["unanswered", tally.unanswered, "text-[var(--text-secondary)]"],
+            ["unrecoverable", tally.unrecoverable, "text-[var(--text-muted)]"],
+          ] as const
+        )
+          .filter(([key, count]) => key !== "unrecoverable" || count > 0 || paper === "legacy")
+          .map(([key, count, tone]) => (
+            <div key={key} className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2.5">
+              <dt className="text-xs font-bold text-[var(--text-secondary)]">{t(`tally.${key}`)}</dt>
+              <dd className={`text-2xl font-extrabold tabular-nums ${tone}`}>{count}</dd>
+            </div>
+          ))}
+      </dl>
+      {paper === "legacy" && (
+        <p className="flex items-start gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]">
+          <Info className="mt-0.5 size-4 shrink-0 text-brand-500" aria-hidden />
+          <span>{t("legacyNote", { count: tally.unrecoverable })}</span>
+        </p>
+      )}
       <ul className="flex flex-col gap-3">
         {review.map((item) => (
           <li key={item.questionId} className="card flex flex-col gap-3 p-4 sm:p-5">
             <div className="flex items-center gap-2 text-xs font-bold">
-              <span className="rounded-lg bg-[var(--surface-subtle)] px-2 py-0.5 tabular-nums">#{item.position}</span>
+              {item.position !== null && (
+                <span className="rounded-lg bg-[var(--surface-subtle)] px-2 py-0.5 tabular-nums">#{item.position}</span>
+              )}
               <span className="font-mono text-[var(--text-muted)]">{item.questionId}</span>
               <span className="ms-auto inline-flex items-center gap-1">
-                {item.correct ? (
-                  <CheckCircle2 className="size-4 text-success-500" aria-hidden />
+                {item.outcome === "correct" ? (
+                  <CheckCircle2 className="size-4 text-success-500" aria-label={t("tally.correct")} />
+                ) : item.outcome === "wrong" ? (
+                  <XCircle className="size-4 text-brand-500" aria-label={t("tally.wrong")} />
                 ) : (
-                  <XCircle className="size-4 text-brand-500" aria-hidden />
+                  <CircleDashed className="size-4 text-[var(--text-muted)]" aria-label={t("tally.unanswered")} />
                 )}
               </span>
             </div>
+            {item.withheld && (
+              <p className="flex items-start gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                <EyeOff className="mt-0.5 size-4 shrink-0" aria-hidden />
+                <span>{t(`withheld.${item.withheld}`)}</span>
+              </p>
+            )}
+            {item.currentVersion && <p className="text-xs font-semibold text-[var(--text-muted)]">{t("currentVersion")}</p>}
             {item.imageId && (
               <SceneImage
                 key={item.questionId}
@@ -344,7 +394,7 @@ function MockReviewList({ target, review }: { target: MockTarget; review: MockQu
                   ? t("unanswered")
                   : t("yourAnswer", { choice: choiceText(item, item.choice) })}
               </span>
-              {!item.correct && (
+              {!item.correct && item.answer !== null && (
                 <span className="text-success-600 dark:text-success-500">
                   {t("correctAnswer", { answer: choiceText(item, item.answer) })}
                 </span>
