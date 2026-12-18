@@ -128,6 +128,27 @@ describe("Middleware, OAuth, server actions, self-check, and CLI zero-request/ze
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
+  it("serves Preview without Supabase requests when inherited production settings are disabled", async () => {
+    const fetchSpy = vi.fn();
+    vi.stubGlobal("fetch", fetchSpy);
+    vi.stubEnv("VERCEL", "1");
+    vi.stubEnv("VERCEL_ENV", "preview");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", PROD_URL);
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", PROD_ANON_JWT);
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", PROD_SERVICE_JWT);
+    vi.stubEnv("SUPABASE_PROJECT_REF", PROD_REF);
+
+    const page = new NextRequest("https://preview-gokaku.vercel.app/en/jlpt/n3", {
+      headers: { cookie: `sb-${PROD_REF}-auth-token=synthetic` },
+    });
+    const callback = new NextRequest("https://preview-gokaku.vercel.app/api/auth/callback?code=synthetic_oauth_code");
+    expect((await proxy(page)).status).toBe(200);
+    expect((await oauthCallback(callback)).status).toBeLessThan(400);
+    await expect(sendCode("learner@example.com")).resolves.toMatchObject({ ok: false });
+    await expect(startOAuth("google", "/account")).resolves.toEqual({ ok: false, error: "unavailable" });
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
   it("rejects import-questions, import-study, and generate-audio with zero HTTP requests and zero writes when misconfigured", async () => {
     await withRequestCounterServer(async (loopbackUrl, getCount) => {
       const scripts = ["scripts/import-questions.ts", "scripts/import-study.ts", "scripts/generate-audio.ts"];
@@ -240,7 +261,50 @@ describe("Middleware, OAuth, server actions, self-check, and CLI zero-request/ze
       environment: "preview",
       code: "missing_expected_project_ref",
     });
+
+    const previewDisabled = await runNodeScript("scripts/check-supabase-env.ts", [], {
+      VERCEL: "1",
+      VERCEL_ENV: "preview",
+      NEXT_PUBLIC_SUPABASE_URL: PROD_URL,
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: PROD_ANON_JWT,
+      SUPABASE_SERVICE_ROLE_KEY: PROD_SERVICE_JWT,
+      SUPABASE_PROJECT_REF: PROD_REF,
+    });
+    expect(previewDisabled.code).toBe(0);
+    expect(previewDisabled.stdout).toContain("target=disabled");
+    expect(previewDisabled.stderr).toContain("[supabase-env:warning]");
+    for (const value of [PROD_REF, PROD_ANON_JWT, PROD_SERVICE_JWT]) {
+      expect(previewDisabled.stdout + previewDisabled.stderr).not.toContain(value);
+    }
   }, 20_000);
+
+  it("exposes production secrets only to the self-check and the scripts that use them", async () => {
+    const supabaseSecrets = ["SUPABASE_PROJECT_REF", "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_URL"];
+    const audioSecrets = ["GOOGLE_TTS_API_KEY", "R2_ACCESS_KEY_ID", "R2_ACCOUNT_ID", "R2_BUCKET", "R2_SECRET_ACCESS_KEY"];
+    const expected: Record<string, Record<string, string[]>> = {
+      "content-import.yml": {
+        "pnpm check:supabase-env": supabaseSecrets,
+        "pnpm import:questions": supabaseSecrets,
+        "pnpm import:study": supabaseSecrets,
+      },
+      "audio-generate.yml": {
+        "pnpm check:supabase-env": supabaseSecrets,
+        "pnpm generate:audio": [...audioSecrets, ...supabaseSecrets],
+      },
+    };
+    for (const [file, commands] of Object.entries(expected)) {
+      const yml = await readFile(path.join(process.cwd(), ".github/workflows", file), "utf8");
+      const [beforeSteps, stepList] = yml.split("\n    steps:");
+      const steps = stepList.split(/\n {6}- /);
+      expect(beforeSteps).not.toContain("secrets.");
+      const exposed: Record<string, string[]> = {};
+      for (const step of steps) {
+        const secrets = [...step.matchAll(/secrets\.([A-Z0-9_]+)/g)].map((match) => match[1]).sort();
+        if (secrets.length > 0) exposed[step.match(/pnpm [a-z:-]+/)?.[0] ?? step] = secrets;
+      }
+      expect(exposed).toEqual(commands);
+    }
+  });
 
   it("preserves compatibility across the automated Migrate database -> Import content -> Generate audio chain", async () => {
     const workflowsDir = path.join(process.cwd(), ".github/workflows");
@@ -268,14 +332,9 @@ describe("Middleware, OAuth, server actions, self-check, and CLI zero-request/ze
     expect(audioYml).toContain("SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}");
     expect(audioYml).toContain("GITHUB_WORKFLOW_HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}");
 
-    const migrateGuardScript = [
-      'if [ "$GITHUB_REF" != "refs/heads/main" ]; then exit 1; fi',
-      'PROJECT_REF="$(printf \'%s\' "$SUPABASE_PROJECT_REF" | tr -d \'[:space:]\')"',
-      'CLEAN_URL="$(printf \'%s\' "$SUPABASE_URL" | tr -d \'[:space:]\')"',
-      'CLEAN_URL="${CLEAN_URL%/}"',
-      'if [ "${#PROJECT_REF}" -lt 2 ] || ! [[ "$PROJECT_REF" =~ ^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$ ]]; then exit 1; fi',
-      'if [ -n "$CLEAN_URL" ] && [ "$CLEAN_URL" != "https://${PROJECT_REF}.supabase.co" ]; then exit 1; fi',
-    ].join("\n");
+    const guardBlock = migrateYml.match(/ {6}- run: \|\n((?: {10}.*\n)+)/)?.[1] ?? "";
+    const migrateGuardScript = guardBlock.replace(/^ {10}/gm, "");
+    expect(migrateGuardScript).toContain("SUPABASE_URL does not match SUPABASE_PROJECT_REF");
 
     const runBashGuard = (env: Record<string, string>) =>
       new Promise<number | null>((resolve, reject) => {

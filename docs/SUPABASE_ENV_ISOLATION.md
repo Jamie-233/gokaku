@@ -24,15 +24,16 @@
 1. **绝不用 `NODE_ENV=production` 判定正式环境**：Vercel Preview 构建与本地 `NODE_ENV=production pnpm build` 的 `NODE_ENV` 均为 `production`。应用运行时仅在 Vercel 平台容器注入的不可继承系统变量 `VERCEL=1` 且 `VERCEL_ENV=production`（且非 `GITHUB_ACTIONS`）时认定为 `production`；即便本地通过 `vercel env pull --environment=production` 拉下了 `VERCEL_ENV=production`，因缺少 `VERCEL=1`，本地仍会以 `untrusted_production_runtime` 拒绝。
 2. **防止「仅比较两个都可能被三环境同时继承的变量」**：在 Vercel 中，任一自定义环境变量若按默认同时勾选了 `Production, Preview, Development`，三个环境会拿到完全相同的值。因此代码**绝不仅比较 `NEXT_PUBLIC_SUPABASE_URL` 与某单一预期变量**，而是结合平台不可继承的 `VERCEL_ENV` 强制三重不变量：
    - 远程托管库 URL 必须严格匹配 `https://<project-ref>.supabase.co`（无端口、路径、查询参数或用户信息，拒绝相似伪装域名）。
-   - `production`：要求 `SUPABASE_PROD_PROJECT_REF`（生产 CI 兼容 `SUPABASE_PROJECT_REF`）存在且 `ref(URL) == SUPABASE_PROD_PROJECT_REF`。
-   - `preview`（使用远程测试库时）：**必须同时存在** `SUPABASE_PROD_PROJECT_REF` 与 `SUPABASE_PREVIEW_PROJECT_REF`，且强制 `SUPABASE_PREVIEW_PROJECT_REF != SUPABASE_PROD_PROJECT_REF` 及 `ref(URL) == SUPABASE_PREVIEW_PROJECT_REF`（缺少 `SUPABASE_PROD_PROJECT_REF` 时报 `missing_prod_project_ref_for_nonprod` 拒绝）。
-   - `development`（使用远程开发库时）：**必须同时存在** `SUPABASE_PROD_PROJECT_REF` 与 `SUPABASE_DEV_PROJECT_REF`，且强制 `SUPABASE_DEV_PROJECT_REF != SUPABASE_PROD_PROJECT_REF` 及 `ref(URL) == SUPABASE_DEV_PROJECT_REF`。
+   - `production`：生产基准标识取 `SUPABASE_PROD_PROJECT_REF`，未设置时取已有的 `SUPABASE_PROJECT_REF`（下文「生产基准标识」均按此解析，Vercel 与 CI 相同）；两者都缺失、同时设置但不相等、或与 `ref(URL)` 不符时一律拒绝。
+   - `preview`（使用远程测试库时）：**必须同时存在**生产基准标识与 `SUPABASE_PREVIEW_PROJECT_REF`，且强制两者不相等及 `ref(URL) == SUPABASE_PREVIEW_PROJECT_REF`（缺少生产基准标识时报 `missing_prod_project_ref_for_nonprod` 拒绝）。
+   - `development`（使用远程开发库时）：**必须同时存在**生产基准标识与 `SUPABASE_DEV_PROJECT_REF`，且强制两者不相等及 `ref(URL) == SUPABASE_DEV_PROJECT_REF`。
    - 由此可得：即便 Vercel 中所有自定义变量均被误勾为三环境共享，单一 `NEXT_PUBLIC_SUPABASE_URL` 也绝不可能同时满足 `production`（`U == P`）与 `preview`（`U == V` 且 `V != P`）或 `development`（`U == D` 且 `D != P`）。
 3. **合法本地回环与无凭据样本模式**：
    - `development` 允许严格回环地址（`http://127.0.0.1:<port>`、`http://localhost:<port>`、`http://[::1]:<port>`），无需设置 `SUPABASE_DEV_PROJECT_REF` 或 `SUPABASE_PROD_PROJECT_REF`；`preview` 与 `production` 严禁回环地址。
    - `development`、`preview` 与非生产 `ci` 在所有 Supabase URL、密钥及当前非生产预期 ref 均为空时进入**无凭据样本模式**（返回 `null`，使用仓库 `samples/` 数据，不发任何请求；即使此时环境里继承了 `SUPABASE_PROD_PROJECT_REF` 也不影响样本模式）；部分配置缺失或 `production` 缺配置一律报错阻断，绝不静默降级。
+   - **Preview 继承生产配置的过渡**：仅当 `VERCEL=1` 且 `VERCEL_ENV=preview`、未设置 `SUPABASE_PREVIEW_PROJECT_REF`、所有已设置的 Supabase URL 都等于生产基准标识对应的地址，且密钥层级正确、JWT 密钥的 `ref` 均为生产项目时，应用停用 Supabase（不构造客户端、不发请求）并使用 `samples/`。自检退出 `0`，输出 `target=disabled`、`notes=inherited_production_target_disabled` 和 `[supabase-env:warning]`。新式密钥不含 `ref`，只校验层级。缺少生产基准标识、URL 或密钥指向其他项目、密钥层级放错、已设置预览 ref 却指向生产时仍然失败。CLI 脚本与 `development` 不适用此过渡，继承生产配置时一律失败。
 4. **兼容迁移自动触发链（`Migrate database` → `Import content` → `Generate audio`）**：
-   - 当 `supabase/migrations/**` 变更合并入 `main` 时，`db-migrate.yml`（`push`）完成后依次通过 `workflow_run`（`head_branch == 'main'`，`GITHUB_REF == 'refs/heads/main'`）自动触发 `content-import.yml` 与 `audio-generate.yml`。三个工作流均运行于 GitHub `environment: production`，直接复用线上已有的 `secrets.SUPABASE_PROJECT_REF`、`secrets.SUPABASE_URL` 与 `secrets.SUPABASE_SERVICE_ROLE_KEY`，无需新增任何 GitHub Secret。
+   - 当 `supabase/migrations/**` 变更合并入 `main` 时，`db-migrate.yml`（`push`）完成后依次通过 `workflow_run`（`head_branch == 'main'`，`GITHUB_REF == 'refs/heads/main'`）自动触发 `content-import.yml` 与 `audio-generate.yml`。三个工作流均运行于 GitHub `environment: production`，直接复用线上已有的 `secrets.SUPABASE_PROJECT_REF`、`secrets.SUPABASE_URL` 与 `secrets.SUPABASE_SERVICE_ROLE_KEY`，无需新增任何 GitHub Secret。导入与音频工作流的密钥只注入自检和实际脚本的 step，不放在 job 级 `env`。
 
 ## 2. 密钥校验能力与新式密钥边界
 
@@ -43,11 +44,11 @@
 
 ## 3. 部署前置条件与安全上线顺序（防止正式站停摆）
 
-由于 `VERCEL_ENV=production` 现强制要求 `SUPABASE_PROD_PROJECT_REF` 与 `NEXT_PUBLIC_SUPABASE_URL` 一致，合并代码前请按以下顺序操作：
+`VERCEL_ENV=production` 强制要求生产基准标识与 `NEXT_PUBLIC_SUPABASE_URL` 一致。Vercel `Production` 已有正确的 `SUPABASE_PROJECT_REF` 时即可合并，无需先新增变量。按以下顺序操作：
 
-1. **先在 Vercel 配置生产基准标识 `SUPABASE_PROD_PROJECT_REF`（合并前置条件）**：
+1. **合并前核对 Vercel `Production` 的生产基准标识**（`SUPABASE_PROJECT_REF` 或 `SUPABASE_PROD_PROJECT_REF` 至少一个，值为生产项目 ref；建议补上后者以明确用途）：
    - 打开 Vercel 项目 `Settings -> Environment Variables`。
-   - 新增 `SUPABASE_PROD_PROJECT_REF`，值为生产 Supabase 项目的 20 位小写 project ref（只填 `<prod-project-ref>`，不要填完整 URL；该标识本身不是密钥，勾选 `Production` 或 `Production, Preview, Development` 均安全——在 Preview / Development 中它会作为强制不相等的生产黑名单基准，且不影响无凭据样本模式）。
+   - 如新增 `SUPABASE_PROD_PROJECT_REF`，值为生产 Supabase 项目的 20 位小写 project ref（只填 `<prod-project-ref>`，不要填完整 URL；该标识本身不是密钥，勾选 `Production` 或 `Production, Preview, Development` 均安全——在 Preview / Development 中它会作为强制不相等的生产黑名单基准，且不影响无凭据样本模式）。
    - 核对 GitHub 仓库 `Settings -> Environments -> production` 中已有 `SUPABASE_PROJECT_REF`、`SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`（现有 `db-migrate.yml` 与 `content-import.yml` 已配置；`SUPABASE_URL` 须为 `https://<prod-project-ref>.supabase.co`）。
 2. **收窄 Vercel 现有生产密钥与生产 URL 的作用域**：
    - 在 Vercel `Environment Variables` 中编辑现有的 `NEXT_PUBLIC_SUPABASE_URL`、`NEXT_PUBLIC_SUPABASE_ANON_KEY`、`SUPABASE_SERVICE_ROLE_KEY`（以及仅生产使用的 `GITHUB_ACTIONS_TOKEN`、`STRIPE_SECRET_KEY`、`STRIPE_WEBHOOK_SECRET`、`CRON_SECRET`），将它们的 Environment 从 `Production, Preview, Development` 改为 **仅 `Production`**。
@@ -55,7 +56,7 @@
    - **模式 A（无凭据样本模式，零额外数据库成本）**：Preview 不设置任何 `NEXT_PUBLIC_SUPABASE_*`、`SUPABASE_SERVICE_ROLE_KEY`、`SUPABASE_PREVIEW_PROJECT_REF` 变量。Preview 构建自检会识别为 `environment=preview target=disabled`，免登录使用 `samples/` 题库渲染预览。
    - **模式 B（独立测试库模式）**：按第 5 节创建独立测试项目 `<preview-project-ref>` 后，确保 Preview 同时可见 `SUPABASE_PROD_PROJECT_REF=<prod-project-ref>`（用于证明测试库与生产库不相等），并在 Vercel 仅勾选 `Preview` 设置 `NEXT_PUBLIC_SUPABASE_URL=https://<preview-project-ref>.supabase.co`、`NEXT_PUBLIC_SUPABASE_ANON_KEY`、`SUPABASE_SERVICE_ROLE_KEY`（测试库自己的密钥）及 `SUPABASE_PREVIEW_PROJECT_REF=<preview-project-ref>`。
 4. **合并本分支到 `main` 并观察构建**：
-   - **兜底保护**：即便站长尚未执行第 1 步就提前合并，`pnpm build` 内置的 `scripts/check-supabase-env.ts` 也会在 **Vercel 构建阶段** 立即失败退出并输出 `[supabase-config:missing_expected_project_ref]`。Vercel 构建失败时不会切换线上流量，现有正式站 `gokaku.me` 保持原部署在线运行，不会出现无提示停摆。
+   - **兜底保护**：生产基准标识缺失或与 URL 不符时，`pnpm build` 内置的 `scripts/check-supabase-env.ts` 也会在 **Vercel 构建阶段** 立即失败退出并输出 `[supabase-config:missing_expected_project_ref]` 或 `[supabase-config:project_ref_mismatch]`。Vercel 构建失败时不会切换线上流量，现有正式站 `gokaku.me` 保持原部署在线运行，不会出现无提示停摆。
 5. **清理本地与工作区 `.env.local`**：
    - 注意仓库 `.worktreeinclude` 会把 `.env.local` 自动复制到新建的 Git worktree。收窄 Vercel 作用域后，清理本地所有工作区中曾由 `vercel env pull` 拉下的生产凭据，改为无凭据样本模式、本地 `supabase start` 回环配置或带 `SUPABASE_DEV_PROJECT_REF=<dev-project-ref>` 的独立开发库配置，并用 `pnpm check:supabase-env` 验证通过。
 
@@ -66,7 +67,7 @@
 | `NEXT_PUBLIC_SUPABASE_URL` | `https://<prod-project-ref>.supabase.co` | 不设置 | `https://<preview-project-ref>.supabase.co` | `http://127.0.0.1:54321` / `https://<dev-project-ref>.supabase.co` / 不设置 |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | 生产 anon / publishable key | 不设置 | 测试库 anon / publishable key | 本地演示 anon key / 开发库 anon key / 不设置 |
 | `SUPABASE_SERVICE_ROLE_KEY` | 生产 service_role / secret key | 不设置 | 测试库 service_role / secret key（或留空） | 本地演示 service key / 开发库 service key / 不设置 |
-| `SUPABASE_PROD_PROJECT_REF` | `<prod-project-ref>` | 可选（不影响样本模式） | `<prod-project-ref>`（必填，证明与预览库不相等） | 回环与样本模式不设置；远程开发库必填 `<prod-project-ref>` |
+| `SUPABASE_PROD_PROJECT_REF`（未设置时取 `SUPABASE_PROJECT_REF`） | `<prod-project-ref>` | 可选（不影响样本模式） | `<prod-project-ref>`（必填，证明与预览库不相等） | 回环与样本模式不设置；远程开发库必填 `<prod-project-ref>` |
 | `SUPABASE_PREVIEW_PROJECT_REF` | 不设置 | 不设置 | `<preview-project-ref>` | 不设置 |
 | `SUPABASE_DEV_PROJECT_REF` | 不设置 | 不设置 | 不设置 | 回环与样本模式不设置；远程开发库必填 `<dev-project-ref>` |
 | `GITHUB_ACTIONS_TOKEN` | 仅 Production 设置 | 不设置 | 不设置 | 不设置 |
@@ -110,7 +111,7 @@
 | `NEXT_PUBLIC_SUPABASE_URL` | Vercel `Production` | 全站登录、OAuth 回调、中间件会话刷新、服务端题库/模拟考/权限读取（注意 `NEXT_PUBLIC_*` 变更后需重新构建部署） |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Vercel `Production` | 登录发码、验证码校验、OAuth 探测与回调、`src/proxy.ts` 会话刷新 |
 | `SUPABASE_SERVICE_ROLE_KEY` | Vercel `Production` | 付费题与模拟卷服务端读取、`free_exam_runs` 原子占用、`/api/audio/[audioId]` 鉴权、`/api/stripe/webhook` 写入 `entitlements`、`/api/cron/schedule`、`/api/cron/study-reminder`、`/api/reminders/unsubscribe`、`/api/ai/followup`、`user_attributions`、`/admin/*` 后台 |
-| `SUPABASE_PROD_PROJECT_REF` | Vercel `Production` | 生产构建与运行时目标库一致性校验 |
+| `SUPABASE_PROD_PROJECT_REF` 或 `SUPABASE_PROJECT_REF` | Vercel `Production` | 生产构建与运行时目标库一致性校验 |
 | `SUPABASE_URL` | GitHub Secrets（`production` environment） | `.github/workflows/content-import.yml`、`.github/workflows/audio-generate.yml`、`.github/workflows/db-migrate.yml` 目标库交叉核验 |
 | `SUPABASE_SERVICE_ROLE_KEY` | GitHub Secrets（`production` environment） | `.github/workflows/content-import.yml`（题目与学习材料导入）、`.github/workflows/audio-generate.yml`（读取待合成脚本） |
 | `SUPABASE_PROJECT_REF` | GitHub Secrets（`production` environment） | `.github/workflows/db-migrate.yml`、`content-import.yml`、`audio-generate.yml` 独立目标库标识 |

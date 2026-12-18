@@ -1,5 +1,5 @@
 import { parseArgs } from "node:util";
-import { inspectSupabaseEnvironment, type SupabaseValidationMode } from "../src/auth/config.ts";
+import { INHERITED_PRODUCTION_TARGET_NOTE, inspectSupabaseEnvironment, type SupabaseValidationMode } from "../src/auth/config.ts";
 
 const VALID_MODES = new Set<string>(["auto", "app", "script"]);
 
@@ -43,6 +43,11 @@ const summary = [
 ].join(" ");
 
 if (report.ok) {
+  if (report.notes.includes(INHERITED_PRODUCTION_TARGET_NOTE)) {
+    console.warn(
+      "[supabase-env:warning] Preview inherited production Supabase settings; Supabase is disabled and only bundled samples are served. Limit production variables to the Production environment.",
+    );
+  }
   console.log(`[supabase-env:ok] ${summary}`);
   process.exit(0);
 }

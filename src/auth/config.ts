@@ -163,6 +163,8 @@ export type SupabaseEnvironmentReport =
       notes: string[];
     };
 
+export const INHERITED_PRODUCTION_TARGET_NOTE = "inherited_production_target_disabled";
+
 const PROJECT_REF_PATTERN = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 const BASE64URL_SEGMENT_PATTERN = /^[A-Za-z0-9_-]+$/;
 const RESERVED_PROJECT_REFS = new Set(["localhost", "www", "api", "app", "db", "studio"]);
@@ -321,6 +323,7 @@ type ResolvedState =
   | {
       status: "disabled";
       environment: "preview" | "development" | "ci";
+      inheritedProductionTarget: boolean;
       anonInfo: InspectedKey;
       serviceInfo: InspectedKey;
     }
@@ -513,6 +516,7 @@ function resolveSupabaseState(
       return {
         status: "disabled",
         environment: environment as "preview" | "development" | "ci",
+        inheritedProductionTarget: false,
         anonInfo,
         serviceInfo,
       };
@@ -558,6 +562,14 @@ function resolveSupabaseState(
     throw new SupabaseConfigError("missing_supabase_url", environment);
   }
 
+  const inheritedProductionTarget =
+    mode === "app" &&
+    environment === "preview" &&
+    isTruthyFlag(env.VERCEL) &&
+    previewRef.state === "unset" &&
+    knownProdRef !== null &&
+    target.projectRef === knownProdRef;
+
   if (environment === "production") {
     if (target.kind === "loopback") {
       throw new SupabaseConfigError("loopback_forbidden_in_nondev", environment);
@@ -568,7 +580,7 @@ function resolveSupabaseState(
     if (target.projectRef !== knownProdRef) {
       throw new SupabaseConfigError("project_ref_mismatch", environment);
     }
-  } else if (environment === "preview") {
+  } else if (environment === "preview" && !inheritedProductionTarget) {
     if (target.kind === "loopback") {
       throw new SupabaseConfigError("loopback_forbidden_in_nondev", environment);
     }
@@ -584,7 +596,7 @@ function resolveSupabaseState(
     if (target.projectRef !== previewRef.ref) {
       throw new SupabaseConfigError("project_ref_mismatch", environment);
     }
-  } else {
+  } else if (environment === "development") {
     if (target.kind === "loopback") {
       if (devRef.state === "valid") {
         throw new SupabaseConfigError("project_ref_mismatch", environment);
@@ -620,7 +632,7 @@ function resolveSupabaseState(
       throw new SupabaseConfigError("invalid_anon_key", environment);
     }
     if (anonInfo.projectRef !== null) {
-      if (knownProdRef && environment !== "production" && anonInfo.projectRef === knownProdRef) {
+      if (knownProdRef && environment !== "production" && !inheritedProductionTarget && anonInfo.projectRef === knownProdRef) {
         throw new SupabaseConfigError("nonprod_targets_prod_project", environment);
       }
       if (target.kind === "loopback" || target.projectRef !== anonInfo.projectRef) {
@@ -641,7 +653,7 @@ function resolveSupabaseState(
       throw new SupabaseConfigError("public_key_in_service_env", environment);
     }
     if (serviceInfo.projectRef !== null) {
-      if (knownProdRef && environment !== "production" && serviceInfo.projectRef === knownProdRef) {
+      if (knownProdRef && environment !== "production" && !inheritedProductionTarget && serviceInfo.projectRef === knownProdRef) {
         throw new SupabaseConfigError("nonprod_targets_prod_project", environment);
       }
       if (target.kind === "loopback" || target.projectRef !== serviceInfo.projectRef) {
@@ -655,6 +667,10 @@ function resolveSupabaseState(
     ) {
       throw new SupabaseConfigError("key_project_mismatch", environment);
     }
+  }
+
+  if (inheritedProductionTarget) {
+    return { status: "disabled", environment: "preview", inheritedProductionTarget, anonInfo, serviceInfo };
   }
 
   return {
@@ -792,6 +808,9 @@ export function inspectSupabaseEnvironment(
   try {
     const requireService = mode === "script" || isVercelProductionRuntime(env);
     const resolved = resolveSupabaseState(env, mode, requireService, options);
+    if (resolved.status === "disabled" && resolved.inheritedProductionTarget) {
+      notes.push(INHERITED_PRODUCTION_TARGET_NOTE);
+    }
     return {
       ok: true,
       mode,
