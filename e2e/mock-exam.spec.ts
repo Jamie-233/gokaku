@@ -95,3 +95,39 @@ test("drops a draft answered on an older paper and shows the result tally on a 3
 
   expect(errors).toEqual([]);
 });
+
+test("keeps a recorded draft when the learner is signed out and only discards it after confirmation", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/en/jlpt/n5");
+  const key = "gokaku:mock-draft:v1:n5-01";
+  const draft = JSON.stringify({
+    sessionId: "00000000-0000-4000-8000-000000000001",
+    paperKey: "session:00000000-0000-4000-8000-000000000001",
+    mode: "exam",
+    startedAt: Date.now(),
+    answers: { "N5-VOC-0001": 1 },
+    flagged: {},
+    index: 0,
+    exam: { partIndex: 0, partStartedAt: Date.now() },
+    audio: {},
+  });
+  await page.evaluate(([name, value]) => window.localStorage.setItem(name, value), [key, draft]);
+  const saved = () => page.evaluate((name) => window.localStorage.getItem(name), key);
+
+  await page.goto("/en/jlpt/n5/mock/n5-01");
+  await expect(page.getByRole("heading", { name: en.mock.resume.signInTitle })).toBeVisible();
+  await expect(page.getByRole("link", { name: en.mock.resume.signIn, exact: true })).toHaveAttribute("href", /next=\/en\/jlpt\/n5\/mock\/n5-01/);
+  expect(await saved()).toBe(draft);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  await page.route("**/jlpt/n5/mock/n5-01", (route) => (route.request().method() === "POST" ? route.abort() : route.continue()));
+  await page.getByRole("button", { name: en.mock.resume.retry }).click();
+  await expect(page.getByRole("heading", { name: en.mock.resume.unavailableTitle })).toBeVisible();
+  expect(await saved()).toBe(draft);
+
+  await page.getByRole("button", { name: en.mock.resume.discard }).click();
+  expect(await saved()).toBe(draft);
+  await page.getByRole("button", { name: en.mock.resume.discardConfirm }).click();
+  await expect(page.getByRole("heading", { name: en.mock.chooseTitle })).toBeVisible();
+  expect(await saved()).toBeNull();
+});

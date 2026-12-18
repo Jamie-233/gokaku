@@ -57,6 +57,25 @@ async function restoreBaseline() {
   signIn(learner);
 }
 
+type FaultyCall = { fail?: readonly string[]; beforeRpc?: (fn: string, args: Record<string, unknown>) => Promise<void> };
+
+function faultyService({ fail = [], beforeRpc }: FaultyCall) {
+  const real = pgliteServiceClient(db);
+  const failure = { data: null, error: { message: "temporarily unavailable" } };
+  const broken: unknown = new Proxy(() => broken, {
+    get: (_, property) => (property === "then" ? (resolve: (value: unknown) => void) => resolve(failure) : broken),
+    apply: () => broken,
+  });
+  return {
+    from: (table: string) => (fail.includes(table) ? broken : real.from(table)),
+    rpc: async (fn: string, args: Record<string, unknown>) => {
+      if (fail.includes(fn)) return failure;
+      await beforeRpc?.(fn, args);
+      return real.rpc(fn, args);
+    },
+  };
+}
+
 const answered = (review: readonly MockQuestionReview[]) => review.filter((item) => item.choice !== null);
 
 beforeAll(async () => {
@@ -75,7 +94,10 @@ afterAll(async () => {
   await db?.close();
 });
 
-beforeEach(restoreBaseline);
+beforeEach(async () => {
+  state.service = pgliteServiceClient(db);
+  await restoreBaseline();
+});
 
 describe("a mock swapped mid-exam and swapped back", () => {
   it("keeps both sessions on their own paper and restores all 16 answers in history", async () => {
@@ -334,7 +356,7 @@ describe("paid access and retired questions", () => {
     expect(result?.tally).toEqual({ correct: 1, wrong: 1, unanswered: 2, unrecoverable: 0 });
     expect(result?.review.every((item) => item.withheld === "locked" && item.stem === "" && item.answer === null)).toBe(true);
     expect(JSON.stringify(result)).not.toContain("explanation N2");
-    expect(await resumeMockSession("n2-02", open.sessionId)).toEqual({ kind: "closed" });
+    expect(await resumeMockSession("n2-02", open.sessionId)).toEqual({ kind: "unavailable" });
     expect(await submit("n2-02", open.sessionId, { "N2-GRA-0201": 2 })).toBeNull();
     expect(await startMockSession("n2-02", "study")).toEqual({ kind: "denied" });
   });
@@ -406,5 +428,113 @@ describe("database guards", () => {
       { relname: "mock_question_versions", relrowsecurity: true },
       { relname: "mock_session_items", relrowsecurity: true },
     ]);
+  });
+});
+
+describe("starting without a second read", () => {
+  const snapshotTables = ["mock_sessions", "mock_session_items", "mock_question_versions", "questions"];
+
+  it("hands over the session and paper even when every read after the start fails", async () => {
+    const key = await paperKey("n2-01");
+    state.service = faultyService({ fail: snapshotTables });
+    const started = await startMockSession("n2-01", "exam", key);
+    if (started.kind !== "started" || !started.clock.sessionId) throw new Error(`expected a recorded session, got ${started.kind}`);
+    expect(started.paper.key).toBe(`session:${started.clock.sessionId}`);
+    expect(JSON.stringify(started)).not.toMatch(/"answer"|"transcript"|"explanations"|explanation N2/);
+    expect(await rows("select exam, level from public.free_exam_runs")).toEqual([{ exam: "jlpt", level: "n2" }]);
+
+    state.service = pgliteServiceClient(db);
+    const resumed = await resumeMockSession("n2-01", started.clock.sessionId);
+    expect(resumed.kind === "open" && resumed.paper).toEqual(started.paper);
+  });
+
+  it.each([
+    ["retired", "update public.questions set is_active = false where id = $1"],
+    ["given another answer", "update public.questions set answer = 4 where id = $1"],
+  ])("keeps the free run when a question is %s before or during the start", async (_, change) => {
+    const key = await paperKey("n2-01");
+    const expectedKeys: unknown[] = [];
+    const changeDuringStart = faultyService({
+      beforeRpc: async (fn, args) => {
+        if (fn !== "start_mock_session") return;
+        expectedKeys.push(args.p_expected_key);
+        await db.query(change, [paperA[0]]);
+      },
+    });
+    for (const clientKey of [key, undefined]) {
+      await restoreBaseline();
+      state.service = changeDuringStart;
+      expect(await startMockSession("n2-01", "exam", clientKey)).toEqual({ kind: "paperChanged" });
+    }
+    expect(expectedKeys).toEqual([key, key]);
+
+    state.service = pgliteServiceClient(db);
+    expect(await startMockSession("n2-01", "exam", key)).toEqual({ kind: "paperChanged" });
+    expect(await startMockSession("n2-01", "exam", "not-a-key")).toEqual({ kind: "paperChanged" });
+    expect(await rows("select user_id from public.free_exam_runs")).toEqual([]);
+    expect(await rows("select id from public.mock_sessions")).toEqual([]);
+  });
+
+  it("keeps sign-in and pass checks in front of the paper check", async () => {
+    expect(await startMockSession("n2-02", "exam", "0".repeat(32))).toEqual({ kind: "denied" });
+    signIn(null);
+    expect(await startMockSession("n2-01", "exam", await paperKey("n2-01"))).toEqual({ kind: "denied" });
+    expect(await startMockSession("n2-02", "study")).toEqual({ kind: "denied" });
+    expect(await rows("select id from public.mock_sessions")).toEqual([]);
+  });
+});
+
+describe("temporary failures while a draft exists", () => {
+  it.each(["mock_sessions", "mock_session_items", "mock_question_versions", "questions"])(
+    "reports a failed %s read as unavailable and never as a closed session",
+    async (table) => {
+      const session = await start("n2-01", "exam");
+      const answers = { [paperA[0]]: 2 };
+      state.service = faultyService({ fail: [table] });
+      expect(await resumeMockSession("n2-01", session.sessionId)).toEqual({ kind: "unavailable" });
+      expect(await submit("n2-01", session.sessionId, answers)).toBeNull();
+
+      state.service = pgliteServiceClient(db);
+      expect(await rows("select status from public.mock_sessions")).toEqual([{ status: "in_progress" }]);
+      expect((await resumeMockSession("n2-01", session.sessionId)).kind).toBe("open");
+      expect(await submit("n2-01", session.sessionId, answers)).toMatchObject({ kind: "graded", tally: { correct: 1 } });
+    },
+  );
+
+  it("does not trust or close a session whose snapshot is incomplete", async () => {
+    const session = await start("n2-01", "study");
+    await db.query("delete from public.mock_session_items where session_id = $1 and position = 12", [session.sessionId]);
+    expect(await resumeMockSession("n2-01", session.sessionId)).toEqual({ kind: "unavailable" });
+    expect(await submit("n2-01", session.sessionId, { [paperA[0]]: 2 })).toBeNull();
+    expect(await rows("select id from public.attempts")).toEqual([]);
+  });
+
+  it("keeps an unbound session open when closing it fails", async () => {
+    const [{ id: sessionId }] = await rows(
+      "insert into public.mock_sessions (user_id, mock_id, mode, status) values ($1, 'n2-01', 'study', 'in_progress') returning id",
+      [learner],
+    );
+    state.service = faultyService({ fail: ["void_unbound_mock_session"] });
+    expect(await resumeMockSession("n2-01", sessionId)).toEqual({ kind: "unavailable" });
+    expect(await submit("n2-01", String(sessionId), { [paperA[0]]: 2 })).toBeNull();
+  });
+
+  it("asks a signed-out learner to sign in instead of closing the session", async () => {
+    const session = await start("n2-01", "exam");
+    signIn(null);
+    expect(await resumeMockSession("n2-01", session.sessionId)).toEqual({ kind: "signIn" });
+    expect(await submit("n2-01", session.sessionId, { [paperA[0]]: 2 })).toBeNull();
+    signIn(learner);
+    expect((await resumeMockSession("n2-01", session.sessionId)).kind).toBe("open");
+  });
+
+  it("never falls back to the sample paper when the database paper cannot be read", async () => {
+    const key = await paperKey("n2-01");
+    state.service = faultyService({ fail: ["mock_paper"] });
+    expect(await loadMockExam("n2-01")).toEqual({ kind: "unavailable" });
+    expect(await loadMockExam("n5-01")).toEqual({ kind: "unavailable" });
+    expect(await startMockSession("n2-01", "exam", key)).toEqual({ kind: "failed" });
+    expect(await submit("n2-01", null, { [paperA[0]]: 2 }, key)).toBeNull();
+    expect(await rows("select user_id from public.free_exam_runs")).toEqual([]);
   });
 });

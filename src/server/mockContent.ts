@@ -57,6 +57,7 @@ export type MockPaper = { key: string; parts: MockPart[] };
 
 export type MockExamLoad =
   | { kind: "notFound" }
+  | { kind: "unavailable" }
   | { kind: "locked"; target: MockTarget; signedIn: boolean }
   | {
       kind: "ready";
@@ -212,10 +213,11 @@ function publicPaper(target: MockTarget, key: string, questions: readonly Intern
   return { key, parts: groupIntoParts(target, questions.map((question) => publicItem(question, active !== null && !active.has(question.id)))) };
 }
 
-async function loadInternalMockFromDb(service: ServiceClient, target: MockTarget): Promise<InternalMock | null> {
+async function loadInternalMockFromDb(service: ServiceClient, target: MockTarget): Promise<InternalMock | "unavailable" | null> {
   const { data, error } = await service.rpc("mock_paper", { p_mock_id: target.mockId });
+  if (error) return "unavailable";
   const paper = data as { key: string; items: PaperRow[] } | null;
-  if (error || !paper || !Array.isArray(paper.items) || paper.items.length === 0) return null;
+  if (!paper || !Array.isArray(paper.items) || paper.items.length === 0) return null;
   return { source: "database", target, key: paper.key, questions: paper.items.map(fromPaperRow) };
 }
 
@@ -256,7 +258,7 @@ async function loadInternalMockFromSamples(target: MockTarget): Promise<Internal
   return questions.length > 0 ? { source: "sample", target, key: samplePaperKey(questions), questions } : null;
 }
 
-async function loadInternalMock(target: MockTarget): Promise<InternalMock | null> {
+async function loadInternalMock(target: MockTarget): Promise<InternalMock | "unavailable" | null> {
   const service = createServiceClient();
   return (service && (await loadInternalMockFromDb(service, target))) || loadInternalMockFromSamples(target);
 }
@@ -342,6 +344,7 @@ export async function loadMockExam(mockId: string): Promise<MockExamLoad> {
   const target = parseMockTarget(mockId);
   const mock = target ? await loadInternalMock(target) : null;
   if (!target || !mock) return { kind: "notFound" };
+  if (mock === "unavailable") return { kind: "unavailable" };
 
   const { user, access } = await resolveMockAccess(target);
   if (!access.study) return { kind: "locked", target, signedIn: user !== null };
@@ -358,10 +361,14 @@ export async function loadMockExam(mockId: string): Promise<MockExamLoad> {
 
 export type OpenMockSession = TimedSession & { id: string; paperSize: number | null };
 
-export async function loadOpenMockSession(userId: string, mockId: string, sessionId: string): Promise<OpenMockSession | null> {
+export async function loadOpenMockSession(
+  userId: string,
+  mockId: string,
+  sessionId: string,
+): Promise<OpenMockSession | "unavailable" | null> {
   const service = createServiceClient();
-  if (!service) return null;
-  const { data } = await service
+  if (!service) return "unavailable";
+  const { data, error } = await service
     .from("mock_sessions")
     .select("id, mode, started_at, checkpoint_answers, paper_size")
     .eq("id", sessionId)
@@ -369,6 +376,7 @@ export async function loadOpenMockSession(userId: string, mockId: string, sessio
     .eq("mock_id", mockId)
     .eq("status", "in_progress")
     .maybeSingle();
+  if (error) return "unavailable";
   if (!data) return null;
   return {
     id: String(data.id),
@@ -381,38 +389,39 @@ export async function loadOpenMockSession(userId: string, mockId: string, sessio
 
 export type VoidedSession = { kind: "voided"; freeRunRestored: boolean };
 
-async function voidUnboundSession(service: ServiceClient, userId: string, sessionId: string): Promise<VoidedSession | null> {
+async function voidUnboundSession(
+  service: ServiceClient,
+  userId: string,
+  sessionId: string,
+): Promise<VoidedSession | { kind: "closed" } | { kind: "unavailable" }> {
   const { data, error } = await service.rpc("void_unbound_mock_session", { p_session_id: sessionId, p_user_id: userId });
   const row = Array.isArray(data) ? (data[0] as { voided?: boolean; free_run_restored?: boolean } | undefined) : undefined;
-  if (error || !row?.voided) return null;
+  if (error || !row) return { kind: "unavailable" };
+  if (!row.voided) return { kind: "closed" };
   return { kind: "voided", freeRunRestored: row.free_run_restored === true };
 }
 
-export type OpenSessionPaper = { kind: "open"; session: OpenMockSession; paper: MockPaper } | { kind: "closed" } | VoidedSession;
+export type OpenSessionPaper =
+  | { kind: "open"; session: OpenMockSession; paper: MockPaper }
+  | { kind: "closed" }
+  | { kind: "unavailable" }
+  | VoidedSession;
 
 export async function loadOpenSessionPaper(userId: string, target: MockTarget, sessionId: string): Promise<OpenSessionPaper> {
   const service = createServiceClient();
   const session = await loadOpenMockSession(userId, target.mockId, sessionId);
-  if (!service || !session) return { kind: "closed" };
-  if (session.paperSize === null) return (await voidUnboundSession(service, userId, session.id)) ?? { kind: "closed" };
+  if (!service || session === "unavailable") return { kind: "unavailable" };
+  if (!session) return { kind: "closed" };
+  if (session.paperSize === null) return voidUnboundSession(service, userId, session.id);
   const { access } = await resolveMockAccess(target);
-  if (!access.study) return { kind: "closed" };
+  if (!access.study) return { kind: "unavailable" };
   const paper = await loadSessionPaper(service, session.id, session.paperSize);
-  if (!paper) return { kind: "closed" };
+  if (!paper) return { kind: "unavailable" };
   return {
     kind: "open",
     session,
     paper: publicPaper(target, `session:${session.id}`, paper.questions, paper.active),
   };
-}
-
-export async function loadStartedSessionPaper(target: MockTarget, sessionId: string): Promise<MockPaper | null> {
-  const service = createServiceClient();
-  if (!service) return null;
-  const { data } = await service.from("mock_sessions").select("paper_size").eq("id", sessionId).maybeSingle();
-  if (typeof data?.paper_size !== "number") return null;
-  const paper = await loadSessionPaper(service, sessionId, data.paper_size);
-  return paper ? publicPaper(target, `session:${sessionId}`, paper.questions, paper.active) : null;
 }
 
 export type GradedMockExam = {
@@ -592,12 +601,16 @@ export async function gradeAndSaveMockExam(input: {
   if (input.sessionId) {
     if (!service || !user) return null;
     const session = await loadOpenMockSession(user.id, target.mockId, input.sessionId);
+    if (session === "unavailable") return null;
     if (!session) {
       return (await submittedSessionOf(service, user.id, target.mockId, input.sessionId))
         ? { kind: "submitted", sessionId: input.sessionId }
         : null;
     }
-    if (session.paperSize === null) return voidUnboundSession(service, user.id, session.id);
+    if (session.paperSize === null) {
+      const closed = await voidUnboundSession(service, user.id, session.id);
+      return closed.kind === "voided" ? closed : null;
+    }
     const answers = answersCountedAtSubmit(session, input.answers, mockMinutes(target), now);
     const paper = await loadSessionPaper(service, session.id, session.paperSize);
     if (!paper) return null;
@@ -619,7 +632,7 @@ export async function gradeAndSaveMockExam(input: {
   }
 
   const mock = await loadInternalMock(target);
-  if (!mock) return null;
+  if (!mock || mock === "unavailable") return null;
   if (!input.paperKey || input.paperKey !== mock.key) return { kind: "paperChanged" };
 
   const choices = gradeChoices(mock.questions, input.answers);
