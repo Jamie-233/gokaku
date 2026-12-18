@@ -70,7 +70,8 @@ test("public pages carry canonical, language alternates and a share image", asyn
   await expect(page.locator('link[rel="alternate"][hreflang="vi"]')).toHaveAttribute("href", /\/vi\/jlpt\/n3$/);
   await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute("href", /gokaku\.me\/jlpt\/n3$/);
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /^https:\/\/.+\.jpg$/);
-  expect(await page.locator('script[type="application/ld+json"]').textContent()).toContain('"@type":"Course"');
+  const schemas = await page.locator('script[type="application/ld+json"]').allTextContents();
+  expect(schemas.map((schema) => JSON.parse(schema)["@type"])).toContain("Course");
   await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
 });
 

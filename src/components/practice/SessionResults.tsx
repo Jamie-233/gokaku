@@ -2,13 +2,10 @@
 
 import { ArrowRight, Flame, Lock, NotebookPen, RotateCcw, Undo2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect } from "react";
-import { track } from "@/analytics/client";
 import { ShareCardButton } from "@/components/ShareCardModal";
 import { Burst } from "@/components/fx/Burst";
 import { WasureArt } from "@/components/wasure/WasureArt";
 import { WasureSays } from "@/components/wasure/WasureSays";
-import { examOfQuestion } from "@/domain/exams";
 import { Link } from "@/i18n/navigation";
 import { scoreOf, type AnswerResult } from "@/practice/session";
 
@@ -62,11 +59,6 @@ export function SessionResults({
   const headline = perfect ? t("perfect") : ratio >= 0.6 ? t("great") : t("keepGoing");
   const accuracy = total > 0 ? Math.round(ratio * 100) : 0;
 
-  const exam = results[0] ? examOfQuestion(results[0].questionId) : "jlpt";
-
-  useEffect(() => {
-    track("practice_completed", { exam, answered: total, correct, locked: lockedCount });
-  }, [exam, total, correct, lockedCount]);
   const shareData = {
     eyebrow: shareT("practiceLabel"),
     headline,

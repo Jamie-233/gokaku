@@ -6,6 +6,7 @@ export default defineConfig({
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
   test: {
+    server: { deps: { inline: ["next-intl"] } },
     include: ["src/**/*.test.ts", "tests/**/*.test.ts"],
   },
 });

@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Fragment, useCallback, useEffect, useMemo, useReducer, useState } from "react";
+import { createPracticeTracker } from "@/analytics/practice";
 import { FuriganaIcon } from "@/components/FuriganaIcon";
 import { WasureFace } from "@/components/wasure/WasureFace";
 import { OriginChip } from "./OriginChip";
@@ -106,6 +107,11 @@ export function PracticeSession({
   const [shuffled, setShuffled] = useState(false);
   const [largeText, setLargeText] = useState(false);
   const [sessionGeneration, setSessionGeneration] = useState(0);
+  const [observePractice] = useState(() => createPracticeTracker());
+
+  useEffect(() => {
+    observePractice({ state, locale, source, generation: sessionGeneration, available: initialQuestions.length, locked: lockedCount });
+  }, [observePractice, state, locale, source, sessionGeneration, initialQuestions.length, lockedCount]);
 
   const availableTypes = useMemo(() => {
     const unique = new Set<QuestionType>();
