@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, CalendarClock, Cloud, HardDrive } from "lucide-react";
+import { ArrowRight, CalendarClock, Cloud, EyeOff, HardDrive } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
@@ -21,7 +21,7 @@ import {
 } from "@/practice/mistakeFilter";
 import { REVIEW_INTERVALS, dueReviews, type Progress } from "@/practice/progress";
 import { useNow, useProgress } from "@/practice/useLearner";
-import type { CloudMistakeItem } from "@/server/attempts";
+import type { CloudMistakeItem, UnavailableMistake } from "@/server/attempts";
 import { syncLocalProgress } from "@/server/practiceActions";
 import { OriginChip } from "./OriginChip";
 
@@ -104,6 +104,35 @@ function TypeFilter({
   );
 }
 
+function UnavailableMistakes({ items }: { items: readonly UnavailableMistake[] }) {
+  const t = useTranslations("mistakes");
+  if (items.length === 0) return null;
+  return (
+    <section aria-labelledby="unavailable-mistakes" className="card flex flex-col gap-3 p-4">
+      <div className="flex items-start gap-2">
+        <EyeOff className="mt-0.5 size-4 shrink-0 text-[var(--text-muted)]" aria-hidden />
+        <div className="flex flex-col gap-1">
+          <h2 id="unavailable-mistakes" className="text-sm font-extrabold">
+            {t("unavailableTitle", { count: items.length })}
+          </h2>
+          <p className="text-xs leading-relaxed text-[var(--text-secondary)]">{t("unavailableBody")}</p>
+        </div>
+      </div>
+      <ul className="flex flex-col divide-y divide-[var(--border-subtle)]">
+        {items.map((item) => (
+          <li key={item.questionId} className="flex flex-wrap items-center gap-2 py-2 text-xs">
+            <span className="font-mono text-[var(--text-secondary)]">{item.questionId}</span>
+            <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2 py-0.5 font-bold text-[var(--text-secondary)]">
+              {t(`unavailableReason.${item.reason}`)}
+            </span>
+            <span className="ms-auto text-[var(--text-muted)]">{t("misses", { count: item.misses })}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function FilteredEmpty() {
   const t = useTranslations("mistakes");
   return <p className="card p-4 text-sm text-[var(--text-secondary)]">{t("filterEmpty")}</p>;
@@ -112,11 +141,12 @@ function FilteredEmpty() {
 type MistakesBoardProps = {
   exam: ExamId;
   cloudItems: CloudMistakeItem[] | null;
+  unavailable: readonly UnavailableMistake[];
   userId: string | null;
   filter: MistakeFilter | null;
 };
 
-export function MistakesBoard({ exam, cloudItems, userId, filter }: MistakesBoardProps) {
+export function MistakesBoard({ exam, cloudItems, unavailable, userId, filter }: MistakesBoardProps) {
   const t = useTranslations("mistakes");
   const examsT = useTranslations("play.exams");
   const locale = useLocale();
@@ -149,8 +179,9 @@ export function MistakesBoard({ exam, cloudItems, userId, filter }: MistakesBoar
 
   if (cloudItems !== null) {
     const examCloudItems = cloudItems.filter((item) => examOfQuestion(item.questionId) === exam);
+    const examUnavailable = unavailable.filter((item) => examOfQuestion(item.questionId) === exam);
     if (examCloudItems.length === 0) {
-      return (
+      const empty = (
         <EmptyState
           scene="all-correct"
           title={t("emptyTitle")}
@@ -162,6 +193,13 @@ export function MistakesBoard({ exam, cloudItems, userId, filter }: MistakesBoar
             </Link>
           }
         />
+      );
+      if (examUnavailable.length === 0) return empty;
+      return (
+        <div className="mx-auto flex max-w-2xl flex-col gap-6">
+          {empty}
+          <UnavailableMistakes items={examUnavailable} />
+        </div>
       );
     }
 
@@ -229,6 +267,8 @@ export function MistakesBoard({ exam, cloudItems, userId, filter }: MistakesBoar
             </li>
           ))}
         </ul>
+
+        <UnavailableMistakes items={examUnavailable} />
 
         <p className="inline-flex items-center gap-2 text-xs text-[var(--text-muted)]">
           <Cloud className="size-3.5" aria-hidden />

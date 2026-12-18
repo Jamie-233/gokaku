@@ -21,24 +21,53 @@ import {
 } from "@/domain/mockMode";
 import { toeicBlankMarker } from "@/domain/toeic";
 import { Link, useRouter } from "@/i18n/navigation";
-import { mockDraftKey, parseMockDraft, type MockDraft, type OnceAudioProgress } from "@/practice/mockDraft";
+import { draftAnsweredIds, draftSessionId, mockDraftKey, parseMockDraft, type MockDraft, type OnceAudioProgress } from "@/practice/mockDraft";
 import { useFurigana } from "@/practice/useLearner";
 import { resumeMockSession, saveExamCheckpoint, startMockSession, submitMockExam } from "@/server/mockActions";
-import type { MockPart, MockQuestionReview } from "@/server/mockContent";
+import type { MockPaper, MockPart, MockPaperSource, MockQuestionItem, MockQuestionReview, MockReviewTally } from "@/server/mockContent";
 import { ExamAudioPlayer } from "./ExamAudioPlayer";
 import { MockModePicker } from "./MockModePicker";
 import { MockResultView } from "./MockResultView";
+import { MockResumeBlocked, type MockResumeBlock } from "./MockResumeBlocked";
 import { useMockTitle } from "./useMockTitle";
 
 type MockExamRunnerProps = {
   target: MockTarget;
   access: MockAccess;
-  parts: MockPart[];
+  paper: MockPaper;
 };
 
-type Phase = "loading" | "choosing" | "running" | "result";
+type PaperLayout = {
+  parts: MockPart[];
+  allQuestions: MockQuestionItem[];
+  partMinutes: number[];
+  partStarts: number[];
+  examMinutes: number;
+};
 
-type GradedResult = { grade: MockGrade; review: MockQuestionReview[]; mode: MockMode };
+function layoutOf(paper: MockPaper): PaperLayout {
+  const parts = paper.parts;
+  const partMinutes = parts.map((part) => part.minutes);
+  return {
+    parts,
+    allQuestions: parts.flatMap((part) => part.questions),
+    partMinutes,
+    partStarts: parts.map((_, partIndex) => parts.slice(0, partIndex).reduce((sum, part) => sum + part.questions.length, 0)),
+    examMinutes: partMinutes.reduce((sum, minutes) => sum + minutes, 0),
+  };
+}
+
+function rangeOf(layout: PaperLayout, current: MockDraft) {
+  if (!current.exam) return { start: 0, end: layout.allQuestions.length };
+  const start = layout.partStarts[current.exam.partIndex] ?? 0;
+  return { start, end: start + (layout.parts[current.exam.partIndex]?.questions.length ?? 0) };
+}
+
+type Phase = "loading" | "choosing" | "blocked" | "running" | "result";
+
+type StartError = "denied" | "failed" | "paperChanged" | "voided";
+
+type GradedResult = { grade: MockGrade; review: MockQuestionReview[]; mode: MockMode; tally: MockReviewTally; paper: MockPaperSource };
 
 type PartNotice = { part: MockPartKey; next: MockPartKey };
 
@@ -56,7 +85,7 @@ function formatClock(seconds: number): string {
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 
-export function MockExamRunner({ target, access, parts }: MockExamRunnerProps) {
+export function MockExamRunner({ target, access, paper: initialPaper }: MockExamRunnerProps) {
   const { mockId } = target;
   const { questionLanguage, choiceMarkers } = EXAMS[target.exam];
   const t = useTranslations("mock");
@@ -67,20 +96,18 @@ export function MockExamRunner({ target, access, parts }: MockExamRunnerProps) {
   const [furiganaVisible, setFuriganaVisible] = useFurigana();
 
   const storageKey = mockDraftKey(mockId);
-  const allQuestions = useMemo(() => parts.flatMap((part) => part.questions), [parts]);
-  const partMinutes = useMemo(() => parts.map((part) => part.minutes), [parts]);
-  const partStarts = useMemo(
-    () => parts.map((_, partIndex) => parts.slice(0, partIndex).reduce((sum, part) => sum + part.questions.length, 0)),
-    [parts],
-  );
-  const examMinutes = partMinutes.reduce((sum, minutes) => sum + minutes, 0);
+  const [paper, setPaper] = useState(initialPaper);
+  const layout = useMemo(() => layoutOf(paper), [paper]);
+  const { parts, allQuestions, partMinutes, partStarts, examMinutes } = layout;
+  const layoutRef = useRef(layout);
 
   const [phase, setPhase] = useState<Phase>("loading");
   const [draft, setDraft] = useState<MockDraft | null>(null);
   const [now, setNow] = useState(0);
   const [mapOpen, setMapOpen] = useState(allQuestions.length <= MAP_AUTO_OPEN_LIMIT);
   const [startingMode, setStartingMode] = useState<MockMode | null>(null);
-  const [startError, setStartError] = useState<"denied" | "failed" | null>(null);
+  const [startError, setStartError] = useState<StartError | null>(null);
+  const [blockedBy, setBlockedBy] = useState<MockResumeBlock>("unavailable");
   const [notice, setNotice] = useState<PartNotice | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -96,14 +123,23 @@ export function MockExamRunner({ target, access, parts }: MockExamRunnerProps) {
     if (draft) window.localStorage.setItem(storageKey, JSON.stringify(draft));
   }, [draft, storageKey]);
 
+  const adoptPaper = useCallback((next: MockPaper) => {
+    layoutRef.current = layoutOf(next);
+    setPaper(next);
+  }, []);
+
   const commitDraft = useCallback((next: MockDraft) => {
     draftRef.current = next;
     setDraft(next);
   }, []);
 
   const enterPart = useCallback(
-    (current: MockDraft, progress: ExamProgress): MockDraft => ({ ...current, exam: progress, index: partStarts[progress.partIndex] ?? 0 }),
-    [partStarts],
+    (current: MockDraft, progress: ExamProgress): MockDraft => ({
+      ...current,
+      exam: progress,
+      index: layoutRef.current.partStarts[progress.partIndex] ?? 0,
+    }),
+    [],
   );
 
   const checkpoint = useCallback(
@@ -127,7 +163,8 @@ export function MockExamRunner({ target, access, parts }: MockExamRunnerProps) {
       mode: current.mode,
       locale,
       sessionId: current.sessionId,
-    });
+      paperKey: current.paperKey,
+    }).catch(() => null);
     setSubmitting(false);
     if (!graded) {
       submittedRef.current = false;
@@ -135,13 +172,19 @@ export function MockExamRunner({ target, access, parts }: MockExamRunnerProps) {
       return;
     }
     window.localStorage.removeItem(storageKey);
-    if (graded.sessionId) {
+    if (graded.kind === "submitted" || (graded.kind === "graded" && graded.sessionId)) {
       router.replace(`${mockPath(target)}/result/${graded.sessionId}`);
       return;
     }
     draftRef.current = null;
     setDraft(null);
-    setResult({ grade: graded.grade, review: graded.review, mode: graded.mode });
+    if (graded.kind === "paperChanged" || graded.kind === "voided") {
+      setStartError(graded.kind);
+      setPhase("choosing");
+      router.refresh();
+      return;
+    }
+    setResult({ grade: graded.grade, review: graded.review, mode: graded.mode, tally: graded.tally, paper: "live" });
     setPhase("result");
   }, [target, mockId, locale, router, storageKey]);
 
@@ -149,17 +192,23 @@ export function MockExamRunner({ target, access, parts }: MockExamRunnerProps) {
     (at: number) => {
       const current = draftRef.current;
       if (!current?.exam || submittedRef.current) return;
-      const clock = settleExamClock(partMinutes, current.exam, examDeadline(current.startedAt, examMinutes), at);
+      const paperLayout = layoutRef.current;
+      const clock = settleExamClock(
+        paperLayout.partMinutes,
+        current.exam,
+        examDeadline(current.startedAt, paperLayout.examMinutes),
+        at,
+      );
       if (clock.progress.partIndex !== current.exam.partIndex) {
         const next = enterPart(current, clock.progress);
         commitDraft(next);
         setConfirmOpen(false);
-        setNotice({ part: parts[current.exam.partIndex].key, next: parts[clock.progress.partIndex].key });
+        setNotice({ part: paperLayout.parts[current.exam.partIndex].key, next: paperLayout.parts[clock.progress.partIndex].key });
         checkpoint(next);
       }
       if (clock.finished) void submit();
     },
-    [partMinutes, examMinutes, enterPart, commitDraft, parts, checkpoint, submit],
+    [enterPart, commitDraft, checkpoint, submit],
   );
 
   const begin = useCallback(
@@ -176,47 +225,77 @@ export function MockExamRunner({ target, access, parts }: MockExamRunnerProps) {
 
   useEffect(() => {
     let active = true;
+    const discard = (reason: StartError | null) => {
+      window.localStorage.removeItem(storageKey);
+      if (reason) setStartError(reason);
+      setPhase("choosing");
+    };
     const restore = async () => {
-      let saved: MockDraft | null = null;
+      let raw: unknown = null;
       try {
-        const raw = window.localStorage.getItem(storageKey);
-        saved = raw === null ? null : parseMockDraft(JSON.parse(raw), allQuestions.map((q) => q.id), parts.length);
+        const stored = window.localStorage.getItem(storageKey);
+        raw = stored === null ? null : JSON.parse(stored);
       } catch {
-        saved = null;
+        raw = null;
       }
-      if (saved?.sessionId) {
-        const resumed = await resumeMockSession(mockId, saved.sessionId);
+      const sessionId = draftSessionId(raw);
+      if (sessionId) {
+        const resumed = await resumeMockSession(mockId, sessionId).catch(() => ({ kind: "unavailable" }) as const);
         if (!active) return;
-        if (resumed.kind === "open") {
-          const { clock } = resumed;
-          begin(
-            {
-              ...saved,
-              mode: clock.mode,
-              startedAt: clock.startedAt,
-              exam: clock.mode === "exam" ? (saved.exam ?? { partIndex: 0, partStartedAt: clock.startedAt }) : null,
-            },
-            clock.serverNow,
-          );
+        if (resumed.kind === "signIn" || resumed.kind === "unavailable") {
+          setBlockedBy(resumed.kind);
+          setPhase("blocked");
           return;
         }
-        window.localStorage.removeItem(storageKey);
-        setPhase("choosing");
+        if (resumed.kind === "voided") {
+          discard("voided");
+          router.refresh();
+          return;
+        }
+        if (resumed.kind !== "open") {
+          discard(null);
+          return;
+        }
+        const resumedLayout = layoutOf(resumed.paper);
+        const saved = parseMockDraft(raw, resumedLayout.allQuestions.map((q) => q.id), resumedLayout.parts.length);
+        if (!saved) {
+          discard(null);
+          return;
+        }
+        const { clock } = resumed;
+        adoptPaper(resumed.paper);
+        begin(
+          {
+            ...saved,
+            paperKey: resumed.paper.key,
+            mode: clock.mode,
+            startedAt: clock.startedAt,
+            exam: clock.mode === "exam" ? (saved.exam ?? { partIndex: 0, partStartedAt: clock.startedAt }) : null,
+          },
+          clock.serverNow,
+        );
         return;
       }
       await Promise.resolve();
       if (!active) return;
-      if (saved && canStartMode(access, saved.mode)) begin(saved, Date.now());
-      else {
-        if (saved) window.localStorage.removeItem(storageKey);
+      if (raw === null) {
         setPhase("choosing");
+        return;
       }
+      const initialLayout = layoutOf(initialPaper);
+      const saved = parseMockDraft(raw, initialLayout.allQuestions.map((q) => q.id), initialLayout.parts.length);
+      if (saved && saved.paperKey === initialPaper.key && canStartMode(access, saved.mode)) {
+        adoptPaper(initialPaper);
+        begin(saved, Date.now());
+        return;
+      }
+      discard(draftAnsweredIds(raw).length > 0 && saved?.paperKey !== initialPaper.key ? "paperChanged" : null);
     };
     void restore();
     return () => {
       active = false;
     };
-  }, [access, allQuestions, begin, mockId, parts.length, storageKey]);
+  }, [access, adoptPaper, begin, initialPaper, mockId, router, storageKey]);
 
   useEffect(() => {
     if (phase !== "running") return;
@@ -231,18 +310,20 @@ export function MockExamRunner({ target, access, parts }: MockExamRunnerProps) {
   const start = async (mode: MockMode) => {
     setStartingMode(mode);
     setStartError(null);
-    const started = await startMockSession(mockId, mode);
+    const started = await startMockSession(mockId, mode, initialPaper.key).catch(() => ({ kind: "failed" }) as const);
     setStartingMode(null);
     if (started.kind !== "started") {
-      setStartError(started.kind === "denied" ? "denied" : "failed");
-      if (started.kind === "denied") router.refresh();
+      setStartError(started.kind === "failed" ? "failed" : started.kind);
+      if (started.kind !== "failed") router.refresh();
       return;
     }
     const { clock } = started;
     setNotice(null);
+    adoptPaper(started.paper);
     begin(
       {
         sessionId: clock.sessionId,
+        paperKey: started.paper.key,
         mode,
         startedAt: clock.startedAt,
         answers: {},
@@ -259,7 +340,7 @@ export function MockExamRunner({ target, access, parts }: MockExamRunnerProps) {
     const current = draftRef.current;
     if (!current?.exam) return;
     setConfirmOpen(false);
-    const clock = finishExamPart(partMinutes, current.exam, Date.now() + offsetRef.current);
+    const clock = finishExamPart(layoutRef.current.partMinutes, current.exam, Date.now() + offsetRef.current);
     if (clock.finished) {
       void submit();
       return;
@@ -274,15 +355,6 @@ export function MockExamRunner({ target, access, parts }: MockExamRunnerProps) {
     setDraft((prev) => (prev ? change(prev) : prev));
   };
 
-  const rangeOf = useCallback(
-    (current: MockDraft) => {
-      if (!current.exam) return { start: 0, end: allQuestions.length };
-      const start = partStarts[current.exam.partIndex] ?? 0;
-      return { start, end: start + (parts[current.exam.partIndex]?.questions.length ?? 0) };
-    },
-    [allQuestions.length, partStarts, parts],
-  );
-
   useEffect(() => {
     if (phase !== "running") return;
     const onKey = (event: KeyboardEvent) => {
@@ -294,14 +366,14 @@ export function MockExamRunner({ target, access, parts }: MockExamRunnerProps) {
       event.preventDefault();
       setDraft((prev) => {
         if (!prev) return prev;
-        const { start, end } = rangeOf(prev);
+        const { start, end } = rangeOf(layoutRef.current, prev);
         const nextIndex = Math.min(Math.max(prev.index + step, start), end - 1);
         return nextIndex === prev.index ? prev : { ...prev, index: nextIndex };
       });
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [phase, rangeOf]);
+  }, [phase]);
 
   const recordAudio = useCallback((audioId: string, progress: OnceAudioProgress) => {
     setDraft((prev) => {
@@ -318,12 +390,25 @@ export function MockExamRunner({ target, access, parts }: MockExamRunnerProps) {
     return <div className="card mx-auto h-64 w-full max-w-3xl animate-pulse" aria-busy="true" />;
   }
 
+  if (phase === "blocked") {
+    return (
+      <MockResumeBlocked
+        target={target}
+        reason={blockedBy}
+        onDiscard={() => {
+          window.localStorage.removeItem(storageKey);
+          setPhase("choosing");
+        }}
+      />
+    );
+  }
+
   if (phase === "choosing") {
     return (
       <MockModePicker
         target={target}
         title={title}
-        parts={parts}
+        parts={initialPaper.parts}
         examAccess={access.exam}
         busy={startingMode}
         error={startError}
@@ -339,6 +424,8 @@ export function MockExamRunner({ target, access, parts }: MockExamRunnerProps) {
         mode={result.mode}
         grade={result.grade}
         review={result.review}
+        tally={result.tally}
+        paper={result.paper}
         onRetake={() => {
           setResult(null);
           setPhase("choosing");
@@ -353,7 +440,7 @@ export function MockExamRunner({ target, access, parts }: MockExamRunnerProps) {
   const partIndexOf = (questionIndex: number) =>
     partStarts.reduce((found, startIndex, partIndex) => (questionIndex >= startIndex ? partIndex : found), 0);
   const currentPartIndex = exam ? exam.partIndex : partIndexOf(draft.index);
-  const { start: rangeStart, end: rangeEnd } = rangeOf(draft);
+  const { start: rangeStart, end: rangeEnd } = rangeOf(layout, draft);
   const index = Math.min(Math.max(draft.index, rangeStart), rangeEnd - 1);
   const question = allQuestions[index];
   if (!question) return null;
@@ -589,7 +676,13 @@ export function MockExamRunner({ target, access, parts }: MockExamRunnerProps) {
           </details>
         )}
 
-        {textHidden && <p className="text-sm font-semibold text-[var(--text-secondary)]">{t("blindHint")}</p>}
+        {question.retired && (
+          <p role="note" className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-4 py-3 text-sm font-semibold text-[var(--text-secondary)]">
+            {t("retiredQuestion")}
+          </p>
+        )}
+
+        {textHidden && !question.retired && <p className="text-sm font-semibold text-[var(--text-secondary)]">{t("blindHint")}</p>}
 
         {question.stem && !textHidden && (
           <Markup text={question.stem} lang={questionLanguage} className="block text-xl leading-loose font-medium" />

@@ -24,6 +24,14 @@ export async function ExamMistakesPage({
     part: readParam(searchParams, "part"),
   });
   const user = await getSignedInUser();
-  const cloudItems = user ? await loadCloudMistakes(user.id, exam) : null;
-  return <MistakesBoard exam={exam} cloudItems={cloudItems} userId={user?.id ?? null} filter={filter} />;
+  const book = user ? await loadCloudMistakes(user.id, exam) : null;
+  return (
+    <MistakesBoard
+      exam={exam}
+      cloudItems={book?.items ?? null}
+      unavailable={book?.unavailable ?? []}
+      userId={user?.id ?? null}
+      filter={filter}
+    />
+  );
 }

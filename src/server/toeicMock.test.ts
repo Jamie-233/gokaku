@@ -2,6 +2,17 @@ import { describe, expect, it, vi } from "vitest";
 import { gradeAndSaveMockExam, listMocks, loadMockExam } from "./mockContent";
 import { submitMockExam } from "./mockActions";
 
+async function paperKeyOf(mockId: string): Promise<string> {
+  const loaded = await loadMockExam(mockId);
+  if (loaded.kind !== "ready") throw new Error(`expected a ready mock, got ${loaded.kind}`);
+  return loaded.paper.key;
+}
+
+function gradedOf<T extends { kind: string } | null>(submission: T): Extract<T, { kind: "graded" }> {
+  if (submission?.kind !== "graded") throw new Error(`expected a graded submission, got ${submission?.kind ?? "null"}`);
+  return submission as Extract<T, { kind: "graded" }>;
+}
+
 const MOCK_QUESTIONS = [
   "TOEIC-LIS-0001",
   "TOEIC-LIS-0031",
@@ -44,22 +55,24 @@ describe("TOEIC mock exam", () => {
     expect(loaded.target).toEqual({ exam: "toeic", level: "all", mockId: "toeic-01" });
     expect(loaded.totalMinutes).toBe(120);
     expect(loaded.access).toEqual({ study: true, exam: { kind: "signIn", total: null }, breakdown: true });
-    expect(loaded.parts.map((part) => ({ key: part.key, minutes: part.minutes, ids: part.questions.map((q) => q.id) }))).toEqual([
+    expect(loaded.paper.parts.map((part) => ({ key: part.key, minutes: part.minutes, ids: part.questions.map((q) => q.id) }))).toEqual([
       { key: "toeicListening", minutes: 45, ids: MOCK_QUESTIONS.slice(0, 4) },
       { key: "toeicReading", minutes: 75, ids: MOCK_QUESTIONS.slice(4) },
     ]);
-    const questions = loaded.parts.flatMap((part) => part.questions);
+    const questions = loaded.paper.parts.flatMap((part) => part.questions);
     expect(questions[0]).toMatchObject({ questionType: "toeic_question_response", audioId: "TOEIC-LIS-G001" });
     expect(questions[0].choices).toHaveLength(3);
     for (const question of questions) {
-      expect(Object.keys(question).sort()).toEqual(["audioId", "choices", "id", "imageId", "passage", "position", "questionType", "section", "stem"]);
+      expect(Object.keys(question).sort()).toEqual(["audioId", "choices", "id", "imageId", "passage", "position", "questionType", "retired", "section", "stem"]);
     }
     expect(JSON.stringify(loaded)).not.toContain("automated packaging line");
   });
 
   it("grades by accuracy per section, with no scaled score or pass mark", async () => {
-    const graded = await gradeAndSaveMockExam({ mockId: "toeic-01", answers, mode: "study", locale: "en", sessionId: null });
-    if (graded?.grade.exam !== "toeic") throw new Error("expected a TOEIC grade");
+    const graded = gradedOf(
+      await gradeAndSaveMockExam({ mockId: "toeic-01", answers, mode: "study", locale: "en", sessionId: null, paperKey: await paperKeyOf("toeic-01") }),
+    );
+    if (graded.grade.exam !== "toeic") throw new Error("expected a TOEIC grade");
     expect(graded.grade.score).toEqual({
       sections: [
         { section: "LIS", correct: 1, total: 4 },
@@ -80,19 +93,22 @@ describe("TOEIC mock exam", () => {
   });
 
   it("ignores answers keyed by another exam's question ids", async () => {
-    const graded = await submitMockExam({
-      mockId: "toeic-01",
-      answers: { ...answers, "N5-VOC-0001": 1, "TOEIC-LIS-9999": 1, "not-an-id": 2 },
-      mode: "study",
-      locale: "en",
-    });
-    expect(graded?.review.filter((item) => item.choice !== null).map((item) => item.questionId)).toEqual(Object.keys(answers));
+    const graded = gradedOf(
+      await submitMockExam({
+        mockId: "toeic-01",
+        answers: { ...answers, "N5-VOC-0001": 1, "TOEIC-LIS-9999": 1, "not-an-id": 2 },
+        mode: "study",
+        locale: "en",
+        paperKey: await paperKeyOf("toeic-01"),
+      }),
+    );
+    expect(graded.review.filter((item) => item.choice !== null).map((item) => item.questionId)).toEqual(Object.keys(answers));
   });
 
   it("rejects mock ids outside the registry", async () => {
     expect((await loadMockExam("itpassport-01")).kind).toBe("notFound");
     expect((await loadMockExam("toeic-1")).kind).toBe("notFound");
-    expect(await gradeAndSaveMockExam({ mockId: "toeic-02", answers, mode: "study", locale: "en", sessionId: null })).toBeNull();
+    expect(await gradeAndSaveMockExam({ mockId: "toeic-02", answers, mode: "study", locale: "en", sessionId: null, paperKey: null })).toBeNull();
   });
 
   it("lists no TOEIC mock while none exists", async () => {

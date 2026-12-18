@@ -8,10 +8,12 @@ import { examHomePath, mockPath, type MockTarget } from "@/domain/mockExam";
 import { Link } from "@/i18n/navigation";
 import { loadMockExam } from "@/server/mockContent";
 import { MockExamRunner } from "./MockExamRunner";
+import { MockResumeBlocked } from "./MockResumeBlocked";
 
 export async function MockExamScreen({ locale, target }: { locale: Locale; target: MockTarget }) {
   const loaded = await loadMockExam(target.mockId);
   if (loaded.kind === "notFound") notFound();
+  if (loaded.kind === "unavailable") return <MockResumeBlocked target={target} reason="unavailable" />;
 
   const exitHref = examHomePath(target);
   const practiceT = await getTranslations({ locale, namespace: "practice" });
@@ -71,7 +73,7 @@ export async function MockExamScreen({ locale, target }: { locale: Locale; targe
           {practiceT("sample")}
         </p>
       )}
-      <MockExamRunner target={loaded.target} access={loaded.access} parts={loaded.parts} />
+      <MockExamRunner target={loaded.target} access={loaded.access} paper={loaded.paper} />
     </div>
   );
 }

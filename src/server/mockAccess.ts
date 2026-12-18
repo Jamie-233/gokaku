@@ -20,16 +20,6 @@ async function freeExamRunUsed(userId: string, { exam, level }: MockTarget): Pro
   return error !== null || data !== null;
 }
 
-export async function claimFreeExamRun(userId: string, { exam, level }: MockTarget): Promise<boolean> {
-  const service = createServiceClient();
-  if (!service) return false;
-  const { data, error } = await service
-    .from("free_exam_runs")
-    .upsert({ user_id: userId, exam, level }, { onConflict: "user_id,exam,level", ignoreDuplicates: true })
-    .select("user_id");
-  return error === null && data?.length === 1;
-}
-
 async function viewerOf(user: SignedInUser | null, target: MockTarget): Promise<MockViewer> {
   if (!user) return { kind: "guest" };
   if (isFreeExam(target.exam)) return { kind: "passHolder" };

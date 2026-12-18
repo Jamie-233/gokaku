@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EXAMS } from "@/domain/exams";
-import { claimFreeExamRun, resolveMockAccess } from "./mockAccess";
+import { resolveMockAccess } from "./mockAccess";
 
 const mocks = vi.hoisted(() => ({
   service: null as Record<string, unknown> | null,
@@ -96,21 +96,5 @@ describe("resolveMockAccess", () => {
     mocks.service = createFreeRunQuery([], { message: "boom" }).client;
     const errored = await resolveMockAccess({ exam: "toeic", level: "all", mockId: "toeic-01" });
     expect(errored.access.exam).toEqual({ kind: "usedUp", total: 1 });
-  });
-});
-
-describe("claimFreeExamRun", () => {
-  it("claims once per exam and level and rejects duplicates", async () => {
-    const rows: { user_id: string; exam: string; level: string }[] = [];
-    mocks.service = createFreeRunQuery(rows).client;
-
-    expect(await claimFreeExamRun("user-1", { exam: "toeic", level: "all", mockId: "toeic-01" })).toBe(true);
-    expect(await claimFreeExamRun("user-1", { exam: "toeic", level: "all", mockId: "toeic-01" })).toBe(false);
-    expect(await claimFreeExamRun("user-1", { exam: "jlpt", level: "n3", mockId: "n3-01" })).toBe(true);
-    expect(rows).toHaveLength(2);
-  });
-
-  it("returns false when service client is unavailable", async () => {
-    expect(await claimFreeExamRun("user-1", { exam: "toeic", level: "all", mockId: "toeic-01" })).toBe(false);
   });
 });
