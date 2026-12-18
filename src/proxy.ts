@@ -11,7 +11,14 @@ const AUTH_COOKIE_PREFIX = "sb-";
 
 type RefreshedCookie = { name: string; value: string; options: CookieOptions };
 
-const handleI18nRouting = createMiddleware(routing);
+const detectLanguage = createMiddleware(routing);
+const routeByPath = createMiddleware({ ...routing, localeDetection: false });
+
+function handleI18nRouting(request: NextRequest) {
+  return /^\/(jlpt|toeic|pricing|privacy|terms)(?:\/|$)/.test(request.nextUrl.pathname)
+    ? routeByPath(request)
+    : detectLanguage(request);
+}
 
 async function refreshSession(request: NextRequest): Promise<RefreshedCookie[]> {
   const config = supabaseConfig();
