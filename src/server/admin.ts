@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { createSupabaseServer } from "@/auth/server";
-import { supabaseConfig } from "@/auth/config";
+import { supabaseServiceConfig } from "@/auth/config";
 
 type SupabaseServer = NonNullable<Awaited<ReturnType<typeof createSupabaseServer>>>;
 
@@ -17,8 +17,7 @@ export async function isAdmin(): Promise<boolean> {
 }
 
 export function createServiceClient() {
-  const config = supabaseConfig();
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!config || !serviceRoleKey) return null;
-  return createClient(config.url, serviceRoleKey, { auth: { persistSession: false } });
+  const config = supabaseServiceConfig();
+  if (!config) return null;
+  return createClient(config.url, config.serviceRoleKey, { auth: { persistSession: false } });
 }
