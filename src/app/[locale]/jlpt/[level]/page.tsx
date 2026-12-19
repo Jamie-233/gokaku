@@ -4,6 +4,7 @@ import { levelFaq } from "@/seo/jlptFaq";
 import { SITE_NAME, SITE_URL, absoluteUrl } from "@/seo/site";
 import type { Metadata } from "next";
 import {
+  ArrowRight,
   BookMarked,
   BookOpenText,
   ChevronLeft,
@@ -19,6 +20,7 @@ import { LevelAbout } from "@/components/LevelAbout";
 import { SECTION_ICONS, SECTION_TINTS } from "@/components/SectionIcon";
 import { LEVELS, SECTIONS, parseLevel, type Level } from "@/domain/jlpt";
 import { EXAM_STRUCTURE, totalMinutes } from "@/domain/jlptExam";
+import { checkerAnchor } from "@/domain/jlptPassCheck";
 import { SCORING_RULES } from "@/domain/jlptScore";
 import { LEVEL_COLORS, LEVEL_STAGE } from "@/domain/jlptStage";
 import { LANGUAGES } from "@/i18n/languages";
@@ -132,6 +134,13 @@ export default async function LevelPage({
             {EXAM_STRUCTURE[level].map((part) => t("minutes", { minutes: part.minutes })).join(" + ")}
           </span>
         </div>
+        <Link
+          href={`/jlpt/scoring#${checkerAnchor(level)}`}
+          className="inline-flex min-h-11 items-center gap-1.5 justify-self-start text-sm font-semibold text-brand-500 underline-offset-4 hover:underline sm:col-span-3"
+        >
+          {t("checkScores", { level: name })}
+          <ArrowRight className="size-4 shrink-0" aria-hidden />
+        </Link>
       </section>
 
       <ExamCountdown />

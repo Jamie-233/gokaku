@@ -116,6 +116,7 @@
     "passScore": "{max} 分中至少 {mark} 分",
     "passRule": "总分达到 {max} 分中 {mark} 分以上，且每个得分项目都达到基准分，才算合格。",
     "scoringLink": "JLPT 计分方式",
+    "checkScores": "检查 {level} 得分是否达标",
     "mockLink": "参加模拟考试"
   },
   "practice": {
@@ -380,7 +381,7 @@
     },
     "scoring": {
       "title": "JLPT 合格线与计分方式详解（N1–N5） · gokaku.me",
-      "description": "日语能力考怎么计分：0–180 分总分、得分项目，以及 N1 到 N5 的合格线和各项基准分，附官方来源链接。"
+      "description": "JLPT 总分够了为什么还不合格？用 N2 同分示例说明基准分，列出 N1 到 N5 的合格线，并可检查自己的各项得分，附官方来源链接。"
     },
     "toeic": {
       "title": "TOEIC L&R 练习题与模拟考试（Part 1–7） · gokaku.me",
@@ -1413,7 +1414,42 @@
   },
   "scoring": {
     "title": "JLPT 计分方式与合格线",
-    "description": "JLPT 每个级别满分都是 180 分。想要合格，总分要达到合格线，并且每个得分项目都要达到基准分。",
+    "whyTitle": "总分够了，为什么还是没合格？",
+    "whyAnswer": "JLPT 不只看总分。只要有一个得分项目低于基准分，就算总分达到合格线也不合格，其他项目分数再高也补不上。",
+    "exampleCaption": "N2 示例：同样 90 分，结果不同",
+    "section": "得分项目",
+    "exampleA": "例 A",
+    "exampleB": "例 B",
+    "total": "总分",
+    "outcome": "结果",
+    "passed": "合格",
+    "failed": "不合格",
+    "minMark": "至少 {mark} 分",
+    "exampleNote": "示例为本站自拟，假设两人都参加了全部科目。分数是成绩单上的尺度得分，不能由答对题数推算。",
+    "practiceSection": "练习 {level} {section}",
+    "checkTitle": "查自己的得分",
+    "checkHint": "填写成绩单上的各项得分，不要填正确率或答对题数。分数只在本页计算，不保存也不发送。",
+    "level": "级别",
+    "range": "0–{max} 分，基准分 {mark} 分",
+    "check": "检查得分",
+    "missing": "请填写这一项的得分",
+    "notInteger": "请填写整数",
+    "outOfRange": "请填写 0 到 {max} 之间的分数",
+    "outcomes": {
+      "pass": "{level}：总分和每个得分项目都达标",
+      "sectionShort": "{level}：总分够了，但有得分项目低于基准分",
+      "totalShort": "{level}：每个得分项目都达标，但总分不够",
+      "bothShort": "{level}：总分不够，也有得分项目低于基准分"
+    },
+    "short": "还差 {points} 分",
+    "exact": "刚好达线",
+    "above": "高出 {points} 分",
+    "next": {
+      "failed": "下一步：先练低于基准分的项目。",
+      "total": "下一步：从得分占满分比例最低的项目开始提高总分。",
+      "pass": "想留出余量，可以继续练得分占满分比例最低的项目。"
+    },
+    "checkNote": "这里只把填写的分数与已公布的合格线对比，是否合格以官方成绩单为准。",
     "rulesTitle": "计分规则",
     "ruleScale": "每个级别的分数范围都是 0–180 分。",
     "ruleSections": "N1、N2、N3 有三个得分项目，各 60 分。N4、N5 把语言知识和阅读合为一个 120 分的得分项目，另有 60 分的听力。",

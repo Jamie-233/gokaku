@@ -116,6 +116,7 @@
     "passScore": "{mark}+ of {max}",
     "passRule": "You pass with at least {mark} of {max} overall and at least the sectional pass mark in every scoring section.",
     "scoringLink": "How JLPT scoring works",
+    "checkScores": "Check if your {level} scores pass",
     "mockLink": "Take a mock exam"
   },
   "practice": {
@@ -380,7 +381,7 @@
     },
     "scoring": {
       "title": "JLPT Scoring & Pass Marks for N1–N5 Explained · gokaku.me",
-      "description": "How JLPT scores work: the 0–180 scale, scoring sections and sectional pass marks for N1, N2, N3, N4 and N5, with a link to the official source."
+      "description": "Why a high enough JLPT total can still fail: sectional pass marks for N1–N5, a same-score N2 example and a checker for your own scores, with the official source."
     },
     "toeic": {
       "title": "TOEIC L&R Practice Questions & Mock Exam · gokaku.me",
@@ -1413,7 +1414,42 @@
   },
   "scoring": {
     "title": "JLPT scoring and pass marks",
-    "description": "Each JLPT level is scored out of 180. To pass, you need the overall pass mark and at least the sectional pass mark in every scoring section.",
+    "whyTitle": "Why did I fail when my total was high enough?",
+    "whyAnswer": "The JLPT does not look at the total alone. If even one scoring section is below its sectional pass mark, you do not pass, and points from other sections cannot make up for it.",
+    "exampleCaption": "N2 example: same 90 points, different results",
+    "section": "Scoring section",
+    "exampleA": "Example A",
+    "exampleB": "Example B",
+    "total": "Total",
+    "outcome": "Result",
+    "passed": "Pass",
+    "failed": "Fail",
+    "minMark": "min {mark}",
+    "exampleNote": "Made-up examples by gokaku.me. Both people took every test subject. Scores are the scaled scores shown on a score report and cannot be worked out from the number of correct answers.",
+    "practiceSection": "Practice {level} {section}",
+    "checkTitle": "Check your own scores",
+    "checkHint": "Enter the section scores from your score report, not percentages or numbers of correct answers. Scores stay on this page and are never saved or sent.",
+    "level": "Level",
+    "range": "0–{max}, min {mark}",
+    "check": "Check scores",
+    "missing": "Enter a score for this section",
+    "notInteger": "Enter a whole number",
+    "outOfRange": "Enter a score from 0 to {max}",
+    "outcomes": {
+      "pass": "{level}: total and every section meet the pass marks",
+      "sectionShort": "{level}: the total is enough, but a section is below its minimum",
+      "totalShort": "{level}: every section meets its minimum, but the total is too low",
+      "bothShort": "{level}: the total and at least one section are too low"
+    },
+    "short": "{points, plural, one {# point} other {# points}} short",
+    "exact": "Exactly on the mark",
+    "above": "{points, plural, one {# point} other {# points}} above",
+    "next": {
+      "failed": "Next: practice the sections below their minimum.",
+      "total": "Next: raise the total, starting with your lowest section relative to its maximum.",
+      "pass": "To build a margin, practice your lowest section relative to its maximum."
+    },
+    "checkNote": "This compares your entries with the published pass marks. Only your official score report decides the result.",
     "rulesTitle": "How it works",
     "ruleScale": "Every level is scored from 0 to 180 points.",
     "ruleSections": "N1, N2 and N3 have three scoring sections of 60 points each. N4 and N5 combine language knowledge and reading into one 120-point section, plus 60 points for listening.",
