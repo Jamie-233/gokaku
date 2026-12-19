@@ -3,6 +3,7 @@ import { examOfQuestion } from "@/domain/exams";
 import type { LanguageCode } from "@/i18n/languages";
 import { scoreOf, type SessionState } from "@/practice/session";
 import { track } from "./client";
+import { takeScoringPracticeContext, type ScoringPracticeContext } from "./scoring";
 
 type PracticeObservation = {
   state: SessionState;
@@ -13,10 +14,11 @@ type PracticeObservation = {
   locked: number;
 };
 
-export function createPracticeTracker(emit = track) {
+export function createPracticeTracker(emit = track, takeScoringContext = takeScoringPracticeContext) {
   let answered = false;
   let completed = false;
   let lastFinished = -1;
+  let scoringContext: ScoringPracticeContext | null = null;
 
   return ({ state, locale, source, generation, available, locked }: PracticeObservation) => {
     const first = state.results[0];
@@ -24,13 +26,15 @@ export function createPracticeTracker(emit = track) {
     const context = { exam: examOfQuestion(first.questionId), locale, practice_source: source };
     if (source === "practice" && !answered) {
       answered = true;
-      emit("practice_first_answer", context);
+      if (generation === 0) scoringContext = takeScoringContext();
+      emit("practice_first_answer", { ...context, ...scoringContext });
     }
     if (state.status !== "finished" || generation === lastFinished) return;
     lastFinished = generation;
     const { total, correct } = scoreOf(state.results);
     const firstFullSet = source === "practice" && !completed && total === available;
     if (firstFullSet) completed = true;
-    emit("practice_completed", { ...context, answered: total, correct, locked, available, first_full_set: firstFullSet });
+    const entryContext = generation === 0 ? scoringContext : null;
+    emit("practice_completed", { ...context, ...entryContext, answered: total, correct, locked, available, first_full_set: firstFullSet });
   };
 }
