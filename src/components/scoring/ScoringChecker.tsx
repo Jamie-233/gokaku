@@ -57,9 +57,12 @@ export function ScoringChecker() {
         </h2>
         <p className="text-sm leading-relaxed text-[var(--text-secondary)]">{t("checkHint")}</p>
       </div>
-      <label className="flex flex-col gap-1 text-sm font-bold text-[var(--text-secondary)]">
-        {t("level")}
+      <div className="flex flex-col gap-1">
+        <label htmlFor="score-level" className="text-sm font-bold text-[var(--text-secondary)]">
+          {t("level")}
+        </label>
         <select
+          id="score-level"
           value={level}
           autoComplete="off"
           onChange={(event) => setChoice({ level: event.target.value as Level, hash })}
@@ -71,7 +74,7 @@ export function ScoringChecker() {
             </option>
           ))}
         </select>
-      </label>
+      </div>
       <ScoreForm key={level} level={level} />
     </section>
   );

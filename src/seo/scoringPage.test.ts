@@ -73,6 +73,7 @@ describe.each(routing.locales)("%s scoring page", (locale) => {
     expect(html).toContain(messages.faq.scoringSectionalA);
     for (const level of LEVELS) expect(html).toContain(`href="/jlpt/${level}"`);
     expect(html).toContain(`href="${SCORING_SOURCE.url}"`);
+    expect(html).toMatch(new RegExp(`<label for="score-level"[^>]*>${messages.scoring.level}</label>`));
     const inputs = html.match(/<input[^>]*>/g) ?? [];
     expect(inputs).toHaveLength(3);
     for (const input of inputs) expect(input).not.toContain("name=");

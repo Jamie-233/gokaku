@@ -11,16 +11,30 @@ const cases = [
   { locale: "vi", prefix: "/vi", messages: vi },
 ];
 
+const ACTIVE_EXAM_KEY = "gokaku:exam:v1";
 const PRACTICE_LINK = '[data-scoring-practice="true"]';
 
 function checker(page: Page) {
   const form = page.locator("form");
   return {
-    level: page.getByLabel(en.scoring.level, { exact: true }),
+    level: page.getByRole("combobox", { name: en.scoring.level, exact: true }),
     inputs: form.getByRole("textbox"),
     submit: form.getByRole("button", { name: en.scoring.check }),
     verdict: page.getByRole("status"),
   };
+}
+
+function readStorage(page: Page) {
+  return page.evaluate(() => ({ local: { ...localStorage }, session: { ...sessionStorage } }));
+}
+
+async function waitForExamContext(page: Page) {
+  await expect.poll(async () => (await readStorage(page)).local[ACTIVE_EXAM_KEY]).toBe("jlpt");
+}
+
+async function openChecker(page: Page) {
+  await page.goto("/en/jlpt/scoring");
+  await waitForExamContext(page);
 }
 
 async function fillScores(page: Page, scores: string[]) {
@@ -53,9 +67,9 @@ for (const { locale, prefix, messages } of cases) {
 }
 
 test("the checker judges both N2 examples from the keyboard and keeps scores out of the URL and storage", async ({ page }) => {
-  await page.goto("/en/jlpt/scoring");
+  await openChecker(page);
   const { inputs, verdict } = checker(page);
-  const storedBefore = await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }));
+  const storedBefore = await readStorage(page);
   const leaks: string[] = [];
   page.on("request", (request) => {
     const carriesScore = /=(40|32|31|18|19)(&|$)/.test(new URL(request.url()).search);
@@ -81,12 +95,12 @@ test("the checker judges both N2 examples from the keyboard and keeps scores out
   await expect(verdict).toContainText(en.scoring.outcomes.pass.replace("{level}", "N2"));
 
   await expect(page).toHaveURL(/\/jlpt\/scoring$/);
-  expect(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }))).toBe(storedBefore);
+  expect(await readStorage(page)).toEqual(storedBefore);
   expect(leaks).toEqual([]);
 });
 
 test("the checker flags missing, decimal and out-of-range scores and accepts zero", async ({ page }) => {
-  await page.goto("/en/jlpt/scoring");
+  await openChecker(page);
   const { inputs, submit, verdict } = checker(page);
   await fillScores(page, ["", "19.5", "61"]);
   await submit.click();
@@ -104,12 +118,13 @@ test("the checker flags missing, decimal and out-of-range scores and accepts zer
 });
 
 test("switching level clears the checker and N5 uses two scoring sections", async ({ page }) => {
-  await page.goto("/en/jlpt/scoring");
+  await openChecker(page);
   const { level, inputs, submit, verdict } = checker(page);
   await fillScores(page, ["40", "31", "19"]);
   await submit.click();
   await expect(verdict).not.toBeEmpty();
 
+  await level.focus();
   await level.selectOption("n5");
   await expect(level).toBeFocused();
   await expect(inputs).toHaveCount(2);
@@ -129,7 +144,7 @@ test("a level page opens the checker on its own level and a manual switch still 
   await page.goto("/zh/jlpt/n4");
   await page.getByRole("link", { name: zh.level.checkScores.replace("{level}", "N4") }).press("Enter");
   await expect(page).toHaveURL(/\/zh\/jlpt\/scoring#check-n4$/);
-  const level = page.getByLabel(zh.scoring.level, { exact: true });
+  const level = page.getByRole("combobox", { name: zh.scoring.level, exact: true });
   await expect(level).toHaveValue("n4");
   await expect(level).toBeInViewport();
   await expect(page.locator("form").getByRole("textbox")).toHaveCount(2);
@@ -140,5 +155,5 @@ test("a level page opens the checker on its own level and a manual switch still 
   await expect(page.locator("form").getByRole("textbox")).toHaveCount(3);
 
   await page.goto("/jlpt/scoring#check-n3");
-  await expect(page.getByLabel(en.scoring.level, { exact: true })).toHaveValue("n3");
+  await expect(page.getByRole("combobox", { name: en.scoring.level, exact: true })).toHaveValue("n3");
 });
