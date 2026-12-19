@@ -2,6 +2,9 @@ import { ArrowRight, CheckCircle2, ExternalLink, Info } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Faq } from "@/components/Faq";
+import { SameTotalExample } from "@/components/scoring/SameTotalExample";
+import { ScoringChecker } from "@/components/scoring/ScoringChecker";
+import { ScoringPracticeLink } from "@/components/scoring/ScoringPracticeLink";
 import { LEVELS } from "@/domain/jlpt";
 import { SCORING_RULES, SCORING_SOURCE } from "@/domain/jlptScore";
 import { LEVEL_COLORS } from "@/domain/jlptStage";
@@ -35,10 +38,22 @@ export default async function JlptScoringPage({
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-8">
-      <header className="flex flex-col gap-3">
+      <header className="flex flex-col gap-4">
         <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t("title")}</h1>
-        <p className="text-[var(--text-secondary)]">{t("description")}</p>
+        <section aria-labelledby="why-title" className="flex flex-col gap-3">
+          <h2 id="why-title" className="text-lg font-bold tracking-tight">
+            {t("whyTitle")}
+          </h2>
+          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">{t("whyAnswer")}</p>
+          <SameTotalExample />
+          <p className="text-xs leading-relaxed text-[var(--text-muted)]">{t("exampleNote")}</p>
+          <div>
+            <ScoringPracticeLink level="n2" section="LIS" />
+          </div>
+        </section>
       </header>
+
+      <ScoringChecker />
 
       <section aria-labelledby="rules-title" className="card flex flex-col gap-3 p-5">
         <h2 id="rules-title" className="text-lg font-bold tracking-tight">

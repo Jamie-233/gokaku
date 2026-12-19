@@ -116,6 +116,7 @@
     "passScore": "Từ {mark}/{max}",
     "passRule": "Bạn đỗ khi tổng điểm từ {mark}/{max} trở lên và mọi phần tính điểm đều đạt điểm sàn.",
     "scoringLink": "Cách tính điểm JLPT",
+    "checkScores": "Kiểm tra điểm {level} có đủ đỗ không",
     "mockLink": "Làm bài thi thử"
   },
   "practice": {
@@ -380,7 +381,7 @@
     },
     "scoring": {
       "title": "Cách tính điểm JLPT và điểm đỗ N1–N5 · gokaku.me",
-      "description": "Cách chấm điểm JLPT: thang 0–180, các phần tính điểm và điểm sàn từng phần của N1, N2, N3, N4, N5, kèm liên kết nguồn chính thức."
+      "description": "Vì sao đủ tổng điểm JLPT vẫn không đỗ? Ví dụ N2 cùng điểm, điểm đỗ và điểm sàn N1–N5, công cụ kiểm tra điểm của bạn, kèm nguồn chính thức."
     },
     "toeic": {
       "title": "Luyện thi TOEIC L&R & Đề thi thử (Part 1–7) · gokaku.me",
@@ -1413,7 +1414,42 @@
   },
   "scoring": {
     "title": "Cách tính điểm và điểm đỗ JLPT",
-    "description": "Mỗi cấp độ JLPT có tổng 180 điểm. Để đỗ, bạn cần đạt điểm đỗ tổng và đạt điểm sàn ở mọi phần tính điểm.",
+    "whyTitle": "Tổng điểm đủ rồi, sao vẫn không đỗ?",
+    "whyAnswer": "JLPT không chỉ xét tổng điểm. Chỉ cần một phần tính điểm dưới điểm sàn là không đỗ, và điểm cao ở phần khác không bù được.",
+    "exampleCaption": "Ví dụ N2: cùng 90 điểm, kết quả khác nhau",
+    "section": "Phần tính điểm",
+    "exampleA": "Ví dụ A",
+    "exampleB": "Ví dụ B",
+    "total": "Tổng điểm",
+    "outcome": "Kết quả",
+    "passed": "Đỗ",
+    "failed": "Không đỗ",
+    "minMark": "tối thiểu {mark}",
+    "exampleNote": "Ví dụ do gokaku.me tự đặt, giả định cả hai đều dự thi đủ các môn. Điểm ở đây là điểm quy đổi trên phiếu kết quả, không thể suy ra từ số câu đúng.",
+    "practiceSection": "Luyện {section} {level}",
+    "checkTitle": "Kiểm tra điểm của bạn",
+    "checkHint": "Nhập điểm từng phần trên phiếu kết quả, không nhập tỷ lệ đúng hay số câu đúng. Điểm chỉ được tính ngay trên trang này, không lưu và không gửi đi.",
+    "level": "Cấp độ",
+    "range": "0–{max}, điểm sàn {mark}",
+    "check": "Kiểm tra điểm",
+    "missing": "Hãy nhập điểm phần này",
+    "notInteger": "Hãy nhập số nguyên",
+    "outOfRange": "Hãy nhập điểm từ 0 đến {max}",
+    "outcomes": {
+      "pass": "{level}: tổng điểm và mọi phần đều đạt",
+      "sectionShort": "{level}: tổng điểm đủ, nhưng có phần dưới điểm sàn",
+      "totalShort": "{level}: mọi phần đều đạt điểm sàn, nhưng tổng điểm chưa đủ",
+      "bothShort": "{level}: tổng điểm chưa đủ và có phần dưới điểm sàn"
+    },
+    "short": "Còn thiếu {points} điểm",
+    "exact": "Vừa đúng mức",
+    "above": "Cao hơn {points} điểm",
+    "next": {
+      "failed": "Tiếp theo: luyện các phần dưới điểm sàn trước.",
+      "total": "Tiếp theo: nâng tổng điểm, bắt đầu từ phần có tỷ lệ điểm trên điểm tối đa thấp nhất.",
+      "pass": "Để chắc hơn, hãy luyện phần có tỷ lệ điểm trên điểm tối đa thấp nhất."
+    },
+    "checkNote": "Kết quả này chỉ so điểm bạn nhập với mức điểm đỗ đã công bố. Đỗ hay không căn cứ vào phiếu kết quả chính thức.",
     "rulesTitle": "Cách tính",
     "ruleScale": "Mọi cấp độ đều chấm trên thang 0–180 điểm.",
     "ruleSections": "N1, N2, N3 có ba phần tính điểm, mỗi phần 60 điểm. N4, N5 gộp kiến thức ngôn ngữ và đọc hiểu thành một phần 120 điểm, cộng 60 điểm nghe hiểu.",

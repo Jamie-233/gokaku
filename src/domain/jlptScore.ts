@@ -122,11 +122,16 @@ export function scoreMockExam(level: Level, items: readonly GradedMockItem[]): M
   };
 }
 
-export function recommendedPracticeSections(score: MockScoreResult): Section[] {
+type RankedCategory = Pick<CategoryScore, "key" | "score" | "maxScore" | "assessed" | "passed">;
+
+export function recommendedPracticeSections(score: {
+  level: Level;
+  categories: readonly RankedCategory[];
+}): Section[] {
   const assessed = score.categories.filter((category) => category.assessed);
   if (assessed.length === 0) return [];
   const failed = assessed.filter((category) => !category.passed);
-  let selected: CategoryScore[];
+  let selected: RankedCategory[];
   if (failed.length > 0) {
     selected = [...failed].sort((a, b) => a.score / a.maxScore - b.score / b.maxScore);
   } else {
