@@ -1,8 +1,8 @@
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { EXAMS, EXAM_IDS } from "../domain/exams.ts";
+import { EXAMS, EXAM_IDS, type ExamId } from "../domain/exams.ts";
 import { parseAudioId } from "./keys.ts";
-import { type ScriptSegment, type SpeechLanguage } from "./script.ts";
+import { listeningStyle, type ScriptSegment, type SpeechLanguage } from "./script.ts";
 import {
   AUDIO_KINDS,
   audioFingerprint,
@@ -15,28 +15,27 @@ import {
   type AudioTarget,
 } from "./targets.ts";
 
-export const TOEIC_CHOICE_LABEL_MIN_SIGNAL_MS = 120;
-export const TOEIC_CHOICE_LABEL_SIGNAL_RMS_DB = -40;
-export const TOEIC_CHOICE_LABEL_SIGNAL_WINDOW_MS = 10;
-export const TOEIC_CHOICE_LABEL_MAX_ATTEMPTS = 3;
+export const CHOICE_LABEL_MIN_SIGNAL_MS = 120;
+export const CHOICE_LABEL_SIGNAL_RMS_DB = -40;
+export const CHOICE_LABEL_SIGNAL_WINDOW_MS = 10;
+export const CHOICE_LABEL_MAX_ATTEMPTS = 3;
 
-const TOEIC_CHOICE_LABELS: ReadonlySet<string> = new Set(["A", "B", "C", "D"]);
+const GUARDED_EXAMS: ReadonlySet<ExamId> = new Set(["toeic", "jlpt"]);
 const GENERATED_AUDIO_ORIGIN = generatedAudioMetadata("").origin;
 
 export type SpeechSegment = Extract<ScriptSegment, { kind: "speech" }>;
 
-export function isToeicChoiceLabelSegment(
-  target: Pick<AudioTarget, "exam" | "language" | "kind">,
+export function isGuardedChoiceLabelSegment(
+  target: Pick<AudioTarget, "exam" | "level" | "kind">,
   segment: ScriptSegment,
 ): segment is SpeechSegment {
   return (
-    target.exam === "toeic" &&
-    target.language === "en" &&
+    GUARDED_EXAMS.has(target.exam) &&
     target.kind === "listening" &&
     segment.kind === "speech" &&
     segment.role === "narrator" &&
     segment.accent === undefined &&
-    TOEIC_CHOICE_LABELS.has(segment.text)
+    listeningStyle(target.exam, target.level).choiceLabels.includes(segment.text)
   );
 }
 
@@ -105,8 +104,8 @@ export function measurePcm16WavSignal(bytes: Uint8Array, options: PcmSignalMeasu
   const bytesPerFrame = channels * 2;
   const totalFrames = Math.floor(dataBytes / bytesPerFrame);
   const durationMs = (totalFrames / sampleRate) * 1000;
-  const rmsThresholdDb = options.rmsThresholdDb ?? TOEIC_CHOICE_LABEL_SIGNAL_RMS_DB;
-  const windowMs = options.windowMs ?? TOEIC_CHOICE_LABEL_SIGNAL_WINDOW_MS;
+  const rmsThresholdDb = options.rmsThresholdDb ?? CHOICE_LABEL_SIGNAL_RMS_DB;
+  const windowMs = options.windowMs ?? CHOICE_LABEL_SIGNAL_WINDOW_MS;
   const windowFrames = Math.max(1, Math.round((sampleRate * windowMs) / 1000));
   const rmsThreshold = 10 ** (rmsThresholdDb / 20) * 32768;
 
@@ -141,11 +140,11 @@ export type ChoiceLabelValidationResult =
   | { ok: true; durationMs: number; signalMs: number; peakDb: number }
   | { ok: false; detail: string };
 
-export function validateToeicChoiceLabelPcm(
+export function validateChoiceLabelPcm(
   bytes: Uint8Array,
   options: PcmSignalMeasureOptions & { minSignalMs?: number } = {},
 ): ChoiceLabelValidationResult {
-  const minSignalMs = options.minSignalMs ?? TOEIC_CHOICE_LABEL_MIN_SIGNAL_MS;
+  const minSignalMs = options.minSignalMs ?? CHOICE_LABEL_MIN_SIGNAL_MS;
   const measured = measurePcm16WavSignal(bytes, options);
   if (!measured.ok) return { ok: false, detail: measured.reason };
   if (measured.signalMs < minSignalMs) {
@@ -304,14 +303,14 @@ export type RenderAudioDeps = {
 };
 
 export async function renderAudioTarget(target: AudioTarget, workDir: string, deps: RenderAudioDeps): Promise<string> {
-  const maxAttempts = deps.maxChoiceLabelAttempts ?? TOEIC_CHOICE_LABEL_MAX_ATTEMPTS;
+  const maxAttempts = deps.maxChoiceLabelAttempts ?? CHOICE_LABEL_MAX_ATTEMPTS;
   const parts: string[] = [];
 
   for (const [index, segment] of target.segments.entries()) {
     const part = join(workDir, `${index}.wav`);
     if (segment.kind === "pause") {
       await deps.writePause(segment.seconds, part);
-    } else if (!isToeicChoiceLabelSegment(target, segment)) {
+    } else if (!isGuardedChoiceLabelSegment(target, segment)) {
       const raw = join(workDir, `${index}.raw.wav`);
       await deps.synthesizeSpeech(segment, target.language, raw);
       await deps.trimSilence(raw, part);
@@ -322,7 +321,7 @@ export async function renderAudioTarget(target: AudioTarget, workDir: string, de
         const raw = join(workDir, `${index}.attempt-${attempt}.raw.wav`);
         await deps.synthesizeSpeech(segment, target.language, raw);
         await deps.trimSilence(raw, part);
-        const validation = validateToeicChoiceLabelPcm(await deps.readFile(part));
+        const validation = validateChoiceLabelPcm(await deps.readFile(part));
         if (validation.ok) {
           passed = true;
           break;
@@ -340,7 +339,7 @@ export async function renderAudioTarget(target: AudioTarget, workDir: string, de
       }
       if (!passed) {
         throw new Error(
-          `${target.audioId}: TOEIC choice label "${segment.text}" failed PCM signal check after ${maxAttempts} attempts (${lastDetail})`,
+          `${target.audioId}: choice label "${segment.text}" failed PCM signal check after ${maxAttempts} attempts (${lastDetail})`,
         );
       }
     }

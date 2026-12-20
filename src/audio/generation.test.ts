@@ -1,18 +1,18 @@
 import { describe, expect, it, vi } from "vitest";
 import {
-  TOEIC_CHOICE_LABEL_MAX_ATTEMPTS,
-  TOEIC_CHOICE_LABEL_MIN_SIGNAL_MS,
-  TOEIC_CHOICE_LABEL_SIGNAL_RMS_DB,
+  CHOICE_LABEL_MAX_ATTEMPTS,
+  CHOICE_LABEL_MIN_SIGNAL_MS,
+  CHOICE_LABEL_SIGNAL_RMS_DB,
   createRequestThrottle,
   decideR2AudioAction,
   ensureTargetAudio,
   findMissingAudioIds,
-  isToeicChoiceLabelSegment,
+  isGuardedChoiceLabelSegment,
   measurePcm16WavSignal,
   parseGenerateAudioCliArgs,
   renderAudioTarget,
   selectTargetsForGeneration,
-  validateToeicChoiceLabelPcm,
+  validateChoiceLabelPcm,
   type RenderAudioDeps,
 } from "./generation.ts";
 import { audioFingerprint, buildAudioTargets, generatedAudioMetadata, MANUAL_AUDIO_METADATA, type AudioTarget } from "./targets.ts";
@@ -129,16 +129,16 @@ function toeicPart1Target(audioId = "TOEIC-LIS-G053"): AudioTarget {
   ]).targets[0];
 }
 
-function jlptListeningTarget(audioId = "N3-LIS-G001"): AudioTarget {
+function jlptListeningTarget(audioId = "N2-LIS-G009"): AudioTarget {
   return buildAudioTargets([
     {
       kind: "passage",
       exam: "jlpt",
       id: audioId,
-      level: "n3",
+      level: "n2",
       section: "LIS",
       body: null,
-      transcript: "男：明日、会えますか。\n女：\n1. はい。\n2. いいえ。",
+      transcript: "男：明日、会えますか。\n女：\n1. 午後なら大丈夫です。\n2. はい、昨日会いました。\n3. まだ会っていません。",
       audioId,
     },
   ]).targets[0];
@@ -159,10 +159,10 @@ function eikenListeningTarget(audioId = "EIKEN-2-LIS-G001"): AudioTarget {
   ]).targets[0];
 }
 
-describe("isToeicChoiceLabelSegment", () => {
+describe("isGuardedChoiceLabelSegment", () => {
   it("matches only TOEIC English listening standalone narrator A/B/C/D segments", () => {
     const toeic = toeicPart1Target();
-    const matched = toeic.segments.filter((segment) => isToeicChoiceLabelSegment(toeic, segment));
+    const matched = toeic.segments.filter((segment) => isGuardedChoiceLabelSegment(toeic, segment));
     expect(matched).toEqual([
       { kind: "speech", role: "narrator", text: "A" },
       { kind: "speech", role: "narrator", text: "B" },
@@ -171,36 +171,51 @@ describe("isToeicChoiceLabelSegment", () => {
     ]);
   });
 
+  it("matches JLPT standalone narrator number segments but not other Japanese speech", () => {
+    const jlpt = jlptListeningTarget();
+    const matched = jlpt.segments.filter((segment) => isGuardedChoiceLabelSegment(jlpt, segment));
+    expect(matched).toEqual([
+      { kind: "speech", role: "narrator", text: "いち" },
+      { kind: "speech", role: "narrator", text: "に" },
+      { kind: "speech", role: "narrator", text: "さん" },
+    ]);
+    expect(isGuardedChoiceLabelSegment(jlpt, { kind: "speech", role: "female", text: "に" })).toBe(false);
+    expect(isGuardedChoiceLabelSegment(jlpt, { kind: "speech", role: "narrator", text: "二人は何を話していますか。" })).toBe(false);
+    expect(
+      isGuardedChoiceLabelSegment({ exam: "jlpt", level: "n2", kind: "example" }, { kind: "speech", role: "narrator", text: "に" }),
+    ).toBe(false);
+  });
+
   it("ignores non-label TOEIC segments, accented narrator lines, and other exams", () => {
     const toeic = toeicPart2Target();
-    expect(isToeicChoiceLabelSegment(toeic, { kind: "pause", seconds: 1 })).toBe(false);
-    expect(isToeicChoiceLabelSegment(toeic, { kind: "speech", role: "narrator", text: "Question one." })).toBe(false);
-    expect(isToeicChoiceLabelSegment(toeic, { kind: "speech", role: "narrator", text: "E" })).toBe(false);
-    expect(isToeicChoiceLabelSegment(toeic, { kind: "speech", role: "narrator", text: "B", accent: "GB" })).toBe(false);
-    expect(isToeicChoiceLabelSegment(toeic, { kind: "speech", role: "male", text: "B" })).toBe(false);
-    expect(isToeicChoiceLabelSegment(toeic, { kind: "speech", role: "female", text: "A", accent: "US" })).toBe(false);
+    expect(isGuardedChoiceLabelSegment(toeic, { kind: "pause", seconds: 1 })).toBe(false);
+    expect(isGuardedChoiceLabelSegment(toeic, { kind: "speech", role: "narrator", text: "Question one." })).toBe(false);
+    expect(isGuardedChoiceLabelSegment(toeic, { kind: "speech", role: "narrator", text: "E" })).toBe(false);
+    expect(isGuardedChoiceLabelSegment(toeic, { kind: "speech", role: "narrator", text: "B", accent: "GB" })).toBe(false);
+    expect(isGuardedChoiceLabelSegment(toeic, { kind: "speech", role: "male", text: "B" })).toBe(false);
+    expect(isGuardedChoiceLabelSegment(toeic, { kind: "speech", role: "female", text: "A", accent: "US" })).toBe(false);
     expect(
-      isToeicChoiceLabelSegment(
-        { exam: "toeic", language: "en", kind: "reading" },
+      isGuardedChoiceLabelSegment(
+        { exam: "toeic", level: "all", kind: "reading" },
         { kind: "speech", role: "narrator", text: "B" },
       ),
     ).toBe(false);
     expect(
-      isToeicChoiceLabelSegment(
-        { exam: "jlpt", language: "ja", kind: "listening" },
+      isGuardedChoiceLabelSegment(
+        { exam: "jlpt", level: "n2", kind: "listening" },
         { kind: "speech", role: "narrator", text: "B" },
       ),
     ).toBe(false);
     expect(
-      isToeicChoiceLabelSegment(
-        { exam: "eiken", language: "en", kind: "listening" },
-        { kind: "speech", role: "narrator", text: "B" },
+      isGuardedChoiceLabelSegment(
+        { exam: "eiken", level: "2", kind: "listening" },
+        { kind: "speech", role: "narrator", text: "One" },
       ),
     ).toBe(false);
   });
 });
 
-describe("measurePcm16WavSignal and validateToeicChoiceLabelPcm", () => {
+describe("measurePcm16WavSignal and validateChoiceLabelPcm", () => {
   it("accepts normal spoken choice label PCM including WAVs with LIST metadata chunks", () => {
     const wav = buildPcm16Wav({
       includeListChunk: true,
@@ -212,7 +227,7 @@ describe("measurePcm16WavSignal and validateToeicChoiceLabelPcm", () => {
       expect(measured.durationMs).toBeCloseTo(360, 1);
       expect(measured.signalMs).toBeCloseTo(360, 1);
     }
-    expect(validateToeicChoiceLabelPcm(wav).ok).toBe(true);
+    expect(validateChoiceLabelPcm(wav).ok).toBe(true);
   });
 
   it("rejects 20-40ms faint short bursts matching the defective TOEIC B label waveform", () => {
@@ -222,12 +237,12 @@ describe("measurePcm16WavSignal and validateToeicChoiceLabelPcm", () => {
     const shortBurst = buildPcm16Wav({
       segments: [{ durationMs: 40, amplitudeDb: -25 }],
     });
-    expect(validateToeicChoiceLabelPcm(faintShort).ok).toBe(false);
-    expect(validateToeicChoiceLabelPcm(shortBurst).ok).toBe(false);
+    expect(validateChoiceLabelPcm(faintShort).ok).toBe(false);
+    expect(validateChoiceLabelPcm(shortBurst).ok).toBe(false);
   });
 
   it("rejects long faint noise below the RMS threshold and sparse clicks separated by silence", () => {
-    const faintHum = constantAmplitudeWav(400, TOEIC_CHOICE_LABEL_SIGNAL_RMS_DB - 3);
+    const faintHum = constantAmplitudeWav(400, CHOICE_LABEL_SIGNAL_RMS_DB - 3);
     const twoClicks = buildPcm16Wav({
       segments: [
         { durationMs: 25, amplitudeDb: -18 },
@@ -237,24 +252,24 @@ describe("measurePcm16WavSignal and validateToeicChoiceLabelPcm", () => {
     });
     const emptyData = buildPcm16Wav({ segments: [] });
 
-    expect(validateToeicChoiceLabelPcm(faintHum).ok).toBe(false);
-    expect(validateToeicChoiceLabelPcm(twoClicks).ok).toBe(false);
-    expect(validateToeicChoiceLabelPcm(emptyData).ok).toBe(false);
+    expect(validateChoiceLabelPcm(faintHum).ok).toBe(false);
+    expect(validateChoiceLabelPcm(twoClicks).ok).toBe(false);
+    expect(validateChoiceLabelPcm(emptyData).ok).toBe(false);
   });
 
   it("enforces exact duration and amplitude boundaries", () => {
-    const exactMin = constantAmplitudeWav(TOEIC_CHOICE_LABEL_MIN_SIGNAL_MS, TOEIC_CHOICE_LABEL_SIGNAL_RMS_DB + 1);
-    const justBelowDuration = constantAmplitudeWav(TOEIC_CHOICE_LABEL_MIN_SIGNAL_MS - 10, TOEIC_CHOICE_LABEL_SIGNAL_RMS_DB + 1);
-    const justBelowAmplitude = constantAmplitudeWav(TOEIC_CHOICE_LABEL_MIN_SIGNAL_MS + 100, TOEIC_CHOICE_LABEL_SIGNAL_RMS_DB - 1);
+    const exactMin = constantAmplitudeWav(CHOICE_LABEL_MIN_SIGNAL_MS, CHOICE_LABEL_SIGNAL_RMS_DB + 1);
+    const justBelowDuration = constantAmplitudeWav(CHOICE_LABEL_MIN_SIGNAL_MS - 10, CHOICE_LABEL_SIGNAL_RMS_DB + 1);
+    const justBelowAmplitude = constantAmplitudeWav(CHOICE_LABEL_MIN_SIGNAL_MS + 100, CHOICE_LABEL_SIGNAL_RMS_DB - 1);
 
-    expect(validateToeicChoiceLabelPcm(exactMin).ok).toBe(true);
-    expect(validateToeicChoiceLabelPcm(justBelowDuration).ok).toBe(false);
-    expect(validateToeicChoiceLabelPcm(justBelowAmplitude).ok).toBe(false);
+    expect(validateChoiceLabelPcm(exactMin).ok).toBe(true);
+    expect(validateChoiceLabelPcm(justBelowDuration).ok).toBe(false);
+    expect(validateChoiceLabelPcm(justBelowAmplitude).ok).toBe(false);
   });
 
   it("rejects invalid or truncated WAV buffers", () => {
-    expect(validateToeicChoiceLabelPcm(new Uint8Array(0)).ok).toBe(false);
-    expect(validateToeicChoiceLabelPcm(Buffer.from("not a wav file")).ok).toBe(false);
+    expect(validateChoiceLabelPcm(new Uint8Array(0)).ok).toBe(false);
+    expect(validateChoiceLabelPcm(Buffer.from("not a wav file")).ok).toBe(false);
   });
 });
 
@@ -386,7 +401,7 @@ describe("renderAudioTarget and ensureTargetAudio", () => {
 
     const bCalls = calls.filter((call) => call.role === "narrator" && call.text === "B");
     const cCalls = calls.filter((call) => call.role === "narrator" && call.text === "C");
-    expect(bCalls).toHaveLength(TOEIC_CHOICE_LABEL_MAX_ATTEMPTS);
+    expect(bCalls).toHaveLength(CHOICE_LABEL_MAX_ATTEMPTS);
     expect(cCalls).toHaveLength(0);
     expect(concatCalls).toHaveLength(0);
     expect(publish).not.toHaveBeenCalled();
@@ -429,14 +444,67 @@ describe("renderAudioTarget and ensureTargetAudio", () => {
     );
   });
 
-  it("does not validate or retry non-label TOEIC segments or JLPT/Eiken choice labels", async () => {
-    for (const target of [jlptListeningTarget(), eikenListeningTarget()]) {
-      const { deps, calls } = createFakeDeps({ onSynthesize: () => badShortWav });
-      await renderAudioTarget(target, "/virtual", deps);
-      const expectedSpeechCount = target.segments.filter((segment) => segment.kind === "speech").length;
-      expect(calls).toHaveLength(expectedSpeechCount);
-      expect(deps.onRetry).not.toHaveBeenCalled();
-    }
+  it.each([
+    ["empty", constantAmplitudeWav(0, Number.NEGATIVE_INFINITY)],
+    ["80ms near-silent", constantAmplitudeWav(80, -42)],
+    ["30ms burst", constantAmplitudeWav(30, -38)],
+  ])("retries a JLPT choice number that comes back %s", async (_name, defectiveWav) => {
+    const { deps, calls, concatCalls } = createFakeDeps({
+      onSynthesize: (segment, attempt) => (segment.role === "narrator" && segment.text === "に" && attempt === 1 ? defectiveWav : goodWav),
+    });
+
+    await renderAudioTarget(jlptListeningTarget("N2-LIS-G009"), "/virtual", deps);
+
+    expect(calls.filter((call) => call.role === "narrator").map((call) => call.text)).toEqual(["いち", "に", "に", "さん"]);
+    expect(deps.onRetry).toHaveBeenCalledWith(expect.objectContaining({ audioId: "N2-LIS-G009", label: "に", attempt: 1 }));
+    expect(concatCalls).toHaveLength(1);
+  });
+
+  it("blocks publishing JLPT audio when a choice number stays silent", async () => {
+    const { deps, concatCalls } = createFakeDeps({
+      onSynthesize: (segment) => (segment.role === "narrator" && segment.text === "いち" ? badShortWav : goodWav),
+    });
+    const publish = vi.fn();
+
+    await expect(
+      ensureTargetAudio(jlptListeningTarget("N2-LIS-G009"), {
+        readStoredMetadata: async () => null,
+        render: async (target) => renderAudioTarget(target, "/virtual", deps),
+        publish,
+      }),
+    ).rejects.toThrow(/N2-LIS-G009.*choice label "いち"/);
+    expect(concatCalls).toHaveLength(0);
+    expect(publish).not.toHaveBeenCalled();
+  });
+
+  it("keeps existing generated N2 audio when the third choice label fails all three attempts during regeneration", async () => {
+    const target = jlptListeningTarget("N2-LIS-G077");
+    const stored = generatedAudioMetadata(audioFingerprint(target));
+    const { deps, calls, concatCalls } = createFakeDeps({
+      onSynthesize: (segment) => (segment.role === "narrator" && segment.text === "さん" ? badShortWav : goodWav),
+    });
+    const publish = vi.fn();
+
+    await expect(
+      ensureTargetAudio(target, {
+        regenerateGenerated: true,
+        readStoredMetadata: async () => stored,
+        render: async (current) => renderAudioTarget(current, "/virtual", deps),
+        publish,
+      }),
+    ).rejects.toThrow(/N2-LIS-G077.*choice label "さん".*after 3 attempts/);
+    expect(calls.filter((call) => call.role === "narrator").map((call) => call.text)).toEqual(["いち", "に", "さん", "さん", "さん"]);
+    expect(deps.onRetry).toHaveBeenCalledTimes(2);
+    expect(concatCalls).toHaveLength(0);
+    expect(publish).not.toHaveBeenCalled();
+  });
+
+  it("does not validate or retry non-label segments or Eiken choice labels", async () => {
+    const eiken = eikenListeningTarget();
+    const eikenRun = createFakeDeps({ onSynthesize: () => badShortWav });
+    await renderAudioTarget(eiken, "/virtual", eikenRun.deps);
+    expect(eikenRun.calls).toHaveLength(eiken.segments.filter((segment) => segment.kind === "speech").length);
+    expect(eikenRun.deps.onRetry).not.toHaveBeenCalled();
 
     const toeic = toeicPart2Target("TOEIC-LIS-G019");
     const { deps, calls } = createFakeDeps({

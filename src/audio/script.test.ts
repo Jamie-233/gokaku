@@ -50,6 +50,40 @@ describe("listeningSegments", () => {
     expect(timeline(result)).toContain("male:明日は公園でかきます。");
   });
 
+  it("separates a customer and a shop clerk who would otherwise share the male voice", () => {
+    const result = listeningSegments("男：返品できますか。\n店の人：はい、大丈夫です。\n男：よかった。", listeningStyle("jlpt", "n2"));
+    expect(timeline(result).filter((item) => typeof item === "string")).toEqual([
+      "male:返品できますか。",
+      "male2:はい、大丈夫です。",
+      "male:よかった。",
+    ]);
+  });
+
+  it("keeps the registered voice when only one speaker uses it", () => {
+    const result = listeningSegments("店の人：いらっしゃいませ。\n娘：これ、ください。", listeningStyle("jlpt", "n2"));
+    expect(timeline(result).filter((item) => typeof item === "string")).toEqual(["male:いらっしゃいませ。", "female2:これ、ください。"]);
+  });
+
+  it("uses the first female voice when the second is taken and reuses it across turns", () => {
+    const result = listeningSegments("女2：行く？\n娘：うん。\n女2：何時に？\n娘：三時に。", listeningStyle("jlpt", "n2"));
+    expect(timeline(result).filter((item) => typeof item === "string")).toEqual([
+      "female2:行く？",
+      "female:うん。",
+      "female2:何時に？",
+      "female:三時に。",
+    ]);
+  });
+
+  it("falls back to a third speaker's registered voice when both male voices are taken", () => {
+    const result = listeningSegments("男：すみません。\n店の人：はい。\n男2：僕もいいですか。\n店の人：どうぞ。", listeningStyle("jlpt", "n2"));
+    expect(timeline(result).filter((item) => typeof item === "string")).toEqual([
+      "male:すみません。",
+      "male2:はい。",
+      "male2:僕もいいですか。",
+      "male2:どうぞ。",
+    ]);
+  });
+
   it("gives two speakers of the same gender different voices", () => {
     const result = listeningSegments("男1：案が三つあります。\n男2：それなら決まりですね。\n母：高いわね。\n娘：暑いのは苦手。", listeningStyle("jlpt", "n2"));
     expect(timeline(result).filter((item) => typeof item === "string").map((item) => String(item).split(":")[0])).toEqual([

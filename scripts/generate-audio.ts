@@ -181,7 +181,7 @@ async function render(target: AudioTarget, workDir: string): Promise<string> {
       ]);
     },
     onRetry: ({ audioId, label, attempt, maxAttempts, detail }) => {
-      console.warn(`${audioId}: TOEIC choice label "${label}" attempt ${attempt}/${maxAttempts} failed (${detail}); retrying`);
+      console.warn(`${audioId}: choice label "${label}" attempt ${attempt}/${maxAttempts} failed (${detail}); retrying`);
     },
   });
 }

@@ -79,6 +79,23 @@ const SPEAKER_ROLES: Readonly<Record<string, VoiceRole>> = {
   娘: "female2",
 };
 
+const ALTERNATE_ROLES: Readonly<Partial<Record<VoiceRole, VoiceRole>>> = {
+  male: "male2",
+  male2: "male",
+  female: "female2",
+  female2: "female",
+};
+
+function castRole(label: string, role: VoiceRole, cast: Map<string, VoiceRole>): VoiceRole {
+  const assigned = cast.get(label);
+  if (assigned) return assigned;
+  const taken = new Set(cast.values());
+  const alternate = ALTERNATE_ROLES[role];
+  const free = taken.has(role) && alternate && !taken.has(alternate) ? alternate : role;
+  cast.set(label, free);
+  return free;
+}
+
 const CHOICE_NUMBERS = ["いち", "に", "さん", "よん"];
 
 const ENGLISH_DIALOGUE_GAP_SECONDS = 0.6;
@@ -162,6 +179,7 @@ function gapBetween(previous: Line, next: Line, style: ListeningStyle): number {
 
 function parseListeningLines(transcript: string, language: SpeechLanguage): { ok: true; lines: Line[] } | { ok: false; message: string } {
   const lines: Line[] = [];
+  const cast = new Map<string, VoiceRole>();
   let current: Voice | null = null;
 
   for (const [index, raw] of transcript.split(/\r?\n/).entries()) {
@@ -183,8 +201,10 @@ function parseListeningLines(transcript: string, language: SpeechLanguage): { ok
       const expected = language === "ja" ? `"話者：台詞" or "1. 選択肢"` : `"Speaker: line" or "(A) choice"`;
       return { ok: false, message: `line ${index + 1}: expected ${expected}` };
     }
-    const voice = speakerOf(speaker[1].trim(), language);
-    if (!voice) return { ok: false, message: `line ${index + 1}: unknown speaker "${speaker[1].trim()}"` };
+    const label = speaker[1].trim();
+    const voice = speakerOf(label, language);
+    if (!voice) return { ok: false, message: `line ${index + 1}: unknown speaker "${label}"` };
+    if (language === "ja") voice.role = castRole(label, voice.role, cast);
     current = voice;
     if (speaker[2].trim() === "") continue;
 
