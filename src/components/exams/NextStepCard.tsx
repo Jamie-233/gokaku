@@ -1,11 +1,11 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { examMistakesHref } from "@/practice/examContext";
-import { dueReviewsForExam } from "@/practice/progress";
-import { nextJlptStep, nextToeicStep, SHORT_SET_SIZE, type TargetCounts } from "@/practice/shortSet";
+import { answeredToday, dueReviewsForExam } from "@/practice/progress";
+import { nextJlptStep, nextToeicStep, roundOf, SHORT_SET_SIZE, type TargetCounts } from "@/practice/shortSet";
 import { useNow, useProgress } from "@/practice/useLearner";
 import { localWeakSpot } from "@/practice/weakSpots";
 import { useStudyGoal } from "./StudyGoalPanel";
@@ -14,6 +14,7 @@ type NextStepCardProps = { userId: string | null } & ({ exam: "toeic"; counts: T
 
 export function NextStepCard(props: NextStepCardProps) {
   const { exam, userId } = props;
+  const locale = useLocale();
   const t = useTranslations("nextStep");
   const goalText = useTranslations("studyGoal");
   const toeic = useTranslations("toeic.parts");
@@ -25,6 +26,7 @@ export function NextStepCard(props: NextStepCardProps) {
   const situation = {
     goal,
     due: dueReviewsForExam(progress, exam, now).length,
+    round: roundOf(answeredToday(progress, now)),
     weak: localWeakSpot(Object.values(progress.reviews), exam),
   };
   const step =
@@ -49,14 +51,14 @@ export function NextStepCard(props: NextStepCardProps) {
             step.target && t("targetReason", { target: goalText("points", { n: step.target }) }),
           ]
             .filter(Boolean)
-            .join(" ");
+            .join(locale === "ja" || locale === "zh" ? "" : " ");
   const href = step.kind === "review" ? examMistakesHref(exam) : step.href;
   return (
-    <section aria-labelledby="next-step-title" className="home-field rounded-3xl p-5 sm:p-6">
+    <section aria-labelledby="next-step-title" className="home-type home-field rounded-3xl p-5 sm:p-6">
       <p className="text-sm font-bold">{t("title")}</p>
       <div className="mt-1 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <h2 id="next-step-title" className="text-2xl leading-snug font-extrabold">{title}</h2>
+          <h2 id="next-step-title" className="text-2xl leading-snug font-extrabold text-balance">{title}</h2>
           <p className="mt-1 leading-relaxed">{reason}</p>
         </div>
         <Link href={href} className="pressable inline-flex min-h-13 shrink-0 items-center justify-between gap-3 rounded-full bg-[var(--field-button)] px-6 font-bold text-[var(--field-button-text)]">

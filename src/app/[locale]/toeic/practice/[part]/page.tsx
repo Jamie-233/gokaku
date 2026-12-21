@@ -5,7 +5,7 @@ import { EXAMS } from "@/domain/exams";
 import { TOEIC_PARTS, nextToeicPart, parseToeicPartSlug, toeicPartSlug } from "@/domain/toeic";
 import { resolveLocale } from "@/i18n/locale";
 import { dailySet } from "@/practice/dailySet";
-import { parseShortSet, parseToeicTarget, shortSetQuery, targetTags } from "@/practice/shortSet";
+import { parseRound, parseShortSet, parseToeicTarget, shortSetQuery, targetTags } from "@/practice/shortSet";
 import { PRIVATE_PAGE } from "@/seo/metadata";
 import { loadPracticeSet } from "@/server/practiceContent";
 
@@ -20,16 +20,17 @@ export default async function ToeicPracticePage({ params, searchParams }: PagePr
   const query = await searchParams;
   const shortSet = parseShortSet(query.set);
   const target = shortSet ? parseToeicTarget(query.target) : null;
+  const round = parseRound(query.round);
   const scope = { exam: EXAMS.toeic.id, level: "all", section, questionTypes };
   const set = await loadPracticeSet(target ? { ...scope, tags: targetTags(target) } : scope);
-  const questions = shortSet ? dailySet(set.questions, shortSet, (await getNow({ locale })).getTime()) : set.questions;
+  const questions = shortSet ? dailySet(set.questions, shortSet, (await getNow({ locale })).getTime(), round) : set.questions;
   const nextPart = nextToeicPart(part);
 
   return (
     <PracticeSetView
       locale={locale}
       set={{ ...set, questions }}
-      query={shortSet ? shortSetQuery(target) : undefined}
+      query={shortSet ? shortSetQuery(target, round) : undefined}
       section={section}
       exitHref="/toeic"
       next={{ href: `/toeic/practice/${toeicPartSlug(nextPart)}`, label: t(`parts.${nextPart}.name`) }}

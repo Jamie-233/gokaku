@@ -124,21 +124,10 @@
     "storageError": "当前浏览器无法保存，仍可直接练习。",
     "empty": "请选择至少一项，或跳过这一步。",
     "resume": "继续第 {position} 题，共 {total} 题",
-    "pick": "选择考试",
-    "browse": "先了解各门考试",
-    "reset": "取消当前选择",
-    "jlpt": "从 N5 到 N1，按级别练习日语词汇、语法、阅读和听力。",
-    "toeic": "练习职场英语，按 Part 1～7 选择听力和阅读题。",
     "chooseLevel": "选择练习级别",
     "choosePart": "选择练习部分",
-    "noAccount": "免费练习",
-    "feedback": "逐题解析",
-    "languages": "四语支持",
     "examDate": "考试日期",
     "daysLeft": "还有 {count} 天考试"
-  },
-  "examPicker": {
-    "questionCount": "{count, number} 道题"
   },
   "stages": {
     "beginner": "初级",

@@ -5,7 +5,7 @@ export function parseDailyLimit(input: unknown): number | null {
   return Number(input);
 }
 
-export function dailySet<T extends { id: string; passage: { id: string } | null }>(available: T[], limit: number, now: number): T[] {
+export function dailySet<T extends { id: string; passage: { id: string } | null }>(available: T[], limit: number, now: number, round = 0): T[] {
   if (available.length <= limit) return available;
   const grouped = new Map<string, T[]>();
   for (const item of available) {
@@ -16,7 +16,7 @@ export function dailySet<T extends { id: string; passage: { id: string } | null 
   }
   const groups = [...grouped.values()];
   const day = Date.parse(jstDay(now)) / 86_400_000;
-  const start = (day * limit) % available.length;
+  const start = ((day + round) * limit) % available.length;
   let offset = 0;
   const first = groups.findIndex(group => (offset += group.length) > start);
   const chosen: T[] = [];

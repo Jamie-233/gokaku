@@ -124,21 +124,10 @@
     "storageError": "Không thể lưu trong trình duyệt này. Bạn vẫn có thể luyện tập.",
     "empty": "Chọn ít nhất một mục hoặc bỏ qua.",
     "resume": "Tiếp tục từ câu {position}/{total}",
-    "pick": "Chọn kỳ thi",
-    "browse": "Tìm hiểu các kỳ thi",
-    "reset": "Bỏ chọn kỳ thi",
-    "jlpt": "Luyện từ vựng, ngữ pháp, đọc và nghe tiếng Nhật từ N5 đến N1.",
-    "toeic": "Luyện nghe và đọc tiếng Anh công sở theo từng Part từ 1 đến 7.",
     "chooseLevel": "Chọn cấp độ để luyện",
     "choosePart": "Chọn phần để luyện",
-    "noAccount": "Luyện tập miễn phí",
-    "feedback": "Giải thích đáp án",
-    "languages": "4 ngôn ngữ",
     "examDate": "Ngày thi",
     "daysLeft": "Còn {count} ngày"
-  },
-  "examPicker": {
-    "questionCount": "{count, number} câu hỏi"
   },
   "stages": {
     "beginner": "Sơ cấp",

@@ -79,16 +79,14 @@ export async function Features({ locale, exams }: { locale: LanguageCode; exams:
         </ul>
       </Feature>
       <Feature title={t("mockTitle")} body={t(withJlpt ? "mockBodyAll" : "mockBody")}>
-        <p className="flex items-end gap-8 leading-none font-extrabold tabular-nums">
-          <span>
-            <span className="font-heading text-7xl text-brand-600 md:text-8xl">200</span>
-            <span className="ms-1.5 text-xl">{t("unitQuestions")}</span>
-          </span>
-          <span>
-            <span className="font-heading text-7xl text-brand-600 md:text-8xl">120</span>
-            <span className="ms-1.5 text-xl">{t("unitMinutes")}</span>
-          </span>
-        </p>
+        <dl className="flex gap-10 font-extrabold tabular-nums">
+          {([["200", "unitQuestions"], ["120", "unitMinutes"]] as const).map(([value, unit]) => (
+            <div key={unit} className="flex flex-col-reverse">
+              <dt className="mt-2 text-lg leading-none">{t(unit)}</dt>
+              <dd className="font-heading text-7xl leading-none text-brand-600 md:text-8xl dark:text-brand-400">{value}</dd>
+            </div>
+          ))}
+        </dl>
         <p className="mt-3 text-sm text-[var(--text-secondary)]">TOEIC Listening &amp; Reading</p>
       </Feature>
       <Feature title={t("focusTitle")} body={t(withJlpt ? "focusBodyAll" : "focusBody")}>
@@ -126,7 +124,7 @@ function Included({ items }: { items: readonly string[] }) {
     <ul className="mt-5 flex flex-col gap-3">
       {items.map((item) => (
         <li key={item} className="flex gap-3 leading-relaxed">
-          <Check className="mt-1 size-5 shrink-0 text-brand-600" strokeWidth={3} aria-hidden />
+          <Check className="mt-1 size-5 shrink-0 text-brand-600 dark:text-brand-400" strokeWidth={3} aria-hidden />
           <span>{item}</span>
         </li>
       ))}

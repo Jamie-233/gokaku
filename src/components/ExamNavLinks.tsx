@@ -27,9 +27,9 @@ export function ExamNavLinks() {
       {onHome ? (
         !exam && (
           <nav aria-label={t("main")} className="me-2 hidden items-center gap-6 text-sm font-semibold md:flex">
-            <a href="#features" className="underline-offset-4 hover:underline">{labels("features")}</a>
-            <a href="#pricing" className="underline-offset-4 hover:underline">{t("pricing")}</a>
-            <a href="#faq" className="underline-offset-4 hover:underline">{labels("faq")}</a>
+            <a href="#features" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{labels("features")}</a>
+            <a href="#pricing" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{t("pricing")}</a>
+            <a href="#faq" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{labels("faq")}</a>
           </nav>
         )
       ) : (

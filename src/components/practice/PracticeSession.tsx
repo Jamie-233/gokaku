@@ -363,7 +363,7 @@ function PracticeRound({
           lockedCount={lockedCount}
           exitHref={exitHref}
           onRestart={restart}
-          followup={source === "practice" && !omikuji && <GoalFollowup exam={examOfQuestion(initialQuestions[0].id)} level={initialQuestions[0].level} userId={scope?.userId ?? null} />}
+          followup={source === "practice" && !omikuji && <GoalFollowup exam={examOfQuestion(initialQuestions[0].id)} level={exitHref.split("/")[2] ?? "all"} userId={scope?.userId ?? null} />}
           nextSectionHref={nextPractice?.href}
           nextSectionLabel={nextPractice?.label}
         />

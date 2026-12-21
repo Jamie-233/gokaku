@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { examHomeHref, examPricingHref } from "@/practice/examContext";
 import { useActiveExam } from "@/practice/useActiveExam";
 
-const linkClass = "underline-offset-4 hover:text-[var(--text-primary)] hover:underline";
+const linkClass = "inline-flex min-h-11 items-center underline-offset-4 hover:text-[var(--text-primary)] hover:underline";
 
 export function SiteFooter() {
   const t = useTranslations("legal.footer");
@@ -17,8 +17,8 @@ export function SiteFooter() {
   const pricingHref = examPricingHref(exam);
 
   return (
-    <footer className="mt-16 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-[var(--border-nav)] pt-6 text-sm text-[var(--text-muted)]">
-      <span className="flex w-full items-center justify-center gap-2 font-semibold text-[var(--text-secondary)]">
+    <footer className="mt-16 flex flex-wrap items-center justify-center gap-x-5 border-t border-[var(--border-nav)] pt-6 text-sm text-[var(--text-muted)]">
+      <span className="mb-1 flex w-full items-center justify-center gap-2 font-semibold text-[var(--text-secondary)]">
         <WasureFace mood="happy" className="size-8" />
         {wasure("name")} · {wasure("tagline")}
       </span>
