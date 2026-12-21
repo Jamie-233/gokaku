@@ -1,6 +1,6 @@
 import { parseDailyLimit } from "./dailySet.ts";
 import { jstDay } from "./progress.ts";
-import { parseShortSet, parseToeicTarget } from "./shortSet.ts";
+import { parseRound, parseShortSet, parseToeicTarget } from "./shortSet.ts";
 import { parseQuestionType, questionTypeBelongs } from "../content/questionTypes.ts";
 import { parseContentId, type ExamId } from "../domain/exams.ts";
 import { parseLevel, parseSection } from "../domain/jlpt.ts";
@@ -12,15 +12,17 @@ type ResumeLink = { href: string; index: number; total: number };
 
 function sectionOf({ exam, href }: PracticeScope): string | null {
   if (exam === "jlpt") {
-    const match = /^\/jlpt\/(n[1-5])\/practice\/([a-z]+)(?:\?(?:daily=(\d+)|set=(\d+)))?$/.exec(href);
+    const match = /^\/jlpt\/(n[1-5])\/practice\/([a-z]+)(?:\?(?:daily=(\d+)|set=(\d+)(?:&round=(\d+))?))?$/.exec(href);
     if (match?.[3] && !parseDailyLimit(match[3])) return null;
     if (match?.[4] && !parseShortSet(match[4])) return null;
+    if (match?.[5] && !parseRound(match[5])) return null;
     return match && parseLevel(match[1]) ? parseSection(match[2].toUpperCase()) : null;
   }
   if (exam === "toeic") {
-    const match = /^\/toeic\/practice\/(part-\d)(?:\?set=(\d+)(?:&target=(\d+))?)?$/.exec(href);
+    const match = /^\/toeic\/practice\/(part-\d)(?:\?set=(\d+)(?:&target=(\d+))?(?:&round=(\d+))?)?$/.exec(href);
     if (match?.[2] && !parseShortSet(match[2])) return null;
     if (match?.[3] && !parseToeicTarget(match[3])) return null;
+    if (match?.[4] && !parseRound(match[4])) return null;
     const part = match && parseToeicPartSlug(match[1]);
     return part ? TOEIC_PARTS[part].section : null;
   }

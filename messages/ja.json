@@ -124,21 +124,10 @@
     "storageError": "保存できませんでした。下の練習はそのまま利用できます。",
     "empty": "一つ以上選ぶか、スキップしてください。",
     "resume": "全{total}問中、第{position}問から再開",
-    "pick": "試験を選ぶ",
-    "browse": "試験内容を見比べる",
-    "reset": "試験の選択を解除",
-    "jlpt": "N5からN1まで、文字・語彙、文法、読解、聴解をレベル別に練習できます。",
-    "toeic": "仕事で使う英語を、リスニングとリーディングのPart 1〜7で練習できます。",
     "chooseLevel": "練習するレベルを選ぶ",
     "choosePart": "パートを選ぶ",
-    "noAccount": "無料で練習",
-    "feedback": "解説付き",
-    "languages": "4言語対応",
     "examDate": "試験日",
     "daysLeft": "試験まで{count}日"
-  },
-  "examPicker": {
-    "questionCount": "{count, number}問"
   },
   "stages": {
     "beginner": "初級",

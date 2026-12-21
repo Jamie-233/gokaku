@@ -124,21 +124,10 @@
     "storageError": "Couldn’t save in this browser. You can still practise below.",
     "empty": "Choose at least one option or skip this step.",
     "resume": "Resume at question {position} of {total}",
-    "pick": "Choose an exam",
-    "browse": "Compare exams",
-    "reset": "Clear current selection",
-    "jlpt": "Practise Japanese vocabulary, grammar, reading and listening from N5 to N1.",
-    "toeic": "Practise workplace English with listening and reading questions from Parts 1–7.",
     "chooseLevel": "Choose a level to practise",
     "choosePart": "Choose a part",
-    "noAccount": "Free practice",
-    "feedback": "Answer explanations",
-    "languages": "4 languages",
     "examDate": "Exam date",
     "daysLeft": "{count, plural, one {# day to go} other {# days to go}}"
-  },
-  "examPicker": {
-    "questionCount": "{count, number} questions"
   },
   "stages": {
     "beginner": "Beginner",

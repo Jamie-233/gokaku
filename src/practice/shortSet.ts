@@ -5,6 +5,7 @@ import type { LocalWeakSpot } from "./weakSpots.ts";
 
 export const SHORT_SET_SIZE = 10;
 export const WEAK_SECTION_MISSES = 3;
+export const MAX_ROUND = 20;
 
 export type ToeicTarget = (typeof GOAL_OPTIONS)["toeic"]["targets"][number];
 export type TargetCounts = Partial<Record<ToeicTarget, Partial<Record<ToeicPartNumber, number>>>>;
@@ -24,12 +25,16 @@ export function targetTags(target: ToeicTarget): readonly string[] {
   return ["target:730", "target:860"];
 }
 
-export function shortSetQuery(target: ToeicTarget | null = null): string {
-  return `?set=${SHORT_SET_SIZE}${target ? `&target=${target}` : ""}`;
+export function parseRound(input: unknown): number {
+  return typeof input === "string" && /^([1-9]|1\d|20)$/.test(input) ? Number(input) : 0;
 }
 
-export function shortSetHref(path: string, target: ToeicTarget | null = null): string {
-  return `${path}${shortSetQuery(target)}`;
+export function roundOf(answeredToday: number): number {
+  return Math.min(Math.floor(answeredToday / SHORT_SET_SIZE), MAX_ROUND);
+}
+
+export function shortSetQuery(target: ToeicTarget | null = null, round = 0): string {
+  return `?set=${SHORT_SET_SIZE}${target ? `&target=${target}` : ""}${round > 0 ? `&round=${round}` : ""}`;
 }
 
 export type NextStep =
@@ -37,13 +42,13 @@ export type NextStep =
   | { kind: "diagnostic"; href: string }
   | { kind: "set"; reason: "target" | "focus" | "weak" | "start"; section: "VOC" | "GRA" | "REA" | "LIS"; part: ToeicPartNumber | null; target: ToeicTarget | null; href: string };
 
-type Situation = { goal: GoalState; due: number; weak: LocalWeakSpot | null };
+type Situation = { goal: GoalState; due: number; weak: LocalWeakSpot | null; round?: number };
 
 function chosen(goal: GoalState) {
   return goal && goal !== "skip" ? goal : null;
 }
 
-export function nextToeicStep({ goal, due, weak }: Situation, counts: TargetCounts): NextStep {
+export function nextToeicStep({ goal, due, weak, round = 0 }: Situation, counts: TargetCounts): NextStep {
   if (due > 0) return { kind: "review", count: due };
   const target = parseToeicTarget(chosen(goal)?.target);
   const available = target ? counts[target] : undefined;
@@ -60,11 +65,11 @@ export function nextToeicStep({ goal, due, weak }: Situation, counts: TargetCoun
     section: TOEIC_PARTS[part].section,
     part,
     target: fitted,
-    href: shortSetHref(`/toeic/practice/${toeicPartSlug(part)}`, fitted),
+    href: `/toeic/practice/${toeicPartSlug(part)}${shortSetQuery(fitted, round)}`,
   };
 }
 
-export function nextJlptStep(levelInput: string, { goal, due, weak }: Situation, practiced: boolean, sections: readonly string[]): NextStep | null {
+export function nextJlptStep(levelInput: string, { goal, due, weak, round = 0 }: Situation, practiced: boolean, sections: readonly string[]): NextStep | null {
   const level = parseLevel(levelInput);
   if (!level) return null;
   if (due > 0) return { kind: "review", count: due };
@@ -81,6 +86,6 @@ export function nextJlptStep(levelInput: string, { goal, due, weak }: Situation,
     section,
     part: null,
     target: null,
-    href: shortSetHref(`/jlpt/${level}/practice/${section.toLowerCase()}`),
+    href: `/jlpt/${level}/practice/${section.toLowerCase()}${shortSetQuery(null, round)}`,
   };
 }
