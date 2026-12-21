@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { useState, useSyncExternalStore } from "react";
 import type { ExamId } from "@/domain/exams";
 import { Link } from "@/i18n/navigation";
+import { daysUntil } from "@/practice/plan";
+import { useNow } from "@/practice/useLearner";
 import { GOAL_OPTIONS, goalDestination, goalKey, parseGoal, type GoalExam, type LevelTotals, type StudyGoal } from "@/practice/studyGoal";
 
 const EVENT = "gokaku:goal-change";
@@ -43,9 +45,12 @@ export function useStudyGoal(exam: ExamId, userId: string | null) {
 export function GoalSummary({ exam, goal }: { exam: ExamId; goal: StudyGoal }) {
   const t = useTranslations("studyGoal");
   const sections = useTranslations("toeic.sections");
+  const now = useNow();
+  const daysLeft = goal.examDate && now !== null ? daysUntil(goal.examDate, now) : null;
   return <span>{[
     goal.target && t("targetValue", { target: exam === "jlpt" ? goal.target.toUpperCase() : t("points", { n: goal.target }) }),
     goal.stage && t(goal.stage),
+    daysLeft !== null && daysLeft >= 0 && t("daysLeft", { count: daysLeft }),
     goal.focus && (exam === "toeic" ? sections(goal.focus === "lis" ? "LIS" : "REA") : t(goal.focus)),
   ].filter(Boolean).join(" · ")}</span>;
 }
@@ -95,7 +100,7 @@ export function StudyGoalPanel({ exam, userId, totals }: { exam: GoalExam; userI
         <form className="card flex flex-col gap-3 p-4 sm:p-5" onSubmit={event => {
           event.preventDefault();
           const form = new FormData(event.currentTarget);
-          const value = parseGoal(exam, JSON.stringify(Object.fromEntries(form)));
+          const value = parseGoal(exam, JSON.stringify({ ...Object.fromEntries(form), ...(goal?.asked && { asked: true }) }));
           if (!value) return setError("empty");
           store(JSON.stringify(value));
         }}>
@@ -128,6 +133,9 @@ export function StudyGoalPanel({ exam, userId, totals }: { exam: GoalExam; userI
                     <option value="">{t("unsure")}</option>
                     {options.focus.map(value => <option key={value} value={value}>{exam === "toeic" ? sections(value === "lis" ? "LIS" : "REA") : t(value)}</option>)}
                   </select>
+                </label>
+                <label className="min-w-0 text-sm font-semibold">{t("examDate")}
+                  <input type="date" name="examDate" defaultValue={goal?.examDate ?? ""} className={inputClass} />
                 </label>
               </div>
             </details>

@@ -35,6 +35,7 @@ import { initialSession, sessionReducer, type AnswerResult } from "@/practice/se
 import { checkAnswer } from "@/server/practiceActions";
 import { AiFollowup } from "./AiFollowup";
 import { AudioPlayer } from "./AudioPlayer";
+import { GoalFollowup } from "./GoalFollowup";
 import { ChoiceButton, type ChoiceState } from "./ChoiceButton";
 import { SceneImage } from "./SceneImage";
 import { SessionResults } from "./SessionResults";
@@ -47,7 +48,7 @@ type PracticeSessionProps = {
   omikuji?: boolean;
   source?: AttemptSource;
   resumeUserId?: string | null;
-  dailyLimit?: number | null;
+  query?: string;
   next?: { href: string; label: string };
   aiFollowup?: boolean;
 };
@@ -87,13 +88,12 @@ async function grade(
 
 const subscribe = () => () => {};
 
-function usePracticeHref(dailyLimit?: number | null) {
-  const path = usePathname().replace(/\/$/, "");
-  return dailyLimit ? `${path}?daily=${dailyLimit}` : path;
+function usePracticeHref(query = "") {
+  return `${usePathname().replace(/\/$/, "")}${query}`;
 }
 
-export function ClearEmptyPractice({ userId, dailyLimit }: { userId: string | null; dailyLimit?: number | null }) {
-  const href = usePracticeHref(dailyLimit);
+export function ClearEmptyPractice({ userId, query }: { userId: string | null; query?: string }) {
+  const href = usePracticeHref(query);
   useEffect(() => {
     const exam = parseExamId(href.split("/")[1]);
     if (exam) clearPracticeResume({ href, exam, userId });
@@ -103,7 +103,7 @@ export function ClearEmptyPractice({ userId, dailyLimit }: { userId: string | nu
 
 export function PracticeSession(props: PracticeSessionProps) {
   const { questions, resumeUserId, source, omikuji } = props;
-  const href = usePracticeHref(props.dailyLimit);
+  const href = usePracticeHref(props.query);
   const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
   const scope = useMemo(() => {
     if (resumeUserId === undefined || source !== "practice" || omikuji || !questions.length) return;
@@ -363,6 +363,7 @@ function PracticeRound({
           lockedCount={lockedCount}
           exitHref={exitHref}
           onRestart={restart}
+          followup={source === "practice" && !omikuji && <GoalFollowup exam={examOfQuestion(initialQuestions[0].id)} level={initialQuestions[0].level} userId={scope?.userId ?? null} />}
           nextSectionHref={nextPractice?.href}
           nextSectionLabel={nextPractice?.label}
         />

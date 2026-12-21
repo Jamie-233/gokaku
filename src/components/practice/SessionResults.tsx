@@ -2,6 +2,7 @@
 
 import { ArrowRight, Flame, Lock, NotebookPen, RotateCcw, Undo2 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 import { ShareCardButton } from "@/components/ShareCardModal";
 import { Burst } from "@/components/fx/Burst";
 import { WasureArt } from "@/components/wasure/WasureArt";
@@ -16,6 +17,7 @@ type SessionResultsProps = {
   lockedCount: number;
   exitHref: string;
   onRestart: (onlyWrong: boolean) => void;
+  followup?: ReactNode;
   nextSectionHref?: string;
   nextSectionLabel?: string;
 };
@@ -46,6 +48,7 @@ export function SessionResults({
   lockedCount,
   exitHref,
   onRestart,
+  followup,
   nextSectionHref,
   nextSectionLabel,
 }: SessionResultsProps) {
@@ -111,6 +114,7 @@ export function SessionResults({
           {t("addedToReview", { count: wrongCount })}
         </p>
       )}
+      {followup}
       <div className="flex w-full flex-col gap-3">
         {wrongCount > 0 && (
           <button

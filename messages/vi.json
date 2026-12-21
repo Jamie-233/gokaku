@@ -133,7 +133,9 @@
     "choosePart": "Chọn phần để luyện",
     "noAccount": "Luyện tập miễn phí",
     "feedback": "Giải thích đáp án",
-    "languages": "4 ngôn ngữ"
+    "languages": "4 ngôn ngữ",
+    "examDate": "Ngày thi",
+    "daysLeft": "Còn {count} ngày"
   },
   "examPicker": {
     "questionCount": "{count, number} câu hỏi"
@@ -1683,5 +1685,25 @@
       "failed": "Không lấy được câu trả lời. Vui lòng thử lại."
     },
     "upgrade": "Xem các gói"
+  },
+  "nextStep": {
+    "title": "Gợi ý luyện tiếp",
+    "go": "Bắt đầu",
+    "setTitle": "{count} câu: {topic}",
+    "reviewTitle": "Ôn lại {count} câu sai",
+    "reviewReason": "Đã đến lúc ôn lại những câu này.",
+    "diagnosticTitle": "Kiểm tra trình độ hiện tại trước",
+    "diagnosticReason": "Bạn sẽ biết phần nào còn yếu.",
+    "focusReason": "Đây là phần bạn chọn để tập trung.",
+    "weakReason": "Gần đây bạn sai nhiều ở phần này.",
+    "startReason": "Bắt đầu với các câu ngắn.",
+    "targetReason": "Chọn theo độ khó phù hợp với mục tiêu {target}.",
+    "askDate": "Khi nào bạn thi?",
+    "saveDate": "Lưu",
+    "dateUnsure": "Chưa quyết định",
+    "saved": "Đã lưu.",
+    "daysLeft": "Còn {count} ngày đến kỳ thi.",
+    "seePlan": "Xem kế hoạch học mỗi ngày",
+    "seeNext": "Xem nên luyện gì tiếp"
   }
 }

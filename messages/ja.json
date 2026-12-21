@@ -133,7 +133,9 @@
     "choosePart": "パートを選ぶ",
     "noAccount": "無料で練習",
     "feedback": "解説付き",
-    "languages": "4言語対応"
+    "languages": "4言語対応",
+    "examDate": "試験日",
+    "daysLeft": "試験まで{count}日"
   },
   "examPicker": {
     "questionCount": "{count, number}問"
@@ -1683,5 +1685,25 @@
       "failed": "回答を取得できませんでした。もう一度お試しください。"
     },
     "upgrade": "プランを見る"
+  },
+  "nextStep": {
+    "title": "おすすめの次の練習",
+    "go": "始める",
+    "setTitle": "{topic}を{count}問",
+    "reviewTitle": "間違えた問題を{count}問復習",
+    "reviewReason": "復習のタイミングが来ています。",
+    "diagnosticTitle": "まず今の実力を確認",
+    "diagnosticReason": "どの分野が弱いかがわかります。",
+    "focusReason": "重点分野に合わせました。",
+    "weakReason": "最近、間違いが多い分野です。",
+    "startReason": "短い問題から始められます。",
+    "targetReason": "目標{target}に合う難しさの問題を選びます。",
+    "askDate": "試験はいつですか？",
+    "saveDate": "保存",
+    "dateUnsure": "まだ決めていない",
+    "saved": "保存しました。",
+    "daysLeft": "試験まであと{count}日です。",
+    "seePlan": "毎日の学習計画を見る",
+    "seeNext": "次のおすすめを見る"
   }
 }

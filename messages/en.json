@@ -133,7 +133,9 @@
     "choosePart": "Choose a part",
     "noAccount": "Free practice",
     "feedback": "Answer explanations",
-    "languages": "4 languages"
+    "languages": "4 languages",
+    "examDate": "Exam date",
+    "daysLeft": "{count, plural, one {# day to go} other {# days to go}}"
   },
   "examPicker": {
     "questionCount": "{count, number} questions"
@@ -1683,5 +1685,25 @@
       "failed": "Couldn't get an answer. Please try again."
     },
     "upgrade": "View plans"
+  },
+  "nextStep": {
+    "title": "Suggested next",
+    "go": "Start",
+    "setTitle": "{count} questions: {topic}",
+    "reviewTitle": "{count, plural, one {Review # mistake} other {Review # mistakes}}",
+    "reviewReason": "These are due for review.",
+    "diagnosticTitle": "Check your current level first",
+    "diagnosticReason": "You'll see which section is weakest.",
+    "focusReason": "This is the area you chose to work on.",
+    "weakReason": "You've been missing more of these lately.",
+    "startReason": "Short questions to get you started.",
+    "targetReason": "Picked to match a target of {target}.",
+    "askDate": "When is your exam?",
+    "saveDate": "Save",
+    "dateUnsure": "Not decided yet",
+    "saved": "Saved.",
+    "daysLeft": "{count, plural, one {# day until your exam.} other {# days until your exam.}}",
+    "seePlan": "See your daily plan",
+    "seeNext": "See what to practice next"
   }
 }

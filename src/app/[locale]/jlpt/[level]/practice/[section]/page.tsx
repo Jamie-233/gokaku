@@ -1,4 +1,5 @@
 import { dailySet, parseDailyLimit } from "@/practice/dailySet";
+import { parseShortSet, shortSetQuery } from "@/practice/shortSet";
 import { PRIVATE_PAGE } from "@/seo/metadata";
 import { notFound } from "next/navigation";
 import { getNow, getTranslations } from "next-intl/server";
@@ -32,8 +33,11 @@ export default async function PracticePage({
   const sections = await getTranslations({ locale, namespace: "sections" });
   const nextSection = NEXT_SECTION[section];
   const set = await loadPracticeSet({ exam: "jlpt", level, section, questionTypes: null });
-  const limit = parseDailyLimit((await searchParams).daily);
-  const questions = limit ? dailySet(set.questions, limit, (await getNow({ locale })).getTime()) : set.questions;
+  const query = await searchParams;
+  const limit = parseDailyLimit(query.daily);
+  const shortSet = limit ? null : parseShortSet(query.set);
+  const size = limit ?? shortSet;
+  const questions = size ? dailySet(set.questions, size, (await getNow({ locale })).getTime()) : set.questions;
   const exitHref = limit ? `/jlpt/${level}/plan` : `/jlpt/${level}`;
 
   return (
@@ -41,6 +45,7 @@ export default async function PracticePage({
       locale={locale}
       set={{ ...set, questions }}
       dailyLimit={limit}
+      query={limit ? `?daily=${limit}` : shortSet ? shortSetQuery() : undefined}
       section={section}
       exitHref={exitHref}
       next={limit ? undefined : { href: `/jlpt/${level}/practice/${nextSection.toLowerCase()}`, label: sections(`${nextSection}.name`) }}

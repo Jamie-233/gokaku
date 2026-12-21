@@ -133,7 +133,9 @@
     "choosePart": "选择练习部分",
     "noAccount": "免费练习",
     "feedback": "逐题解析",
-    "languages": "四语支持"
+    "languages": "四语支持",
+    "examDate": "考试日期",
+    "daysLeft": "还有 {count} 天考试"
   },
   "examPicker": {
     "questionCount": "{count, number} 道题"
@@ -1683,5 +1685,25 @@
       "failed": "没能获取回答，请重试。"
     },
     "upgrade": "查看方案"
+  },
+  "nextStep": {
+    "title": "建议你接下来练",
+    "go": "开始",
+    "setTitle": "{topic}，{count} 题",
+    "reviewTitle": "复习 {count} 道错题",
+    "reviewReason": "这些题到复习时间了。",
+    "diagnosticTitle": "先测一下现在的水平",
+    "diagnosticReason": "做完就知道哪一科比较弱。",
+    "focusReason": "这是你选的练习重点。",
+    "weakReason": "这一项最近错得比较多。",
+    "startReason": "从短题开始，容易上手。",
+    "targetReason": "选的是适合目标 {target} 的难度。",
+    "askDate": "什么时候考试？",
+    "saveDate": "保存",
+    "dateUnsure": "还没定",
+    "saved": "已保存。",
+    "daysLeft": "距离考试还有 {count} 天。",
+    "seePlan": "查看每天的学习计划",
+    "seeNext": "看看接下来练什么"
   }
 }
