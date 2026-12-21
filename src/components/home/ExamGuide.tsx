@@ -124,7 +124,7 @@ function WelcomeBack({ exam, userId, totals }: { exam: ExamId } & Pick<ExamGuide
         <Image src={EXAM_ICONS[exam]} alt="" unoptimized className="size-14 shrink-0 rounded-xl" />
         <div className="min-w-0">
           <Question text={names(exam)} />
-          <p className="text-sm text-[var(--text-secondary)]">{goal && goal !== "skip" ? <GoalSummary exam={exam} goal={goal} /> : names(`${exam}Sub`)}</p>
+          <p className="text-sm text-[var(--text-secondary)]">{goal && goal !== "skip" && (goal.target || goal.stage || goal.focus || goal.examDate) ? <GoalSummary exam={exam} goal={goal} /> : names(`${exam}Sub`)}</p>
         </div>
       </div>
       <Link
