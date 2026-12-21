@@ -86,7 +86,7 @@ describe("local study goals", () => {
     expect(parseGoal("toeic", '{"asked":false}')).toBeNull();
     expect(parseGoal("toeic", '{"asked":"yes"}')).toBeNull();
 
-    for (const badDate of ["2027-13-01", "2027-00-10", "2027-07-32", "2027/07/04", "2027-7-4", "soon", 20270704]) {
+    for (const badDate of ["2027-13-01", "2027-00-10", "2027-07-32", "2027-02-30", "2027-04-31", "2027/07/04", "2027-7-4", "soon", 20270704]) {
       expect(parseGoal("jlpt", JSON.stringify({ target: "n2", examDate: badDate }))).toBeNull();
     }
   });

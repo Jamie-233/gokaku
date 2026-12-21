@@ -169,6 +169,7 @@ describe("nextJlptStep", () => {
       expect(nextJlptStep(invalid, { goal: null, due: 0, weak: null }, false, sections)).toBeNull();
     }
     expect(nextJlptStep("n2", { goal: null, due: 0, weak: null }, true, [])).toBeNull();
+    expect(nextJlptStep("n2", { goal: null, due: 0, weak: null }, false, [])).toBeNull();
   });
 
   it("prioritizes due reviews, then focus, then weak spots, then diagnostic or starter set", () => {

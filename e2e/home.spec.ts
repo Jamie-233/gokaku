@@ -113,6 +113,21 @@ test("home exam guide still navigates to the chosen exam when localStorage is un
   expect(errors).toEqual([]);
 });
 
+test("choosing a new target keeps the focus and exam date already saved", async ({ page }) => {
+  await page.goto("/zh");
+  await page.evaluate(() =>
+    localStorage.setItem("gokaku:goal:v1:guest:toeic", JSON.stringify({ target: "700", focus: "rea", examDate: "2099-05-23", asked: true })),
+  );
+  await page.reload();
+  const guide = page.locator("#exams");
+  await guide.getByRole("button", { name: new RegExp(zh.play.exams.toeic) }).click();
+  await guide.getByRole("button", { name: zh.studyGoal.points.replace("{n}", "800"), exact: true }).click();
+  await expect(page).toHaveURL(/\/zh\/toeic$/);
+  const summary = page.locator("#goal").getByRole("status");
+  await expect(summary).toContainText("800");
+  await expect(summary).toContainText(zh.toeic.sections.REA);
+});
+
 test("English URLs drop the locale prefix", async ({ page }) => {
   await page.goto("/en/jlpt");
   await expect(page).toHaveURL(/localhost:\d+\/jlpt$/);
