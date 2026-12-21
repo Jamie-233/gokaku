@@ -6,8 +6,10 @@ import vi from "../messages/vi.json" with { type: "json" };
 test("a Japanese TOEIC learner chooses a focus and switches languages without a JLPT upsell", async ({ page }) => {
   await page.goto("/ja");
   await expect(page.locator("a[href*='/pricing'], footer a[href*='/jlpt']")).toHaveCount(0);
-  await expect(page.locator("#exams a")).toHaveCount(2);
-  await page.locator('#exams a[href="/ja/toeic"]').click();
+  const guide = page.locator("#exams");
+  await guide.getByRole("button", { name: new RegExp(ja.play.exams.toeic) }).click();
+  await guide.getByRole("button", { name: ja.home.undecided }).click();
+  await expect(page).toHaveURL(/\/ja\/toeic$/);
   const panel = page.locator("#goal");
   await panel.locator('[name="target"]').selectOption("750");
   await panel.locator("summary").click();
@@ -18,10 +20,15 @@ test("a Japanese TOEIC learner chooses a focus and switches languages without a 
   await panel.getByRole("link").click();
   await expect(page.locator("#toeic-REA")).toBeInViewport();
   await page.goto("/zh");
-  await expect(page.locator("h1")).toHaveText(zh.play.exams.toeic);
-  await expect(page.locator("main")).toContainText("750");
-  await expect(page.locator("header a[href*='/jlpt'], footer a[href*='/jlpt'], nav a[href*='/jlpt'], a[href*='/pricing']")).toHaveCount(0);
-  await page.locator('#exams a[href="/zh/jlpt"]').click();
+  await expect(guide.getByRole("heading", { level: 2 })).toHaveText(zh.play.exams.toeic);
+  await expect(guide).toContainText("750");
+  await expect(
+    page.locator("header a[href*='/jlpt'], footer a[href*='/jlpt'], body > nav a[href*='/jlpt'], header a[href*='/pricing'], footer a[href*='/pricing']"),
+  ).toHaveCount(0);
+  await guide.getByRole("button", { name: zh.home.switchExam }).click();
+  await guide.getByRole("button", { name: new RegExp(zh.play.exams.jlpt) }).click();
+  await guide.getByRole("button", { name: zh.home.undecided }).click();
+  await expect(page).toHaveURL(/\/zh\/jlpt$/);
   await expect(panel.locator('[name="target"]')).toHaveValue("");
   await panel.getByRole("button", { name: zh.studyGoal.skip }).click();
   await page.reload();
@@ -32,9 +39,70 @@ test("a Japanese TOEIC learner chooses a focus and switches languages without a 
   await panel.getByRole("button", { name: ja.studyGoal.clear }).click();
   await expect(panel.getByRole("button", { name: ja.studyGoal.title })).toBeVisible();
   await page.goto("/ja");
-  await page.getByRole("button", { name: ja.studyGoal.reset }).click();
-  await expect(page.locator("#exams a")).toHaveCount(2);
+  await guide.getByRole("button", { name: ja.home.switchExam }).click();
+  await expect(guide.getByRole("heading", { level: 2 })).toHaveText(ja.home.askExam);
   await expect(page.locator("h1")).toHaveText(ja.home.title);
+});
+
+test("completing a 10-question short set asks for study focus and exam date once and does not repeat on the next round", async ({ page }) => {
+  await page.goto("/ja");
+  await page.locator("#exams").getByRole("button", { name: new RegExp(ja.play.exams.toeic) }).click();
+  await page.locator("#exams").getByRole("button", { name: ja.studyGoal.points.replace("{n}", "700"), exact: true }).click();
+  await expect(page).toHaveURL(/\/ja\/toeic$/);
+
+  await page.locator('section[aria-labelledby="next-step-title"]').getByRole("link", { name: ja.nextStep.go }).click();
+  await expect(page).toHaveURL(/\/ja\/toeic\/practice\/part-5\?set=10&target=700$/);
+  await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuemax", "10");
+
+  for (let index = 1; index <= 10; index += 1) {
+    await expect(page.getByText(`${index}/10`, { exact: true })).toBeVisible();
+    await page.keyboard.press("1");
+    await expect(page.getByRole("status")).toBeVisible();
+    const nextLabel = index === 10 ? ja.practice.finish : ja.practice.next;
+    await expect(page.getByRole("button", { name: nextLabel, exact: true }).and(page.locator(":focus"))).toBeVisible();
+    await page.keyboard.press("Enter");
+  }
+
+  const followup = page.locator('[aria-labelledby="followup-title"]');
+  await expect(followup.locator("#followup-title")).toHaveText(ja.studyGoal.focus);
+  await followup.getByRole("button", { name: ja.toeic.sections.LIS, exact: true }).click();
+
+  await expect(followup.locator("#followup-title")).toHaveText(ja.nextStep.askDate);
+  const dateInput = followup.locator('input[name="examDate"]');
+  const minDate = await dateInput.getAttribute("min");
+  expect(minDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  const examDate = new Date(Date.parse(minDate!) + 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  await dateInput.fill(examDate);
+  await followup.getByRole("button", { name: ja.nextStep.saveDate }).click();
+
+  const savedStatus = page.getByRole("status");
+  await expect(savedStatus).toContainText(ja.nextStep.daysLeft.replace("{count}", "30"));
+  await expect(savedStatus.getByRole("link", { name: ja.nextStep.seeNext })).toHaveAttribute("href", "/ja/toeic");
+
+  await page.getByRole("button", { name: ja.results.restart }).click();
+  for (let index = 1; index <= 10; index += 1) {
+    await expect(page.getByText(`${index}/10`, { exact: true })).toBeVisible();
+    await page.keyboard.press("1");
+    await expect(page.getByRole("status")).toBeVisible();
+    const nextLabel = index === 10 ? ja.practice.finish : ja.practice.next;
+    await expect(page.getByRole("button", { name: nextLabel, exact: true }).and(page.locator(":focus"))).toBeVisible();
+    await page.keyboard.press("Enter");
+  }
+
+  await expect(page.getByRole("button", { name: ja.results.restart })).toBeVisible();
+  await expect(page.locator("#followup-title")).toHaveCount(0);
+  await expect(page.getByText(ja.nextStep.seeNext)).toHaveCount(0);
+
+  await page.goto("/ja/toeic");
+  const updatedNext = page.locator('section[aria-labelledby="next-step-title"]');
+  await expect(updatedNext.locator("#next-step-title")).toHaveText(
+    ja.nextStep.setTitle.replace("{topic}", ja.toeic.parts["2"].name).replace("{count}", "10"),
+  );
+  await expect(updatedNext).toContainText(ja.nextStep.focusReason);
+  await expect(updatedNext.getByRole("link", { name: ja.nextStep.go })).toHaveAttribute(
+    "href",
+    "/ja/toeic/practice/part-2?set=10&target=700&round=2",
+  );
 });
 
 test("a JLPT learner returns to the right position, then prioritizes a new goal", async ({ page }) => {

@@ -5,7 +5,9 @@
   },
   "examNavigation": {
     "choose": "Choose exam",
-    "switch": "Switch exam"
+    "switch": "Switch exam",
+    "features": "Features",
+    "faq": "FAQ"
   },
   "nav": {
     "main": "Main",
@@ -35,16 +37,57 @@
     }
   },
   "home": {
-    "title": "What are you studying for?",
-    "description": "Choose an exam to try a question for free. No account needed.",
-    "examsLabel": "Exams",
-    "chooseExam": "Choose your exam",
-    "continueBadge": "Continue",
-    "switchExam": "Switch exam",
     "levelsTitle": "JLPT · Choose your level",
     "toeicTitle": "TOEIC L&R · Practice by Part",
     "toeicMock": "Mock test",
-    "toeicMockDetail": "200 questions · 120 min"
+    "toeicMockDetail": "200 questions · 120 min",
+    "title": "Study for your exam,\nall in one place.",
+    "description": "gokaku is an exam prep site. Practice questions, mock tests and mistake review work on your phone and your computer.",
+    "askExam": "Which exam are you preparing for?",
+    "undecided": "Not sure yet",
+    "soon": "Coming soon",
+    "asideJlpt": "Learning Japanese? See JLPT N5–N1",
+    "switchExam": "Choose another exam",
+    "loopTitle": "Questions you miss come back\njust as you start to forget.",
+    "loopBody": "A question you get wrong returns after 4 hours, 1 day, 3 days and 7 days. Our mascot Wasure eats the words you forget, so the more you remember, the thinner he gets.",
+    "stages": {
+      "h4": "4 hours",
+      "d1": "1 day",
+      "d3": "3 days",
+      "d7": "7 days"
+    },
+    "stageNotes": {
+      "h4": "A first check the same day",
+      "d1": "Again after a night's sleep",
+      "d3": "When it starts to fade",
+      "d7": "Four right answers and it's done"
+    },
+    "featuresTitle": "What you can do here",
+    "explainTitle": "Explanations in four languages",
+    "explainBody": "English, Japanese, Chinese and Vietnamese. Switch the site language and the explanations follow.",
+    "mockTitle": "Mock tests with the real length and timing",
+    "mockBody": "TOEIC has 200 questions in 120 minutes.",
+    "mockBodyAll": "TOEIC has 200 questions in 120 minutes. JLPT is timed section by section for each level.",
+    "unitQuestions": "questions",
+    "unitMinutes": "min",
+    "focusTitle": "Practice only what you need",
+    "focusBody": "Pick any part from Part 1 to Part 7.",
+    "focusBodyAll": "Choose TOEIC questions by part, or JLPT questions by level and section.",
+    "priceTitle": "TOEIC is currently free",
+    "priceTitleAll": "What you can use for free",
+    "jlptFree": "Every practice question with its explanation\nMistake review\nMock test 1 for each level, in study mode",
+    "jlptPass": "The JLPT pass adds mock tests 2 and 3, unlimited exam mode and analysis by question type.",
+    "seePricing": "See pricing",
+    "toeicFree": "All current practice questions with explanations\nMistake review\nMock test 1",
+    "faqAccountQ": "Do I need an account?",
+    "faqAccountA": "No. You can use practice questions, explanations and mistake review without one, and your progress stays in this browser. Sign in to continue on another device.",
+    "faqScoreQ": "Are mock test scores official?",
+    "faqScoreA": "No. TOEIC mock tests show the percentage you got right.",
+    "faqScoreAll": "No. JLPT shows an estimate based on your accuracy, and TOEIC shows the percentage you got right.",
+    "faqManyQ": "Can I prepare for more than one exam?",
+    "faqManyA": "Yes. Progress, mistakes and stats are kept separately for each exam.",
+    "closingTitle": "The day you pass,\nWasure starves.",
+    "closingCta": "Choose your exam"
   },
   "studyGoal": {
     "part": "Part {n}",
@@ -81,19 +124,10 @@
     "storageError": "Couldn’t save in this browser. You can still practise below.",
     "empty": "Choose at least one option or skip this step.",
     "resume": "Resume at question {position} of {total}",
-    "pick": "Choose an exam",
-    "browse": "Compare exams",
-    "reset": "Clear current selection",
-    "jlpt": "Practise Japanese vocabulary, grammar, reading and listening from N5 to N1.",
-    "toeic": "Practise workplace English with listening and reading questions from Parts 1–7.",
     "chooseLevel": "Choose a level to practise",
     "choosePart": "Choose a part",
-    "noAccount": "Free practice",
-    "feedback": "Answer explanations",
-    "languages": "4 languages"
-  },
-  "examPicker": {
-    "questionCount": "{count, number} questions"
+    "examDate": "Exam date",
+    "daysLeft": "{count, plural, one {# day to go} other {# days to go}}"
   },
   "stages": {
     "beginner": "Beginner",
@@ -1640,5 +1674,25 @@
       "failed": "Couldn't get an answer. Please try again."
     },
     "upgrade": "View plans"
+  },
+  "nextStep": {
+    "title": "Suggested next",
+    "go": "Start",
+    "setTitle": "{count} questions: {topic}",
+    "reviewTitle": "{count, plural, one {Review # mistake} other {Review # mistakes}}",
+    "reviewReason": "These are due for review.",
+    "diagnosticTitle": "Check your current level first",
+    "diagnosticReason": "You'll see which section is weakest.",
+    "focusReason": "This is the area you chose to work on.",
+    "weakReason": "You've been missing more of these lately.",
+    "startReason": "Short questions to get you started.",
+    "targetReason": "Picked to match a target of {target}.",
+    "askDate": "When is your exam?",
+    "saveDate": "Save",
+    "dateUnsure": "Not decided yet",
+    "saved": "Saved.",
+    "daysLeft": "{count, plural, one {# day until your exam.} other {# days until your exam.}}",
+    "seePlan": "See your daily plan",
+    "seeNext": "See what to practice next"
   }
 }

@@ -11,6 +11,9 @@ import { LEVELS, SECTIONS, parseLevel, type Level, type Section } from "@/domain
 import { OMIKUJI_SIZE, pickDaily } from "@/practice/play";
 import { jstDay } from "@/practice/progress";
 import { lowerAdjacentLevel, mixPracticeQuestions, upperAdjacentLevel, type PracticeMixConfig } from "@/practice/mixMode";
+import { targetTags, type TargetCounts } from "@/practice/shortSet";
+import { GOAL_OPTIONS } from "@/practice/studyGoal";
+import { toeicPartOfQuestionType } from "@/domain/toeic";
 import { createServiceClient } from "./admin";
 import { getSignedInUser, hasAccess } from "./access";
 import { recordAttempt } from "./attempts";
@@ -194,11 +197,37 @@ export const countQuestionTypes = cache(async (exam: ExamId, level: string): Pro
   return counts;
 });
 
+export const countToeicTargets = cache(async (): Promise<TargetCounts> => {
+  let rows: { question_type: string; tags: string[] }[] | null = null;
+  const service = createServiceClient();
+  if (service && (await hasDatabaseQuestions())) {
+    const { data, error } = await service.from("questions").select("question_type, tags").eq("exam", "toeic").eq("is_active", true).eq("is_free", true);
+    rows = error || !data ? [] : (data as { question_type: string; tags: string[] }[]);
+  } else {
+    const content = await loadSampleContent();
+    rows = content.questions
+      .filter((question) => question.exam === "toeic" && question.isActive && question.isFree)
+      .map((question) => ({ question_type: question.questionType, tags: question.tags }));
+  }
+  const counts: TargetCounts = {};
+  for (const target of GOAL_OPTIONS.toeic.targets) {
+    const wanted = targetTags(target);
+    const parts: NonNullable<TargetCounts[typeof target]> = {};
+    for (const row of rows) {
+      const part = toeicPartOfQuestionType(row.question_type);
+      if (part && wanted.some((tag) => row.tags.includes(tag))) parts[part] = (parts[part] ?? 0) + 1;
+    }
+    counts[target] = parts;
+  }
+  return counts;
+});
+
 export type PracticeScope = {
   exam: ExamId;
   level: string;
   section: string;
   questionTypes: readonly string[] | null;
+  tags?: readonly string[];
 };
 
 function adjacentLevels(scope: PracticeScope, mixConfig: PracticeMixConfig): { lower: Level | null; upper: Level | null } {
@@ -211,7 +240,7 @@ function adjacentLevels(scope: PracticeScope, mixConfig: PracticeMixConfig): { l
 }
 
 export async function loadPracticeSet(scope: PracticeScope): Promise<PracticeSet> {
-  const { exam, level, section, questionTypes } = scope;
+  const { exam, level, section, questionTypes, tags } = scope;
   const [user, mixConfig] = await Promise.all([getSignedInUser(), loadPracticeMixConfig()]);
   const { lower: lowerLevel, upper: upperLevel } = adjacentLevels(scope, mixConfig);
   const [unlocked, lowerUnlocked, upperUnlocked] = await Promise.all([
@@ -232,7 +261,8 @@ export async function loadPracticeSet(scope: PracticeScope): Promise<PracticeSet
       .in("level", queryLevels)
       .eq("section", section)
       .eq("is_active", true);
-    const { data, error } = await (questionTypes === null ? query : query.in("question_type", [...questionTypes])).order("id", {
+    const typed = questionTypes === null ? query : query.in("question_type", [...questionTypes]);
+    const { data, error } = await (tags ? typed.overlaps("tags", [...tags]) : typed).order("id", {
       ascending: true,
     });
 
@@ -260,7 +290,8 @@ export async function loadPracticeSet(scope: PracticeScope): Promise<PracticeSet
     question.exam === exam &&
     question.level === candidateLevel &&
     question.section === section &&
-    typeMatches(question.questionType);
+    typeMatches(question.questionType) &&
+    (!tags || tags.some((tag) => question.tags.includes(tag)));
   const byId = (a: Question, b: Question) => a.id.localeCompare(b.id);
   const candidates = content.questions.filter((question) => inScope(question, level)).sort(byId);
   const openPrimary = candidates.filter((question) => question.isFree || unlocked);

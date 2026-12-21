@@ -15,6 +15,7 @@ type PracticeSetViewProps = {
   section: string;
   exitHref: string;
   dailyLimit?: number | null;
+  query?: string;
   next?: { href: string; label: string };
   readingAudio: boolean;
   aiFollowup?: boolean;
@@ -27,6 +28,7 @@ export async function PracticeSetView({
   exitHref,
   next,
   dailyLimit,
+  query,
   readingAudio,
   aiFollowup = false,
 }: PracticeSetViewProps) {
@@ -76,7 +78,7 @@ export async function PracticeSetView({
     );
     return (
       <>
-        <ClearEmptyPractice userId={userId} dailyLimit={dailyLimit} />
+        <ClearEmptyPractice userId={userId} query={query} />
         {empty}
       </>
     );
@@ -110,7 +112,7 @@ export async function PracticeSetView({
         </p>
       )}
       <PracticeSession
-        dailyLimit={dailyLimit}
+        query={query}
         questions={questions}
         resumeUserId={userId}
         exitHref={exitHref}

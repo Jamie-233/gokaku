@@ -16,6 +16,14 @@ const GLOBAL_REVENUE_ORDER: readonly ExamId[] = ["jlpt", "toeic", "itpassport", 
 
 const PREVIEW_PAGES: Partial<Record<ExamId, string>> = { toeic: "/toeic" };
 
+export type HomeExams = { choices: { exam: ExamId; live: boolean }[]; aside: ExamId | null };
+
+export function homeExams(locale: string, statuses: ExamStatuses = CURRENT_STATUSES): HomeExams {
+  const aside = locale === "ja" && statuses.jlpt === "live" ? "jlpt" : null;
+  const choices = examPickerEntries(locale, {}, statuses).flatMap(({ exam, kind }) => (exam === aside ? [] : [{ exam, live: kind === "live" }]));
+  return { choices, aside };
+}
+
 export function examPickerEntries(
   locale: string,
   questionCounts: Partial<Record<ExamId, number>>,

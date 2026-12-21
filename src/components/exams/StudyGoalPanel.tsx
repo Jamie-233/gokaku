@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { useState, useSyncExternalStore } from "react";
 import type { ExamId } from "@/domain/exams";
 import { Link } from "@/i18n/navigation";
+import { daysUntil } from "@/practice/plan";
+import { useNow } from "@/practice/useLearner";
 import { GOAL_OPTIONS, goalDestination, goalKey, parseGoal, type GoalExam, type LevelTotals, type StudyGoal } from "@/practice/studyGoal";
 
 const EVENT = "gokaku:goal-change";
@@ -16,6 +18,24 @@ function subscribe(notify: () => void) {
     window.removeEventListener(EVENT, notify);
     window.removeEventListener("storage", notify);
   };
+}
+
+export function storeGoal(exam: ExamId, userId: string | null, value: string): boolean {
+  try {
+    localStorage.setItem(goalKey(exam, userId), value);
+    window.dispatchEvent(new Event(EVENT));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function readGoal(exam: ExamId, userId: string | null) {
+  try {
+    return parseGoal(exam, localStorage.getItem(goalKey(exam, userId)));
+  } catch {
+    return null;
+  }
 }
 
 export function useStudyGoal(exam: ExamId, userId: string | null) {
@@ -33,9 +53,12 @@ export function useStudyGoal(exam: ExamId, userId: string | null) {
 export function GoalSummary({ exam, goal }: { exam: ExamId; goal: StudyGoal }) {
   const t = useTranslations("studyGoal");
   const sections = useTranslations("toeic.sections");
+  const now = useNow();
+  const daysLeft = goal.examDate && now !== null ? daysUntil(goal.examDate, now) : null;
   return <span>{[
     goal.target && t("targetValue", { target: exam === "jlpt" ? goal.target.toUpperCase() : t("points", { n: goal.target }) }),
     goal.stage && t(goal.stage),
+    daysLeft !== null && daysLeft >= 0 && t("daysLeft", { count: daysLeft }),
     goal.focus && (exam === "toeic" ? sections(goal.focus === "lis" ? "LIS" : "REA") : t(goal.focus)),
   ].filter(Boolean).join(" · ")}</span>;
 }
@@ -45,26 +68,18 @@ export function StudyGoalPanel({ exam, userId, totals }: { exam: GoalExam; userI
   const sections = useTranslations("toeic.sections");
   const [dismissed, setDismissed] = useState(false);
   const current = useStudyGoal(exam, userId) ?? (dismissed ? "skip" : null);
-  const goal = current === "skip" ? null : current;
+  const goal = current && current !== "skip" && (current.target || current.stage || current.focus || current.examDate) ? current : null;
   const options = GOAL_OPTIONS[exam];
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<"storageError" | "empty" | null>(null);
   const inputClass = "mt-1 block min-h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-input)] px-2 text-base font-medium";
   function store(value: string) {
-    try {
-      localStorage.setItem(goalKey(exam, userId), value);
-      window.dispatchEvent(new Event(EVENT));
-      setError(null);
-      setEditing(false);
-    } catch {
-      if (value === "skip" && !goal) {
-        setDismissed(true);
-        setEditing(false);
-        setError(null);
-      } else {
-        setError("storageError");
-      }
-    }
+    const saved = storeGoal(exam, userId, value);
+    const skipping = value === "skip" && !goal;
+    if (!saved && !skipping) return setError("storageError");
+    if (!saved) setDismissed(true);
+    setError(null);
+    setEditing(false);
   }
   const href = goalDestination(exam, goal, totals);
   return (
@@ -93,7 +108,7 @@ export function StudyGoalPanel({ exam, userId, totals }: { exam: GoalExam; userI
         <form className="card flex flex-col gap-3 p-4 sm:p-5" onSubmit={event => {
           event.preventDefault();
           const form = new FormData(event.currentTarget);
-          const value = parseGoal(exam, JSON.stringify(Object.fromEntries(form)));
+          const value = parseGoal(exam, JSON.stringify({ ...Object.fromEntries(form), ...(current !== "skip" && current?.asked && { asked: true }) }));
           if (!value) return setError("empty");
           store(JSON.stringify(value));
         }}>
@@ -126,6 +141,9 @@ export function StudyGoalPanel({ exam, userId, totals }: { exam: GoalExam; userI
                     <option value="">{t("unsure")}</option>
                     {options.focus.map(value => <option key={value} value={value}>{exam === "toeic" ? sections(value === "lis" ? "LIS" : "REA") : t(value)}</option>)}
                   </select>
+                </label>
+                <label className="min-w-0 text-sm font-semibold">{t("examDate")}
+                  <input type="date" name="examDate" defaultValue={goal?.examDate ?? ""} className={inputClass} />
                 </label>
               </div>
             </details>

@@ -1,3 +1,4 @@
+import { NextStepCard } from "@/components/exams/NextStepCard";
 import { StudyGoalPanel } from "@/components/exams/StudyGoalPanel";
 import { getSignedInUser } from "@/server/access";
 import type { Metadata } from "next";
@@ -14,7 +15,7 @@ import { resolveLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
 import { PRIVATE_PAGE, pageMetadata } from "@/seo/metadata";
 import { listMocks, type MockSummary } from "@/server/mockContent";
-import { countQuestionTypes } from "@/server/practiceContent";
+import { countQuestionTypes, countToeicTargets } from "@/server/practiceContent";
 
 const TOEIC = EXAMS.toeic;
 
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/toeic">)
 
 export default async function ToeicPage({ params }: PageProps<"/[locale]/toeic">) {
   const locale = await resolveLocale(params);
-  const [t, levelT, homeT, counts, mocks, goalT, user] = await Promise.all([
+  const [t, levelT, homeT, counts, mocks, goalT, user, targetCounts] = await Promise.all([
     getTranslations({ locale, namespace: "toeic" }),
     getTranslations({ locale, namespace: "level" }),
     getTranslations({ locale, namespace: "home" }),
@@ -35,6 +36,7 @@ export default async function ToeicPage({ params }: PageProps<"/[locale]/toeic">
     listMocks({ exam: "toeic", level: "all" }),
     getTranslations({ locale, namespace: "studyGoal" }),
     getSignedInUser(),
+    countToeicTargets(),
   ]);
   const groups = (["LIS", "REA"] as const).map((section) => ({
     section,
@@ -73,6 +75,7 @@ export default async function ToeicPage({ params }: PageProps<"/[locale]/toeic">
         )
       )}
 
+      {TOEIC.status === "live" && <NextStepCard exam="toeic" counts={targetCounts} userId={user?.id ?? null} />}
       {TOEIC.status === "live" && <StudyGoalPanel exam="toeic" userId={user?.id ?? null} />}
       <nav aria-label={goalT("choosePart")} className="flex flex-wrap gap-2">
         {groups.map(group => (

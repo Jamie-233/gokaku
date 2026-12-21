@@ -1,3 +1,5 @@
+import { NextStepCard } from "@/components/exams/NextStepCard";
+import { getSignedInUser } from "@/server/access";
 import { JsonLd } from "@/seo/JsonLd";
 import { pageMetadata } from "@/seo/metadata";
 import { levelFaq } from "@/seo/jlptFaq";
@@ -70,11 +72,12 @@ export default async function LevelPage({
 
   const faq = await getTranslations({ locale, namespace: "faq" });
 
-  const [counts, mocks, studyCounts, faqItems] = await Promise.all([
+  const [counts, mocks, studyCounts, faqItems, user] = await Promise.all([
     countQuestions(level),
     listMocks({ exam: "jlpt", level }),
     countStudyItems(level),
     levelFaq(locale, level),
+    getSignedInUser(),
   ]);
   const seo = await getTranslations({ locale, namespace: "seo.level" });
   const name = level.toUpperCase();
@@ -114,6 +117,8 @@ export default async function LevelPage({
           </p>
         </div>
       </header>
+
+      <NextStepCard exam="jlpt" level={level} sections={SECTIONS.filter((section) => counts[section] > 0)} userId={user?.id ?? null} />
 
       <section aria-labelledby="practice-title" className="flex flex-col gap-4">
         <h2 id="practice-title" className="text-lg font-bold tracking-tight">

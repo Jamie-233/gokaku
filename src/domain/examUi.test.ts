@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { examPickerEntries, type ExamStatuses } from "./examUi";
+import { examPickerEntries, homeExams, type ExamStatuses } from "./examUi";
 
 const JLPT_ONLY: ExamStatuses = { jlpt: "live", toeic: "coming_soon", itpassport: "coming_soon", eiken: "coming_soon" };
 const JLPT_AND_TOEIC: ExamStatuses = { ...JLPT_ONLY, toeic: "live" };
@@ -43,5 +43,54 @@ describe("examPickerEntries cards", () => {
   it("links TOEIC as a live exam once it launches", () => {
     const entries = examPickerEntries("ja", { toeic: 54 }, JLPT_AND_TOEIC);
     expect(entries[0]).toEqual({ exam: "toeic", kind: "live", href: "/toeic", questionCount: null });
+  });
+});
+
+describe("homeExams", () => {
+  it("leads with TOEIC on Japanese home, marks IT Passport and Eiken not live, and moves live JLPT to aside", () => {
+    expect(homeExams("ja", JLPT_AND_TOEIC)).toEqual({
+      choices: [
+        { exam: "toeic", live: true },
+        { exam: "itpassport", live: false },
+        { exam: "eiken", live: false },
+      ],
+      aside: "jlpt",
+    });
+  });
+
+  it("treats preview exams as not live in homeExams and omits aside when JLPT is not live", () => {
+    expect(homeExams("ja", JLPT_ONLY)).toEqual({
+      choices: [
+        { exam: "toeic", live: false },
+        { exam: "itpassport", live: false },
+        { exam: "eiken", live: false },
+      ],
+      aside: "jlpt",
+    });
+
+    const noLiveJlpt: ExamStatuses = { jlpt: "coming_soon", toeic: "live", itpassport: "coming_soon", eiken: "coming_soon" };
+    expect(homeExams("ja", noLiveJlpt)).toEqual({
+      choices: [
+        { exam: "toeic", live: true },
+        { exam: "itpassport", live: false },
+        { exam: "eiken", live: false },
+        { exam: "jlpt", live: false },
+      ],
+      aside: null,
+    });
+  });
+
+  it("keeps JLPT and TOEIC side by side as live choices without aside for non-Japanese locales", () => {
+    for (const locale of ["en", "zh", "vi"]) {
+      expect(homeExams(locale, JLPT_AND_TOEIC)).toEqual({
+        choices: [
+          { exam: "jlpt", live: true },
+          { exam: "toeic", live: true },
+          { exam: "itpassport", live: false },
+          { exam: "eiken", live: false },
+        ],
+        aside: null,
+      });
+    }
   });
 });

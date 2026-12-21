@@ -5,7 +5,9 @@
   },
   "examNavigation": {
     "choose": "試験を選ぶ",
-    "switch": "試験を変更"
+    "switch": "試験を変更",
+    "features": "できること",
+    "faq": "よくある質問"
   },
   "nav": {
     "main": "メインナビゲーション",
@@ -35,16 +37,57 @@
     }
   },
   "home": {
-    "title": "どの試験を受けますか？",
-    "description": "試験を選んで、無料で練習できます。登録は不要です。",
-    "examsLabel": "試験",
-    "chooseExam": "受験する資格を選ぶ",
-    "continueBadge": "続きから",
-    "switchExam": "資格を切り替え",
     "levelsTitle": "JLPT · レベルを選ぶ",
     "toeicTitle": "TOEIC L&R · Part 別に練習",
     "toeicMock": "模擬試験",
-    "toeicMockDetail": "200 問 · 120 分"
+    "toeicMockDetail": "200 問 · 120 分",
+    "title": "合格までの勉強を、\nひとつの場所で。",
+    "description": "gokakuは試験対策のためのサイトです。練習問題、模擬試験、間違えた問題の復習を、スマホでもパソコンでも続けられます。",
+    "askExam": "どの試験に向けて勉強していますか？",
+    "undecided": "まだ決めていない",
+    "soon": "準備中",
+    "asideJlpt": "日本語を学んでいる方はこちら（JLPT N5〜N1）",
+    "switchExam": "別の試験を選ぶ",
+    "loopTitle": "間違えた問題は、\n忘れたころにまた出ます。",
+    "loopBody": "間違えた問題を4時間後、1日後、3日後、7日後にもう一度出題します。忘れた単語が大好物の「ワスレ」は、あなたが覚えるほどやせていきます。",
+    "stages": {
+      "h4": "4時間後",
+      "d1": "1日後",
+      "d3": "3日後",
+      "d7": "7日後"
+    },
+    "stageNotes": {
+      "h4": "まずその日のうちに",
+      "d1": "一晩おいてもう一度",
+      "d3": "忘れかけたころに",
+      "d7": "4回正解で復習は完了"
+    },
+    "featuresTitle": "試験対策に必要なこと",
+    "explainTitle": "解説は4つの言語で読めます",
+    "explainBody": "日本語、英語、中国語、ベトナム語に対応しています。表示言語を切り替えると、解説の言語も変わります。",
+    "mockTitle": "模擬試験は本番と同じ問題数と時間で",
+    "mockBody": "TOEICは200問、120分。実戦モードでは音声が一度しか流れず、時間になると自動で提出されます。",
+    "mockBodyAll": "TOEICは200問、120分。JLPTはレベルごとの科目と時間に合わせて計ります。",
+    "unitQuestions": "問",
+    "unitMinutes": "分",
+    "focusTitle": "苦手なところだけ練習できます",
+    "focusBody": "Part 1からPart 7まで、練習したいPartを選べます。",
+    "focusBodyAll": "TOEICはPart別、JLPTはレベルと分野別に練習できます。",
+    "priceTitle": "TOEICは、いま全部無料です。",
+    "priceTitleAll": "無料で使える範囲",
+    "jlptFree": "すべての練習問題と解説\n間違い帳での復習\n各レベルの模擬試験 第1回（学習モード）",
+    "jlptPass": "JLPTパスを購入すると、模擬試験の第2回・第3回、回数無制限の実戦モード、問題形式別の分析が使えます。",
+    "seePricing": "料金を見る",
+    "toeicFree": "すべての練習問題と解説\n間違い帳での復習\n模擬試験 第1回",
+    "faqAccountQ": "会員登録は必要ですか？",
+    "faqAccountA": "登録しなくても、練習問題、解説、間違い帳を使えます。記録はお使いのブラウザに保存されます。ログインすると、ほかの端末でも続きから学習できます。",
+    "faqScoreQ": "模擬試験の点数は公式スコアですか？",
+    "faqScoreA": "いいえ。TOEICの模擬試験は正答率を表示します。公式スコアの予測ではありません。",
+    "faqScoreAll": "いいえ。JLPTは正答率をもとにした推定点、TOEICは正答率を表示します。",
+    "faqManyQ": "複数の試験を並行して勉強できますか？",
+    "faqManyA": "できます。進み具合、間違えた問題、学習統計は試験ごとに分かれています。",
+    "closingTitle": "あなたが合格した日、\nワスレはぺちゃんこです。",
+    "closingCta": "試験を選んで始める"
   },
   "studyGoal": {
     "part": "Part {n}",
@@ -81,19 +124,10 @@
     "storageError": "保存できませんでした。下の練習はそのまま利用できます。",
     "empty": "一つ以上選ぶか、スキップしてください。",
     "resume": "全{total}問中、第{position}問から再開",
-    "pick": "試験を選ぶ",
-    "browse": "試験内容を見比べる",
-    "reset": "試験の選択を解除",
-    "jlpt": "N5からN1まで、文字・語彙、文法、読解、聴解をレベル別に練習できます。",
-    "toeic": "仕事で使う英語を、リスニングとリーディングのPart 1〜7で練習できます。",
     "chooseLevel": "練習するレベルを選ぶ",
     "choosePart": "パートを選ぶ",
-    "noAccount": "無料で練習",
-    "feedback": "解説付き",
-    "languages": "4言語対応"
-  },
-  "examPicker": {
-    "questionCount": "{count, number}問"
+    "examDate": "試験日",
+    "daysLeft": "試験まで{count}日"
   },
   "stages": {
     "beginner": "初級",
@@ -1640,5 +1674,25 @@
       "failed": "回答を取得できませんでした。もう一度お試しください。"
     },
     "upgrade": "プランを見る"
+  },
+  "nextStep": {
+    "title": "おすすめの次の練習",
+    "go": "始める",
+    "setTitle": "{topic}を{count}問",
+    "reviewTitle": "間違えた問題を{count}問復習",
+    "reviewReason": "復習のタイミングが来ています。",
+    "diagnosticTitle": "まず今の実力を確認",
+    "diagnosticReason": "どの分野が弱いかがわかります。",
+    "focusReason": "重点分野に合わせました。",
+    "weakReason": "最近、間違いが多い分野です。",
+    "startReason": "短い問題から始められます。",
+    "targetReason": "目標{target}に合う難しさの問題を選びます。",
+    "askDate": "試験はいつですか？",
+    "saveDate": "保存",
+    "dateUnsure": "まだ決めていない",
+    "saved": "保存しました。",
+    "daysLeft": "試験まであと{count}日です。",
+    "seePlan": "毎日の学習計画を見る",
+    "seeNext": "次のおすすめを見る"
   }
 }
