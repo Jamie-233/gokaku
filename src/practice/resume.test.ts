@@ -194,16 +194,69 @@ describe("practice position", () => {
       }
       expect(readPracticeResume("toeic")?.href).toBe(toeicTargeted.href);
 
+      const jlptRound: PracticeScope = { ...scope, href: "/jlpt/n2/practice/lis?set=10&round=2" };
+      const toeicRound: PracticeScope = { exam: "toeic", href: "/toeic/practice/part-5?set=10&target=700&round=20", userId: null };
+      savePracticeResume(jlptRound, { ...bookmark, index: 0 });
+      savePracticeResume(toeicRound, { ...toeicBookmark, index: 0 });
+      expect(readPracticeResume("jlpt")?.href).toBe(jlptRound.href);
+      expect(readPracticeResume("toeic")?.href).toBe(toeicRound.href);
+
       vi.setSystemTime(new Date("2026-12-21T15:00:00Z"));
       expect(readPracticeResume("jlpt")).toBeNull();
       expect(restorePractice(jlptShort, questions)).toBeNull();
+      expect(restorePractice(jlptRound, questions)).toBeNull();
       expect(readPracticeResume("toeic")).toBeNull();
       expect(restorePractice(toeicShort, toeicQuestions)).toBeNull();
       expect(restorePractice(toeicTargeted, toeicQuestions)).toBeNull();
+      expect(restorePractice(toeicRound, toeicQuestions)).toBeNull();
       expect(restorePractice(scope, questions)?.index).toBe(1);
       expect(restorePractice(toeicFull, toeicQuestions)?.index).toBe(1);
     } finally {
       vi.useRealTimers();
+    }
+  });
+
+  it("rejects short-set bookmarks with an invalid round parameter", () => {
+    const toeicQuestions = [
+      { id: "TOEIC-REA-0001", questionType: "toeic_incomplete_sentences" },
+      { id: "TOEIC-REA-0002", questionType: "toeic_incomplete_sentences" },
+    ];
+    const toeicBookmark = {
+      ids: ["TOEIC-REA-0001", "TOEIC-REA-0002"],
+      index: 0,
+      activeType: "all",
+      shuffled: false,
+      flags: [],
+    };
+
+    for (const badJlpt of [
+      "?set=10&round=0",
+      "?set=10&round=01",
+      "?set=10&round=21",
+      "?set=10&round=-1",
+      "?set=10&round=abc",
+      "?daily=11&round=1",
+      "?round=1",
+    ]) {
+      const candidate: PracticeScope = { ...scope, href: scope.href + badJlpt };
+      savePracticeResume(candidate, bookmark);
+      expect(readPracticeResume("jlpt")).toBeNull();
+      expect(restorePractice(candidate, questions)).toBeNull();
+    }
+
+    for (const badToeic of [
+      "?set=10&round=0",
+      "?set=10&round=01",
+      "?set=10&round=21",
+      "?set=10&target=700&round=0",
+      "?set=10&target=700&round=21",
+      "?set=10&round=1&target=700",
+      "?round=1",
+    ]) {
+      const candidate: PracticeScope = { exam: "toeic", href: "/toeic/practice/part-5" + badToeic, userId: null };
+      savePracticeResume(candidate, toeicBookmark);
+      expect(readPracticeResume("toeic")).toBeNull();
+      expect(restorePractice(candidate, toeicQuestions)).toBeNull();
     }
   });
 

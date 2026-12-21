@@ -99,6 +99,10 @@ test("completing a 10-question short set asks for study focus and exam date once
     ja.nextStep.setTitle.replace("{topic}", ja.toeic.parts["2"].name).replace("{count}", "10"),
   );
   await expect(updatedNext).toContainText(ja.nextStep.focusReason);
+  await expect(updatedNext.getByRole("link", { name: ja.nextStep.go })).toHaveAttribute(
+    "href",
+    "/ja/toeic/practice/part-2?set=10&target=700&round=2",
+  );
 });
 
 test("a JLPT learner returns to the right position, then prioritizes a new goal", async ({ page }) => {

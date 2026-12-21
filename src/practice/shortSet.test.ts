@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
+  MAX_ROUND,
   nextJlptStep,
   nextToeicStep,
+  parseRound,
   parseShortSet,
   parseToeicTarget,
+  roundOf,
   SHORT_SET_SIZE,
-  shortSetHref,
+  shortSetQuery,
   targetTags,
   type TargetCounts,
 } from "./shortSet";
@@ -16,7 +19,7 @@ const lisWeak: LocalWeakSpot = { exam: "toeic", level: "all", section: "LIS", mi
 const reaWeak: LocalWeakSpot = { exam: "toeic", level: "all", section: "REA", misses: 4 };
 const jlptWeak: LocalWeakSpot = { exam: "jlpt", level: "n2", section: "REA", misses: 3 };
 
-describe("short set parameters and target tags", () => {
+describe("short set parameters, rounds and target tags", () => {
   it("accepts only the configured short set size and valid TOEIC targets", () => {
     expect(parseShortSet("10")).toBe(SHORT_SET_SIZE);
     for (const invalid of [null, undefined, "", "0", "5", "9", "11", "100", 10, ["10"]]) {
@@ -31,7 +34,27 @@ describe("short set parameters and target tags", () => {
     }
   });
 
-  it("maps TOEIC score goals to difficulty tags and formats query links", () => {
+  it("parses valid round query strings 1 through 20 and falls back to 0 otherwise", () => {
+    expect(parseRound("1")).toBe(1);
+    expect(parseRound("10")).toBe(10);
+    expect(parseRound("19")).toBe(19);
+    expect(parseRound("20")).toBe(20);
+    for (const invalid of [undefined, null, "", "0", "01", "21", "99", "-1", "1.5", 1, ["1"]]) {
+      expect(parseRound(invalid)).toBe(0);
+    }
+  });
+
+  it("advances roundOf every 10 answers today and caps at MAX_ROUND", () => {
+    expect(roundOf(0)).toBe(0);
+    expect(roundOf(9)).toBe(0);
+    expect(roundOf(10)).toBe(1);
+    expect(roundOf(19)).toBe(1);
+    expect(roundOf(20)).toBe(2);
+    expect(roundOf(200)).toBe(MAX_ROUND);
+    expect(roundOf(350)).toBe(MAX_ROUND);
+  });
+
+  it("maps TOEIC score goals to difficulty tags and formats query strings", () => {
     expect(targetTags("500")).toEqual(["target:600"]);
     expect(targetTags("600")).toEqual(["target:600"]);
     expect(targetTags("700")).toEqual(["target:730"]);
@@ -39,8 +62,10 @@ describe("short set parameters and target tags", () => {
     for (const high of ["800", "850", "900", "950", "990"] as const) {
       expect(targetTags(high)).toEqual(["target:730", "target:860"]);
     }
-    expect(shortSetHref("/toeic/practice/part-5")).toBe("/toeic/practice/part-5?set=10");
-    expect(shortSetHref("/toeic/practice/part-5", "700")).toBe("/toeic/practice/part-5?set=10&target=700");
+    expect(shortSetQuery()).toBe("?set=10");
+    expect(shortSetQuery("700")).toBe("?set=10&target=700");
+    expect(shortSetQuery("700", 1)).toBe("?set=10&target=700&round=1");
+    expect(shortSetQuery(null, 3)).toBe("?set=10&round=3");
   });
 });
 
@@ -52,13 +77,13 @@ describe("nextToeicStep", () => {
 
   it("prioritizes due reviews over focus, weak spots and target score", () => {
     const goal = parseGoal("toeic", '{"target":"700","focus":"rea"}');
-    expect(nextToeicStep({ goal, due: 4, weak: lisWeak }, richCounts)).toEqual({
+    expect(nextToeicStep({ goal, due: 4, weak: lisWeak, round: 2 }, richCounts)).toEqual({
       kind: "review",
       count: 4,
     });
   });
 
-  it("prioritizes learner focus over weak spots and picks the richest matching part for the target", () => {
+  it("prioritizes learner focus over weak spots, picks the richest matching part, and includes positive rounds", () => {
     const goal = parseGoal("toeic", '{"target":"700","focus":"lis"}');
     expect(nextToeicStep({ goal, due: 0, weak: reaWeak }, richCounts)).toEqual({
       kind: "set",
@@ -67,6 +92,15 @@ describe("nextToeicStep", () => {
       part: 3,
       target: "700",
       href: "/toeic/practice/part-3?set=10&target=700",
+    });
+
+    expect(nextToeicStep({ goal, due: 0, weak: reaWeak, round: 2 }, richCounts)).toEqual({
+      kind: "set",
+      reason: "focus",
+      section: "LIS",
+      part: 3,
+      target: "700",
+      href: "/toeic/practice/part-3?set=10&target=700&round=2",
     });
   });
 
@@ -107,13 +141,13 @@ describe("nextToeicStep", () => {
     });
 
     const listeningFocus = parseGoal("toeic", '{"target":"700","focus":"lis"}');
-    expect(nextToeicStep({ goal: listeningFocus, due: 0, weak: null }, scarceCounts)).toEqual({
+    expect(nextToeicStep({ goal: listeningFocus, due: 0, weak: null, round: 1 }, scarceCounts)).toEqual({
       kind: "set",
       reason: "focus",
       section: "LIS",
       part: 2,
       target: null,
-      href: "/toeic/practice/part-2?set=10",
+      href: "/toeic/practice/part-2?set=10&round=1",
     });
 
     expect(nextToeicStep({ goal: "skip", due: 0, weak: lisWeak }, scarceCounts)).toEqual({
@@ -151,6 +185,15 @@ describe("nextJlptStep", () => {
       part: null,
       target: null,
       href: "/jlpt/n2/practice/gra?set=10",
+    });
+
+    expect(nextJlptStep("n2", { goal, due: 0, weak: jlptWeak, round: 3 }, false, sections)).toEqual({
+      kind: "set",
+      reason: "focus",
+      section: "GRA",
+      part: null,
+      target: null,
+      href: "/jlpt/n2/practice/gra?set=10&round=3",
     });
 
     const otherLevelGoal = parseGoal("jlpt", '{"target":"n3","focus":"gra"}');

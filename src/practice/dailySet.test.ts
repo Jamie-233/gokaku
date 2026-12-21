@@ -32,4 +32,18 @@ describe("JLPT plan practice", () => {
       }
     }
   });
+
+  it("picks distinct question slices across rounds within the same JST day", () => {
+    const pool = Array.from({ length: 45 }, (_, i) => ({ id: `Q-${i}`, passage: null }));
+    const now = Date.parse("2026-12-21T03:00:00Z");
+    const firstRound = dailySet(pool, 10, now, 0);
+    const secondRound = dailySet(pool, 10, now, 1);
+    const thirdRound = dailySet(pool, 10, now, 2);
+
+    expect(firstRound).toEqual(dailySet(pool, 10, now));
+    expect(firstRound).toHaveLength(10);
+    expect(secondRound).toHaveLength(10);
+    expect(thirdRound).toHaveLength(10);
+    expect(new Set([...firstRound, ...secondRound, ...thirdRound].map((item) => item.id)).size).toBe(30);
+  });
 });
