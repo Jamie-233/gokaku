@@ -46,4 +46,48 @@ describe("local study goals", () => {
     expect(goalMatchesResume("toeic", toeic, "/toeic/practice/part-5")).toBe(true);
     expect(goalMatchesResume("toeic", "skip", "/toeic/practice/part-1")).toBe(true);
   });
+
+  it("parses examDate and asked flags while rejecting invalid dates and keeping legacy goals readable", () => {
+    expect(parseGoal("jlpt", '{"target":"n2"}')).toEqual({ target: "n2", stage: null, focus: null });
+    expect(parseGoal("toeic", '{"target":"700","stage":"below600","focus":"rea"}')).toEqual({
+      target: "700",
+      stage: "below600",
+      focus: "rea",
+    });
+    expect(parseGoal("jlpt", '{"target":"n2","examDate":"2027-07-04","asked":true}')).toEqual({
+      target: "n2",
+      stage: null,
+      focus: null,
+      examDate: "2027-07-04",
+      asked: true,
+    });
+    expect(parseGoal("toeic", '{"target":"","stage":"","focus":"","examDate":"2027-05-23"}')).toEqual({
+      target: null,
+      stage: null,
+      focus: null,
+      examDate: "2027-05-23",
+    });
+    expect(parseGoal("jlpt", '{"target":"n3","examDate":""}')).toEqual({
+      target: "n3",
+      stage: null,
+      focus: null,
+    });
+    expect(parseGoal("toeic", '{"asked":true}')).toEqual({
+      target: null,
+      stage: null,
+      focus: null,
+      asked: true,
+    });
+    expect(parseGoal("toeic", '{"target":"700","asked":false}')).toEqual({
+      target: "700",
+      stage: null,
+      focus: null,
+    });
+    expect(parseGoal("toeic", '{"asked":false}')).toBeNull();
+    expect(parseGoal("toeic", '{"asked":"yes"}')).toBeNull();
+
+    for (const badDate of ["2027-13-01", "2027-00-10", "2027-07-32", "2027/07/04", "2027-7-4", "soon", 20270704]) {
+      expect(parseGoal("jlpt", JSON.stringify({ target: "n2", examDate: badDate }))).toBeNull();
+    }
+  });
 });

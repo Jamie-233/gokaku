@@ -142,6 +142,71 @@ describe("practice position", () => {
     }
   });
 
+  it("resumes ?set=10 and ?set=10&target=700 without overwriting ordinary practice, expires next JST day, and rejects invalid queries", () => {
+    const toeicQuestions = [
+      { id: "TOEIC-REA-0001", questionType: "toeic_incomplete_sentences" },
+      { id: "TOEIC-REA-0002", questionType: "toeic_incomplete_sentences" },
+    ];
+    const toeicBookmark = {
+      ids: ["TOEIC-REA-0001", "TOEIC-REA-0002"],
+      index: 1,
+      activeType: "all",
+      shuffled: false,
+      flags: ["TOEIC-REA-0002"],
+    };
+    const toeicFull: PracticeScope = { exam: "toeic", href: "/toeic/practice/part-5", userId: null };
+    const toeicShort: PracticeScope = { exam: "toeic", href: "/toeic/practice/part-5?set=10", userId: null };
+    const toeicTargeted: PracticeScope = { exam: "toeic", href: "/toeic/practice/part-5?set=10&target=700", userId: null };
+    const jlptShort: PracticeScope = { ...scope, href: "/jlpt/n2/practice/lis?set=10" };
+
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date("2026-12-21T14:59:59Z"));
+      savePracticeResume(scope, bookmark);
+      savePracticeResume(jlptShort, { ...bookmark, index: 0 });
+      expect(readPracticeResume("jlpt")).toEqual({ href: jlptShort.href, index: 0, total: 2 });
+      expect(restorePractice(jlptShort, questions)?.index).toBe(0);
+      expect(restorePractice(scope, questions)?.index).toBe(1);
+
+      savePracticeResume(toeicFull, toeicBookmark);
+      savePracticeResume(toeicShort, { ...toeicBookmark, index: 0 });
+      expect(readPracticeResume("toeic")).toEqual({ href: toeicShort.href, index: 0, total: 2 });
+      expect(restorePractice(toeicShort, toeicQuestions)?.index).toBe(0);
+
+      savePracticeResume(toeicTargeted, { ...toeicBookmark, index: 0, flags: [] });
+      expect(readPracticeResume("toeic")).toEqual({ href: toeicTargeted.href, index: 0, total: 2 });
+      expect(restorePractice(toeicTargeted, toeicQuestions)).toEqual({
+        questions: toeicQuestions,
+        index: 0,
+        activeType: "all",
+        shuffled: false,
+        flagged: {},
+      });
+      expect(restorePractice(toeicFull, toeicQuestions)?.index).toBe(1);
+
+      for (const badJlpt of ["?set=0", "?set=5", "?set=20", "?set=10&target=700", "?daily=10&set=10", "?target=n2"]) {
+        savePracticeResume({ ...scope, href: scope.href + badJlpt }, bookmark);
+      }
+      expect(readPracticeResume("jlpt")?.href).toBe(jlptShort.href);
+
+      for (const badToeic of ["?set=5", "?set=10&target=650", "?set=10&target=999", "?target=700", "?daily=10", "?set=10&target=700&extra=1"]) {
+        savePracticeResume({ ...toeicFull, href: toeicFull.href + badToeic }, toeicBookmark);
+      }
+      expect(readPracticeResume("toeic")?.href).toBe(toeicTargeted.href);
+
+      vi.setSystemTime(new Date("2026-12-21T15:00:00Z"));
+      expect(readPracticeResume("jlpt")).toBeNull();
+      expect(restorePractice(jlptShort, questions)).toBeNull();
+      expect(readPracticeResume("toeic")).toBeNull();
+      expect(restorePractice(toeicShort, toeicQuestions)).toBeNull();
+      expect(restorePractice(toeicTargeted, toeicQuestions)).toBeNull();
+      expect(restorePractice(scope, questions)?.index).toBe(1);
+      expect(restorePractice(toeicFull, toeicQuestions)?.index).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("falls back safely without usable storage", () => {
     vi.stubGlobal("window", { get localStorage() { throw new Error("storage blocked"); } });
     savePracticeResume(scope, bookmark);

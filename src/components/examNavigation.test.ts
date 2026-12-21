@@ -47,8 +47,9 @@ describe("exam navigation", () => {
 
   it("offers exam selection without assuming an exam on a fresh visit", () => {
     route.pathname = "/";
-    expect(links(ExamNavLinks)).toContain("/#exams");
-    expect(links(SiteFooter)).toEqual(expect.arrayContaining(["/privacy", "/terms"]));
+    expect(links(ExamNavLinks)).toEqual(["#features", "#pricing", "#faq"]);
+    expect(links(BottomNav)).toEqual(["/", "/#exams", "/account"]);
+    expect(links(SiteFooter)).toEqual(expect.arrayContaining(["/#exams", "/privacy", "/terms"]));
     const all = [...links(ExamNavLinks), ...links(BottomNav), ...links(SiteFooter)];
     expect(all.some((href) => /^\/(pricing|jlpt|toeic)/.test(href))).toBe(false);
   });

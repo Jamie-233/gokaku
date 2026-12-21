@@ -16,13 +16,102 @@ for (const { locale, prefix, messages } of cases) {
   test(`home page renders in ${locale}`, async ({ page }) => {
     await page.goto(prefix || "/en");
     await expect(page.locator("html")).toHaveAttribute("lang", locale);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(messages.home.title.replace(/<\/?mark>/g, ""));
-    const exams = page.getByRole("list", { name: messages.home.examsLabel }).getByRole("link");
-    await expect(exams).toHaveCount(2);
-    await expect(exams.filter({ hasText: messages.play.exams.jlpt })).toHaveAttribute("href", `${prefix}/jlpt`);
-    await expect(exams.filter({ hasText: messages.play.exams.toeic })).toHaveAttribute("href", `${prefix}/toeic`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(messages.home.title);
+    await expect(page.getByText(messages.home.description)).toBeVisible();
+
+    const guide = page.getByRole("region", { name: messages.home.askExam });
+    await expect(guide).toBeVisible();
+    await expect(guide.getByRole("button", { name: new RegExp(messages.play.exams.toeic) })).toBeEnabled();
+    await expect(guide.getByRole("button", { name: new RegExp(messages.play.exams.itpassport) })).toBeDisabled();
+    await expect(guide.getByRole("button", { name: new RegExp(messages.play.exams.eiken) })).toBeDisabled();
+    await expect(guide.getByText(messages.home.soon)).toHaveCount(2);
+
+    if (locale === "ja") {
+      await expect(guide.getByRole("button", { name: new RegExp(messages.play.exams.jlpt) })).toHaveCount(0);
+      await expect(guide.getByRole("link", { name: messages.home.asideJlpt })).toHaveAttribute("href", "/ja/jlpt");
+      await expect(page.locator("a[href*='/pricing']")).toHaveCount(0);
+      await expect(page.getByText(messages.home.jlptPass)).toHaveCount(0);
+    } else {
+      await expect(guide.getByRole("button", { name: new RegExp(messages.play.exams.jlpt) })).toBeEnabled();
+      await expect(guide.getByRole("link", { name: messages.home.asideJlpt })).toHaveCount(0);
+      await expect(page.locator("#pricing").getByRole("link", { name: messages.home.seePricing })).toHaveAttribute(
+        "href",
+        `${prefix}/pricing?exam=jlpt`,
+      );
+    }
   });
 }
+
+test("Japanese first-time visitor picks TOEIC 700, lands on /ja/toeic and sees the recommended short set", async ({ page }) => {
+  await page.goto("/ja");
+  const guide = page.locator("#exams");
+  await expect(guide.getByRole("heading", { level: 2 })).toHaveText(ja.home.askExam);
+  await guide.getByRole("button", { name: new RegExp(ja.play.exams.toeic) }).click();
+
+  await expect(guide.getByRole("heading", { level: 2 })).toHaveText(ja.studyGoal.score);
+  await guide.getByRole("button", { name: ja.studyGoal.points.replace("{n}", "700"), exact: true }).click();
+
+  await expect(page).toHaveURL(/\/ja\/toeic$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ja.toeic.title);
+  await expect(page.locator("#goal").getByRole("status")).toContainText("700点");
+
+  const nextCard = page.locator('section[aria-labelledby="next-step-title"]');
+  await expect(nextCard).toBeVisible();
+  await expect(nextCard.locator("#next-step-title")).toHaveText(
+    ja.nextStep.setTitle.replace("{topic}", ja.toeic.parts["5"].name).replace("{count}", "10"),
+  );
+  await expect(nextCard).toContainText(ja.nextStep.targetReason.replace("{target}", "700点"));
+  await expect(nextCard.getByRole("link", { name: ja.nextStep.go })).toHaveAttribute(
+    "href",
+    "/ja/toeic/practice/part-5?set=10&target=700",
+  );
+});
+
+test("Chinese visitor picks JLPT N2, lands on /zh/jlpt/n2 and sees welcome-back on return", async ({ page }) => {
+  await page.goto("/zh");
+  const guide = page.locator("#exams");
+  await expect(guide.getByRole("heading", { level: 2 })).toHaveText(zh.home.askExam);
+  await guide.getByRole("button", { name: new RegExp(zh.play.exams.jlpt) }).click();
+
+  await expect(guide.getByRole("heading", { level: 2 })).toHaveText(zh.studyGoal.level);
+  await guide.getByRole("button", { name: "N2", exact: true }).click();
+
+  await expect(page).toHaveURL(/\/zh\/jlpt\/n2$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(zh.jlpt.level.replace("{level}", "N2"));
+
+  await page.goto("/zh");
+  await expect(guide.getByRole("heading", { level: 2 })).toHaveText(zh.play.exams.jlpt);
+  await expect(guide).toContainText(zh.studyGoal.targetValue.replace("{target}", "N2"));
+  await expect(guide.getByRole("link", { name: zh.studyGoal.practice })).toHaveAttribute("href", "/zh/jlpt/n2");
+  await expect(guide.getByRole("button", { name: zh.home.switchExam })).toBeVisible();
+});
+
+test("home exam guide still navigates to the chosen exam when localStorage is unavailable", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", {
+      get() {
+        throw new Error("Storage disabled");
+      },
+    });
+  });
+
+  await page.goto("/ja");
+  await page.locator("#exams").getByRole("button", { name: new RegExp(ja.play.exams.toeic) }).click();
+  await page.locator("#exams").getByRole("button", { name: ja.studyGoal.points.replace("{n}", "700"), exact: true }).click();
+  await expect(page).toHaveURL(/\/ja\/toeic$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ja.toeic.title);
+  await expect(page.locator('section[aria-labelledby="next-step-title"]')).toBeVisible();
+
+  await page.goto("/zh");
+  await page.locator("#exams").getByRole("button", { name: new RegExp(zh.play.exams.jlpt) }).click();
+  await page.locator("#exams").getByRole("button", { name: "N2", exact: true }).click();
+  await expect(page).toHaveURL(/\/zh\/jlpt\/n2$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(zh.jlpt.level.replace("{level}", "N2"));
+
+  expect(errors).toEqual([]);
+});
 
 test("English URLs drop the locale prefix", async ({ page }) => {
   await page.goto("/en/jlpt");
