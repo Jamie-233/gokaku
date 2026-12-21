@@ -21,7 +21,8 @@ export function examPickerEntries(
   questionCounts: Partial<Record<ExamId, number>>,
   statuses: ExamStatuses = CURRENT_STATUSES,
 ): ExamPickerEntry[] {
-  const byRevenue = locale === "ja" ? JAPANESE_REVENUE_ORDER : GLOBAL_REVENUE_ORDER;
+  const preferred = locale === "ja" ? JAPANESE_REVENUE_ORDER : GLOBAL_REVENUE_ORDER;
+  const byRevenue = [...new Set([...preferred, ...EXAM_IDS])];
   const ordered = [
     ...byRevenue.filter((exam) => statuses[exam] === "live"),
     ...byRevenue.filter((exam) => statuses[exam] !== "live"),

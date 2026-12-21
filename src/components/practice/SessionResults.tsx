@@ -7,6 +7,7 @@ import { Burst } from "@/components/fx/Burst";
 import { WasureArt } from "@/components/wasure/WasureArt";
 import { WasureSays } from "@/components/wasure/WasureSays";
 import { Link } from "@/i18n/navigation";
+import { examFromPathname, examPricingHref } from "@/practice/examContext";
 import { scoreOf, type AnswerResult } from "@/practice/session";
 
 type SessionResultsProps = {
@@ -51,6 +52,7 @@ export function SessionResults({
   const t = useTranslations("results");
   const wasure = useTranslations("wasure");
   const shareT = useTranslations("shareCard");
+  const pricingHref = examPricingHref(examFromPathname(exitHref));
   const { correct, total, ratio } = scoreOf(results);
   const perfect = total > 0 && correct === total;
   const wrongCount = total - correct;
@@ -150,7 +152,7 @@ export function SessionResults({
           {t("back")}
         </Link>
       </div>
-      {lockedCount > 0 && (
+      {lockedCount > 0 && pricingHref && (
         <div className="card flex w-full flex-col gap-3 p-4 text-start sm:flex-row sm:items-center">
           <div className="flex items-center gap-3">
             <span className="grid size-11 shrink-0 place-items-center rounded-2xl border border-[var(--border-strong)] bg-[var(--highlight-bg)] text-[var(--highlight-text)]">
@@ -159,7 +161,7 @@ export function SessionResults({
             <p className="text-sm font-medium text-[var(--text-secondary)]">{t("locked", { count: lockedCount })}</p>
           </div>
           <Link
-            href="/pricing"
+            href={pricingHref}
             className="pressable pop inline-flex h-10 shrink-0 items-center justify-center rounded-xl bg-brand-500 px-4 text-sm font-bold text-white sm:ms-auto"
           >
             {t("unlockCta")}

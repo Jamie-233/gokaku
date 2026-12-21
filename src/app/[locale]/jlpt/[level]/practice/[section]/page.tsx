@@ -1,6 +1,7 @@
+import { dailySet, parseDailyLimit } from "@/practice/dailySet";
 import { PRIVATE_PAGE } from "@/seo/metadata";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getNow, getTranslations } from "next-intl/server";
 import { PracticeSetView } from "@/components/practice/PracticeSetView";
 import { parseLevel, parseSection, type Section } from "@/domain/jlpt";
 import { resolveLocale } from "@/i18n/locale";
@@ -18,6 +19,7 @@ const NEXT_SECTION: Record<Section, Section> = {
 
 export default async function PracticePage({
   params,
+  searchParams,
 }: PageProps<"/[locale]/jlpt/[level]/practice/[section]">) {
   const locale = await resolveLocale(params);
   const { level: rawLevel, section: rawSection } = await params;
@@ -30,15 +32,18 @@ export default async function PracticePage({
   const sections = await getTranslations({ locale, namespace: "sections" });
   const nextSection = NEXT_SECTION[section];
   const set = await loadPracticeSet({ exam: "jlpt", level, section, questionTypes: null });
-  const exitHref = `/jlpt/${level}`;
+  const limit = parseDailyLimit((await searchParams).daily);
+  const questions = limit ? dailySet(set.questions, limit, (await getNow({ locale })).getTime()) : set.questions;
+  const exitHref = limit ? `/jlpt/${level}/plan` : `/jlpt/${level}`;
 
   return (
     <PracticeSetView
       locale={locale}
-      set={set}
+      set={{ ...set, questions }}
+      dailyLimit={limit}
       section={section}
       exitHref={exitHref}
-      next={{ href: `/jlpt/${level}/practice/${nextSection.toLowerCase()}`, label: sections(`${nextSection}.name`) }}
+      next={limit ? undefined : { href: `/jlpt/${level}/practice/${nextSection.toLowerCase()}`, label: sections(`${nextSection}.name`) }}
       readingAudio={section === "REA"}
       aiFollowup={await isAiFollowupEnabled()}
     />

@@ -20,7 +20,7 @@ test("switches between all three themes and persists across reload", async ({ pa
   await page.getByRole("button", { name: en.themeSwitcher.label }).click();
   await page.getByRole("button", { name: new RegExp(en.themeSwitcher.pop.name) }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "pop");
-  await expect(page.getByRole("link", { name: en.nav.levels })).toBeVisible();
+  await expect(page.locator("header").getByRole("link", { name: en.examNavigation.choose })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect(errors).toEqual([]);
 });

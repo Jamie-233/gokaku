@@ -14,7 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { Fragment, useCallback, useEffect, useMemo, useReducer, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useReducer, useState, useSyncExternalStore } from "react";
 import { createPracticeTracker } from "@/analytics/practice";
 import { FuriganaIcon } from "@/components/FuriganaIcon";
 import { WasureFace } from "@/components/wasure/WasureFace";
@@ -24,11 +24,12 @@ import { LANGUAGES } from "@/i18n/languages";
 import type { AttemptSource } from "@/domain/attemptSource";
 import { isLocalImageId } from "@/content/localImages";
 import { hidesTextBeforeAnswer, parseQuestionType, type QuestionType } from "@/content/questionTypes";
-import { EXAMS, examOfQuestion } from "@/domain/exams";
+import { EXAMS, examOfQuestion, parseExamId } from "@/domain/exams";
 import { toeicBlankMarker } from "@/domain/toeic";
-import { Link } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { stampOmikuji } from "@/practice/play";
 import { REVIVAL_XP, xpFor } from "@/practice/progress";
+import { clearPracticeResume, practiceFilterAction, restorePractice, savePracticeResume, type PracticeScope } from "@/practice/resume";
 import { updateProgress, useFurigana, useProgress } from "@/practice/useLearner";
 import { initialSession, sessionReducer, type AnswerResult } from "@/practice/session";
 import { checkAnswer } from "@/server/practiceActions";
@@ -45,6 +46,8 @@ type PracticeSessionProps = {
   lockedCount: number;
   omikuji?: boolean;
   source?: AttemptSource;
+  resumeUserId?: string | null;
+  dailyLimit?: number | null;
   next?: { href: string; label: string };
   aiFollowup?: boolean;
 };
@@ -82,7 +85,36 @@ async function grade(
   return checkAnswer(question.id, choice, locale, source);
 }
 
-export function PracticeSession({
+const subscribe = () => () => {};
+
+function usePracticeHref(dailyLimit?: number | null) {
+  const path = usePathname().replace(/\/$/, "");
+  return dailyLimit ? `${path}?daily=${dailyLimit}` : path;
+}
+
+export function ClearEmptyPractice({ userId, dailyLimit }: { userId: string | null; dailyLimit?: number | null }) {
+  const href = usePracticeHref(dailyLimit);
+  useEffect(() => {
+    const exam = parseExamId(href.split("/")[1]);
+    if (exam) clearPracticeResume({ href, exam, userId });
+  }, [href, userId]);
+  return null;
+}
+
+export function PracticeSession(props: PracticeSessionProps) {
+  const { questions, resumeUserId, source, omikuji } = props;
+  const href = usePracticeHref(props.dailyLimit);
+  const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
+  const scope = useMemo(() => {
+    if (resumeUserId === undefined || source !== "practice" || omikuji || !questions.length) return;
+    return { href, exam: examOfQuestion(questions[0].id), userId: resumeUserId };
+  }, [href, resumeUserId, source, omikuji, questions]);
+  const restored = useMemo(() => hydrated && scope ? restorePractice(scope, questions) : null, [hydrated, scope, questions]);
+  const key = scope ? JSON.stringify([scope.userId, href, !!restored]) : undefined;
+  return <PracticeRound key={key} {...props} scope={hydrated ? scope : undefined} restored={restored} />;
+}
+
+function PracticeRound({
   questions: initialQuestions,
   exitHref,
   lockedCount,
@@ -90,21 +122,29 @@ export function PracticeSession({
   source = "practice",
   next: nextPractice,
   aiFollowup = false,
-}: PracticeSessionProps) {
+  scope,
+  restored,
+}: PracticeSessionProps & { scope?: PracticeScope; restored: ReturnType<typeof restorePractice<SessionQuestion>> }) {
   const t = useTranslations("practice");
+  const resume = useTranslations("practiceResume");
   const play = useTranslations("play");
   const cheers = useTranslations("cheers");
   const locale = useLocale();
-  const [questions, setQuestions] = useState(initialQuestions);
-  const [state, dispatch] = useReducer(sessionReducer, initialSession);
+  const [questions, setQuestions] = useState(restored?.questions ?? initialQuestions);
+  const [state, dispatch] = useReducer(sessionReducer, restored, (saved) =>
+    saved
+      ? sessionReducer(initialSession, { type: "navigate", targetIndex: saved.index, questionIds: saved.questions.map((item) => item.id) })
+      : initialSession,
+  );
   const [failed, setFailed] = useState(false);
   const [furiganaVisible, setFuriganaVisible] = useFurigana();
   const [progress, recordProgress] = useProgress();
   const [gained, setGained] = useState(0);
   const [gridOpen, setGridOpen] = useState(false);
-  const [flagged, setFlagged] = useState<Record<string, true>>({});
-  const [activeType, setActiveType] = useState<string>("all");
-  const [shuffled, setShuffled] = useState(false);
+  const [flagged, setFlagged] = useState<Record<string, true>>(restored?.flagged ?? {});
+  const [activeType, setActiveType] = useState(restored?.activeType ?? "all");
+  const [shuffled, setShuffled] = useState(restored?.shuffled ?? false);
+  const [retryingWrong, setRetryingWrong] = useState(false);
   const [largeText, setLargeText] = useState(false);
   const [sessionGeneration, setSessionGeneration] = useState(0);
   const [observePractice] = useState(() => createPracticeTracker());
@@ -130,8 +170,15 @@ export function PracticeSession({
     return map;
   }, [state.results]);
 
+  const hasProgress = state.results.length > 0 || (state.status !== "finished" && state.index > 0) || Object.keys(flagged).length > 0;
+
   const applyFilter = useCallback(
     (nextType: string, nextShuffled: boolean) => {
+      if (scope) {
+        const action = practiceFilterAction({ activeType, shuffled, checking: state.status === "checking", hasProgress }, nextType, nextShuffled);
+        if (action === "keep" || (action === "confirm" && !window.confirm(resume("change")))) return;
+        setRetryingWrong(false);
+      }
       const filtered =
         nextType === "all"
           ? initialQuestions
@@ -145,7 +192,7 @@ export function PracticeSession({
       setSessionGeneration((generation) => generation + 1);
       dispatch({ type: "restart" });
     },
-    [initialQuestions],
+    [initialQuestions, scope, activeType, shuffled, state.status, hasProgress, resume],
   );
 
   const question = state.status === "finished" ? null : questions[state.index];
@@ -198,10 +245,26 @@ export function PracticeSession({
   }, [finished, omikuji]);
 
   const questionIds = useMemo(() => questions.map((item) => item.id), [questions]);
-  const next = useCallback(
-    () => dispatch({ type: "next", total: questions.length, questionIds }),
-    [questions.length, questionIds],
-  );
+  const resumedRound = !!restored && sessionGeneration === 0;
+  useEffect(() => {
+    if (!scope || retryingWrong || state.status === "checking") return;
+    if (state.status === "finished" || (!resumedRound && !hasProgress && activeType === "all" && !shuffled)) {
+      clearPracticeResume(scope);
+      return;
+    }
+    savePracticeResume(scope, { ids: questionIds, index: state.index, activeType, shuffled, flags: Object.keys(flagged) });
+  }, [scope, retryingWrong, state, resumedRound, hasProgress, questionIds, activeType, shuffled, flagged]);
+
+  const next = useCallback(() => {
+    if (scope && state.status === "revealed" && state.index === questions.length - 1 && answeredCount < questions.length) {
+      if (!window.confirm(resume("incomplete", { count: questions.length - answeredCount }))) {
+        const targetIndex = questionIds.findIndex((id) => !resultsById.has(id));
+        dispatch({ type: "navigate", targetIndex, questionIds });
+        return;
+      }
+    }
+    dispatch({ type: "next", total: questions.length, questionIds });
+  }, [scope, state, questions.length, answeredCount, resume, questionIds, resultsById]);
   const jumpTo = useCallback(
     (targetIndex: number) => {
       if (state.status === "checking" || state.status === "finished") return;
@@ -220,11 +283,11 @@ export function PracticeSession({
     if (state.status === "checking" || state.status === "finished") return;
     setFailed(false);
     if (state.index + 1 >= questions.length) {
-      if (state.status === "revealed") dispatch({ type: "next", total: questions.length, questionIds });
+      if (state.status === "revealed") next();
       return;
     }
     dispatch({ type: "navigate", targetIndex: state.index + 1, questionIds });
-  }, [state, questions.length, questionIds]);
+  }, [state, questions.length, questionIds, next]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -255,6 +318,10 @@ export function PracticeSession({
 
   const restart = useCallback(
     (onlyWrong: boolean) => {
+      if (scope) {
+        setRetryingWrong(onlyWrong);
+        if (!onlyWrong) setFlagged({});
+      }
       if (onlyWrong) {
         const wrongIds = new Set(state.results.filter((result) => !result.correct).map((result) => result.questionId));
         setQuestions(questions.filter((candidate) => wrongIds.has(candidate.id)));
@@ -267,7 +334,7 @@ export function PracticeSession({
       setSessionGeneration((generation) => generation + 1);
       dispatch({ type: "restart" });
     },
-    [state.results, questions, initialQuestions],
+    [state.results, questions, initialQuestions, scope],
   );
 
   const cheer = useMemo(() => {
@@ -394,6 +461,10 @@ export function PracticeSession({
         )}
       </div>
 
+      {resumedRound && answeredCount === 0 && (
+        <p className="text-sm text-[var(--text-secondary)]">{resume("restored")}</p>
+      )}
+
       {!omikuji && (availableTypes.length >= 2 || initialQuestions.length >= 6) && (
         <div className="flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
           {availableTypes.length >= 2 && (
@@ -401,6 +472,8 @@ export function PracticeSession({
               <button
                 type="button"
                 onClick={() => applyFilter("all", shuffled)}
+                aria-pressed={activeType === "all"}
+                disabled={!!scope && state.status === "checking"}
                 className={`pressable shrink-0 rounded-full border px-3 py-1 text-xs font-bold ${
                   activeType === "all"
                     ? "border-brand-500 bg-brand-500 text-white"
@@ -414,6 +487,8 @@ export function PracticeSession({
                   key={typeKey}
                   type="button"
                   onClick={() => applyFilter(typeKey, shuffled)}
+                  aria-pressed={activeType === typeKey}
+                  disabled={!!scope && state.status === "checking"}
                   className={`pressable shrink-0 rounded-full border px-3 py-1 text-xs font-bold ${
                     activeType === typeKey
                       ? "border-brand-500 bg-brand-500 text-white"
@@ -429,6 +504,7 @@ export function PracticeSession({
             <button
               type="button"
               onClick={() => applyFilter(activeType, !shuffled)}
+              disabled={!!scope && state.status === "checking"}
               aria-pressed={shuffled}
               className={`pressable ms-auto inline-flex shrink-0 items-center gap-1 rounded-full border px-3 py-1 text-xs font-bold ${
                 shuffled

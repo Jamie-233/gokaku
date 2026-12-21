@@ -3,8 +3,10 @@ import type { Locale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/EmptyState";
 import { Link } from "@/i18n/navigation";
+import { examFromPathname, examPricingHref } from "@/practice/examContext";
+import { getSignedInUser } from "@/server/access";
 import type { PracticeSet } from "@/server/practiceContent";
-import { PracticeSession } from "./PracticeSession";
+import { ClearEmptyPractice, PracticeSession } from "./PracticeSession";
 import type { SessionQuestion } from "./types";
 
 type PracticeSetViewProps = {
@@ -12,7 +14,8 @@ type PracticeSetViewProps = {
   set: PracticeSet;
   section: string;
   exitHref: string;
-  next: { href: string; label: string };
+  dailyLimit?: number | null;
+  next?: { href: string; label: string };
   readingAudio: boolean;
   aiFollowup?: boolean;
 };
@@ -23,13 +26,17 @@ export async function PracticeSetView({
   section,
   exitHref,
   next,
+  dailyLimit,
   readingAudio,
   aiFollowup = false,
 }: PracticeSetViewProps) {
-  const t = await getTranslations({ locale, namespace: "practice" });
+  const [t, user] = await Promise.all([getTranslations({ locale, namespace: "practice" }), getSignedInUser()]);
+  const userId = user?.id ?? null;
+  const dailyLabel = dailyLimit ? await getTranslations({ locale, namespace: "studyLoop" }) : null;
 
-  if (set.questions.length === 0 && set.lockedCount > 0) {
-    return (
+  if (set.questions.length === 0) {
+    const pricingHref = examPricingHref(examFromPathname(exitHref));
+    const empty = set.lockedCount > 0 && pricingHref ? (
       <EmptyState
         scene="body-normal"
         title={t("lockedTitle")}
@@ -37,7 +44,7 @@ export async function PracticeSetView({
         action={
           <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
             <Link
-              href="/pricing"
+              href={pricingHref}
               className="pressable pop inline-flex h-12 items-center gap-2 rounded-full bg-brand-500 px-6 font-bold text-white"
             >
               <Lock className="size-4" aria-hidden />
@@ -52,11 +59,7 @@ export async function PracticeSetView({
           </div>
         }
       />
-    );
-  }
-
-  if (set.questions.length === 0) {
-    return (
+    ) : (
       <EmptyState
         scene="hungry-push"
         title={t("emptyTitle")}
@@ -70,6 +73,12 @@ export async function PracticeSetView({
           </Link>
         }
       />
+    );
+    return (
+      <>
+        <ClearEmptyPractice userId={userId} dailyLimit={dailyLimit} />
+        {empty}
+      </>
     );
   }
 
@@ -95,8 +104,15 @@ export async function PracticeSetView({
           {t("sample")}
         </p>
       )}
+      {dailyLabel && (
+        <p className="text-center text-sm font-semibold text-[var(--text-secondary)]">
+          {dailyLabel("dailySet", { count: questions.length })}
+        </p>
+      )}
       <PracticeSession
+        dailyLimit={dailyLimit}
         questions={questions}
+        resumeUserId={userId}
         exitHref={exitHref}
         lockedCount={set.lockedCount}
         source="practice"

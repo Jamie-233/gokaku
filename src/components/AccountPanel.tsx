@@ -13,7 +13,8 @@ import { formatJstDate } from "@/billing/plans";
 import { scopeTarget, type Scope } from "@/domain/access";
 import { EXAM_IDS, EXAMS, type ExamId } from "@/domain/exams";
 import { Link } from "@/i18n/navigation";
-import { examHomeHref, examMistakesHref, examStatsHref, saveActiveExam } from "@/practice/examContext";
+import { clearActiveExam, examHomeHref, examMistakesHref, examPricingHref, examStatsHref, saveActiveExam } from "@/practice/examContext";
+import { useActiveExam } from "@/practice/useActiveExam";
 import { THEMES, THEME_SWATCHES } from "@/theme/themes";
 import { useTheme } from "@/theme/useTheme";
 import { LoginForm } from "./LoginForm";
@@ -171,7 +172,9 @@ function MembershipCard({
   const locale = useLocale();
   const [pending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
+  const pricingHref = examPricingHref(useActiveExam());
 
+  if (!pricingHref && !hasBillingCustomer && entitlements.length === 0) return null;
 
   return (
     <section className="card flex flex-col gap-4 p-5">
@@ -186,7 +189,7 @@ function MembershipCard({
       </div>
 
       {entitlements.length === 0 ? (
-        <p className="text-sm text-[var(--text-secondary)]">{t("freeBody")}</p>
+        pricingHref && <p className="text-sm text-[var(--text-secondary)]">{t("freeBody")}</p>
       ) : (
         <ul className="flex flex-col gap-2 text-sm">
           {entitlements.map((item, index) => (
@@ -209,12 +212,14 @@ function MembershipCard({
       )}
 
       <div className="flex flex-wrap gap-2">
-        <Link
-          href="/pricing"
-          className="pressable pop flex h-11 flex-1 items-center justify-center rounded-2xl bg-brand-500 px-4 text-sm font-bold text-white"
-        >
-          {t("upgrade")}
-        </Link>
+        {pricingHref && (
+          <Link
+            href={pricingHref}
+            className="pressable pop flex h-11 flex-1 items-center justify-center rounded-2xl bg-brand-500 px-4 text-sm font-bold text-white"
+          >
+            {t("upgrade")}
+          </Link>
+        )}
         {hasBillingCustomer && (
           <button
             type="button"
@@ -263,6 +268,7 @@ function SignedIn({ name, admin }: { name: string; admin: boolean }) {
         onClick={() =>
           startTransition(async () => {
             await signOut();
+            clearActiveExam();
             router.refresh();
           })
         }

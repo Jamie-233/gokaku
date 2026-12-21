@@ -3,11 +3,15 @@
     "title": "gokaku.me · オンライン試験対策",
     "description": "TOEIC L&R と JLPT N5〜N1 のオリジナル練習問題。解答直後に解説を確認でき、無料問題から始められます。ITパスポート・英検は近日公開予定です。"
   },
+  "examNavigation": {
+    "choose": "試験を選ぶ",
+    "switch": "試験を変更"
+  },
   "nav": {
     "main": "メインナビゲーション",
     "home": "ホーム",
     "levels": "レベル",
-    "mistakes": "復活道場",
+    "mistakes": "間違い帳",
     "pricing": "料金",
     "account": "アカウント",
     "stats": "学習統計"
@@ -31,8 +35,8 @@
     }
   },
   "home": {
-    "title": "毎日の演習で、<mark>試験に合格</mark>しよう",
-    "description": "分野別の練習と模擬試験にスマホで無料から取り組めます。解答後の振り返りは日本語・英語・中国語・ベトナム語に対応しています。",
+    "title": "どの試験を受けますか？",
+    "description": "試験を選んで、無料で練習できます。登録は不要です。",
     "examsLabel": "試験",
     "chooseExam": "受験する資格を選ぶ",
     "continueBadge": "続きから",
@@ -41,6 +45,52 @@
     "toeicTitle": "TOEIC L&R · Part 別に練習",
     "toeicMock": "模擬試験",
     "toeicMockDetail": "200 問 · 120 分"
+  },
+  "studyGoal": {
+    "part": "Part {n}",
+    "title": "学習目標",
+    "local": "すべて任意です。このブラウザにのみ保存します。",
+    "level": "目標のレベルは？",
+    "stage": "今の学習状況は？",
+    "score": "目標スコアは？",
+    "lastScore": "直近のスコア",
+    "focus": "まず練習したい分野は？",
+    "starting": "勉強を始めたばかり",
+    "studying": "試験に向けて勉強中",
+    "passed": "別の級に合格済み",
+    "retaking": "再挑戦",
+    "first": "まだ受けていない",
+    "below400": "400点未満",
+    "below600": "400〜595点",
+    "below800": "600〜795点",
+    "above800": "800点以上",
+    "points": "{n}点",
+    "targetValue": "目標 {target}",
+    "voc": "文字・語彙",
+    "gra": "文法",
+    "rea": "読解",
+    "lis": "聴解",
+    "more": "現在のレベル・優先分野",
+    "unsure": "まだ決めていない",
+    "save": "目標を保存",
+    "skip": "スキップ",
+    "cancel": "キャンセル",
+    "edit": "変更",
+    "clear": "目標を消去",
+    "practice": "練習へ",
+    "storageError": "保存できませんでした。下の練習はそのまま利用できます。",
+    "empty": "一つ以上選ぶか、スキップしてください。",
+    "resume": "全{total}問中、第{position}問から再開",
+    "pick": "試験を選ぶ",
+    "browse": "試験内容を見比べる",
+    "reset": "試験の選択を解除",
+    "jlpt": "N5からN1まで、文字・語彙、文法、読解、聴解をレベル別に練習できます。",
+    "toeic": "仕事で使う英語を、リスニングとリーディングのPart 1〜7で練習できます。",
+    "chooseLevel": "練習するレベルを選ぶ",
+    "choosePart": "パートを選ぶ",
+    "noAccount": "無料で練習",
+    "feedback": "解説付き",
+    "languages": "4言語対応"
   },
   "examPicker": {
     "questionCount": "{count, number}問"
@@ -118,6 +168,11 @@
     "scoringLink": "JLPT の得点の仕組み",
     "checkScores": "{level} の得点が合格ラインに届くか確認",
     "mockLink": "模擬試験を受ける"
+  },
+  "practiceResume": {
+    "restored": "前回の位置、絞り込み、出題順、マークを復元しました。解答は引き継がれません。",
+    "incomplete": "未解答の問題が{count}問あります。解答済みの問題だけで採点して終了しますか？ キャンセルすると最初の未解答の問題に戻ります。",
+    "change": "設定を変えて最初から練習しますか？ 今回の解答はリセットされ、マークは残ります。"
   },
   "practice": {
     "close": "練習を終了",
@@ -231,7 +286,7 @@
     "unavailable": "音声はまだ利用できません。"
   },
   "mistakes": {
-    "title": "復活道場",
+    "title": "間違い帳",
     "description": "間違えた問題は4時間後・1日後・3日後・7日後に再出題されます。4回すべて正解するとリストから外れます。",
     "dueTitle": "今すぐ復習",
     "dueCount": "{count} 問",

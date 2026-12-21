@@ -7,11 +7,44 @@ const PROGRESS_KEY = "gokaku:progress:v1";
 const FURIGANA_KEY = "gokaku:furigana:v1";
 const CHANGE_EVENT = "gokaku:learner-change";
 
+function localSetting(key: string) {
+  let persisted: string | null = null;
+  let current: string | null = null;
+  let readable = false;
+
+  return {
+    read() {
+      try {
+        const raw = window.localStorage.getItem(key);
+        if (raw !== persisted) current = raw;
+        persisted = raw;
+        readable = true;
+      } catch {
+        readable = false;
+      }
+      return current;
+    },
+    write(value: string) {
+      current = value;
+      if (!readable) return false;
+      try {
+        window.localStorage.setItem(key, value);
+        persisted = value;
+        return true;
+      } catch {
+        return false;
+      }
+    },
+  };
+}
+
+const progressSetting = localSetting(PROGRESS_KEY);
+const furiganaSetting = localSetting(FURIGANA_KEY);
 let cachedRaw: string | null = null;
 let cachedProgress: Progress = emptyProgress;
 
 export function readProgress(): Progress {
-  const raw = window.localStorage.getItem(PROGRESS_KEY);
+  const raw = progressSetting.read();
   if (raw !== cachedRaw) {
     cachedRaw = raw;
     try {
@@ -25,7 +58,7 @@ export function readProgress(): Progress {
 
 function subscribe(onChange: () => void): () => void {
   const handleStorage = (event: StorageEvent) => {
-    if (event.key === PROGRESS_KEY || event.key === FURIGANA_KEY) onChange();
+    if (event.key === null || event.key === PROGRESS_KEY || event.key === FURIGANA_KEY) onChange();
   };
   window.addEventListener("storage", handleStorage);
   window.addEventListener(CHANGE_EVENT, onChange);
@@ -40,8 +73,9 @@ function notify() {
 }
 
 export function updateProgress(change: (progress: Progress, now: number) => Progress) {
-  window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(change(readProgress(), Date.now())));
+  const saved = progressSetting.write(JSON.stringify(change(readProgress(), Date.now())));
   notify();
+  return saved;
 }
 
 export function useProgress(): [Progress, (answered: AnsweredQuestion) => void] {
@@ -55,11 +89,11 @@ export function useProgress(): [Progress, (answered: AnsweredQuestion) => void] 
 export function useFurigana(): [boolean, (visible: boolean) => void] {
   const visible = useSyncExternalStore(
     subscribe,
-    () => window.localStorage.getItem(FURIGANA_KEY) !== "hidden",
+    () => furiganaSetting.read() !== "hidden",
     () => true,
   );
   const setVisible = useCallback((next: boolean) => {
-    window.localStorage.setItem(FURIGANA_KEY, next ? "shown" : "hidden");
+    furiganaSetting.write(next ? "shown" : "hidden");
     notify();
   }, []);
   return [visible, setVisible];

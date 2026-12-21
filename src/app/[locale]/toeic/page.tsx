@@ -1,3 +1,5 @@
+import { StudyGoalPanel } from "@/components/exams/StudyGoalPanel";
+import { getSignedInUser } from "@/server/access";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, FlaskConical, Sparkles, Timer } from "lucide-react";
@@ -25,12 +27,14 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/toeic">)
 
 export default async function ToeicPage({ params }: PageProps<"/[locale]/toeic">) {
   const locale = await resolveLocale(params);
-  const [t, levelT, homeT, counts, mocks] = await Promise.all([
+  const [t, levelT, homeT, counts, mocks, goalT, user] = await Promise.all([
     getTranslations({ locale, namespace: "toeic" }),
     getTranslations({ locale, namespace: "level" }),
     getTranslations({ locale, namespace: "home" }),
     countQuestionTypes(TOEIC.id, "all"),
     listMocks({ exam: "toeic", level: "all" }),
+    getTranslations({ locale, namespace: "studyGoal" }),
+    getSignedInUser(),
   ]);
   const groups = (["LIS", "REA"] as const).map((section) => ({
     section,
@@ -39,10 +43,10 @@ export default async function ToeicPage({ params }: PageProps<"/[locale]/toeic">
   }));
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-5">
       <header className="flex items-center gap-4">
         <Link
-          href="/"
+          href="/#exams"
           aria-label={homeT("switchExam")}
           title={homeT("switchExam")}
           className="pressable grid size-10 shrink-0 place-items-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:bg-[var(--surface-subtle)]"
@@ -69,18 +73,21 @@ export default async function ToeicPage({ params }: PageProps<"/[locale]/toeic">
         )
       )}
 
-      <ExamWorkspaceBar exam="toeic" locale={locale} />
-      <DailyCard exam="toeic" />
-
+      {TOEIC.status === "live" && <StudyGoalPanel exam="toeic" userId={user?.id ?? null} />}
+      <nav aria-label={goalT("choosePart")} className="flex flex-wrap gap-2">
+        {groups.map(group => (
+          <a key={group.section} href={`#toeic-${group.section}`} className="pressable card inline-flex min-h-12 grow items-center justify-between gap-2 px-4 text-sm font-bold">
+            {group.title}<ChevronRight className="size-4 rotate-90" aria-hidden />
+          </a>
+        ))}
+        {mocks.length > 0 && <a href="#toeic-mocks" className="pressable card inline-flex min-h-12 grow items-center justify-between gap-2 px-4 text-sm font-bold">{levelT("mocksTitle")}<ChevronRight className="size-4 rotate-90" aria-hidden /></a>}
+      </nav>
       <p className="text-sm text-[var(--text-secondary)]">{t("format")}</p>
-
-      {mocks.length > 0 && <MockList mocks={mocks} t={levelT} />}
-
       {groups.map((group) => {
         const Icon = SECTION_ICONS[group.section];
         return (
           <section key={group.section} aria-labelledby={`toeic-${group.section}`} className="flex flex-col gap-4">
-            <h2 id={`toeic-${group.section}`} className="flex items-center gap-2 text-lg font-bold tracking-tight">
+            <h2 id={`toeic-${group.section}`} className="scroll-mt-20 flex items-center gap-2 text-lg font-bold tracking-tight">
               <span className={`grid size-8 place-items-center rounded-xl ${SECTION_TINTS[group.section]}`}>
                 <Icon className="size-4" aria-hidden />
               </span>
@@ -94,6 +101,11 @@ export default async function ToeicPage({ params }: PageProps<"/[locale]/toeic">
           </section>
         );
       })}
+
+      <ExamWorkspaceBar exam="toeic" locale={locale} />
+      <DailyCard exam="toeic" />
+
+      {mocks.length > 0 && <MockList mocks={mocks} t={levelT} />}
 
       <p className="text-xs text-[var(--text-muted)]">{t("trademark")}</p>
     </div>
@@ -142,7 +154,7 @@ type LevelTranslator = Awaited<ReturnType<typeof getTranslations<"level">>>;
 function MockList({ mocks, t }: { mocks: MockSummary[]; t: LevelTranslator }) {
   return (
     <section aria-labelledby="toeic-mocks" className="flex flex-col gap-4">
-      <h2 id="toeic-mocks" className="text-lg font-bold tracking-tight">
+      <h2 id="toeic-mocks" className="scroll-mt-20 text-lg font-bold tracking-tight">
         {t("mocksTitle")}
       </h2>
       <ul className="grid gap-3 sm:grid-cols-2">

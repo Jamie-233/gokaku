@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import {
   earlyBirdScopes,
@@ -7,9 +8,12 @@ import {
   type PlanTier,
 } from "@/billing/plans";
 import { covers, type Scope } from "@/domain/access";
+import { EXAMS, isFreeExam, parseExamId } from "@/domain/exams";
 import { listStripePlans } from "@/billing/stripe";
 import { PricingGrid, type MembershipSummary } from "@/components/PricingGrid";
 import { resolveLocale } from "@/i18n/locale";
+import { examHomeHref } from "@/practice/examContext";
+import { localizedPath } from "@/seo/site";
 import { pageMetadata } from "@/seo/metadata";
 import { countLifetimeClaims, getSignedInUser, listUserEntitlements } from "@/server/access";
 import { countAllQuestions } from "@/server/practiceContent";
@@ -57,13 +61,17 @@ export default async function PricingPage({
   const { checkout, plan, exam } = await searchParams;
   const selectedPlan: PlanTier | null =
     plan === "monthly" || plan === "annual" || plan === "lifetime" ? plan : null;
+  const checkoutStatus =
+    checkout === "success" ? "success" : checkout === "canceled" ? "canceled" : null;
+  const requestedExam = typeof exam === "string" ? parseExamId(exam) : null;
+  if (requestedExam && EXAMS[requestedExam].status === "live" && isFreeExam(requestedExam) && !checkoutStatus) {
+    redirect(localizedPath(locale, examHomeHref(requestedExam)));
+  }
   const [livePlans, user] = await Promise.all([listStripePlans(), getSignedInUser()]);
   const candidatePlans = livePlans ?? [];
   const claims = await countLifetimeClaims(earlyBirdScopes(candidatePlans.length > 0 ? candidatePlans : previewPlansForLocale(locale)));
   const { live, tabs, active: group } = selectPricingView(livePlans, locale, exam, claims);
   const entitlements = user ? await listUserEntitlements(user.id) : [];
-  const checkoutStatus =
-    checkout === "success" ? "success" : checkout === "canceled" ? "canceled" : null;
   const catalogStats = group.key === "jlpt" ? await jlptCatalogStats() : undefined;
 
   return (
