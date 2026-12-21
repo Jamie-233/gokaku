@@ -73,13 +73,13 @@ export function nextJlptStep(levelInput: string, { goal, due, weak, round = 0 }:
   const level = parseLevel(levelInput);
   if (!level) return null;
   if (due > 0) return { kind: "review", count: due };
+  if (sections.length === 0) return null;
   const own = chosen(goal);
   const focus = own?.focus && (!own.target || own.target === level) ? own.focus.toUpperCase() : null;
   const weakSection = weak && weak.level === level && weak.misses >= WEAK_SECTION_MISSES ? weak.section : null;
   const wanted = [focus, weakSection].find((section) => section && sections.includes(section));
   if (!wanted && !practiced) return { kind: "diagnostic", href: `/jlpt/${level}/diagnostic` };
-  const section = (wanted ?? sections[0]) as "VOC" | "GRA" | "REA" | "LIS" | undefined;
-  if (!section) return null;
+  const section = (wanted ?? sections[0]) as "VOC" | "GRA" | "REA" | "LIS";
   return {
     kind: "set",
     reason: section === focus ? "focus" : section === weakSection ? "weak" : "start",

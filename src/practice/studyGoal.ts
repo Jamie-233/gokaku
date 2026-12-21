@@ -27,7 +27,8 @@ export type StudyGoal = {
 export type GoalState = StudyGoal | "skip" | null;
 
 function isCalendarDate(value: string): boolean {
-  return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
+  const time = /^\d{4}-\d{2}-\d{2}$/.test(value) ? Date.parse(value) : Number.NaN;
+  return !Number.isNaN(time) && new Date(time).toISOString().slice(0, 10) === value;
 }
 
 export function supportsGoal(exam: ExamId): exam is GoalExam {

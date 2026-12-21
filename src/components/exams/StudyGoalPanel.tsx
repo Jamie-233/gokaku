@@ -68,7 +68,7 @@ export function StudyGoalPanel({ exam, userId, totals }: { exam: GoalExam; userI
   const sections = useTranslations("toeic.sections");
   const [dismissed, setDismissed] = useState(false);
   const current = useStudyGoal(exam, userId) ?? (dismissed ? "skip" : null);
-  const goal = current === "skip" ? null : current;
+  const goal = current && current !== "skip" && (current.target || current.stage || current.focus || current.examDate) ? current : null;
   const options = GOAL_OPTIONS[exam];
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<"storageError" | "empty" | null>(null);
@@ -108,7 +108,7 @@ export function StudyGoalPanel({ exam, userId, totals }: { exam: GoalExam; userI
         <form className="card flex flex-col gap-3 p-4 sm:p-5" onSubmit={event => {
           event.preventDefault();
           const form = new FormData(event.currentTarget);
-          const value = parseGoal(exam, JSON.stringify({ ...Object.fromEntries(form), ...(goal?.asked && { asked: true }) }));
+          const value = parseGoal(exam, JSON.stringify({ ...Object.fromEntries(form), ...(current !== "skip" && current?.asked && { asked: true }) }));
           if (!value) return setError("empty");
           store(JSON.stringify(value));
         }}>
