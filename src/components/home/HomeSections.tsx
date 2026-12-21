@@ -53,7 +53,7 @@ function Feature({ title, body, children }: { title: string; body: string; child
         <h3 className="text-2xl leading-snug font-extrabold md:text-3xl">{title}</h3>
         <p className="mt-3 leading-relaxed text-[var(--text-secondary)] md:text-lg">{body}</p>
       </div>
-      <div>{children}</div>
+      <div className="min-w-0">{children}</div>
     </div>
   );
 }
@@ -79,11 +79,11 @@ export async function Features({ locale, exams }: { locale: LanguageCode; exams:
         </ul>
       </Feature>
       <Feature title={t("mockTitle")} body={t(withJlpt ? "mockBodyAll" : "mockBody")}>
-        <dl className="flex gap-10 font-extrabold tabular-nums">
+        <dl className="flex flex-wrap gap-x-10 gap-y-6 font-extrabold tabular-nums">
           {([["200", "unitQuestions"], ["120", "unitMinutes"]] as const).map(([value, unit]) => (
             <div key={unit} className="flex flex-col-reverse">
               <dt className="mt-2 text-lg leading-none">{t(unit)}</dt>
-              <dd className="font-heading text-7xl leading-none text-brand-600 md:text-8xl dark:text-brand-400">{value}</dd>
+              <dd className="font-heading text-7xl leading-none text-brand-600 lg:text-8xl dark:text-brand-400">{value}</dd>
             </div>
           ))}
         </dl>
