@@ -30,6 +30,14 @@ export function storeGoal(exam: ExamId, userId: string | null, value: string): b
   }
 }
 
+export function readGoal(exam: ExamId, userId: string | null) {
+  try {
+    return parseGoal(exam, localStorage.getItem(goalKey(exam, userId)));
+  } catch {
+    return null;
+  }
+}
+
 export function useStudyGoal(exam: ExamId, userId: string | null) {
   const key = goalKey(exam, userId);
   const raw = useSyncExternalStore(subscribe, () => {

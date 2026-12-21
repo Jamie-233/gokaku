@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { track } from "@/analytics/client";
 import { EXAM_ICONS } from "@/components/exams/examIcons";
-import { GoalSummary, storeGoal, useStudyGoal } from "@/components/exams/StudyGoalPanel";
+import { GoalSummary, readGoal, storeGoal, useStudyGoal } from "@/components/exams/StudyGoalPanel";
 import type { ExamId } from "@/domain/exams";
 import { Link, useRouter } from "@/i18n/navigation";
 import { clearActiveExam, saveActiveExam } from "@/practice/examContext";
@@ -173,7 +173,8 @@ export function ExamGuide({ choices, aside, userId, totals }: ExamGuideProps) {
   };
 
   const finish = (exam: GoalExam, target: string | null) => {
-    if (target) storeGoal(exam, userId, JSON.stringify({ target }));
+    const known = readGoal(exam, userId);
+    if (target) storeGoal(exam, userId, JSON.stringify({ ...(known !== "skip" && known), target }));
     saveActiveExam(exam);
     router.push(exam === "jlpt" && target ? `/jlpt/${target}` : `/${exam}`);
   };

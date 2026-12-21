@@ -39,7 +39,7 @@ export function GoalFollowup({ exam, level, userId }: { exam: ExamId; level: str
     if (!isValidPlanDate(examDate, now)) return;
     save({ examDate, asked: true });
     const planLevel = exam === "jlpt" ? parseLevel(level) : null;
-    if (planLevel && !progress.plan) savePlan({ exam: "jlpt", level: planLevel, examDate, createdAt: now });
+    if (planLevel && (!progress.plan || progress.plan.level === planLevel)) savePlan({ exam: "jlpt", level: planLevel, examDate, createdAt: now });
   };
 
   const box = "card flex w-full flex-col gap-3 p-5 text-start";
