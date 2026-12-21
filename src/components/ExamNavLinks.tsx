@@ -12,7 +12,9 @@ export function ExamNavLinks() {
   const t = useTranslations("nav");
   const labels = useTranslations("examNavigation");
   const examsT = useTranslations("play.exams");
-  const routeExam = examFromPathname(usePathname());
+  const pathname = usePathname();
+  const routeExam = examFromPathname(pathname);
+  const onHome = pathname === "/";
   const exam = useActiveExam();
   const pricingHref = examPricingHref(exam);
 
@@ -22,13 +24,23 @@ export function ExamNavLinks() {
 
   return (
     <>
-      <Link
-        href="/#exams"
-        className="pressable inline-flex h-10 shrink-0 items-center gap-1 rounded-xl bg-[var(--highlight-bg)] px-2.5 text-xs font-bold text-[var(--highlight-text)] lg:gap-1.5 lg:px-3 lg:text-sm"
-      >
-        <ArrowLeftRight className="size-4 shrink-0" aria-hidden />
-        {labels(exam ? "switch" : "choose")}
-      </Link>
+      {onHome ? (
+        !exam && (
+          <nav aria-label={t("main")} className="me-2 hidden items-center gap-6 text-sm font-semibold md:flex">
+            <a href="#features" className="underline-offset-4 hover:underline">{labels("features")}</a>
+            <a href="#pricing" className="underline-offset-4 hover:underline">{t("pricing")}</a>
+            <a href="#faq" className="underline-offset-4 hover:underline">{labels("faq")}</a>
+          </nav>
+        )
+      ) : (
+        <Link
+          href="/#exams"
+          className="pressable inline-flex h-10 shrink-0 items-center gap-1 rounded-xl bg-[var(--highlight-bg)] px-2.5 text-xs font-bold text-[var(--highlight-text)] lg:gap-1.5 lg:px-3 lg:text-sm"
+        >
+          <ArrowLeftRight className="size-4 shrink-0" aria-hidden />
+          {labels(exam ? "switch" : "choose")}
+        </Link>
+      )}
       {exam && (
         <nav aria-label={t("main")} className="hidden items-center gap-1 md:flex">
           <NavLink

@@ -18,6 +18,16 @@ function subscribe(notify: () => void) {
   };
 }
 
+export function storeGoal(exam: ExamId, userId: string | null, value: string): boolean {
+  try {
+    localStorage.setItem(goalKey(exam, userId), value);
+    window.dispatchEvent(new Event(EVENT));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function useStudyGoal(exam: ExamId, userId: string | null) {
   const key = goalKey(exam, userId);
   const raw = useSyncExternalStore(subscribe, () => {
@@ -51,20 +61,12 @@ export function StudyGoalPanel({ exam, userId, totals }: { exam: GoalExam; userI
   const [error, setError] = useState<"storageError" | "empty" | null>(null);
   const inputClass = "mt-1 block min-h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-input)] px-2 text-base font-medium";
   function store(value: string) {
-    try {
-      localStorage.setItem(goalKey(exam, userId), value);
-      window.dispatchEvent(new Event(EVENT));
-      setError(null);
-      setEditing(false);
-    } catch {
-      if (value === "skip" && !goal) {
-        setDismissed(true);
-        setEditing(false);
-        setError(null);
-      } else {
-        setError("storageError");
-      }
-    }
+    const saved = storeGoal(exam, userId, value);
+    const skipping = value === "skip" && !goal;
+    if (!saved && !skipping) return setError("storageError");
+    if (!saved) setDismissed(true);
+    setError(null);
+    setEditing(false);
   }
   const href = goalDestination(exam, goal, totals);
   return (

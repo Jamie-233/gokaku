@@ -349,6 +349,11 @@
     --choice-badge-bg: #f3efe7;
     --sheet-correct: #eefaf6;
     --sheet-wrong: #fef6ea;
+    --field: #ffce4a;
+    --field-text: #1a2130;
+    --field-button: #1a2130;
+    --field-button-text: #ffffff;
+    --guide-line: #1a2130;
   }
 
   html[data-theme="pop"] {
@@ -382,6 +387,11 @@
     --choice-badge-bg: #fffdf7;
     --sheet-correct: #e7f8f3;
     --sheet-wrong: #fff4e0;
+    --field: #ffb703;
+    --field-text: #1c2333;
+    --field-button: #1c2333;
+    --field-button-text: #ffffff;
+    --guide-line: #1c2333;
   }
 
   html[data-theme="arcade"] {
@@ -415,6 +425,11 @@
     --choice-badge-bg: #20283d;
     --sheet-correct: #112a27;
     --sheet-wrong: #2b2114;
+    --field: #24305a;
+    --field-text: #f3f6fc;
+    --field-button: #ffd166;
+    --field-button-text: #0f131f;
+    --guide-line: #6478ad;
   }
 
   html {
@@ -423,6 +438,7 @@
   }
 
   body {
+    overflow-x: clip;
     background-color: var(--surface-page);
     background-image: var(--page-pattern);
     background-size: 24px 24px;
@@ -521,6 +537,50 @@
     transform: translateY(var(--pop-press-y));
     box-shadow: var(--pop-shadow-active);
   }
+}
+
+@utility home-field {
+  background-color: var(--field);
+  color: var(--field-text);
+}
+
+@utility guide-panel {
+  background-color: var(--surface-card);
+  color: var(--text-primary);
+  border: 3px solid var(--guide-line);
+
+  @media (min-width: 48rem) {
+    &::before {
+      content: "";
+      position: absolute;
+      left: -1.45rem;
+      bottom: 7rem;
+      width: 1.5rem;
+      height: 2rem;
+      background: var(--guide-line);
+      clip-path: polygon(100% 0, 0 78%, 100% 100%);
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      left: -0.95rem;
+      bottom: 7.2rem;
+      width: 1.2rem;
+      height: 1.5rem;
+      background: var(--surface-card);
+      clip-path: polygon(100% 0, 0 78%, 100% 100%);
+    }
+  }
+}
+
+html:lang(zh) .home-type {
+  --font-heading: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", system-ui, sans-serif;
+  font-family: var(--font-heading);
+}
+
+.home-type:lang(ja) {
+  word-break: auto-phrase;
 }
 
 @utility pressable {

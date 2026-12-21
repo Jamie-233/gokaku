@@ -5,7 +5,9 @@
   },
   "examNavigation": {
     "choose": "选择考试",
-    "switch": "切换考试"
+    "switch": "切换考试",
+    "features": "功能",
+    "faq": "常见问题"
   },
   "nav": {
     "main": "主导航",
@@ -35,16 +37,57 @@
     }
   },
   "home": {
-    "title": "你准备考什么？",
-    "description": "选好考试就能免费试做，无需注册。",
-    "examsLabel": "考试",
-    "chooseExam": "选择你要备考的资格",
-    "continueBadge": "继续备考",
-    "switchExam": "切换考试",
     "levelsTitle": "JLPT · 选择级别",
     "toeicTitle": "托业 TOEIC L&R · 按 Part 练习",
     "toeicMock": "模拟考试",
-    "toeicMockDetail": "200 题 · 120 分钟"
+    "toeicMockDetail": "200 题 · 120 分钟",
+    "title": "备考这件事，\n交给 gokaku。",
+    "description": "gokaku 是一个备考网站。刷题、模拟考试、错题复习都在这里，手机和电脑都能用。",
+    "askExam": "你正在准备什么考试？",
+    "undecided": "还没想好",
+    "soon": "准备中",
+    "asideJlpt": "学日语的同学请看 JLPT N5～N1",
+    "switchExam": "换一门考试",
+    "loopTitle": "做错的题，\n会在你快忘的时候回来。",
+    "loopBody": "做错的题会在 4 小时、1 天、3 天、7 天后再出现。吉祥物 ワスレ 专吃你忘掉的单词，你记得越牢，它就越瘦。",
+    "stages": {
+      "h4": "4 小时后",
+      "d1": "1 天后",
+      "d3": "3 天后",
+      "d7": "7 天后"
+    },
+    "stageNotes": {
+      "h4": "当天先巩固一次",
+      "d1": "睡一觉再来",
+      "d3": "快忘的时候再考你",
+      "d7": "四次都答对，复习完成"
+    },
+    "featuresTitle": "备考用得上的功能",
+    "explainTitle": "解析有四种语言",
+    "explainBody": "中文、日语、英语、越南语都有。切换界面语言，解析也跟着换。",
+    "mockTitle": "模拟考试按正式考试的题量和时间来",
+    "mockBody": "托业 200 题，120 分钟。",
+    "mockBodyAll": "托业 200 题、120 分钟。JLPT 按每个级别的科目和时间分别计时。",
+    "unitQuestions": "题",
+    "unitMinutes": "分钟",
+    "focusTitle": "哪里弱就练哪里",
+    "focusBody": "Part 1 到 Part 7，想练哪个选哪个。",
+    "focusBodyAll": "托业按 Part 选题，JLPT 按级别和科目选题。",
+    "priceTitle": "托业目前全部免费",
+    "priceTitleAll": "哪些可以免费用",
+    "jlptFree": "全部练习题和解析\n错题本复习\n每个级别的第 1 套模拟考试（学习模式）",
+    "jlptPass": "购买 JLPT 通行证后，可以使用第 2、3 套模拟考试、不限次数的实战模式和按题型的分析。",
+    "seePricing": "查看价格",
+    "toeicFree": "目前开放的全部练习题和解析\n错题本复习\n第 1 套模拟考试",
+    "faqAccountQ": "需要注册吗？",
+    "faqAccountA": "不注册也能用练习题、解析和错题本，记录保存在当前浏览器。登录后，换一台设备也能接着学。",
+    "faqScoreQ": "模拟考试的分数是官方成绩吗？",
+    "faqScoreA": "不是。托业模拟考试显示的是正确率。",
+    "faqScoreAll": "不是。JLPT 显示的是按正确率折算的推定分，托业显示正确率。",
+    "faqManyQ": "可以同时准备几门考试吗？",
+    "faqManyA": "可以。每门考试的进度、错题和统计都是分开的。",
+    "closingTitle": "等你合格那天，\n它就饿扁了。",
+    "closingCta": "选考试，开始备考"
   },
   "studyGoal": {
     "part": "Part {n}",

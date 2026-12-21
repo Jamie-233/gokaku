@@ -5,7 +5,9 @@
   },
   "examNavigation": {
     "choose": "Chọn kỳ thi",
-    "switch": "Đổi kỳ thi"
+    "switch": "Đổi kỳ thi",
+    "features": "Tính năng",
+    "faq": "Hỏi đáp"
   },
   "nav": {
     "main": "Điều hướng chính",
@@ -35,16 +37,57 @@
     }
   },
   "home": {
-    "title": "Bạn đang ôn thi gì?",
-    "description": "Chọn kỳ thi để luyện tập miễn phí. Không cần đăng ký.",
-    "examsLabel": "Kỳ thi",
-    "chooseExam": "Chọn kỳ thi bạn đang ôn luyện",
-    "continueBadge": "Tiếp tục",
-    "switchExam": "Đổi kỳ thi",
     "levelsTitle": "JLPT · Chọn cấp độ",
     "toeicTitle": "TOEIC L&R · Luyện theo Part",
     "toeicMock": "Đề thi thử",
-    "toeicMockDetail": "200 câu · 120 phút"
+    "toeicMockDetail": "200 câu · 120 phút",
+    "title": "Ôn thi đến ngày đỗ,\nở cùng một nơi.",
+    "description": "gokaku là trang web luyện thi. Bạn có thể làm bài tập, thi thử và ôn lại câu sai trên cả điện thoại lẫn máy tính.",
+    "askExam": "Bạn đang ôn cho kỳ thi nào?",
+    "undecided": "Chưa quyết định",
+    "soon": "Sắp có",
+    "asideJlpt": "Bạn học tiếng Nhật? Xem JLPT N5–N1",
+    "switchExam": "Chọn kỳ thi khác",
+    "loopTitle": "Câu bạn làm sai sẽ quay lại\nđúng lúc bạn sắp quên.",
+    "loopBody": "Câu sai sẽ xuất hiện lại sau 4 giờ, 1 ngày, 3 ngày và 7 ngày. Linh vật Wasure chuyên ăn những từ bạn quên, nên bạn nhớ càng nhiều, nó càng gầy.",
+    "stages": {
+      "h4": "4 giờ",
+      "d1": "1 ngày",
+      "d3": "3 ngày",
+      "d7": "7 ngày"
+    },
+    "stageNotes": {
+      "h4": "Ôn lại ngay trong ngày",
+      "d1": "Thử lại sau một đêm",
+      "d3": "Khi bạn bắt đầu quên",
+      "d7": "Đúng cả bốn lần là xong"
+    },
+    "featuresTitle": "Bạn có thể làm gì ở đây",
+    "explainTitle": "Giải thích bằng bốn ngôn ngữ",
+    "explainBody": "Tiếng Việt, tiếng Nhật, tiếng Anh và tiếng Trung. Đổi ngôn ngữ trang web thì phần giải thích cũng đổi theo.",
+    "mockTitle": "Thi thử đúng số câu và thời gian thật",
+    "mockBody": "TOEIC có 200 câu trong 120 phút.",
+    "mockBodyAll": "TOEIC có 200 câu trong 120 phút. JLPT tính giờ theo từng phần thi của mỗi cấp độ.",
+    "unitQuestions": "câu",
+    "unitMinutes": "phút",
+    "focusTitle": "Chỉ luyện phần bạn còn yếu",
+    "focusBody": "Chọn bất kỳ phần nào từ Part 1 đến Part 7.",
+    "focusBodyAll": "Chọn câu TOEIC theo Part, hoặc câu JLPT theo cấp độ và kỹ năng.",
+    "priceTitle": "TOEIC hiện đang miễn phí",
+    "priceTitleAll": "Những gì bạn dùng được miễn phí",
+    "jlptFree": "Toàn bộ câu luyện tập kèm giải thích\nÔn lại câu sai\nĐề thi thử số 1 của mỗi cấp độ (chế độ luyện tập)",
+    "jlptPass": "Thẻ JLPT mở thêm đề thi thử số 2 và 3, chế độ thi thật không giới hạn và phân tích theo dạng câu hỏi.",
+    "seePricing": "Xem bảng giá",
+    "toeicFree": "Toàn bộ câu luyện tập hiện có kèm giải thích\nÔn lại câu sai\nĐề thi thử số 1",
+    "faqAccountQ": "Có cần đăng ký tài khoản không?",
+    "faqAccountA": "Không. Bạn vẫn dùng được câu luyện tập, phần giải thích và mục câu sai, tiến độ được lưu trong trình duyệt này. Đăng nhập để học tiếp trên thiết bị khác.",
+    "faqScoreQ": "Điểm thi thử có phải điểm chính thức không?",
+    "faqScoreA": "Không. Bài thi thử TOEIC hiển thị tỷ lệ câu đúng.",
+    "faqScoreAll": "Không. JLPT hiển thị điểm ước tính theo tỷ lệ đúng, còn TOEIC hiển thị tỷ lệ câu đúng.",
+    "faqManyQ": "Có thể ôn nhiều kỳ thi cùng lúc không?",
+    "faqManyA": "Có. Tiến độ, câu sai và thống kê của mỗi kỳ thi được lưu riêng.",
+    "closingTitle": "Ngày bạn đỗ,\nWasure đói meo.",
+    "closingCta": "Chọn kỳ thi"
   },
   "studyGoal": {
     "part": "Part {n}",
