@@ -3,11 +3,15 @@
     "title": "gokaku.me · Online exam practice",
     "description": "JLPT N5–N1 and TOEIC L&R practice tests online with instant answers and explanations, free to start. IT Passport and Eiken are coming later."
   },
+  "examNavigation": {
+    "choose": "Choose exam",
+    "switch": "Switch exam"
+  },
   "nav": {
     "main": "Main",
     "home": "Home",
     "levels": "Levels",
-    "mistakes": "Comeback dojo",
+    "mistakes": "Mistakes",
     "pricing": "Pricing",
     "account": "Account",
     "stats": "Stats"
@@ -31,8 +35,8 @@
     }
   },
   "home": {
-    "title": "Practice every day, <mark>pass your exam</mark>",
-    "description": "Practice by topic or take a mock exam. Review your answers in English, Japanese, Chinese or Vietnamese. Start free on your phone.",
+    "title": "What are you studying for?",
+    "description": "Choose an exam to try a question for free. No account needed.",
     "examsLabel": "Exams",
     "chooseExam": "Choose your exam",
     "continueBadge": "Continue",
@@ -41,6 +45,52 @@
     "toeicTitle": "TOEIC L&R · Practice by Part",
     "toeicMock": "Mock test",
     "toeicMockDetail": "200 questions · 120 min"
+  },
+  "studyGoal": {
+    "part": "Part {n}",
+    "title": "Study goal",
+    "local": "All optional. Saved only in this browser.",
+    "level": "Which level are you aiming for?",
+    "stage": "Where are you now?",
+    "score": "What’s your target score?",
+    "lastScore": "Your last score",
+    "focus": "What would you like to practise first?",
+    "starting": "Just starting",
+    "studying": "Preparing for the exam",
+    "passed": "Passed another level",
+    "retaking": "Taking it again",
+    "first": "I haven’t taken it yet",
+    "below400": "Under 400",
+    "below600": "400–595",
+    "below800": "600–795",
+    "above800": "800 or above",
+    "points": "{n} points",
+    "targetValue": "Goal: {target}",
+    "voc": "Vocabulary",
+    "gra": "Grammar",
+    "rea": "Reading",
+    "lis": "Listening",
+    "more": "Current level and study focus",
+    "unsure": "Not sure yet",
+    "save": "Save goal",
+    "skip": "Skip",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "clear": "Clear goal",
+    "practice": "Go to practice",
+    "storageError": "Couldn’t save in this browser. You can still practise below.",
+    "empty": "Choose at least one option or skip this step.",
+    "resume": "Resume at question {position} of {total}",
+    "pick": "Choose an exam",
+    "browse": "Compare exams",
+    "reset": "Clear current selection",
+    "jlpt": "Practise Japanese vocabulary, grammar, reading and listening from N5 to N1.",
+    "toeic": "Practise workplace English with listening and reading questions from Parts 1–7.",
+    "chooseLevel": "Choose a level to practise",
+    "choosePart": "Choose a part",
+    "noAccount": "Free practice",
+    "feedback": "Answer explanations",
+    "languages": "4 languages"
   },
   "examPicker": {
     "questionCount": "{count, number} questions"
@@ -118,6 +168,11 @@
     "scoringLink": "How JLPT scoring works",
     "checkScores": "Check if your {level} scores pass",
     "mockLink": "Take a mock exam"
+  },
+  "practiceResume": {
+    "restored": "Your place, filters, order and flags are restored. This round starts with no answers.",
+    "incomplete": "Unanswered questions: {count}. Finish and score only your answers? Cancel to return to the first unanswered question.",
+    "change": "Start a new round with these settings? Your current answers will be cleared. Flags will stay."
   },
   "practice": {
     "close": "Exit practice",
@@ -231,7 +286,7 @@
     "unavailable": "Audio isn't available yet."
   },
   "mistakes": {
-    "title": "Comeback dojo",
+    "title": "Mistakes",
     "description": "Questions you miss come back after 4 hours, 1 day, 3 days and 7 days. Answer one correctly at all four reviews and it leaves the list.",
     "dueTitle": "Due now",
     "dueCount": "{count, plural, one {# question} other {# questions}}",

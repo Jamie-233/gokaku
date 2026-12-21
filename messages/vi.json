@@ -3,11 +3,15 @@
     "title": "gokaku.me · Luyện thi online",
     "description": "Đề thi thử JLPT N5–N1 và TOEIC L&R online, có đáp án và giải thích ngay, bắt đầu miễn phí. IT Passport, Eiken sẽ ra mắt sau."
   },
+  "examNavigation": {
+    "choose": "Chọn kỳ thi",
+    "switch": "Đổi kỳ thi"
+  },
   "nav": {
     "main": "Điều hướng chính",
     "home": "Trang chủ",
     "levels": "Cấp độ",
-    "mistakes": "Võ đường hồi sinh",
+    "mistakes": "Câu sai",
     "pricing": "Bảng giá",
     "account": "Tài khoản",
     "stats": "Thống kê"
@@ -31,8 +35,8 @@
     }
   },
   "home": {
-    "title": "Luyện mỗi ngày, <mark>đỗ kỳ thi của bạn</mark>",
-    "description": "Luyện theo dạng câu hỏi hoặc làm đề thi thử. Xem lại câu trả lời bằng tiếng Việt, Anh, Nhật hoặc Trung. Bắt đầu miễn phí trên điện thoại.",
+    "title": "Bạn đang ôn thi gì?",
+    "description": "Chọn kỳ thi để luyện tập miễn phí. Không cần đăng ký.",
     "examsLabel": "Kỳ thi",
     "chooseExam": "Chọn kỳ thi bạn đang ôn luyện",
     "continueBadge": "Tiếp tục",
@@ -41,6 +45,52 @@
     "toeicTitle": "TOEIC L&R · Luyện theo Part",
     "toeicMock": "Đề thi thử",
     "toeicMockDetail": "200 câu · 120 phút"
+  },
+  "studyGoal": {
+    "part": "Part {n}",
+    "title": "Mục tiêu học tập",
+    "local": "Không bắt buộc. Chỉ lưu trên trình duyệt này.",
+    "level": "Bạn muốn thi cấp độ nào?",
+    "stage": "Bạn đang ở giai đoạn nào?",
+    "score": "Bạn đặt mục tiêu bao nhiêu điểm?",
+    "lastScore": "Điểm lần thi gần nhất",
+    "focus": "Bạn muốn luyện phần nào trước?",
+    "starting": "Mới bắt đầu",
+    "studying": "Đang ôn thi",
+    "passed": "Đã đỗ một cấp độ khác",
+    "retaking": "Chuẩn bị thi lại",
+    "first": "Chưa thi lần nào",
+    "below400": "Dưới 400",
+    "below600": "400–595",
+    "below800": "600–795",
+    "above800": "Từ 800 trở lên",
+    "points": "{n} điểm",
+    "targetValue": "Mục tiêu {target}",
+    "voc": "Từ vựng",
+    "gra": "Ngữ pháp",
+    "rea": "Đọc hiểu",
+    "lis": "Nghe hiểu",
+    "more": "Trình độ và phần muốn luyện",
+    "unsure": "Chưa rõ",
+    "save": "Lưu mục tiêu",
+    "skip": "Bỏ qua",
+    "cancel": "Hủy",
+    "edit": "Chỉnh sửa",
+    "clear": "Xóa mục tiêu",
+    "practice": "Đến bài luyện",
+    "storageError": "Không thể lưu trong trình duyệt này. Bạn vẫn có thể luyện tập.",
+    "empty": "Chọn ít nhất một mục hoặc bỏ qua.",
+    "resume": "Tiếp tục từ câu {position}/{total}",
+    "pick": "Chọn kỳ thi",
+    "browse": "Tìm hiểu các kỳ thi",
+    "reset": "Bỏ chọn kỳ thi",
+    "jlpt": "Luyện từ vựng, ngữ pháp, đọc và nghe tiếng Nhật từ N5 đến N1.",
+    "toeic": "Luyện nghe và đọc tiếng Anh công sở theo từng Part từ 1 đến 7.",
+    "chooseLevel": "Chọn cấp độ để luyện",
+    "choosePart": "Chọn phần để luyện",
+    "noAccount": "Luyện tập miễn phí",
+    "feedback": "Giải thích đáp án",
+    "languages": "4 ngôn ngữ"
   },
   "examPicker": {
     "questionCount": "{count, number} câu hỏi"
@@ -118,6 +168,11 @@
     "scoringLink": "Cách tính điểm JLPT",
     "checkScores": "Kiểm tra điểm {level} có đủ đỗ không",
     "mockLink": "Làm bài thi thử"
+  },
+  "practiceResume": {
+    "restored": "Đã khôi phục vị trí, bộ lọc, thứ tự câu và dấu đã đánh. Lượt này chưa tính câu trả lời nào.",
+    "incomplete": "Còn {count} câu chưa trả lời. Kết thúc và chỉ tính điểm các câu đã làm? Chọn Hủy để quay lại câu chưa làm đầu tiên.",
+    "change": "Bắt đầu lượt mới với thiết lập này? Các câu trả lời trong lượt này sẽ bị xóa. Dấu đã đánh vẫn được giữ."
   },
   "practice": {
     "close": "Thoát luyện tập",
@@ -231,7 +286,7 @@
     "unavailable": "Chưa có âm thanh."
   },
   "mistakes": {
-    "title": "Võ đường hồi sinh",
+    "title": "Câu sai",
     "description": "Câu làm sai sẽ quay lại sau 4 giờ, 1 ngày, 3 ngày và 7 ngày. Trả lời đúng cả 4 lần thì câu đó rời khỏi danh sách ôn.",
     "dueTitle": "Cần ôn ngay",
     "dueCount": "{count} câu",

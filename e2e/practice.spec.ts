@@ -83,3 +83,79 @@ test("the furigana setting on the account page applies to practice", async ({ pa
   await expect(page.locator("rt").first()).toHaveCSS("opacity", "0");
   await expect(page.getByRole("button", { name: vi.practice.furiganaShow })).toBeVisible();
 });
+
+test("ordinary practice restores only position and marks and protects progress when changing filters", async ({ page }) => {
+  await page.goto("/vi/jlpt/n5/practice/voc");
+  const reading = page.getByRole("button", { name: vi.practice.types.kanji_reading, exact: true });
+  const all = page.getByRole("button", { name: vi.practice.allTypes, exact: true });
+  const total = await page.getByRole("progressbar").getAttribute("aria-valuemax");
+  await reading.click();
+  await page.getByRole("button", { name: vi.practice.nextQuestion, exact: true }).click();
+  await page.getByRole("button", { name: vi.practice.flag, exact: true }).click();
+  const choice = page.getByRole("button", { name: "Đáp án 2" });
+  const choiceText = await choice.innerText();
+  await choice.click();
+  await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "1");
+  await reading.click();
+  await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "1");
+  await page.reload();
+  await expect(page.getByText(vi.practiceResume.restored)).toBeVisible();
+  await expect(page.getByText("2/2", { exact: true })).toBeVisible();
+  await expect(reading).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: vi.practice.flagged, exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
+  await expect(choice).toBeEnabled();
+  expect(await choice.innerText()).toBe(choiceText);
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await all.click();
+  await expect(reading).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("2/2", { exact: true })).toBeVisible();
+  page.once("dialog", (dialog) => dialog.accept());
+  await all.click();
+  await expect(all).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText(`1/${total}`, { exact: true })).toBeVisible();
+  page.once("dialog", (dialog) => dialog.accept());
+  await reading.click();
+  await page.getByRole("button", { name: vi.practice.nextQuestion, exact: true }).click();
+  await expect(page.getByRole("button", { name: vi.practice.flagged, exact: true })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("practice serves questions and choices in the initial HTML", async ({ request }) => {
+  const response = await request.get("/vi/jlpt/n5/practice/voc");
+  expect(response.ok()).toBe(true);
+  expect(await response.text()).toContain('aria-label="Đáp án 2"');
+});
+
+test("resuming on the last question does not silently end an incomplete round", async ({ page }) => {
+  await page.goto("/vi/jlpt/n5/practice/voc");
+  await page.getByRole("button", { name: vi.practice.types.kanji_reading, exact: true }).click();
+  await page.getByRole("button", { name: vi.practice.nextQuestion, exact: true }).click();
+  await expect(page.getByText("2/2", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(vi.practiceResume.restored)).toBeVisible();
+  await page.getByRole("button", { name: "Đáp án 2" }).click();
+  await expect(page.getByRole("status")).toBeVisible();
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByText("1/2", { exact: true })).toBeVisible();
+  await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "1");
+});
+
+test("a first-question position survives hydration, then expires with a changed set", async ({ page }) => {
+  await page.goto("/vi/jlpt/n5/practice/voc");
+  await page.getByRole("button", { name: "Đáp án 2" }).click();
+  await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "1");
+  await page.reload();
+  await expect(page.getByText(vi.practiceResume.restored)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(vi.practiceResume.restored)).toBeVisible();
+  const key = "gokaku:practice-resume:v1:guest:jlpt:/jlpt/n5/practice/voc";
+  await page.evaluate((key) => {
+    const saved = JSON.parse(localStorage.getItem(key)!);
+    saved.ids.pop();
+    localStorage.setItem(key, JSON.stringify(saved));
+  }, key);
+  await page.reload();
+  await expect.poll(() => page.evaluate((key) => localStorage.getItem(key), key)).toBeNull();
+  await expect(page.getByText(vi.practiceResume.restored)).toHaveCount(0);
+});

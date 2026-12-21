@@ -24,28 +24,28 @@ export async function LevelCard({ level, index }: { level: Level; index: number 
     <Link
       href={`/jlpt/${level}`}
       style={{ animationDelay: `${index * 60}ms` }}
-      className="pressable pop group relative flex aspect-[3/4] w-[38%] shrink-0 snap-start animate-rise flex-col justify-between overflow-hidden rounded-[var(--radius-card)] p-4 text-white sm:w-auto"
+      className="pressable pop group relative flex h-20 min-[360px]:h-24 w-full sm:aspect-[3/4] sm:h-auto animate-rise flex-col justify-end sm:justify-between overflow-hidden rounded-[var(--radius-card)] p-2 text-white sm:p-4 max-sm:col-span-2 max-sm:[&:nth-last-child(-n+2)]:col-span-3"
     >
       <Image
         src={LEVEL_ART[level]}
         alt=""
         fill
-        sizes="(max-width: 640px) 40vw, 20vw"
+        sizes="(max-width: 640px) 50vw, 20vw"
         className="object-cover transition-transform duration-500 group-hover:scale-105"
       />
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/10"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/10"
       />
       <span
         aria-hidden
-        className="relative grid size-8 place-items-center self-end rounded-full bg-black/30 text-white backdrop-blur-xs"
+        className="relative hidden size-8 sm:grid place-items-center self-end rounded-full bg-black/30 text-white backdrop-blur-xs"
       >
         <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
       </span>
       <span className="relative">
-        <span className="block font-[family-name:var(--font-heading)] text-4xl font-extrabold tracking-tight">{level.toUpperCase()}</span>
-        <span className="text-sm font-bold opacity-90">{t(LEVEL_STAGE[level])}</span>
+        <span className="block font-[family-name:var(--font-heading)] text-3xl font-extrabold sm:text-4xl tracking-tight">{level.toUpperCase()}</span>
+        <span className="text-xs font-bold sm:text-sm">{t(LEVEL_STAGE[level])}</span>
       </span>
     </Link>
   );

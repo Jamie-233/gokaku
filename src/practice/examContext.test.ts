@@ -1,5 +1,16 @@
-import { describe, expect, it } from "vitest";
-import { examFromPathname, examHomeHref, examMistakesHref, examPricingHref, examStatsHref } from "./examContext.ts";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  ACTIVE_EXAM_KEY,
+  clearActiveExam,
+  examFromPathname,
+  examHomeHref,
+  examMistakesHref,
+  examPricingHref,
+  examStatsHref,
+  readActiveExam,
+  saveActiveExam,
+  subscribeActiveExam,
+} from "./examContext.ts";
 
 describe("examFromPathname", () => {
   it("extracts registered exam ids from exam-scoped routes", () => {
@@ -25,5 +36,50 @@ describe("exam route builders", () => {
     expect(examMistakesHref("toeic")).toBe("/toeic/mistakes");
     expect(examStatsHref("jlpt")).toBe("/jlpt/stats");
     expect(examPricingHref("jlpt")).toBe("/pricing?exam=jlpt");
+  });
+});
+
+describe("active exam", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("never advertises a plan without a live paid exam", () => {
+    expect(examPricingHref(null)).toBeNull();
+    expect(examPricingHref("toeic")).toBeNull();
+    expect(examPricingHref("eiken")).toBeNull();
+    expect(examFromPathname("/eiken")).toBeNull();
+  });
+
+  it("ignores stale exams and clears only the selection, notifying the current tab", () => {
+    const entries = new Map([[ACTIVE_EXAM_KEY, "eiken"], ["progress", "intact"]]);
+    const localStorage = {
+      getItem: (key: string) => entries.get(key) ?? null,
+      setItem: (key: string, value: string) => entries.set(key, value),
+      removeItem: (key: string) => entries.delete(key),
+    };
+    vi.stubGlobal("window", Object.assign(new EventTarget(), { localStorage }));
+    const changed = vi.fn();
+    const unsubscribe = subscribeActiveExam(changed);
+    expect(readActiveExam()).toBeNull();
+    saveActiveExam("toeic");
+    expect(readActiveExam()).toBe("toeic");
+    saveActiveExam("eiken");
+    expect(readActiveExam()).toBe("toeic");
+    clearActiveExam();
+    expect(readActiveExam()).toBeNull();
+    expect(entries.get("progress")).toBe("intact");
+    unsubscribe();
+    saveActiveExam("jlpt");
+    expect(changed).toHaveBeenCalledTimes(2);
+  });
+
+  it("stays neutral when browser storage is unavailable", () => {
+    vi.stubGlobal("window", {
+      get localStorage() {
+        throw new Error("Storage disabled");
+      },
+    });
+    saveActiveExam("jlpt");
+    expect(readActiveExam()).toBeNull();
+    expect(() => clearActiveExam()).not.toThrow();
   });
 });

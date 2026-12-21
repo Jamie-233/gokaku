@@ -241,7 +241,7 @@ export function StudyPlanView({
           </Link>
 
           <Link
-            href={`/jlpt/${level}/practice/${focusSection.toLowerCase()}`}
+            href={`/jlpt/${level}/practice/${focusSection.toLowerCase()}?daily=${plan.practiceQuestionsTarget}`}
             className="pressable flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-4 hover:border-brand-500"
           >
             <div className="flex items-start gap-3">

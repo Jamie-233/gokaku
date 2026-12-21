@@ -80,7 +80,7 @@ export default async function LevelPage({
   const name = level.toUpperCase();
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-6">
       <JsonLd
         data={{
           "@type": "Course",
@@ -114,6 +114,76 @@ export default async function LevelPage({
           </p>
         </div>
       </header>
+
+      <section aria-labelledby="practice-title" className="flex flex-col gap-4">
+        <h2 id="practice-title" className="text-lg font-bold tracking-tight">
+          {t("practiceTitle")}
+        </h2>
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {SECTIONS.map((section, index) => {
+            const Icon = SECTION_ICONS[section];
+            const count = counts[section];
+            const body = (
+              <>
+                <span
+                  className={`grid size-12 shrink-0 place-items-center rounded-2xl ${count > 0 ? SECTION_TINTS[section] : "bg-[var(--surface-subtle)] text-[var(--text-muted)]"}`}
+                >
+                  <Icon className="size-6" aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold">
+                    {sections(`${section}.name`)}
+                  </span>
+                  <span
+                    lang="ja"
+                    className="text-sm text-[var(--text-muted)]"
+                  >
+                    {sections(`${section}.official`)}
+                  </span>
+                </span>
+                {count > 0 ? (
+                  <>
+                    <span className="shrink-0 rounded-full bg-brand-500/15 px-2.5 py-1 text-xs font-semibold tabular-nums text-brand-700 dark:text-brand-200">
+                      {t("questionCount", { count })}
+                    </span>
+                    <ChevronRight
+                      className="size-5 shrink-0 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5"
+                      aria-hidden
+                    />
+                  </>
+                ) : (
+                  <span className="shrink-0 rounded-full bg-[var(--surface-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--text-muted)]">
+                    {t("comingSoon")}
+                  </span>
+                )}
+              </>
+            );
+            return (
+              <li
+                key={section}
+                className="animate-rise"
+                style={{ animationDelay: `${index * 50}ms` }}
+              >
+                {count > 0 ? (
+                  <Link
+                    href={`/jlpt/${level}/practice/${section.toLowerCase()}`}
+                    className="card pressable group flex min-h-20 items-center gap-4 p-4 hover:ring-2 hover:ring-brand-400/50"
+                  >
+                    {body}
+                  </Link>
+                ) : (
+                  <div
+                    aria-disabled="true"
+                    className="card flex min-h-20 items-center gap-4 p-4 opacity-70 shadow-none"
+                  >
+                    {body}
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
 
       <section className="card grid grid-cols-1 gap-3 p-4 sm:grid-cols-3">
         <div className="flex flex-col gap-0.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3.5 py-2.5">
@@ -205,76 +275,6 @@ export default async function LevelPage({
               />
             </Link>
           </li>
-        </ul>
-      </section>
-
-      <section aria-labelledby="practice-title" className="flex flex-col gap-4">
-        <h2 id="practice-title" className="text-lg font-bold tracking-tight">
-          {t("practiceTitle")}
-        </h2>
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {SECTIONS.map((section, index) => {
-            const Icon = SECTION_ICONS[section];
-            const count = counts[section];
-            const body = (
-              <>
-                <span
-                  className={`grid size-12 shrink-0 place-items-center rounded-2xl ${count > 0 ? SECTION_TINTS[section] : "bg-[var(--surface-subtle)] text-[var(--text-muted)]"}`}
-                >
-                  <Icon className="size-6" aria-hidden />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-semibold">
-                    {sections(`${section}.name`)}
-                  </span>
-                  <span
-                    lang="ja"
-                    className="text-sm text-[var(--text-muted)]"
-                  >
-                    {sections(`${section}.official`)}
-                  </span>
-                </span>
-                {count > 0 ? (
-                  <>
-                    <span className="shrink-0 rounded-full bg-brand-500/15 px-2.5 py-1 text-xs font-semibold tabular-nums text-brand-700 dark:text-brand-200">
-                      {t("questionCount", { count })}
-                    </span>
-                    <ChevronRight
-                      className="size-5 shrink-0 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5"
-                      aria-hidden
-                    />
-                  </>
-                ) : (
-                  <span className="shrink-0 rounded-full bg-[var(--surface-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--text-muted)]">
-                    {t("comingSoon")}
-                  </span>
-                )}
-              </>
-            );
-            return (
-              <li
-                key={section}
-                className="animate-rise"
-                style={{ animationDelay: `${index * 50}ms` }}
-              >
-                {count > 0 ? (
-                  <Link
-                    href={`/jlpt/${level}/practice/${section.toLowerCase()}`}
-                    className="card pressable group flex min-h-20 items-center gap-4 p-4 hover:ring-2 hover:ring-brand-400/50"
-                  >
-                    {body}
-                  </Link>
-                ) : (
-                  <div
-                    aria-disabled="true"
-                    className="card flex min-h-20 items-center gap-4 p-4 opacity-70 shadow-none"
-                  >
-                    {body}
-                  </div>
-                )}
-              </li>
-            );
-          })}
         </ul>
       </section>
 

@@ -3,11 +3,15 @@
     "title": "gokaku.me · 考试在线刷题",
     "description": "JLPT 日语能力考 N5–N1 与托业（TOEIC L&R）在线模拟题，即时看答案和解析，可免费试做。IT Passport、英検即将上线。"
   },
+  "examNavigation": {
+    "choose": "选择考试",
+    "switch": "切换考试"
+  },
   "nav": {
     "main": "主导航",
     "home": "首页",
     "levels": "级别",
-    "mistakes": "复活道场",
+    "mistakes": "错题本",
     "pricing": "价格",
     "account": "账户",
     "stats": "学习统计"
@@ -31,8 +35,8 @@
     }
   },
   "home": {
-    "title": "每天刷题，<mark>顺利通过考试</mark>",
-    "description": "按题型练习或参加模拟考试，答题后可用中文、日语、英语或越南语查看反馈。手机即可免费开始。",
+    "title": "你准备考什么？",
+    "description": "选好考试就能免费试做，无需注册。",
     "examsLabel": "考试",
     "chooseExam": "选择你要备考的资格",
     "continueBadge": "继续备考",
@@ -41,6 +45,52 @@
     "toeicTitle": "托业 TOEIC L&R · 按 Part 练习",
     "toeicMock": "模拟考试",
     "toeicMockDetail": "200 题 · 120 分钟"
+  },
+  "studyGoal": {
+    "part": "Part {n}",
+    "title": "备考目标",
+    "local": "均可选填，仅保存在当前浏览器。",
+    "level": "你准备考哪一级？",
+    "stage": "目前学到哪一步了？",
+    "score": "你的目标分数是多少？",
+    "lastScore": "上次考试成绩",
+    "focus": "想先练哪一项？",
+    "starting": "刚开始学习",
+    "studying": "正在备考",
+    "passed": "已通过其他级别",
+    "retaking": "准备重考",
+    "first": "还没考过",
+    "below400": "低于 400 分",
+    "below600": "400～595 分",
+    "below800": "600～795 分",
+    "above800": "800 分及以上",
+    "points": "{n} 分",
+    "targetValue": "目标 {target}",
+    "voc": "文字词汇",
+    "gra": "语法",
+    "rea": "阅读",
+    "lis": "听力",
+    "more": "补充当前水平和练习重点",
+    "unsure": "暂不确定",
+    "save": "保存目标",
+    "skip": "跳过",
+    "cancel": "取消",
+    "edit": "修改",
+    "clear": "清除目标",
+    "practice": "去练习",
+    "storageError": "当前浏览器无法保存，仍可直接练习。",
+    "empty": "请选择至少一项，或跳过这一步。",
+    "resume": "继续第 {position} 题，共 {total} 题",
+    "pick": "选择考试",
+    "browse": "先了解各门考试",
+    "reset": "取消当前选择",
+    "jlpt": "从 N5 到 N1，按级别练习日语词汇、语法、阅读和听力。",
+    "toeic": "练习职场英语，按 Part 1～7 选择听力和阅读题。",
+    "chooseLevel": "选择练习级别",
+    "choosePart": "选择练习部分",
+    "noAccount": "免费练习",
+    "feedback": "逐题解析",
+    "languages": "四语支持"
   },
   "examPicker": {
     "questionCount": "{count, number} 道题"
@@ -118,6 +168,11 @@
     "scoringLink": "JLPT 计分方式",
     "checkScores": "检查 {level} 得分是否达标",
     "mockLink": "参加模拟考试"
+  },
+  "practiceResume": {
+    "restored": "已恢复上次的位置、筛选、题序和标记。本轮从零开始计分。",
+    "incomplete": "还有 {count} 道题未答。只按已答题目计分并结束练习吗？取消将返回第一道未答题。",
+    "change": "更改设置并从头开始练习？本轮作答将清空，标记会保留。"
   },
   "practice": {
     "close": "退出练习",
@@ -231,7 +286,7 @@
     "unavailable": "音频暂不可用。"
   },
   "mistakes": {
-    "title": "复活道场",
+    "title": "错题本",
     "description": "答错的题会在 4 小时、1 天、3 天和 7 天后再次出现。4 次都答对后，这道题移出复习列表。",
     "dueTitle": "待复习",
     "dueCount": "{count} 题",
@@ -242,7 +297,7 @@
     "misses": "答错 {count} 次",
     "localNote": "保存在当前浏览器中，登录后会同步到账户。",
     "cloudNote": "已同步到你的账户，跨设备保持一致。",
-    "cloudDescription": "最近一次答错的题会留在复活道场，再次答对后自动移出。",
+    "cloudDescription": "最近一次答错的题会留在错题本，再次答对后自动移出。",
     "cloudCount": "待攻克 {count} 题",
     "emptyTitle": "还没有错题",
     "emptyBody": "答错的题会出现在这里。",
