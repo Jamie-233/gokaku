@@ -412,6 +412,24 @@ export const loadTrialQuestionsByLevel = cache(async (): Promise<Partial<Record<
   return trials;
 });
 
+export async function loadHomeQuestion(id: string): Promise<PracticeQuestion | null> {
+  const service = createServiceClient();
+  if (service && (await hasDatabaseQuestions())) {
+    const { data, error } = await service
+      .from("questions")
+      .select("id, level, section, question_type, group_id, group_order, stem, choices, audio_id, image_id, is_free, is_active")
+      .eq("id", id)
+      .eq("is_active", true)
+      .eq("is_free", true)
+      .is("group_id", null)
+      .maybeSingle();
+    return error || !data ? null : toDbPracticeQuestion(data as DbQuestionListRow, new Map());
+  }
+  const content = await loadSampleContent();
+  const question = content.questions.find((item) => item.id === id && item.isActive && item.isFree && !item.group);
+  return question ? toSamplePracticeQuestion(question, new Map()) : null;
+}
+
 export async function loadTrialQuestion(): Promise<DailyQuestion | null> {
   return (await loadTrialQuestionsByLevel()).n5 ?? null;
 }
@@ -426,7 +444,21 @@ export type GradedAnswer = {
   transcript: string | null;
   choices: string[];
   scene: string | null;
+  optionNotes: Record<string, string> | null;
+  evidence: string[];
 };
+
+function notesOf(raw: unknown): Record<string, string> | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const notes = Object.fromEntries(Object.entries(raw).filter((entry): entry is [string, string] => /^[1-4]$/.test(entry[0]) && typeof entry[1] === "string" && entry[1] !== ""));
+  return Object.keys(notes).length > 0 ? notes : null;
+}
+
+async function loadEvidence(service: NonNullable<ReturnType<typeof createServiceClient>>, questionId: string): Promise<string[]> {
+  const { data, error } = await service.from("questions").select("*").eq("id", questionId).maybeSingle();
+  const evidence = !error && data ? (data as { evidence?: unknown }).evidence : null;
+  return Array.isArray(evidence) ? evidence.filter((quote): quote is string => typeof quote === "string" && quote !== "") : [];
+}
 
 export async function gradeAnswer(
   questionId: string,
@@ -452,15 +484,19 @@ export async function gradeAnswer(
       if (!exam) return null;
       if (!question.is_free && !(await hasAccess(user, contentScope({ exam, level: question.level })))) return null;
 
-      const [{ data: explanationRows }, { data: passageRow }] = await Promise.all([
-        service.from("question_explanations").select("language, body").eq("question_id", questionId),
+      const [{ data: explanationRows }, { data: passageRow }, evidence] = await Promise.all([
+        service.from("question_explanations").select("*").eq("question_id", questionId),
         question.group_id
           ? service.from("passages").select("body, transcript").eq("id", question.group_id).maybeSingle()
           : Promise.resolve({ data: null }),
+        question.group_id ? loadEvidence(service, questionId) : Promise.resolve([]),
       ]);
       const explanations: Explanations = {};
-      for (const row of (explanationRows ?? []) as { language: string; body: string }[]) {
-        if (isLanguageCode(row.language)) explanations[row.language] = row.body;
+      const notesByLanguage: Partial<Record<LanguageCode, Record<string, string> | null>> = {};
+      for (const row of (explanationRows ?? []) as { language: string; body: string; option_notes?: unknown }[]) {
+        if (!isLanguageCode(row.language)) continue;
+        explanations[row.language] = row.body;
+        notesByLanguage[row.language] = notesOf(row.option_notes);
       }
       const explanation = pickExplanation(explanations, locale);
       if (!explanation) return null;
@@ -481,6 +517,8 @@ export async function gradeAnswer(
         transcript: passage?.transcript ?? null,
         choices: question.choices,
         scene: isLocalImageId(question.image_id) ? (passage?.body ?? null) : null,
+        optionNotes: notesByLanguage[explanation.language] ?? null,
+        evidence,
       };
     }
   }
@@ -502,6 +540,8 @@ export async function gradeAnswer(
     transcript: passage?.transcript ?? null,
     choices: question.choices,
     scene: isLocalImageId(question.imageId) ? (passage?.body ?? null) : null,
+    optionNotes: question.optionNotes[explanation.language] ?? null,
+    evidence: question.evidence,
   };
 }
 

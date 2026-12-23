@@ -22,9 +22,11 @@ for (const { locale, prefix, messages } of cases) {
     const guide = page.getByRole("region", { name: messages.home.askExam });
     await expect(guide).toBeVisible();
     await expect(guide.getByRole("button", { name: new RegExp(messages.play.exams.toeic) })).toBeEnabled();
-    await expect(guide.getByRole("button", { name: new RegExp(messages.play.exams.itpassport) })).toBeDisabled();
-    await expect(guide.getByRole("button", { name: new RegExp(messages.play.exams.eiken) })).toBeDisabled();
-    await expect(guide.getByText(messages.home.soon)).toHaveCount(2);
+    await expect(guide.getByRole("button", { name: new RegExp(messages.play.exams.itpassport) })).toHaveCount(0);
+    await expect(guide.getByRole("button", { name: new RegExp(messages.play.exams.eiken) })).toHaveCount(0);
+    await expect(guide.getByRole("button", { name: new RegExp(messages.play.exams.toeic) })).toContainText(messages.home.freeBadge);
+    await expect(page.locator("#pricing")).toContainText(messages.play.exams.itpassport);
+    for (const chip of [messages.home.chip1, messages.home.chip2, messages.home.chip3]) await expect(page.getByRole("listitem").filter({ hasText: chip }).first()).toBeVisible();
 
     if (locale === "ja") {
       await expect(guide.getByRole("button", { name: new RegExp(messages.play.exams.jlpt) })).toHaveCount(0);
@@ -39,6 +41,27 @@ for (const { locale, prefix, messages } of cases) {
         `${prefix}/pricing?exam=jlpt`,
       );
     }
+  });
+}
+
+for (const { locale, prefix, messages, stem, wrong, right, tag } of [
+  { locale: "ja", prefix: "/ja", messages: ja, stem: "brief power outage", wrong: "Although", right: "Despite", tag: "TOEIC · Part 5" },
+  { locale: "zh", prefix: "/zh", messages: zh, stem: "エアコンの売れ行き", wrong: "にしては", right: "とともに", tag: "JLPT N2" },
+]) {
+  test(`the ${locale} home page lets a visitor answer a free question below the first screen`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(prefix);
+    const trial = page.locator("#features").getByText(messages.home.trialTag).locator("xpath=ancestor::div[contains(@class,'guide-panel')]");
+    await expect(trial).toContainText(tag);
+    await expect(trial).toContainText(stem);
+    const heroBottom = await page.getByRole("heading", { level: 1 }).evaluate((heading) => heading.closest("section")!.getBoundingClientRect().bottom);
+    expect((await trial.boundingBox())!.y).toBeGreaterThanOrEqual(heroBottom);
+    await trial.getByRole("button").filter({ hasText: wrong }).click();
+    await expect(trial.getByRole("button").filter({ hasText: wrong })).toContainText(messages.practice.yourAnswer);
+    await expect(trial.getByRole("button").filter({ hasText: right })).toContainText(messages.practice.rightTag);
+    await expect(trial.getByRole("status")).toContainText(messages.home.trialMore);
+    await expect(trial.getByRole("button").filter({ hasText: right })).toBeDisabled();
+    for (const href of ["practice", "mock"]) await expect(page.locator(`#features a[href*="/${href}"]`).first()).toBeVisible();
   });
 }
 

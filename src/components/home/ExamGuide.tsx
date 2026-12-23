@@ -7,16 +7,15 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { track } from "@/analytics/client";
 import { EXAM_ICONS } from "@/components/exams/examIcons";
 import { GoalSummary, readGoal, storeGoal, useStudyGoal } from "@/components/exams/StudyGoalPanel";
-import type { ExamId } from "@/domain/exams";
+import { isFreeExam, type ExamId } from "@/domain/exams";
 import { Link, useRouter } from "@/i18n/navigation";
 import { clearActiveExam, saveActiveExam } from "@/practice/examContext";
 import { readPracticeResume } from "@/practice/resume";
 import { GOAL_OPTIONS, goalDestination, goalMatchesResume, supportsGoal, type GoalExam, type LevelTotals } from "@/practice/studyGoal";
 import { useActiveExam } from "@/practice/useActiveExam";
 
-export type GuideChoice = { exam: ExamId; live: boolean };
 
-type ExamGuideProps = { choices: GuideChoice[]; aside: ExamId | null; userId: string | null; totals: LevelTotals };
+type ExamGuideProps = { choices: ExamId[]; aside: ExamId | null; userId: string | null; totals: LevelTotals };
 
 const TOEIC_TARGETS = ["500", "600", "700", "800", "900"] as const;
 
@@ -40,24 +39,23 @@ function PickExam({ choices, aside, onPick }: Pick<ExamGuideProps, "choices" | "
     <>
       <Question text={t("askExam")} />
       <ul className="mt-4 flex flex-col gap-2.5 sm:mt-5 sm:gap-3">
-        {choices.map(({ exam, live }) => (
+        {choices.map((exam) => (
           <li key={exam}>
             <button
               type="button"
-              disabled={!live}
               onClick={() => onPick(exam)}
-              className="group flex min-h-16 w-full items-center gap-4 rounded-2xl border-2 px-3.5 py-2.5 text-start transition-colors enabled:cursor-pointer enabled:border-[var(--guide-line)] enabled:hover:bg-[var(--highlight-bg)] disabled:min-h-12 disabled:border-dashed disabled:border-[var(--border-strong)] disabled:py-1.5"
+              className="group flex w-full cursor-pointer items-center gap-4 rounded-2xl border-2 border-[var(--guide-line)] px-4 py-3.5 text-start transition-colors hover:bg-[var(--highlight-bg)]"
             >
-              <Image src={EXAM_ICONS[exam]} alt="" unoptimized loading="eager" className={`shrink-0 rounded-xl ${live ? "size-12" : "size-8 opacity-60"}`} />
+              <Image src={EXAM_ICONS[exam]} alt="" unoptimized loading="eager" className="size-12 shrink-0 rounded-xl" />
               <span className="min-w-0 flex-1">
-                <span className={`block leading-tight ${live ? "text-xl font-extrabold" : "font-bold text-[var(--text-secondary)]"}`}>{names(exam)}</span>
-                {live && <span className="block text-sm text-[var(--text-secondary)]">{names(`${exam}Sub`)}</span>}
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="text-xl leading-tight font-extrabold">{names(exam)}</span>
+                  {isFreeExam(exam) && <span className="rounded-full bg-[var(--field)] px-2 py-0.5 text-xs font-extrabold text-[var(--field-text)]">{t("freeBadge")}</span>}
+                </span>
+                <span className="block text-sm text-[var(--text-secondary)]">{names(`${exam}Sub`)}</span>
+                {(exam === "jlpt" || exam === "toeic") && <span className="mt-0.5 block text-sm font-semibold">{t(`examInfo.${exam}`)}</span>}
               </span>
-              {live ? (
-                <ArrowRight className="size-5 shrink-0 transition-transform group-hover:translate-x-1" aria-hidden />
-              ) : (
-                <span className="shrink-0 text-sm text-[var(--text-secondary)]">{t("soon")}</span>
-              )}
+              <ArrowRight className="size-5 shrink-0 transition-transform group-hover:translate-x-1" aria-hidden />
             </button>
           </li>
         ))}
@@ -101,6 +99,17 @@ function PickTarget({ exam, onPick, onBack }: { exam: GoalExam; onPick: (target:
 }
 
 function WelcomeBack({ exam, userId, totals }: { exam: ExamId } & Pick<ExamGuideProps, "userId" | "totals">) {
+  useEffect(() => {
+    try {
+      const key = `gokaku:returned:v1:${exam}`;
+      const today = new Date().toISOString().slice(0, 10);
+      if (window.localStorage.getItem(key) === today) return;
+      window.localStorage.setItem(key, today);
+    } catch {
+      return;
+    }
+    track("learner_returned", { exam, source: "home" });
+  }, [exam]);
   const t = useTranslations("home");
   const goalText = useTranslations("studyGoal");
   const names = useTranslations("play.exams");

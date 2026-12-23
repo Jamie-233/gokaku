@@ -43,7 +43,9 @@ export type ContentErrorCode =
   | "audio_script"
   | "missing_asset"
   | "local_image_scope"
-  | "asset_check_unavailable";
+  | "asset_check_unavailable"
+  | "option_notes"
+  | "evidence";
 
 export type ContentError = {
   file: string;
@@ -72,6 +74,8 @@ export type Question = QuestionPlacement & {
   choices: string[];
   answer: number;
   explanations: Explanations;
+  optionNotes: OptionNotes;
+  evidence: string[];
   audioId: string | null;
   imageId: string | null;
   isFree: boolean;
@@ -140,6 +144,33 @@ export function jlptContent(content: Content): JlptContent {
 
 export type ExplanationColumn = `explanation_${LanguageCode}`;
 
+export type OptionNotesColumn = `option_notes_${LanguageCode}`;
+
+export type OptionNotes = Partial<Record<LanguageCode, Record<string, string>>>;
+
+export function optionNotesColumn(language: LanguageCode): OptionNotesColumn {
+  return `option_notes_${language}`;
+}
+
+const optionNoteLine = /^([1-4])\s*[:：]\s*(\S.*)$/;
+
+export function parseOptionNotes(text: string): { ok: true; notes: Record<string, string> } | { ok: false; message: string } {
+  const notes: Record<string, string> = {};
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (line === "") continue;
+    const match = optionNoteLine.exec(line);
+    if (!match) return { ok: false, message: `"${line}" must look like "2: reason"` };
+    if (notes[match[1]]) return { ok: false, message: `choice ${match[1]} is explained twice` };
+    notes[match[1]] = match[2].trim();
+  }
+  return Object.keys(notes).length > 0 ? { ok: true, notes } : { ok: false, message: "no notes found" };
+}
+
+export function parseEvidence(text: string | null): string[] {
+  return text ? [...new Set(text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean))] : [];
+}
+
 export function explanationColumn(language: LanguageCode): ExplanationColumn {
   return `explanation_${language}`;
 }
@@ -161,7 +192,7 @@ const QUESTION_BASE_COLUMNS = [
   "is_active",
 ] as const;
 
-type QuestionColumn = (typeof QUESTION_BASE_COLUMNS)[number] | ExplanationColumn | "tags";
+type QuestionColumn = (typeof QUESTION_BASE_COLUMNS)[number] | ExplanationColumn | OptionNotesColumn | "tags" | "evidence";
 
 const QUESTION_COLUMNS: Columns<QuestionColumn> = {
   required: [
@@ -170,7 +201,9 @@ const QUESTION_COLUMNS: Columns<QuestionColumn> = {
   ],
   optional: [
     ...LANGUAGE_CODES.filter((code) => !LANGUAGES[code].explanationRequired).map(explanationColumn),
+    ...LANGUAGE_CODES.map(optionNotesColumn),
     "tags",
+    "evidence",
   ],
 };
 
@@ -387,6 +420,26 @@ function readQuestion(row: Row<QuestionColumn>, place: Place & { section: string
     const text = reader.text(explanationColumn(language), LANGUAGES[language].explanationRequired);
     if (text !== null) explanations[language] = text;
   }
+  const optionNotes: OptionNotes = {};
+  for (const language of LANGUAGE_CODES) {
+    const column = optionNotesColumn(language);
+    const raw = reader.text(column, false);
+    if (raw === null) continue;
+    const parsed = parseOptionNotes(raw);
+    if (!parsed.ok) {
+      reader.check(column, false, "option_notes", parsed.message);
+      continue;
+    }
+    reader.check(column, explanations[language] !== undefined, "option_notes", `${column} needs ${explanationColumn(language)}`);
+    for (const choice of Object.keys(parsed.notes)) {
+      const number = Number(choice);
+      reader.check(column, choices[number - 1] !== null && choices[number - 1] !== undefined, "option_notes", `choice ${choice} is empty`);
+      reader.check(column, number !== answer, "option_notes", `choice ${choice} is the answer; explain it in ${explanationColumn(language)}`);
+    }
+    optionNotes[language] = parsed.notes;
+  }
+  const evidence = parseEvidence(reader.text("evidence", false));
+  reader.check("evidence", evidence.length === 0 || groupId !== null, "evidence", "evidence needs group_id");
   const isFree = reader.boolean("is_free");
   const isActive = reader.boolean("is_active");
   if (questionType !== null && isActive === true) {
@@ -411,6 +464,8 @@ function readQuestion(row: Row<QuestionColumn>, place: Place & { section: string
     choices: filledChoices,
     answer: answer!,
     explanations,
+    optionNotes,
+    evidence,
     audioId: reader.optional("audio_id"),
     imageId: reader.optional("image_id"),
     isFree: isFree!,

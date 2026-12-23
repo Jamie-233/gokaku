@@ -70,6 +70,13 @@ function crossCheck(content: Content): ContentError[] {
       const passage = passages.get(question.group.id);
       if (!passage) {
         errors.push({ ...question.source, column: "group_id", code: "missing_group", message: `${question.group.id} is not in passages.csv` });
+      } else if (question.evidence.some((quote) => !passage.body?.includes(quote))) {
+        errors.push({
+          ...question.source,
+          column: "evidence",
+          code: "evidence",
+          message: `every evidence line must be copied exactly from the body of ${question.group.id}`,
+        });
       } else if (passage.level !== question.level || passage.section !== question.section) {
         errors.push({
           ...question.source,

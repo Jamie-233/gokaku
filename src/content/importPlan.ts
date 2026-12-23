@@ -6,7 +6,7 @@ export type UpsertStep = {
   kind: "upsert";
   table: ImportTable;
   onConflict: string;
-  rows: Record<string, string | number | boolean | string[] | null>[];
+  rows: Record<string, string | number | boolean | string[] | Record<string, string> | null>[];
 };
 
 export type ReplaceMockStep = { kind: "replaceMock"; mockId: string; questionIds: string[] };
@@ -59,6 +59,7 @@ export function planImport(content: Content): ImportStep[] {
         is_free: question.isFree,
         is_active: question.isActive,
         tags: question.tags,
+        evidence: question.evidence,
       })),
     },
     {
@@ -66,7 +67,12 @@ export function planImport(content: Content): ImportStep[] {
       table: "question_explanations",
       onConflict: "question_id,language",
       rows: content.questions.flatMap((question) =>
-        Object.entries(question.explanations).map(([language, body]) => ({ question_id: question.id, language, body })),
+        Object.entries(question.explanations).map(([language, body]) => ({
+          question_id: question.id,
+          language,
+          body,
+          option_notes: question.optionNotes[language as keyof typeof question.optionNotes] ?? null,
+        })),
       ),
     },
     {

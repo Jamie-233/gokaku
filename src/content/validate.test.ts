@@ -135,6 +135,31 @@ describe("validateContent", () => {
     expect(errors).toEqual([expect.objectContaining({ code: "header_mismatch", message })]);
   });
 
+  it("reads per-choice notes and evidence copied from the passage", () => {
+    const rea = valid.get(n5("rea"))!;
+    const [header, row] = rea.split("\n");
+    const edited = `${header},option_notes_zh,evidence\n${row},"2: 文中没有看电影。\n3: 没有提到看书。",わたしは こうえんで ともだちと テニスを しました。\n`;
+    const { content, errors } = validateContent(new Map(valid).set(n5("rea"), edited));
+    expect(errors).toEqual([]);
+    const question = content.questions.find((item) => item.id === "N5-REA-0001");
+    expect(question?.optionNotes).toEqual({ zh: { 2: "文中没有看电影。", 3: "没有提到看书。" } });
+    expect(question?.evidence).toEqual(["わたしは こうえんで ともだちと テニスを しました。"]);
+    expect(content.questions.find((item) => item.id === "N5-VOC-0001")).toMatchObject({ optionNotes: {}, evidence: [] });
+  });
+
+  it.each([
+    ["a note for the answer", "option_notes_zh", '"1: 正确答案"', "option_notes"],
+    ["a malformed note", "option_notes_zh", '"第二个不对"', "option_notes"],
+    ["a note for an empty choice", "option_notes_zh", '"4: 空"', "option_notes"],
+    ["a note without the matching explanation", "option_notes_ja", '"2: 違う"', "option_notes"],
+    ["evidence that is not in the passage", "evidence", "こうえんで サッカーを しました。", "evidence"],
+  ])("rejects %s", (_name, column, value, code) => {
+    const rea = valid.get(n5("rea"))!;
+    const [header, row] = rea.split("\n");
+    const filled = column === "option_notes_zh" && value.includes("4:") ? row.replace("りょうりを しました", "") : row;
+    expect(codes(new Map(valid).set(n5("rea"), `${header},${column}\n${filled},${value}\n`))).toContain(code);
+  });
+
   it("rejects a duplicated question id", () => {
     const voc = valid.get(n5("voc"))!;
     const copied = voc.split("\n")[1];

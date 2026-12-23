@@ -17,6 +17,8 @@ function sampleQuestion(overrides: Partial<JlptQuestion> & Pick<JlptQuestion, "i
       ja: "漢字は「かんじ」と読みます。",
       zh: "漢字读作 かんじ。",
     },
+    optionNotes: {},
+    evidence: [],
     audioId: null,
     imageId: null,
     isFree: true,

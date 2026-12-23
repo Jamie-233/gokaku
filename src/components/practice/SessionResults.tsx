@@ -2,7 +2,7 @@
 
 import { ArrowRight, Flame, Lock, NotebookPen, RotateCcw, Undo2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { ShareCardButton } from "@/components/ShareCardModal";
 import { Burst } from "@/components/fx/Burst";
 import { WasureArt } from "@/components/wasure/WasureArt";
@@ -18,6 +18,8 @@ type SessionResultsProps = {
   exitHref: string;
   onRestart: (onlyWrong: boolean) => void;
   followup?: ReactNode;
+  startedAt?: number;
+  masteredCount?: number | null;
   nextSectionHref?: string;
   nextSectionLabel?: string;
 };
@@ -49,6 +51,8 @@ export function SessionResults({
   exitHref,
   onRestart,
   followup,
+  startedAt,
+  masteredCount = null,
   nextSectionHref,
   nextSectionLabel,
 }: SessionResultsProps) {
@@ -63,6 +67,14 @@ export function SessionResults({
   const line = perfect ? wasure("allCorrect") : ratio >= 0.6 ? null : wasure("wrongAnswer");
   const headline = perfect ? t("perfect") : ratio >= 0.6 ? t("great") : t("keepGoing");
   const accuracy = total > 0 ? Math.round(ratio * 100) : 0;
+  const [seconds] = useState(() => (startedAt ? Math.max(0, Math.round((Date.now() - startedAt) / 1000)) : null));
+  const stats = [
+    [t("statAnswered"), String(total)],
+    [t("statAccuracy"), `${accuracy}%`],
+    ...(seconds === null ? [] : [[t("statTime"), `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`]]),
+    [t("statWrong"), String(wrongCount)],
+    ...(masteredCount === null ? [] : [[t("statMastered"), String(masteredCount)]]),
+  ];
 
   const shareData = {
     eyebrow: shareT("practiceLabel"),
@@ -108,6 +120,14 @@ export function SessionResults({
           {line && <WasureSays line={line} />}
         </div>
       </div>
+      <dl className="grid w-full grid-cols-3 gap-2 sm:grid-cols-5">
+        {stats.map(([label, value]) => (
+          <div key={label} className="card flex flex-col gap-0.5 px-2 py-3 [&>dd]:m-0">
+            <dt className="order-2 text-xs font-semibold text-[var(--text-secondary)]">{label}</dt>
+            <dd className="text-2xl font-extrabold tabular-nums">{value}</dd>
+          </div>
+        ))}
+      </dl>
       {wrongCount > 0 && (
         <p className="inline-flex items-center gap-2 rounded-full bg-brand-500/15 px-4 py-2 text-sm font-medium text-brand-700 dark:text-brand-200">
           <NotebookPen className="size-4" aria-hidden />

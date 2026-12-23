@@ -1,12 +1,12 @@
-import { ArrowUp, Check } from "lucide-react";
+import { ArrowRight, Check, NotebookPen } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
-import { WasureArt, type WasureScene } from "@/components/wasure/WasureArt";
+import { WasureFace } from "@/components/wasure/WasureFace";
 import type { ExamId } from "@/domain/exams";
-import { LANGUAGES, LANGUAGE_CODES, type LanguageCode } from "@/i18n/languages";
+import { EXAM_STRUCTURE } from "@/domain/jlptExam";
+import { TOEIC_EXAM_STRUCTURE } from "@/domain/toeic";
+import type { LanguageCode } from "@/i18n/languages";
 import { Link } from "@/i18n/navigation";
-import { TOEIC_PART_NUMBERS } from "@/domain/toeic";
-import { LEVELS } from "@/domain/jlpt";
 
 export function Band({ id, tone = "", children }: { id?: string; tone?: string; children: ReactNode }) {
   return (
@@ -16,106 +16,151 @@ export function Band({ id, tone = "", children }: { id?: string; tone?: string; 
   );
 }
 
-const heading = "text-[1.75rem] leading-[1.3] font-extrabold text-balance whitespace-pre-line md:text-[2.5rem]";
+const heading = "text-[1.75rem] leading-[1.3] font-extrabold text-balance whitespace-pre-line md:text-[2rem]";
 
-const STAGES: readonly { scene: WasureScene; key: "h4" | "d1" | "d3" | "d7" }[] = [
-  { scene: "body-fat", key: "h4" },
-  { scene: "body-normal", key: "d1" },
-  { scene: "body-thin", key: "d3" },
-  { scene: "passed", key: "d7" },
-];
-
-export async function ReviewStory({ locale }: { locale: LanguageCode }) {
-  const t = await getTranslations({ locale, namespace: "home" });
+export function Feature({ index, title, body, note, cta, href, flip = false, children }: {
+  index: number;
+  title: string;
+  body: string;
+  note?: string;
+  cta: string;
+  href: string;
+  flip?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <Band id="features">
-      <div className="max-w-2xl">
-        <h2 className={heading}>{t("loopTitle")}</h2>
-        <p className="mt-4 leading-relaxed text-[var(--text-secondary)] md:text-lg">{t("loopBody")}</p>
+    <div className={`flex flex-col gap-8 md:items-center md:gap-14 ${flip ? "md:flex-row-reverse" : "md:flex-row"}`}>
+      <div className="md:w-[24rem] md:shrink-0">
+        <p className="text-sm font-extrabold text-brand-700 dark:text-brand-300">{String(index).padStart(2, "0")}</p>
+        <h2 className={`mt-2 ${heading}`}>{title}</h2>
+        <p className="mt-4 leading-relaxed text-[var(--text-secondary)] md:text-lg">{body}</p>
+        {note && <p className="mt-4 border-s-4 border-[var(--border-strong)] ps-3 text-sm leading-relaxed text-[var(--text-secondary)]">{note}</p>}
+        <Link href={href} className="pressable pop mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-brand-600 px-6 font-bold text-white">
+          {cta}
+          <ArrowRight className="size-5" aria-hidden />
+        </Link>
       </div>
-      <ol className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:mt-14 md:grid-cols-4">
-        {STAGES.map(({ scene, key }) => (
-          <li key={key} className="flex flex-col items-center text-center">
-            <WasureArt scene={scene} className="h-32 w-full object-contain object-bottom md:h-48" />
-            <span className="mt-4 w-full border-t-2 border-[var(--text-primary)] pt-3 text-lg font-extrabold">{t(`stages.${key}`)}</span>
-            <span className="mt-1 text-sm text-[var(--text-secondary)]">{t(`stageNotes.${key}`)}</span>
-          </li>
-        ))}
-      </ol>
-    </Band>
-  );
-}
-
-function Feature({ title, body, children }: { title: string; body: string; children: ReactNode }) {
-  return (
-    <div className="grid gap-6 border-t-2 border-[var(--text-primary)] py-10 md:grid-cols-2 md:items-center md:gap-16 md:py-14">
-      <div>
-        <h3 className="text-2xl leading-snug font-extrabold md:text-3xl">{title}</h3>
-        <p className="mt-3 leading-relaxed text-[var(--text-secondary)] md:text-lg">{body}</p>
-      </div>
-      <div className="min-w-0">{children}</div>
+      <div className="min-w-0 flex-1">{children}</div>
     </div>
   );
 }
 
-export async function Features({ locale, exams }: { locale: LanguageCode; exams: readonly ExamId[] }) {
-  const t = await getTranslations({ locale, namespace: "home" });
-  const languages = [locale, ...LANGUAGE_CODES.filter((code) => code !== locale)];
-  const right = await Promise.all(
-    languages.map(async (code) => ({ code, text: (await getTranslations({ locale: code, namespace: "practice" }))("correctTitle") })),
-  );
-  const withJlpt = exams.includes("jlpt");
+async function Browser({ locale, path, label, badge, children }: { locale: LanguageCode; path: string; label: string; badge?: ReactNode; children: ReactNode }) {
+  const nav = await getTranslations({ locale, namespace: "nav" });
   return (
-    <Band tone="bg-[var(--surface-card)]">
-      <h2 className={`${heading} mb-10 md:mb-14`}>{t("featuresTitle")}</h2>
-      <Feature title={t("explainTitle")} body={t("explainBody")}>
-        <ul className="flex flex-col gap-2.5">
-          {right.map(({ code, text }, index) => (
-            <li key={code} className={`flex items-baseline justify-between gap-4 ${index === 0 ? "text-2xl font-extrabold md:text-3xl" : "text-lg font-semibold text-[var(--text-secondary)]"}`}>
-              <span lang={LANGUAGES[code].hreflang}>{text}</span>
-              <span lang={LANGUAGES[code].hreflang} className="text-sm font-medium text-[var(--text-secondary)]">{LANGUAGES[code].nativeName}</span>
-            </li>
-          ))}
-        </ul>
-      </Feature>
-      <Feature title={t("mockTitle")} body={t(withJlpt ? "mockBodyAll" : "mockBody")}>
-        <dl className="flex flex-wrap gap-x-10 gap-y-6 font-extrabold tabular-nums">
-          {([["200", "unitQuestions"], ["120", "unitMinutes"]] as const).map(([value, unit]) => (
-            <div key={unit} className="flex flex-col-reverse">
-              <dt className="mt-2 text-lg leading-none">{t(unit)}</dt>
-              <dd className="font-heading text-7xl leading-none text-brand-600 lg:text-8xl dark:text-brand-400">{value}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="mt-3 text-sm text-[var(--text-secondary)]">TOEIC Listening &amp; Reading</p>
-      </Feature>
-      <Feature title={t("focusTitle")} body={t(withJlpt ? "focusBodyAll" : "focusBody")}>
-        <div className="flex flex-col gap-5">
-          <nav aria-label="TOEIC">
-            <p className="mb-2 text-sm font-bold">TOEIC</p>
-            <ul className="flex flex-wrap gap-2">
-              {TOEIC_PART_NUMBERS.map((part) => (
-                <li key={part}>
-                  <Link href={`/toeic/practice/part-${part}`} className="grid h-11 place-items-center rounded-full border-2 border-[var(--guide-line)] px-3.5 text-sm font-bold hover:bg-[var(--highlight-bg)]">Part {part}</Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          {withJlpt && (
-            <nav aria-label="JLPT">
-              <p className="mb-2 text-sm font-bold">JLPT</p>
-              <ul className="flex flex-wrap gap-2">
-                {LEVELS.map((level) => (
-                  <li key={level}>
-                    <Link href={`/jlpt/${level}`} className="grid h-11 place-items-center rounded-full border-2 border-[var(--guide-line)] px-4 text-sm font-bold hover:bg-[var(--highlight-bg)]">{level.toUpperCase()}</Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          )}
+    <div aria-label={label} role="img" className="relative overflow-hidden rounded-2xl border-2 border-[var(--text-primary)] bg-[var(--surface-page)] shadow-[0_30px_60px_-30px_rgba(26,33,48,0.5)]">
+      <div className="flex h-9 items-center gap-1.5 border-b-2 border-[var(--text-primary)] bg-[var(--surface-subtle)] px-3" aria-hidden>
+        {["#ff6058", "#ffbd2e", "#28c840"].map((color) => <span key={color} className="size-2.5 rounded-full" style={{ background: color }} />)}
+        <span className="ms-3 flex h-6 min-w-0 flex-1 items-center truncate rounded-md bg-[var(--surface-card)] px-3 text-[11px] text-[var(--text-secondary)]">
+          gokaku.me{locale === "en" ? "" : `/${locale}`}/{path}
+        </span>
+      </div>
+      <div className="flex h-10 items-center justify-between border-b border-[var(--border-subtle)] px-5 text-xs font-semibold" aria-hidden>
+        <span className="inline-flex items-center gap-1.5 font-heading font-extrabold">
+          <WasureFace legs={false} className="size-5" />
+          gokaku<span className="text-brand-600">.me</span>
+        </span>
+        <span className="flex items-center gap-4 text-[var(--text-secondary)]">
+          {badge}
+          <span>{nav("stats")}</span>
+          <span>{nav("account")}</span>
+        </span>
+      </div>
+      <div aria-hidden className="p-5 sm:p-6">{children}</div>
+      <span className="absolute end-3 bottom-2 rounded bg-[var(--surface-card)] px-1.5 text-[11px] text-[var(--text-secondary)]" aria-hidden>{label}</span>
+    </div>
+  );
+}
+
+const TOEIC_SAMPLE: readonly [number, number][] = [[1, 83], [2, 71], [3, 66], [5, 48], [6, 62], [7, 58]];
+const JLPT_SAMPLE: readonly [string, number][] = [["VOC", 78], ["GRA", 52], ["REA", 61], ["LIS", 69]];
+
+export async function WeakVisual({ locale, exam }: { locale: LanguageCode; exam: ExamId }) {
+  const t = await getTranslations({ locale, namespace: "home" });
+  const toeic = await getTranslations({ locale, namespace: "toeic" });
+  const sections = await getTranslations({ locale, namespace: "sections" });
+  const nav = await getTranslations({ locale, namespace: "nav" });
+  const rows = exam === "toeic"
+    ? TOEIC_SAMPLE.map(([part, value]) => [toeic(`parts.${part as 1}.name`), value] as const)
+    : JLPT_SAMPLE.map(([section, value]) => [`N2 · ${sections(`${section as "VOC"}.name`)}`, value] as const);
+  const weakest = Math.min(...rows.map(([, value]) => value));
+  return (
+    <Browser
+      locale={locale}
+      path={exam === "toeic" ? "toeic/stats" : "jlpt/stats"}
+      label={t("sampleScreen")}
+      badge={<span className="inline-flex items-center gap-1 rounded-full bg-[var(--highlight-bg)] px-2 py-0.5 font-bold text-[var(--highlight-text)]"><NotebookPen className="size-3.5" />{nav("mistakes")}</span>}
+    >
+      <div className="grid gap-5 sm:grid-cols-[1.2fr_1fr]">
+        <div>
+          <p className="mb-2 text-xs font-bold text-[var(--text-secondary)]">{t(exam === "toeic" ? "byPart" : "bySection")}</p>
+          <ul className="flex flex-col gap-2">
+            {rows.map(([name, value]) => (
+              <li key={name} className={`grid grid-cols-[minmax(0,9rem)_1fr_2.5rem] items-center gap-2 text-xs font-bold ${value === weakest ? "text-amber-700 dark:text-amber-300" : ""}`}>
+                <span className="truncate">{name}</span>
+                <span className="h-2.5 overflow-hidden rounded-full bg-[var(--surface-hover)]">
+                  <span className={`block h-full rounded-full ${value === weakest ? "bg-amber-500" : "bg-[var(--text-primary)]"}`} style={{ width: `${value}%` }} />
+                </span>
+                <span className="text-end tabular-nums">{value}%</span>
+              </li>
+            ))}
+          </ul>
         </div>
-      </Feature>
-    </Band>
+        <div className="flex flex-col gap-3">
+          <div className="home-field rounded-2xl p-4">
+            <p className="text-[11px] font-bold">{t("weakest")}</p>
+            <p className="mt-0.5 text-lg leading-snug font-extrabold">{t(exam === "toeic" ? "weakSetToeic" : "weakSetJlpt")}</p>
+            <span className="mt-2 inline-flex h-9 items-center rounded-full bg-[var(--field-button)] px-4 text-sm font-bold text-[var(--field-button-text)]">{t("start")}</span>
+          </div>
+          <p className="rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--surface-card)] p-3 text-xs leading-relaxed">{t("masteredNote")}</p>
+        </div>
+      </div>
+    </Browser>
+  );
+}
+
+export async function MockVisual({ locale, exam }: { locale: LanguageCode; exam: ExamId }) {
+  const t = await getTranslations({ locale, namespace: "home" });
+  const toeic = exam === "toeic";
+  const total = toeic ? 200 : 107;
+  const done = toeic ? 57 : 31;
+  const parts = toeic
+    ? TOEIC_EXAM_STRUCTURE.map((part) => `${part.officialName} ${part.minutes}`)
+    : EXAM_STRUCTURE.n2.map((part) => `${part.officialName} ${part.minutes}`);
+  const choices = toeic ? ["at", "on", "in", "by"] : ["おだやか", "ゆるやか", "なだらか", "すこやか"];
+  return (
+    <Browser locale={locale} path={toeic ? "toeic/mock/toeic-01" : "jlpt/n2/mock/n2-01"} label={t("sampleScreen")}>
+      <div className="grid gap-5 sm:grid-cols-[1fr_11rem]">
+        <div className="flex min-w-0 flex-col gap-3">
+          <div className="flex items-center justify-between gap-2 text-xs font-bold">
+            <span className="truncate">{t(toeic ? "mockNameToeic" : "mockNameJlpt")}</span>
+            <span className="shrink-0">{t("timeLeft")} <span className="text-xl tabular-nums">{toeic ? "1:21:08" : "1:12:40"}</span></span>
+          </div>
+          <p lang={toeic ? "en" : "ja"} className="text-base leading-relaxed">
+            {toeic ? "58. The new hiring policy will take effect _______ the beginning of next quarter." : "1. この地域には緩やかな坂が多い。"}
+          </p>
+          <ul className="grid gap-2">
+            {choices.map((choice, index) => (
+              <li key={choice} lang={toeic ? "en" : "ja"} className="flex min-h-10 items-center gap-2 rounded-xl border-2 border-[var(--choice-border)] bg-[var(--choice-bg)] px-3 text-sm font-semibold">
+                <span className="grid size-6 place-items-center rounded-md bg-[var(--choice-badge-bg)] text-xs font-extrabold">{toeic ? "ABCD"[index] : index + 1}</span>
+                {choice}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <p className="mb-2 text-xs font-bold">{t("answered", { done, total })}</p>
+          <div className={`grid gap-[3px] ${toeic ? "grid-cols-10" : "grid-cols-8"}`}>
+            {Array.from({ length: total }, (_, index) => (
+              <span key={index} className={`h-3 rounded-[3px] ${index < done ? "bg-[var(--text-primary)]" : "bg-[var(--surface-hover)]"}`} />
+            ))}
+          </div>
+          <ul className="mt-3 flex flex-col gap-1 text-[11px] leading-snug text-[var(--text-secondary)]">
+            {parts.map((part) => <li key={part} lang="ja">{part}{t("minutesUnit")}</li>)}
+          </ul>
+        </div>
+      </div>
+    </Browser>
   );
 }
 
@@ -132,14 +177,14 @@ function Included({ items }: { items: readonly string[] }) {
   );
 }
 
-export async function Pricing({ locale, exams }: { locale: LanguageCode; exams: readonly ExamId[] }) {
+export async function FreeScope({ locale, exams, upcoming, href }: { locale: LanguageCode; exams: readonly ExamId[]; upcoming: string; href: string }) {
   const t = await getTranslations({ locale, namespace: "home" });
   const list = (key: "jlptFree" | "toeicFree") => t(key).split("\n");
   const withJlpt = exams.includes("jlpt");
   return (
-    <Band id="pricing">
+    <Band id="pricing" tone="bg-[var(--surface-card)]">
       <h2 className={heading}>{t(withJlpt ? "priceTitleAll" : "priceTitle")}</h2>
-      <div className={`mt-8 grid gap-12 md:mt-12 md:gap-16 ${withJlpt ? "md:grid-cols-2" : ""}`}>
+      <div className={`mt-8 grid gap-12 md:mt-10 md:gap-16 ${withJlpt ? "md:grid-cols-2" : "md:grid-cols-2"}`}>
         {withJlpt && (
           <div>
             <h3 className="text-2xl font-extrabold">JLPT</h3>
@@ -153,50 +198,11 @@ export async function Pricing({ locale, exams }: { locale: LanguageCode; exams: 
           <Included items={list("toeicFree")} />
         </div>
       </div>
-    </Band>
-  );
-}
-
-export async function Questions({ locale, exams }: { locale: LanguageCode; exams: readonly ExamId[] }) {
-  const t = await getTranslations({ locale, namespace: "home" });
-  const faq = await getTranslations({ locale, namespace: "faq" });
-  const withJlpt = exams.includes("jlpt");
-  const items = [
-    [t("faqAccountQ"), t("faqAccountA")],
-    [t("faqScoreQ"), t(withJlpt ? "faqScoreAll" : "faqScoreA")],
-    [t("faqManyQ"), t("faqManyA")],
-  ];
-  return (
-    <Band id="faq" tone="bg-[var(--surface-card)]">
-      <div className="grid gap-8 md:grid-cols-[1fr_2fr] md:gap-16">
-        <h2 className={heading}>{faq("title")}</h2>
-        <dl className="divide-y divide-[var(--border-strong)] border-y border-[var(--border-strong)]">
-          {items.map(([question, answer]) => (
-            <div key={question} className="py-5">
-              <dt className="text-lg font-extrabold">{question}</dt>
-              <dd className="mt-2 leading-relaxed text-[var(--text-secondary)]">{answer}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-    </Band>
-  );
-}
-
-export async function Closing({ locale }: { locale: LanguageCode }) {
-  const t = await getTranslations({ locale, namespace: "home" });
-  return (
-    <Band tone="home-field">
-      <div className="grid items-center gap-8 md:grid-cols-2">
-        <div>
-          <h2 className={heading}>{t("closingTitle")}</h2>
-          <a href="#exams" className="pressable mt-7 inline-flex min-h-14 items-center gap-3 rounded-full bg-[var(--field-button)] px-7 text-lg font-bold text-[var(--field-button-text)]">
-            {t("closingCta")}
-            <ArrowUp className="size-5" aria-hidden />
-          </a>
-        </div>
-        <WasureArt scene="passed" className="mx-auto w-full max-w-sm" />
-      </div>
+      <Link href={href} className="pressable mt-10 inline-flex min-h-14 items-center gap-2 rounded-full bg-[var(--field-button)] px-7 text-lg font-bold text-[var(--field-button-text)]">
+        {t("freeCta")}
+        <ArrowRight className="size-5" aria-hidden />
+      </Link>
+      {upcoming && <p className="mt-8 text-sm text-[var(--text-secondary)]">{t("upcoming", { exams: upcoming })}</p>}
     </Band>
   );
 }
