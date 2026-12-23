@@ -349,6 +349,8 @@
     --choice-badge-bg: #f3efe7;
     --sheet-correct: #eefaf6;
     --sheet-wrong: #fef6ea;
+    --sheet-miss: #fdecec;
+    --evidence: #fde68a;
     --field: #ffce4a;
     --field-text: #1a2130;
     --field-button: #1a2130;
@@ -387,6 +389,8 @@
     --choice-badge-bg: #fffdf7;
     --sheet-correct: #e7f8f3;
     --sheet-wrong: #fff4e0;
+    --sheet-miss: #ffe4e4;
+    --evidence: #ffe08a;
     --field: #ffb703;
     --field-text: #1c2333;
     --field-button: #1c2333;
@@ -425,6 +429,8 @@
     --choice-badge-bg: #20283d;
     --sheet-correct: #112a27;
     --sheet-wrong: #2b2114;
+    --sheet-miss: #3a1b20;
+    --evidence: rgba(255, 209, 102, 0.32);
     --field: #24305a;
     --field-text: #f3f6fc;
     --field-button: #ffd166;

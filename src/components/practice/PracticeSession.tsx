@@ -3,6 +3,8 @@
 import {
   ALargeSmall,
   ArrowRight,
+  Check,
+  Quote,
   ChevronLeft,
   ChevronRight,
   FileText,
@@ -14,7 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { Fragment, useCallback, useEffect, useMemo, useReducer, useState, useSyncExternalStore } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
 import { createPracticeTracker } from "@/analytics/practice";
 import { FuriganaIcon } from "@/components/FuriganaIcon";
 import { WasureFace } from "@/components/wasure/WasureFace";
@@ -32,6 +34,7 @@ import { REVIVAL_XP, xpFor } from "@/practice/progress";
 import { clearPracticeResume, practiceFilterAction, restorePractice, savePracticeResume, type PracticeScope } from "@/practice/resume";
 import { updateProgress, useFurigana, useProgress } from "@/practice/useLearner";
 import { initialSession, sessionReducer, type AnswerResult } from "@/practice/session";
+import { highlightEvidence, parseMastered, readMastered, subscribeMastered, withoutMastered, writeMastered } from "@/practice/mastered";
 import { checkAnswer } from "@/server/practiceActions";
 import { AiFollowup } from "./AiFollowup";
 import { AudioPlayer } from "./AudioPlayer";
@@ -101,17 +104,105 @@ export function ClearEmptyPractice({ userId, query }: { userId: string | null; q
   return null;
 }
 
+function AllMastered({ count, onShow }: { count: number; onShow: () => void }) {
+  const t = useTranslations("practice");
+  return (
+    <div className="card mx-auto flex max-w-xl flex-col items-center gap-3 p-8 text-center">
+      <Check className="size-10 text-success-600" strokeWidth={3} aria-hidden />
+      <h2 className="text-xl font-extrabold">{t("allMasteredTitle")}</h2>
+      <p className="text-[var(--text-secondary)]">{t("allMasteredBody", { count })}</p>
+      <button type="button" onClick={onShow} className="pressable pop mt-2 inline-flex min-h-12 items-center rounded-full bg-brand-600 px-6 font-bold text-white">
+        {t("includeMastered")}
+      </button>
+    </div>
+  );
+}
+
 export function PracticeSession(props: PracticeSessionProps) {
-  const { questions, resumeUserId, source, omikuji } = props;
+  const { questions: offered, resumeUserId, source, omikuji } = props;
   const href = usePracticeHref(props.query);
   const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
+  const [includeMastered, setIncludeMastered] = useState(false);
+  const skipsMastered = (source ?? "practice") === "practice" && !omikuji && offered.length > 0;
+  const exam = offered.length > 0 ? examOfQuestion(offered[0].id) : null;
+  const userId = resumeUserId ?? null;
+  const masteredAtStart = useMemo(
+    () => (hydrated && exam && skipsMastered ? parseMastered(readMastered(exam, userId)) : []),
+    [hydrated, exam, userId, skipsMastered],
+  );
+  const questions = useMemo(
+    () => (includeMastered ? offered : withoutMastered(offered, masteredAtStart)),
+    [includeMastered, offered, masteredAtStart],
+  );
   const scope = useMemo(() => {
     if (resumeUserId === undefined || source !== "practice" || omikuji || !questions.length) return;
     return { href, exam: examOfQuestion(questions[0].id), userId: resumeUserId };
   }, [href, resumeUserId, source, omikuji, questions]);
   const restored = useMemo(() => hydrated && scope ? restorePractice(scope, questions) : null, [hydrated, scope, questions]);
-  const key = scope ? JSON.stringify([scope.userId, href, !!restored]) : undefined;
-  return <PracticeRound key={key} {...props} scope={hydrated ? scope : undefined} restored={restored} />;
+  if (questions.length === 0 && offered.length > 0) return <AllMastered count={offered.length} onShow={() => setIncludeMastered(true)} />;
+  const skipped = offered.length - questions.length;
+  const key = scope ? JSON.stringify([scope.userId, href, !!restored, includeMastered, skipped]) : `${includeMastered}:${skipped}`;
+  return <PracticeRound key={key} {...props} questions={questions} scope={hydrated ? scope : undefined} restored={restored} />;
+}
+
+function subscribeSplit(notify: () => void) {
+  window.addEventListener("gokaku:split-change", notify);
+  return () => window.removeEventListener("gokaku:split-change", notify);
+}
+
+function readSplit(): number {
+  try {
+    const value = Number(window.localStorage.getItem("gokaku:split:v1"));
+    return value >= 30 && value <= 70 ? value : 50;
+  } catch {
+    return 50;
+  }
+}
+
+function saveSplit(value: number) {
+  try {
+    window.localStorage.setItem("gokaku:split:v1", String(Math.round(value)));
+  } catch {
+    return;
+  }
+  window.dispatchEvent(new Event("gokaku:split-change"));
+}
+
+function PaneDivider({ label, container }: { label: string; container: RefObject<HTMLDivElement | null> }) {
+  const split = useSyncExternalStore(subscribeSplit, readSplit, () => 50);
+  const move = (clientX: number) => {
+    const rect = container.current?.getBoundingClientRect();
+    if (!rect || rect.width === 0) return;
+    saveSplit(Math.min(70, Math.max(30, ((clientX - rect.left) / rect.width) * 100)));
+  };
+  return (
+    <div
+      role="separator"
+      tabIndex={0}
+      aria-orientation="vertical"
+      aria-label={label}
+      aria-valuemin={30}
+      aria-valuemax={70}
+      aria-valuenow={Math.round(split)}
+      onPointerDown={(event: ReactPointerEvent<HTMLDivElement>) => event.currentTarget.setPointerCapture(event.pointerId)}
+      onPointerMove={(event) => {
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) move(event.clientX);
+      }}
+      onKeyDown={(event) => {
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        event.preventDefault();
+        event.stopPropagation();
+        saveSplit(Math.min(70, Math.max(30, split + (event.key === "ArrowLeft" ? -5 : 5))));
+      }}
+      className="group hidden cursor-col-resize touch-none place-items-center self-stretch rounded-full outline-none hover:bg-[var(--surface-subtle)] focus-visible:ring-2 focus-visible:ring-brand-400 lg:grid"
+    >
+      <span className="h-12 w-1.5 rounded-full bg-[var(--border-strong)] group-hover:bg-brand-500" aria-hidden />
+    </div>
+  );
+}
+
+function Keycap({ children }: { children: ReactNode }) {
+  return <kbd className="inline-grid h-6 min-w-6 place-items-center rounded-md border border-b-[3px] border-[var(--border-strong)] bg-[var(--surface-card)] px-1.5 font-sans text-[11px] font-extrabold text-[var(--text-primary)]">{children}</kbd>;
 }
 
 function PracticeRound({
@@ -148,6 +239,31 @@ function PracticeRound({
   const [largeText, setLargeText] = useState(false);
   const [sessionGeneration, setSessionGeneration] = useState(0);
   const [observePractice] = useState(() => createPracticeTracker());
+  const [startedAt, setStartedAt] = useState(() => Date.now());
+  const roundExam = examOfQuestion(initialQuestions[0].id);
+  const masteredUser = scope?.userId ?? null;
+  const masteredRaw = useSyncExternalStore(subscribeMastered, () => readMastered(roundExam, masteredUser), () => "[]");
+  const mastered = useMemo(() => new Set(parseMastered(masteredRaw)), [masteredRaw]);
+  const canMaster = (source ?? "practice") === "practice" && !omikuji;
+  const masteredInRound = useMemo(() => questions.filter((item) => mastered.has(item.id)).length, [questions, mastered]);
+  const paneGrid = useRef<HTMLDivElement>(null);
+  const split = useSyncExternalStore(subscribeSplit, readSplit, () => 50);
+  const toggleMastered = useCallback(
+    (id: string) => {
+      const ids = parseMastered(readMastered(roundExam, masteredUser));
+      writeMastered(roundExam, masteredUser, ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id]);
+    },
+    [roundExam, masteredUser],
+  );
+  const focusQuietly = useCallback((element: HTMLButtonElement | null) => element?.focus({ preventScroll: true }), []);
+  const toggleFlag = useCallback((id: string) => {
+    setFlagged((prev) => {
+      const copy = { ...prev };
+      if (copy[id]) delete copy[id];
+      else copy[id] = true;
+      return copy;
+    });
+  }, []);
 
   useEffect(() => {
     observePractice({ state, locale, source, generation: sessionGeneration, available: initialQuestions.length, locked: lockedCount });
@@ -298,12 +414,20 @@ function PracticeRound({
         ? EXAMS[examOfQuestion(question.id)].choiceMarkers.findIndex((marker) => marker.toLowerCase() === event.key.toLowerCase())
         : -1;
       const choice = /^[1-4]$/.test(event.key) ? Number(event.key) : markerIndex + 1;
-      if (state.status === "answering" && question && choice >= 1) {
+      if (question && (event.key === "f" || event.key === "F") && markerIndex === -1) {
+        event.preventDefault();
+        toggleFlag(question.id);
+      } else if (question && canMaster && state.status === "revealed" && (event.key === "m" || event.key === "M")) {
+        event.preventDefault();
+        toggleMastered(question.id);
+      } else if (state.status === "answering" && question && choice >= 1) {
         if (choice <= question.choices.length) void choose(choice);
       } else if (state.status === "revealed" && (event.key === "Enter" || event.key === " ")) {
         if (target?.closest("button:not(:disabled), a[href], summary, [role='button']")) return;
         event.preventDefault();
         next();
+      } else if (target?.getAttribute("role") === "separator") {
+        return;
       } else if (event.key === "ArrowLeft") {
         event.preventDefault();
         goPrev();
@@ -314,7 +438,7 @@ function PracticeRound({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [state.status, question, choose, next, goPrev, goNext]);
+  }, [state.status, question, choose, next, goPrev, goNext, toggleFlag, toggleMastered, canMaster]);
 
   const restart = useCallback(
     (onlyWrong: boolean) => {
@@ -331,6 +455,7 @@ function PracticeRound({
         setQuestions(initialQuestions);
       }
       setGridOpen(false);
+      setStartedAt(Date.now());
       setSessionGeneration((generation) => generation + 1);
       dispatch({ type: "restart" });
     },
@@ -363,6 +488,8 @@ function PracticeRound({
           lockedCount={lockedCount}
           exitHref={exitHref}
           onRestart={restart}
+          startedAt={startedAt}
+          masteredCount={canMaster ? masteredInRound : null}
           followup={source === "practice" && !omikuji && <GoalFollowup exam={examOfQuestion(initialQuestions[0].id)} level={exitHref.split("/")[2] ?? "all"} userId={scope?.userId ?? null} />}
           nextSectionHref={nextPractice?.href}
           nextSectionLabel={nextPractice?.label}
@@ -380,6 +507,19 @@ function PracticeRound({
   const revealed = state.status === "revealed" ? state.result : null;
   const shownChoices = revealed?.choices ?? question.choices;
   const questionTypeLabel = question.questionType === undefined ? null : parseQuestionType(question.questionType);
+  const wide = Boolean(question.passage && !question.imageId);
+  const evidence = revealed?.evidence ?? [];
+  let evidenceIndex = 0;
+  const passageText = (text: string) =>
+    highlightEvidence(text, evidence).map((part, index) =>
+      part.evidence ? (
+        <mark key={index} id={`evidence-${evidenceIndex++}`} className="rounded-sm bg-[var(--evidence)] text-inherit">
+          <Markup text={part.text} lang={questionLanguage} />
+        </mark>
+      ) : (
+        <Markup key={index} text={part.text} lang={questionLanguage} />
+      ),
+    );
 
   const choiceState = (number: number): ChoiceState => {
     if (state.status === "checking") return state.choice === number ? "checking" : "idle";
@@ -390,13 +530,13 @@ function PracticeRound({
   };
 
   return (
-    <div className={`mx-auto flex w-full max-w-2xl flex-col gap-5 ${furiganaVisible ? "" : "furigana-hidden"}`}>
+    <div className={`mx-auto flex w-full flex-col gap-5 ${wide ? "max-w-2xl lg:max-w-6xl" : "max-w-2xl"} ${furiganaVisible ? "" : "furigana-hidden"}`}>
       <div className="flex items-center gap-2 sm:gap-3">
         <Link
           href={exitHref}
           aria-label={t("close")}
           title={t("close")}
-          className="pressable grid size-10 shrink-0 place-items-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]"
+          className="pressable grid size-11 shrink-0 place-items-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]"
         >
           <X className="size-5" aria-hidden />
         </Link>
@@ -419,7 +559,7 @@ function PracticeRound({
           aria-expanded={gridOpen}
           aria-label={t("questionGrid")}
           title={t("questionGrid")}
-          className="pressable inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 text-xs font-bold tabular-nums text-[var(--text-primary)] sm:h-9"
+          className="pressable inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2.5 text-xs font-bold tabular-nums text-[var(--text-primary)]"
         >
           <LayoutGrid className="size-3.5 text-brand-500" aria-hidden />
           {Math.min(state.index + 1, questions.length)}/{questions.length}
@@ -440,7 +580,7 @@ function PracticeRound({
           aria-pressed={largeText}
           aria-label={t("fontSize")}
           title={t("fontSize")}
-          className={`pressable grid size-10 shrink-0 place-items-center rounded-full sm:size-9 ${
+          className={`pressable grid size-11 shrink-0 place-items-center rounded-full ${
             largeText
               ? "bg-[var(--highlight-bg)] text-[var(--highlight-text)]"
               : "text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]"
@@ -455,7 +595,7 @@ function PracticeRound({
             aria-pressed={furiganaVisible}
             aria-label={furiganaVisible ? t("furiganaHide") : t("furiganaShow")}
             title={furiganaVisible ? t("furiganaHide") : t("furiganaShow")}
-            className="pressable grid size-10 shrink-0 place-items-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)] sm:size-9"
+            className="pressable grid size-11 shrink-0 place-items-center rounded-full text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]"
           >
             <FuriganaIcon visible={furiganaVisible} />
           </button>
@@ -475,7 +615,7 @@ function PracticeRound({
                 onClick={() => applyFilter("all", shuffled)}
                 aria-pressed={activeType === "all"}
                 disabled={!!scope && state.status === "checking"}
-                className={`pressable shrink-0 rounded-full border px-3 py-1 text-xs font-bold ${
+                className={`pressable min-h-11 shrink-0 rounded-full border px-3 py-1 text-xs font-bold ${
                   activeType === "all"
                     ? "border-brand-500 bg-brand-500 text-white"
                     : "border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-secondary)]"
@@ -490,7 +630,7 @@ function PracticeRound({
                   onClick={() => applyFilter(typeKey, shuffled)}
                   aria-pressed={activeType === typeKey}
                   disabled={!!scope && state.status === "checking"}
-                  className={`pressable shrink-0 rounded-full border px-3 py-1 text-xs font-bold ${
+                  className={`pressable min-h-11 shrink-0 rounded-full border px-3 py-1 text-xs font-bold ${
                     activeType === typeKey
                       ? "border-brand-500 bg-brand-500 text-white"
                       : "border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-secondary)]"
@@ -507,7 +647,7 @@ function PracticeRound({
               onClick={() => applyFilter(activeType, !shuffled)}
               disabled={!!scope && state.status === "checking"}
               aria-pressed={shuffled}
-              className={`pressable ms-auto inline-flex shrink-0 items-center gap-1 rounded-full border px-3 py-1 text-xs font-bold ${
+              className={`pressable ms-auto inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full border px-3 py-1 text-xs font-bold ${
                 shuffled
                   ? "border-brand-500 bg-[var(--highlight-bg)] text-[var(--highlight-text)]"
                   : "border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text-secondary)]"
@@ -552,7 +692,28 @@ function PracticeRound({
         </div>
       )}
 
-      <div key={`${sessionGeneration}:${question.id}`} className="flex animate-rise flex-col gap-5">
+      <div
+        key={`${sessionGeneration}:${question.id}`}
+        ref={paneGrid}
+        className={`flex flex-col gap-5 ${wide ? "lg:grid lg:items-start lg:gap-3" : ""}`}
+        style={wide ? ({ gridTemplateColumns: `minmax(0, ${split}fr) 14px minmax(0, ${100 - split}fr)` } as CSSProperties) : undefined}
+      >
+        {wide && question.passage && (
+          <section aria-label={t("passage")} className="card hidden animate-rise p-6 lg:sticky lg:top-20 lg:block lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto">
+            <p className="mb-3 text-sm font-semibold text-[var(--text-muted)]">{t("passage")}</p>
+            <span lang={questionLanguage} className={`block leading-loose whitespace-pre-line ${largeText ? "text-xl" : "text-lg"}`}>
+              {(blankMarker ? question.passage.split(blankMarker) : [question.passage]).map((part, index) => (
+                <Fragment key={index}>
+                  {index > 0 && <mark className="rounded-md bg-brand-500 px-1.5 font-bold text-white">{blankMarker}</mark>}
+                  {passageText(part)}
+                </Fragment>
+              ))}
+            </span>
+          </section>
+        )}
+        {wide && <PaneDivider label={t("resizePanes")} container={paneGrid} />}
+        <div className={`flex min-w-0 flex-col gap-5 ${wide ? "lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:px-1 lg:pb-2" : ""}`}>
+        <div className="flex animate-rise flex-col gap-5">
         <div className="flex items-center justify-between gap-2 text-xs font-bold text-[var(--text-muted)]">
           <div className="flex items-center gap-2">
             <OriginChip questionId={question.id} />
@@ -564,16 +725,9 @@ function PracticeRound({
           </div>
           <button
             type="button"
-            onClick={() =>
-              setFlagged((prev) => {
-                const copy = { ...prev };
-                if (copy[question.id]) delete copy[question.id];
-                else copy[question.id] = true;
-                return copy;
-              })
-            }
+            onClick={() => toggleFlag(question.id)}
             aria-pressed={isFlagged}
-            className={`pressable inline-flex items-center gap-1 rounded-xl border px-2.5 py-1 text-xs font-bold ${
+            className={`pressable inline-flex min-h-11 items-center gap-1 rounded-xl border px-2.5 py-1 text-xs font-bold ${
               isFlagged
                 ? "border-amber-500 bg-amber-500/15 text-amber-700 dark:text-amber-300"
                 : "border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-secondary)]"
@@ -593,7 +747,7 @@ function PracticeRound({
           />
         )}
         {question.passage && !question.imageId && (
-          <details open className="card group p-4">
+          <details open className={`card group p-4 ${wide ? "lg:hidden" : ""}`}>
             <summary className="cursor-pointer list-none text-sm font-semibold text-[var(--text-muted)]">{t("passage")}</summary>
             <span lang={questionLanguage} className={`mt-3 block leading-loose ${largeText ? "text-xl" : "text-lg"}`}>
               {(blankMarker ? question.passage.split(blankMarker) : [question.passage]).map((part, index) => (
@@ -601,7 +755,7 @@ function PracticeRound({
                   {index > 0 && (
                     <mark className="rounded-md bg-brand-500 px-1.5 font-bold text-white">{blankMarker}</mark>
                   )}
-                  <Markup text={part} lang={questionLanguage} />
+                  {passageText(part)}
                 </Fragment>
               ))}
             </span>
@@ -630,6 +784,7 @@ function PracticeRound({
                 text={hidden ? null : choice}
                 lang={questionLanguage}
                 state={choiceStateValue}
+                tag={choiceStateValue === "wrong" ? t("yourAnswer") : choiceStateValue === "correct" || choiceStateValue === "missed" ? t("rightTag") : undefined}
                 label={t("choiceLabel", { number: exam.choiceMarkers[index] })}
                 disabled={state.status !== "answering"}
                 burstSeed={choiceStateValue === "correct" ? state.results.length : null}
@@ -653,8 +808,12 @@ function PracticeRound({
             <ChevronLeft className="size-4" aria-hidden />
             {t("prev")}
           </button>
-          <span className="hidden text-xs font-medium text-[var(--text-muted)] sm:inline">
-            {t("navHint")}
+          <span className="hidden flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs font-medium text-[var(--text-muted)] sm:flex">
+            <span className="inline-flex items-center gap-1"><Keycap>{exam.choiceMarkers[0]}</Keycap>–<Keycap>{exam.choiceMarkers[shownChoices.length - 1]}</Keycap>{t("keyAnswer")}</span>
+            <span className="inline-flex items-center gap-1"><Keycap>Enter</Keycap>{t("keyNext")}</span>
+            <span className="inline-flex items-center gap-1"><Keycap>←</Keycap><Keycap>→</Keycap>{t("keyMove")}</span>
+            <span className="inline-flex items-center gap-1"><Keycap>F</Keycap>{t("keyFlag")}</span>
+            {canMaster && <span className="inline-flex items-center gap-1"><Keycap>M</Keycap>{t("keyMastered")}</span>}
           </span>
           <button
             type="button"
@@ -666,28 +825,22 @@ function PracticeRound({
             <ChevronRight className="size-4" aria-hidden />
           </button>
         </div>
-      </div>
-
+        </div>
       {state.status === "revealed" && (
         <div className="fixed inset-x-0 bottom-0 z-50 animate-sheet md:static md:z-auto">
-          <div
-            className={`mx-auto max-w-2xl rounded-t-3xl border-[length:var(--card-border-width)] border-b-0 border-[var(--border-strong)] px-5 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:rounded-3xl md:border-b-[length:var(--card-border-width)] md:pb-5 md:shadow-[var(--card-shadow)] ${
-              state.result.correct ? "bg-[var(--sheet-correct)]" : "bg-[var(--sheet-wrong)]"
-            }`}
-          >
+          <div className="mx-auto max-h-[78dvh] max-w-2xl overflow-y-auto rounded-t-3xl border-[length:var(--card-border-width)] border-b-0 border-[var(--border-strong)] bg-[var(--surface-card)] px-5 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:max-h-none md:overflow-visible md:rounded-3xl md:border-b-[length:var(--card-border-width)] md:pb-5 md:shadow-[var(--card-shadow)]">
             <div className="flex items-start gap-3">
               <WasureFace
                 mood={state.result.correct ? "hungry" : "happy"}
-                className={`size-14 shrink-0 origin-bottom ${state.result.correct ? "animate-wasure-starve" : "wasure-chomp animate-wasure-gulp"}`}
+                className={`size-12 shrink-0 origin-bottom ${state.result.correct ? "animate-wasure-starve" : "wasure-chomp animate-wasure-gulp"}`}
               />
               <div className="min-w-0 flex-1" role="status">
-                <p lang="ja" className={`text-xl font-extrabold ${state.result.correct ? "text-success-600 dark:text-success-500" : "text-amber-700 dark:text-amber-300"}`}>
-                  {state.result.correct ? cheer : play("revival.title")}
-                </p>
-                <p className="text-sm font-medium text-[var(--text-secondary)]">
+                <p className={`text-xl font-extrabold ${state.result.correct ? "text-success-600 dark:text-success-500" : "text-[var(--text-danger)]"}`}>
                   {state.result.correct ? t("correctTitle") : t("wrongTitle", { number: exam.choiceMarkers[state.result.answer - 1] })}
                 </p>
-                {!state.result.correct && <p className="text-sm text-[var(--text-secondary)]">{play("revival.body")}</p>}
+                <p lang="ja" className="text-sm font-medium text-[var(--text-secondary)]">
+                  {state.result.correct ? cheer : play("revival.body")}
+                </p>
               </div>
               {state.result.correct && gained > 0 && (
                 <span className="inline-flex shrink-0 animate-pop items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--highlight-bg)] px-2.5 py-1 text-sm font-extrabold tabular-nums text-[var(--highlight-text)]">
@@ -697,14 +850,43 @@ function PracticeRound({
                 </span>
               )}
             </div>
-            <p className="mt-3 max-h-40 overflow-y-auto text-[15px] leading-relaxed text-[var(--text-primary)]">
+            <div className="mt-3 rounded-2xl bg-[var(--sheet-correct)] px-4 py-3 text-[15px] leading-relaxed text-[var(--text-primary)]">
               {state.result.explanationLanguage !== locale && (
                 <span className="mb-1 block text-xs font-semibold text-[var(--text-muted)]">
                   {t("explanationIn", { language: LANGUAGES[state.result.explanationLanguage].nativeName })}
                 </span>
               )}
               <Markup text={state.result.explanation} lang={state.result.explanationLanguage} />
-            </p>
+              {(state.result.evidence?.length ?? 0) > 0 && question.passage && (
+                <button
+                  type="button"
+                  onClick={() => document.getElementById("evidence-0")?.scrollIntoView({ block: "center", behavior: "smooth" })}
+                  className="mt-2 flex min-h-11 items-center gap-1.5 text-sm font-bold text-[var(--text-primary)] underline decoration-[var(--evidence)] decoration-4 underline-offset-4"
+                >
+                  <Quote className="size-4" aria-hidden />
+                  {t("evidence")}
+                </button>
+              )}
+            </div>
+            {state.result.optionNotes && Object.keys(state.result.optionNotes).length > 0 && (
+              <div className="mt-3 rounded-2xl border border-[var(--border-subtle)] px-4 py-3">
+                <p className="text-sm font-extrabold">{t("otherOptions")}</p>
+                <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-sm leading-relaxed">
+                  {Object.entries(state.result.optionNotes)
+                    .sort(([a], [b]) => Number(a) - Number(b))
+                    .map(([number, note]) => (
+                      <Fragment key={number}>
+                        <dt className={`font-extrabold ${Number(number) === state.result.choice ? "text-[var(--text-danger)]" : "text-[var(--text-secondary)]"}`}>
+                          {exam.choiceMarkers[Number(number) - 1]}
+                        </dt>
+                        <dd lang={LANGUAGES[state.result.explanationLanguage].hreflang}>
+                          <Markup text={note} lang={state.result.explanationLanguage} />
+                        </dd>
+                      </Fragment>
+                    ))}
+                </dl>
+              </div>
+            )}
             {state.result.transcript && (
               <details
                 key={state.result.questionId}
@@ -722,20 +904,41 @@ function PracticeRound({
               </details>
             )}
             {aiFollowup && <AiFollowup key={state.result.questionId} questionId={state.result.questionId} />}
+            <div className="mt-4 flex flex-wrap items-stretch gap-2">
             <button
               type="button"
               onClick={next}
-              autoFocus
-              className={`pressable pop mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-2xl text-lg font-bold text-white ${
+              ref={focusQuietly}
+              className={`pressable pop flex h-14 min-w-48 flex-1 items-center justify-center gap-2 rounded-2xl text-lg font-bold text-white ${
                 state.result.correct ? "bg-success-500" : "bg-brand-500"
               }`}
             >
               {state.index + 1 >= questions.length ? t("finish") : t("next")}
               <ArrowRight className="size-5" aria-hidden />
             </button>
+            {canMaster && (
+              <button
+                type="button"
+                onClick={() => toggleMastered(question.id)}
+                aria-pressed={mastered.has(question.id)}
+                className={`pressable inline-flex h-14 items-center justify-center gap-2 rounded-2xl border-2 px-4 font-bold ${
+                  mastered.has(question.id)
+                    ? "border-success-600 bg-[var(--sheet-correct)] text-success-600"
+                    : "border-[var(--border-strong)] bg-[var(--surface-card)] text-[var(--text-primary)]"
+                }`}
+              >
+                <Check className="size-5" strokeWidth={3} aria-hidden />
+                {mastered.has(question.id) ? t("unmaster") : t("master")}
+              </button>
+            )}
+            </div>
+            {canMaster && <p className="mt-2 text-xs text-[var(--text-secondary)]">{t(mastered.has(question.id) ? "masteredOn" : "masteredHint")}</p>}
           </div>
         </div>
       )}
+        </div>
+      </div>
+
     </div>
   );
 }

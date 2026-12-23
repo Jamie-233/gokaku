@@ -10,6 +10,8 @@ export type AnswerResult = {
   transcript: string | null;
   choices?: string[];
   scene?: string | null;
+  optionNotes?: Record<string, string> | null;
+  evidence?: string[];
 };
 
 export type SessionState =

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countQuestionTypes, countQuestions, gradeAnswer, loadPracticeSet } from "./practiceContent";
+import { countQuestionTypes, countQuestions, gradeAnswer, loadHomeQuestion, loadPracticeSet } from "./practiceContent";
 
 describe("countQuestions", () => {
   it("counts the active sample questions of each section", async () => {
@@ -47,5 +47,32 @@ describe("TOEIC practice by part", () => {
   it("grades a free TOEIC question with an explanation in the reader's language", async () => {
     const graded = await gradeAnswer("TOEIC-REA-0001", 1, "ja");
     expect(graded).toMatchObject({ correct: true, answer: 1, explanationLanguage: "ja" });
+  });
+});
+
+describe("homepage trial question", () => {
+  it("loads a free standalone question without its answer", async () => {
+    const question = await loadHomeQuestion("TOEIC-REA-0004");
+    expect(question).toMatchObject({ id: "TOEIC-REA-0004", choices: ["Although", "Unless", "Because", "Despite"] });
+    expect(JSON.stringify(question)).not.toMatch(/answer|explanation/i);
+    expect(await loadHomeQuestion("TOEIC-REA-0081")).toBeNull();
+  });
+});
+
+describe("explanation details", () => {
+  it("returns the notes for the wrong options and the passage evidence only after grading", async () => {
+    const graded = await gradeAnswer("TOEIC-REA-0081", 1, "ja");
+    expect(graded?.optionNotes).toMatchObject({ 1: expect.any(String), 2: expect.any(String), 4: expect.any(String) });
+    expect(graded?.evidence[0]).toContain("summit in Zurich");
+    const set = await loadPracticeSet({ exam: "toeic", level: "all", section: "REA", questionTypes: ["toeic_single_passages"] });
+    const before = set.questions.find((question) => question.id === "TOEIC-REA-0081");
+    expect(before).toBeDefined();
+    expect(Object.keys(before!)).not.toEqual(expect.arrayContaining(["optionNotes"]));
+    expect(Object.keys(before!)).not.toEqual(expect.arrayContaining(["evidence"]));
+  });
+
+  it("keeps older questions without details working", async () => {
+    const graded = await gradeAnswer("TOEIC-REA-0001", 1, "ja");
+    expect(graded).toMatchObject({ correct: true, optionNotes: null, evidence: [] });
   });
 });
