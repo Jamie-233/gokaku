@@ -13,6 +13,8 @@ export function question(fields: Partial<JlptQuestion> & { id: string }): JlptQu
     choices: ["きょり", "きより", "きゅうり", "ちょり"],
     answer: 1,
     explanations: { en: "距離 is read きょり. The other readings do not exist.", zh: "距離读作きょり。其他读法不存在。", ja: "距離は「きょり」と読みます。" },
+    optionNotes: {},
+    evidence: [],
     audioId: null,
     imageId: null,
     isFree: true,
