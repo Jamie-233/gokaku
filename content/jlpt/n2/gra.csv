@@ -6,7 +6,7 @@ N2-GRA-0004,grammar_form,,,{締め切|しめき}りが {迫|せま}っている�
 N2-GRA-0005,sentence_composition,,,{彼|かれ}は ＿ ＿ ★ ＿ {諦|あきら}めなかった。,にもかかわらず,{失敗|しっぱい}した,{何度|なんど}も,{決|けっ}して,1,Correct order: 何度も 失敗した にもかかわらず 決して 諦めなかった. The star position is にもかかわらず.,正しい語順は「何度も 失敗した にもかかわらず 決して 諦めなかった」なので、★は「にもかかわらず」です。,正确语序为：何度も 失敗した にもかかわらず 決して 諦めなかった。★处是にもかかわらず。,Thứ tự đúng là: 何度も 失敗した にもかかわらず 決して 諦めなかった. Vị trí ★ là にもかかわらず.,,,true,true,"原创,核心",,,,
 N2-GRA-0006,grammar_form,,,（カメラ屋で）客「カメラを海に落としてしまって、電源が入らないんです。中に水が入ってしまったようなのですが……。」店員「海水が入った（　）、修理は難しいかもしれませんが、一応見てみますね。」,のであれば,ことであれば,のであって,ことであって,1,「のであれば」 means “if that is the case.” The clerk takes the customer's report as a condition for judging whether repair is possible. 「のであって」 explains or contrasts a fact instead of setting a condition.,「のであれば」は客から聞いた事情を仮定し、その場合の修理の見通しを述べる形。「のであって」は事情を説明したり対比したりする形で、条件にはならない。,「のであれば」表示“如果情况确实如此”。店员把顾客描述的进水情况当作前提，再判断维修难度。「のであって」用于解释或对比事实，不能在这里提出假设。,"「のであれば」 nghĩa là “nếu đúng như vậy”. Nhân viên dựa vào lời khách kể để đặt giả thiết rồi nhận định khả năng sửa máy. 「のであって」 dùng để giải thích hoặc đối chiếu sự việc, không nêu điều kiện.",,,true,true,"2024-07,N2真题,文法形式の判断,カタカナ","2: ことであれば attaches nominalizer こと, which does not naturally frame a concrete factual report like ""seawater got inside"" as a hypothesis.
 3: のであって presents an explanation or assertion (""it is because..., and...""), not a conditional premise for ""repair may be difficult.""
-4: ことであって neither forms a conditional clause nor connects idiomatic Japanese after 海水が入った.","2: 「海水が入ったことであれば」は具体的な事実の仮定としては不自然で、客の話を条件に受ける形になりません。
+4: ことであって neither forms a condition nor connects naturally to the guess and offer that follow.","2: 「海水が入ったことであれば」は具体的な事実の仮定としては不自然で、客の話を条件に受ける形になりません。
 3: 「のであって」は理由や事実を断定・対比する表現であり、「もしそうなら修理は難しいかもしれない」という仮定条件を作れません。
 4: 「ことであって」は条件を表すことができず、後ろの推量・提案の文ともつながりません。","2: 「海水が入ったことであれば」在承接对方刚提到的具体情况并提出假设时搭配不自然。
 3: 「のであって」用于肯定地解释原因或对比事实，不能像条件句那样引出“如果进水的话可能很难修”。
@@ -47,7 +47,7 @@ N2-GRA-0010,grammar_form,,,約束の時間に友人の家に着いてインタ�
 3: 「だったら」は仮定条件を表すため、後ろの「パジャマ姿のままだった」という目撃した事実と結びつきません。","1: 「起きるところ」意为“正要起床”，与朋友已经跑到玄关开门矛盾；且「だったら」表假设，接不上后句的客观事实。
 2: 「起きるところらしく」同样把动作放在起床之前，不符合朋友已经下床出来应门的情景。
 3: 「起きたばかりだったら」是假设条件（“如果刚起床的话”），不能直接引出“当时还穿着睡衣”这一既成事实。","1: 起きるところ có nghĩa là ""sắp sửa dậy"" (mâu thuẫn với việc bạn đã ra mở cửa), đồng thời だったら là dạng giả định không nối được với sự thật ở vế sau.
-2: 起きるところらしく vẫn chỉ trạng thái chưa thức dậy nên không khớp với tình huống người bạn đã chạy ra hiên nhà.
+2: 起きるところらしく vẫn chỉ trạng thái chưa thức dậy nên không khớp với tình huống người bạn đã ra tận cửa.
 3: 起きたばかりだったら mang nghĩa điều kiện ""nếu vừa mới dậy"", không thể đứng trước câu miêu tả thực tế đã thấy là ""vẫn mặc đồ ngủ""."
 N2-GRA-0011,grammar_form,,,「リマインド」とは、「再確認」の意味を持ち、「会議の日程が近づいてきたので、出席者にリマインドした。」（　）使用されるビジネス用語である。,というように,というような,ということのように,ということのような,1,"「というように」 introduces an example of how a word is used. It modifies the verb 「使用される」. 「というような」 would modify a noun directly, as in 「というような使い方」.",「というように」は用例を示し、後ろの動詞「使用される」を修飾する。「というような」なら「というような使い方」のように名詞が直後に来る。,引号里是用法示例，空格后紧接动词「使用される」，所以用「というように」修饰这个动作。「というような」后面应直接接名词，如「というような使い方」。,"「というように」 nêu ví dụ và bổ nghĩa cho động từ 「使用される」 ngay sau đó. 「というような」 phải đứng trước danh từ, chẳng hạn 「というような使い方」.",,,true,true,"2023-07,N2真题,文法形式の判断,カタカナ,ビジネス","2: というような is an adnominal form that must directly precede a noun (such as 使い方), not the verb 使用される.
 3: ということのように wraps the quote as an abstract proposition or fact rather than citing a concrete example sentence of word usage.
@@ -69,22 +69,22 @@ N2-GRA-0012,grammar_form,,,学校や病院では定期的に避難訓練が行�
 4: しているかというと dùng để đặt câu hỏi xét lại thực tế (thường dẫn tới ý phủ định), không thể nối vào câu nêu lý do からだ."
 N2-GRA-0013,grammar_form,,,明日、友達と映画を見に行くことになった。映画館で映画を見るのは、大学の時以来だから、約5年（　）だ。,まで,など,きり,ぶり,4,"A duration followed by 「ぶり」 marks the first occurrence after a gap. 「大学の時以来」 identifies the last visit to a cinema, about five years ago. 「きり」 in 「一度きり」 limits the number of occasions rather than measuring the gap.",期間に「ぶり」を付けると、その期間を経て久しぶりに同じことをする意味になる。「大学の時以来」が前回の時点を示す。「一度きり」の「きり」は回数を限定する表現。,「时间段＋ぶり」表示时隔这么久再次做某事。「大学の時以来」点明上一次去电影院是在大学时，距今约五年。「一度きり」中的「きり」限定次数，不能表示时隔五年又去。,"Khoảng thời gian đi với 「ぶり」 cho biết sau bao lâu một việc mới diễn ra lại. 「大学の時以来」 cho thấy lần gần nhất đi xem phim là hồi đại học, khoảng năm năm trước. 「きり」 trong 「一度きり」 giới hạn số lần.",,,true,true,"2023-07,N2真题,文法形式の判断,学習","1: まで marks an endpoint (""until five years""), which cannot follow 約5年 to describe returning to a cinema after a five-year gap.
 2: など gives a vague example (""things like five years"") and makes no sense here.
-3: きり after a time or occasion means ""not once since then"" (5年きり is also unidiomatic without 会っていない, etc.), whereas the speaker IS going tomorrow.","1: 「まで」は期限や到達点を表す助詞なので、「約5年までだ」という形では意味が通じません。
+3: きり limits a number (一度きり, ""just once"") or follows a た-form with a negative (会ったきり, ""not since""); it cannot show doing something again after a five-year gap.","1: 「まで」は期限や到達点を表す助詞なので、「約5年までだ」という形では意味が通じません。
 2: 「など」は例示を表すため、前回の映画鑑賞からの経過年数を述べる述語にはなりません。
 3: 「きり」は「一度きり」のように回数を限定するか「〜したきり…ない」と後に否定を伴う表現で、久しぶりに見に行く文脈には使えません。","1: 「まで」表示截止点（“到……为止”），「約5年までだ」在语法和语义上都不成立。
 2: 「など」用于举例（“……之类”），不能接在时间段后面表示相隔多久。
-3: 「きり」用于限定次数（如「一度きり」）或接在过去式后表“自那以后再也没……”，不能接在时间段后作「約5年きりだ」表重逢间隔。","1: まで chỉ mốc kết thúc (""cho đến...""), nói 約5年までだ là sai ngữ pháp và vô nghĩa.
+3: 「きり」用于限定次数（如「一度きり」）或接在过去式后表“自那以后再也没……”，不能接在时间段后作「約5年きりだ」来表示时隔多久再次做某事。","1: まで chỉ mốc kết thúc (""cho đến...""), nói 約5年までだ là sai ngữ pháp và vô nghĩa.
 2: など dùng để liệt kê ví dụ (""chẳng hạn như...""), không thể đứng sau khoảng thời gian để chỉ sự cách quãng.
 3: きり dùng để giới hạn số lần (như 一度きり) hoặc đi với phủ định chỉ việc không lặp lại từ đó, không ghép với khoảng năm để chỉ việc làm lại sau 5 năm."
 N2-GRA-0014,grammar_form,,,睡眠には、体や脳にたまった疲労をとる効果がある。睡眠時間を削ることは、体や脳を回復させる大切な機会を奪うことに（　）のだ。,ほかならない,欠かせない,すぎない,限らない,1,Correct answer: 1 (ほかならない). JLPT N2 2023.07 · Grammar form.,正解は 1「ほかならない」です。（JLPT N2 2023.07・文法形式の判断）,正确答案为 1「ほかならない」。（JLPT N2 2023.07 · 语法形式判断）,Đáp án đúng là 1「ほかならない」. (JLPT N2 2023.07 · Chọn dạng ngữ pháp),,,true,true,"2023-07,N2真题,文法形式の判断","2: 欠かせない means ""indispensable for,"" which would absurdly claim that cutting sleep is essential for depriving the body of recovery.
 3: すぎない means ""is merely / nothing more than,"" downplaying sleep loss instead of emphasizing how serious it is.
-4: 限らない requires とは (とは限らない, ""not necessarily"") and would contradict the warning against cutting sleep.","2: 「に欠かせない」は「〜のために必要不可欠だ」という意味になるため、「機会を奪うために睡眠削減が必要だ」というおかしな文になってしまいます。
+4: に限らない means ""is not limited to,"" which does not fit a sentence asserting that cutting sleep is precisely what takes the opportunity away.","2: 「に欠かせない」は「〜のために必要不可欠だ」という意味になるため、「機会を奪うために睡眠削減が必要だ」というおかしな文になってしまいます。
 3: 「にすぎない」は「ただ〜だけだ（大したことではない）」と軽く見る表現で、「大切な機会を奪う」という警告の趣旨と矛盾します。
-4: 「限らない」は「〜とは限らない」の形で部分否定を表すため、「ことに限らないのだ」は文法的にも意味的にも成り立ちません。","2: 「に欠かせない」意为“对……必不可少”，代入后会变成“缩减睡眠对剥夺恢复机会必不可少”，逻辑荒谬。
+4: 「に限らない」は「〜だけではない」という意味で、睡眠時間を削ることが機会を奪うことそのものだと断定するこの文には合いません。","2: 「に欠かせない」意为“对……必不可少”，代入后会变成“缩减睡眠对剥夺恢复机会必不可少”，逻辑荒谬。
 3: 「にすぎない」表示轻视或限定（“只不过是……而已”），与强调损害重要恢复机会的警示语气相反。
-4: 「限らない」需构成「とは限らない」（未必），「ことに限らないのだ」既不合语法也与句意相悖。","2: に欠かせない nghĩa là ""không thể thiếu đối với..."", ghép vào sẽ thành câu vô lý rằng cắt giảm giấc ngủ là điều thiết yếu để tước đoạt cơ hội hồi phục.
+4: 「に限らない」意为“不限于……”，而本句要断定的是“削减睡眠就等于夺走恢复的机会”，意思不合。","2: に欠かせない nghĩa là ""không thể thiếu đối với..."", ghép vào sẽ thành câu vô lý rằng cắt giảm giấc ngủ là điều thiết yếu để tước đoạt cơ hội hồi phục.
 3: にすぎない mang nghĩa xem nhẹ (""chỉ là... mà thôi""), trái ngược với ý nhấn mạnh tác hại nghiêm trọng đối với cơ thể và não bộ.
-4: 限らない phải đi trong cụm とは限らない (""không hẳn là""), vừa sai cấu trúc sau ことに vừa ngược nghĩa của câu."
+4: に限らない nghĩa là ""không chỉ giới hạn ở..."", không hợp với câu khẳng định rằng cắt giảm giấc ngủ chính là tước đi cơ hội hồi phục."
 N2-GRA-0015,grammar_form,,,先週末は、（　）かけだった3冊の本をすべて最後まで読んだ。,読む,読み,読んで,読んだ,2,Correct answer: 2 (読み). JLPT N2 2022.12 · Grammar form.,正解は 2「読み」です。（JLPT N2 2022.12・文法形式の判断）,正确答案为 2「読み」。（JLPT N2 2022.12 · 语法形式判断）,Đáp án đúng là 2「読み」. (JLPT N2 2022.12 · Chọn dạng ngữ pháp),,,true,true,"2022-12,N2真题,文法形式の判断","1: 読む is the dictionary form, whereas the suffix 〜かけ (""half-done"") only attaches to the verb ます-stem.
 3: 読んで is the て-form and cannot combine directly with かけ.
 4: 読んだ is the past form, which cannot precede the suffix かけ.","1: 「〜かけ（途中までしてある状態）」は動詞のます形語幹に接続するため、辞書形の「読む」には付きません。
@@ -97,7 +97,7 @@ N2-GRA-0015,grammar_form,,,先週末は、（　）かけだった3冊の本を�
 N2-GRA-0016,grammar_form,,,子供のころはピーマンが嫌いだったが、今は嫌いではない。（　）好きな野菜の一つだ。,むしろ,いったい,そのうち,ちっとも,1,Correct answer: 1 (むしろ). JLPT N2 2022.12 · Grammar form.,正解は 1「むしろ」です。（JLPT N2 2022.12・文法形式の判断）,正确答案为 1「むしろ」。（JLPT N2 2022.12 · 语法形式判断）,Đáp án đúng là 1「むしろ」. (JLPT N2 2022.12 · Chọn dạng ngữ pháp),,,true,true,"2022-12,N2真题,文法形式の判断,カタカナ","2: いったい is used in questions to express puzzlement (""what on earth...?""), not in an affirmative statement.
 3: そのうち means ""before long / eventually,"" referring to a future change rather than a current preference.
 4: ちっとも requires a negative predicate (""not at all"") and cannot modify the affirmative 好きな野菜の一つだ.","2: 「いったい」は疑問文で「いったいどうやって〜」のように疑問を強める副詞なので、平叙文には使えません。
-3: 「そのうち」は「しばらくすればそのうちに」と未来の変化を表すため、現在の好みを述べる文には合いません。
+3: 「そのうち」は「しばらくすれば」「いつか」という意味で未来の変化を表すため、現在の好みを述べる文には合いません。
 4: 「ちっとも」は後ろに否定表現を伴って「少しも〜ない」を表す副詞であり、肯定文には使えません。","2: 「いったい」用于疑问句加强语气（“究竟、到底”），不能用于陈述句。
 3: 「そのうち」意为“过不久、早晚”，指未来的变化，不符合描述现在已经是喜欢的蔬菜之一。
 4: 「ちっとも」必须与否定谓语搭配表示“一点也不”，不能修饰肯定句「好きな野菜の一つだ」。","2: いったい chỉ dùng trong câu nghi vấn để nhấn mạnh thắc mắc (""rốt cuộc thì...""), không dùng trong câu trần thuật khẳng định.
@@ -201,7 +201,7 @@ N2-GRA-0027,grammar_form,,,（ホテルで）客「これから西森町に行�
 2: 不仅误用了自谦语「伺います」，而且条件助词「と」后面不能接提议句「いかがでしょうか」。
 4: 虽然用了尊敬语「いらっしゃいます」，但「と」用于客观自然结果或路线说明，后句不能接主观推荐「いかがでしょうか」。","1: 伺う là khiêm nhường ngữ chỉ hành động của người nói, nhân viên lễ tân không được dùng cho việc đi lại của khách.
 2: Vừa dùng sai khiêm nhường ngữ 伺います cho khách, vừa dùng と vốn không thể dẫn câu gợi ý いかがでしょうか ở vế sau.
-4: Dù dùng đúng tôn kính ngữ いらっしゃいます nhưng cấu trúc điều kiện と chỉ nêu kết quả tất yếu khách quan, không theo sau bởi câu đề xuất hay mời gợi."
+4: Dù dùng đúng tôn kính ngữ いらっしゃいます nhưng cấu trúc điều kiện と chỉ nêu kết quả tất yếu khách quan, không theo sau bởi câu đề xuất hay gợi ý."
 N2-GRA-0028,grammar_form,,,田中さんは仕事が忙しいらしく、最近テニスクラブの練習を（　）。,休みかねない,休みがちだ,休むとのことだ,休むに違いない,2,Correct answer: 2 (休みがちだ). JLPT N2 2022.07 · Grammar form.,正解は 2「休みがちだ」です。（JLPT N2 2022.07・文法形式の判断）,正确答案为 2「休みがちだ」。（JLPT N2 2022.07 · 语法形式判断）,Đáp án đúng là 2「休みがちだ」. (JLPT N2 2022.07 · Chọn dạng ngữ pháp),,,true,true,"2022-07,N2真题,文法形式の判断,カタカナ,ビジネス","1: 休みかねない means ""might very well end up missing"" (a warning about a potential future risk), clashing with 最近 describing an ongoing pattern.
 3: 休むとのことだ reports a specific message (""I heard he will be absent""), which conflicts with the speaker's inference 仕事が忙しいらしく and 最近.
 4: 休むに違いない expresses certainty about a single fact or future absence rather than a frequent tendency recently.","1: 「〜かねない」は「これから悪いことが起きるおそれがある」という危惧を表すため、「最近」の現在の傾向を述べる文には合いません。
@@ -260,18 +260,18 @@ N2-GRA-0034,grammar_form,,,初めてこの町を訪れたが、不思議な（�
 3: くせに expresses blame or contempt (""even though..."") and makes no sense after 不思議な.
 4: ものに is not an evaluative adverbial pattern; evaluative adjectives take ことに (不思議なことに, ""strangely enough"").","2: 「うえに」は「AであるうえにBでもある」と事実を付け加える表現で、「不思議なうえに」では文全体の感想を導けません。
 3: 「くせに」は非難を込めた逆接表現であり、「不思議なくせに」では意味が通じません。
-4: 話し手の感情・評価を前置きする形は「形容詞＋ことに」であり、「不思議なものに」という言い方はありません。","2: 「うえに」用于递进叠加同类事实（“不仅很不可思议，而且……”），不能作评价性状语修饰整句话。
+4: 話し手の感情・評価を文の前に置く形は「形容詞＋ことに」です。「不思議なものに」では、文全体への感想を前置きする意味になりません。","2: 「うえに」用于递进叠加同类事实（“不仅很不可思议，而且……”），不能作评价性状语修饰整句话。
 3: 「くせに」表责备式转折，“明明不可思议却感觉以前住过”在逻辑上讲不通。
-4: 用形容词在句首对后文整件事发表感叹时固定用「〜ことに」，没有「不思議なものに」这种说法。","2: うえに dùng để cộng thêm một đặc điểm cùng chiều (""không những kỳ lạ mà còn...""), không làm cụm mở đầu bày tỏ cảm nhận cho cả câu sau.
+4: 用形容词在句首对后文整件事发表感叹时用「〜ことに」；「不思議なものに」不能作这种句首评价语。","2: うえに dùng để cộng thêm một đặc điểm cùng chiều (""không những kỳ lạ mà còn...""), không làm cụm mở đầu bày tỏ cảm nhận cho cả câu sau.
 3: くせに mang nghĩa trách móc sự mâu thuẫn, ghép thành 不思議なくせに hoàn toàn vô nghĩa.
-4: Cấu trúc mở đầu nêu đánh giá/cảm xúc của người nói luôn dùng 〜ことに chứ không có dạng 不思議なものに."
-N2-GRA-0035,grammar_form,,,（会社で）A「じゃ、来週の打ち合わせも水曜日でいいですか。」B「あ、スケジュールを（　）ちょっとわからないので、後で連絡します。」,確認していないと,確認してみないと,確認しているか,確認してみるか,2,Correct answer: 2 (確認してみないと). JLPT N2 2021.07 · Grammar form.,正解は 2「確認してみないと」です。（JLPT N2 2021.07・文法形式の判断）,正确答案为 2「確認してみないと」。（JLPT N2 2021.07 · 语法形式判断）,Đáp án đúng là 2「確認してみないと」. (JLPT N2 2021.07 · Chọn dạng ngữ pháp),,,true,true,"2021-07,N2真题,文法形式の判断,カタカナ,ビジネス","1: 確認していないと means ""unless I am in the state of not having checked,"" which reverses the meaning needed before わからない.
+4: Cấu trúc mở đầu nêu đánh giá/cảm xúc của người nói dùng 〜ことに; 不思議なものに không thể đứng đầu câu với vai trò lời bình như vậy."
+N2-GRA-0035,grammar_form,,,（会社で）A「じゃ、来週の打ち合わせも水曜日でいいですか。」B「あ、スケジュールを（　）ちょっとわからないので、後で連絡します。」,確認していないと,確認してみないと,確認しているか,確認してみるか,2,Correct answer: 2 (確認してみないと). JLPT N2 2021.07 · Grammar form.,正解は 2「確認してみないと」です。（JLPT N2 2021.07・文法形式の判断）,正确答案为 2「確認してみないと」。（JLPT N2 2021.07 · 语法形式判断）,Đáp án đúng là 2「確認してみないと」. (JLPT N2 2021.07 · Chọn dạng ngữ pháp),,,true,true,"2021-07,N2真题,文法形式の判断,カタカナ,ビジネス","1: 確認していないと makes the state of having checked or not the condition; here B means ""I won't know until I check and see,"" which calls for 〜てみないと.
 3: 確認しているか means ""whether I am checking,"" making no sense before ""I don't really know.""
-4: 確認してみるかわからない would mean ""I don't know whether I will try checking,"" rather than ""I won't know until I check my schedule.""","1: 「確認していないと」では「確認していない状態でなければわからない」という逆の意味になってしまいます。
+4: 確認してみるかわからない would mean ""I don't know whether I will try checking,"" rather than ""I won't know until I check my schedule.""","1: 「確認していないと」は確認済みかどうかという状態を条件にする言い方です。「これから確認して、その結果を見なければわからない」と言うこの場面では、「〜てみないと」を使います。
 3: 「確認しているか」を「わからない」につなげると、自分が確認しているかどうか分からないという不自然な意味になります。
-4: 「確認してみるか」ではスケジュールを確認するかどうか自体が未定という意味になり、予定が空いているか分からない文脈に合いません。","1: 「確認していないと」字面变成“要是不处于没确认的状态就不知道”，意思完全拧了。
+4: 「確認してみるか」ではスケジュールを確認するかどうか自体が未定という意味になり、予定が空いているか分からない文脈に合いません。","1: 「確認していないと」是以“是否已经确认过”这一状态为条件；这里要说的是“接下来得查一下才知道”，应使用「〜てみないと」。
 3: 「確認しているか（わからない）」意为“不知道自己是不是正在确认”，语义荒谬。
-4: 「確認してみるか（わからない）」会变成“不知道自己去不去确认日程”，而不是“不先查一下日程就不知道周三行不行”。","1: 確認していないと lại mang nghĩa ngược đời là ""nếu không ở trạng thái chưa kiểm tra thì không biết"".
+4: 「確認してみるか（わからない）」会变成“不知道自己去不去确认日程”，而不是“不先查一下日程就不知道周三行不行”。","1: 確認していないと lấy trạng thái đã kiểm tra hay chưa làm điều kiện; ở đây B muốn nói ""phải kiểm tra thử mới biết"" nên cần dùng 〜てみないと.
 3: 確認しているか ghép với わからない sẽ thành ""không biết mình có đang kiểm tra lịch hay không"", hoàn toàn phi lý.
 4: 確認してみるか làm câu biến thành ""không biết tôi có thử kiểm tra lịch hay không"", sai lệch với ý ""phải xem lại lịch mới biết được""."
 N2-GRA-0036,grammar_form,,,仕事でも勉強でも、一度やると決めたら最後まで（　）ことが大事だと思う。,やり直す,やりだす,やり抜く,やりかける,3,Correct answer: 3 (やり抜く). JLPT N2 2021.07 · Grammar form.,正解は 3「やり抜く」です。（JLPT N2 2021.07・文法形式の判断）,正确答案为 3「やり抜く」。（JLPT N2 2021.07 · 语法形式判断）,Đáp án đúng là 3「やり抜く」. (JLPT N2 2021.07 · Chọn dạng ngữ pháp),,,true,true,"2021-07,N2真题,文法形式の判断,ビジネス,学習","1: やり直す means ""to redo / start over,"" which does not fit carrying through ""all the way to the end"" (最後まで).
@@ -303,7 +303,7 @@ N2-GRA-0038,grammar_form,,,就職が決まった会社に「早く働きたい�
 3: させてあげることにした có nghĩa ""tôi quyết định cho phép họ làm thêm"", vừa ngược vai người cấp phép vừa trái với việc công ty liên hệ thông báo."
 N2-GRA-0039,grammar_form,,,A「先輩に食事に誘われちゃって。どうしよう。行きたくないなあ。」B「どうして悩むの？嫌なら（　）？」A「そうなんだけど、先輩だし、断りにくくない？」,断ればいいだけなの,断りたいだけなの,断ればいいだけでしょう,断りたいだけでしょう,3,Correct answer: 3 (断ればいいだけでしょう). JLPT N2 2021.07.,正解は 3「断ればいいだけでしょう」です。（JLPT N2 2021.07）,正确答案为 3「断ればいいだけでしょう」。（JLPT N2 2021.07）,Đáp án đúng là 3「断ればいいだけでしょう」. (JLPT N2 2021.07),,,true,true,"2021-07,N2真题,文法形式の判断","1: 断ればいいだけなの asks A for an explanation (""is it just that you should refuse?""), rather than B pointing out the obvious solution (""you just have to refuse, right?"").
 2: 断りたいだけなの means ""do you merely want to refuse?""—which misses giving advice on what to do if A doesn't want to go.
-4: 断りたいだけでしょう means ""you just want to refuse, don't you?"", redundant after 嫌なら (""if you don't want to"") and ignored by A's reply ""That's true, but isn't it hard to refuse a senior?""","1: 「断ればいいだけなの？」は相手に事実確認を求める疑問になり、「断ればいいだけでしょう？」とアドバイスするBの発言として不自然です。
+4: 断りたいだけでしょう means ""you just want to refuse, don't you?"", redundant after 嫌なら (""if you don't want to"") and ignored by A's reply ""That's true, but isn't it hard to refuse a senior?""","1: 「断ればいいだけなの？」は事情を尋ねる疑問文になり、「断れば済むことだ」と当然の解決策を示すBの発言には合いません。
 2: 「断りたいだけなの？」では「嫌なら」の後に「断りたいだけなのか」と尋ねることになり、意味が重なって噛み合いません。
 4: 「断りたいだけでしょう？」は相手の気持ちを推測するだけで、直後のAの返答「そうなんだけど、断りにくくない？」ともつながりません。","1: 「断ればいいだけなの？」像是在向对方请教确认情况，不符合 B 觉得“这有什么好纠结、直接拒绝不就行了”的反问劝告语气。
 2: 「断りたいだけなの？」意为“你只是想拒绝吗？”，接在「嫌なら」（既然不想去）后面语义重复且答非所问。
@@ -347,7 +347,7 @@ N2-GRA-0043,grammar_form,,,この馬の絵は本物そっくりに描かれて�
 2: 走っているようだ tả trạng thái đang chạy sẵn rồi, không đi kèm được với phó từ 今にも (""sắp sửa... đến nơi"").
 4: 走り出したがる diễn tả biểu hiện tâm lý muốn làm gì của người hoặc động vật sống, không dùng để khen bức tranh sống động như sắp chuyển động."
 N2-GRA-0044,grammar_form,,,わたしたちが旅館に着くと、従業員たちが笑顔で「ようこそ（　）。」とあいさつしてくれた。,お越しくださいました,お伺いしました,お呼びいただきました,お迎えしました,1,Correct answer: 1 (お越しくださいました). JLPT N2 2020.12 · Grammar form.,正解は 1「お越しくださいました」です。（JLPT N2 2020.12・文法形式の判断）,正确答案为 1「お越しくださいました」。（JLPT N2 2020.12 · 语法形式判断）,Đáp án đúng là 1「お越しくださいました」. (JLPT N2 2020.12 · Chọn dạng ngữ pháp),,,true,true,"2020-12,N2真题,文法形式の判断,敬語","2: お伺いしました is a humble expression meaning ""I visited / asked,"" which reverses who arrived at the inn.
-3: お呼びいただきました means ""thank you for inviting us,"" whereas guests arrive at an inn rather than inviting the staff.
+3: お呼びいただきました means ""you kindly invited us,"" whereas guests arrive at an inn rather than inviting the staff.
 4: お迎えしました means ""we welcomed you"" as a factual report and does not combine with ようこそ (""welcome!"").","2: 「お伺いしました」は訪問する側が使う謙譲語なので、旅館の従業員が到着した客に言う言葉としては逆になります。
 3: 「お呼びいただきました」は客から招かれたという意味になり、旅館に客が到着した場面には合いません。
 4: 「ようこそ」は相手の来訪を歓迎する副詞なので、従業員自身の動作である「お迎えしました」とは結びつきません。","2: 「お伺いしました」是拜访者使用的自谦语（“我前来拜访了”），旅馆员工对抵达的客人这么说会把主客颠倒。
@@ -382,13 +382,13 @@ N2-GRA-0047,grammar_form,,,昨日購入した中古の大型バイクは、か�
 4: 「し続けていたに違いない」是主动形式，无法与主语“二手摩托”及「前の持ち主に」构成被动句。","1: されてもおかしくない thường nói về khả năng ""dù có... cũng không lạ"" (hay dùng cho hiện tại/tương lai), không diễn tả suy luận chắc chắn về quá khứ từ tình trạng xe còn rất mới.
 2: Chủ ngữ của câu là chiếc mô tô cũ đi kèm tác nhân 前の持ち主に nên bắt buộc dùng thể bị động, không dùng dạng chủ động し続けて.
 4: し続けていたに違いない ở thể chủ động nên sai cấu trúc ngữ pháp khi chủ ngữ là chiếc xe được chủ cũ giữ gìn."
-N2-GRA-0048,grammar_form,,,（電話で）上田「課長、すみません、今日はお休みをいただけないでしょうか。娘と夫が風邪で熱を出してしまったんです。」課長「それは大変だね。わかりました。看病でお疲れて、上田さんが （　）。」,倒れなくなるよ,倒れてしまいたくないのに,倒れないことになるの,倒れてしまわないようにね,4,Correct answer: 4 (倒れてしまわないようにね). JLPT N2 2019.12 · Grammar form.,正解は 4「倒れてしまわないようにね」です。（JLPT N2 2019.12・文法形式の判断）,正确答案为 4「倒れてしまわないようにね」。（JLPT N2 2019.12 · 语法形式判断）,Đáp án đúng là 4「倒れてしまわないようにね」. (JLPT N2 2019.12 · Chọn dạng ngữ pháp),,,true,true,"2019-12,N2真题,文法形式の判断,敬語","1: 倒れなくなるよ means ""you will become unable to collapse,"" making no sense as a caring remark from a manager.
+N2-GRA-0048,grammar_form,,,（電話で）上田「課長、すみません、今日はお休みをいただけないでしょうか。娘と夫が風邪で熱を出してしまったんです。」課長「それは大変だね。わかりました。看病でお疲れて、上田さんが （　）。」,倒れなくなるよ,倒れてしまいたくないのに,倒れないことになるの,倒れてしまわないようにね,4,Correct answer: 4 (倒れてしまわないようにね). JLPT N2 2019.12 · Grammar form.,正解は 4「倒れてしまわないようにね」です。（JLPT N2 2019.12・文法形式の判断）,正确答案为 4「倒れてしまわないようにね」。（JLPT N2 2019.12 · 语法形式判断）,Đáp án đúng là 4「倒れてしまわないようにね」. (JLPT N2 2019.12 · Chọn dạng ngữ pháp),,,true,true,"2019-12,N2真题,文法形式の判断,敬語","1: 倒れなくなるよ predicts a change, ""you will stop collapsing from now on,"" which fits neither 看病で疲れて nor a caring remark from a manager.
 2: 倒れてしまいたくないのに expresses the subject's own frustrated wish (""even though I don't want to collapse""), which the manager cannot say about Ueda.
-3: 倒れないことになるの asks ""does it turn out that you won't collapse?"", which is neither natural Japanese nor a wish for Ueda's health.","1: 「倒れなくなるよ」では「倒れることができなくなる」という不自然な意味になり、相手を気遣う言葉になりません。
+3: 倒れないことになるの asks ""does it turn out that you won't collapse?"", which is neither natural Japanese nor a wish for Ueda's health.","1: 「倒れなくなるよ」は「これからは倒れることがなくなる」という変化の予測になり、「看病で疲れて」にも、相手を気遣う言葉としても合いません。
 2: 「〜たくないのに」は話し手自身の希望と不満を表すため、課長が部下の上田さんを心配してかける言葉としては使えません。
-3: 「倒れないことになるの」は決まりや成り行きを尋ねる形になり、看病疲れを気づかう場面では意味が通じません。","1: 「倒れなくなるよ」字面意思是“会变得没法病倒哦”，既不合常理也不是关心下属的话。
+3: 「倒れないことになるの」は決まりや成り行きを尋ねる形になり、看病疲れを気づかう場面では意味が通じません。","1: 「倒れなくなるよ」是预测变化，意为“以后就不会再病倒了”，既接不上「看病で疲れて」，也不是关心下属的话。
 2: 「〜たくないのに」用于表达第一人称的愿望与抱怨，课长不能对上田这样说。
-3: 「倒れないことになるの」成了询问事态结果“会变成不病倒吗”，语义完全不通。","1: 倒れなくなるよ có nghĩa kỳ quặc là ""sẽ trở nên không thể ngã bệnh được nữa"", không phải lời hỏi thăm sức khỏe.
+3: 「倒れないことになるの」成了询问事态结果“会变成不病倒吗”，语义完全不通。","1: 倒れなくなるよ là dự đoán về sự thay đổi, ""từ nay sẽ không còn ngã bệnh nữa"", không khớp với 看病で疲れて và cũng không phải lời quan tâm đến cấp dưới.
 2: 倒れてしまいたくないのに thể hiện mong muốn kèm sự bất mãn của ngôi thứ nhất, trưởng phòng không thể nói như vậy về cấp dưới.
 3: 倒れないことになるの mang dạng câu hỏi về kết cục sự việc, hoàn toàn vô nghĩa trong lời dặn dò giữ gìn sức khỏe."
 N2-GRA-0049,grammar_form,,,山田「林さんの手作りクッキー、本当においしかったです。どうもありがとうございました。」林「どういたしまして。山田さんにおいしいって（　）です。」,言ってもらえてよかった,言ってもらってもよかった,言ってあげられてよかった,言ってあげてもよかった,1,Correct answer: 1 (言ってもらえてよかった). JLPT N2 2019.12 · Grammar form.,正解は 1「言ってもらえてよかった」です。（JLPT N2 2019.12・文法形式の判断）,正确答案为 1「言ってもらえてよかった」。（JLPT N2 2019.12 · 语法形式判断）,Đáp án đúng là 1「言ってもらえてよかった」. (JLPT N2 2019.12 · Chọn dạng ngữ pháp),,,true,true,"2019-12,N2真题,文法形式の判断,カタカナ","2: 言ってもらってもよかった means ""it would have been fine even if you had said it"" (implying Yamada did NOT say it), whereas Yamada just praised the cookies.
@@ -634,7 +634,7 @@ N2-GRA-0075,grammar_form,,,母「たかし、寝る前に必ず明日の準備�
 4: 「しておいたの」是询问过去是否已经准备好，无法与要求睡前务必去做的副词「必ず」呼应。","1: してあるんだよ mô tả trạng thái việc chuẩn bị đã được làm sẵn rồi, không phải câu dặn dò con phải làm trước khi đi ngủ.
 3: してあるんじゃないの là câu hỏi xác nhận ""chẳng phải đã chuẩn bị sẵn rồi sao"", không khớp với phó từ 必ず và lời nhắc nhở ở câu sau.
 4: しておいたの hỏi xem con đã chuẩn bị xong chưa (quá khứ), mâu thuẫn với mệnh lệnh 寝る前に必ず (""trước khi ngủ nhất định phải..."")."
-N2-GRA-0076,grammar_form,,,X社に入社すると、新入社員は、まず電話の応対の練習を2週間（　）。,させられるそうだ,させるつもりだ,させられたままだ,させているところだ,1,Correct answer: 1 (させられるそうだ). JLPT N2 2018.07 · Grammar form.,正解は 1「させられるそうだ」です。（JLPT N2 2018.07・文法形式の判断）,正确答案为 1「させられるそうだ」。（JLPT N2 2018.07 · 语法形式判断）,Đáp án đúng là 1「させられるそうだ」. (JLPT N2 2018.07 · Chọn dạng ngữ pháp),,,true,true,"2018-07,N2真题,文法形式の判断,ビジネス","2: させるつもりだ expresses the speaker's personal intention to make new hires practice, clashing with describing X Corp's general onboarding rule from the outside (新入社員は...)
+N2-GRA-0076,grammar_form,,,X社に入社すると、新入社員は、まず電話の応対の練習を2週間（　）。,させられるそうだ,させるつもりだ,させられたままだ,させているところだ,1,Correct answer: 1 (させられるそうだ). JLPT N2 2018.07 · Grammar form.,正解は 1「させられるそうだ」です。（JLPT N2 2018.07・文法形式の判断）,正确答案为 1「させられるそうだ」。（JLPT N2 2018.07 · 语法形式判断）,Đáp án đúng là 1「させられるそうだ」. (JLPT N2 2018.07 · Chọn dạng ngữ pháp),,,true,true,"2018-07,N2真题,文法形式の判断,ビジネス","2: させるつもりだ expresses the speaker's personal intention to make new hires practice, clashing with describing X Corp's general onboarding rule from the outside (新入社員は...).
 3: させられたままだ means ""left in a state of having been made to practice,"" which makes no sense with ""for two weeks upon joining.""
 4: させているところだ describes an action in progress right this moment and switches to active causative without matching the subject 新入社員は.","2: 「させるつもりだ」は指導する側の意志を表すうえ、主語「新入社員は」に対して受身になっていないため文法的にねじれます。
 3: 「させられたままだ」は変化がないまま放置されていることを表すため、「2週間練習を行う」という研修制度の説明に合いません。
@@ -690,7 +690,7 @@ N2-GRA-0081,grammar_form,,,囲碁・将棋クラブに入って半年。初め�
 4: 負けているところだった tả một thời điểm cụ thể đang trong thế thua, không dùng để khái quát cả giai đoạn mới vào câu lạc bộ."
 N2-GRA-0082,grammar_form,,,政府の発表によると、景気は回復しつつある（　）が、そうした実感はない。,つもりだ,おかげだ,ということだ,というものだ,3,Correct answer: 3 (ということだ). JLPT N2 2017.12 · Grammar form.,正解は 3「ということだ」です。（JLPT N2 2017.12・文法形式の判断）,正确答案为 3「ということだ」。（JLPT N2 2017.12 · 语法形式判断）,Đáp án đúng là 3「ということだ」. (JLPT N2 2017.12 · Chọn dạng ngữ pháp),,,true,true,"2017-12,N2真题,文法形式の判断","1: つもりだ expresses a person's intention (""intend to""), which neither fits an impersonal subject like 景気 (the economy) nor pairs with 政府の発表によると.
 2: おかげだ expresses gratitude for a cause (""it is thanks to the economy recovering""), ignoring 政府の発表によると and clashing with ""I don't feel it.""
-4: というものだ states a general truth or emotional definition, not hearsay reported from a government announcement (〜によると).","1: 「つもりだ」は人の意志を表す表現なので、「景気」を主語にできず、「政府の発表によると」という伝聞とも合いません。
+4: というものだ states the essence of something or a general truth, not hearsay reported from a government announcement (〜によると).","1: 「つもりだ」は人の意志を表す表現なので、「景気」を主語にできず、「政府の発表によると」という伝聞とも合いません。
 2: 「おかげだ」は良い結果の原因に対する感謝を表すため、発表内容を伝える「〜によると」と呼応しません。
 4: 「というものだ」は物事の本質や一般的な道理を述べる表現であり、政府発表の伝聞を表すことはできません。","1: 「つもりだ」表人的主观打算，“景气（经济形势）”不能有主观意图，也无法与句首「政府の発表によると」呼应。
 2: 「おかげだ」意为“多亏了……”，表原因而非转述政府公布的消息内容。
@@ -795,7 +795,7 @@ N2-GRA-0093,grammar_form,,,近所の図書館によく行くが、人気の本�
 3: 「ようにすることができる」只是客观陈述“能够做到让很多人读到”，无法表达读者因经常借不到热门书而提出的诉求。
 4: 「ようになろうとしている」意为“很多人正努力变得能读书”，与前句“增加藏书数量”毫无逻辑衔接。","2: ようになりたい diễn tả mong muốn bản thân người nói thay đổi năng lực, không hợp với lời đề nghị thư viện tăng số lượng sách cho nhiều người cùng đọc được.
 3: ようにすることができる chỉ nêu khả năng khách quan ""có thể làm cho..."", không thể hiện nguyện vọng cải thiện tình trạng sách hay bị mượn hết.
-4: ようになろうとしている lại mang nghĩa ""nhiều người đang cố gắng trở nên biết đọc"", hoàn toàn rời rạc với vế もっと数を増やして."
+4: ようになろうとしている lại mang nghĩa ""nhiều người đang tự cố gắng để đọc được"", hoàn toàn rời rạc với vế もっと数を増やして."
 N2-GRA-0094,grammar_form,,,大学時代の留学（　　）、環境問題に関心を持つようになった。,をめぐって,をきっかけに,にわたって,に反して,2,"をきっかけに marks the event that triggered a change (studying abroad led to an interest). をめぐって is used for a topic of dispute, にわたって means ""over a span"", and に反して means ""contrary to"".",「〜をきっかけに」はある変化が始まる原因・機会を表します。「をめぐって」は議論や対立の対象、「にわたって」は期間や範囲、「に反して」は予想などと逆になることを表すので合いません。,をきっかけに表示以某事为契机发生变化（以留学为契机开始关心环境问题）。をめぐって表示围绕争议，にわたって表示持续的范围，に反して表示与……相反，都不合适。,"をきっかけに chỉ sự kiện khơi mào cho một thay đổi (nhờ du học mà bắt đầu quan tâm môi trường). をめぐって là xoay quanh tranh luận, にわたって là trải suốt một khoảng, に反して là trái với, đều không phù hợp.",,,true,true,"原创,核心",,,,
 N2-GRA-0095,grammar_form,,,新しい空港の{建設|けんせつ}（　　）、住民の意見が{対立|たいりつ}している。,をこめて,に沿って,にこたえて,をめぐって,4,"をめぐって is used for a topic around which opinions clash, matching 意見が対立している. をこめて means ""with (feeling)"", に沿って ""in line with"", and にこたえて ""in response to"".",「〜をめぐって」は議論や対立の中心となる事柄を表し、「意見が対立している」と合います。「をこめて」は気持ちを込めること、「に沿って」は基準に従うこと、「にこたえて」は期待や要望に応じることです。,をめぐって表示围绕某事产生争论或对立，与意見が対立している呼应。をこめて是倾注感情，に沿って是按照，にこたえて是回应期待。,"をめぐって dùng cho vấn đề mà các ý kiến tranh cãi xoay quanh, hợp với 意見が対立している. をこめて là gửi gắm tình cảm, に沿って là theo đúng, にこたえて là đáp ứng.",,,true,true,"原创,核心",,,,
 N2-GRA-0096,grammar_form,,,この道路の工事は、三か月（　　）行われる予定だ。,に先立って,において,をこめて,にわたって,4,"にわたって expresses that something continues over a whole period (three months). に先立って means ""before"", において marks a place or field, and をこめて is ""with feeling"".",「〜にわたって」は期間や範囲の全体に及ぶことを表します。「に先立って」は「〜の前に」、「において」は場所や分野、「をこめて」は気持ちを込めることなので合いません。,にわたって表示在整个期间或范围内持续（持续三个月）。に先立って是“在……之前”，において表示场所或领域，をこめて是倾注感情。,"にわたって diễn tả việc kéo dài suốt cả một khoảng thời gian (ba tháng). に先立って là ""trước khi"", において chỉ nơi chốn hay lĩnh vực, をこめて là gửi gắm tình cảm.",,,true,true,"原创,核心",,,,
