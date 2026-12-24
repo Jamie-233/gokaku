@@ -87,14 +87,13 @@ export async function createCheckoutSession(input: {
   }
   if (input.customerId) {
     form.customer = input.customerId;
-  } else if (input.email) {
-    form.customer_email = input.email;
+  } else {
+    if (input.email) form.customer_email = input.email;
+    if (input.mode === "payment") form.customer_creation = "always";
   }
   if (input.mode === "subscription") {
     form["subscription_data[metadata][user_id]"] = input.userId;
     form["subscription_data[metadata][scope]"] = input.scope;
-  } else {
-    form.customer_creation = "always";
   }
   const payload = await stripeRequest<{ url?: string }>("/checkout/sessions", { method: "POST", form });
   return typeof payload?.url === "string" && payload.url ? payload.url : null;

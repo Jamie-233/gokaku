@@ -6,6 +6,7 @@ import { fetchStripeSubscriptionPeriodEnd } from "./stripe";
 export type StripeEvent = {
   id: string;
   type: string;
+  created?: number;
   data: {
     object: Record<string, unknown>;
   };
@@ -23,7 +24,7 @@ export type CheckoutEntitlementUpdate = {
 export type SubscriptionEntitlementUpdate = {
   userId: string | null;
   scope: Scope | null;
-  expiresAt: string | null;
+  expiresAt: string;
   stripeCustomerId: string | null;
   stripeSubscriptionId: string;
 };
@@ -63,7 +64,7 @@ function subscriptionPeriodEnd(object: Record<string, unknown>): string | null {
   return asUnixIso(first?.current_period_end);
 }
 
-function oneTimeExpiresAt(metadata: Record<string, unknown> | null, now: Date): string | null {
+function oneTimeExpiresAt(metadata: Record<string, unknown> | null, purchasedAt: Date): string | null {
   const rawExpires = asString(metadata?.expires_at);
   if (rawExpires) {
     const parsed = Date.parse(rawExpires);
@@ -73,12 +74,17 @@ function oneTimeExpiresAt(metadata: Record<string, unknown> | null, now: Date): 
   if (rawMonths && /^[1-9][0-9]*$/.test(rawMonths)) {
     const months = Number.parseInt(rawMonths, 10);
     if (months >= 1 && months <= 60) {
-      const expiry = new Date(now.getTime());
+      const expiry = new Date(purchasedAt.getTime());
       expiry.setUTCMonth(expiry.getUTCMonth() + months);
       return expiry.toISOString();
     }
   }
   return null;
+}
+
+function requirePeriodEnd(expiresAt: string | null): string {
+  if (!expiresAt) throw new Error("subscription period end unavailable");
+  return expiresAt;
 }
 
 const ACTIVE_SUBSCRIPTION_STATUSES = new Set(["active", "trialing"]);
@@ -91,6 +97,7 @@ export async function processStripeEvent(
   if (await store.hasProcessedEvent(event.id)) return "duplicate";
 
   const object = event.data.object;
+  const occurredAt = new Date(asUnixIso(event.created) ?? now);
 
   if (event.type === "checkout.session.completed") {
     const paymentStatus = asString(object.payment_status);
@@ -111,9 +118,9 @@ export async function processStripeEvent(
     const stripeCustomerId = asString(object.customer);
     const stripeSubscriptionId = mode === "subscription" ? asString(object.subscription) : null;
     const expiresAt =
-      mode === "subscription" && stripeSubscriptionId
-        ? await store.fetchSubscriptionPeriodEnd(stripeSubscriptionId)
-        : oneTimeExpiresAt(metadata, now);
+      mode === "subscription"
+        ? requirePeriodEnd(stripeSubscriptionId ? await store.fetchSubscriptionPeriodEnd(stripeSubscriptionId) : null)
+        : oneTimeExpiresAt(metadata, occurredAt);
 
     await store.upsertCheckoutEntitlement({
       userId,
@@ -145,8 +152,8 @@ export async function processStripeEvent(
     const stripeCustomerId = asString(object.customer);
     const expiresAt =
       event.type !== "customer.subscription.deleted" && status && ACTIVE_SUBSCRIPTION_STATUSES.has(status)
-        ? subscriptionPeriodEnd(object)
-        : (asUnixIso(object.ended_at) ?? now.toISOString());
+        ? requirePeriodEnd(subscriptionPeriodEnd(object) ?? (await store.fetchSubscriptionPeriodEnd(subscriptionId)))
+        : (asUnixIso(object.ended_at) ?? occurredAt.toISOString());
 
     await store.upsertSubscriptionEntitlement({
       userId,
@@ -189,27 +196,36 @@ export async function processStripeEvent(
   return "ignored";
 }
 
+function throwOnError(operation: string, error: { code?: string } | null): void {
+  if (error) throw new Error(`${operation} failed: ${error.code || "unknown"}`);
+}
+
 export function createSupabaseWebhookStore(): StripeWebhookStore | null {
   const service = createServiceClient();
   if (!service) return null;
 
   return {
     async hasProcessedEvent(eventId) {
-      const { data } = await service.from("stripe_events").select("id").eq("id", eventId).maybeSingle();
+      const { data, error } = await service.from("stripe_events").select("id").eq("id", eventId).maybeSingle();
+      throwOnError("stripe event lookup", error);
       return Boolean(data);
     },
     async recordEvent(eventId, type) {
-      await service.from("stripe_events").upsert({ id: eventId, type }, { onConflict: "id", ignoreDuplicates: true });
+      const { error } = await service
+        .from("stripe_events")
+        .upsert({ id: eventId, type }, { onConflict: "id", ignoreDuplicates: true });
+      throwOnError("stripe event record", error);
     },
     async upsertCheckoutEntitlement(input) {
       if (input.stripeSubscriptionId) {
-        const { data: existing } = await service
+        const { data: existing, error: lookupError } = await service
           .from("entitlements")
           .select("id")
           .eq("stripe_subscription_id", input.stripeSubscriptionId)
           .maybeSingle();
+        throwOnError("checkout entitlement lookup", lookupError);
         if (existing) {
-          await service
+          const { error: updateError } = await service
             .from("entitlements")
             .update({
               scope: input.scope,
@@ -218,10 +234,11 @@ export function createSupabaseWebhookStore(): StripeWebhookStore | null {
               stripe_checkout_session_id: input.stripeCheckoutSessionId,
             })
             .eq("id", existing.id);
+          throwOnError("checkout entitlement update", updateError);
           return;
         }
       }
-      await service.from("entitlements").upsert(
+      const { error } = await service.from("entitlements").upsert(
         {
           user_id: input.userId,
           scope: input.scope,
@@ -232,28 +249,32 @@ export function createSupabaseWebhookStore(): StripeWebhookStore | null {
         },
         { onConflict: "stripe_checkout_session_id" },
       );
+      throwOnError("checkout entitlement upsert", error);
     },
     async upsertSubscriptionEntitlement(input) {
-      const { data: existing } = await service
+      const { data: existing, error: lookupError } = await service
         .from("entitlements")
         .select("id")
         .eq("stripe_subscription_id", input.stripeSubscriptionId)
         .maybeSingle();
+      throwOnError("subscription entitlement lookup", lookupError);
       if (existing) {
         const patch: Record<string, string | null> = { expires_at: input.expiresAt };
         if (input.scope) patch.scope = input.scope;
         if (input.stripeCustomerId) patch.stripe_customer_id = input.stripeCustomerId;
-        await service.from("entitlements").update(patch).eq("id", existing.id);
+        const { error: updateError } = await service.from("entitlements").update(patch).eq("id", existing.id);
+        throwOnError("subscription entitlement update", updateError);
         return;
       }
       if (!input.userId || !input.scope) return;
-      await service.from("entitlements").insert({
+      const { error: insertError } = await service.from("entitlements").insert({
         user_id: input.userId,
         scope: input.scope,
         expires_at: input.expiresAt,
         stripe_customer_id: input.stripeCustomerId,
         stripe_subscription_id: input.stripeSubscriptionId,
       });
+      throwOnError("subscription entitlement insert", insertError);
     },
     fetchSubscriptionPeriodEnd: fetchStripeSubscriptionPeriodEnd,
   };
