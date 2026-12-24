@@ -3,6 +3,8 @@ import { EXAM_IDS, EXAMS, parseExamId } from "@/domain/exams";
 
 export type PlanTier = "cycle" | "monthly" | "annual" | "lifetime";
 
+export type PlanCopyKey = PlanTier | "annualSubscription" | "permanent";
+
 export type BillingMode = "subscription" | "payment";
 
 export type SupportedCurrency = "usd" | "jpy" | "cny" | "vnd";
@@ -141,6 +143,11 @@ function resolveTier(price: RawStripePrice): PlanTier | null {
   if (price.recurring?.interval === "year") return "annual";
   if (price.recurring?.interval === "month") return "monthly";
   return null;
+}
+
+export function planCopyKey(plan: Pick<DisplayPlan, "tier" | "mode" | "interval" | "expiresAt" | "durationMonths">): PlanCopyKey {
+  if (plan.mode === "subscription") return plan.interval === "year" ? "annualSubscription" : "monthly";
+  return plan.expiresAt === null && plan.durationMonths === null ? "permanent" : plan.tier;
 }
 
 function parseDurationMonths(raw: string | undefined): number | null {

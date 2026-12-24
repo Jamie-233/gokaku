@@ -482,7 +482,7 @@
     },
     "pricing": {
       "title": "Pricing · gokaku.me",
-      "description": "Transparent one-time JLPT exam-cycle passes with zero auto-renewal, 14-day refund, and free N2 diagnostic before you pay."
+      "description": "JLPT N5–N1 pass options, each showing its price, term and renewal rule. 14-day full refund and a free N2 diagnostic before you pay."
     },
     "schedule": {
       "title": "JLPT Exam Dates & Registration Deadlines (JST) · gokaku.me",
@@ -1201,6 +1201,15 @@
         "feature1": "All JLPT N5–N1 mock exams (#2 & #3+) and unlimited timed Exam Mode",
         "feature2": "Weakness breakdown by question type synced with daily tasks",
         "feature3": "14-day full refund + free Dec 2027 extension if you complete 30 daily tasks & 2 timed mocks"
+      },
+      "annualSubscription": {
+        "name": "Annual Pro",
+        "feature1": "Everything in Monthly Sprint",
+        "feature2": "Each upcoming exam will have its own pass"
+      },
+      "permanent": {
+        "name": "Lifetime Pass",
+        "feature2": "One-time payment that never renews"
       }
     },
     "passes": {
@@ -1215,11 +1224,11 @@
         "freeItem4": "One exam-mode run per level once you sign in",
         "monthlyFeature1": "Mock sets 02 and 03 for every JLPT level",
         "monthlyFeature2": "Unlimited exam mode and your weak spots by question type",
-        "annualTagline": "Ideal for July 2027 N2 followed by December 2027 N1",
-        "annualFeature3": "One-time payment — expires cleanly without auto-renewal",
-        "lifetimeTagline": "Two full years across JLPT N5–N1 with zero recurring billing",
-        "lifetimeFeature1": "Full access to JLPT N5–N1 mocks, timed mode, and weakness breakdowns",
-        "lifetimeFeature3": "Includes upcoming mock exams and explanation updates during your pass"
+        "annualTagline": "Built for the full journey to N1",
+        "annualFeature3": "Renews every year until you cancel",
+        "lifetimeTagline": "Pay once, keep JLPT practice forever",
+        "lifetimeFeature1": "Permanent access to every JLPT level, N5 to N1",
+        "lifetimeFeature3": "Includes mock sets 02 and 03 and unlimited exam mode"
       },
       "toeic": {
         "tab": "TOEIC",

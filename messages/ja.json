@@ -482,7 +482,7 @@
     },
     "pricing": {
       "title": "料金プラン · gokaku.me",
-      "description": "自動更新なしの明朗なJLPT試験期買い切りパス。14日間返金保証付き、購入前に無料N2診断で品質を確認できます。"
+      "description": "JLPT N5〜N1 のパス。料金・有効期間・更新条件を各プランに明記しています。14日間返金保証付き、購入前に無料のN2診断で品質を確認できます。"
     },
     "schedule": {
       "title": "JLPT 試験日程・申込期間（JST） · gokaku.me",
@@ -1201,6 +1201,15 @@
         "feature1": "JLPT全レベルの第2・第3回模擬試験と無制限の本番計測モード",
         "feature2": "毎日の固定タスクと連動した出題形式別の弱点分析",
         "feature3": "14日間全額返金保証＋条件達成で不合格時は12月期まで無料延長"
+      },
+      "annualSubscription": {
+        "name": "年額プロ",
+        "feature1": "月額スプリントの全機能を含む",
+        "feature2": "今後追加される試験は、それぞれ別のパスで提供します"
+      },
+      "permanent": {
+        "name": "買い切りパス",
+        "feature2": "一度の支払いのみ、自動更新なし"
       }
     },
     "passes": {
@@ -1215,11 +1224,11 @@
         "freeItem4": "ログインすると各レベル1回の実戦モード",
         "monthlyFeature1": "全レベルの模擬試験 第2回・第3回",
         "monthlyFeature2": "実戦モード無制限と問題形式別の弱点分析",
-        "annualTagline": "2027年7月N2から12月N1まで連続受験する方に",
-        "annualFeature3": "買い切りパス・自動更新はありません",
-        "lifetimeTagline": "2年間じっくりJLPT N5〜N1を学びたい方向けの買い切り",
-        "lifetimeFeature1": "JLPT N5〜N1の全模擬試験・本番モード・弱点分析を利用可能",
-        "lifetimeFeature3": "有効期間中に追加される模試・解説アップデートも含まれます"
+        "annualTagline": "基礎から N1 合格までじっくり対策",
+        "annualFeature3": "解約するまで毎年自動更新",
+        "lifetimeTagline": "一度の支払いで、JLPT 対策を永久に",
+        "lifetimeFeature1": "JLPT N5〜N1 の全レベルに永久アクセス",
+        "lifetimeFeature3": "模擬試験 第2回・第3回と実戦モード無制限を含む"
       },
       "toeic": {
         "tab": "TOEIC",

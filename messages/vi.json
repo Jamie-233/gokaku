@@ -482,7 +482,7 @@
     },
     "pricing": {
       "title": "Bảng giá · gokaku.me",
-      "description": "Gói luyện thi JLPT theo kỳ trả một lần minh bạch, không tự động gia hạn, hoàn tiền 14 ngày và chẩn đoán N2 miễn phí trước khi mua."
+      "description": "Gói luyện thi JLPT N5–N1, mỗi gói ghi rõ giá, thời hạn và quy tắc gia hạn. Hoàn tiền trong 14 ngày và chẩn đoán N2 miễn phí trước khi mua."
     },
     "schedule": {
       "title": "Lịch thi & hạn đăng ký JLPT chính thức (JST) · gokaku.me",
@@ -1201,6 +1201,15 @@
         "feature1": "Mở khóa đề thi thử số 2 & 3 mọi cấp độ JLPT và chế độ thi bấm giờ không giới hạn",
         "feature2": "Phân tích điểm yếu theo dạng câu hỏi đồng bộ với nhiệm vụ hàng ngày",
         "feature3": "Hoàn tiền 14 ngày + gia hạn miễn phí kỳ tháng 12/2027 nếu hoàn thành 30 nhiệm vụ ngày & 2 đề bấm giờ"
+      },
+      "annualSubscription": {
+        "name": "Hội viên năm",
+        "feature1": "Bao gồm toàn bộ quyền lợi gói tháng",
+        "feature2": "Mỗi kỳ thi mới sẽ có thẻ riêng khi ra mắt"
+      },
+      "permanent": {
+        "name": "Thẻ trọn đời",
+        "feature2": "Thanh toán một lần, không tự động gia hạn"
       }
     },
     "passes": {
@@ -1215,11 +1224,11 @@
         "freeItem4": "Một lượt thi thật cho mỗi cấp độ sau khi đăng nhập",
         "monthlyFeature1": "Đề thi thử số 02 và 03 của mọi cấp độ JLPT",
         "monthlyFeature2": "Chế độ thi thật không giới hạn và phân tích điểm yếu theo dạng câu hỏi",
-        "annualTagline": "Phù hợp để thi N2 tháng 7/2027 rồi học tiếp lên N1 tháng 12/2027",
-        "annualFeature3": "Thanh toán một lần — tự kết thúc, không tự động gia hạn",
-        "lifetimeTagline": "2 năm luyện tập JLPT N5–N1 trọn vẹn, không thu phí định kỳ",
-        "lifetimeFeature1": "Mở khóa toàn bộ đề thi thử, chế độ bấm giờ và phân tích điểm yếu JLPT N5–N1",
-        "lifetimeFeature3": "Bao gồm các đề thi thử và cập nhật giải thích mới trong thời hạn gói"
+        "annualTagline": "Đồng hành trọn vẹn hành trình lên N1",
+        "annualFeature3": "Tự động gia hạn hằng năm cho đến khi bạn hủy",
+        "lifetimeTagline": "Trả một lần, dùng JLPT mãi mãi",
+        "lifetimeFeature1": "Truy cập vĩnh viễn mọi cấp độ JLPT N5–N1",
+        "lifetimeFeature3": "Bao gồm đề thi thử số 02 và 03 cùng chế độ thi thật không giới hạn"
       },
       "toeic": {
         "tab": "TOEIC",

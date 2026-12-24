@@ -482,7 +482,7 @@
     },
     "pricing": {
       "title": "价格方案 · gokaku.me",
-      "description": "透明一次性 JLPT 考期通行证，绝不自动续费，支持 14 天全额退款，购买前可先免费做 N2 水平诊断。"
+      "description": "JLPT N5～N1 通行证，每个方案都写明价格、有效期和续费规则。支持 14 天全额退款，购买前可先免费做 N2 水平诊断。"
     },
     "schedule": {
       "title": "JLPT 官方考试日期与报名期限（JST） · gokaku.me",
@@ -1201,6 +1201,15 @@
         "feature1": "JLPT 全级别第 2、3 套模拟考试与不限次实战计时模式",
         "feature2": "与每日固定任务联动的按题型弱项分析",
         "feature3": "14 天全额退款 + 完成 30 天任务与 2 套模考未过免费延至 12 月考期"
+      },
+      "annualSubscription": {
+        "name": "年度会员",
+        "feature1": "包含月度冲刺全部权益",
+        "feature2": "后续上线的考试将各自单独提供通行证"
+      },
+      "permanent": {
+        "name": "终身通行证",
+        "feature2": "一次付款，不会自动续费"
       }
     },
     "passes": {
@@ -1215,11 +1224,11 @@
         "freeItem4": "登录后每个级别 1 次实战模式",
         "monthlyFeature1": "全部级别第 2、3 套模拟考试",
         "monthlyFeature2": "不限次实战模式与按题型的弱项分析",
-        "annualTagline": "适合 2027 年 7 月考完 N2 接着冲 12 月 N1",
-        "annualFeature3": "一次性付款，到期自动结束不续费",
-        "lifetimeTagline": "两年完整畅练 JLPT N5～N1，无任何周期性扣费",
-        "lifetimeFeature1": "完整解锁 JLPT N5～N1 全套模拟考试、实战模式与弱项分析",
-        "lifetimeFeature3": "有效期内新增模考与解析更新均无需再付费"
+        "annualTagline": "陪伴从基础一路冲刺到 N1",
+        "annualFeature3": "按年自动续费，直到你取消",
+        "lifetimeTagline": "一次买断，永久畅练 JLPT",
+        "lifetimeFeature1": "永久使用 JLPT N5～N1 全级别题库",
+        "lifetimeFeature3": "包含第 2、3 套模拟考试与不限次实战模式"
       },
       "toeic": {
         "tab": "TOEIC",
