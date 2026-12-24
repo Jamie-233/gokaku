@@ -6,9 +6,10 @@ import { routing } from "@/i18n/routing";
 import { localizedPath, SITE_URL } from "@/seo/site";
 import { after } from "next/server";
 import { captureUserEvent } from "@/server/analytics";
-import { countLifetimeClaims, getSignedInUser, listUserEntitlements } from "@/server/access";
+import { countLifetimeClaims, getSignedInUser, listUserEntitlements, readUserEntitlements } from "@/server/access";
 import { attributionProperties, readAttribution } from "@/server/attribution";
-import { earlyBirdClosed, isEarlyBirdPlan, passKeyOfScope, scopeOnSale } from "./plans";
+import { purchaseConflict, type PurchaseConflict } from "./membership";
+import { earlyBirdClosed, isEarlyBirdPlan, passKeyOfScope, planExpired, scopeOnSale } from "./plans";
 import { createBillingPortalSession, createCheckoutSession, listStripePlans, stripeConfigured } from "./stripe";
 
 async function currentOrigin(): Promise<string> {
@@ -23,7 +24,10 @@ async function currentOrigin(): Promise<string> {
 
 export type CheckoutActionResult =
   | { ok: true; url: string }
-  | { ok: false; reason: "unauthenticated" | "unavailable" | "invalidPrice" | "earlyBirdClosed" | "failed" };
+  | {
+      ok: false;
+      reason: "unauthenticated" | "unavailable" | "invalidPrice" | "earlyBirdClosed" | "failed" | PurchaseConflict;
+    };
 
 export async function startCheckout(priceId: unknown, rawLocale: unknown): Promise<CheckoutActionResult> {
   if (typeof priceId !== "string" || !priceId.startsWith("price_")) {
@@ -36,12 +40,15 @@ export async function startCheckout(priceId: unknown, rawLocale: unknown): Promi
 
   const plans = await listStripePlans();
   const plan = plans?.find((candidate) => candidate.priceId === priceId);
-  if (!plan || !plan.priceId || !scopeOnSale(plan.scope)) return { ok: false, reason: "invalidPrice" };
+  if (!plan || !plan.priceId || !scopeOnSale(plan.scope) || planExpired(plan)) return { ok: false, reason: "invalidPrice" };
   if (isEarlyBirdPlan(plan) && earlyBirdClosed(plan, await countLifetimeClaims([plan.scope]))) {
     return { ok: false, reason: "earlyBirdClosed" };
   }
 
-  const entitlements = await listUserEntitlements(user.id);
+  const entitlements = await readUserEntitlements(user.id);
+  if (!entitlements) return { ok: false, reason: "failed" };
+  const conflict = purchaseConflict(plan, entitlements, new Date());
+  if (conflict) return { ok: false, reason: conflict };
   const customerId = entitlements.find((item) => item.stripeCustomerId)?.stripeCustomerId ?? null;
   const origin = await currentOrigin();
   const passKey = passKeyOfScope(plan.scope);
@@ -86,7 +93,10 @@ export async function openBillingPortal(rawLocale: unknown): Promise<PortalActio
   if (!stripeConfigured()) return { ok: false, reason: "unavailable" };
 
   const entitlements = await listUserEntitlements(user.id);
-  const customerId = entitlements.find((item) => item.stripeCustomerId)?.stripeCustomerId ?? null;
+  const customer =
+    entitlements.find((item) => item.stripeSubscriptionId && item.stripeCustomerId) ??
+    entitlements.find((item) => item.stripeCustomerId);
+  const customerId = customer?.stripeCustomerId ?? null;
   if (!customerId) return { ok: false, reason: "noCustomer" };
 
   const origin = await currentOrigin();

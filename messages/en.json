@@ -1170,6 +1170,8 @@
     "checkoutCanceled": "Checkout was canceled. You were not charged.",
     "checkoutError": "Couldn't start checkout. Please try again.",
     "earlyBirdClosed": "Early-bird pricing has ended (spots filled or deadline passed). Refresh the page to see the current price.",
+    "alreadyPermanent": "You already have permanent access to this pass, so checkout was not opened. You were not charged.",
+    "alreadySubscribed": "You already have an active subscription that covers this pass, so checkout was not opened. Use Manage billing to change it.",
     "note": "Payments are processed securely by Stripe (cards, Apple Pay and Google Pay). Subscriptions priced per month or per year renew automatically until you cancel. Renewal dates are shown in JST.",
     "catalogSummary": "{questions} practice questions · {vocab} vocabulary entries · {grammar} grammar notes",
     "selectedPlanHint": "You're signed in. Your chosen plan is highlighted below.",

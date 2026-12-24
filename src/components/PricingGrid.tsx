@@ -5,6 +5,7 @@ import { useLocale, useTranslations, type Locale } from "next-intl";
 import { useState, useTransition } from "react";
 import { track } from "@/analytics/client";
 import { openBillingPortal, startCheckout } from "@/billing/actions";
+import type { MembershipSummary, PurchaseConflict } from "@/billing/membership";
 import {
   annualSavingsPercent,
   formatJstDate,
@@ -18,12 +19,6 @@ import {
 } from "@/billing/plans";
 import { Link } from "@/i18n/navigation";
 import { localizedPath } from "@/seo/site";
-
-export type MembershipSummary =
-  | { kind: "none" }
-  | { kind: "lifetime"; hasCustomer: boolean }
-  | { kind: "pass"; expiresAt: string; hasCustomer: boolean }
-  | { kind: "subscription"; expiresAt: string; hasCustomer: boolean };
 
 const FREE_ITEMS = ["freeItem1", "freeItem2", "freeItem3", "freeItem4"] as const;
 
@@ -95,9 +90,13 @@ export function PricingGrid({
   const t = useTranslations("pricing");
   const locale = useLocale();
   const [pendingId, setPendingId] = useState<string | null>(null);
-  const [error, setError] = useState<"checkoutError" | "earlyBirdClosed" | null>(null);
+  const [error, setError] = useState<"checkoutError" | "earlyBirdClosed" | PurchaseConflict | null>(null);
   const [isPending, startTransition] = useTransition();
 
+  const managesOnCard = (plan: DisplayPlan) =>
+    plan.mode === "subscription" && membership.subscribed && membership.canManageSubscription;
+  const showsManageAbovePlans = membership.canManageSubscription && !plans.some(managesOnCard);
+  const passExpiresAt = membership.permanent ? null : membership.passExpiresAt;
   const monthlyPlan = plans.find((plan) => plan.tier === "monthly");
 
   const launchCheckout = (priceId: string) => {
@@ -110,7 +109,11 @@ export function PricingGrid({
         return;
       }
       setPendingId(null);
-      setError(result.reason === "earlyBirdClosed" ? "earlyBirdClosed" : "checkoutError");
+      setError(
+        result.reason === "earlyBirdClosed" || result.reason === "alreadyPermanent" || result.reason === "alreadySubscribed"
+          ? result.reason
+          : "checkoutError",
+      );
     });
   };
 
@@ -227,9 +230,31 @@ export function PricingGrid({
         </ul>
       </section>
 
+      {(passExpiresAt || showsManageAbovePlans) && (
+        <div className="card mx-auto flex w-full max-w-3xl flex-col items-center justify-center gap-3 p-5 text-center sm:flex-row sm:text-left">
+          {passExpiresAt && (
+            <p className="flex-1 text-sm text-[var(--text-secondary)]">
+              <span className="block font-bold text-[var(--text-primary)]">{t("ctaActive")}</span>
+              {t("validThrough", { date: formatJstDate(passExpiresAt, locale) })}
+            </p>
+          )}
+          {showsManageAbovePlans && (
+            <button
+              type="button"
+              disabled={isPending}
+              onClick={launchPortal}
+              className="pressable pop flex h-13 w-full items-center justify-center rounded-2xl bg-[var(--surface-card)] px-6 font-bold text-[var(--text-primary)] disabled:opacity-60 sm:w-auto"
+            >
+              {t("ctaManage")}
+            </button>
+          )}
+        </div>
+      )}
+
       <div className="grid gap-5 md:grid-cols-3 md:items-stretch">
         {plans.map((plan) => {
           const copyKey = planCopyKey(plan);
+          if (!copyKey) return null;
           const isCycle = plan.tier === "cycle";
           const isAnnual = plan.tier === "annual";
           const isOneTime = plan.mode === "payment";
@@ -242,9 +267,6 @@ export function PricingGrid({
               ? formatMoney(Math.round(plan.amount / 12), plan.currency, locale)
               : null;
           const { tagline, features } = planCopy(t, passKey, copyKey);
-          const isCurrentLifetime = membership.kind === "lifetime";
-          const isCurrentPass = membership.kind === "pass" && isOneTime;
-          const isCurrentSubscription = membership.kind === "subscription" && plan.mode === "subscription";
           const isSelected = selectedPlan === plan.tier;
           const isPrimaryCard = isCycle || (!plans.some((item) => item.tier === "cycle") && isAnnual);
 
@@ -305,11 +327,7 @@ export function PricingGrid({
               </ul>
 
               <div className="mt-auto pt-2">
-                {isCurrentLifetime || isCurrentPass ? (
-                  <div className="flex h-13 w-full items-center justify-center rounded-2xl border border-success-500/40 bg-success-500/15 font-bold text-success-600 dark:text-success-500">
-                    {t("ctaActive")}
-                  </div>
-                ) : isCurrentSubscription && membership.hasCustomer ? (
+                {managesOnCard(plan) ? (
                   <button
                     type="button"
                     disabled={isPending}
@@ -318,6 +336,10 @@ export function PricingGrid({
                   >
                     {t("ctaManage")}
                   </button>
+                ) : membership.coveredPlanIds.includes(plan.id) ? (
+                  <div className="flex h-13 w-full items-center justify-center rounded-2xl border border-success-500/40 bg-success-500/15 font-bold text-success-600 dark:text-success-500">
+                    {t("ctaActive")}
+                  </div>
                 ) : !live || !plan.priceId ? (
                   <button
                     type="button"

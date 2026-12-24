@@ -56,27 +56,20 @@ function normalizeRows(rows: readonly RawEntitlementRow[] | null | undefined): U
   return result;
 }
 
-export const listUserEntitlements = cache(async (userId: string): Promise<UserEntitlement[]> => {
-  const service = createServiceClient();
-  if (service) {
-    const { data, error } = await service
-      .from("entitlements")
-      .select("scope, expires_at, stripe_customer_id, stripe_subscription_id")
-      .eq("user_id", userId)
-      .order("created_at", { ascending: false });
-    if (error) return [];
-    return normalizeRows(data as RawEntitlementRow[] | null);
-  }
-  const supabase = await createSupabaseServer();
-  if (!supabase) return [];
-  const { data, error } = await supabase
+export const readUserEntitlements = cache(async (userId: string): Promise<UserEntitlement[] | null> => {
+  const client = createServiceClient() ?? (await createSupabaseServer());
+  if (!client) return null;
+  const { data, error } = await client
     .from("entitlements")
     .select("scope, expires_at, stripe_customer_id, stripe_subscription_id")
     .eq("user_id", userId)
     .order("created_at", { ascending: false });
-  if (error) return [];
-  return normalizeRows(data as RawEntitlementRow[] | null);
+  return error ? null : normalizeRows(data as RawEntitlementRow[] | null);
 });
+
+export async function listUserEntitlements(userId: string): Promise<UserEntitlement[]> {
+  return (await readUserEntitlements(userId)) ?? [];
+}
 
 export async function hasAccess(
   user: { id: string } | null,

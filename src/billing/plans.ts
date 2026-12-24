@@ -1,5 +1,6 @@
 import { examOfScope, parseScope, type Scope } from "@/domain/access";
 import { EXAM_IDS, EXAMS, parseExamId } from "@/domain/exams";
+import { jstDateIso } from "@/domain/jlptSchedule";
 
 export type PlanTier = "cycle" | "monthly" | "annual" | "lifetime";
 
@@ -54,6 +55,9 @@ const ZERO_DECIMAL_CURRENCIES = new Set([
 ]);
 
 const JULY_2027_PASS_EXPIRES_AT = "2027-07-31T14:59:59.000Z";
+const JULY_2027_PASS_LAST_DATE = "2027-07-31";
+
+const FIXED_TERM_COPY_MONTHS = { annual: 12, lifetime: 24 } as const;
 
 const PREVIEW_CATALOG: Record<
   SupportedCurrency,
@@ -145,14 +149,27 @@ function resolveTier(price: RawStripePrice): PlanTier | null {
   return null;
 }
 
-export function planCopyKey(plan: Pick<DisplayPlan, "tier" | "mode" | "interval" | "expiresAt" | "durationMonths">): PlanCopyKey {
+export function planCopyKey(plan: Pick<DisplayPlan, "tier" | "mode" | "interval" | "expiresAt" | "durationMonths">): PlanCopyKey | null {
+  if (plan.tier === "cycle") {
+    return plan.expiresAt !== null && jstDateIso(Date.parse(plan.expiresAt)) === JULY_2027_PASS_LAST_DATE ? "cycle" : null;
+  }
   if (plan.mode === "subscription") return plan.interval === "year" ? "annualSubscription" : "monthly";
-  return plan.expiresAt === null && plan.durationMonths === null ? "permanent" : plan.tier;
+  if (plan.tier === "monthly" || plan.expiresAt !== null) return null;
+  if (plan.durationMonths === null) return "permanent";
+  return plan.durationMonths === FIXED_TERM_COPY_MONTHS[plan.tier] ? plan.tier : null;
 }
 
 function parseDurationMonths(raw: string | undefined): number | null {
   const parsed = parsePositiveInt(raw);
   return parsed !== null && parsed <= 60 ? parsed : null;
+}
+
+function parseOneTimeTerm(metadata: RawStripePrice["metadata"]): Pick<DisplayPlan, "expiresAt" | "durationMonths"> | null {
+  const expiresAt = parseInstant(metadata?.expires_at);
+  const durationMonths = parseDurationMonths(metadata?.duration_months);
+  if (metadata?.expires_at !== undefined && expiresAt === null) return null;
+  if (metadata?.duration_months !== undefined && durationMonths === null) return null;
+  return { expiresAt, durationMonths };
 }
 
 export function parseStripePrices(rawPrices: readonly RawStripePrice[]): DisplayPlan[] {
@@ -171,7 +188,9 @@ export function parseStripePrices(rawPrices: readonly RawStripePrice[]): Display
           ? "year"
           : "month"
         : null;
-    plans.push({
+    const oneTimeTerm = mode === "payment" ? parseOneTimeTerm(price.metadata) : { expiresAt: null, durationMonths: null };
+    if (!oneTimeTerm) continue;
+    const plan: DisplayPlan = {
       id: price.id,
       priceId: price.id,
       tier,
@@ -181,11 +200,11 @@ export function parseStripePrices(rawPrices: readonly RawStripePrice[]): Display
       compareAtAmount: parsePositiveInt(price.metadata?.compare_at_amount),
       currency: price.currency.toLowerCase(),
       interval,
-      expiresAt: mode === "payment" ? parseInstant(price.metadata?.expires_at) : null,
-      durationMonths: mode === "payment" ? parseDurationMonths(price.metadata?.duration_months) : null,
+      ...oneTimeTerm,
       earlyBirdLimit: examPass ? parsePositiveInt(price.metadata?.early_bird_limit) : null,
       earlyBirdEndsAt: examPass ? parseInstant(price.metadata?.early_bird_ends_at) : null,
-    });
+    };
+    if (planCopyKey(plan) !== null) plans.push(plan);
   }
   return plans.sort((a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier] || a.amount - b.amount);
 }
@@ -209,13 +228,17 @@ export function earlyBirdClosed(plan: DisplayPlan, claims: LifetimeClaims, now: 
   return plan.earlyBirdEndsAt !== null && now.getTime() >= Date.parse(plan.earlyBirdEndsAt);
 }
 
+export function planExpired(plan: Pick<DisplayPlan, "expiresAt">, now: Date = new Date()): boolean {
+  return plan.expiresAt !== null && now.getTime() >= Date.parse(plan.expiresAt);
+}
+
 export function selectPlansForLocale(
   allPlans: readonly DisplayPlan[],
   locale: string,
   claims: LifetimeClaims = {},
   now: Date = new Date(),
 ): DisplayPlan[] {
-  const plans = allPlans.filter((plan) => !earlyBirdClosed(plan, claims, now));
+  const plans = allPlans.filter((plan) => !planExpired(plan, now) && !earlyBirdClosed(plan, claims, now));
   const preferred = currencyForLocale(locale);
   const byCurrency = (currency: string) => plans.filter((plan) => plan.currency === currency);
   const candidates = byCurrency(preferred).length > 0
@@ -290,7 +313,7 @@ export function selectPricingView(
   const live = liveTabs.length > 0;
   const tabs: PlanGroup[] = live
     ? liveTabs
-    : [{ scope: "exam:jlpt", key: "jlpt", plans: previewPlansForLocale(locale) }];
+    : [{ scope: "exam:jlpt", key: "jlpt", plans: previewPlansForLocale(locale).filter((plan) => !planExpired(plan, now)) }];
   const requestedScope = scopeOfPassKey(requestedPass);
   return { live, tabs, active: tabs.find((tab) => tab.scope === requestedScope) ?? tabs[0] };
 }

@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { summarizeMembership } from "@/billing/membership";
 import {
   earlyBirdScopes,
   previewPlansForLocale,
   selectPricingView,
   type PlanTier,
 } from "@/billing/plans";
-import { covers, type Scope } from "@/domain/access";
 import { EXAMS, isFreeExam, parseExamId } from "@/domain/exams";
 import { listStripePlans } from "@/billing/stripe";
-import { PricingGrid, type MembershipSummary } from "@/components/PricingGrid";
+import { PricingGrid } from "@/components/PricingGrid";
 import { resolveLocale } from "@/i18n/locale";
 import { examHomeHref } from "@/practice/examContext";
 import { localizedPath } from "@/seo/site";
@@ -30,30 +30,6 @@ export async function generateMetadata({
     title: t("title"),
     description: t("description"),
   });
-}
-
-function summarizeMembership(
-  rows: Awaited<ReturnType<typeof listUserEntitlements>>,
-  scope: Scope,
-  now: Date,
-): MembershipSummary {
-  const hasCustomer = rows.some((row) => Boolean(row.stripeCustomerId));
-  const active = rows.filter(
-    (row) => covers(row.scope, scope) && (row.expiresAt === null || new Date(row.expiresAt) > now),
-  );
-  if (active.some((row) => row.expiresAt === null)) {
-    return { kind: "lifetime", hasCustomer };
-  }
-  const latestActive = active
-    .filter((row): row is typeof row & { expiresAt: string } => row.expiresAt !== null)
-    .sort((a, b) => Date.parse(b.expiresAt) - Date.parse(a.expiresAt))[0];
-  if (latestActive) {
-    if (latestActive.stripeSubscriptionId) {
-      return { kind: "subscription", expiresAt: latestActive.expiresAt, hasCustomer };
-    }
-    return { kind: "pass", expiresAt: latestActive.expiresAt, hasCustomer };
-  }
-  return { kind: "none" };
 }
 
 export default async function PricingPage({
@@ -84,7 +60,7 @@ export default async function PricingPage({
       plans={group.plans}
       live={live}
       signedIn={Boolean(user)}
-      membership={summarizeMembership(entitlements, group.scope, new Date())}
+      membership={summarizeMembership(entitlements, group.scope, group.plans, new Date())}
       lifetimeClaims={claims}
       checkoutStatus={checkoutStatus}
       selectedPlan={selectedPlan}
