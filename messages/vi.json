@@ -1087,7 +1087,7 @@
         },
         "payment": {
           "title": "Phương thức & Thời điểm thanh toán",
-          "body": "Thẻ ngân hàng, Apple Pay và Google Pay xử lý bảo mật qua Stripe. Gói một lần được thanh toán ngay khi xác nhận đơn hàng và không tự động gia hạn. Các gói đăng ký cũ tự gia hạn theo chu kỳ cho đến khi bạn hủy."
+          "body": "Thẻ ngân hàng, Apple Pay và Google Pay xử lý bảo mật qua Stripe. Gói một lần được thanh toán ngay khi xác nhận đơn hàng và không tự động gia hạn. Các gói đăng ký theo tháng hoặc theo năm tự gia hạn theo chu kỳ cho đến khi bạn hủy."
         },
         "delivery": {
           "title": "Thời điểm cung cấp dịch vụ",
@@ -1095,7 +1095,7 @@
         },
         "refunds": {
           "title": "Hoàn tiền 14 ngày, Hủy gói & Gia hạn miễn phí",
-          "body": "Hoàn tiền 14 ngày: Gửi email từ địa chỉ mua hàng tới {email} trong vòng 14 ngày để được hoàn đủ tiền về phương thức thanh toán ban đầu qua Stripe.\n\nGia hạn miễn phí: Với Gói Kỳ Thi N2 Tháng 7/2027, nếu bạn hoàn thành tối thiểu 30 ngày nhiệm vụ hàng ngày và 2 đề bấm giờ nhưng chưa đỗ, hãy gửi thông báo điểm chính thức về {email} để được gia hạn miễn phí đến 31/12/2027.\n\nGói một lần không cần thao tác hủy; gói đăng ký cũ có thể hủy bất cứ lúc nào tại Tài khoản → Quản lý thanh toán."
+          "body": "Hoàn tiền 14 ngày: Gửi email từ địa chỉ mua hàng tới {email} trong vòng 14 ngày để được hoàn đủ tiền về phương thức thanh toán ban đầu qua Stripe.\n\nGia hạn miễn phí: Với Gói Kỳ Thi N2 Tháng 7/2027, nếu bạn hoàn thành tối thiểu 30 ngày nhiệm vụ hàng ngày và 2 đề bấm giờ nhưng chưa đỗ, hãy gửi thông báo điểm chính thức về {email} để được gia hạn miễn phí đến 31/12/2027.\n\nGói một lần không cần thao tác hủy; gói đăng ký có thể hủy bất cứ lúc nào tại Tài khoản → Quản lý thanh toán."
         },
         "environment": {
           "title": "Môi trường khuyến nghị",
@@ -1170,7 +1170,7 @@
     "checkoutCanceled": "Đã hủy thanh toán. Bạn chưa bị trừ tiền.",
     "checkoutError": "Không thể khởi tạo thanh toán. Vui lòng thử lại.",
     "earlyBirdClosed": "Ưu đãi sớm đã kết thúc (hết suất hoặc đã quá hạn). Hãy tải lại trang để xem giá hiện tại.",
-    "note": "Thanh toán được xử lý an toàn qua Stripe (thẻ, Apple Pay và Google Pay). Gói tháng và gói năm tự động gia hạn cho đến khi bạn hủy. Ngày gia hạn hiển thị theo giờ Nhật (JST).",
+    "note": "Thanh toán được xử lý an toàn qua Stripe (thẻ, Apple Pay và Google Pay). Gói đăng ký tính phí theo tháng hoặc theo năm tự động gia hạn cho đến khi bạn hủy. Ngày gia hạn hiển thị theo giờ Nhật (JST).",
     "catalogSummary": "{questions} câu hỏi luyện tập · {vocab} từ vựng · {grammar} mẫu ngữ pháp",
     "selectedPlanHint": "Đã đăng nhập. Gói bạn đã chọn đang được làm nổi bật bên dưới.",
     "plans": {
@@ -1314,7 +1314,7 @@
     "guaranteeTitle": "Cam kết minh bạch & hoàn tiền",
     "guaranteeRefund": "Hoàn tiền 100% trong 14 ngày: nếu giải thích không rõ ràng hơn app hoặc sách bạn đang dùng, hãy gửi email tới support@gokaku.me trong 14 ngày để được hoàn đủ tiền.",
     "guaranteeExtend": "Cam kết Đỗ hoặc Gia hạn miễn phí: hoàn thành tối thiểu 30 ngày nhiệm vụ hàng ngày và 2 đề thi thử bấm giờ; nếu chưa đỗ kỳ N2 tháng 7/2027, gửi bảng điểm chính thức để được gia hạn miễn phí sang kỳ tháng 12/2027.",
-    "guaranteeNoAutoRenew": "Gói một lần không bao giờ tự động gia hạn: tự kết thúc sạch sẽ sau kỳ thi, không lo quên hủy bị trừ tiền.",
+    "guaranteeNoAutoRenew": "Gói một lần không bao giờ tự động gia hạn: bạn chỉ bị trừ tiền một lần. Gói đăng ký theo tháng hoặc theo năm tự động gia hạn cho đến khi bạn hủy.",
     "tokushohoLink": "Công bố thương mại & chính sách hoàn tiền (Tokushoho)"
   },
   "mock": {
