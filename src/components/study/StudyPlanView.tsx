@@ -84,7 +84,8 @@ export function StudyPlanView({
   const vocabPercent = vocabIds.length > 0 ? Math.round((vocabMastered / vocabIds.length) * 100) : 0;
   const grammarPercent = grammarIds.length > 0 ? Math.round((grammarMastered / grammarIds.length) * 100) : 0;
   const levelUpper = level.toUpperCase();
-  const focusSection = diagnostic?.weakestSection ?? "VOC";
+  const weakestSection = diagnostic?.weakestSection ?? null;
+  const focusSection = weakestSection ?? "VOC";
   const focusSectionName = sectionT(`${focusSection}.name`);
 
   return (
@@ -98,10 +99,12 @@ export function StudyPlanView({
             <h2 className="text-base font-extrabold">{t("planDiagBannerTitle")}</h2>
             <p className="mt-0.5 text-xs font-semibold text-[var(--text-secondary)]">
               {diagnostic
-                ? t("planDiagBannerDone", {
-                    accuracy: diagnostic.accuracy,
-                    section: focusSectionName,
-                  })
+                ? weakestSection
+                  ? t("planDiagBannerDone", {
+                      accuracy: diagnostic.accuracy,
+                      section: focusSectionName,
+                    })
+                  : t("planDiagBannerPerfect", { accuracy: diagnostic.accuracy })
                 : t("planDiagBannerEmpty", { level: levelUpper })}
             </p>
           </div>
@@ -250,7 +253,7 @@ export function StudyPlanView({
               </span>
               <div>
                 <p className="text-sm font-extrabold text-[var(--text-primary)]">
-                  {diagnostic
+                  {weakestSection
                     ? t("taskPracticeFocusTitle", { section: focusSectionName })
                     : t("taskPracticeTitle")}
                 </p>

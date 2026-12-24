@@ -11,6 +11,7 @@ import {
   BookOpenText,
   ChevronLeft,
   ChevronRight,
+  Compass,
   ListChecks,
   Timer,
 } from "lucide-react";
@@ -69,6 +70,7 @@ export default async function LevelPage({
   const jlpt = await getTranslations({ locale, namespace: "jlpt" });
   const stages = await getTranslations({ locale, namespace: "stages" });
   const sections = await getTranslations({ locale, namespace: "sections" });
+  const studyLoop = await getTranslations({ locale, namespace: "studyLoop" });
 
   const faq = await getTranslations({ locale, namespace: "faq" });
 
@@ -119,6 +121,22 @@ export default async function LevelPage({
       </header>
 
       <NextStepCard exam="jlpt" level={level} sections={SECTIONS.filter((section) => counts[section] > 0)} userId={user?.id ?? null} />
+
+      {level === "n2" && (
+        <Link
+          href="/jlpt/n2/diagnostic"
+          className="card pressable group flex items-center gap-4 p-4 hover:ring-2 hover:ring-brand-400/50"
+        >
+          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand-500/15 text-brand-500">
+            <Compass className="size-5" aria-hidden />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-extrabold text-[var(--text-primary)]">{studyLoop("diagN2EntryTitle")}</span>
+            <span className="block text-xs text-[var(--text-secondary)]">{studyLoop("diagN2EntryDesc")}</span>
+          </span>
+          <ChevronRight className="size-5 shrink-0 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5" aria-hidden />
+        </Link>
+      )}
 
       <section aria-labelledby="practice-title" className="flex flex-col gap-4">
         <h2 id="practice-title" className="text-lg font-bold tracking-tight">

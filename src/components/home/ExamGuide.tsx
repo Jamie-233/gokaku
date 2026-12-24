@@ -2,7 +2,7 @@
 
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { track } from "@/analytics/client";
 import { EXAM_ICONS } from "@/components/exams/examIcons";
@@ -33,8 +33,10 @@ function Question({ text }: { text: string }) {
 }
 
 function PickExam({ choices, aside, onPick }: Pick<ExamGuideProps, "choices" | "aside"> & { onPick: (exam: ExamId) => void }) {
+  const locale = useLocale();
   const t = useTranslations("home");
   const names = useTranslations("play.exams");
+  const studyLoop = useTranslations("studyLoop");
   return (
     <>
       <Question text={t("askExam")} />
@@ -60,6 +62,14 @@ function PickExam({ choices, aside, onPick }: Pick<ExamGuideProps, "choices" | "
           </li>
         ))}
       </ul>
+      {(locale === "zh" || locale === "vi") && (
+        <p className="mt-3 text-sm font-semibold text-[var(--text-secondary)]">
+          <Link href="/jlpt/n2/diagnostic" className="inline-flex min-h-11 items-center gap-1 text-brand-600 underline underline-offset-4 hover:text-brand-500 dark:text-brand-400">
+            {studyLoop("diagN2HomeLink")}
+            <ArrowRight className="size-4 shrink-0" aria-hidden />
+          </Link>
+        </p>
+      )}
       {aside && (
         <p className="mt-4 text-sm text-[var(--text-secondary)]">
           <Link href={`/${aside}`} className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-[var(--text-primary)]">

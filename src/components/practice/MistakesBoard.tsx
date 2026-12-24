@@ -19,7 +19,8 @@ import {
   type FilterableMistake,
   type MistakeFilter,
 } from "@/practice/mistakeFilter";
-import { REVIEW_INTERVALS, dueReviews, type Progress } from "@/practice/progress";
+import { buildLocalSyncEntries, buildSyncSignature, syncMarkerKey } from "@/practice/localSync";
+import { REVIEW_INTERVALS, dueReviews } from "@/practice/progress";
 import { useNow, useProgress } from "@/practice/useLearner";
 import type { CloudMistakeItem, UnavailableMistake } from "@/server/attempts";
 import { syncLocalProgress } from "@/server/practiceActions";
@@ -35,26 +36,6 @@ function relativeTime(locale: string, target: number, now: number): string {
   const diff = target - now;
   const [unit, size] = UNITS.find(([, ms]) => Math.abs(diff) >= ms) ?? UNITS[UNITS.length - 1];
   return new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(Math.round(diff / size), unit);
-}
-
-function buildLocalSyncEntries(progress: Progress) {
-  const entries: { questionId: string; choice: number; correct: boolean }[] = [];
-  for (const item of Object.values(progress.reviews)) {
-    const wrongChoice = item.snapshot.answer === 1 ? 2 : 1;
-    entries.push({ questionId: item.questionId, choice: wrongChoice, correct: false });
-  }
-  for (const questionId of Object.keys(progress.solved)) {
-    if (progress.reviews[questionId]) continue;
-    entries.push({ questionId, choice: 1, correct: true });
-  }
-  return entries;
-}
-
-function buildSyncSignature(entries: readonly { questionId: string; correct: boolean }[]): string {
-  return entries
-    .map((entry) => `${entry.questionId}:${entry.correct ? 1 : 0}`)
-    .sort()
-    .join(",");
 }
 
 function TypeFilter({
@@ -161,7 +142,7 @@ export function MistakesBoard({ exam, cloudItems, unavailable, userId, filter }:
     if (!userId || cloudItems === null || syncingRef.current) return;
     const entries = buildLocalSyncEntries(progress);
     if (entries.length === 0) return;
-    const marker = `gokaku:synced:${userId}`;
+    const marker = syncMarkerKey(userId);
     const signature = buildSyncSignature(entries);
     if (window.localStorage.getItem(marker) === signature) return;
     syncingRef.current = true;

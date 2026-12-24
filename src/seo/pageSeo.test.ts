@@ -13,12 +13,17 @@ import { JsonLd } from "./JsonLd";
 
 vi.mock("next-intl/server", () => ({
   setRequestLocale: () => {},
-  getTranslations: async ({ locale, namespace }: { locale: Locale; namespace: string }) =>
-    createTranslator({
+  getTranslations: async ({ locale, namespace }: { locale: Locale; namespace: string }) => {
+    const base = JSON.parse(readFileSync(join(process.cwd(), "messages", `${locale}.json`), "utf8"));
+    const studyLoop = JSON.parse(
+      readFileSync(join(process.cwd(), "messages", "studyLoop", `${locale}.json`), "utf8"),
+    );
+    return createTranslator({
       locale,
       namespace,
-      messages: JSON.parse(readFileSync(join(process.cwd(), "messages", `${locale}.json`), "utf8")),
-    }),
+      messages: { ...base, studyLoop },
+    });
+  },
 }));
 
 vi.mock("@/i18n/navigation", () => ({ Link: () => null }));
@@ -31,6 +36,9 @@ const { generateMetadata: grammarMetadata } = await import("@/app/[locale]/jlpt/
 const { generateMetadata: scoringMetadata } = await import("@/app/[locale]/jlpt/scoring/page");
 const { generateMetadata: scheduleMetadata, default: SchedulePage } = await import(
   "@/app/[locale]/jlpt/schedule/page"
+);
+const { generateMetadata: diagnosticMetadata } = await import(
+  "@/app/[locale]/jlpt/[level]/diagnostic/page"
 );
 
 type MetadataLoader = (props: never) => Promise<{ title?: unknown }>;
@@ -208,5 +216,28 @@ describe("Japanese AEO definition phrasing", () => {
     const ja = JSON.parse(readFileSync(join(process.cwd(), "messages", "ja.json"), "utf8"));
     expect(ja.study.vocabAeoTitle).toContain("とは？");
     expect(ja.study.grammarAeoTitle).toContain("とは？");
+  });
+});
+
+describe("N2 diagnostic SEO indexing scope", () => {
+  it("indexes zh and vi N2 diagnostic with site suffix, and keeps other locales/levels noindex", async () => {
+    for (const locale of ["zh", "vi"] as const) {
+      const meta = await diagnosticMetadata({
+        params: Promise.resolve({ locale, level: "n2" }),
+      } as never);
+      expect(absoluteTitle(meta.title)).toMatch(/\S · gokaku\.me$/);
+      expect(meta.robots).toEqual({ index: true, follow: true });
+    }
+    for (const [locale, level] of [
+      ["en", "n2"],
+      ["ja", "n2"],
+      ["zh", "n3"],
+      ["vi", "n5"],
+    ] as const) {
+      const meta = await diagnosticMetadata({
+        params: Promise.resolve({ locale, level }),
+      } as never);
+      expect(meta.robots).toEqual({ index: false, follow: false });
+    }
   });
 });
