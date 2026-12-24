@@ -10,6 +10,7 @@ export type JlptSessionSchedule = {
 };
 
 export const JLPT_OFFICIAL_SOURCES = {
+  jees: "https://info.jees-jlpt.jp/",
   jees2026: "https://info.jees-jlpt.jp/info/2026-2jisshiannnai.html",
   jlptGlobal: "https://www.jlpt.jp/",
 } as const;
@@ -48,6 +49,16 @@ export function isPastJstDate(isoDate: string, now: Date = new Date()): boolean 
   return isoDate < jstDateIso(now.getTime());
 }
 
+export function upcomingJlptSessions(
+  now: number,
+  sessions: readonly JlptSessionSchedule[] = JLPT_2026_SESSIONS,
+): JlptSessionSchedule[] {
+  const today = jstDateIso(now);
+  return sessions
+    .filter((session) => session.examDateIso >= today)
+    .toSorted((a, b) => a.examDateIso.localeCompare(b.examDateIso));
+}
+
 export type NextJlptExam = {
   session: JlptSessionSchedule;
   daysLeft: number;
@@ -57,13 +68,9 @@ export function nextJlptExam(
   now: number,
   sessions: readonly JlptSessionSchedule[] = JLPT_2026_SESSIONS,
 ): NextJlptExam | null {
-  const today = jstDateIso(now);
-  const upcoming = sessions
-    .filter((session) => session.examDateIso >= today)
-    .toSorted((a, b) => a.examDateIso.localeCompare(b.examDateIso));
-  const session = upcoming[0];
+  const session = upcomingJlptSessions(now, sessions)[0];
   if (!session) return null;
-  return { session, daysLeft: (Date.parse(session.examDateIso) - Date.parse(today)) / DAY_MS };
+  return { session, daysLeft: (Date.parse(session.examDateIso) - Date.parse(jstDateIso(now))) / DAY_MS };
 }
 
 export function formatJstDate(isoDate: string, locale: string): string {

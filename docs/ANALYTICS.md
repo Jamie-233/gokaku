@@ -42,6 +42,6 @@
 
 | 事件 | 触发条件 | 属性 |
 | --- | --- | --- |
-| `daily_task_viewed` | 计划页挂载且今日题组就绪时记录一次 | `exam`（`jlpt`）、`level`、`locale`、`task_date`（JST `YYYY-MM-DD`）、`question_count`、`weak_count`、`due_count`、`supplement_count`、`is_completed` |
+| `daily_task_viewed` | 计划页挂载且今日题组就绪时记录一次。页面跨过 JST 0 点后换成新一天的题组，按新的 `task_date` 再记录一次 | `exam`（`jlpt`）、`level`、`locale`、`task_date`（JST `YYYY-MM-DD`）、`question_count`、`weak_count`、`due_count`、`supplement_count`、`is_completed` |
 | `daily_task_started` | 点击“开始今日任务”或“继续今日任务” | `exam`、`level`、`locale`、`task_date`、`question_count`、`daily_minutes`、`resumed` |
-| `daily_task_completed` | 完成今日题组最后一题并进入完成页时记录一次 | `exam`、`level`、`locale`、`task_date`、`question_count`、`correct_count`、`accuracy`、`elapsed_seconds` |
+| `daily_task_completed` | 今日题组最后一道未答的题判分后立即记录一次，不必进入完成页。登录用户合并云端记录后题组才全部答完时，在合并时记录 | `exam`、`level`、`locale`、`task_date`、`question_count`、`correct_count`、`accuracy`、`elapsed_seconds` |
