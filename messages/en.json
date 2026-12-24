@@ -482,7 +482,7 @@
     },
     "pricing": {
       "title": "Pricing · gokaku.me",
-      "description": "Transparent one-time JLPT exam-cycle passes with zero auto-renewal, 14-day refund, and free N2 diagnostic before you pay."
+      "description": "JLPT N5–N1 pass options, each showing its price, term and renewal rule. 14-day full refund and a free N2 diagnostic before you pay."
     },
     "schedule": {
       "title": "JLPT Exam Dates & Registration Deadlines (JST) · gokaku.me",
@@ -1087,7 +1087,7 @@
         },
         "payment": {
           "title": "Payment Methods & Timing",
-          "body": "Credit/debit cards, Apple Pay, and Google Pay processed securely via Stripe. One-time passes are charged immediately upon checkout confirmation and do not auto-renew. Legacy subscriptions renew per billing interval until canceled via the Billing Portal."
+          "body": "Credit/debit cards, Apple Pay, and Google Pay processed securely via Stripe. One-time passes are charged immediately upon checkout confirmation and do not auto-renew. Monthly and yearly subscriptions renew per billing interval until canceled via the Billing Portal."
         },
         "delivery": {
           "title": "Delivery Timing",
@@ -1095,7 +1095,7 @@
         },
         "refunds": {
           "title": "Refunds, Cancellation & Pass-or-Extend Pledge",
-          "body": "14-Day Refund: You may request a full refund within 14 days of purchase by emailing {email} with your receipt email. Refunds are issued back to your original payment method via Stripe.\n\nPass-or-Extend Pledge: For the July 2027 JLPT N2 Exam Pass, learners who complete at least 30 daily tasks and 2 timed mock exams and submit an official non-pass score notice after results release receive free extension through December 31, 2027.\n\nOne-time passes require no cancellation; legacy subscriptions can be canceled anytime from Account → Manage Billing."
+          "body": "14-Day Refund: You may request a full refund within 14 days of purchase by emailing {email} with your receipt email. Refunds are issued back to your original payment method via Stripe.\n\nPass-or-Extend Pledge: For the July 2027 JLPT N2 Exam Pass, learners who complete at least 30 daily tasks and 2 timed mock exams and submit an official non-pass score notice after results release receive free extension through December 31, 2027.\n\nOne-time passes require no cancellation; subscriptions can be canceled anytime from Account → Manage Billing."
         },
         "environment": {
           "title": "Recommended Environment",
@@ -1170,7 +1170,7 @@
     "checkoutCanceled": "Checkout was canceled. You were not charged.",
     "checkoutError": "Couldn't start checkout. Please try again.",
     "earlyBirdClosed": "Early-bird pricing has ended (spots filled or deadline passed). Refresh the page to see the current price.",
-    "note": "Payments are processed securely by Stripe (cards, Apple Pay and Google Pay). Monthly and annual plans renew automatically until you cancel. Renewal dates are shown in JST.",
+    "note": "Payments are processed securely by Stripe (cards, Apple Pay and Google Pay). Subscriptions priced per month or per year renew automatically until you cancel. Renewal dates are shown in JST.",
     "catalogSummary": "{questions} practice questions · {vocab} vocabulary entries · {grammar} grammar notes",
     "selectedPlanHint": "You're signed in. Your chosen plan is highlighted below.",
     "plans": {
@@ -1201,6 +1201,15 @@
         "feature1": "All JLPT N5–N1 mock exams (#2 & #3+) and unlimited timed Exam Mode",
         "feature2": "Weakness breakdown by question type synced with daily tasks",
         "feature3": "14-day full refund + free Dec 2027 extension if you complete 30 daily tasks & 2 timed mocks"
+      },
+      "annualSubscription": {
+        "name": "Annual Pro",
+        "feature1": "Everything in Monthly Sprint",
+        "feature2": "Each upcoming exam will have its own pass"
+      },
+      "permanent": {
+        "name": "Lifetime Pass",
+        "feature2": "One-time payment that never renews"
       }
     },
     "passes": {
@@ -1215,11 +1224,11 @@
         "freeItem4": "One exam-mode run per level once you sign in",
         "monthlyFeature1": "Mock sets 02 and 03 for every JLPT level",
         "monthlyFeature2": "Unlimited exam mode and your weak spots by question type",
-        "annualTagline": "Ideal for July 2027 N2 followed by December 2027 N1",
-        "annualFeature3": "One-time payment — expires cleanly without auto-renewal",
-        "lifetimeTagline": "Two full years across JLPT N5–N1 with zero recurring billing",
-        "lifetimeFeature1": "Full access to JLPT N5–N1 mocks, timed mode, and weakness breakdowns",
-        "lifetimeFeature3": "Includes upcoming mock exams and explanation updates during your pass"
+        "annualTagline": "Built for the full journey to N1",
+        "annualFeature3": "Renews every year until you cancel",
+        "lifetimeTagline": "Pay once, keep JLPT practice forever",
+        "lifetimeFeature1": "Permanent access to every JLPT level, N5 to N1",
+        "lifetimeFeature3": "Includes mock sets 02 and 03 and unlimited exam mode"
       },
       "toeic": {
         "tab": "TOEIC",
@@ -1305,7 +1314,7 @@
     "guaranteeTitle": "Transparent guarantee & quality promise",
     "guaranteeRefund": "14-day full refund: if our explanations are not clearer than your current app or book, email support@gokaku.me within 14 days for a full refund.",
     "guaranteeExtend": "Pass-or-Extend pledge: finish at least 30 daily tasks and 2 timed mocks; if you do not pass the July 2027 N2 exam, send your official score notice for free December 2027 access.",
-    "guaranteeNoAutoRenew": "No auto-renewal on one-time passes: expires cleanly after your exam cycle without unexpected charges.",
+    "guaranteeNoAutoRenew": "One-time passes never auto-renew: you are charged once. Monthly and yearly subscriptions renew until you cancel.",
     "tokushohoLink": "Commercial Disclosure (Tokushoho / Refund & Operator Info)"
   },
   "mock": {

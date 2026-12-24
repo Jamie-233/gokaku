@@ -9,9 +9,11 @@ import {
   annualSavingsPercent,
   formatJstDate,
   formatMoney,
+  planCopyKey,
   type DisplayPlan,
   type LifetimeClaims,
   type PassKey,
+  type PlanCopyKey,
   type PlanTier,
 } from "@/billing/plans";
 import { Link } from "@/i18n/navigation";
@@ -41,39 +43,41 @@ type PricingGridProps = {
 function planCopy(
   t: ReturnType<typeof useTranslations<"pricing">>,
   passKey: PassKey,
-  tier: PlanTier,
+  copyKey: PlanCopyKey,
 ): { tagline: string; features: string[] } {
-  const pass = (
-    key:
-      | "monthlyFeature1"
-      | "monthlyFeature2"
-      | "annualTagline"
-      | "annualFeature3"
-      | "lifetimeTagline"
-      | "lifetimeFeature1"
-      | "lifetimeFeature3",
-  ) => t(`passes.${passKey}.${key}`);
-  if (tier === "cycle") {
-    return {
-      tagline: t("plans.cycle.tagline"),
-      features: [t("plans.cycle.feature1"), t("plans.cycle.feature2"), t("plans.cycle.feature3")],
-    };
-  }
-  if (tier === "monthly") {
+  if (copyKey === "monthly") {
     return {
       tagline: t("plans.monthly.tagline"),
-      features: [pass("monthlyFeature1"), pass("monthlyFeature2"), t("plans.monthly.feature3")],
+      features: [
+        t(`passes.${passKey}.monthlyFeature1`),
+        t(`passes.${passKey}.monthlyFeature2`),
+        t("plans.monthly.feature3"),
+      ],
     };
   }
-  if (tier === "annual") {
+  if (copyKey === "annualSubscription") {
     return {
-      tagline: pass("annualTagline"),
-      features: [t("plans.annual.feature1"), t("plans.annual.feature2"), pass("annualFeature3")],
+      tagline: t(`passes.${passKey}.annualTagline`),
+      features: [
+        t("plans.annualSubscription.feature1"),
+        t("plans.annualSubscription.feature2"),
+        t(`passes.${passKey}.annualFeature3`),
+      ],
+    };
+  }
+  if (copyKey === "permanent") {
+    return {
+      tagline: t(`passes.${passKey}.lifetimeTagline`),
+      features: [
+        t(`passes.${passKey}.lifetimeFeature1`),
+        t("plans.permanent.feature2"),
+        t(`passes.${passKey}.lifetimeFeature3`),
+      ],
     };
   }
   return {
-    tagline: pass("lifetimeTagline"),
-    features: [pass("lifetimeFeature1"), t("plans.lifetime.feature2"), pass("lifetimeFeature3")],
+    tagline: t(`plans.${copyKey}.tagline`),
+    features: [t(`plans.${copyKey}.feature1`), t(`plans.${copyKey}.feature2`), t(`plans.${copyKey}.feature3`)],
   };
 }
 
@@ -225,6 +229,7 @@ export function PricingGrid({
 
       <div className="grid gap-5 md:grid-cols-3 md:items-stretch">
         {plans.map((plan) => {
+          const copyKey = planCopyKey(plan);
           const isCycle = plan.tier === "cycle";
           const isAnnual = plan.tier === "annual";
           const isOneTime = plan.mode === "payment";
@@ -236,7 +241,7 @@ export function PricingGrid({
             isAnnual && plan.mode === "subscription"
               ? formatMoney(Math.round(plan.amount / 12), plan.currency, locale)
               : null;
-          const { tagline, features } = planCopy(t, passKey, plan.tier);
+          const { tagline, features } = planCopy(t, passKey, copyKey);
           const isCurrentLifetime = membership.kind === "lifetime";
           const isCurrentPass = membership.kind === "pass" && isOneTime;
           const isCurrentSubscription = membership.kind === "subscription" && plan.mode === "subscription";
@@ -249,7 +254,7 @@ export function PricingGrid({
               className={`card relative flex flex-col gap-5 p-6 ${isSelected ? "ring-2 ring-brand-500" : isPrimaryCard ? "ring-2 ring-brand-500/40" : ""}`}
             >
               <div>
-                <h2 className="text-xl font-extrabold tracking-tight">{t(`plans.${plan.tier}.name`)}</h2>
+                <h2 className="text-xl font-extrabold tracking-tight">{t(`plans.${copyKey}.name`)}</h2>
                 <p className="mt-1 text-sm text-[var(--text-secondary)]">{tagline}</p>
               </div>
 

@@ -482,7 +482,7 @@
     },
     "pricing": {
       "title": "价格方案 · gokaku.me",
-      "description": "透明一次性 JLPT 考期通行证，绝不自动续费，支持 14 天全额退款，购买前可先免费做 N2 水平诊断。"
+      "description": "JLPT N5～N1 通行证，每个方案都写明价格、有效期和续费规则。支持 14 天全额退款，购买前可先免费做 N2 水平诊断。"
     },
     "schedule": {
       "title": "JLPT 官方考试日期与报名期限（JST） · gokaku.me",
@@ -1087,7 +1087,7 @@
         },
         "payment": {
           "title": "支付方式与扣款时机",
-          "body": "通过 Stripe 支持银行卡、Apple Pay 与 Google Pay。一次性考期通行证在确认结账时即时扣款，绝不自动续费；历史订阅方案将按周期自动续费，直至在账单门户取消。"
+          "body": "通过 Stripe 支持银行卡、Apple Pay 与 Google Pay。一次性通行证在确认结账时即时扣款，绝不自动续费；按月或按年的订阅将按周期自动续费，直至在账单门户取消。"
         },
         "delivery": {
           "title": "服务开通时间",
@@ -1095,7 +1095,7 @@
         },
         "refunds": {
           "title": "14 天退款、取消与未过免费延期",
-          "body": "14 天全额退款：购买后 14 天内将付款邮箱发送至 {email}，我们将通过 Stripe 原路全额退还。\n\n未过免费延期：购买 2027 年 7 月 N2 考期通行证并完成至少 30 天每日固定任务及 2 套计时模考者，若 2027 年 7 月考试未通过，可发送官方成绩通知至 {email} 免费延长至 2027 年 12 月 31 日。\n\n一次性通行证无需手动取消；历史订阅用户可随时在「账户 → 管理订阅」取消续费。"
+          "body": "14 天全额退款：购买后 14 天内将付款邮箱发送至 {email}，我们将通过 Stripe 原路全额退还。\n\n未过免费延期：购买 2027 年 7 月 N2 考期通行证并完成至少 30 天每日固定任务及 2 套计时模考者，若 2027 年 7 月考试未通过，可发送官方成绩通知至 {email} 免费延长至 2027 年 12 月 31 日。\n\n一次性通行证无需手动取消；订阅用户可随时在「账户 → 管理订阅」取消续费。"
         },
         "environment": {
           "title": "建议运行环境",
@@ -1170,7 +1170,7 @@
     "checkoutCanceled": "已取消结账，未产生任何扣款。",
     "checkoutError": "无法启动结账流程，请稍后再试。",
     "earlyBirdClosed": "早鸟优惠已结束（名额已满或已过截止时间），请刷新页面查看最新价格。",
-    "note": "支付由 Stripe 安全处理，支持银行卡、Apple Pay 和 Google Pay。月付和年付方案会自动续费，直到你取消。到期时间按日本时间（JST）显示。",
+    "note": "支付由 Stripe 安全处理，支持银行卡、Apple Pay 和 Google Pay。按月或按年计费的订阅会自动续费，直到你取消。到期时间按日本时间（JST）显示。",
     "catalogSummary": "{questions} 道练习题 · {vocab} 条核心词汇 · {grammar} 条原创语法",
     "selectedPlanHint": "已登录，已为你高亮之前选择的方案。",
     "plans": {
@@ -1201,6 +1201,15 @@
         "feature1": "JLPT 全级别第 2、3 套模拟考试与不限次实战计时模式",
         "feature2": "与每日固定任务联动的按题型弱项分析",
         "feature3": "14 天全额退款 + 完成 30 天任务与 2 套模考未过免费延至 12 月考期"
+      },
+      "annualSubscription": {
+        "name": "年度会员",
+        "feature1": "包含月度冲刺全部权益",
+        "feature2": "后续上线的考试将各自单独提供通行证"
+      },
+      "permanent": {
+        "name": "终身通行证",
+        "feature2": "一次付款，不会自动续费"
       }
     },
     "passes": {
@@ -1215,11 +1224,11 @@
         "freeItem4": "登录后每个级别 1 次实战模式",
         "monthlyFeature1": "全部级别第 2、3 套模拟考试",
         "monthlyFeature2": "不限次实战模式与按题型的弱项分析",
-        "annualTagline": "适合 2027 年 7 月考完 N2 接着冲 12 月 N1",
-        "annualFeature3": "一次性付款，到期自动结束不续费",
-        "lifetimeTagline": "两年完整畅练 JLPT N5～N1，无任何周期性扣费",
-        "lifetimeFeature1": "完整解锁 JLPT N5～N1 全套模拟考试、实战模式与弱项分析",
-        "lifetimeFeature3": "有效期内新增模考与解析更新均无需再付费"
+        "annualTagline": "陪伴从基础一路冲刺到 N1",
+        "annualFeature3": "按年自动续费，直到你取消",
+        "lifetimeTagline": "一次买断，永久畅练 JLPT",
+        "lifetimeFeature1": "永久使用 JLPT N5～N1 全级别题库",
+        "lifetimeFeature3": "包含第 2、3 套模拟考试与不限次实战模式"
       },
       "toeic": {
         "tab": "TOEIC",
@@ -1305,7 +1314,7 @@
     "guaranteeTitle": "透明保障与无套路承诺",
     "guaranteeRefund": "14 天无理由全额退款：若你觉得解析不如现有软件或纸质书清晰，购后 14 天内发邮件至 support@gokaku.me 即可全额退款。",
     "guaranteeExtend": "达标未过免费延期：完成 30 天每日固定任务 + 2 套计时模考后，若 2027 年 7 月 N2 未通过，凭官方成绩通知免费延长至 2027 年 12 月考期。",
-    "guaranteeNoAutoRenew": "一次性通行证绝不自动续费：考期结束后自动到期，绝无忘记取消被扣费的风险。",
+    "guaranteeNoAutoRenew": "一次性通行证绝不自动续费：只扣款一次。按月或按年的订阅会自动续费，直到你取消。",
     "tokushohoLink": "商业披露与退款说明（特定商取引法）"
   },
   "mock": {

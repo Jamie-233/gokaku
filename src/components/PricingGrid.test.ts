@@ -1,0 +1,111 @@
+import { createElement, type ComponentProps } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { NextIntlClientProvider, type Locale } from "next-intl";
+import { describe, expect, it, vi } from "vitest";
+import en from "../../messages/en.json";
+import ja from "../../messages/ja.json";
+import viMessages from "../../messages/vi.json";
+import zh from "../../messages/zh.json";
+import { parseStripePrices, type RawStripePrice } from "@/billing/plans";
+import { PricingGrid } from "./PricingGrid";
+
+vi.mock("@/i18n/navigation", () => ({ Link: (props: Record<string, unknown>) => createElement("a", props) }));
+vi.mock("@/billing/actions", () => ({}));
+vi.mock("@/analytics/client", () => ({ track: () => undefined }));
+
+const LOCALES = [
+  ["en", en],
+  ["ja", ja],
+  ["zh", zh],
+  ["vi", viMessages],
+] as const;
+
+const ANNUAL_SUBSCRIPTION: RawStripePrice = {
+  id: "price_annual_subscription",
+  active: true,
+  unit_amount: 4900,
+  currency: "usd",
+  type: "recurring",
+  recurring: { interval: "year" },
+  metadata: { scope: "exam:jlpt", plan: "annual" },
+};
+
+const PERMANENT_PASS: RawStripePrice = {
+  id: "price_permanent",
+  active: true,
+  unit_amount: 5900,
+  currency: "usd",
+  type: "one_time",
+  metadata: { scope: "exam:jlpt", plan: "lifetime" },
+};
+
+const TWELVE_MONTH_PASS: RawStripePrice = {
+  id: "price_twelve_months",
+  active: true,
+  unit_amount: 2900,
+  currency: "usd",
+  type: "one_time",
+  metadata: { scope: "exam:jlpt", plan: "annual", duration_months: "12" },
+};
+
+const TWENTY_FOUR_MONTH_PASS: RawStripePrice = {
+  id: "price_twenty_four_months",
+  active: true,
+  unit_amount: 3900,
+  currency: "usd",
+  type: "one_time",
+  metadata: { scope: "exam:jlpt", plan: "lifetime", duration_months: "24" },
+};
+
+function pricingText(locale: Locale, messages: typeof en, price: RawStripePrice): string {
+  const intl: ComponentProps<typeof NextIntlClientProvider> = {
+    locale,
+    messages,
+    timeZone: "Asia/Tokyo",
+    children: createElement(PricingGrid, {
+      passKey: "jlpt",
+      passKeys: ["jlpt"],
+      plans: parseStripePrices([price]),
+      live: true,
+      signedIn: false,
+      membership: { kind: "none" },
+      lifetimeClaims: {},
+      checkoutStatus: null,
+    }),
+  };
+  return renderToStaticMarkup(createElement(NextIntlClientProvider, intl)).replaceAll("&#x27;", "'").replaceAll("&amp;", "&");
+}
+
+describe.each(LOCALES)("pricing copy in %s", (locale, messages) => {
+  const { plans, passes } = messages.pricing;
+
+  it("describes a yearly subscription as renewing", () => {
+    const text = pricingText(locale, messages, ANNUAL_SUBSCRIPTION);
+    expect(text).not.toContain(plans.annual.name);
+    expect(text).not.toContain(plans.annual.feature3);
+    expect(text).toContain(plans.annualSubscription.name);
+    expect(text).toContain(passes.jlpt.annualFeature3);
+    expect(passes.jlpt.annualFeature3).toMatch(/Renews every year|毎年自動更新|按年自动续费|Tự động gia hạn hằng năm/);
+  });
+
+  it("describes a one-time price without an expiry as permanent", () => {
+    const text = pricingText(locale, messages, PERMANENT_PASS);
+    expect(text).not.toContain(plans.lifetime.name);
+    expect(text).not.toContain(plans.lifetime.tagline);
+    expect(text).not.toContain(plans.lifetime.feature1);
+    expect(text).toContain(plans.permanent.name);
+    expect(text).toContain(passes.jlpt.lifetimeFeature1);
+  });
+
+  it("describes fixed-term one-time passes by their term", () => {
+    const annual = pricingText(locale, messages, TWELVE_MONTH_PASS);
+    expect(annual).toContain(plans.annual.name);
+    expect(annual).toContain(plans.annual.feature3);
+    expect(annual).not.toContain(passes.jlpt.annualFeature3);
+
+    const full = pricingText(locale, messages, TWENTY_FOUR_MONTH_PASS);
+    expect(full).toContain(plans.lifetime.name);
+    expect(full).toContain(plans.lifetime.feature1);
+    expect(full).not.toContain(passes.jlpt.lifetimeFeature1);
+  });
+});
