@@ -1,7 +1,7 @@
 import { parseScope, type Scope } from "@/domain/access";
 import { createServiceClient } from "@/server/admin";
 import { passKeyOfScope } from "./plans";
-import { fetchStripeSubscriptionPeriodEnd } from "./stripe";
+import { fetchStripeSubscription, parseStripeSubscription, unixToIso, type StripeSubscriptionState } from "./stripe";
 
 export type StripeEvent = {
   id: string;
@@ -34,7 +34,7 @@ export type StripeWebhookStore = {
   recordEvent(eventId: string, type: string): Promise<void>;
   upsertCheckoutEntitlement(input: CheckoutEntitlementUpdate): Promise<void>;
   upsertSubscriptionEntitlement(input: SubscriptionEntitlementUpdate): Promise<void>;
-  fetchSubscriptionPeriodEnd(subscriptionId: string): Promise<string | null>;
+  fetchSubscription(subscriptionId: string): Promise<StripeSubscriptionState | "forbidden" | null>;
 };
 
 export type WebhookOutcome = "processed" | "duplicate" | "ignored";
@@ -43,25 +43,26 @@ function asString(value: unknown): string | null {
   return typeof value === "string" && value.trim() ? value.trim() : null;
 }
 
-function asUnixIso(value: unknown): string | null {
-  return typeof value === "number" && Number.isFinite(value) && value > 0
-    ? new Date(value * 1000).toISOString()
-    : null;
-}
-
 function asRecord(value: unknown): Record<string, unknown> | null {
   return typeof value === "object" && value !== null && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : null;
 }
 
-function subscriptionPeriodEnd(object: Record<string, unknown>): string | null {
-  const direct = asUnixIso(object.current_period_end);
-  if (direct) return direct;
-  const items = asRecord(object.items);
-  const data = Array.isArray(items?.data) ? items.data : [];
-  const first = asRecord(data[0]);
-  return asUnixIso(first?.current_period_end);
+function invoiceSubscriptionId(invoice: Record<string, unknown>): string | null {
+  const legacyId = asString(invoice.subscription);
+  if (legacyId) return legacyId;
+  const details = asRecord(asRecord(invoice.parent)?.subscription_details);
+  if (!details) return null;
+  const subscriptionId = asString(details.subscription);
+  if (!subscriptionId) throw new Error("invoice subscription id unavailable");
+  return subscriptionId;
+}
+
+function isPaidCheckout(event: StripeEvent): boolean {
+  if (event.type !== "checkout.session.completed" && event.type !== "checkout.session.async_payment_succeeded") return false;
+  const paymentStatus = asString(event.data.object.payment_status);
+  return paymentStatus === "paid" || paymentStatus === "no_payment_required";
 }
 
 function oneTimeExpiresAt(metadata: Record<string, unknown> | null, purchasedAt: Date): string | null {
@@ -82,12 +83,28 @@ function oneTimeExpiresAt(metadata: Record<string, unknown> | null, purchasedAt:
   return null;
 }
 
-function requirePeriodEnd(expiresAt: string | null): string {
-  if (!expiresAt) throw new Error("subscription period end unavailable");
-  return expiresAt;
+const ACTIVE_SUBSCRIPTION_STATUSES = new Set(["active", "trialing"]);
+
+async function requireSubscription(
+  store: StripeWebhookStore,
+  subscriptionId: string | null,
+  stateInEvent: StripeSubscriptionState | null = null,
+): Promise<StripeSubscriptionState> {
+  const fetched = subscriptionId ? await store.fetchSubscription(subscriptionId) : null;
+  const subscription = fetched === "forbidden" ? stateInEvent : fetched;
+  if (!subscription) throw new Error("subscription unavailable");
+  return subscription;
 }
 
-const ACTIVE_SUBSCRIPTION_STATUSES = new Set(["active", "trialing"]);
+function activeUntil(subscription: StripeSubscriptionState): string | null {
+  if (!ACTIVE_SUBSCRIPTION_STATUSES.has(subscription.status)) return null;
+  if (!subscription.periodEnd) throw new Error("subscription period end unavailable");
+  return subscription.periodEnd;
+}
+
+function subscriptionExpiresAt(subscription: StripeSubscriptionState, occurredAt: Date): string {
+  return activeUntil(subscription) ?? subscription.endedAt ?? occurredAt.toISOString();
+}
 
 export async function processStripeEvent(
   event: StripeEvent,
@@ -97,14 +114,9 @@ export async function processStripeEvent(
   if (await store.hasProcessedEvent(event.id)) return "duplicate";
 
   const object = event.data.object;
-  const occurredAt = new Date(asUnixIso(event.created) ?? now);
+  const occurredAt = new Date(unixToIso(event.created) ?? now);
 
-  if (event.type === "checkout.session.completed") {
-    const paymentStatus = asString(object.payment_status);
-    if (paymentStatus !== "paid" && paymentStatus !== "no_payment_required") {
-      await store.recordEvent(event.id, event.type);
-      return "ignored";
-    }
+  if (isPaidCheckout(event)) {
     const metadata = asRecord(object.metadata);
     const userId = asString(metadata?.user_id) ?? asString(object.client_reference_id);
     const rawScope = asString(metadata?.scope);
@@ -119,7 +131,7 @@ export async function processStripeEvent(
     const stripeSubscriptionId = mode === "subscription" ? asString(object.subscription) : null;
     const expiresAt =
       mode === "subscription"
-        ? requirePeriodEnd(stripeSubscriptionId ? await store.fetchSubscriptionPeriodEnd(stripeSubscriptionId) : null)
+        ? subscriptionExpiresAt(await requireSubscription(store, stripeSubscriptionId), occurredAt)
         : oneTimeExpiresAt(metadata, occurredAt);
 
     await store.upsertCheckoutEntitlement({
@@ -148,12 +160,11 @@ export async function processStripeEvent(
     const userId = asString(metadata?.user_id);
     const rawScope = asString(metadata?.scope);
     const scope = rawScope ? parseScope(rawScope) : null;
-    const status = asString(object.status);
     const stripeCustomerId = asString(object.customer);
     const expiresAt =
-      event.type !== "customer.subscription.deleted" && status && ACTIVE_SUBSCRIPTION_STATUSES.has(status)
-        ? requirePeriodEnd(subscriptionPeriodEnd(object) ?? (await store.fetchSubscriptionPeriodEnd(subscriptionId)))
-        : (asUnixIso(object.ended_at) ?? occurredAt.toISOString());
+      event.type === "customer.subscription.deleted"
+        ? (unixToIso(object.ended_at) ?? occurredAt.toISOString())
+        : subscriptionExpiresAt(await requireSubscription(store, subscriptionId, parseStripeSubscription(object)), occurredAt);
 
     await store.upsertSubscriptionEntitlement({
       userId,
@@ -167,16 +178,12 @@ export async function processStripeEvent(
   }
 
   if (event.type === "invoice.paid") {
-    const subscriptionId = asString(object.subscription);
+    const subscriptionId = invoiceSubscriptionId(object);
     if (!subscriptionId) {
       await store.recordEvent(event.id, event.type);
       return "ignored";
     }
-    const lines = asRecord(object.lines);
-    const lineItems = Array.isArray(lines?.data) ? lines.data : [];
-    const firstLine = asRecord(lineItems[0]);
-    const period = asRecord(firstLine?.period);
-    const expiresAt = asUnixIso(period?.end) ?? (await store.fetchSubscriptionPeriodEnd(subscriptionId));
+    const expiresAt = activeUntil(await requireSubscription(store, subscriptionId));
     if (!expiresAt) {
       await store.recordEvent(event.id, event.type);
       return "ignored";
@@ -276,7 +283,7 @@ export function createSupabaseWebhookStore(): StripeWebhookStore | null {
       });
       throwOnError("subscription entitlement insert", insertError);
     },
-    fetchSubscriptionPeriodEnd: fetchStripeSubscriptionPeriodEnd,
+    fetchSubscription: fetchStripeSubscription,
   };
 }
 
@@ -286,10 +293,8 @@ export type PurchaseAnalytics = {
 };
 
 export function purchaseAnalytics(event: StripeEvent): PurchaseAnalytics | null {
-  if (event.type !== "checkout.session.completed") return null;
+  if (!isPaidCheckout(event)) return null;
   const object = event.data.object;
-  const paymentStatus = asString(object.payment_status);
-  if (paymentStatus !== "paid" && paymentStatus !== "no_payment_required") return null;
   const metadata = asRecord(object.metadata);
   const userId = asString(metadata?.user_id) ?? asString(object.client_reference_id);
   if (!userId) return null;

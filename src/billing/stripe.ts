@@ -15,7 +15,9 @@ export function stripeConfigured(): boolean {
   return stripeSecretKey() !== null;
 }
 
-async function stripeRequest<T>(path: string, init: { method?: "GET" | "POST"; form?: Record<string, string> } = {}): Promise<T | null> {
+type StripeRequestInit = { method?: "GET" | "POST"; form?: Record<string, string> };
+
+async function stripeFetch(path: string, init: StripeRequestInit = {}): Promise<Response | null> {
   const secretKey = stripeSecretKey();
   if (!secretKey) return null;
   const headers: Record<string, string> = { Authorization: `Bearer ${secretKey}` };
@@ -24,14 +26,17 @@ async function stripeRequest<T>(path: string, init: { method?: "GET" | "POST"; f
     headers["Content-Type"] = "application/x-www-form-urlencoded";
     body = new URLSearchParams(init.form).toString();
   }
-  const response = await fetch(`${STRIPE_API_BASE}${path}`, {
+  return fetch(`${STRIPE_API_BASE}${path}`, {
     method: init.method ?? "GET",
     headers,
     body,
     cache: "no-store",
   });
-  if (!response.ok) return null;
-  return (await response.json()) as T;
+}
+
+async function stripeRequest<T>(path: string, init: StripeRequestInit = {}): Promise<T | null> {
+  const response = await stripeFetch(path, init);
+  return response?.ok ? ((await response.json()) as T) : null;
 }
 
 export async function listStripePlans(): Promise<DisplayPlan[] | null> {
@@ -41,15 +46,40 @@ export async function listStripePlans(): Promise<DisplayPlan[] | null> {
   return parseStripePrices(payload.data);
 }
 
-export async function fetchStripeSubscriptionPeriodEnd(subscriptionId: string): Promise<string | null> {
-  if (!stripeConfigured()) return null;
-  const payload = await stripeRequest<{
-    current_period_end?: number | null;
-    items?: { data?: { current_period_end?: number | null }[] };
-  }>(`/subscriptions/${encodeURIComponent(subscriptionId)}`);
-  if (!payload) return null;
-  const periodEnd = payload.current_period_end ?? payload.items?.data?.[0]?.current_period_end ?? null;
-  return typeof periodEnd === "number" && periodEnd > 0 ? new Date(periodEnd * 1000).toISOString() : null;
+export type StripeSubscriptionState = {
+  status: string;
+  periodEnd: string | null;
+  endedAt: string | null;
+};
+
+export function unixToIso(value: unknown): string | null {
+  return typeof value === "number" && Number.isFinite(value) && value > 0
+    ? new Date(value * 1000).toISOString()
+    : null;
+}
+
+type StripeSubscriptionPayload = {
+  status?: string;
+  ended_at?: number | null;
+  current_period_end?: number | null;
+  items?: { data?: { current_period_end?: number | null }[] };
+};
+
+export function parseStripeSubscription(payload: StripeSubscriptionPayload): StripeSubscriptionState | null {
+  if (!payload.status) return null;
+  return {
+    status: payload.status,
+    periodEnd: unixToIso(payload.current_period_end ?? payload.items?.data?.[0]?.current_period_end),
+    endedAt: unixToIso(payload.ended_at),
+  };
+}
+
+export async function fetchStripeSubscription(
+  subscriptionId: string,
+): Promise<StripeSubscriptionState | "forbidden" | null> {
+  const response = await stripeFetch(`/subscriptions/${encodeURIComponent(subscriptionId)}`);
+  if (response?.status === 403) return "forbidden";
+  return response?.ok ? parseStripeSubscription((await response.json()) as StripeSubscriptionPayload) : null;
 }
 
 export async function createCheckoutSession(input: {
