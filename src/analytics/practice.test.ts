@@ -13,7 +13,7 @@ const answer: AnswerResult = {
 };
 const checking = sessionReducer(initialSession, { type: "choose", choice: 3 });
 const revealed = sessionReducer(checking, { type: "resolved", result: answer });
-const context = { locale: "ja", source: "practice", generation: 0, available: 2, locked: 1 } as const;
+const context = { locale: "ja", source: "practice", generation: 0, available: 2, locked: 1, learnerDay: 0 } as const;
 
 describe("practice entry analytics", () => {
   it("waits for feedback, counts wrong first answers, and excludes failures and retries", () => {
@@ -27,7 +27,7 @@ describe("practice entry analytics", () => {
     observe({ ...context, state: revealed });
     observe({ ...context, state: initialSession, generation: 1 });
     observe({ ...context, state: revealed, generation: 1 });
-    expect(emit.mock.calls).toEqual([["practice_first_answer", { exam: "toeic", locale: "ja", practice_source: "practice" }]]);
+    expect(emit.mock.calls).toEqual([["practice_first_answer", { exam: "toeic", locale: "ja", practice_source: "practice", learner_day: 0 }]]);
   });
 
   it("distinguishes skipped items, first full completion and repeats", () => {

@@ -12,6 +12,7 @@ type PracticeObservation = {
   generation: number;
   available: number;
   locked: number;
+  learnerDay: number;
 };
 
 export function createPracticeTracker(emit = track, takeScoringContext = takeScoringPracticeContext) {
@@ -20,14 +21,14 @@ export function createPracticeTracker(emit = track, takeScoringContext = takeSco
   let lastFinished = -1;
   let scoringContext: ScoringPracticeContext | null = null;
 
-  return ({ state, locale, source, generation, available, locked }: PracticeObservation) => {
+  return ({ state, locale, source, generation, available, locked, learnerDay }: PracticeObservation) => {
     const first = state.results[0];
     if (!first) return;
     const context = { exam: examOfQuestion(first.questionId), locale, practice_source: source };
     if (source === "practice" && !answered) {
       answered = true;
       if (generation === 0) scoringContext = takeScoringContext();
-      emit("practice_first_answer", { ...context, ...scoringContext });
+      emit("practice_first_answer", { ...context, ...scoringContext, learner_day: learnerDay });
     }
     if (state.status !== "finished" || generation === lastFinished) return;
     lastFinished = generation;

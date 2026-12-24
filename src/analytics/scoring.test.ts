@@ -32,7 +32,7 @@ const answer: AnswerResult = {
 };
 const revealed = sessionReducer(sessionReducer(initialSession, { type: "choose", choice: 3 }), { type: "resolved", result: answer });
 const finished = sessionReducer(revealed, { type: "next", total: 1 });
-const observation = { locale: "zh", source: "practice", generation: 0, available: 1, locked: 0 } as const;
+const observation = { locale: "zh", source: "practice", generation: 0, available: 1, locked: 0, learnerDay: 0 } as const;
 
 function setup() {
   const emit = vi.fn();
@@ -77,7 +77,7 @@ describe("scoring funnel", () => {
     expect(emit.mock.calls).toEqual([
       ["scoring_page_viewed", { ...base, ...tagged }],
       ["scoring_practice_clicked", { ...base, ...entry }],
-      ["practice_first_answer", { ...base, practice_source: "practice", ...entry }],
+      ["practice_first_answer", { ...base, practice_source: "practice", ...entry, learner_day: 0 }],
       ["practice_completed", { ...base, practice_source: "practice", ...entry, answered: 1, correct: 0, locked: 0, available: 1, first_full_set: true }],
     ]);
   });
