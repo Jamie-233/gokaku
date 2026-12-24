@@ -119,7 +119,7 @@ gokaku.me 是多语言备考站。当前工作看 `docs/BACKLOG.md`，对外口�
   - 推送到 `main` → 自动部署到生产环境（gokaku.me）
   - 每个 PR → 自动生成预览环境（Preview URL）
 - **GitHub Actions**：
-  - `.github/workflows/ci.yml`：每个 PR 和推送都跑 lint、typecheck、test、内容校验、build，不通过就不能合并（在仓库设置里开启 branch protection）
+  - `.github/workflows/ci.yml`：每个 PR 和推送到 `main` 时跑 lint、typecheck、test、内容校验、build，不通过就不能合并（在仓库设置里开启 branch protection）
   - `.github/workflows/db-migrate.yml`：`supabase/migrations/` 有变更并合并到 `main` 时，自动执行 `supabase db push` 到生产库
   - `.github/workflows/content-import.yml`：`content/` 有变更并合并到 `main` 时，自动执行 `pnpm import:questions` 导入生产库
   - `.github/workflows/audio-generate.yml`：内容导入成功后、每天一次（UTC 18:30）以及手动触发（可填 ID）时执行 `pnpm generate:audio --upload`，只生成缺失或脚本变化的音频
