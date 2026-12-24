@@ -1,15 +1,50 @@
 "use client";
 
-import { ArrowRight, BookOpen, Calendar, Clock, Compass, GraduationCap, Sparkles, Target } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import {
+  ArrowRight,
+  BookOpen,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  Compass,
+  GraduationCap,
+  Play,
+  Sparkles,
+  Target,
+} from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { track } from "@/analytics/client";
 import type { Level } from "@/domain/jlpt";
 import { Link } from "@/i18n/navigation";
+import { buildLocalSyncEntries, buildSyncSignature, syncMarkerKey } from "@/practice/localSync";
+import { mergeGuestMastered, parseMastered, readMastered, subscribeMastered } from "@/practice/mastered";
+import { isValidPlanDate, latestPlanDate } from "@/practice/plan";
+import { dueReviewsForExam } from "@/practice/progress";
+import { readProgress, useProgress } from "@/practice/useLearner";
+import { savePlan, usePlanSync } from "@/practice/usePlanSync";
+import { loadDailyTask, saveDailyTask } from "@/server/dailyTaskActions";
+import { syncLocalProgress } from "@/server/practiceActions";
+import {
+  createDailyTaskRecord,
+  inferWeakSections,
+  mergeDailyTaskRecord,
+  summarizeDailyTask,
+  type DailyTaskQuestion,
+  type DailyTaskRecord,
+} from "@/study/dailyTask";
 import type { StudyStatus } from "@/study/model";
 import { computeDailyStudyPlan, DAILY_MINUTE_OPTIONS, jstTodayIso, type DailyMinutes } from "@/study/plan";
 import { buildSrsQueue } from "@/study/srs";
 import { useStudyProgress } from "@/study/useStudyProgress";
-import { useDiagnosticResult, useStudyPlanSettings, useStudySrs } from "@/study/useStudySrs";
+import {
+  readDailyTaskLocal,
+  useDailyTaskLocal,
+  useDiagnosticResult,
+  useStudyPlanSettings,
+  useStudySrs,
+} from "@/study/useStudySrs";
+import { DailyTaskRunner } from "./DailyTaskRunner";
 
 type StudyPlanViewProps = {
   level: Level;
@@ -18,7 +53,11 @@ type StudyPlanViewProps = {
   initialVocabProgress: Record<string, StudyStatus>;
   initialGrammarProgress: Record<string, StudyStatus>;
   signedIn: boolean;
+  userId: string | null;
+  questionPool: DailyTaskQuestion[];
 };
+
+const subscribeNoop = () => () => {};
 
 export function StudyPlanView({
   level,
@@ -27,18 +66,196 @@ export function StudyPlanView({
   initialVocabProgress,
   initialGrammarProgress,
   signedIn,
+  userId,
+  questionPool,
 }: StudyPlanViewProps) {
   const t = useTranslations("studyLoop");
   const sectionT = useTranslations("sections");
+  const locale = useLocale();
+  const hydrated = useSyncExternalStore(subscribeNoop, () => true, () => false);
   const [settings, updateSettings] = useStudyPlanSettings(level);
   const [vocabProgress] = useStudyProgress("vocab", initialVocabProgress, signedIn);
   const [grammarProgress] = useStudyProgress("grammar", initialGrammarProgress, signedIn);
   const [vocabSrs] = useStudySrs("vocab", signedIn);
   const [grammarSrs] = useStudySrs("grammar", signedIn);
   const [diagnostic] = useDiagnosticResult(level);
+  const [progress] = useProgress();
+  usePlanSync();
 
   const [nowMs] = useState(() => Date.now());
   const todayIso = useMemo(() => jstTodayIso(new Date(nowMs)), [nowMs]);
+  const [storedDailyTask, saveDailyTaskLocal] = useDailyTaskLocal(level, todayIso);
+  const [runnerMode, setRunnerMode] = useState<"idle" | "running" | "complete">("idle");
+
+  const masteredRaw = useSyncExternalStore(
+    subscribeMastered,
+    () => readMastered("jlpt", userId),
+    () => "[]",
+  );
+  const masteredIds = useMemo(() => parseMastered(masteredRaw), [masteredRaw]);
+
+  const questionsById = useMemo(
+    () => new Map(questionPool.map((item) => [item.id, item])),
+    [questionPool],
+  );
+
+  const syncedRef = useRef(false);
+  const viewedRef = useRef(false);
+  const cloudLoadedRef = useRef<string | null>(null);
+
+  const unifiedTargetDate = useMemo(() => {
+    if (progress.plan?.exam === "jlpt" && progress.plan.level === level) {
+      return progress.plan.examDate;
+    }
+    return settings.targetDate;
+  }, [level, progress.plan, settings.targetDate]);
+
+  useEffect(() => {
+    if (!hydrated || !userId || syncedRef.current) return;
+    syncedRef.current = true;
+    mergeGuestMastered("jlpt", userId);
+    const entries = buildLocalSyncEntries(readProgress());
+    if (entries.length === 0) return;
+    const marker = syncMarkerKey(userId);
+    const signature = buildSyncSignature(entries);
+    try {
+      if (window.localStorage.getItem(marker) === signature) return;
+    } catch {
+      return;
+    }
+    void syncLocalProgress(entries)
+      .then((result) => {
+        if (!result.ok) return;
+        try {
+          window.localStorage.setItem(marker, signature);
+        } catch {
+          return;
+        }
+      })
+      .catch(() => undefined);
+  }, [hydrated, userId]);
+
+  const dueReviewIds = useMemo(() => {
+    const due = dueReviewsForExam(progress, "jlpt", nowMs);
+    return due.filter((item) => item.level === level).map((item) => item.questionId);
+  }, [level, nowMs, progress]);
+
+  const weakSections = useMemo(
+    () => inferWeakSections(diagnostic, progress.reviews, level),
+    [diagnostic, level, progress.reviews],
+  );
+
+  const previewTask = useMemo(() => {
+    if (storedDailyTask) return storedDailyTask;
+    if (!hydrated || questionPool.length === 0) return null;
+    return createDailyTaskRecord({
+      level,
+      dateIso: todayIso,
+      dailyMinutes: settings.dailyMinutes,
+      pool: questionPool,
+      dueReviewIds,
+      weakSections,
+      solvedIds: progress.solved,
+      masteredIds,
+    });
+  }, [
+    dueReviewIds,
+    hydrated,
+    level,
+    masteredIds,
+    progress.solved,
+    questionPool,
+    settings.dailyMinutes,
+    storedDailyTask,
+    todayIso,
+    weakSections,
+  ]);
+
+  const persistTask = useCallback(
+    (next: DailyTaskRecord) => {
+      saveDailyTaskLocal(next);
+      if (userId) {
+        void saveDailyTask(next).catch(() => undefined);
+      }
+    },
+    [saveDailyTaskLocal, userId],
+  );
+
+  useEffect(() => {
+    if (!hydrated || !userId) return;
+    const key = `${userId}:${level}:${todayIso}`;
+    if (cloudLoadedRef.current === key) return;
+    cloudLoadedRef.current = key;
+    void loadDailyTask(level, todayIso)
+      .then((result) => {
+        if (!result.ok) return;
+        const local = readDailyTaskLocal(level, todayIso);
+        const merged = mergeDailyTaskRecord(local, result.task);
+        if (!merged) return;
+        saveDailyTaskLocal(merged);
+        if (!result.task || JSON.stringify(merged) !== JSON.stringify(result.task)) {
+          void saveDailyTask(merged).catch(() => undefined);
+        }
+      })
+      .catch(() => undefined);
+  }, [hydrated, level, saveDailyTaskLocal, todayIso, userId]);
+
+  const activeTaskSummary = useMemo(
+    () => (previewTask ? summarizeDailyTask(previewTask, questionsById) : null),
+    [previewTask, questionsById],
+  );
+
+  useEffect(() => {
+    if (!hydrated || viewedRef.current || !previewTask || !activeTaskSummary) return;
+    viewedRef.current = true;
+    track("daily_task_viewed", {
+      exam: "jlpt",
+      level,
+      locale,
+      task_date: todayIso,
+      question_count: activeTaskSummary.total,
+      weak_count: activeTaskSummary.bucketCounts.weak,
+      due_count: activeTaskSummary.bucketCounts.due,
+      supplement_count: activeTaskSummary.bucketCounts.supplement,
+      is_completed: activeTaskSummary.isCompleted,
+    });
+  }, [activeTaskSummary, hydrated, level, locale, previewTask, todayIso]);
+
+  const handleTargetDateChange = (nextDate: string) => {
+    if (!nextDate) return;
+    updateSettings({ targetDate: nextDate });
+    if (isValidPlanDate(nextDate, nowMs)) {
+      savePlan({ exam: "jlpt", level, examDate: nextDate, createdAt: Date.now() });
+    }
+  };
+
+  const handleDailyMinutesChange = (minutes: DailyMinutes) => {
+    updateSettings({ dailyMinutes: minutes });
+  };
+
+  const startOrResumeDailyTask = () => {
+    if (!previewTask) return;
+    const isCompleted = summarizeDailyTask(previewTask, questionsById).isCompleted;
+    if (isCompleted) {
+      setRunnerMode("complete");
+      return;
+    }
+    const resumed = Boolean(storedDailyTask && (storedDailyTask.startedAt !== null || Object.keys(storedDailyTask.outcomes).length > 0));
+    const lockedRecord: DailyTaskRecord = storedDailyTask
+      ? { ...storedDailyTask, startedAt: storedDailyTask.startedAt ?? Date.now() }
+      : { ...previewTask, startedAt: Date.now() };
+    persistTask(lockedRecord);
+    track("daily_task_started", {
+      exam: "jlpt",
+      level,
+      locale,
+      task_date: lockedRecord.dateIso,
+      question_count: lockedRecord.questionIds.length,
+      daily_minutes: lockedRecord.dailyMinutes,
+      resumed,
+    });
+    setRunnerMode("running");
+  };
 
   const vocabEntries = useMemo(() => vocabIds.map((id) => ({ id })), [vocabIds]);
   const grammarEntries = useMemo(() => grammarIds.map((id) => ({ id })), [grammarIds]);
@@ -58,7 +275,7 @@ export function StudyPlanView({
   const plan = useMemo(
     () =>
       computeDailyStudyPlan({
-        targetDate: settings.targetDate,
+        targetDate: unifiedTargetDate,
         dailyMinutes: settings.dailyMinutes,
         todayIso,
         vocabTotal: vocabIds.length,
@@ -69,7 +286,7 @@ export function StudyPlanView({
         grammarDue,
       }),
     [
-      settings.targetDate,
+      unifiedTargetDate,
       settings.dailyMinutes,
       todayIso,
       vocabIds.length,
@@ -87,9 +304,132 @@ export function StudyPlanView({
   const weakestSection = diagnostic?.weakestSection ?? null;
   const focusSection = weakestSection ?? "VOC";
   const focusSectionName = sectionT(`${focusSection}.name`);
+  const minutesChangeTomorrow = Boolean(storedDailyTask && storedDailyTask.dailyMinutes !== settings.dailyMinutes);
+
+  if (runnerMode !== "idle" && (storedDailyTask ?? previewTask)) {
+    const activeRecord = storedDailyTask ?? previewTask!;
+    return (
+      <DailyTaskRunner
+        key={`${activeRecord.dateIso}:${runnerMode}`}
+        level={level}
+        record={activeRecord}
+        questionsById={questionsById}
+        userId={userId}
+        initialView={runnerMode}
+        onSaveRecord={persistTask}
+        onExit={() => setRunnerMode("idle")}
+      />
+    );
+  }
 
   return (
     <div className="flex flex-col gap-5">
+      <section className="card flex flex-col gap-4 border-brand-500/35 p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand-500 text-white">
+              {activeTaskSummary?.isCompleted ? (
+                <CheckCircle2 className="size-6" aria-hidden />
+              ) : (
+                <Play className="size-5" aria-hidden />
+              )}
+            </span>
+            <div>
+              <p className="text-xs font-extrabold text-brand-500">
+                {t("dailyTaskDateBadge", { date: todayIso })}
+              </p>
+              <h2 className="mt-0.5 text-lg font-extrabold tracking-tight">
+                {activeTaskSummary?.isCompleted
+                  ? t("dailyCardDoneTitle", { level: levelUpper })
+                  : t("dailyCardTitle", { level: levelUpper })}
+              </h2>
+              <p className="mt-1 text-xs font-semibold text-[var(--text-secondary)]">
+                {t("dailyCardSubtitle")}
+              </p>
+            </div>
+          </div>
+          {activeTaskSummary && (
+            <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-1 text-xs font-bold tabular-nums text-[var(--text-secondary)]">
+              <Clock className="size-3.5" aria-hidden />
+              {t("dailyEstimateBadge", {
+                count: activeTaskSummary.total,
+                minutes: activeTaskSummary.estimatedMinutes,
+              })}
+            </span>
+          )}
+        </div>
+
+        {activeTaskSummary && activeTaskSummary.total > 0 ? (
+          <>
+            <div className="flex flex-wrap gap-2 text-xs font-bold">
+              <span className="rounded-full bg-brand-500/15 px-3 py-1 text-brand-500">
+                {t("dailyBucketWeakCount", { count: activeTaskSummary.bucketCounts.weak })}
+              </span>
+              <span className="rounded-full bg-amber-500/15 px-3 py-1 text-amber-700 dark:text-amber-300">
+                {t("dailyBucketDueCount", { count: activeTaskSummary.bucketCounts.due })}
+              </span>
+              <span className="rounded-full bg-[var(--surface-subtle)] px-3 py-1 text-[var(--text-secondary)]">
+                {t("dailyBucketSupplementCount", { count: activeTaskSummary.bucketCounts.supplement })}
+              </span>
+            </div>
+
+            {(activeTaskSummary.answered > 0 || activeTaskSummary.isCompleted) && (
+              <div className="flex flex-col gap-1.5">
+                <div className="flex items-center justify-between text-xs font-bold">
+                  <span className="text-[var(--text-secondary)]">
+                    {activeTaskSummary.isCompleted
+                      ? t("dailyProgressDone", {
+                          correct: activeTaskSummary.correct,
+                          total: activeTaskSummary.total,
+                          accuracy: activeTaskSummary.accuracy,
+                        })
+                      : t("dailyProgressInFlight", {
+                          done: activeTaskSummary.answered,
+                          total: activeTaskSummary.total,
+                        })}
+                  </span>
+                  <span className="tabular-nums text-[var(--text-muted)]">
+                    {Math.round((activeTaskSummary.answered / activeTaskSummary.total) * 100)}%
+                  </span>
+                </div>
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--surface-subtle)]">
+                  <div
+                    className={`h-full rounded-full ${activeTaskSummary.isCompleted ? "bg-success-500" : "bg-brand-500"}`}
+                    style={{ width: `${Math.round((activeTaskSummary.answered / activeTaskSummary.total) * 100)}%` }}
+                  />
+                </div>
+              </div>
+            )}
+
+            {minutesChangeTomorrow && (
+              <p className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3.5 py-2 text-xs font-semibold text-[var(--text-secondary)]">
+                {t("dailyMinutesNextDayNote", { minutes: settings.dailyMinutes })}
+              </p>
+            )}
+
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={startOrResumeDailyTask}
+                className="pressable pop inline-flex h-11 items-center gap-2 rounded-xl bg-brand-500 px-5 text-sm font-extrabold text-white"
+              >
+                {activeTaskSummary.isCompleted
+                  ? t("dailyViewCompleteCta")
+                  : activeTaskSummary.answered > 0
+                    ? t("dailyResumeCta")
+                    : t("dailyStartCta")}
+                <ArrowRight className="size-4" aria-hidden />
+              </button>
+              <span className="text-xs font-semibold text-[var(--text-muted)]">{t("dailyFixedTodayNote")}</span>
+            </div>
+          </>
+        ) : (
+          <p className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-4 py-3 text-xs font-semibold text-[var(--text-secondary)]">
+            {t("dailyEmptyPool")}
+          </p>
+        )}
+      </section>
+
       <section className="card flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-500/15 text-brand-500">
@@ -126,7 +466,7 @@ export function StudyPlanView({
             </span>
             <div>
               <h2 className="text-base font-extrabold">{t("planSettingsTitle")}</h2>
-              <p className="text-xs text-[var(--text-secondary)]">{t("planJstNote")}</p>
+              <p className="text-xs text-[var(--text-secondary)]">{t("planJstSyncedNote")}</p>
             </div>
           </div>
           <span className="rounded-full border border-brand-500/30 bg-brand-500/15 px-3 py-1 text-xs font-extrabold tabular-nums text-brand-500">
@@ -143,10 +483,9 @@ export function StudyPlanView({
             <input
               type="date"
               min={todayIso}
-              value={settings.targetDate}
-              onChange={(event) => {
-                if (event.target.value) updateSettings({ targetDate: event.target.value });
-              }}
+              max={latestPlanDate(nowMs)}
+              value={unifiedTargetDate}
+              onChange={(event) => handleTargetDateChange(event.target.value)}
               className="h-11 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3.5 text-sm font-bold text-[var(--text-primary)] outline-none focus:border-brand-500"
             />
           </label>
@@ -161,7 +500,7 @@ export function StudyPlanView({
                 <button
                   key={minutes}
                   type="button"
-                  onClick={() => updateSettings({ dailyMinutes: minutes })}
+                  onClick={() => handleDailyMinutesChange(minutes)}
                   className={`pressable h-11 rounded-xl border text-xs font-extrabold tabular-nums ${
                     settings.dailyMinutes === minutes
                       ? "border-brand-500 bg-brand-500 text-white"

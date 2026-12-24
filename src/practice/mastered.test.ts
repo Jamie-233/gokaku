@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { highlightEvidence, masteredKey, parseMastered, withoutMastered } from "./mastered";
+import { describe, expect, it, vi } from "vitest";
+import { highlightEvidence, masteredKey, mergeGuestMastered, parseMastered, withoutMastered } from "./mastered";
 
 describe("mastered questions", () => {
   it("keeps guests, accounts and exams apart", () => {
@@ -15,6 +15,31 @@ describe("mastered questions", () => {
     const set = [{ id: "a" }, { id: "b" }, { id: "c" }];
     expect(withoutMastered(set, ["b"]).map((item) => item.id)).toEqual(["a", "c"]);
     expect(withoutMastered(set, [])).toEqual(set);
+  });
+
+  it("merges guest mastered questions into a signed-in user's list", () => {
+    const store = new Map<string, string>([
+      [masteredKey("jlpt", null), JSON.stringify(["N2-VOC-0001", "N2-GRA-0001"])],
+      [masteredKey("jlpt", "user-1"), JSON.stringify(["N2-GRA-0001", "N2-REA-0001"])],
+    ]);
+    const fakeWindow = {
+      localStorage: {
+        getItem: (key: string) => store.get(key) ?? null,
+        setItem: (key: string, value: string) => store.set(key, value),
+      },
+      dispatchEvent: () => true,
+    };
+    vi.stubGlobal("window", fakeWindow);
+    try {
+      expect(mergeGuestMastered("jlpt", "user-1")).toEqual(["N2-GRA-0001", "N2-REA-0001", "N2-VOC-0001"]);
+      expect(JSON.parse(store.get(masteredKey("jlpt", "user-1")) ?? "[]")).toEqual([
+        "N2-GRA-0001",
+        "N2-REA-0001",
+        "N2-VOC-0001",
+      ]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
 

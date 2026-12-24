@@ -3,17 +3,16 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { StudyPlanView } from "@/components/study/StudyPlanView";
-import { LEVELS, parseLevel } from "@/domain/jlpt";
+import { parseLevel, SECTIONS } from "@/domain/jlpt";
 import { resolveLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
 import { JsonLd } from "@/seo/JsonLd";
 import { pageMetadata } from "@/seo/metadata";
 import { absoluteUrl } from "@/seo/site";
+import { getSignedInUser } from "@/server/access";
+import { loadPracticeSet } from "@/server/practiceContent";
 import { loadGrammarDeck, loadVocabDeck } from "@/server/studyContent";
-
-export function generateStaticParams() {
-  return LEVELS.map((level) => ({ level }));
-}
+import type { DailyTaskQuestion } from "@/study/dailyTask";
 
 export async function generateMetadata({
   params,
@@ -38,14 +37,39 @@ export default async function LevelStudyPlanPage({
   const level = parseLevel((await params).level);
   if (!level) notFound();
 
-  const [t, levelT, navT, jlptT, vocabDeck, grammarDeck] = await Promise.all([
+  const [t, levelT, navT, jlptT, user, vocabDeck, grammarDeck, sets] = await Promise.all([
     getTranslations({ locale, namespace: "studyLoop" }),
     getTranslations({ locale, namespace: "level" }),
     getTranslations({ locale, namespace: "nav" }),
     getTranslations({ locale, namespace: "jlpt" }),
+    getSignedInUser(),
     loadVocabDeck(level),
     loadGrammarDeck(level),
+    Promise.all(
+      SECTIONS.map(
+        async (section) => [section, await loadPracticeSet({ exam: "jlpt", level, section, questionTypes: null })] as const,
+      ),
+    ),
   ]);
+
+  const questionPool: DailyTaskQuestion[] = [];
+  for (const [section, set] of sets) {
+    for (const question of set.questions) {
+      if (question.level !== level) continue;
+      questionPool.push({
+        id: question.id,
+        level,
+        section,
+        questionType: question.questionType,
+        stem: question.stem,
+        choices: question.choices,
+        passage: question.passage?.body ?? null,
+        readingAudioId: section === "REA" ? (question.passage?.id ?? null) : null,
+        audioId: question.audioId,
+      });
+    }
+  }
+
   const name = level.toUpperCase();
 
   return (
@@ -84,6 +108,8 @@ export default async function LevelStudyPlanPage({
         initialVocabProgress={vocabDeck.progress}
         initialGrammarProgress={grammarDeck.progress}
         signedIn={vocabDeck.signedIn}
+        userId={user?.id ?? null}
+        questionPool={questionPool}
       />
     </div>
   );
