@@ -84,8 +84,9 @@ export type DiagnosticExperience = "first" | "retake" | "review";
 
 export type DiagnosticPretest = {
   experience: DiagnosticExperience | null;
-  pastScoreNote: string;
 };
+
+const DIAGNOSTIC_EXPERIENCES: readonly DiagnosticExperience[] = ["first", "retake", "review"];
 
 export function diagnosticVersion(level: Level): string {
   return level === "n2" ? DIAGNOSTIC_VERSION_N2 : DIAGNOSTIC_VERSION_STANDARD;
@@ -233,6 +234,14 @@ export function sampleConfidenceOf(total: number): SampleConfidence {
   return total >= DIAGNOSTIC_STANDARD_MIN_SAMPLES ? "standard" : "preliminary";
 }
 
+function weakestOf(sections: readonly DiagnosticSectionSummary[]): Section[] {
+  const imperfect = sections.filter((summary) => summary.accuracy < 100);
+  const standard = imperfect.filter((summary) => summary.sampleConfidence === "standard");
+  const ranked = standard.length > 0 ? standard : imperfect;
+  const minAccuracy = Math.min(...ranked.map((summary) => summary.accuracy));
+  return ranked.filter((summary) => summary.accuracy === minAccuracy).map((summary) => summary.section);
+}
+
 export function evaluateDiagnostic(
   level: Level,
   questions: readonly (Pick<DiagnosticQuestion, "id" | "section"> & { questionType?: string })[],
@@ -283,12 +292,7 @@ export function evaluateDiagnostic(
   const correct = questions.filter((q) => outcomes[q.id] === true).length;
   const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
 
-  const imperfect = sections.filter((summary) => summary.accuracy < 100);
-  let weakestSections: Section[] = [];
-  if (imperfect.length > 0) {
-    const minAccuracy = Math.min(...imperfect.map((summary) => summary.accuracy));
-    weakestSections = imperfect.filter((summary) => summary.accuracy === minAccuracy).map((summary) => summary.section);
-  }
+  const weakestSections = weakestOf(sections);
 
   const missedTypes = [...byType.values()]
     .filter((entry) => entry.missed > 0)
@@ -324,21 +328,7 @@ export function normalizeDiagnosticResult(raw: unknown): DiagnosticResult | null
       sampleConfidence: item.sampleConfidence ?? sampleConfidenceOf(typeof item.total === "number" ? item.total : 0),
     }));
 
-  const imperfect = sections.filter((item) => item.accuracy < 100);
-  const derivedWeakest =
-    imperfect.length > 0
-      ? imperfect
-          .filter((item) => item.accuracy === Math.min(...imperfect.map((entry) => entry.accuracy)))
-          .map((item) => item.section)
-      : [];
-
-  const weakestSections = Array.isArray(candidate.weakestSections) ? candidate.weakestSections : derivedWeakest;
-  const weakestSection =
-    candidate.weakestSection === null
-      ? null
-      : weakestSections.length > 0
-        ? weakestSections[0]
-        : null;
+  const weakestSections = weakestOf(sections);
 
   return {
     version: typeof candidate.version === "string" ? candidate.version : diagnosticVersion(candidate.level),
@@ -349,8 +339,13 @@ export function normalizeDiagnosticResult(raw: unknown): DiagnosticResult | null
     total: typeof candidate.total === "number" ? candidate.total : 0,
     accuracy: typeof candidate.accuracy === "number" ? candidate.accuracy : 0,
     sections,
-    weakestSection,
+    weakestSection: weakestSections[0] ?? null,
     weakestSections,
     missedTypes: Array.isArray(candidate.missedTypes) ? candidate.missedTypes : [],
   };
+}
+
+export function normalizeDiagnosticPretest(raw: unknown): DiagnosticPretest {
+  const saved = typeof raw === "object" && raw !== null ? (raw as { experience?: unknown }).experience : null;
+  return { experience: DIAGNOSTIC_EXPERIENCES.find((item) => item === saved) ?? null };
 }

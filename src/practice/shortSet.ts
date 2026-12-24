@@ -40,9 +40,9 @@ export function shortSetQuery(target: ToeicTarget | null = null, round = 0): str
 export type NextStep =
   | { kind: "review"; count: number }
   | { kind: "diagnostic"; href: string }
-  | { kind: "set"; reason: "target" | "focus" | "weak" | "start"; section: "VOC" | "GRA" | "REA" | "LIS"; part: ToeicPartNumber | null; target: ToeicTarget | null; href: string };
+  | { kind: "set"; reason: "target" | "focus" | "diagnosed" | "weak" | "start"; section: "VOC" | "GRA" | "REA" | "LIS"; part: ToeicPartNumber | null; target: ToeicTarget | null; href: string };
 
-type Situation = { goal: GoalState; due: number; weak: LocalWeakSpot | null; round?: number };
+type Situation = { goal: GoalState; due: number; weak: LocalWeakSpot | null; diagnosed?: string | null; round?: number };
 
 function chosen(goal: GoalState) {
   return goal && goal !== "skip" ? goal : null;
@@ -69,7 +69,7 @@ export function nextToeicStep({ goal, due, weak, round = 0 }: Situation, counts:
   };
 }
 
-export function nextJlptStep(levelInput: string, { goal, due, weak, round = 0 }: Situation, practiced: boolean, sections: readonly string[]): NextStep | null {
+export function nextJlptStep(levelInput: string, { goal, due, weak, diagnosed = null, round = 0 }: Situation, practiced: boolean, sections: readonly string[]): NextStep | null {
   const level = parseLevel(levelInput);
   if (!level) return null;
   if (due > 0) return { kind: "review", count: due };
@@ -77,12 +77,12 @@ export function nextJlptStep(levelInput: string, { goal, due, weak, round = 0 }:
   const own = chosen(goal);
   const focus = own?.focus && (!own.target || own.target === level) ? own.focus.toUpperCase() : null;
   const weakSection = weak && weak.level === level && weak.misses >= WEAK_SECTION_MISSES ? weak.section : null;
-  const wanted = [focus, weakSection].find((section) => section && sections.includes(section));
+  const wanted = [focus, diagnosed, weakSection].find((section) => section && sections.includes(section));
   if (!wanted && !practiced) return { kind: "diagnostic", href: `/jlpt/${level}/diagnostic` };
   const section = (wanted ?? sections[0]) as "VOC" | "GRA" | "REA" | "LIS";
   return {
     kind: "set",
-    reason: section === focus ? "focus" : section === weakSection ? "weak" : "start",
+    reason: section === focus ? "focus" : section === diagnosed ? "diagnosed" : section === weakSection ? "weak" : "start",
     section,
     part: null,
     target: null,

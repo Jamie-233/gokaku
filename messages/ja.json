@@ -1806,6 +1806,7 @@
     "diagnosticTitle": "まず今の実力を確認",
     "diagnosticReason": "どの分野が弱いかがわかります。",
     "focusReason": "重点分野に合わせました。",
+    "diagnosedReason": "診断の結果をもとにしたおすすめです。",
     "weakReason": "最近、間違いが多い分野です。",
     "startReason": "短い問題から始められます。",
     "targetReason": "目標{target}に合う難しさの問題を選びます。",

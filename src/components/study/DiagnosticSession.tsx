@@ -13,15 +13,17 @@ import {
   XCircle,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { track } from "@/analytics/client";
 import { Markup } from "@/components/Markup";
 import { AudioPlayer } from "@/components/practice/AudioPlayer";
 import { parseQuestionType } from "@/content/questionTypes";
 import type { Level, Section } from "@/domain/jlpt";
 import { Link } from "@/i18n/navigation";
+import { freshestRound } from "@/practice/dailySet";
 import { buildLocalSyncEntries, buildSyncSignature, syncMarkerKey } from "@/practice/localSync";
 import { highlightEvidence } from "@/practice/mastered";
+import { SHORT_SET_SIZE, shortSetQuery } from "@/practice/shortSet";
 import { readProgress, useProgress } from "@/practice/useLearner";
 import { checkAnswer, syncLocalProgress } from "@/server/practiceActions";
 import type { GradedAnswer } from "@/server/practiceContent";
@@ -35,6 +37,8 @@ import {
   type DiagnosticResult,
   type SectionRating,
 } from "@/study/diagnostic";
+import { useArrivedFrom } from "@/study/useArrivedFrom";
+import { useSessionTop } from "@/study/useSessionTop";
 import {
   clearDiagnosticDraft,
   readRecentDiagnosticIds,
@@ -42,6 +46,7 @@ import {
   useDiagnosticDraft,
   useDiagnosticPretest,
   useDiagnosticResult,
+  useHasStudyPlan,
   writeDiagnosticDraft,
 } from "@/study/useStudySrs";
 
@@ -49,8 +54,10 @@ type DiagnosticSessionProps = {
   level: Level;
   pool: Partial<Record<Section, DiagnosticQuestion[]>>;
   initialQuestions: DiagnosticQuestion[];
+  practiceRounds: Partial<Record<Section, string[][]>>;
   userId: string | null;
   showLandingDetails?: boolean;
+  faq?: ReactNode;
 };
 
 const SAMPLE_REPORT_ROWS: readonly { section: Section; correct: number; total: number; rating: SectionRating; preliminary: boolean }[] = [
@@ -82,15 +89,22 @@ export function DiagnosticSession({
   level,
   pool,
   initialQuestions,
+  practiceRounds,
   userId,
   showLandingDetails = false,
+  faq = null,
 }: DiagnosticSessionProps) {
   const locale = useLocale();
   const t = useTranslations("studyLoop");
   const sectionT = useTranslations("sections");
   const practiceT = useTranslations("practice");
   const [savedResult, saveResult] = useDiagnosticResult(level);
-  const [, recordProgress] = useProgress();
+  const [progress, recordProgress] = useProgress();
+  const planHref = `/jlpt/${level}/plan`;
+  const arrivedFromPlan = useArrivedFrom(planHref);
+  const hasStudyPlan = useHasStudyPlan(level);
+  const showPlanLink =
+    arrivedFromPlan || hasStudyPlan || (progress.plan?.exam === "jlpt" && progress.plan.level === level);
 
   const version = diagnosticVersion(level);
   const levelUpper = level.toUpperCase();
@@ -126,6 +140,7 @@ export function DiagnosticSession({
   const syncingRef = useRef(false);
 
   const current = questions[index];
+  const sessionTopRef = useSessionTop(`${stage}:${index}`);
 
   const syncSignedInProgress = useCallback(() => {
     if (!userId || syncingRef.current) return;
@@ -403,6 +418,63 @@ export function DiagnosticSession({
             </div>
           </div>
 
+          {savedDraft && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-500/40 bg-brand-500/10 px-4 py-3 text-xs font-bold">
+              <span className="text-[var(--text-primary)]">
+                {t("diagDraftFound", { done: draftAnswered, total: savedDraft.questionIds.length })}
+              </span>
+              <button
+                type="button"
+                onClick={resumeDiagnostic}
+                className="pressable rounded-lg bg-brand-500 px-3 py-1.5 text-xs font-extrabold text-white"
+              >
+                {t("diagResumeCta")}
+              </button>
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => startDiagnostic(false)}
+              className="pressable pop inline-flex h-12 items-center gap-2 rounded-xl bg-brand-500 px-6 text-sm font-extrabold text-white"
+            >
+              <Sparkles className="size-4" aria-hidden />
+              {level === "n2" ? t("diagN2StartCta") : t("diagStartCta")}
+            </button>
+            {showPlanLink && (
+              <Link
+                href={planHref}
+                className="pressable inline-flex h-12 items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-4 text-sm font-bold text-[var(--text-secondary)]"
+              >
+                {t("studyPlanLink")}
+              </Link>
+            )}
+          </div>
+
+          {savedResult && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-4 py-3 text-xs font-bold">
+              <span className="text-[var(--text-primary)]">
+                {savedResult.weakestSection
+                  ? t("diagLastSummary", {
+                      accuracy: savedResult.accuracy,
+                      section: savedResult.weakestSections.map(sectionLabel).join(" / "),
+                    })
+                  : t("diagLastSummaryPerfect", { accuracy: savedResult.accuracy })}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveResult(savedResult);
+                  setStage("report");
+                }}
+                className="text-brand-500 underline underline-offset-2"
+              >
+                {t("diagViewLast")}
+              </button>
+            </div>
+          )}
+
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             {distinctSections.map((section) => {
               const count = initialQuestions.filter((q) => q.section === section).length;
@@ -446,76 +518,8 @@ export function DiagnosticSession({
                   );
                 })}
               </div>
-              {pretest.experience === "retake" && (
-                <label className="flex flex-col gap-1">
-                  <span className="text-xs font-semibold text-[var(--text-secondary)]">{t("diagPretestScoreLabel")}</span>
-                  <input
-                    type="text"
-                    maxLength={60}
-                    value={pretest.pastScoreNote}
-                    placeholder={t("diagPretestScorePlaceholder")}
-                    onChange={(event) => updatePretest({ pastScoreNote: event.target.value })}
-                    className="h-10 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 text-sm text-[var(--text-primary)] outline-none focus:border-brand-500"
-                  />
-                </label>
-              )}
             </div>
           )}
-
-          {savedDraft && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-500/40 bg-brand-500/10 px-4 py-3 text-xs font-bold">
-              <span className="text-[var(--text-primary)]">
-                {t("diagDraftFound", { done: draftAnswered, total: savedDraft.questionIds.length })}
-              </span>
-              <button
-                type="button"
-                onClick={resumeDiagnostic}
-                className="pressable rounded-lg bg-brand-500 px-3 py-1.5 text-xs font-extrabold text-white"
-              >
-                {t("diagResumeCta")}
-              </button>
-            </div>
-          )}
-
-          {savedResult && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-4 py-3 text-xs font-bold">
-              <span className="text-[var(--text-primary)]">
-                {savedResult.weakestSection
-                  ? t("diagLastSummary", {
-                      accuracy: savedResult.accuracy,
-                      section: savedResult.weakestSections.map(sectionLabel).join(" / "),
-                    })
-                  : t("diagLastSummaryPerfect", { accuracy: savedResult.accuracy })}
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveResult(savedResult);
-                  setStage("report");
-                }}
-                className="text-brand-500 underline underline-offset-2"
-              >
-                {t("diagViewLast")}
-              </button>
-            </div>
-          )}
-
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={() => startDiagnostic(false)}
-              className="pressable pop inline-flex h-12 items-center gap-2 rounded-xl bg-brand-500 px-6 text-sm font-extrabold text-white"
-            >
-              <Sparkles className="size-4" aria-hidden />
-              {level === "n2" ? t("diagN2StartCta") : t("diagStartCta")}
-            </button>
-            <Link
-              href={`/jlpt/${level}/plan`}
-              className="pressable inline-flex h-12 items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-4 text-sm font-bold text-[var(--text-secondary)]"
-            >
-              {t("studyPlanLink")}
-            </Link>
-          </div>
         </section>
 
         {showLandingDetails && (
@@ -564,6 +568,7 @@ export function DiagnosticSession({
             </div>
           </section>
         )}
+        {faq}
       </div>
     );
   }
@@ -572,16 +577,34 @@ export function DiagnosticSession({
     const primaryWeak = activeResult.weakestSection;
     const weakestNames = activeResult.weakestSections.map(sectionLabel).join(" / ");
     const missedCount = activeResult.total - activeResult.correct;
+    const weakestIsPreliminary = activeResult.sections.some(
+      (item) => item.section === primaryWeak && item.sampleConfidence === "preliminary",
+    );
+    const answeredIds = readRecentDiagnosticIds(level).slice(0, activeResult.total);
+    const practiceSetFor = (section: Section) => {
+      const rounds = practiceRounds[section] ?? [];
+      const round = freshestRound(rounds, answeredIds);
+      return {
+        count: rounds[round]?.length ?? SHORT_SET_SIZE,
+        href: `/jlpt/${level}/practice/${section.toLowerCase()}${shortSetQuery(null, round)}`,
+      };
+    };
+    const weakestSet = primaryWeak ? practiceSetFor(primaryWeak) : null;
 
     return (
       <div className="flex flex-col gap-5">
-        <section className="card flex flex-col gap-4 p-6">
+        <section
+          ref={sessionTopRef}
+          tabIndex={-1}
+          aria-labelledby="diagnostic-report-title"
+          className="card flex scroll-mt-20 flex-col gap-4 p-6 outline-none"
+        >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-xs font-extrabold uppercase tracking-wider text-brand-500">
                 {t("diagReportEyebrow", { level: levelUpper })}
               </p>
-              <h2 className="mt-1 text-2xl font-extrabold tracking-tight">
+              <h2 id="diagnostic-report-title" className="mt-1 text-2xl font-extrabold tracking-tight">
                 {t("diagReportHeadline", {
                   correct: activeResult.correct,
                   total: activeResult.total,
@@ -603,13 +626,19 @@ export function DiagnosticSession({
             }`}
           >
             <p className={`text-xs font-extrabold uppercase tracking-wider ${primaryWeak ? "text-brand-500" : "text-success-600 dark:text-success-500"}`}>
-              {primaryWeak ? t("diagWeakestLabel") : t("diagPerfectLabel")}
+              {primaryWeak
+                ? weakestIsPreliminary
+                  ? t("diagPreliminaryBadge")
+                  : t("diagWeakestLabel")
+                : t("diagPerfectLabel")}
             </p>
             <p className="mt-1 text-base font-extrabold text-[var(--text-primary)]">
               {primaryWeak
-                ? activeResult.weakestSections.length > 1
-                  ? t("diagWeakestTiedAdvice", { sections: weakestNames })
-                  : t("diagWeakestAdvice", { section: weakestNames })
+                ? weakestIsPreliminary
+                  ? t("diagWeakestPreliminaryAdvice", { sections: weakestNames })
+                  : activeResult.weakestSections.length > 1
+                    ? t("diagWeakestTiedAdvice", { sections: weakestNames })
+                    : t("diagWeakestAdvice", { section: weakestNames })
                 : t("diagPerfectAdvice")}
             </p>
             <p className="mt-1 text-xs text-[var(--text-secondary)]">{t("diagSampleDisclaimer")}</p>
@@ -657,7 +686,7 @@ export function DiagnosticSession({
                       {sectionLabel(item.section)} · {questionTypeLabel(item.questionType)}
                     </span>
                     <Link
-                      href={`/jlpt/${level}/practice/${item.section.toLowerCase()}`}
+                      href={practiceSetFor(item.section).href}
                       className="shrink-0 font-bold tabular-nums text-brand-500 hover:underline"
                     >
                       {t("diagMissedTypeCount", { missed: item.missed, total: item.total })}
@@ -679,13 +708,13 @@ export function DiagnosticSession({
           )}
 
           <div className="mt-2 flex flex-wrap gap-3">
-            {primaryWeak ? (
+            {primaryWeak && weakestSet ? (
               <Link
-                href={`/jlpt/${level}/practice/${primaryWeak.toLowerCase()}`}
+                href={weakestSet.href}
                 className="pressable pop inline-flex h-12 items-center gap-2 rounded-xl bg-brand-500 px-5 text-sm font-extrabold text-white"
               >
                 <Target className="size-4" aria-hidden />
-                {t("diagPracticeWeakestCta", { section: sectionLabel(primaryWeak) })}
+                {t("diagPracticeWeakestCta", { section: sectionLabel(primaryWeak), count: weakestSet.count })}
                 <ArrowRight className="size-4" aria-hidden />
               </Link>
             ) : (
@@ -699,7 +728,7 @@ export function DiagnosticSession({
               </Link>
             )}
             <Link
-              href={`/jlpt/${level}/plan`}
+              href={planHref}
               className="pressable inline-flex h-12 items-center gap-2 rounded-xl border border-brand-500/40 bg-brand-500/10 px-5 text-sm font-extrabold text-brand-500"
             >
               {t("diagOpenPlanCta")}
@@ -714,6 +743,7 @@ export function DiagnosticSession({
             </button>
           </div>
         </section>
+        {faq}
       </div>
     );
   }
@@ -725,9 +755,14 @@ export function DiagnosticSession({
   const optionNotes = graded?.optionNotes ?? null;
 
   return (
-    <div className="flex flex-col gap-4">
+    <section
+      ref={sessionTopRef}
+      tabIndex={-1}
+      aria-labelledby="diagnostic-question-label"
+      className="flex scroll-mt-20 flex-col gap-4 outline-none"
+    >
       <div className="flex items-center justify-between gap-2 text-xs font-bold text-[var(--text-secondary)]">
-        <div className="flex items-center gap-2">
+        <div id="diagnostic-question-label" className="flex items-center gap-2">
           <span className="rounded-full bg-brand-500/15 px-2.5 py-0.5 text-[11px] font-extrabold text-brand-500">
             {sectionLabel(current.section)}
           </span>
@@ -863,6 +898,6 @@ export function DiagnosticSession({
           </div>
         )}
       </div>
-    </div>
+    </section>
   );
 }

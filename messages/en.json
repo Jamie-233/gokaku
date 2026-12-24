@@ -1806,6 +1806,7 @@
     "diagnosticTitle": "Check your current level first",
     "diagnosticReason": "You'll see which section is weakest.",
     "focusReason": "This is the area you chose to work on.",
+    "diagnosedReason": "Your diagnostic suggests starting here.",
     "weakReason": "You've been missing more of these lately.",
     "startReason": "Short questions to get you started.",
     "targetReason": "Picked to match a target of {target}.",

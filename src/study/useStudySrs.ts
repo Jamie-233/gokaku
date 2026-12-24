@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useSyncExternalStore } from "react";
-import type { Level } from "@/domain/jlpt";
+import type { Level, Section } from "@/domain/jlpt";
 import { loadStudySrsCards, saveStudySrsCard, syncLocalStudySrs } from "@/server/studyActions";
 import {
   mergeDailyTaskRecord,
@@ -9,6 +9,7 @@ import {
   type DailyTaskRecord,
 } from "./dailyTask";
 import {
+  normalizeDiagnosticPretest,
   normalizeDiagnosticResult,
   type DiagnosticDraft,
   type DiagnosticPretest,
@@ -142,6 +143,14 @@ export function useStudySrs(
   return [srs, review];
 }
 
+function readStoredText(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
 function planKey(level: Level): string {
   return `${PLAN_STORAGE_PREFIX}${level}`;
 }
@@ -149,7 +158,7 @@ function planKey(level: Level): string {
 function readPlanLocal(level: Level): StudyPlanSettings | null {
   if (typeof window === "undefined") return null;
   const key = planKey(level);
-  const raw = window.localStorage.getItem(key);
+  const raw = readStoredText(key);
   const existing = planCache.get(key);
   if (!existing || existing.raw !== raw) {
     let parsed: StudyPlanSettings | null = null;
@@ -200,6 +209,14 @@ export function useStudyUrlMode(): string | null {
   );
 }
 
+export function useHasStudyPlan(level: Level): boolean {
+  return useSyncExternalStore(
+    subscribePlan,
+    () => readPlanLocal(level) !== null,
+    () => false,
+  );
+}
+
 export function useStudyPlanSettings(
   level: Level,
 ): [StudyPlanSettings, (patch: Partial<StudyPlanSettings>) => void] {
@@ -228,7 +245,7 @@ function diagnosticKey(level: Level): string {
 function readDiagnosticLocal(level: Level): DiagnosticResult | null {
   if (typeof window === "undefined") return null;
   const key = diagnosticKey(level);
-  const raw = window.localStorage.getItem(key);
+  const raw = readStoredText(key);
   const existing = diagnosticCache.get(key);
   if (!existing || existing.raw !== raw) {
     let parsed: DiagnosticResult | null = null;
@@ -249,7 +266,7 @@ const DIAGNOSTIC_PRETEST_PREFIX = "gokaku:study:diagnostic:pretest:";
 const DIAGNOSTIC_DRAFT_CHANGE_EVENT = "gokaku:study-diagnostic-draft-change";
 const DIAGNOSTIC_PRETEST_CHANGE_EVENT = "gokaku:study-diagnostic-pretest-change";
 const MAX_RECENT_DIAGNOSTIC_IDS = 54;
-const EMPTY_PRETEST: DiagnosticPretest = { experience: null, pastScoreNote: "" };
+const EMPTY_PRETEST: DiagnosticPretest = { experience: null };
 
 const draftCache = new Map<string, { raw: string | null; parsed: DiagnosticDraft | null }>();
 const pretestCache = new Map<string, { raw: string | null; parsed: DiagnosticPretest }>();
@@ -370,13 +387,7 @@ export function readDiagnosticPretest(level: Level): DiagnosticPretest {
   let parsedPretest: DiagnosticPretest = EMPTY_PRETEST;
   if (raw) {
     try {
-      const parsed = JSON.parse(raw) as Partial<DiagnosticPretest>;
-      const experience =
-        parsed.experience === "first" || parsed.experience === "retake" || parsed.experience === "review"
-          ? parsed.experience
-          : null;
-      const pastScoreNote = typeof parsed.pastScoreNote === "string" ? parsed.pastScoreNote.slice(0, 60) : "";
-      parsedPretest = { experience, pastScoreNote };
+      parsedPretest = normalizeDiagnosticPretest(JSON.parse(raw));
     } catch {
       parsedPretest = EMPTY_PRETEST;
     }
@@ -388,14 +399,10 @@ export function readDiagnosticPretest(level: Level): DiagnosticPretest {
 export function writeDiagnosticPretest(level: Level, pretest: DiagnosticPretest): void {
   if (typeof window === "undefined") return;
   const key = `${DIAGNOSTIC_PRETEST_PREFIX}${level}`;
-  const normalized: DiagnosticPretest = {
-    experience: pretest.experience,
-    pastScoreNote: pretest.pastScoreNote.slice(0, 60),
-  };
   try {
-    const serialized = JSON.stringify(normalized);
+    const serialized = JSON.stringify(pretest);
     window.localStorage.setItem(key, serialized);
-    pretestCache.set(key, { raw: serialized, parsed: normalized });
+    pretestCache.set(key, { raw: serialized, parsed: pretest });
     window.dispatchEvent(new Event(DIAGNOSTIC_PRETEST_CHANGE_EVENT));
   } catch {
     return;
@@ -473,6 +480,14 @@ export function useDiagnosticResult(
   );
 
   return [stored, save];
+}
+
+export function useDiagnosedSection(level: Level | null): Section | null {
+  return useSyncExternalStore(
+    subscribeDiagnostic,
+    () => (level ? (readDiagnosticLocal(level)?.weakestSection ?? null) : null),
+    () => null,
+  );
 }
 
 const DAILY_TASK_PREFIX = "gokaku:study:daily:v1:";

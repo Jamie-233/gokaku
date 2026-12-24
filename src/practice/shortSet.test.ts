@@ -224,6 +224,21 @@ describe("nextJlptStep", () => {
     });
   });
 
+  it("follows the saved diagnostic over raw miss counts, but not over the chosen focus", () => {
+    expect(nextJlptStep("n2", { goal: null, due: 0, weak: jlptWeak, diagnosed: "GRA" }, true, sections)).toEqual({
+      kind: "set",
+      reason: "diagnosed",
+      section: "GRA",
+      part: null,
+      target: null,
+      href: "/jlpt/n2/practice/gra?set=10",
+    });
+    const goal = parseGoal("jlpt", '{"target":"n2","focus":"voc"}');
+    expect(nextJlptStep("n2", { goal, due: 0, weak: jlptWeak, diagnosed: "GRA" }, true, sections)).toMatchObject({ reason: "focus", section: "VOC" });
+    expect(nextJlptStep("n2", { goal: null, due: 0, weak: jlptWeak, diagnosed: "LIS" }, true, ["VOC", "REA"])).toMatchObject({ reason: "weak", section: "REA" });
+    expect(nextJlptStep("n2", { goal: null, due: 0, weak: jlptWeak, diagnosed: null }, true, sections)).toMatchObject({ reason: "weak", section: "REA" });
+  });
+
   it("skips unavailable sections when choosing focus or weak spots", () => {
     const listeningGoal = parseGoal("jlpt", '{"focus":"lis"}');
     expect(nextJlptStep("n5", { goal: listeningGoal, due: 0, weak: { exam: "jlpt", level: "n5", section: "REA", misses: 3 } }, true, ["VOC", "REA"])).toEqual({

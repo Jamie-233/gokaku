@@ -1806,6 +1806,7 @@
     "diagnosticTitle": "先测一下现在的水平",
     "diagnosticReason": "做完就知道哪一科比较弱。",
     "focusReason": "这是你选的练习重点。",
+    "diagnosedReason": "这是根据你的诊断结果推荐的。",
     "weakReason": "这一项最近错得比较多。",
     "startReason": "从短题开始，容易上手。",
     "targetReason": "选的是适合目标 {target} 的难度。",

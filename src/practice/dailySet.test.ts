@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dailySet, parseDailyLimit } from "./dailySet";
+import { dailyRounds, dailySet, freshestRound, parseDailyLimit } from "./dailySet";
 
 describe("JLPT plan practice", () => {
   it("accepts only a single count in the range produced by daily plans", () => {
@@ -45,5 +45,26 @@ describe("JLPT plan practice", () => {
     expect(secondRound).toHaveLength(10);
     expect(thirdRound).toHaveLength(10);
     expect(new Set([...firstRound, ...secondRound, ...thirdRound].map((item) => item.id)).size).toBe(30);
+  });
+});
+
+describe("choosing a set that avoids questions just answered", () => {
+  const pool = Array.from({ length: 60 }, (_, i) => ({ id: String(i), passage: null }));
+  const now = Date.parse("2026-12-25T00:00:00Z");
+
+  it("lists the same questions the practice page serves for each round", () => {
+    const rounds = dailyRounds(pool, 10, now, 3);
+    expect(rounds).toEqual([0, 1, 2].map((round) => dailySet(pool, 10, now, round).map((item) => item.id)));
+  });
+
+  it("skips rounds containing just-answered questions", () => {
+    const rounds = dailyRounds(pool, 10, now, 4);
+    expect(freshestRound(rounds, [])).toBe(0);
+    expect(freshestRound(rounds, [rounds[0][0], rounds[1][9]])).toBe(2);
+  });
+
+  it("takes the round with the fewest repeats when none is clean", () => {
+    expect(freshestRound([["a", "b"], ["c", "d"]], ["a", "b", "c"])).toBe(1);
+    expect(freshestRound([], ["a"])).toBe(0);
   });
 });

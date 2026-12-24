@@ -25,7 +25,7 @@
 
 # JLPT 水平诊断漏斗
 
-四个事件同样经 `src/analytics/client.ts` 的 `track()` 上报（cookieless，排除站长浏览器）。仅用于观察诊断进入、开测、完成与查看报告的漏斗转化；**选填的备考背景/历史分数只存在用户本机 `localStorage`，不随任何事件上报**。
+四个事件同样经 `src/analytics/client.ts` 的 `track()` 上报（cookieless，排除站长浏览器）。仅用于观察诊断进入、开测、完成与查看报告的漏斗转化；**选填的备考背景只存在用户本机 `localStorage`，不随任何事件上报**。
 
 | 事件 | 触发条件 | 属性 |
 | --- | --- | --- |
