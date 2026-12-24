@@ -1,7 +1,7 @@
 import { examOfScope, parseScope, type Scope } from "@/domain/access";
 import { EXAM_IDS, EXAMS, parseExamId } from "@/domain/exams";
 
-export type PlanTier = "monthly" | "annual" | "lifetime";
+export type PlanTier = "cycle" | "monthly" | "annual" | "lifetime";
 
 export type BillingMode = "subscription" | "payment";
 
@@ -17,6 +17,8 @@ export type DisplayPlan = {
   compareAtAmount: number | null;
   currency: string;
   interval: "month" | "year" | null;
+  expiresAt: string | null;
+  durationMonths: number | null;
   earlyBirdLimit: number | null;
   earlyBirdEndsAt: string | null;
 };
@@ -32,9 +34,10 @@ export type RawStripePrice = {
 };
 
 const TIER_ORDER: Record<PlanTier, number> = {
-  monthly: 0,
-  annual: 1,
-  lifetime: 2,
+  cycle: 0,
+  monthly: 1,
+  annual: 2,
+  lifetime: 3,
 };
 
 const LOCALE_CURRENCY: Record<string, SupportedCurrency> = {
@@ -48,14 +51,16 @@ const ZERO_DECIMAL_CURRENCIES = new Set([
   "bif", "clp", "djf", "gnf", "jpy", "kmf", "krw", "mga", "pyg", "rwf", "ugx", "vnd", "vuv", "xaf", "xof", "xpf",
 ]);
 
+const JULY_2027_PASS_EXPIRES_AT = "2027-07-31T14:59:59.000Z";
+
 const PREVIEW_CATALOG: Record<
   SupportedCurrency,
-  { monthly: number; annual: number; lifetime: number; lifetimeCompareAt: number }
+  { cycle: number; annual: number; lifetime: number }
 > = {
-  usd: { monthly: 799, annual: 4900, lifetime: 5900, lifetimeCompareAt: 11900 },
-  jpy: { monthly: 1200, annual: 7400, lifetime: 8800, lifetimeCompareAt: 17800 },
-  cny: { monthly: 5800, annual: 34800, lifetime: 42800, lifetimeCompareAt: 85800 },
-  vnd: { monthly: 199000, annual: 1199000, lifetime: 1490000, lifetimeCompareAt: 2990000 },
+  usd: { cycle: 1900, annual: 2900, lifetime: 3900 },
+  jpy: { cycle: 2900, annual: 4400, lifetime: 5900 },
+  cny: { cycle: 12800, annual: 19800, lifetime: 26800 },
+  vnd: { cycle: 349000, annual: 549000, lifetime: 749000 },
 };
 
 export function currencyForLocale(locale: string): SupportedCurrency {
@@ -68,15 +73,17 @@ export function previewPlansForLocale(locale: string): DisplayPlan[] {
   const amounts = PREVIEW_CATALOG[currency];
   return [
     {
-      id: `preview-${currency}-monthly`,
+      id: `preview-${currency}-cycle`,
       priceId: null,
-      tier: "monthly",
+      tier: "cycle",
       scope: "exam:jlpt",
-      mode: "subscription",
-      amount: amounts.monthly,
+      mode: "payment",
+      amount: amounts.cycle,
       compareAtAmount: null,
       currency,
-      interval: "month",
+      interval: null,
+      expiresAt: JULY_2027_PASS_EXPIRES_AT,
+      durationMonths: null,
       earlyBirdLimit: null,
       earlyBirdEndsAt: null,
     },
@@ -85,11 +92,13 @@ export function previewPlansForLocale(locale: string): DisplayPlan[] {
       priceId: null,
       tier: "annual",
       scope: "exam:jlpt",
-      mode: "subscription",
+      mode: "payment",
       amount: amounts.annual,
       compareAtAmount: null,
       currency,
-      interval: "year",
+      interval: null,
+      expiresAt: null,
+      durationMonths: 12,
       earlyBirdLimit: null,
       earlyBirdEndsAt: null,
     },
@@ -100,10 +109,12 @@ export function previewPlansForLocale(locale: string): DisplayPlan[] {
       scope: "exam:jlpt",
       mode: "payment",
       amount: amounts.lifetime,
-      compareAtAmount: amounts.lifetimeCompareAt,
+      compareAtAmount: null,
       currency,
       interval: null,
-      earlyBirdLimit: 100,
+      expiresAt: null,
+      durationMonths: 24,
+      earlyBirdLimit: null,
       earlyBirdEndsAt: null,
     },
   ];
@@ -125,11 +136,16 @@ function parseInstant(raw: string | undefined): string | null {
 
 function resolveTier(price: RawStripePrice): PlanTier | null {
   const explicit = price.metadata?.plan;
-  if (explicit === "monthly" || explicit === "annual" || explicit === "lifetime") return explicit;
+  if (explicit === "cycle" || explicit === "monthly" || explicit === "annual" || explicit === "lifetime") return explicit;
   if (price.type === "one_time") return "lifetime";
   if (price.recurring?.interval === "year") return "annual";
   if (price.recurring?.interval === "month") return "monthly";
   return null;
+}
+
+function parseDurationMonths(raw: string | undefined): number | null {
+  const parsed = parsePositiveInt(raw);
+  return parsed !== null && parsed <= 60 ? parsed : null;
 }
 
 export function parseStripePrices(rawPrices: readonly RawStripePrice[]): DisplayPlan[] {
@@ -158,6 +174,8 @@ export function parseStripePrices(rawPrices: readonly RawStripePrice[]): Display
       compareAtAmount: parsePositiveInt(price.metadata?.compare_at_amount),
       currency: price.currency.toLowerCase(),
       interval,
+      expiresAt: mode === "payment" ? parseInstant(price.metadata?.expires_at) : null,
+      durationMonths: mode === "payment" ? parseDurationMonths(price.metadata?.duration_months) : null,
       earlyBirdLimit: examPass ? parsePositiveInt(price.metadata?.early_bird_limit) : null,
       earlyBirdEndsAt: examPass ? parseInstant(price.metadata?.early_bird_ends_at) : null,
     });

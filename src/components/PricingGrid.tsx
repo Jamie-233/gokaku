@@ -1,15 +1,14 @@
 "use client";
 
-import { Check, Crown, Flame, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Compass, Crown, ShieldCheck } from "lucide-react";
 import { useLocale, useTranslations, type Locale } from "next-intl";
 import { useState, useTransition } from "react";
 import { track } from "@/analytics/client";
 import { openBillingPortal, startCheckout } from "@/billing/actions";
 import {
   annualSavingsPercent,
-  formatJstDateTime,
+  formatJstDate,
   formatMoney,
-  lifetimeClaimsFor,
   type DisplayPlan,
   type LifetimeClaims,
   type PassKey,
@@ -21,6 +20,7 @@ import { localizedPath } from "@/seo/site";
 export type MembershipSummary =
   | { kind: "none" }
   | { kind: "lifetime"; hasCustomer: boolean }
+  | { kind: "pass"; expiresAt: string; hasCustomer: boolean }
   | { kind: "subscription"; expiresAt: string; hasCustomer: boolean };
 
 const FREE_ITEMS = ["freeItem1", "freeItem2", "freeItem3", "freeItem4"] as const;
@@ -52,8 +52,13 @@ function planCopy(
       | "lifetimeTagline"
       | "lifetimeFeature1"
       | "lifetimeFeature3",
-  ) =>
-    t(`passes.${passKey}.${key}`);
+  ) => t(`passes.${passKey}.${key}`);
+  if (tier === "cycle") {
+    return {
+      tagline: t("plans.cycle.tagline"),
+      features: [t("plans.cycle.feature1"), t("plans.cycle.feature2"), t("plans.cycle.feature3")],
+    };
+  }
   if (tier === "monthly") {
     return {
       tagline: t("plans.monthly.tagline"),
@@ -79,7 +84,6 @@ export function PricingGrid({
   live,
   signedIn,
   membership,
-  lifetimeClaims,
   checkoutStatus,
   selectedPlan = null,
   catalogStats,
@@ -185,13 +189,28 @@ export function PricingGrid({
         </p>
       )}
       {error && (
-        <p role="alert" className="mx-auto max-w-xl rounded-2xl border border-danger-500/40 bg-danger-500/15 px-5 py-3 text-center text-sm font-semibold text-[var(--text-danger)]">
+        <p
+          role="alert"
+          className="mx-auto max-w-xl rounded-2xl border border-danger-500/40 bg-danger-500/15 px-5 py-3 text-center text-sm font-semibold text-[var(--text-danger)]"
+        >
           {t(error)}
         </p>
       )}
 
       <section className="card mx-auto flex w-full max-w-3xl flex-col gap-3 p-5">
-        <h2 className="text-lg font-extrabold tracking-tight">{t("freeTitle")}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-extrabold tracking-tight">{t("freeTitle")}</h2>
+          {passKey === "jlpt" && (
+            <Link
+              href="/jlpt/n2/diagnostic"
+              className="pressable inline-flex items-center gap-1.5 rounded-full border border-brand-500/40 bg-brand-500/10 px-3.5 py-1.5 text-xs font-extrabold text-brand-500"
+            >
+              <Compass className="size-3.5" aria-hidden />
+              {t("tryDiagnosticCta")}
+              <ArrowRight className="size-3.5" aria-hidden />
+            </Link>
+          )}
+        </div>
         <ul className="grid gap-2.5 text-sm text-[var(--text-secondary)] sm:grid-cols-2">
           {FREE_ITEMS.map((key) => (
             <li key={key} className="flex items-start gap-2.5">
@@ -206,51 +225,36 @@ export function PricingGrid({
 
       <div className="grid gap-5 md:grid-cols-3 md:items-stretch">
         {plans.map((plan) => {
+          const isCycle = plan.tier === "cycle";
           const isAnnual = plan.tier === "annual";
-          const isLifetime = plan.tier === "lifetime";
+          const isOneTime = plan.mode === "payment";
           const savings =
-            isAnnual && monthlyPlan && monthlyPlan.currency === plan.currency
+            isAnnual && plan.mode === "subscription" && monthlyPlan && monthlyPlan.currency === plan.currency
               ? annualSavingsPercent(monthlyPlan.amount, plan.amount)
               : null;
-          const perMonthApprox = isAnnual
-            ? formatMoney(Math.round(plan.amount / 12), plan.currency, locale)
-            : null;
+          const perMonthApprox =
+            isAnnual && plan.mode === "subscription"
+              ? formatMoney(Math.round(plan.amount / 12), plan.currency, locale)
+              : null;
           const { tagline, features } = planCopy(t, passKey, plan.tier);
           const isCurrentLifetime = membership.kind === "lifetime";
+          const isCurrentPass = membership.kind === "pass" && isOneTime;
           const isCurrentSubscription = membership.kind === "subscription" && plan.mode === "subscription";
           const isSelected = selectedPlan === plan.tier;
+          const isPrimaryCard = isCycle || (!plans.some((item) => item.tier === "cycle") && isAnnual);
 
           return (
             <section
               key={plan.id}
-              className={`card relative flex flex-col gap-5 p-6 ${isSelected ? "ring-2 ring-brand-500" : isAnnual ? "ring-2 ring-brand-500/40" : ""}`}
+              className={`card relative flex flex-col gap-5 p-6 ${isSelected ? "ring-2 ring-brand-500" : isPrimaryCard ? "ring-2 ring-brand-500/40" : ""}`}
             >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h2 className="text-xl font-extrabold tracking-tight">{t(`plans.${plan.tier}.name`)}</h2>
-                  <p className="mt-1 text-sm text-[var(--text-secondary)]">{tagline}</p>
-                </div>
-                {isAnnual && (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--highlight-bg)] px-2.5 py-1 text-xs font-extrabold text-[var(--highlight-text)]">
-                    <Flame className="size-3.5" aria-hidden />
-                    {t("badgePopular")}
-                  </span>
-                )}
-                {isLifetime && plan.compareAtAmount && (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-brand-500 px-2.5 py-1 text-xs font-extrabold text-white">
-                    <Sparkles className="size-3.5" aria-hidden />
-                    {t("badgeEarlyBird")}
-                  </span>
-                )}
+              <div>
+                <h2 className="text-xl font-extrabold tracking-tight">{t(`plans.${plan.tier}.name`)}</h2>
+                <p className="mt-1 text-sm text-[var(--text-secondary)]">{tagline}</p>
               </div>
 
               <div className="flex flex-col gap-1">
                 <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                  {plan.compareAtAmount && plan.compareAtAmount > plan.amount && (
-                    <span className="text-lg font-bold text-[var(--text-muted)] line-through tabular-nums">
-                      {formatMoney(plan.compareAtAmount, plan.currency, locale)}
-                    </span>
-                  )}
                   <span className="font-[family-name:var(--font-heading)] text-3xl font-extrabold tabular-nums sm:text-4xl">
                     {formatMoney(plan.amount, plan.currency, locale)}
                   </span>
@@ -262,6 +266,16 @@ export function PricingGrid({
                         : t("oneTime")}
                   </span>
                 </div>
+                {plan.mode === "payment" && plan.expiresAt && (
+                  <p className="text-xs font-semibold text-[var(--text-secondary)]">
+                    {t("validThrough", { date: formatJstDate(plan.expiresAt, locale) })}
+                  </p>
+                )}
+                {plan.mode === "payment" && !plan.expiresAt && plan.durationMonths && (
+                  <p className="text-xs font-semibold text-[var(--text-secondary)]">
+                    {t("validDurationMonths", { months: plan.durationMonths })}
+                  </p>
+                )}
                 {perMonthApprox && (
                   <p className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[var(--text-secondary)]">
                     <span>{t("approxPerMonth", { price: perMonthApprox })}</span>
@@ -270,19 +284,6 @@ export function PricingGrid({
                         {t("savePercent", { percent: savings })}
                       </span>
                     )}
-                  </p>
-                )}
-                {isLifetime && plan.earlyBirdLimit && (
-                  <p className="text-xs font-bold text-brand-500">
-                    {t("earlyBirdRemaining", {
-                      claimed: Math.min(lifetimeClaimsFor(plan, lifetimeClaims), plan.earlyBirdLimit),
-                      limit: plan.earlyBirdLimit,
-                    })}
-                  </p>
-                )}
-                {isLifetime && plan.earlyBirdEndsAt && (
-                  <p className="text-xs font-bold text-brand-500">
-                    {t("earlyBirdEndsAt", { deadline: formatJstDateTime(plan.earlyBirdEndsAt, locale) })}
                   </p>
                 )}
               </div>
@@ -299,7 +300,7 @@ export function PricingGrid({
               </ul>
 
               <div className="mt-auto pt-2">
-                {isCurrentLifetime ? (
+                {isCurrentLifetime || isCurrentPass ? (
                   <div className="flex h-13 w-full items-center justify-center rounded-2xl border border-success-500/40 bg-success-500/15 font-bold text-success-600 dark:text-success-500">
                     {t("ctaActive")}
                   </div>
@@ -318,14 +319,14 @@ export function PricingGrid({
                     disabled
                     className="flex h-13 w-full items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] font-bold text-[var(--text-muted)] opacity-75"
                   >
-                    {isLifetime ? t("ctaLifetime") : t("ctaSubscribe")}
+                    {isOneTime ? t("ctaOneTime") : t("ctaSubscribe")}
                   </button>
                 ) : !signedIn ? (
                   <Link
                     href={`/login?next=${encodeURIComponent(`${localizedPath(locale as Locale, "/pricing")}?exam=${passKey}&plan=${plan.tier}`)}`}
                     onClick={() => track("checkout_clicked", { exam: passKey, plan: plan.tier, signed_in: false })}
                     className={`pressable pop flex h-13 w-full items-center justify-center rounded-2xl font-bold ${
-                      isAnnual || isLifetime
+                      isPrimaryCard
                         ? "bg-brand-500 text-white"
                         : "bg-[var(--surface-card)] text-[var(--text-primary)] hover:bg-[var(--highlight-bg)]"
                     }`}
@@ -341,15 +342,15 @@ export function PricingGrid({
                       launchCheckout(plan.priceId!);
                     }}
                     className={`pressable pop flex h-13 w-full items-center justify-center rounded-2xl font-bold disabled:opacity-60 ${
-                      isAnnual || isLifetime
+                      isPrimaryCard
                         ? "bg-brand-500 text-white"
                         : "bg-[var(--surface-card)] text-[var(--text-primary)] hover:bg-[var(--highlight-bg)]"
                     }`}
                   >
                     {pendingId === plan.priceId
                       ? "…"
-                      : isLifetime
-                        ? t("ctaLifetime")
+                      : isOneTime
+                        ? t("ctaOneTime")
                         : t("ctaSubscribe")}
                   </button>
                 )}
@@ -359,9 +360,33 @@ export function PricingGrid({
         })}
       </div>
 
-      <p className="mx-auto max-w-2xl text-center text-xs leading-relaxed text-[var(--text-muted)]">
-        {t("note")}
-      </p>
+      <section className="card mx-auto flex w-full max-w-3xl flex-col gap-3 p-5">
+        <div className="flex items-center gap-2">
+          <ShieldCheck className="size-5 shrink-0 text-success-600 dark:text-success-500" aria-hidden />
+          <h2 className="text-base font-extrabold tracking-tight">{t("guaranteeTitle")}</h2>
+        </div>
+        <ul className="flex flex-col gap-2 text-sm text-[var(--text-secondary)]">
+          <li className="flex items-start gap-2.5">
+            <Check className="mt-1 size-4 shrink-0 text-success-600 dark:text-success-500" aria-hidden />
+            <span>{t("guaranteeRefund")}</span>
+          </li>
+          <li className="flex items-start gap-2.5">
+            <Check className="mt-1 size-4 shrink-0 text-success-600 dark:text-success-500" aria-hidden />
+            <span>{t("guaranteeExtend")}</span>
+          </li>
+          <li className="flex items-start gap-2.5">
+            <Check className="mt-1 size-4 shrink-0 text-success-600 dark:text-success-500" aria-hidden />
+            <span>{t("guaranteeNoAutoRenew")}</span>
+          </li>
+        </ul>
+      </section>
+
+      <div className="mx-auto flex max-w-2xl flex-col items-center gap-2 text-center text-xs leading-relaxed text-[var(--text-muted)]">
+        <p>{t("note")}</p>
+        <Link href="/tokushoho" className="underline underline-offset-4 hover:text-[var(--text-primary)]">
+          {t("tokushohoLink")}
+        </Link>
+      </div>
     </div>
   );
 }

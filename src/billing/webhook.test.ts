@@ -91,6 +91,66 @@ describe("processStripeEvent", () => {
     ]);
   });
 
+  it("grants a fixed-term entitlement for one-time exam-cycle or duration_months checkouts", async () => {
+    const { store, checkouts } = createMemoryStore();
+    const now = new Date("2027-01-25T00:00:00.000Z");
+
+    await processStripeEvent(
+      {
+        id: "evt_cycle_1",
+        type: "checkout.session.completed",
+        data: {
+          object: {
+            id: "cs_cycle_1",
+            mode: "payment",
+            payment_status: "paid",
+            customer: "cus_c1",
+            metadata: { user_id: "user-c1", scope: "exam:jlpt", expires_at: "2027-07-31T14:59:59.000Z" },
+          },
+        },
+      },
+      store,
+      now,
+    );
+
+    await processStripeEvent(
+      {
+        id: "evt_dur_1",
+        type: "checkout.session.completed",
+        data: {
+          object: {
+            id: "cs_dur_1",
+            mode: "payment",
+            payment_status: "paid",
+            customer: "cus_d1",
+            metadata: { user_id: "user-d1", scope: "exam:jlpt", duration_months: "12" },
+          },
+        },
+      },
+      store,
+      now,
+    );
+
+    expect(checkouts).toEqual([
+      {
+        userId: "user-c1",
+        scope: "exam:jlpt",
+        expiresAt: "2027-07-31T14:59:59.000Z",
+        stripeCustomerId: "cus_c1",
+        stripeSubscriptionId: null,
+        stripeCheckoutSessionId: "cs_cycle_1",
+      },
+      {
+        userId: "user-d1",
+        scope: "exam:jlpt",
+        expiresAt: "2028-01-25T00:00:00.000Z",
+        stripeCustomerId: "cus_d1",
+        stripeSubscriptionId: null,
+        stripeCheckoutSessionId: "cs_dur_1",
+      },
+    ]);
+  });
+
   it("grants a time-bounded entitlement for a subscription checkout", async () => {
     const { store, checkouts } = createMemoryStore("2027-01-10T00:00:00.000Z");
     const event: StripeEvent = {

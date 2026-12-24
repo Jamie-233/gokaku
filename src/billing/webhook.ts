@@ -63,6 +63,24 @@ function subscriptionPeriodEnd(object: Record<string, unknown>): string | null {
   return asUnixIso(first?.current_period_end);
 }
 
+function oneTimeExpiresAt(metadata: Record<string, unknown> | null, now: Date): string | null {
+  const rawExpires = asString(metadata?.expires_at);
+  if (rawExpires) {
+    const parsed = Date.parse(rawExpires);
+    if (!Number.isNaN(parsed)) return new Date(parsed).toISOString();
+  }
+  const rawMonths = asString(metadata?.duration_months);
+  if (rawMonths && /^[1-9][0-9]*$/.test(rawMonths)) {
+    const months = Number.parseInt(rawMonths, 10);
+    if (months >= 1 && months <= 60) {
+      const expiry = new Date(now.getTime());
+      expiry.setUTCMonth(expiry.getUTCMonth() + months);
+      return expiry.toISOString();
+    }
+  }
+  return null;
+}
+
 const ACTIVE_SUBSCRIPTION_STATUSES = new Set(["active", "trialing"]);
 
 export async function processStripeEvent(
@@ -95,7 +113,7 @@ export async function processStripeEvent(
     const expiresAt =
       mode === "subscription" && stripeSubscriptionId
         ? await store.fetchSubscriptionPeriodEnd(stripeSubscriptionId)
-        : null;
+        : oneTimeExpiresAt(metadata, now);
 
     await store.upsertCheckoutEntitlement({
       userId,

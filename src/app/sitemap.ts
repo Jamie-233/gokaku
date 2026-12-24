@@ -16,6 +16,7 @@ const PUBLIC_PATHS = [
   "/pricing",
   "/privacy",
   "/terms",
+  "/tokushoho",
 ];
 
 const N2_DIAGNOSTIC_PATH = "/jlpt/n2/diagnostic";

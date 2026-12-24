@@ -61,6 +61,8 @@ export async function createCheckoutSession(input: {
   customerId: string | null;
   successUrl: string;
   cancelUrl: string;
+  expiresAt?: string | null;
+  durationMonths?: number | null;
   attribution?: Pick<Attribution, "source" | "medium" | "campaign" | "country"> | null;
 }): Promise<string | null> {
   const form: Record<string, string> = {
@@ -74,6 +76,11 @@ export async function createCheckoutSession(input: {
     "metadata[user_id]": input.userId,
     "metadata[scope]": input.scope,
   };
+  if (input.mode === "payment" && input.expiresAt) {
+    form["metadata[expires_at]"] = input.expiresAt;
+  } else if (input.mode === "payment" && input.durationMonths) {
+    form["metadata[duration_months]"] = String(input.durationMonths);
+  }
   for (const key of ["source", "medium", "campaign", "country"] as const) {
     const value = input.attribution?.[key];
     if (value) form[`metadata[${key}]`] = value;

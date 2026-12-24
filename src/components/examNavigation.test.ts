@@ -32,7 +32,7 @@ describe("exam navigation", () => {
     expect(top).not.toContain("/pricing");
     expect(top).toContain("/#exams");
     const footer = links(SiteFooter);
-    expect(footer).toEqual(expect.arrayContaining(["/toeic", "/privacy", "/terms"]));
+    expect(footer).toEqual(expect.arrayContaining(["/toeic", "/privacy", "/terms", "/tokushoho"]));
     expect([...top, ...footer].some((href) => /^\/(pricing|jlpt)/.test(href))).toBe(false);
     expect(links(BottomNav)).toEqual(["/", "/toeic", "/toeic/mistakes", "/toeic/stats", "/account"]);
   });
