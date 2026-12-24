@@ -206,10 +206,10 @@
       "stage": "pretest",
       "strongest_distractor": 2,
       "explanation": {
-        "ja": "「あまりに切なくて」と感情があふれ、自然に泣いてしまったので「ずにはいられない」。最強の誤答「ざるを得ない」は事情によってしかたなくする意味で、感情による行為には合わない。",
-        "zh": "“太让人心酸”，情不自禁地哭了，用「ずにはいられない」。最强干扰项「ざるを得ない」表示因客观情况不得不做，不适合情感引发的行为。",
-        "en": "Overwhelmed by sadness, the speaker could not help crying: ずにはいられない. The strongest distractor ざるを得ない means being forced by circumstances, not an emotional urge.",
-        "vi": "Quá xót xa nên không kìm được nước mắt: ずにはいられない. Phương án gây nhiễu mạnh nhất ざるを得ない nghĩa là buộc phải làm vì hoàn cảnh, không hợp với hành động do cảm xúc."
+        "ja": "「急いで知らせる必要はなかった」のに、うれしい気持ちを抑えられずに電話をかけたので「ずにはいられなかった」。最強の誤答「ざるを得なかった」は、事情があってしかたなくする意味なので、必要がなかったという前半と矛盾する。「ずに済んだ」「ずじまいだった」は電話をかけなかったことになり、「うれしくて」とつながらない。",
+        "zh": "明明“没有必要急着通知”，却因为太高兴、忍不住打了电话，用「ずにはいられなかった」。最强干扰项「ざるを得なかった」表示因客观情况不得不做，与前面的“没有必要”矛盾。「ずに済んだ」「ずじまいだった」都表示没有打电话，与“太高兴”接不上。",
+        "en": "There was no need to hurry with the news, but the speaker was too happy to hold back from calling: ずにはいられなかった. The strongest distractor ざるを得なかった means being forced by circumstances, which contradicts “there was no need”. ずに済んだ and ずじまいだった both mean the call was not made, which does not follow from うれしくて.",
+        "vi": "Không cần báo tin gấp, nhưng vì quá vui nên không kìm được mà gọi điện: ずにはいられなかった. Phương án gây nhiễu mạnh nhất ざるを得なかった nghĩa là buộc phải làm vì hoàn cảnh, mâu thuẫn với “không cần”. ずに済んだ và ずじまいだった đều có nghĩa là đã không gọi, không nối được với うれしくて."
       }
     },
     "pilot-11": {
@@ -245,10 +245,10 @@
       "stage": "practice",
       "strongest_distractor": 4,
       "explanation": {
-        "ja": "困っている人を見ると自然に体が動く「性格」の話なので「ずにはいられない」。最強の誤答「ざるを得ない」はしかたなくする意味で、性格の説明に合わない。",
-        "zh": "讲的是看到有困难的人就忍不住上前的“性格”，用「ずにはいられない」。最强干扰项「ざるを得ない」表示无奈地做，不适合描述性格。",
-        "en": "It describes a personality that cannot help reaching out to people in need: ずにはいられない. The strongest distractor ざるを得ない means doing something reluctantly and does not describe character.",
-        "vi": "Đây là tính cách hễ thấy người gặp khó khăn là không thể không hỏi han: ずにはいられない. Phương án gây nhiễu mạnh nhất ざるを得ない nghĩa là làm một cách bất đắc dĩ, không dùng để nói về tính cách."
+        "ja": "「必要ない」と分かっていても、「大好き」という気持ちを抑えられずに買ってしまう人の話なので「ずにはいられない」。最強の誤答「ざるを得ない」は、事情があってしかたなくする意味なので、「必要ない」と矛盾する。「ずに済む」「ずじまいの」は買わないことになり、「分かっていても」とつながらない。",
+        "zh": "讲的是明知“不需要”，却因为“非常喜欢”而忍不住要买的人，用「ずにはいられない」。最强干扰项「ざるを得ない」表示因客观情况不得不做，与“不需要”矛盾。「ずに済む」「ずじまいの」都表示不买，与“即使明知”接不上。",
+        "en": "He knows he does not need them, yet he loves old cameras so much that he cannot stop himself from buying: ずにはいられない. The strongest distractor ざるを得ない means being forced by circumstances, which contradicts “not needed”. ずに済む and ずじまいの both mean not buying, which does not fit after 分かっていても (“even though he knows”).",
+        "vi": "Dù biết là không cần, người bố vẫn không kìm được mà mua vì quá thích máy ảnh cũ: ずにはいられない. Phương án gây nhiễu mạnh nhất ざるを得ない nghĩa là buộc phải làm vì hoàn cảnh, mâu thuẫn với “không cần”. ずに済む và ずじまいの đều có nghĩa là không mua, không hợp với 分かっていても (“dù biết”)."
       }
     },
     "pilot-14": {
@@ -440,10 +440,10 @@
       "stage": "practice",
       "strongest_distractor": 1,
       "explanation": {
-        "ja": "「熱が下がった」ことを理由に無理をするな、と後ろで否定しているので「からといって」。最強の誤答「からには」だと「下がった以上は無理をしてはいけない」となり、意味が通らない。",
-        "zh": "后半句否定“因为退烧就勉强自己”，用「からといって」。用最强干扰项「からには」会变成“既然退烧了就不能勉强”，说不通。",
-        "en": "The second half rejects using the lowered fever as a reason to overdo things: からといって. With the strongest distractor からには it would read “now that the fever is down, you must not overdo it”, which is illogical.",
-        "vi": "Vế sau phủ định việc lấy lý do “đã hạ sốt” để cố quá sức: からといって. Dùng phương án gây nhiễu mạnh nhất からには sẽ thành “một khi đã hạ sốt thì không được cố quá”, vô lý."
+        "ja": "「熱が下がった」ことを理由にすぐ激しい運動をするのはよくない、と後ろで止めているので「からといって」。最強の誤答「からには」だと「下がった以上は激しい運動をしてはいけない」となり、意味が通らない。",
+        "zh": "后半句劝阻“因为退烧了就马上做剧烈运动”，用「からといって」。用最强干扰项「からには」会变成“既然退烧了就不能做剧烈运动”，说不通。",
+        "en": "The second half rejects using the lowered fever as a reason to do hard exercise right away: からといって. With the strongest distractor からには it would read “now that the fever is down, you must not do hard exercise”, which is illogical.",
+        "vi": "Vế sau phủ định việc lấy lý do “đã hạ sốt” để vận động mạnh ngay: からといって. Dùng phương án gây nhiễu mạnh nhất からには sẽ thành “một khi đã hạ sốt thì không được vận động mạnh”, vô lý."
       }
     },
     "pilot-29": {
@@ -570,10 +570,10 @@
       "stage": "retest",
       "strongest_distractor": 3,
       "explanation": {
-        "ja": "「大小」は大きい場合も小さい場合も含むので「にかかわらず」。最強の誤答「にもかかわらず」は逆接で、「金額の大小」の後ろに置くと意味が通らない。",
-        "zh": "「大小」包含金额大和小两种情况，用「にかかわらず」。最强干扰项「にもかかわらず」表示转折，接在「大小」后说不通。",
-        "en": "大小 covers both large and small amounts, so にかかわらず. The strongest distractor にもかかわらず is concessive and makes no sense after 大小.",
-        "vi": "大小 bao gồm cả số tiền lớn và nhỏ nên dùng にかかわらず. Phương án gây nhiễu mạnh nhất にもかかわらず là tương phản, đặt sau 大小 thì không có nghĩa."
+        "ja": "ここでの「多少」は「多いか少ないか」の意味で、多い場合も少ない場合も含むので「にかかわらず」。最強の誤答「にもかかわらず」は逆接で、「金額の多少」の後ろに置くと意味が通らない。",
+        "zh": "这里的「多少」指“多还是少”，包含金额多和少两种情况，用「にかかわらず」。最强干扰项「にもかかわらず」表示转折，接在「金額の多少」后说不通。",
+        "en": "Here 多少 means “large or small” and covers both cases, so にかかわらず. The strongest distractor にもかかわらず is concessive and makes no sense after 金額の多少.",
+        "vi": "Ở đây 多少 nghĩa là “nhiều hay ít”, bao gồm cả hai trường hợp, nên dùng にかかわらず. Phương án gây nhiễu mạnh nhất にもかかわらず là tương phản, đặt sau 金額の多少 thì không có nghĩa."
       }
     },
     "pilot-39": {
