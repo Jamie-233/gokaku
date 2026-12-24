@@ -56,6 +56,8 @@ export async function startCheckout(priceId: unknown, rawLocale: unknown): Promi
     customerId,
     successUrl: `${origin}${pricingPath}checkout=success`,
     cancelUrl: `${origin}${pricingPath}checkout=canceled`,
+    expiresAt: plan.expiresAt,
+    durationMonths: plan.durationMonths,
     attribution,
   });
   if (url) {

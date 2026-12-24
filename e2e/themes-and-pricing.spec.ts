@@ -26,23 +26,31 @@ test("switches between all three themes and persists across reload", async ({ pa
   expect(errors).toEqual([]);
 });
 
-test("pricing page renders localized currencies without horizontal overflow on mobile", async ({ page }) => {
+test("pricing page renders localized currencies without dark patterns or horizontal overflow on mobile", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/en/pricing");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(en.pricing.passes.jlpt.title);
-  await expect(page.getByText("$49", { exact: true })).toBeVisible();
+  await expect(page.getByText("$19", { exact: true })).toBeVisible();
+  await expect(page.getByText(en.pricing.guaranteeTitle)).toBeVisible();
+  await expect(page.locator(".line-through")).toHaveCount(0);
+  await expect(page.getByText(/0\s*\/\s*100/)).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
   await page.goto("/ja/pricing");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(ja.pricing.passes.jlpt.title);
-  await expect(page.getByText(/7,400/)).toBeVisible();
+  await expect(page.getByText(/2,900/)).toBeVisible();
+  await expect(page.locator(".line-through")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
   await page.goto("/zh/pricing");
-  await expect(page.getByText(/348/)).toBeVisible();
+  await expect(page.getByText(/128/)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
   await page.goto("/vi/pricing");
-  await expect(page.getByText(/1\.199\.000/)).toBeVisible();
+  await expect(page.getByText(/349\.000/)).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  await page.goto("/ja/tokushoho");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ja.legal.tokushoho.title);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });

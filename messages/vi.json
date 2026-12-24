@@ -482,7 +482,7 @@
     },
     "pricing": {
       "title": "Bảng giá · gokaku.me",
-      "description": "Gói luyện thi JLPT N5–N1: theo tháng, theo năm và trọn đời. Mỗi kỳ thi có thẻ riêng."
+      "description": "Gói luyện thi JLPT theo kỳ trả một lần minh bạch, không tự động gia hạn, hoàn tiền 14 ngày và chẩn đoán N2 miễn phí trước khi mua."
     },
     "schedule": {
       "title": "Lịch thi & hạn đăng ký JLPT chính thức (JST) · gokaku.me",
@@ -507,6 +507,10 @@
     "toeic": {
       "title": "Luyện thi TOEIC L&R & Đề thi thử (Part 1–7) · gokaku.me",
       "description": "Luyện TOEIC L&R Part 1–7 với âm thanh, lời giải và đề thi thử 200 câu. Part 1 dùng hình ảnh bối cảnh do trang tự tạo, có thể mở mô tả bằng chữ khi cần."
+    },
+    "tokushoho": {
+      "title": "Công bố thương mại (Tokushoho) · gokaku.me",
+      "description": "Thông tin công bố theo Luật Giao dịch Thương mại Đặc thù Nhật Bản, giá bán, thanh toán và chính sách hoàn tiền của gokaku.me."
     }
   },
   "admin": {
@@ -988,7 +992,9 @@
       "schedule": "Lịch thi",
       "pricing": "Bảng giá",
       "privacy": "Chính sách bảo mật",
-      "terms": "Điều khoản"
+      "terms": "Điều khoản",
+      "tokushoho": "Công bố thương mại",
+      "trademarkNote": "gokaku.me là nền tảng tự học độc lập. JLPT và TOEIC là nhãn hiệu đã đăng ký của các đơn vị chủ quản và không liên kết với gokaku.me."
     },
     "updated": "Cập nhật: {date}",
     "privacy": {
@@ -1064,6 +1070,36 @@
         "contact": {
           "title": "Liên hệ",
           "body": "Gửi câu hỏi đến {email}."
+        }
+      }
+    },
+    "tokushoho": {
+      "title": "Công bố thương mại (Tokushoho)",
+      "intro": "Thông tin công bố đối với các gói học số trả phí trên gokaku.me theo Luật Giao dịch Thương mại Đặc thù Nhật Bản (特定商取引法).",
+      "sections": {
+        "operator": {
+          "title": "Đơn vị vận hành & Liên hệ",
+          "body": "Tên dịch vụ: gokaku.me\n\nEmail hỗ trợ: {email}\n\nTên người đại diện, địa chỉ và số điện thoại sẽ được cung cấp kịp thời khi có yêu cầu gửi về {email}."
+        },
+        "pricing": {
+          "title": "Giá bán & Chi phí khác",
+          "body": "Giá các gói được hiển thị rõ ràng trên trang Bảng giá theo đơn vị tiền tệ tương ứng (đã bao gồm thuế nếu áp dụng). Không có phụ phí ẩn; người dùng tự chi trả cước kết nối internet."
+        },
+        "payment": {
+          "title": "Phương thức & Thời điểm thanh toán",
+          "body": "Thẻ ngân hàng, Apple Pay và Google Pay xử lý bảo mật qua Stripe. Gói một lần được thanh toán ngay khi xác nhận đơn hàng và không tự động gia hạn. Các gói đăng ký cũ tự gia hạn theo chu kỳ cho đến khi bạn hủy."
+        },
+        "delivery": {
+          "title": "Thời điểm cung cấp dịch vụ",
+          "body": "Quyền truy cập tính năng trả phí được mở khóa ngay sau khi Stripe xác nhận thanh toán."
+        },
+        "refunds": {
+          "title": "Hoàn tiền 14 ngày, Hủy gói & Gia hạn miễn phí",
+          "body": "Hoàn tiền 14 ngày: Gửi email từ địa chỉ mua hàng tới {email} trong vòng 14 ngày để được hoàn đủ tiền về phương thức thanh toán ban đầu qua Stripe.\n\nGia hạn miễn phí: Với Gói Kỳ Thi N2 Tháng 7/2027, nếu bạn hoàn thành tối thiểu 30 ngày nhiệm vụ hàng ngày và 2 đề bấm giờ nhưng chưa đỗ, hãy gửi thông báo điểm chính thức về {email} để được gia hạn miễn phí đến 31/12/2027.\n\nGói một lần không cần thao tác hủy; gói đăng ký cũ có thể hủy bất cứ lúc nào tại Tài khoản → Quản lý thanh toán."
+        },
+        "environment": {
+          "title": "Môi trường khuyến nghị",
+          "body": "Phiên bản mới nhất của Chrome, Safari, Firefox hoặc Edge trên máy tính hoặc điện thoại có kết nối internet ổn định."
         }
       }
     }
@@ -1146,18 +1182,25 @@
         "feature2": "Chế độ thi thật không giới hạn và phân tích điểm yếu theo dạng câu hỏi"
       },
       "annual": {
-        "name": "Hội viên năm",
-        "feature1": "Bao gồm toàn bộ quyền lợi gói tháng",
-        "feature2": "Mỗi kỳ thi mới sẽ có thẻ riêng khi ra mắt",
-        "tagline": "Đồng hành trọn vẹn hành trình lên N1",
-        "feature3": "Tự động gia hạn hằng năm cho đến khi bạn hủy"
+        "name": "Gói 12 Tháng",
+        "feature1": "Bao gồm toàn bộ quyền lợi Gói Kỳ Thi cho mọi cấp độ JLPT",
+        "feature2": "Bao phủ trọn vẹn 2 kỳ thi JLPT liên tiếp (lộ trình N2 lên N1)",
+        "tagline": "Phù hợp để thi N2 tháng 7/2027 rồi học tiếp lên N1 tháng 12/2027",
+        "feature3": "Trả một lần dùng 12 tháng — không tự động gia hạn"
       },
       "lifetime": {
-        "name": "Thẻ trọn đời",
-        "feature2": "Thanh toán một lần, không tự động gia hạn",
-        "tagline": "Trả một lần, dùng JLPT mãi mãi",
-        "feature1": "Truy cập vĩnh viễn mọi cấp độ JLPT N5–N1",
-        "feature3": "Ưu đãi ra mắt dành cho người ủng hộ sớm"
+        "name": "Gói Toàn Diện 24 Tháng",
+        "feature2": "Thanh toán một lần, không bao giờ tự động gia hạn",
+        "tagline": "2 năm luyện tập JLPT N5–N1 trọn vẹn, không thu phí định kỳ",
+        "feature1": "Toàn bộ đề thi thử JLPT N5–N1, chế độ bấm giờ và phân tích điểm yếu trong 24 tháng",
+        "feature3": "Bao gồm mọi đề thi thử và bản cập nhật giải thích mới trong thời hạn gói"
+      },
+      "cycle": {
+        "name": "Gói Kỳ Thi Tháng 7/2027",
+        "tagline": "Trả một lần dùng đến 31/07/2027 — không tự động gia hạn",
+        "feature1": "Mở khóa đề thi thử số 2 & 3 mọi cấp độ JLPT và chế độ thi bấm giờ không giới hạn",
+        "feature2": "Phân tích điểm yếu theo dạng câu hỏi đồng bộ với nhiệm vụ hàng ngày",
+        "feature3": "Hoàn tiền 14 ngày + gia hạn miễn phí kỳ tháng 12/2027 nếu hoàn thành 30 nhiệm vụ ngày & 2 đề bấm giờ"
       }
     },
     "passes": {
@@ -1172,11 +1215,11 @@
         "freeItem4": "Một lượt thi thật cho mỗi cấp độ sau khi đăng nhập",
         "monthlyFeature1": "Đề thi thử số 02 và 03 của mọi cấp độ JLPT",
         "monthlyFeature2": "Chế độ thi thật không giới hạn và phân tích điểm yếu theo dạng câu hỏi",
-        "annualTagline": "Đồng hành trọn vẹn hành trình lên N1",
-        "annualFeature3": "Tự động gia hạn hằng năm cho đến khi bạn hủy",
-        "lifetimeTagline": "Trả một lần, dùng JLPT mãi mãi",
-        "lifetimeFeature1": "Truy cập vĩnh viễn mọi cấp độ JLPT N5–N1",
-        "lifetimeFeature3": "Ưu đãi ra mắt dành cho người ủng hộ sớm"
+        "annualTagline": "Phù hợp để thi N2 tháng 7/2027 rồi học tiếp lên N1 tháng 12/2027",
+        "annualFeature3": "Thanh toán một lần — tự kết thúc, không tự động gia hạn",
+        "lifetimeTagline": "2 năm luyện tập JLPT N5–N1 trọn vẹn, không thu phí định kỳ",
+        "lifetimeFeature1": "Mở khóa toàn bộ đề thi thử, chế độ bấm giờ và phân tích điểm yếu JLPT N5–N1",
+        "lifetimeFeature3": "Bao gồm các đề thi thử và cập nhật giải thích mới trong thời hạn gói"
       },
       "toeic": {
         "tab": "TOEIC",
@@ -1254,7 +1297,16 @@
     "freeItem1": "Mọi câu hỏi luyện tập kèm giải thích",
     "freeItem2": "Võ đường hồi sinh để ôn lại câu sai",
     "freeItem3": "Đề thi thử số 01 của mỗi cấp độ ở chế độ luyện tập, không cần đăng nhập",
-    "freeItem4": "Một lượt thi thật cho mỗi cấp độ sau khi đăng nhập"
+    "freeItem4": "Một lượt thi thật cho mỗi cấp độ sau khi đăng nhập",
+    "tryDiagnosticCta": "Làm chẩn đoán N2 miễn phí 10 phút trước",
+    "validThrough": "Hiệu lực đến {date} (JST) · Không tự động gia hạn",
+    "validDurationMonths": "Hiệu lực {months} tháng · Không tự động gia hạn",
+    "ctaOneTime": "Mua gói một lần",
+    "guaranteeTitle": "Cam kết minh bạch & hoàn tiền",
+    "guaranteeRefund": "Hoàn tiền 100% trong 14 ngày: nếu giải thích không rõ ràng hơn app hoặc sách bạn đang dùng, hãy gửi email tới support@gokaku.me trong 14 ngày để được hoàn đủ tiền.",
+    "guaranteeExtend": "Cam kết Đỗ hoặc Gia hạn miễn phí: hoàn thành tối thiểu 30 ngày nhiệm vụ hàng ngày và 2 đề thi thử bấm giờ; nếu chưa đỗ kỳ N2 tháng 7/2027, gửi bảng điểm chính thức để được gia hạn miễn phí sang kỳ tháng 12/2027.",
+    "guaranteeNoAutoRenew": "Gói một lần không bao giờ tự động gia hạn: tự kết thúc sạch sẽ sau kỳ thi, không lo quên hủy bị trừ tiền.",
+    "tokushohoLink": "Công bố thương mại & chính sách hoàn tiền (Tokushoho)"
   },
   "mock": {
     "title": "Đề thi thử JLPT {level} {id}",

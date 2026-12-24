@@ -39,6 +39,8 @@ export function SiteFooter() {
       {pricingHref && <Link href={pricingHref} className={linkClass}>{t("pricing")}</Link>}
       <Link href="/privacy" className={linkClass}>{t("privacy")}</Link>
       <Link href="/terms" className={linkClass}>{t("terms")}</Link>
+      <Link href="/tokushoho" className={linkClass}>{t("tokushoho")}</Link>
+      <p className="mt-1 w-full text-center text-xs text-[var(--text-muted)]">{t("trademarkNote")}</p>
     </footer>
   );
 }

@@ -140,19 +140,54 @@ describe("parseStripePrices", () => {
     expect(currencyForLocale("zh")).toBe("cny");
     expect(currencyForLocale("vi")).toBe("vnd");
     expect(previewPlansForLocale("ja").map((p) => [p.currency, p.amount])).toEqual([
-      ["jpy", 1200],
-      ["jpy", 7400],
-      ["jpy", 8800],
+      ["jpy", 2900],
+      ["jpy", 4400],
+      ["jpy", 5900],
     ]);
     expect(previewPlansForLocale("zh").map((p) => [p.currency, p.amount])).toEqual([
-      ["cny", 5800],
-      ["cny", 34800],
-      ["cny", 42800],
+      ["cny", 12800],
+      ["cny", 19800],
+      ["cny", 26800],
     ]);
     expect(previewPlansForLocale("vi").map((p) => [p.currency, p.amount])).toEqual([
-      ["vnd", 199000],
-      ["vnd", 1199000],
-      ["vnd", 1490000],
+      ["vnd", 349000],
+      ["vnd", 549000],
+      ["vnd", 749000],
+    ]);
+    expect(previewPlansForLocale("en").every((p) => p.compareAtAmount === null && p.earlyBirdLimit === null)).toBe(true);
+  });
+
+  it("parses fixed-term one-time cycle and duration_months metadata and sorts cycle first", () => {
+    const plans = parseStripePrices([
+      {
+        id: "price_cycle",
+        active: true,
+        unit_amount: 1900,
+        currency: "usd",
+        type: "one_time",
+        metadata: { scope: "exam:jlpt", plan: "cycle", expires_at: "2027-07-31T23:59:59+09:00" },
+      },
+      {
+        id: "price_12m",
+        active: true,
+        unit_amount: 2900,
+        currency: "usd",
+        type: "one_time",
+        metadata: { scope: "exam:jlpt", plan: "annual", duration_months: "12" },
+      },
+      {
+        id: "price_bad_months",
+        active: true,
+        unit_amount: 3900,
+        currency: "usd",
+        type: "one_time",
+        metadata: { scope: "exam:jlpt", plan: "lifetime", duration_months: "999" },
+      },
+    ]);
+    expect(plans.map((p) => [p.id, p.tier, p.expiresAt, p.durationMonths])).toEqual([
+      ["price_cycle", "cycle", "2027-07-31T14:59:59.000Z", null],
+      ["price_12m", "annual", null, 12],
+      ["price_bad_months", "lifetime", null, null],
     ]);
   });
 });

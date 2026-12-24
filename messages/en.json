@@ -482,7 +482,7 @@
     },
     "pricing": {
       "title": "Pricing · gokaku.me",
-      "description": "JLPT N5–N1 plans: Monthly Sprint, Annual Pro and Lifetime Pass. Each exam has its own pass."
+      "description": "Transparent one-time JLPT exam-cycle passes with zero auto-renewal, 14-day refund, and free N2 diagnostic before you pay."
     },
     "schedule": {
       "title": "JLPT Exam Dates & Registration Deadlines (JST) · gokaku.me",
@@ -507,6 +507,10 @@
     "toeic": {
       "title": "TOEIC L&R Practice Questions & Mock Exam · gokaku.me",
       "description": "Practice TOEIC Listening and Reading Parts 1–7 with audio, explanations and a 200-question mock exam. Part 1 uses original scene pictures, with a written description on request."
+    },
+    "tokushoho": {
+      "title": "Commercial Disclosure (Tokushoho) · gokaku.me",
+      "description": "Legal disclosure under Japan's Specified Commercial Transactions Act, pricing, payment timing, and refund policy for gokaku.me."
     }
   },
   "admin": {
@@ -988,7 +992,9 @@
       "schedule": "Exam Dates",
       "pricing": "Pricing",
       "privacy": "Privacy",
-      "terms": "Terms"
+      "terms": "Terms",
+      "tokushoho": "Commercial Disclosure",
+      "trademarkNote": "gokaku.me is an independent study platform. JLPT and TOEIC are registered trademarks of their respective owners, with no affiliation or endorsement."
     },
     "updated": "Last updated: {date}",
     "privacy": {
@@ -1064,6 +1070,36 @@
         "contact": {
           "title": "Contact",
           "body": "Send questions to {email}."
+        }
+      }
+    },
+    "tokushoho": {
+      "title": "Commercial Disclosure (Specified Commercial Transactions Act)",
+      "intro": "Disclosures regarding paid digital passes sold on gokaku.me in accordance with Japan's Specified Commercial Transactions Act (特定商取引法).",
+      "sections": {
+        "operator": {
+          "title": "Operator & Contact",
+          "body": "Service name: gokaku.me\n\nContact email: {email}\n\nOperator name, street address, and phone number are disclosed without delay upon request sent to {email}."
+        },
+        "pricing": {
+          "title": "Prices & Additional Fees",
+          "body": "All prices are displayed on the Pricing page in your selected currency (tax included where applicable). No additional fees are charged by gokaku.me beyond the listed price; internet connection fees are borne by the user."
+        },
+        "payment": {
+          "title": "Payment Methods & Timing",
+          "body": "Credit/debit cards, Apple Pay, and Google Pay processed securely via Stripe. One-time passes are charged immediately upon checkout confirmation and do not auto-renew. Legacy subscriptions renew per billing interval until canceled via the Billing Portal."
+        },
+        "delivery": {
+          "title": "Delivery Timing",
+          "body": "Digital access to paid features is unlocked immediately after Stripe payment confirmation."
+        },
+        "refunds": {
+          "title": "Refunds, Cancellation & Pass-or-Extend Pledge",
+          "body": "14-Day Refund: You may request a full refund within 14 days of purchase by emailing {email} with your receipt email. Refunds are issued back to your original payment method via Stripe.\n\nPass-or-Extend Pledge: For the July 2027 JLPT N2 Exam Pass, learners who complete at least 30 daily tasks and 2 timed mock exams and submit an official non-pass score notice after results release receive free extension through December 31, 2027.\n\nOne-time passes require no cancellation; legacy subscriptions can be canceled anytime from Account → Manage Billing."
+        },
+        "environment": {
+          "title": "Recommended Environment",
+          "body": "Latest versions of Chrome, Safari, Firefox, or Edge on desktop or mobile with an active internet connection."
         }
       }
     }
@@ -1146,18 +1182,25 @@
         "feature2": "Unlimited exam mode and your weak spots by question type"
       },
       "annual": {
-        "name": "Annual Pro",
-        "feature1": "Everything in Monthly Sprint",
-        "feature2": "Each upcoming exam will have its own pass",
-        "tagline": "Built for the full journey to N1",
-        "feature3": "Renews every year until you cancel"
+        "name": "12-Month Pass",
+        "feature1": "Includes every feature in the Exam Pass across all JLPT levels",
+        "feature2": "Covers two consecutive JLPT exam cycles (N2 to N1 progression)",
+        "tagline": "Ideal for July 2027 N2 followed by December 2027 N1",
+        "feature3": "One-time payment valid for 12 months — never auto-renews"
       },
       "lifetime": {
-        "name": "Lifetime Pass",
-        "feature2": "One-time payment that never renews",
-        "tagline": "Pay once, keep JLPT practice forever",
-        "feature1": "Permanent access to every JLPT level, N5 to N1",
-        "feature3": "Early supporter launch offer"
+        "name": "24-Month Full Pass",
+        "feature2": "One-time payment, never auto-renews",
+        "tagline": "Two full years across JLPT N5–N1 with zero recurring billing",
+        "feature1": "Full JLPT N5–N1 mock exams, timed mode, and weakness analytics for 24 months",
+        "feature3": "Includes every new JLPT mock exam and explanation update released during your pass"
+      },
+      "cycle": {
+        "name": "July 2027 Exam Pass",
+        "tagline": "One-time pass through July 31, 2027 — no auto-renewal",
+        "feature1": "All JLPT N5–N1 mock exams (#2 & #3+) and unlimited timed Exam Mode",
+        "feature2": "Weakness breakdown by question type synced with daily tasks",
+        "feature3": "14-day full refund + free Dec 2027 extension if you complete 30 daily tasks & 2 timed mocks"
       }
     },
     "passes": {
@@ -1172,11 +1215,11 @@
         "freeItem4": "One exam-mode run per level once you sign in",
         "monthlyFeature1": "Mock sets 02 and 03 for every JLPT level",
         "monthlyFeature2": "Unlimited exam mode and your weak spots by question type",
-        "annualTagline": "Built for the full journey to N1",
-        "annualFeature3": "Renews every year until you cancel",
-        "lifetimeTagline": "Pay once, keep JLPT practice forever",
-        "lifetimeFeature1": "Permanent access to every JLPT level, N5 to N1",
-        "lifetimeFeature3": "Early supporter launch offer"
+        "annualTagline": "Ideal for July 2027 N2 followed by December 2027 N1",
+        "annualFeature3": "One-time payment — expires cleanly without auto-renewal",
+        "lifetimeTagline": "Two full years across JLPT N5–N1 with zero recurring billing",
+        "lifetimeFeature1": "Full access to JLPT N5–N1 mocks, timed mode, and weakness breakdowns",
+        "lifetimeFeature3": "Includes upcoming mock exams and explanation updates during your pass"
       },
       "toeic": {
         "tab": "TOEIC",
@@ -1254,7 +1297,16 @@
     "freeItem1": "Every practice question with explanations",
     "freeItem2": "Comeback dojo to review your mistakes",
     "freeItem3": "Mock set 01 of every level in study mode, no sign-in needed",
-    "freeItem4": "One exam-mode run per level once you sign in"
+    "freeItem4": "One exam-mode run per level once you sign in",
+    "tryDiagnosticCta": "Try 10-min free N2 diagnostic first",
+    "validThrough": "Valid through {date} (JST) · No auto-renewal",
+    "validDurationMonths": "Valid for {months} months · No auto-renewal",
+    "ctaOneTime": "Get one-time pass",
+    "guaranteeTitle": "Transparent guarantee & quality promise",
+    "guaranteeRefund": "14-day full refund: if our explanations are not clearer than your current app or book, email support@gokaku.me within 14 days for a full refund.",
+    "guaranteeExtend": "Pass-or-Extend pledge: finish at least 30 daily tasks and 2 timed mocks; if you do not pass the July 2027 N2 exam, send your official score notice for free December 2027 access.",
+    "guaranteeNoAutoRenew": "No auto-renewal on one-time passes: expires cleanly after your exam cycle without unexpected charges.",
+    "tokushohoLink": "Commercial Disclosure (Tokushoho / Refund & Operator Info)"
   },
   "mock": {
     "title": "JLPT {level} Mock {id}",

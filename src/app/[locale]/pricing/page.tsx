@@ -44,11 +44,14 @@ function summarizeMembership(
   if (active.some((row) => row.expiresAt === null)) {
     return { kind: "lifetime", hasCustomer };
   }
-  const latestSubscription = active
+  const latestActive = active
     .filter((row): row is typeof row & { expiresAt: string } => row.expiresAt !== null)
     .sort((a, b) => Date.parse(b.expiresAt) - Date.parse(a.expiresAt))[0];
-  if (latestSubscription) {
-    return { kind: "subscription", expiresAt: latestSubscription.expiresAt, hasCustomer };
+  if (latestActive) {
+    if (latestActive.stripeSubscriptionId) {
+      return { kind: "subscription", expiresAt: latestActive.expiresAt, hasCustomer };
+    }
+    return { kind: "pass", expiresAt: latestActive.expiresAt, hasCustomer };
   }
   return { kind: "none" };
 }
@@ -60,7 +63,7 @@ export default async function PricingPage({
   const locale = await resolveLocale(params);
   const { checkout, plan, exam } = await searchParams;
   const selectedPlan: PlanTier | null =
-    plan === "monthly" || plan === "annual" || plan === "lifetime" ? plan : null;
+    plan === "cycle" || plan === "monthly" || plan === "annual" || plan === "lifetime" ? plan : null;
   const checkoutStatus =
     checkout === "success" ? "success" : checkout === "canceled" ? "canceled" : null;
   const requestedExam = typeof exam === "string" ? parseExamId(exam) : null;
