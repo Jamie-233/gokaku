@@ -10,7 +10,7 @@ const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 export function learnerDay(days: Progress["days"], now: number): number | null {
   const today = jstDay(now);
   const first = Object.keys(days)
-    .filter((day) => DAY_PATTERN.test(day) && day <= today && days[day] > 0)
+    .filter((day) => DAY_PATTERN.test(day) && !Number.isNaN(Date.parse(day)) && day <= today && days[day] > 0)
     .sort()[0];
   return first === undefined ? null : Math.round((Date.parse(today) - Date.parse(first)) / DAY_MS);
 }

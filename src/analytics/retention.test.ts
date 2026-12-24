@@ -15,7 +15,7 @@ describe("learnerDay", () => {
 
   it("ignores empty, future and malformed days", () => {
     expect(learnerDay({}, at("2026-12-24T03:00:00Z"))).toBeNull();
-    expect(learnerDay({ "2027-01-01": 3, oops: 1, "2026-12-20": 0 }, at("2026-12-24T03:00:00Z"))).toBeNull();
+    expect(learnerDay({ "2027-01-01": 3, oops: 1, "2026-02-45": 2, "2026-12-20": 0 }, at("2026-12-24T03:00:00Z"))).toBeNull();
   });
 });
 
