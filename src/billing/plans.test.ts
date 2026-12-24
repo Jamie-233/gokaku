@@ -12,9 +12,11 @@ import {
   formatJstDate,
   formatMoney,
   parseStripePrices,
+  planCopyKey,
   previewPlansForLocale,
   selectPlansForLocale,
   selectPricingView,
+  type RawStripePrice,
 } from "./plans";
 
 describe("parseStripePrices", () => {
@@ -187,8 +189,88 @@ describe("parseStripePrices", () => {
     expect(plans.map((p) => [p.id, p.tier, p.expiresAt, p.durationMonths])).toEqual([
       ["price_cycle", "cycle", "2027-07-31T14:59:59.000Z", null],
       ["price_12m", "annual", null, 12],
-      ["price_bad_months", "lifetime", null, null],
     ]);
+  });
+
+  const oneTime = (id: string, metadata: Record<string, string>): RawStripePrice => ({
+    id,
+    active: true,
+    unit_amount: 2900,
+    currency: "usd",
+    type: "one_time",
+    metadata: { scope: "exam:jlpt", ...metadata },
+  });
+  const soldIds = (...prices: RawStripePrice[]) => parseStripePrices(prices).map((plan) => plan.id);
+
+  it("drops one-time prices whose term metadata does not parse instead of selling them as permanent", () => {
+    expect(
+      soldIds(
+        oneTime("price_date_only", { plan: "lifetime", expires_at: "2027-07-31" }),
+        oneTime("price_empty_expiry", { plan: "lifetime", expires_at: "" }),
+        oneTime("price_long_term", { plan: "lifetime", duration_months: "999" }),
+        oneTime("price_word_term", { plan: "annual", duration_months: "twelve" }),
+        oneTime("price_valid_term_bad_expiry", { plan: "lifetime", duration_months: "24", expires_at: "2027-07-31" }),
+        oneTime("price_valid_expiry_bad_term", { plan: "cycle", duration_months: "0", expires_at: "2027-07-31T23:59:59+09:00" }),
+      ),
+    ).toEqual([]);
+  });
+
+  it("drops cycle prices without a valid expiry", () => {
+    expect(
+      soldIds(
+        oneTime("price_cycle_no_term", { plan: "cycle" }),
+        oneTime("price_cycle_date_only", { plan: "cycle", expires_at: "2027-07-31" }),
+        oneTime("price_cycle_months", { plan: "cycle", duration_months: "7" }),
+        { ...oneTime("price_cycle_recurring", { plan: "cycle" }), type: "recurring", recurring: { interval: "month" } },
+      ),
+    ).toEqual([]);
+  });
+
+  it("keeps one-time prices without term metadata permanent", () => {
+    const plans = parseStripePrices([oneTime("price_plain", {}), oneTime("price_lifetime", { plan: "lifetime" })]);
+    expect(plans.map((plan) => [plan.id, plan.expiresAt, plan.durationMonths, planCopyKey(plan)])).toEqual([
+      ["price_plain", null, null, "permanent"],
+      ["price_lifetime", null, null, "permanent"],
+    ]);
+  });
+
+  it("drops one-time prices whose tier copy would misstate the real term", () => {
+    expect(
+      soldIds(
+        oneTime("price_monthly", { plan: "monthly" }),
+        oneTime("price_monthly_1m", { plan: "monthly", duration_months: "1" }),
+        oneTime("price_annual_6m", { plan: "annual", duration_months: "6" }),
+        oneTime("price_annual_fixed", { plan: "annual", expires_at: "2027-12-31T23:59:59+09:00" }),
+        oneTime("price_annual_both", { plan: "annual", duration_months: "12", expires_at: "2027-07-31T23:59:59+09:00" }),
+        oneTime("price_lifetime_12m", { plan: "lifetime", duration_months: "12" }),
+        oneTime("price_untiered_12m", { duration_months: "12" }),
+        oneTime("price_cycle_december", { plan: "cycle", expires_at: "2027-12-31T23:59:59+09:00" }),
+        oneTime("price_cycle_mid_july", { plan: "cycle", expires_at: "2027-07-15T23:59:59+09:00" }),
+        oneTime("price_cycle_august_jst", { plan: "cycle", expires_at: "2027-07-31T15:00:00Z" }),
+      ),
+    ).toEqual([]);
+    expect(
+      soldIds(
+        oneTime("price_cycle", { plan: "cycle", expires_at: "2027-07-31T23:59:59+09:00" }),
+        oneTime("price_annual", { plan: "annual", duration_months: "12" }),
+        oneTime("price_full", { plan: "lifetime", duration_months: "24" }),
+      ),
+    ).toEqual(["price_cycle", "price_annual", "price_full"]);
+  });
+
+  it("stops listing a fixed-expiry pass once it expires", () => {
+    const plans = parseStripePrices([
+      oneTime("price_cycle", { plan: "cycle", expires_at: "2027-07-31T23:59:59+09:00" }),
+      oneTime("price_annual", { plan: "annual", duration_months: "12" }),
+    ]);
+    const listedAt = (now: string) => selectPlansForLocale(plans, "en", {}, new Date(now)).map((plan) => plan.id);
+    expect(listedAt("2027-07-31T14:59:58Z")).toEqual(["price_cycle", "price_annual"]);
+    expect(listedAt("2027-07-31T14:59:59Z")).toEqual(["price_annual"]);
+  });
+
+  it("does not preview an expired pass", () => {
+    const preview = selectPricingView(null, "en", "jlpt", {}, new Date("2027-08-01T00:00:00Z"));
+    expect(preview.active.plans.map((plan) => plan.tier)).toEqual(["annual", "lifetime"]);
   });
 });
 

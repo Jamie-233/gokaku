@@ -1170,6 +1170,8 @@
     "checkoutCanceled": "已取消结账，未产生任何扣款。",
     "checkoutError": "无法启动结账流程，请稍后再试。",
     "earlyBirdClosed": "早鸟优惠已结束（名额已满或已过截止时间），请刷新页面查看最新价格。",
+    "alreadyPermanent": "你已拥有此通行证的永久权限，因此没有打开结账页面，也没有扣款。",
+    "alreadySubscribed": "你已有覆盖此通行证的有效订阅，因此没有打开结账页面。如需变更，请使用“管理订阅”。",
     "note": "支付由 Stripe 安全处理，支持银行卡、Apple Pay 和 Google Pay。按月或按年计费的订阅会自动续费，直到你取消。到期时间按日本时间（JST）显示。",
     "catalogSummary": "{questions} 道练习题 · {vocab} 条核心词汇 · {grammar} 条原创语法",
     "selectedPlanHint": "已登录，已为你高亮之前选择的方案。",

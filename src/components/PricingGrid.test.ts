@@ -6,6 +6,7 @@ import en from "../../messages/en.json";
 import ja from "../../messages/ja.json";
 import viMessages from "../../messages/vi.json";
 import zh from "../../messages/zh.json";
+import { NO_MEMBERSHIP } from "@/billing/membership";
 import { parseStripePrices, type RawStripePrice } from "@/billing/plans";
 import { PricingGrid } from "./PricingGrid";
 
@@ -68,7 +69,7 @@ function pricingText(locale: Locale, messages: typeof en, price: RawStripePrice)
       plans: parseStripePrices([price]),
       live: true,
       signedIn: false,
-      membership: { kind: "none" },
+      membership: NO_MEMBERSHIP,
       lifetimeClaims: {},
       checkoutStatus: null,
     }),

@@ -1170,6 +1170,8 @@
     "checkoutCanceled": "Đã hủy thanh toán. Bạn chưa bị trừ tiền.",
     "checkoutError": "Không thể khởi tạo thanh toán. Vui lòng thử lại.",
     "earlyBirdClosed": "Ưu đãi sớm đã kết thúc (hết suất hoặc đã quá hạn). Hãy tải lại trang để xem giá hiện tại.",
+    "alreadyPermanent": "Bạn đã có quyền sử dụng vĩnh viễn gói này nên trang thanh toán không được mở. Bạn chưa bị trừ tiền.",
+    "alreadySubscribed": "Bạn đang có gói đăng ký còn hiệu lực bao gồm gói này nên trang thanh toán không được mở. Hãy dùng “Quản lý gói” để thay đổi.",
     "note": "Thanh toán được xử lý an toàn qua Stripe (thẻ, Apple Pay và Google Pay). Gói đăng ký tính phí theo tháng hoặc theo năm tự động gia hạn cho đến khi bạn hủy. Ngày gia hạn hiển thị theo giờ Nhật (JST).",
     "catalogSummary": "{questions} câu hỏi luyện tập · {vocab} từ vựng · {grammar} mẫu ngữ pháp",
     "selectedPlanHint": "Đã đăng nhập. Gói bạn đã chọn đang được làm nổi bật bên dưới.",
