@@ -31,10 +31,12 @@ describe("TOEIC mock structure", () => {
     expect(mockPath(parseMockTarget("n5-01") as MockTarget)).toBe("/jlpt/n5/mock/n5-01");
   });
 
-  it("tags TOEIC questions by Part and JLPT questions by section", () => {
-    expect(mockQuestionTag({ section: "REA", questionType: "toeic_multiple_passages" })).toBe("Part 7");
-    expect(mockQuestionTag({ section: "LIS", questionType: "toeic_question_response" })).toBe("Part 2");
-    expect(mockQuestionTag({ section: "VOC", questionType: "kanji_reading" })).toBe("VOC");
+  it("tags TOEIC questions by Part and JLPT questions by the translated section name", () => {
+    const sectionName = (section: string) => ({ VOC: "文字词汇", REA: "阅读" })[section] ?? section;
+    expect(mockQuestionTag({ section: "REA", questionType: "toeic_multiple_passages" }, sectionName)).toBe("Part 7");
+    expect(mockQuestionTag({ section: "LIS", questionType: "toeic_question_response" }, sectionName)).toBe("Part 2");
+    expect(mockQuestionTag({ section: "VOC", questionType: "kanji_reading" }, sectionName)).toBe("文字词汇");
+    expect(mockQuestionTag({ section: "REA", questionType: null }, sectionName)).toBe("阅读");
   });
 });
 

@@ -283,6 +283,8 @@
       "itpassport_management": "Quản lý",
       "itpassport_technology": "Công nghệ"
     },
+    "audioOnly": "Câu chỉ có âm thanh",
+    "audioOnlyTyped": "Câu chỉ có âm thanh · {type}",
     "blindHint": "Hãy nghe âm thanh rồi chọn đáp án. Nội dung tiếng Anh sẽ hiện sau khi bạn trả lời.",
     "scene": {
       "alt": "Hình ảnh bối cảnh của câu này. Có thể mở mô tả bằng chữ ở bên dưới.",
@@ -370,6 +372,13 @@
     "startPractice": "Bắt đầu luyện tập",
     "nothingDueTitle": "Đã ôn xong",
     "nothingDueBody": "Hiện chưa có câu cần ôn. Hãy quay lại sau nhé.",
+    "notDueTitle": "Chưa đến giờ ôn tập",
+    "notDueBody": "Có {count} câu sai đang chờ ôn. Câu sớm nhất mở {time}.",
+    "openList": "Xem danh sách câu sai",
+    "showAnswer": "Xem đáp án và giải thích",
+    "hideAnswer": "Ẩn đáp án và giải thích",
+    "correctAnswer": "Đáp án đúng",
+    "notSaved": "Thiết bị này chưa lưu đủ đáp án và giải thích. Hãy làm lại câu này để xem.",
     "back": "Quay lại ôn tập",
     "filterAll": "Tất cả",
     "filterLabel": "Lọc theo dạng câu hỏi",

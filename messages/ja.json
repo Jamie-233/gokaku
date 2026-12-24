@@ -283,6 +283,8 @@
       "itpassport_management": "マネジメント系",
       "itpassport_technology": "テクノロジ系"
     },
+    "audioOnly": "音声だけの問題",
+    "audioOnlyTyped": "音声だけの問題 · {type}",
     "blindHint": "音声を聞いて答えを選んでください。英文は解答後に表示されます。",
     "scene": {
       "alt": "この問題の場面画像です。下のボタンで場面説明の英文を表示できます。",
@@ -370,6 +372,13 @@
     "startPractice": "練習を始める",
     "nothingDueTitle": "復習完了！",
     "nothingDueBody": "いま復習する問題はありません。また後で挑戦しましょう。",
+    "notDueTitle": "まだ復習の時間ではありません",
+    "notDueBody": "{count} 問が復習待ちです。次の復習：{time}。",
+    "openList": "間違い帳を見る",
+    "showAnswer": "答えと解説を見る",
+    "hideAnswer": "答えと解説を閉じる",
+    "correctAnswer": "正しい答え",
+    "notSaved": "答えと解説の一部がこの端末に保存されていません。もう一度解くと確認できます。",
     "back": "復活道場に戻る",
     "filterAll": "すべて",
     "filterLabel": "問題タイプで絞り込む",

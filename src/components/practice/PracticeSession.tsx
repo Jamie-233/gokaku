@@ -23,6 +23,7 @@ import { FuriganaIcon } from "@/components/FuriganaIcon";
 import { WasureFace } from "@/components/wasure/WasureFace";
 import { OriginChip } from "./OriginChip";
 import { Markup } from "@/components/Markup";
+import { QuestionStem } from "@/components/QuestionStem";
 import { LANGUAGES } from "@/i18n/languages";
 import type { AttemptSource } from "@/domain/attemptSource";
 import { isLocalImageId } from "@/content/localImages";
@@ -339,6 +340,7 @@ function PracticeRound({
         section: question.section,
         questionType: question.questionType ?? null,
         correct: result.correct,
+        choice,
         snapshot: {
           stem: question.stem,
           choices: result.choices ?? question.choices,
@@ -773,8 +775,9 @@ function PracticeRound({
           <p className="text-sm font-semibold text-[var(--text-secondary)]">{t("blindHint")}</p>
         )}
         {question.stem && !hidden && (
-          <Markup
-            text={question.stem}
+          <QuestionStem
+            stem={question.stem}
+            questionType={question.questionType}
             lang={questionLanguage}
             className={`block leading-loose font-medium ${largeText ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl"}`}
           />
