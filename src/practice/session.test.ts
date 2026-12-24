@@ -73,4 +73,18 @@ describe("sessionReducer", () => {
     const outOfBounds = sessionReducer(backToFirst, { type: "navigate", targetIndex: -1, questionIds: ids });
     expect(outOfBounds).toBe(backToFirst);
   });
+
+  it("skips an unanswered question without recording a result", () => {
+    const ids = ["a", "b"];
+    const second = sessionReducer(initialSession, { type: "skip", questionIds: ids });
+    expect(second).toEqual({ ...initialSession, index: 1 });
+    expect(sessionReducer(second, { type: "skip", questionIds: ids })).toMatchObject({ status: "finished", results: [] });
+  });
+
+  it("does not skip a question that is being checked or already answered", () => {
+    const checking = run([{ type: "choose", choice: 1 }]);
+    expect(sessionReducer(checking, { type: "skip", questionIds: ["a", "b"] })).toBe(checking);
+    const revealed = sessionReducer(checking, { type: "resolved", result: right("a") });
+    expect(sessionReducer(revealed, { type: "skip", questionIds: ["a", "b"] })).toBe(revealed);
+  });
 });

@@ -15,10 +15,12 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Markup } from "@/components/Markup";
+import { QuestionStem } from "@/components/QuestionStem";
 import { AudioPlayer } from "@/components/practice/AudioPlayer";
 import { parseQuestionType } from "@/content/questionTypes";
 import type { Level, Section } from "@/domain/jlpt";
 import { Link } from "@/i18n/navigation";
+import { answeredQuestion } from "@/practice/answeredQuestion";
 import {
   highlightEvidence,
   parseMastered,
@@ -162,23 +164,7 @@ export function DailyTaskRunner({
           startedAt: latestRecord.startedAt ?? Date.now(),
         };
         setGraded(result);
-        recordProgress({
-          questionId: current.id,
-          level: current.level,
-          section: current.section,
-          questionType: current.questionType,
-          correct: result.correct,
-          snapshot: {
-            stem: current.stem,
-            choices: result.choices ?? current.choices,
-            answer: result.answer,
-            explanation: result.explanation,
-            explanationLanguage: result.explanationLanguage,
-            passage: current.passage,
-            audioId: current.audioId,
-            transcript: result.transcript,
-          },
-        });
+        recordProgress(answeredQuestion(current, result));
         setLatestRecord(onSaveRecord(nextRecord));
       } catch {
         setFailed(true);
@@ -411,7 +397,12 @@ export function DailyTaskRunner({
         {current.readingAudioId && <AudioPlayer audioId={current.readingAudioId} variant="reading" />}
         {current.audioId && <AudioPlayer audioId={current.audioId} />}
 
-        <Markup text={current.stem} lang="ja" className="block text-base leading-relaxed font-bold text-[var(--text-primary)] sm:text-lg" />
+        <QuestionStem
+          stem={current.stem}
+          questionType={current.questionType}
+          lang="ja"
+          className="block text-base leading-relaxed font-bold text-[var(--text-primary)] sm:text-lg"
+        />
 
         <div className="flex flex-col gap-2.5">
           {shownChoices.map((choice, idx) => {

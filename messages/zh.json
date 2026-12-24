@@ -285,6 +285,12 @@
     },
     "audioOnly": "纯听力题",
     "audioOnlyTyped": "纯听力题 · {type}",
+    "audioNotice": {
+      "notSaved": "这道错题保存时没有附带音频，这里无法播放。",
+      "failed": "音频播放失败。",
+      "skipNote": "可以先跳过，这道题会留在错题本里。",
+      "skip": "跳过这题"
+    },
     "blindHint": "请先听音频再选择答案，英文原文会在作答后显示。",
     "scene": {
       "alt": "本题的场景图。可在下方展开文字描述。",

@@ -25,6 +25,7 @@ export type SessionAction =
   | { type: "resolved"; result: AnswerResult }
   | { type: "failed" }
   | { type: "next"; total: number; questionIds?: readonly string[] }
+  | { type: "skip"; questionIds: readonly string[] }
   | { type: "navigate"; targetIndex: number; questionIds: readonly string[] }
   | { type: "restart" };
 
@@ -70,6 +71,14 @@ export function sessionReducer(state: SessionState, action: SessionAction): Sess
       if (state.status !== "revealed") return state;
       const index = state.index + 1;
       if (index >= action.total) {
+        return { status: "finished", streak: state.streak, bestStreak: state.bestStreak, results: state.results };
+      }
+      return stateAtIndex(index, action.questionIds, state.streak, state.bestStreak, state.results);
+    }
+    case "skip": {
+      if (state.status !== "answering") return state;
+      const index = state.index + 1;
+      if (index >= action.questionIds.length) {
         return { status: "finished", streak: state.streak, bestStreak: state.bestStreak, results: state.results };
       }
       return stateAtIndex(index, action.questionIds, state.streak, state.bestStreak, state.results);

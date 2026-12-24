@@ -1,4 +1,4 @@
-import type { Progress } from "./progress";
+import type { Progress, ReviewItem } from "./progress";
 
 export type LocalSyncEntry = {
   questionId: string;
@@ -6,11 +6,16 @@ export type LocalSyncEntry = {
   correct: boolean;
 };
 
+function missedChoice({ choice, snapshot }: ReviewItem): number {
+  const saved = Number.isInteger(choice) ? Number(choice) : 0;
+  if (saved >= 1 && saved <= snapshot.choices.length && saved !== snapshot.answer) return saved;
+  return snapshot.answer === 1 ? 2 : 1;
+}
+
 export function buildLocalSyncEntries(progress: Progress): LocalSyncEntry[] {
   const entries: LocalSyncEntry[] = [];
   for (const item of Object.values(progress.reviews)) {
-    const wrongChoice = item.snapshot.answer === 1 ? 2 : 1;
-    entries.push({ questionId: item.questionId, choice: wrongChoice, correct: false });
+    entries.push({ questionId: item.questionId, choice: missedChoice(item), correct: false });
   }
   for (const questionId of Object.keys(progress.solved)) {
     if (progress.reviews[questionId]) continue;

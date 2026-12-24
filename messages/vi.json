@@ -285,6 +285,12 @@
     },
     "audioOnly": "Câu chỉ có âm thanh",
     "audioOnlyTyped": "Câu chỉ có âm thanh · {type}",
+    "audioNotice": {
+      "notSaved": "Câu sai này được lưu không kèm âm thanh nên không thể phát ở đây.",
+      "failed": "Không phát được âm thanh.",
+      "skipNote": "Bạn có thể bỏ qua câu này. Câu vẫn nằm trong danh sách câu sai.",
+      "skip": "Bỏ qua câu này"
+    },
     "blindHint": "Hãy nghe âm thanh rồi chọn đáp án. Nội dung tiếng Anh sẽ hiện sau khi bạn trả lời.",
     "scene": {
       "alt": "Hình ảnh bối cảnh của câu này. Có thể mở mô tả bằng chữ ở bên dưới.",

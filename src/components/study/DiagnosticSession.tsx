@@ -16,10 +16,12 @@ import { useLocale, useTranslations } from "next-intl";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { track } from "@/analytics/client";
 import { Markup } from "@/components/Markup";
+import { QuestionStem } from "@/components/QuestionStem";
 import { AudioPlayer } from "@/components/practice/AudioPlayer";
 import { parseQuestionType } from "@/content/questionTypes";
 import type { Level, Section } from "@/domain/jlpt";
 import { Link } from "@/i18n/navigation";
+import { answeredQuestion } from "@/practice/answeredQuestion";
 import { freshestRound } from "@/practice/dailySet";
 import { buildLocalSyncEntries, buildSyncSignature, syncMarkerKey } from "@/practice/localSync";
 import { highlightEvidence } from "@/practice/mastered";
@@ -297,23 +299,7 @@ export function DiagnosticSession({
         const nextOutcomes = { ...outcomes, [current.id]: result.correct };
         setGraded(result);
         setOutcomes(nextOutcomes);
-        recordProgress({
-          questionId: current.id,
-          level: current.level,
-          section: current.section,
-          questionType: current.questionType,
-          correct: result.correct,
-          snapshot: {
-            stem: current.stem,
-            choices: result.choices ?? current.choices,
-            answer: result.answer,
-            explanation: result.explanation,
-            explanationLanguage: result.explanationLanguage,
-            passage: current.passage,
-            audioId: current.audioId,
-            transcript: result.transcript,
-          },
-        });
+        recordProgress(answeredQuestion(current, result));
         persistDraft(questions, index, nextOutcomes);
       } catch {
         setFailed(true);
@@ -805,8 +791,9 @@ export function DiagnosticSession({
             )}
           </div>
         )}
-        <Markup
-          text={current.stem}
+        <QuestionStem
+          stem={current.stem}
+          questionType={current.questionType}
           lang="ja"
           className="block text-base font-bold leading-relaxed whitespace-pre-wrap text-[var(--text-primary)]"
         />
