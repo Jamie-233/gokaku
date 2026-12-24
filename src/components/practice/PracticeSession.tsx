@@ -35,7 +35,7 @@ import { REVIVAL_XP, xpFor } from "@/practice/progress";
 import { clearPracticeResume, practiceFilterAction, restorePractice, savePracticeResume, type PracticeScope } from "@/practice/resume";
 import { readProgress, updateProgress, useFurigana, useProgress } from "@/practice/useLearner";
 import { initialSession, sessionReducer, type AnswerResult } from "@/practice/session";
-import { highlightEvidence, parseMastered, readMastered, subscribeMastered, withoutMastered, writeMastered } from "@/practice/mastered";
+import { highlightEvidence, mergeGuestMastered, parseMastered, readMastered, subscribeMastered, withoutMastered, writeMastered } from "@/practice/mastered";
 import { checkAnswer } from "@/server/practiceActions";
 import { AiFollowup } from "./AiFollowup";
 import { AudioPlayer } from "./AudioPlayer";
@@ -127,6 +127,11 @@ export function PracticeSession(props: PracticeSessionProps) {
   const skipsMastered = (source ?? "practice") === "practice" && !omikuji && offered.length > 0;
   const exam = offered.length > 0 ? examOfQuestion(offered[0].id) : null;
   const userId = resumeUserId ?? null;
+  useEffect(() => {
+    if (hydrated && exam && userId) {
+      mergeGuestMastered(exam, userId);
+    }
+  }, [hydrated, exam, userId]);
   const masteredAtStart = useMemo(
     () => (hydrated && exam && skipsMastered ? parseMastered(readMastered(exam, userId)) : []),
     [hydrated, exam, userId, skipsMastered],

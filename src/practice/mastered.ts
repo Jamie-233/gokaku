@@ -33,6 +33,17 @@ export function writeMastered(exam: ExamId, userId: string | null, ids: readonly
   }
 }
 
+export function mergeGuestMastered(exam: ExamId, userId: string): string[] {
+  const guestIds = parseMastered(readMastered(exam, null));
+  const userIds = parseMastered(readMastered(exam, userId));
+  if (guestIds.length === 0) return userIds;
+  const merged = [...new Set([...userIds, ...guestIds])];
+  if (merged.length > userIds.length) {
+    writeMastered(exam, userId, merged);
+  }
+  return merged;
+}
+
 export function subscribeMastered(onChange: () => void): () => void {
   const handleStorage = (event: StorageEvent) => {
     if (event.key === null || event.key.startsWith("gokaku:mastered:")) onChange();

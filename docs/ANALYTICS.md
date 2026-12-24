@@ -35,3 +35,13 @@
 | `diagnostic_report_viewed` | 进入报告视图时（含完成后立即查看或点击“查看上次报告”） | `exam`、`level`、`locale`、`diagnostic_version`、`has_weak_section`、`missed_type_count` |
 
 `diagnostic_version` 在 N2 18 题诊断为 `n2_v1`，其余级别 12 题诊断为 `std_v2`。
+
+# JLPT 每日任务漏斗
+
+三个事件同样经 `src/analytics/client.ts` 的 `track()` 上报（cookieless，排除站长浏览器），用于追踪每日任务的进入、开始/续做与完成闭环。
+
+| 事件 | 触发条件 | 属性 |
+| --- | --- | --- |
+| `daily_task_viewed` | 计划页挂载且今日题组就绪时记录一次 | `exam`（`jlpt`）、`level`、`locale`、`task_date`（JST `YYYY-MM-DD`）、`question_count`、`weak_count`、`due_count`、`supplement_count`、`is_completed` |
+| `daily_task_started` | 点击“开始今日任务”或“继续今日任务” | `exam`、`level`、`locale`、`task_date`、`question_count`、`daily_minutes`、`resumed` |
+| `daily_task_completed` | 完成今日题组最后一题并进入完成页时记录一次 | `exam`、`level`、`locale`、`task_date`、`question_count`、`correct_count`、`accuracy`、`elapsed_seconds` |
