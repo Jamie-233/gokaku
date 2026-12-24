@@ -5,6 +5,7 @@ import { createSupabaseServer } from "./server";
 import { parseCode, parseEmail } from "./input";
 import { parseProvider, resolveOAuthCallbackUrl } from "./oauth";
 import { headers } from "next/headers";
+import { isLanguageCode } from "@/i18n/languages";
 import { recordSignIn } from "@/server/attribution";
 
 export type AuthResult =
@@ -26,7 +27,7 @@ export async function sendCode(rawEmail: unknown): Promise<AuthResult> {
   return error ? sendFailure(error) : { ok: true };
 }
 
-export async function verifyCode(rawEmail: unknown, rawCode: unknown): Promise<AuthResult> {
+export async function verifyCode(rawEmail: unknown, rawCode: unknown, rawLocale: unknown): Promise<AuthResult> {
   const email = parseEmail(rawEmail);
   if (!email) return { ok: false, error: "invalidEmail" };
   const code = parseCode(rawCode);
@@ -36,7 +37,7 @@ export async function verifyCode(rawEmail: unknown, rawCode: unknown): Promise<A
   const { data, error } = await supabase.auth.verifyOtp({ email, token: code, type: "email" });
   if (error?.status === 429) return { ok: false, error: "rateLimited" };
   if (error) return { ok: false, error: "invalidCode" };
-  if (data.user) await recordSignIn(data.user, "email");
+  if (data.user) await recordSignIn(data.user, "email", typeof rawLocale === "string" && isLanguageCode(rawLocale) ? rawLocale : null);
   return { ok: true };
 }
 

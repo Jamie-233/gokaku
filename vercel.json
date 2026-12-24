@@ -1,4 +1,10 @@
 {
   "regions": ["hnd1"],
+  "crons": [
+    {
+      "path": "/api/cron/study-reminder",
+      "schedule": "0 13 * * *"
+    }
+  ],
   "ignoreCommand": "git diff --quiet ${VERCEL_GIT_PREVIOUS_SHA:-HEAD^} HEAD -- . ':(exclude)docs' ':(exclude)*.md'"
 }

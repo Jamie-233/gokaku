@@ -1,7 +1,7 @@
 "use client";
 
 import { Mail } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition, type FormEvent } from "react";
 import { track } from "@/analytics/client";
@@ -17,6 +17,7 @@ const PRIMARY = "pressable h-12 rounded-2xl bg-brand-500 font-bold text-white di
 
 export function LoginForm({ redirectTo }: { redirectTo?: string } = {}) {
   const t = useTranslations("account");
+  const locale = useLocale();
   const router = useRouter();
   const [step, setStep] = useState<Step>({ kind: "email" });
   const [code, setCode] = useState("");
@@ -45,7 +46,7 @@ export function LoginForm({ redirectTo }: { redirectTo?: string } = {}) {
   function verify(email: string, value: string) {
     setError(null);
     startTransition(async () => {
-      const result = await verifyCode(email, value);
+      const result = await verifyCode(email, value, locale);
       if (result.ok) {
         if (redirectTo) router.push(redirectTo);
         else router.refresh();

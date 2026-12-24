@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { after } from "next/server";
 import { ATTRIBUTION_COOKIE, decodeAttribution, type Attribution } from "@/analytics/attribution";
 import { captureServerEvent } from "@/analytics/posthog";
+import type { LanguageCode } from "@/i18n/languages";
 import { createServiceClient } from "./admin";
 
 const NEW_USER_WINDOW_MS = 15 * 60 * 1000;
@@ -29,7 +30,7 @@ export function attributionProperties(attribution: Attribution | null) {
   };
 }
 
-export async function recordSignIn(user: SignedInUser, method: string): Promise<void> {
+export async function recordSignIn(user: SignedInUser, method: string, locale: LanguageCode | null): Promise<void> {
   if (!isNewUser(user, new Date())) return;
   const attribution = await readAttribution();
   after(async () => {
@@ -51,7 +52,11 @@ export async function recordSignIn(user: SignedInUser, method: string): Promise<
         { onConflict: "user_id", ignoreDuplicates: true },
       );
       if (error) console.error(`attribution insert failed: ${error.code ?? "unknown"}`);
+      if (locale) {
+        const profile = await service.from("profiles").update({ locale }).eq("user_id", user.id).is("locale", null);
+        if (profile.error) console.error(`profile locale update failed: ${profile.error.code ?? "unknown"}`);
+      }
     }
-    await captureServerEvent("signed_up", user.id, { method, ...attributionProperties(attribution) });
+    await captureServerEvent("signed_up", user.id, { method, locale: locale ?? undefined, ...attributionProperties(attribution) });
   });
 }
