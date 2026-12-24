@@ -99,17 +99,6 @@ function PickTarget({ exam, onPick, onBack }: { exam: GoalExam; onPick: (target:
 }
 
 function WelcomeBack({ exam, userId, totals }: { exam: ExamId } & Pick<ExamGuideProps, "userId" | "totals">) {
-  useEffect(() => {
-    try {
-      const key = `gokaku:returned:v1:${exam}`;
-      const today = new Date().toISOString().slice(0, 10);
-      if (window.localStorage.getItem(key) === today) return;
-      window.localStorage.setItem(key, today);
-    } catch {
-      return;
-    }
-    track("learner_returned", { exam, source: "home" });
-  }, [exam]);
   const t = useTranslations("home");
   const goalText = useTranslations("studyGoal");
   const names = useTranslations("play.exams");

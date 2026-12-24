@@ -18,6 +18,7 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { Fragment, useCallback, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
 import { createPracticeTracker } from "@/analytics/practice";
+import { learnerDay } from "@/analytics/retention";
 import { FuriganaIcon } from "@/components/FuriganaIcon";
 import { WasureFace } from "@/components/wasure/WasureFace";
 import { OriginChip } from "./OriginChip";
@@ -32,7 +33,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { stampOmikuji } from "@/practice/play";
 import { REVIVAL_XP, xpFor } from "@/practice/progress";
 import { clearPracticeResume, practiceFilterAction, restorePractice, savePracticeResume, type PracticeScope } from "@/practice/resume";
-import { updateProgress, useFurigana, useProgress } from "@/practice/useLearner";
+import { readProgress, updateProgress, useFurigana, useProgress } from "@/practice/useLearner";
 import { initialSession, sessionReducer, type AnswerResult } from "@/practice/session";
 import { highlightEvidence, parseMastered, readMastered, subscribeMastered, withoutMastered, writeMastered } from "@/practice/mastered";
 import { checkAnswer } from "@/server/practiceActions";
@@ -266,7 +267,7 @@ function PracticeRound({
   }, []);
 
   useEffect(() => {
-    observePractice({ state, locale, source, generation: sessionGeneration, available: initialQuestions.length, locked: lockedCount });
+    observePractice({ state, locale, source, generation: sessionGeneration, available: initialQuestions.length, locked: lockedCount, learnerDay: learnerDay(readProgress().days, Date.now()) ?? 0 });
   }, [observePractice, state, locale, source, sessionGeneration, initialQuestions.length, lockedCount]);
 
   const availableTypes = useMemo(() => {
