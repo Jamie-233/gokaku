@@ -287,6 +287,84 @@ describe("processStripeEvent", () => {
       stripeSubscriptionId: "sub_999",
     });
   });
+
+  it.each([
+    { name: "the period end lookup returns nothing", subscription: "sub_123" },
+    { name: "the subscription id is missing", subscription: null },
+  ])("fails a subscription checkout without granting access when $name", async ({ subscription }) => {
+    const { store, processed, checkouts } = createMemoryStore(null);
+    const event: StripeEvent = {
+      id: "evt_sub_checkout_incomplete",
+      type: "checkout.session.completed",
+      data: {
+        object: {
+          id: "cs_sub_2",
+          mode: "subscription",
+          payment_status: "paid",
+          customer: "cus_sub",
+          subscription,
+          metadata: { user_id: "user-2", scope: "all" },
+        },
+      },
+    };
+
+    await expect(processStripeEvent(event, store)).rejects.toThrow();
+    expect(checkouts).toEqual([]);
+    expect(processed.size).toBe(0);
+  });
+
+  const subscriptionEvent = (type: string, object: Record<string, unknown>): StripeEvent => ({
+    id: `evt_${type}`,
+    type,
+    data: { object: { id: "sub_123", customer: "cus_sub", metadata: { user_id: "user-2", scope: "all" }, ...object } },
+  });
+
+  it.each([
+    ["customer.subscription.created", "active"],
+    ["customer.subscription.updated", "active"],
+    ["customer.subscription.updated", "trialing"],
+  ])("fails %s with status %s when no period end can be found", async (type, status) => {
+    const { store, processed, subscriptions } = createMemoryStore(null);
+    await expect(processStripeEvent(subscriptionEvent(type, { status }), store)).rejects.toThrow();
+    expect(subscriptions).toEqual([]);
+    expect(processed.size).toBe(0);
+  });
+
+  it("looks up the period end when an active subscription event does not carry one", async () => {
+    const { store, subscriptions } = createMemoryStore("2027-03-01T00:00:00.000Z");
+    expect(await processStripeEvent(subscriptionEvent("customer.subscription.updated", { status: "active" }), store)).toBe("processed");
+    expect(subscriptions[0]?.expiresAt).toBe("2027-03-01T00:00:00.000Z");
+  });
+
+  it("computes the same expiry when an event is processed again later", async () => {
+    const { store, checkouts, subscriptions } = createMemoryStore();
+    store.recordEvent = async () => {
+      throw new Error("record failed");
+    };
+    const created = Date.parse("2027-01-25T00:00:00.000Z") / 1000;
+    const checkout: StripeEvent = {
+      id: "evt_retry_checkout",
+      type: "checkout.session.completed",
+      created,
+      data: {
+        object: {
+          id: "cs_retry",
+          mode: "payment",
+          payment_status: "paid",
+          metadata: { user_id: "user-1", scope: "exam:jlpt", duration_months: "12" },
+        },
+      },
+    };
+    const pastDue: StripeEvent = { ...subscriptionEvent("customer.subscription.updated", { status: "past_due" }), created };
+
+    for (const now of [new Date("2027-01-25T00:00:05.000Z"), new Date("2027-01-27T00:00:00.000Z")]) {
+      await expect(processStripeEvent(checkout, store, now)).rejects.toThrow("record failed");
+      await expect(processStripeEvent(pastDue, store, now)).rejects.toThrow("record failed");
+    }
+
+    expect(checkouts.map((item) => item.expiresAt)).toEqual(["2028-01-25T00:00:00.000Z", "2028-01-25T00:00:00.000Z"]);
+    expect(subscriptions.map((item) => item.expiresAt)).toEqual(["2027-01-25T00:00:00.000Z", "2027-01-25T00:00:00.000Z"]);
+  });
 });
 
 describe("purchaseAnalytics", () => {
