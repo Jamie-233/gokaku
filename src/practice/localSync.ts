@@ -32,5 +32,5 @@ export function buildSyncSignature(entries: readonly Pick<LocalSyncEntry, "quest
 }
 
 export function syncMarkerKey(userId: string): string {
-  return `gokaku:synced:${userId}`;
+  return `gokaku:synced:v2:${userId}`;
 }

@@ -106,40 +106,52 @@ export async function recordAttempt(
   return !error;
 }
 
-const MAX_SYNC_BATCH = 200;
+const SYNC_BATCH_SIZE = 200;
 
-export async function mergeLocalAttempts(userId: string, entries: readonly LocalAttemptInput[]): Promise<{ synced: number; ok: boolean }> {
+type SyncOutcome = { synced: number; ok: boolean };
+
+export async function mergeLocalAttempts(userId: string, entries: readonly LocalAttemptInput[]): Promise<SyncOutcome> {
   const service = createServiceClient();
-  if (!service || entries.length === 0) return { synced: 0, ok: Boolean(service) };
-  const bounded = entries.slice(0, MAX_SYNC_BATCH);
-  const questionIds = [...new Set(bounded.map((entry) => entry.questionId))];
+  if (!service) return { synced: 0, ok: false };
+  const firstEntries = new Map<string, LocalAttemptInput>();
+  for (const entry of entries) {
+    if (!firstEntries.has(entry.questionId)) firstEntries.set(entry.questionId, entry);
+  }
+  const unique = [...firstEntries.values()];
 
-  const [{ data: existingQuestions }, { data: existingAttempts }] = await Promise.all([
+  let synced = 0;
+  for (let start = 0; start < unique.length; start += SYNC_BATCH_SIZE) {
+    const batch = await mergeAttemptBatch(service, userId, unique.slice(start, start + SYNC_BATCH_SIZE));
+    synced += batch.synced;
+    if (!batch.ok) return { synced, ok: false };
+  }
+  return { synced, ok: true };
+}
+
+async function mergeAttemptBatch(
+  service: NonNullable<ReturnType<typeof createServiceClient>>,
+  userId: string,
+  entries: readonly LocalAttemptInput[],
+): Promise<SyncOutcome> {
+  const questionIds = entries.map((entry) => entry.questionId);
+  const [questions, attempts] = await Promise.all([
     service.from("questions").select("id").in("id", questionIds),
     service.from("attempts").select("question_id").eq("user_id", userId).in("question_id", questionIds),
   ]);
+  if (questions.error || attempts.error) return { synced: 0, ok: false };
 
-  const validIds = new Set((existingQuestions ?? []).map((row) => String(row.id)));
-  const alreadyRecorded = new Set((existingAttempts ?? []).map((row) => String(row.question_id)));
-
-  const seen = new Set<string>();
-  const toInsert: { user_id: string; question_id: string; choice: number; is_correct: boolean; source: AttemptSource; answered_at?: string }[] = [];
-
-  for (const entry of bounded) {
-    if (!validIds.has(entry.questionId) || alreadyRecorded.has(entry.questionId) || seen.has(entry.questionId)) continue;
-    seen.add(entry.questionId);
-    const row: { user_id: string; question_id: string; choice: number; is_correct: boolean; source: AttemptSource; answered_at?: string } = {
+  const validIds = new Set(questions.data.map((row) => String(row.id)));
+  const alreadyRecorded = new Set(attempts.data.map((row) => String(row.question_id)));
+  const toInsert = entries
+    .filter((entry) => validIds.has(entry.questionId) && !alreadyRecorded.has(entry.questionId))
+    .map((entry) => ({
       user_id: userId,
       question_id: entry.questionId,
       choice: entry.choice,
       is_correct: entry.correct,
       source: entry.source ?? "practice",
-    };
-    if (entry.answeredAt && !Number.isNaN(Date.parse(entry.answeredAt))) {
-      row.answered_at = entry.answeredAt;
-    }
-    toInsert.push(row);
-  }
+      answered_at: entry.answeredAt && !Number.isNaN(Date.parse(entry.answeredAt)) ? entry.answeredAt : new Date().toISOString(),
+    }));
 
   if (toInsert.length === 0) return { synced: 0, ok: true };
   const { error } = await service.from("attempts").insert(toInsert);
