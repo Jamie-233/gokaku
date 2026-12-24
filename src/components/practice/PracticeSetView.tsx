@@ -37,12 +37,14 @@ export async function PracticeSetView({
   const dailyLabel = dailyLimit ? await getTranslations({ locale, namespace: "studyLoop" }) : null;
 
   if (set.questions.length === 0) {
-    const pricingHref = examPricingHref(examFromPathname(exitHref));
-    const empty = set.lockedCount > 0 && pricingHref ? (
+    const exam = examFromPathname(exitHref);
+    const pricingHref = examPricingHref(exam);
+    const passT = await getTranslations({ locale, namespace: "pricing.passes" });
+    const empty = set.lockedCount > 0 && exam && pricingHref ? (
       <EmptyState
         scene="body-normal"
         title={t("lockedTitle")}
-        body={t("lockedBody", { count: set.lockedCount })}
+        body={t("lockedBody", { count: set.lockedCount, pass: passT(`${exam}.eyebrow`) })}
         action={
           <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
             <Link

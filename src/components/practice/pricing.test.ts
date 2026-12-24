@@ -5,7 +5,7 @@ import { PracticeSetView } from "./PracticeSetView";
 import { SessionResults } from "./SessionResults";
 
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
-vi.mock("next-intl/server", () => ({ getTranslations: async () => (key: string) => key }));
+vi.mock("next-intl/server", () => ({ getTranslations: async () => (key: string, values?: { pass?: string }) => values?.pass ?? key }));
 vi.mock("@/server/access", () => ({ getSignedInUser: async () => null }));
 vi.mock("@/i18n/navigation", () => ({ Link: (props: Record<string, unknown>) => createElement("a", props) }));
 vi.mock("@/components/ShareCardModal", () => ({ ShareCardButton: () => null }));
@@ -33,5 +33,6 @@ describe("practice with locked questions", () => {
         expect(html).toContain('href="/pricing?exam=jlpt"');
       }
     }
+    if (exitHref === "/jlpt/n2") expect(renderToStaticMarkup(empty)).toContain("jlpt.eyebrow");
   });
 });

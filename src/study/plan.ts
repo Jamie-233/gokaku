@@ -3,12 +3,25 @@ export const DAILY_MINUTE_OPTIONS = [10, 20, 30, 45] as const;
 export type DailyMinutes = (typeof DAILY_MINUTE_OPTIONS)[number];
 
 export type StudyPlanSettings = {
-  targetDate: string;
+  targetDate: string | null;
+  targetDateConfirmed: boolean;
   dailyMinutes: DailyMinutes;
 };
 
+export const DEFAULT_PLAN_SETTINGS: StudyPlanSettings = {
+  targetDate: null,
+  targetDateConfirmed: false,
+  dailyMinutes: 20,
+};
+
+export type PlanDate =
+  | { kind: "none" }
+  | { kind: "unconfirmed"; date: string }
+  | { kind: "set"; date: string; daysLeft: number }
+  | { kind: "ended"; date: string };
+
 export type StudyPlanInput = {
-  targetDate: string;
+  targetDate: string | null;
   dailyMinutes: DailyMinutes;
   todayIso: string;
   vocabTotal: number;
@@ -20,7 +33,7 @@ export type StudyPlanInput = {
 };
 
 export type DailyStudyPlan = {
-  daysRemaining: number;
+  pacingDays: number;
   reviewTarget: number;
   newVocabTarget: number;
   newGrammarTarget: number;
@@ -31,6 +44,8 @@ export type DailyStudyPlan = {
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+const DEFAULT_PACING_DAYS = 90;
+const FIRST_AUTOMATIC_TARGET_DATE = "2027-03-14";
 
 export function parseIsoDateUtc(iso: string): number | null {
   const match = /^([0-9]{4})-([0-9]{2})-([0-9]{2})$/.exec(iso);
@@ -62,14 +77,47 @@ export function addDaysIso(baseIso: string, days: number): string {
   return next.toISOString().slice(0, 10);
 }
 
-export function defaultTargetDate(now: Date = new Date()): string {
-  return addDaysIso(jstTodayIso(now), 90);
+export function advanceToJstDay(currentMs: number, nowMs: number): number {
+  return jstTodayIso(new Date(currentMs)) === jstTodayIso(new Date(nowMs)) ? currentMs : nowMs;
+}
+
+export function parsePlanSettings(raw: unknown): StudyPlanSettings | null {
+  if (typeof raw !== "object" || raw === null) return null;
+  const { targetDate, targetDateConfirmed, dailyMinutes } = raw as Record<string, unknown>;
+  const date = typeof targetDate === "string" && parseIsoDateUtc(targetDate) !== null ? targetDate : null;
+  return {
+    targetDate: date,
+    targetDateConfirmed: date !== null && targetDateConfirmed === true,
+    dailyMinutes: DAILY_MINUTE_OPTIONS.find((option) => option === dailyMinutes) ?? DEFAULT_PLAN_SETTINGS.dailyMinutes,
+  };
+}
+
+function couldBeAutomaticTargetDate(date: string, todayIso: string): boolean {
+  return date >= FIRST_AUTOMATIC_TARGET_DATE && date <= addDaysIso(todayIso, DEFAULT_PACING_DAYS);
+}
+
+export function resolvePlanDate({
+  sharedDate,
+  settings,
+  todayIso,
+}: {
+  sharedDate: string | null;
+  settings: StudyPlanSettings;
+  todayIso: string;
+}): PlanDate {
+  const date = sharedDate ?? settings.targetDate;
+  if (!date) return { kind: "none" };
+  if (!sharedDate && !settings.targetDateConfirmed && couldBeAutomaticTargetDate(date, todayIso)) {
+    return date < todayIso ? { kind: "none" } : { kind: "unconfirmed", date };
+  }
+  if (date < todayIso) return { kind: "ended", date };
+  return { kind: "set", date, daysLeft: Math.round((Date.parse(date) - Date.parse(todayIso)) / DAY_MS) };
 }
 
 export function computeDailyStudyPlan(input: StudyPlanInput): DailyStudyPlan {
   const todayTs = parseIsoDateUtc(input.todayIso) ?? Date.UTC(2026, 11, 14);
-  const targetTs = parseIsoDateUtc(input.targetDate) ?? todayTs + 90 * DAY_MS;
-  const daysRemaining = Math.max(1, Math.ceil((targetTs - todayTs) / DAY_MS));
+  const targetTs = (input.targetDate && parseIsoDateUtc(input.targetDate)) || todayTs + DEFAULT_PACING_DAYS * DAY_MS;
+  const pacingDays = Math.max(1, Math.ceil((targetTs - todayTs) / DAY_MS));
 
   const vocabRemaining = Math.max(0, input.vocabTotal - input.vocabMastered);
   const grammarRemaining = Math.max(0, input.grammarTotal - input.grammarMastered);
@@ -83,8 +131,8 @@ export function computeDailyStudyPlan(input: StudyPlanInput): DailyStudyPlan {
   const baseGrammar = Math.max(1, Math.round(activeMinutes * 0.14));
   const practiceQuestionsTarget = Math.max(5, Math.round(activeMinutes * 0.55));
 
-  const pacedVocab = vocabRemaining > 0 ? Math.ceil(vocabRemaining / daysRemaining) : 0;
-  const pacedGrammar = grammarRemaining > 0 ? Math.ceil(grammarRemaining / daysRemaining) : 0;
+  const pacedVocab = vocabRemaining > 0 ? Math.ceil(vocabRemaining / pacingDays) : 0;
+  const pacedGrammar = grammarRemaining > 0 ? Math.ceil(grammarRemaining / pacingDays) : 0;
 
   const newVocabTarget =
     vocabRemaining === 0 ? 0 : Math.min(vocabRemaining, Math.max(baseVocab, Math.min(25, pacedVocab)));
@@ -95,7 +143,7 @@ export function computeDailyStudyPlan(input: StudyPlanInput): DailyStudyPlan {
   const grammarDays = newGrammarTarget > 0 ? Math.ceil(grammarRemaining / newGrammarTarget) : 0;
 
   return {
-    daysRemaining,
+    pacingDays,
     reviewTarget,
     newVocabTarget,
     newGrammarTarget,

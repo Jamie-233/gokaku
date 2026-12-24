@@ -16,6 +16,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { track } from "@/analytics/client";
 import type { Level } from "@/domain/jlpt";
+import { formatJstDate, nextJlptExam } from "@/domain/jlptSchedule";
+import { LANGUAGES } from "@/i18n/languages";
 import { Link } from "@/i18n/navigation";
 import { buildLocalSyncEntries, buildSyncSignature, syncMarkerKey } from "@/practice/localSync";
 import { mergeGuestMastered, parseMastered, readMastered, subscribeMastered } from "@/practice/mastered";
@@ -33,7 +35,14 @@ import {
 } from "@/study/dailyTask";
 import { pullDailyTask, recordDailyTask, type DailyTaskContext } from "@/study/dailyTaskSync";
 import type { StudyStatus } from "@/study/model";
-import { computeDailyStudyPlan, DAILY_MINUTE_OPTIONS, jstTodayIso, type DailyMinutes } from "@/study/plan";
+import {
+  advanceToJstDay,
+  computeDailyStudyPlan,
+  DAILY_MINUTE_OPTIONS,
+  jstTodayIso,
+  resolvePlanDate,
+  type DailyMinutes,
+} from "@/study/plan";
 import { buildSrsQueue } from "@/study/srs";
 import { useStudyProgress } from "@/study/useStudyProgress";
 import {
@@ -56,6 +65,7 @@ type StudyPlanViewProps = {
 };
 
 const subscribeNoop = () => () => {};
+const DAY_CHECK_INTERVAL_MS = 15_000;
 
 export function StudyPlanView({
   level,
@@ -69,6 +79,8 @@ export function StudyPlanView({
 }: StudyPlanViewProps) {
   const t = useTranslations("studyLoop");
   const sectionT = useTranslations("sections");
+  const goalT = useTranslations("plan");
+  const countdownT = useTranslations("countdown");
   const locale = useLocale();
   const hydrated = useSyncExternalStore(subscribeNoop, () => true, () => false);
   const [settings, updateSettings] = useStudyPlanSettings(level);
@@ -80,10 +92,22 @@ export function StudyPlanView({
   const [progress] = useProgress();
   usePlanSync();
 
-  const [nowMs] = useState(() => Date.now());
+  const [nowMs, setNowMs] = useState(() => Date.now());
   const todayIso = useMemo(() => jstTodayIso(new Date(nowMs)), [nowMs]);
   const storedDailyTask = useDailyTaskLocal(level, todayIso, userId);
   const [runnerMode, setRunnerMode] = useState<"idle" | "running" | "complete">("idle");
+
+  const refreshDay = useCallback(() => setNowMs((current) => advanceToJstDay(current, Date.now())), []);
+
+  useEffect(() => {
+    if (runnerMode !== "idle") return;
+    const timer = window.setInterval(refreshDay, DAY_CHECK_INTERVAL_MS);
+    document.addEventListener("visibilitychange", refreshDay);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refreshDay);
+    };
+  }, [refreshDay, runnerMode]);
 
   const masteredRaw = useSyncExternalStore(
     subscribeMastered,
@@ -98,15 +122,17 @@ export function StudyPlanView({
   );
 
   const syncedRef = useRef(false);
-  const viewedRef = useRef(false);
+  const viewedDateRef = useRef<string | null>(null);
   const cloudLoadedRef = useRef<string | null>(null);
 
-  const unifiedTargetDate = useMemo(() => {
-    if (progress.plan?.exam === "jlpt" && progress.plan.level === level) {
-      return progress.plan.examDate;
-    }
-    return settings.targetDate;
-  }, [level, progress.plan, settings.targetDate]);
+  const [draftDate, setDraftDate] = useState<string | null>(null);
+  const sharedDate = progress.plan?.exam === "jlpt" && progress.plan.level === level ? progress.plan.examDate : null;
+  const planDate = useMemo(
+    () => resolvePlanDate({ sharedDate, settings, todayIso }),
+    [settings, sharedDate, todayIso],
+  );
+  const examDate = planDate.kind === "set" ? planDate.date : null;
+  const scheduleUnannounced = nextJlptExam(nowMs) === null;
 
   useEffect(() => {
     if (!hydrated || !userId || syncedRef.current) return;
@@ -208,8 +234,8 @@ export function StudyPlanView({
   );
 
   useEffect(() => {
-    if (!hydrated || viewedRef.current || !previewTask || !activeTaskSummary) return;
-    viewedRef.current = true;
+    if (!hydrated || viewedDateRef.current === todayIso || !previewTask || !activeTaskSummary) return;
+    viewedDateRef.current = todayIso;
     track("daily_task_viewed", {
       exam: "jlpt",
       level,
@@ -224,11 +250,19 @@ export function StudyPlanView({
   }, [activeTaskSummary, hydrated, level, locale, previewTask, todayIso]);
 
   const handleTargetDateChange = (nextDate: string) => {
-    if (!nextDate) return;
-    updateSettings({ targetDate: nextDate });
-    if (isValidPlanDate(nextDate, nowMs)) {
-      savePlan({ exam: "jlpt", level, examDate: nextDate, createdAt: Date.now() });
-    }
+    setDraftDate(nextDate);
+    if (!isValidPlanDate(nextDate, nowMs)) return;
+    updateSettings({ targetDate: nextDate, targetDateConfirmed: true });
+    savePlan({ exam: "jlpt", level, examDate: nextDate, createdAt: Date.now() });
+  };
+
+  const confirmTargetDate = (date: string) => {
+    updateSettings({ targetDate: date, targetDateConfirmed: true });
+    if (!progress.plan) savePlan({ exam: "jlpt", level, examDate: date, createdAt: Date.now() });
+  };
+
+  const clearTargetDate = () => {
+    updateSettings({ targetDate: null, targetDateConfirmed: false });
   };
 
   const handleDailyMinutesChange = (minutes: DailyMinutes) => {
@@ -277,7 +311,7 @@ export function StudyPlanView({
   const plan = useMemo(
     () =>
       computeDailyStudyPlan({
-        targetDate: unifiedTargetDate,
+        targetDate: examDate,
         dailyMinutes: settings.dailyMinutes,
         todayIso,
         vocabTotal: vocabIds.length,
@@ -288,7 +322,7 @@ export function StudyPlanView({
         grammarDue,
       }),
     [
-      unifiedTargetDate,
+      examDate,
       settings.dailyMinutes,
       todayIso,
       vocabIds.length,
@@ -319,7 +353,10 @@ export function StudyPlanView({
         userId={userId}
         initialView={runnerMode}
         onSaveRecord={persistTask}
-        onExit={() => setRunnerMode("idle")}
+        onExit={() => {
+          refreshDay();
+          setRunnerMode("idle");
+        }}
       />
     );
   }
@@ -468,13 +505,62 @@ export function StudyPlanView({
             </span>
             <div>
               <h2 className="text-base font-extrabold">{t("planSettingsTitle")}</h2>
-              <p className="text-xs text-[var(--text-secondary)]">{t("planJstSyncedNote")}</p>
+              {hydrated && planDate.kind === "set" && (
+                <p className="text-xs text-[var(--text-secondary)]">
+                  {sharedDate ? t("planJstSyncedNote") : t("planJstNote")}
+                </p>
+              )}
             </div>
           </div>
-          <span className="rounded-full border border-brand-500/30 bg-brand-500/15 px-3 py-1 text-xs font-extrabold tabular-nums text-brand-500">
-            {t("planDaysLeft", { days: plan.daysRemaining })}
-          </span>
+          {hydrated && planDate.kind === "set" && (
+            <span className="rounded-full border border-brand-500/30 bg-brand-500/15 px-3 py-1 text-xs font-extrabold tabular-nums text-brand-500">
+              {planDate.daysLeft === 0 ? countdownT("today") : t("planDaysLeft", { days: planDate.daysLeft })}
+            </span>
+          )}
+          {hydrated && (planDate.kind === "none" || planDate.kind === "unconfirmed") && (
+            <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-1 text-xs font-bold text-[var(--text-secondary)]">
+              {t("planDateUnset")}
+            </span>
+          )}
         </div>
+
+        {hydrated && planDate.kind !== "set" && (
+          <div className="flex flex-col gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3.5 py-3 text-xs font-semibold leading-relaxed text-[var(--text-secondary)]">
+            {planDate.kind === "none" && <p>{t("planDateUnsetHint")}</p>}
+            {planDate.kind === "ended" && <p>{goalT("ended")}</p>}
+            {planDate.kind === "unconfirmed" && (
+              <>
+                <p className="text-[var(--text-primary)]">
+                  {t("planDateUnconfirmed", { date: formatJstDate(planDate.date, LANGUAGES[locale].hreflang) })}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => confirmTargetDate(planDate.date)}
+                    className="pressable pop min-h-11 rounded-xl bg-brand-500 px-4 text-xs font-extrabold text-white"
+                  >
+                    {t("planDateConfirmCta")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={clearTargetDate}
+                    className="pressable min-h-11 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-4 text-xs font-bold text-[var(--text-primary)]"
+                  >
+                    {t("planDateClearCta")}
+                  </button>
+                </div>
+              </>
+            )}
+            {scheduleUnannounced && (
+              <p>
+                {t("planScheduleUnannounced")}{" "}
+                <Link href="/jlpt/schedule" className="font-bold text-brand-500 underline-offset-4 hover:underline">
+                  {countdownT("scheduleLink")}
+                </Link>
+              </p>
+            )}
+          </div>
+        )}
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="flex flex-col gap-1.5">
@@ -486,8 +572,9 @@ export function StudyPlanView({
               type="date"
               min={todayIso}
               max={latestPlanDate(nowMs)}
-              value={unifiedTargetDate}
+              value={draftDate ?? (planDate.kind === "set" || planDate.kind === "ended" ? planDate.date : "")}
               onChange={(event) => handleTargetDateChange(event.target.value)}
+              onBlur={() => setDraftDate(null)}
               className="h-11 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3.5 text-sm font-bold text-[var(--text-primary)] outline-none focus:border-brand-500"
             />
           </label>

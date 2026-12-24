@@ -3,7 +3,13 @@ import { getTranslations } from "next-intl/server";
 import type { FaqItem } from "@/components/Faq";
 import { LEVELS, type Level } from "@/domain/jlpt";
 import { EXAM_STRUCTURE, totalMinutes } from "@/domain/jlptExam";
-import { JLPT_2026_SESSIONS, formatJstDate } from "@/domain/jlptSchedule";
+import {
+  JLPT_2026_SESSIONS,
+  JLPT_OFFICIAL_SOURCES,
+  formatJstDate,
+  upcomingJlptSessions,
+  type JlptSessionSchedule,
+} from "@/domain/jlptSchedule";
 import { SCORING_RULES } from "@/domain/jlptScore";
 import { LANGUAGES } from "@/i18n/languages";
 
@@ -12,7 +18,7 @@ function listFormatter(locale: Locale) {
   return (items: string[]) => format.format(items);
 }
 
-export async function levelFaq(locale: Locale, level: Level): Promise<FaqItem[]> {
+export async function levelFaq(locale: Locale, level: Level, now: Date = new Date()): Promise<FaqItem[]> {
   const t = await getTranslations({ locale, namespace: "faq" });
   const parts = await getTranslations({ locale, namespace: "level.examParts" });
   const categories = await getTranslations({ locale, namespace: "mock.result.categories" });
@@ -21,13 +27,20 @@ export async function levelFaq(locale: Locale, level: Level): Promise<FaqItem[]>
   const name = level.toUpperCase();
   const rule = SCORING_RULES[level];
   const structure = EXAM_STRUCTURE[level];
+  const upcoming = upcomingJlptSessions(now.getTime());
+  const examDates = (sessions: readonly JlptSessionSchedule[]) =>
+    list(sessions.map((session) => formatJstDate(session.examDateIso, dateLocale)));
 
   return [
     {
       question: t("levelDatesQ", { level: name }),
-      answer: t("levelDatesA", {
-        dates: list(JLPT_2026_SESSIONS.map((session) => formatJstDate(session.examDateIso, dateLocale))),
-      }),
+      answer:
+        upcoming.length > 0
+          ? t("levelDatesA", { dates: examDates(upcoming) })
+          : t("levelDatesFinishedA", {
+              dates: examDates(JLPT_2026_SESSIONS),
+              site: new URL(JLPT_OFFICIAL_SOURCES.jees).host,
+            }),
     },
     {
       question: t("levelTimeQ", { level: name }),

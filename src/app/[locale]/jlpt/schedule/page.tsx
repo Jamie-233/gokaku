@@ -16,6 +16,8 @@ import { resolveLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
 import { pageMetadata } from "@/seo/metadata";
 
+export const revalidate = 3600;
+
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/jlpt/schedule">): Promise<Metadata> {

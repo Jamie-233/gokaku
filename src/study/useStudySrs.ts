@@ -14,7 +14,7 @@ import {
   type DiagnosticPretest,
   type DiagnosticResult,
 } from "./diagnostic";
-import { defaultTargetDate, type DailyMinutes, type StudyPlanSettings } from "./plan";
+import { DEFAULT_PLAN_SETTINGS, parsePlanSettings, type StudyPlanSettings } from "./plan";
 import {
   diffUnsyncedSrs,
   gradeSrsCard,
@@ -154,7 +154,7 @@ function readPlanLocal(level: Level): StudyPlanSettings | null {
   if (!existing || existing.raw !== raw) {
     let parsed: StudyPlanSettings | null = null;
     try {
-      parsed = raw ? (JSON.parse(raw) as StudyPlanSettings) : null;
+      parsed = raw ? parsePlanSettings(JSON.parse(raw)) : null;
     } catch {
       parsed = null;
     }
@@ -202,22 +202,18 @@ export function useStudyUrlMode(): string | null {
 
 export function useStudyPlanSettings(
   level: Level,
-): [StudyPlanSettings, (patch: Partial<{ targetDate: string; dailyMinutes: DailyMinutes }>) => void] {
+): [StudyPlanSettings, (patch: Partial<StudyPlanSettings>) => void] {
   const stored = useSyncExternalStore(
     subscribePlan,
     () => readPlanLocal(level),
     () => null,
   );
 
-  const settings: StudyPlanSettings = stored ?? {
-    targetDate: defaultTargetDate(),
-    dailyMinutes: 20,
-  };
+  const settings = stored ?? DEFAULT_PLAN_SETTINGS;
 
   const update = useCallback(
-    (patch: Partial<{ targetDate: string; dailyMinutes: DailyMinutes }>) => {
-      const current = readPlanLocal(level) ?? { targetDate: defaultTargetDate(), dailyMinutes: 20 as DailyMinutes };
-      writePlanLocal(level, { ...current, ...patch });
+    (patch: Partial<StudyPlanSettings>) => {
+      writePlanLocal(level, { ...(readPlanLocal(level) ?? DEFAULT_PLAN_SETTINGS), ...patch });
     },
     [level],
   );
