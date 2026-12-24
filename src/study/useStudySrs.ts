@@ -3,7 +3,12 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import type { Level } from "@/domain/jlpt";
 import { loadStudySrsCards, saveStudySrsCard, syncLocalStudySrs } from "@/server/studyActions";
-import type { DiagnosticResult } from "./diagnostic";
+import {
+  normalizeDiagnosticResult,
+  type DiagnosticDraft,
+  type DiagnosticPretest,
+  type DiagnosticResult,
+} from "./diagnostic";
 import { defaultTargetDate, type DailyMinutes, type StudyPlanSettings } from "./plan";
 import {
   diffUnsyncedSrs,
@@ -227,7 +232,7 @@ function readDiagnosticLocal(level: Level): DiagnosticResult | null {
   if (!existing || existing.raw !== raw) {
     let parsed: DiagnosticResult | null = null;
     try {
-      parsed = raw ? (JSON.parse(raw) as DiagnosticResult) : null;
+      parsed = raw ? normalizeDiagnosticResult(JSON.parse(raw)) : null;
     } catch {
       parsed = null;
     }
@@ -235,6 +240,194 @@ function readDiagnosticLocal(level: Level): DiagnosticResult | null {
     return parsed;
   }
   return existing.parsed;
+}
+
+const DIAGNOSTIC_DRAFT_PREFIX = "gokaku:study:diagnostic:draft:";
+const DIAGNOSTIC_RECENT_PREFIX = "gokaku:study:diagnostic:recent:";
+const DIAGNOSTIC_PRETEST_PREFIX = "gokaku:study:diagnostic:pretest:";
+const DIAGNOSTIC_DRAFT_CHANGE_EVENT = "gokaku:study-diagnostic-draft-change";
+const DIAGNOSTIC_PRETEST_CHANGE_EVENT = "gokaku:study-diagnostic-pretest-change";
+const MAX_RECENT_DIAGNOSTIC_IDS = 54;
+const EMPTY_PRETEST: DiagnosticPretest = { experience: null, pastScoreNote: "" };
+
+const draftCache = new Map<string, { raw: string | null; parsed: DiagnosticDraft | null }>();
+const pretestCache = new Map<string, { raw: string | null; parsed: DiagnosticPretest }>();
+
+export function readDiagnosticDraft(level: Level): DiagnosticDraft | null {
+  if (typeof window === "undefined") return null;
+  const key = `${DIAGNOSTIC_DRAFT_PREFIX}${level}`;
+  const raw = window.localStorage.getItem(key);
+  const existing = draftCache.get(key);
+  if (existing && existing.raw === raw) return existing.parsed;
+  let parsedDraft: DiagnosticDraft | null = null;
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw) as Partial<DiagnosticDraft>;
+      if (
+        parsed.level === level &&
+        Array.isArray(parsed.questionIds) &&
+        parsed.questionIds.length > 0 &&
+        typeof parsed.index === "number" &&
+        typeof parsed.startedAt === "number" &&
+        typeof parsed.outcomes === "object" &&
+        parsed.outcomes !== null
+      ) {
+        const questionIds = parsed.questionIds.filter((id): id is string => typeof id === "string");
+        if (questionIds.length > 0) {
+          parsedDraft = {
+            version: typeof parsed.version === "string" ? parsed.version : "",
+            level,
+            questionIds,
+            index: Math.max(0, Math.min(parsed.index, questionIds.length - 1)),
+            outcomes: parsed.outcomes,
+            startedAt: parsed.startedAt,
+            elapsedSeconds: typeof parsed.elapsedSeconds === "number" ? parsed.elapsedSeconds : 0,
+          };
+        }
+      }
+    } catch {
+      parsedDraft = null;
+    }
+  }
+  draftCache.set(key, { raw, parsed: parsedDraft });
+  return parsedDraft;
+}
+
+export function writeDiagnosticDraft(level: Level, draft: DiagnosticDraft): void {
+  if (typeof window === "undefined") return;
+  const key = `${DIAGNOSTIC_DRAFT_PREFIX}${level}`;
+  try {
+    const serialized = JSON.stringify(draft);
+    window.localStorage.setItem(key, serialized);
+    draftCache.set(key, { raw: serialized, parsed: draft });
+    window.dispatchEvent(new Event(DIAGNOSTIC_DRAFT_CHANGE_EVENT));
+  } catch {
+    return;
+  }
+}
+
+export function clearDiagnosticDraft(level: Level): void {
+  if (typeof window === "undefined") return;
+  const key = `${DIAGNOSTIC_DRAFT_PREFIX}${level}`;
+  try {
+    window.localStorage.removeItem(key);
+    draftCache.set(key, { raw: null, parsed: null });
+    window.dispatchEvent(new Event(DIAGNOSTIC_DRAFT_CHANGE_EVENT));
+  } catch {
+    return;
+  }
+}
+
+function subscribeDiagnosticDraft(onChange: () => void): () => void {
+  const handleStorage = (event: StorageEvent) => {
+    if (event.key?.startsWith(DIAGNOSTIC_DRAFT_PREFIX)) onChange();
+  };
+  window.addEventListener("storage", handleStorage);
+  window.addEventListener(DIAGNOSTIC_DRAFT_CHANGE_EVENT, onChange);
+  return () => {
+    window.removeEventListener("storage", handleStorage);
+    window.removeEventListener(DIAGNOSTIC_DRAFT_CHANGE_EVENT, onChange);
+  };
+}
+
+export function useDiagnosticDraft(level: Level): DiagnosticDraft | null {
+  return useSyncExternalStore(
+    subscribeDiagnosticDraft,
+    () => readDiagnosticDraft(level),
+    () => null,
+  );
+}
+
+export function readRecentDiagnosticIds(level: Level): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(`${DIAGNOSTIC_RECENT_PREFIX}${level}`);
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+export function recordRecentDiagnosticIds(level: Level, ids: readonly string[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    const previous = readRecentDiagnosticIds(level);
+    const merged = [...new Set([...ids, ...previous])].slice(0, MAX_RECENT_DIAGNOSTIC_IDS);
+    window.localStorage.setItem(`${DIAGNOSTIC_RECENT_PREFIX}${level}`, JSON.stringify(merged));
+  } catch {
+    return;
+  }
+}
+
+export function readDiagnosticPretest(level: Level): DiagnosticPretest {
+  if (typeof window === "undefined") return EMPTY_PRETEST;
+  const key = `${DIAGNOSTIC_PRETEST_PREFIX}${level}`;
+  const raw = window.localStorage.getItem(key);
+  const existing = pretestCache.get(key);
+  if (existing && existing.raw === raw) return existing.parsed;
+  let parsedPretest: DiagnosticPretest = EMPTY_PRETEST;
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw) as Partial<DiagnosticPretest>;
+      const experience =
+        parsed.experience === "first" || parsed.experience === "retake" || parsed.experience === "review"
+          ? parsed.experience
+          : null;
+      const pastScoreNote = typeof parsed.pastScoreNote === "string" ? parsed.pastScoreNote.slice(0, 60) : "";
+      parsedPretest = { experience, pastScoreNote };
+    } catch {
+      parsedPretest = EMPTY_PRETEST;
+    }
+  }
+  pretestCache.set(key, { raw, parsed: parsedPretest });
+  return parsedPretest;
+}
+
+export function writeDiagnosticPretest(level: Level, pretest: DiagnosticPretest): void {
+  if (typeof window === "undefined") return;
+  const key = `${DIAGNOSTIC_PRETEST_PREFIX}${level}`;
+  const normalized: DiagnosticPretest = {
+    experience: pretest.experience,
+    pastScoreNote: pretest.pastScoreNote.slice(0, 60),
+  };
+  try {
+    const serialized = JSON.stringify(normalized);
+    window.localStorage.setItem(key, serialized);
+    pretestCache.set(key, { raw: serialized, parsed: normalized });
+    window.dispatchEvent(new Event(DIAGNOSTIC_PRETEST_CHANGE_EVENT));
+  } catch {
+    return;
+  }
+}
+
+function subscribeDiagnosticPretest(onChange: () => void): () => void {
+  const handleStorage = (event: StorageEvent) => {
+    if (event.key?.startsWith(DIAGNOSTIC_PRETEST_PREFIX)) onChange();
+  };
+  window.addEventListener("storage", handleStorage);
+  window.addEventListener(DIAGNOSTIC_PRETEST_CHANGE_EVENT, onChange);
+  return () => {
+    window.removeEventListener("storage", handleStorage);
+    window.removeEventListener(DIAGNOSTIC_PRETEST_CHANGE_EVENT, onChange);
+  };
+}
+
+export function useDiagnosticPretest(
+  level: Level,
+): [DiagnosticPretest, (patch: Partial<DiagnosticPretest>) => void] {
+  const pretest = useSyncExternalStore(
+    subscribeDiagnosticPretest,
+    () => readDiagnosticPretest(level),
+    () => EMPTY_PRETEST,
+  );
+  const update = useCallback(
+    (patch: Partial<DiagnosticPretest>) => {
+      writeDiagnosticPretest(level, { ...readDiagnosticPretest(level), ...patch });
+    },
+    [level],
+  );
+  return [pretest, update];
 }
 
 function writeDiagnosticLocal(level: Level, result: DiagnosticResult) {

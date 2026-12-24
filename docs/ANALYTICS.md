@@ -22,3 +22,16 @@
 3. 在 PostHog 观察正式流量时按表中顺序建立漏斗，第 3、4 步筛选 `entry_page = jlpt_scoring`，按 `entry_content` 拆分。检查首答和首次完整完成时分别查看两个事件。
 
 事件次数会随重复访问累加。自动采集的 `$pageview` 单独统计。匿名访客标识每天轮换，跨日独立访客数可能重复计算同一人。
+
+# JLPT 水平诊断漏斗
+
+四个事件同样经 `src/analytics/client.ts` 的 `track()` 上报（cookieless，排除站长浏览器）。仅用于观察诊断进入、开测、完成与查看报告的漏斗转化；**选填的备考背景/历史分数只存在用户本机 `localStorage`，不随任何事件上报**。
+
+| 事件 | 触发条件 | 属性 |
+| --- | --- | --- |
+| `diagnostic_viewed` | 诊断页挂载时记录一次 | `exam`（`jlpt`）、`level`、`locale`、`diagnostic_version` |
+| `diagnostic_started` | 用户点击“开始诊断”、“继续上次诊断”或“重新诊断” | `exam`、`level`、`locale`、`diagnostic_version`、`question_count`、`resumed` |
+| `diagnostic_completed` | 回答完最后一题并生成报告时记录一次 | `exam`、`level`、`locale`、`diagnostic_version`、`question_count`、`correct_count`、`accuracy`、`elapsed_seconds` |
+| `diagnostic_report_viewed` | 进入报告视图时（含完成后立即查看或点击“查看上次报告”） | `exam`、`level`、`locale`、`diagnostic_version`、`has_weak_section`、`missed_type_count` |
+
+`diagnostic_version` 在 N2 18 题诊断为 `n2_v1`，其余级别 12 题诊断为 `std_v2`。

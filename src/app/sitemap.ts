@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { LEVELS } from "@/domain/jlpt";
+import { LANGUAGES } from "@/i18n/languages";
 import { routing } from "@/i18n/routing";
 import { absoluteUrl, languageAlternates } from "@/seo/site";
 import { listTextbookSlugs } from "@/server/studyContent";
@@ -17,13 +18,25 @@ const PUBLIC_PATHS = [
   "/terms",
 ];
 
+const N2_DIAGNOSTIC_PATH = "/jlpt/n2/diagnostic";
+const N2_DIAGNOSTIC_LOCALES = ["zh", "vi"] as const;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const textbookSlugs = await listTextbookSlugs();
   const paths = [...PUBLIC_PATHS, ...textbookSlugs.map((slug) => `/jlpt/textbooks/${slug}`)];
-  return paths.flatMap((path) =>
+  const standardEntries = paths.flatMap((path) =>
     routing.locales.map((locale) => ({
       url: absoluteUrl(locale, path),
       alternates: { languages: languageAlternates(path) },
     })),
   );
+  const diagnosticAlternates = Object.fromEntries([
+    ...N2_DIAGNOSTIC_LOCALES.map((locale) => [LANGUAGES[locale].hreflang, absoluteUrl(locale, N2_DIAGNOSTIC_PATH)]),
+    ["x-default", absoluteUrl("zh", N2_DIAGNOSTIC_PATH)],
+  ]);
+  const diagnosticEntries = N2_DIAGNOSTIC_LOCALES.map((locale) => ({
+    url: absoluteUrl(locale, N2_DIAGNOSTIC_PATH),
+    alternates: { languages: diagnosticAlternates },
+  }));
+  return [...standardEntries, ...diagnosticEntries];
 }

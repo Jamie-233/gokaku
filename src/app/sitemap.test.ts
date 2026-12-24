@@ -10,7 +10,7 @@ describe("sitemap", () => {
     vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "");
     const entries = await sitemap();
     const urls = entries.map((entry) => entry.url);
-    expect(urls).toHaveLength(27 * 4);
+    expect(urls).toHaveLength(27 * 4 + 2);
     expect(new Set(urls).size).toBe(urls.length);
     expect(urls).toContain("https://gokaku.me/toeic");
     expect(urls).toContain("https://gokaku.me/ja/toeic");
@@ -26,6 +26,10 @@ describe("sitemap", () => {
     expect(urls).toContain("https://gokaku.me/ja/jlpt/schedule");
     expect(urls).toContain("https://gokaku.me/jlpt/scoring");
     expect(urls).toContain("https://gokaku.me/vi/jlpt/scoring");
+    expect(urls).toContain("https://gokaku.me/zh/jlpt/n2/diagnostic");
+    expect(urls).toContain("https://gokaku.me/vi/jlpt/n2/diagnostic");
+    expect(urls).not.toContain("https://gokaku.me/jlpt/n2/diagnostic");
+    expect(urls).not.toContain("https://gokaku.me/ja/jlpt/n2/diagnostic");
     expect(urls).toContain("https://gokaku.me/pricing");
     expect(urls).toContain("https://gokaku.me/ja/pricing");
     expect(urls).toContain("https://gokaku.me/zh/jlpt/n3");
@@ -51,6 +55,12 @@ describe("sitemap", () => {
       "zh-Hans": "https://gokaku.me/zh/jlpt/textbooks/minna-1",
       vi: "https://gokaku.me/vi/jlpt/textbooks/minna-1",
       "x-default": "https://gokaku.me/jlpt/textbooks/minna-1",
+    });
+    const diagZh = entries.find((entry) => entry.url === "https://gokaku.me/zh/jlpt/n2/diagnostic");
+    expect(diagZh?.alternates?.languages).toEqual({
+      "zh-Hans": "https://gokaku.me/zh/jlpt/n2/diagnostic",
+      vi: "https://gokaku.me/vi/jlpt/n2/diagnostic",
+      "x-default": "https://gokaku.me/zh/jlpt/n2/diagnostic",
     });
   });
 });
