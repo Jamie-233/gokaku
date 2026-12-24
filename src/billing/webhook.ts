@@ -1,7 +1,7 @@
 import { parseScope, type Scope } from "@/domain/access";
 import { createServiceClient } from "@/server/admin";
 import { passKeyOfScope } from "./plans";
-import { fetchStripeSubscription, unixToIso, type StripeSubscriptionState } from "./stripe";
+import { fetchStripeSubscription, parseStripeSubscription, unixToIso, type StripeSubscriptionState } from "./stripe";
 
 export type StripeEvent = {
   id: string;
@@ -34,7 +34,7 @@ export type StripeWebhookStore = {
   recordEvent(eventId: string, type: string): Promise<void>;
   upsertCheckoutEntitlement(input: CheckoutEntitlementUpdate): Promise<void>;
   upsertSubscriptionEntitlement(input: SubscriptionEntitlementUpdate): Promise<void>;
-  fetchSubscription(subscriptionId: string): Promise<StripeSubscriptionState | null>;
+  fetchSubscription(subscriptionId: string): Promise<StripeSubscriptionState | "forbidden" | null>;
 };
 
 export type WebhookOutcome = "processed" | "duplicate" | "ignored";
@@ -85,8 +85,13 @@ function oneTimeExpiresAt(metadata: Record<string, unknown> | null, purchasedAt:
 
 const ACTIVE_SUBSCRIPTION_STATUSES = new Set(["active", "trialing"]);
 
-async function requireSubscription(store: StripeWebhookStore, subscriptionId: string | null): Promise<StripeSubscriptionState> {
-  const subscription = subscriptionId ? await store.fetchSubscription(subscriptionId) : null;
+async function requireSubscription(
+  store: StripeWebhookStore,
+  subscriptionId: string | null,
+  stateInEvent: StripeSubscriptionState | null = null,
+): Promise<StripeSubscriptionState> {
+  const fetched = subscriptionId ? await store.fetchSubscription(subscriptionId) : null;
+  const subscription = fetched === "forbidden" ? stateInEvent : fetched;
   if (!subscription) throw new Error("subscription unavailable");
   return subscription;
 }
@@ -159,7 +164,7 @@ export async function processStripeEvent(
     const expiresAt =
       event.type === "customer.subscription.deleted"
         ? (unixToIso(object.ended_at) ?? occurredAt.toISOString())
-        : subscriptionExpiresAt(await requireSubscription(store, subscriptionId), occurredAt);
+        : subscriptionExpiresAt(await requireSubscription(store, subscriptionId, parseStripeSubscription(object)), occurredAt);
 
     await store.upsertSubscriptionEntitlement({
       userId,

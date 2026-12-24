@@ -73,6 +73,11 @@ describe("fetchStripeSubscription", () => {
     expect(await fetchStripeSubscription("sub_1")).toEqual({ status: "active", periodEnd: "2027-02-25T00:00:00.000Z", endedAt: null });
   });
 
+  it("reports when the key may not read subscriptions", async () => {
+    fetchMock.mockImplementation(async () => Response.json({ error: { type: "invalid_request_error" } }, { status: 403 }));
+    expect(await fetchStripeSubscription("sub_1")).toBe("forbidden");
+  });
+
   it.each([
     { name: "an error response", reply: () => Response.json({ error: { type: "api_error" } }, { status: 500 }) },
     { name: "a body without a status", reply: () => Response.json({}) },

@@ -332,6 +332,25 @@ describe("POST /api/stripe/webhook", () => {
     expect(await entitlements()).toEqual([expect.objectContaining({ expires_at: periodEndIso })]);
   });
 
+  it.each([
+    { name: "grants an active subscription", status: "active", expected: periodEndIso },
+    { name: "ends an unpaid subscription", status: "past_due", expected: new Date(created * 1000).toISOString() },
+  ])("$name from the event when the Stripe key may not read subscriptions", async ({ status, expected }) => {
+    fetchMock.mockImplementation(async () => new Response(null, { status: 403 }));
+    const event = {
+      ...subscriptionUpdated,
+      data: { object: { ...subscriptionUpdated.data.object, status } },
+    };
+    expect((await deliver(event)).status).toBe(200);
+    expect(await entitlements()).toMatchObject([{ stripe_subscription_id: "sub_1", expires_at: expected }]);
+  });
+
+  it("answers 500 for a subscription checkout when the Stripe key may not read subscriptions", async () => {
+    fetchMock.mockImplementation(async () => new Response(null, { status: 403 }));
+    expect((await deliver(subscriptionCheckout)).status).toBe(500);
+    expect(await entitlements()).toEqual([]);
+  });
+
   it("rejects an invalid signature before touching the store", async () => {
     const response = await POST(
       new Request("https://gokaku.example/api/stripe/webhook", {
