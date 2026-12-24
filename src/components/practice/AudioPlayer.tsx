@@ -2,7 +2,7 @@
 
 import { Pause, Play, RotateCcw, VolumeX } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { PlaybackRateButton } from "@/components/audio/PlaybackRateButton";
 import { usePlaybackRate } from "@/components/audio/usePlaybackRate";
 
@@ -12,7 +12,9 @@ function formatTime(seconds: number): string {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
 }
 
-export function AudioPlayer({ audioId, variant = "practice" }: { audioId: string; variant?: "practice" | "reading" }) {
+type AudioPlayerProps = { audioId: string; variant?: "practice" | "reading"; fallback?: ReactNode };
+
+export function AudioPlayer({ audioId, variant = "practice", fallback }: AudioPlayerProps) {
   const t = useTranslations("audio");
   const audioRef = useRef<HTMLAudioElement>(null);
 
@@ -61,6 +63,7 @@ export function AudioPlayer({ audioId, variant = "practice" }: { audioId: string
 
   if (unavailable) {
     if (variant === "reading") return null;
+    if (fallback) return fallback;
     return (
       <div className="card flex items-center gap-3 p-4 text-[var(--text-muted)]">
         <VolumeX className="size-5" aria-hidden />

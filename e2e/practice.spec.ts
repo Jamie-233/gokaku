@@ -182,3 +182,91 @@ test("a first-question position survives hydration, then expires with a changed 
   await expect.poll(() => page.evaluate((key) => localStorage.getItem(key), key)).toBeNull();
   await expect(page.getByText(vi.practiceResume.restored)).toHaveCount(0);
 });
+
+function toneWav(seconds: number): Buffer {
+  const rate = 8000;
+  const data = Buffer.alloc(rate * seconds * 2);
+  for (let index = 0; index < rate * seconds; index += 1) data.writeInt16LE(Math.round(Math.sin(index / 6) * 4000), index * 2);
+  const header = Buffer.alloc(44);
+  header.write("RIFF", 0);
+  header.writeUInt32LE(36 + data.length, 4);
+  header.write("WAVEfmt ", 8);
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20);
+  header.writeUInt16LE(1, 22);
+  header.writeUInt32LE(rate, 24);
+  header.writeUInt32LE(rate * 2, 28);
+  header.writeUInt16LE(2, 32);
+  header.writeUInt16LE(16, 34);
+  header.write("data", 36);
+  header.writeUInt32LE(data.length, 40);
+  return Buffer.concat([header, data]);
+}
+
+test("a missed listening question plays its audio in guest review and stays usable when the audio is refused", async ({ page }) => {
+  let refused = false;
+  const requested: string[] = [];
+  await page.route("**/api/audio/**", async (route) => {
+    requested.push(new URL(route.request().url()).pathname);
+    if (refused) await route.fulfill({ status: 403, json: { error: "forbidden" } });
+    else await route.fulfill({ status: 200, contentType: "audio/wav", body: toneWav(3) });
+  });
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.clock.install();
+
+  await page.goto("/vi/toeic/practice/part-3");
+  await expect(page.locator("audio")).toHaveAttribute("src", /^\/api\/audio\//);
+  const source = await page.locator("audio").getAttribute("src");
+  await page.getByRole("button", { name: "Đáp án A", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText(/Đáp án đúng là/);
+
+  await page.clock.fastForward("05:00:00");
+  requested.length = 0;
+  await page.goto("/vi/toeic/mistakes/review");
+  await expect(page.locator("audio")).toHaveAttribute("src", source as string);
+  await expect.poll(() => requested[0]).toBe(source);
+  await expect(page.getByText(vi.practice.transcript)).toHaveCount(0);
+  await expect(page.getByText(vi.practice.audioNotice.failed)).toHaveCount(0);
+
+  refused = true;
+  await page.reload();
+  await expect(page.getByText(vi.practice.audioNotice.failed)).toBeVisible();
+  await expect(page.getByText(vi.practice.transcript)).toHaveCount(0);
+  await page.getByRole("link", { name: vi.practice.audioNotice.skip }).click();
+  await expect(page).toHaveURL(/\/vi\/toeic\/mistakes$/);
+  await expect(page.locator("main li")).toHaveCount(1);
+});
+
+test("listening mistakes saved without an audio id can be skipped or answered in guest review", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/vi/jlpt/mistakes");
+  await page.evaluate(() => {
+    const review = (questionId: string, dueAt: number) => ({
+      questionId,
+      level: "n2",
+      section: "LIS",
+      questionType: "quick_response",
+      stage: 0,
+      dueAt,
+      misses: 1,
+      snapshot: { stem: "（なし。音声のみ）", choices: ["一", "二", "三"], answer: 2, explanation: "解説", passage: null },
+    });
+    const reviews = { "N2-LIS-0054": review("N2-LIS-0054", 1), "N2-LIS-0055": review("N2-LIS-0055", 2) };
+    window.localStorage.setItem("gokaku:progress:v1", JSON.stringify({ version: 1, reviews, days: {}, xp: 0, goal: null, solved: {}, stamps: {}, plan: null }));
+  });
+
+  await page.goto("/vi/jlpt/mistakes/review");
+  await expect(page.getByText(vi.practice.audioNotice.notSaved)).toBeVisible();
+  await expect(page.locator("audio")).toHaveCount(0);
+  await expect(page.getByText("音声のみ")).toHaveCount(0);
+  await page.getByRole("button", { name: vi.practice.audioNotice.skip }).click();
+  await expect(page.getByText("2/2", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Đáp án 1", exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Đáp án đúng là 2." })).toBeVisible();
+  await page.getByRole("button", { name: vi.practice.finish, exact: true }).last().click();
+  await expect(page.getByRole("button", { name: /Làm lại \d+ câu sai/ })).toBeVisible();
+
+  const reviews = await page.evaluate(() => JSON.parse(window.localStorage.getItem("gokaku:progress:v1") ?? "{}").reviews);
+  expect(reviews["N2-LIS-0054"]).toMatchObject({ dueAt: 1, misses: 1 });
+  expect(reviews["N2-LIS-0055"]).toMatchObject({ choice: 1, misses: 2 });
+});

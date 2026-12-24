@@ -26,11 +26,11 @@ import { Markup } from "@/components/Markup";
 import { QuestionStem } from "@/components/QuestionStem";
 import { LANGUAGES } from "@/i18n/languages";
 import type { AttemptSource } from "@/domain/attemptSource";
-import { isLocalImageId } from "@/content/localImages";
 import { hidesTextBeforeAnswer, parseQuestionType, type QuestionType } from "@/content/questionTypes";
 import { EXAMS, examOfQuestion, parseExamId } from "@/domain/exams";
 import { toeicBlankMarker } from "@/domain/toeic";
 import { Link, usePathname } from "@/i18n/navigation";
+import { answeredQuestion } from "@/practice/answeredQuestion";
 import { stampOmikuji } from "@/practice/play";
 import { REVIVAL_XP, xpFor } from "@/practice/progress";
 import { clearPracticeResume, practiceFilterAction, restorePractice, savePracticeResume, type PracticeScope } from "@/practice/resume";
@@ -39,6 +39,7 @@ import { initialSession, sessionReducer, type AnswerResult } from "@/practice/se
 import { highlightEvidence, mergeGuestMastered, parseMastered, readMastered, subscribeMastered, withoutMastered, writeMastered } from "@/practice/mastered";
 import { checkAnswer } from "@/server/practiceActions";
 import { AiFollowup } from "./AiFollowup";
+import { AudioNotice } from "./AudioNotice";
 import { AudioPlayer } from "./AudioPlayer";
 import { GoalFollowup } from "./GoalFollowup";
 import { ChoiceButton, type ChoiceState } from "./ChoiceButton";
@@ -333,30 +334,7 @@ function PracticeRound({
         return;
       }
       dispatch({ type: "resolved", result });
-      const localPicture = isLocalImageId(question.imageId);
-      const answered = {
-        questionId: question.id,
-        level: question.level,
-        section: question.section,
-        questionType: question.questionType ?? null,
-        correct: result.correct,
-        choice,
-        snapshot: {
-          stem: question.stem,
-          choices: result.choices ?? question.choices,
-          answer: result.answer,
-          explanation: result.explanation,
-          explanationLanguage: result.explanationLanguage,
-          passage: result.scene ?? question.passage,
-          ...(localPicture
-            ? {
-                audioId: question.audioId ?? null,
-                imageId: question.imageId ?? null,
-                transcript: result.transcript ?? question.known?.transcript ?? null,
-              }
-            : {}),
-        },
-      };
+      const answered = answeredQuestion(question, result);
       setGained(xpFor(progress, answered));
       recordProgress(answered);
     },
@@ -398,6 +376,10 @@ function PracticeRound({
     },
     [state.status, questionIds],
   );
+  const skip = useCallback(() => {
+    setFailed(false);
+    dispatch({ type: "skip", questionIds });
+  }, [questionIds]);
   const goPrev = useCallback(() => {
     if (state.status === "checking" || state.status === "finished" || state.index <= 0) return;
     setFailed(false);
@@ -528,6 +510,9 @@ function PracticeRound({
         <Markup key={index} text={part.text} lang={questionLanguage} />
       ),
     );
+
+  const nothingLeft = state.results.length === 0 && state.index + 1 >= questions.length;
+  const skipOption = state.status !== "answering" ? null : nothingLeft ? { href: exitHref } : { onSkip: skip };
 
   const choiceState = (number: number): ChoiceState => {
     if (state.status === "checking") return state.choice === number ? "checking" : "idle";
@@ -770,7 +755,10 @@ function PracticeRound({
           </details>
         )}
         {question.readingAudioId && <AudioPlayer audioId={question.readingAudioId} variant="reading" />}
-        {question.audioId && <AudioPlayer audioId={question.audioId} />}
+        {question.audioId && (
+          <AudioPlayer audioId={question.audioId} fallback={question.known && <AudioNotice reason="failed" skip={skipOption} />} />
+        )}
+        {question.known && question.section === "LIS" && !question.audioId && <AudioNotice reason="notSaved" skip={skipOption} />}
         {hidden && (
           <p className="text-sm font-semibold text-[var(--text-secondary)]">{t("blindHint")}</p>
         )}

@@ -1,5 +1,58 @@
-import { describe, expect, it } from "vitest";
-import { cloudMistakeItem, deriveCloudMistakes, type DbQuestionRow } from "./attempts";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { cloudMistakeItem, deriveCloudMistakes, mergeLocalAttempts, type DbQuestionRow } from "./attempts";
+
+type StoredAttempt = { user_id: string; question_id: string; choice: number; is_correct: boolean };
+
+const database = vi.hoisted(() => ({ questions: [] as { id: string }[], attempts: [] as StoredAttempt[] }));
+
+vi.mock("./access", () => ({ hasAccess: vi.fn() }));
+vi.mock("./admin", () => ({
+  createServiceClient: () => ({
+    from: (table: "questions" | "attempts") => ({
+      select: () => {
+        const filters: ((row: Record<string, unknown>) => boolean)[] = [];
+        const query = {
+          eq: (column: string, value: unknown) => (filters.push((row) => row[column] === value), query),
+          in: (column: string, values: unknown[]) => (filters.push((row) => values.includes(row[column])), query),
+          then: (resolve: (result: { data: unknown[] }) => unknown) =>
+            resolve({ data: database[table].filter((row) => filters.every((matches) => matches(row))) }),
+        };
+        return query;
+      },
+      insert: async (rows: StoredAttempt[]) => {
+        database.attempts.push(...rows);
+        return { error: null };
+      },
+    }),
+  }),
+}));
+
+describe("mergeLocalAttempts", () => {
+  beforeEach(() => {
+    database.questions = [{ id: "N5-VOC-0001" }, { id: "N5-VOC-0002" }];
+    database.attempts = [];
+  });
+
+  it("stores each local mistake once with the uploaded choice", async () => {
+    const first = [{ questionId: "N5-VOC-0001", choice: 3, correct: false }];
+    expect(await mergeLocalAttempts("guest", first)).toEqual({ synced: 1, ok: true });
+    expect(database.attempts).toMatchObject([{ question_id: "N5-VOC-0001", choice: 3, is_correct: false }]);
+
+    const grown = [...first, { questionId: "N5-VOC-0002", choice: 4, correct: false }];
+    expect(await mergeLocalAttempts("guest", grown)).toEqual({ synced: 1, ok: true });
+    expect(await mergeLocalAttempts("guest", grown)).toEqual({ synced: 0, ok: true });
+    expect(database.attempts.map((row) => [row.question_id, row.choice])).toEqual([
+      ["N5-VOC-0001", 3],
+      ["N5-VOC-0002", 4],
+    ]);
+  });
+
+  it("leaves an attempt uploaded earlier with a made-up choice alone", async () => {
+    database.attempts = [{ user_id: "guest", question_id: "N5-VOC-0001", choice: 2, is_correct: false }];
+    expect(await mergeLocalAttempts("guest", [{ questionId: "N5-VOC-0001", choice: 3, correct: false }])).toEqual({ synced: 0, ok: true });
+    expect(database.attempts).toHaveLength(1);
+  });
+});
 
 describe("deriveCloudMistakes", () => {
   it("keeps questions whose latest attempt is wrong and removes cleared ones", () => {
