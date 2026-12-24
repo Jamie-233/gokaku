@@ -211,6 +211,36 @@ describe("daily task recommendation engine", () => {
     expect(summary.accuracy).toBe(50);
     expect(summary.isCompleted).toBe(false);
 
+    const conflicting = mergeDailyTaskRecord({ ...record, outcomes: { [firstId]: false } }, { ...cloud, completedAt: 500 })!;
+    expect(conflicting.outcomes).toEqual({ [firstId]: true });
+    expect(conflicting.completedAt).toBe(500);
+
     expect(sanitizeDailyTaskRecord({ exam: "jlpt", level: "n2", dateIso: "bad", questionIds: ["a"] })).toBeNull();
+  });
+
+  it("keeps the stored question set once it holds an answer", () => {
+    const base = createDailyTaskRecord({
+      level: "n2",
+      dateIso: "2026-12-24",
+      dailyMinutes: 10,
+      pool: makePool(),
+      dueReviewIds: [],
+      weakSections: ["GRA"],
+    })!;
+    const [shared] = base.questionIds;
+    const other = {
+      ...base,
+      questionIds: [shared, "N2-REA-9999"],
+      outcomes: { [shared]: true, "N2-REA-9999": true },
+      completedAt: 900,
+    };
+
+    expect(mergeDailyTaskRecord(other, base)).toEqual(other);
+    const stored = { ...base, outcomes: { [base.questionIds[1]]: false } };
+    expect(mergeDailyTaskRecord(other, stored)).toMatchObject({
+      questionIds: base.questionIds,
+      outcomes: { [shared]: true, [base.questionIds[1]]: false },
+      completedAt: null,
+    });
   });
 });

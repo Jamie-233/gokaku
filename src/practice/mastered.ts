@@ -38,8 +38,8 @@ export function mergeGuestMastered(exam: ExamId, userId: string): string[] {
   const userIds = parseMastered(readMastered(exam, userId));
   if (guestIds.length === 0) return userIds;
   const merged = [...new Set([...userIds, ...guestIds])];
-  if (merged.length > userIds.length) {
-    writeMastered(exam, userId, merged);
+  if (merged.length === userIds.length || writeMastered(exam, userId, merged)) {
+    writeMastered(exam, null, []);
   }
   return merged;
 }

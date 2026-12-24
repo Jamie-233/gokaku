@@ -23,22 +23,20 @@ import { isValidPlanDate, latestPlanDate } from "@/practice/plan";
 import { dueReviewsForExam } from "@/practice/progress";
 import { readProgress, useProgress } from "@/practice/useLearner";
 import { savePlan, usePlanSync } from "@/practice/usePlanSync";
-import { loadDailyTask, saveDailyTask } from "@/server/dailyTaskActions";
 import { syncLocalProgress } from "@/server/practiceActions";
 import {
   createDailyTaskRecord,
   inferWeakSections,
-  mergeDailyTaskRecord,
   summarizeDailyTask,
   type DailyTaskQuestion,
   type DailyTaskRecord,
 } from "@/study/dailyTask";
+import { pullDailyTask, recordDailyTask, type DailyTaskContext } from "@/study/dailyTaskSync";
 import type { StudyStatus } from "@/study/model";
 import { computeDailyStudyPlan, DAILY_MINUTE_OPTIONS, jstTodayIso, type DailyMinutes } from "@/study/plan";
 import { buildSrsQueue } from "@/study/srs";
 import { useStudyProgress } from "@/study/useStudyProgress";
 import {
-  readDailyTaskLocal,
   useDailyTaskLocal,
   useDiagnosticResult,
   useStudyPlanSettings,
@@ -84,7 +82,7 @@ export function StudyPlanView({
 
   const [nowMs] = useState(() => Date.now());
   const todayIso = useMemo(() => jstTodayIso(new Date(nowMs)), [nowMs]);
-  const [storedDailyTask, saveDailyTaskLocal] = useDailyTaskLocal(level, todayIso);
+  const storedDailyTask = useDailyTaskLocal(level, todayIso, userId);
   const [runnerMode, setRunnerMode] = useState<"idle" | "running" | "complete">("idle");
 
   const masteredRaw = useSyncExternalStore(
@@ -171,14 +169,29 @@ export function StudyPlanView({
     weakSections,
   ]);
 
+  const taskContext = useMemo<DailyTaskContext>(
+    () => ({
+      userId,
+      onCompleted: (completed) => {
+        const summary = summarizeDailyTask(completed, questionsById);
+        track("daily_task_completed", {
+          exam: "jlpt",
+          level,
+          locale,
+          task_date: completed.dateIso,
+          question_count: summary.total,
+          correct_count: summary.correct,
+          accuracy: summary.accuracy,
+          elapsed_seconds: completed.elapsedSeconds,
+        });
+      },
+    }),
+    [level, locale, questionsById, userId],
+  );
+
   const persistTask = useCallback(
-    (next: DailyTaskRecord) => {
-      saveDailyTaskLocal(next);
-      if (userId) {
-        void saveDailyTask(next).catch(() => undefined);
-      }
-    },
-    [saveDailyTaskLocal, userId],
+    (next: DailyTaskRecord) => recordDailyTask(next, taskContext, (id) => questionsById.has(id)),
+    [questionsById, taskContext],
   );
 
   useEffect(() => {
@@ -186,19 +199,8 @@ export function StudyPlanView({
     const key = `${userId}:${level}:${todayIso}`;
     if (cloudLoadedRef.current === key) return;
     cloudLoadedRef.current = key;
-    void loadDailyTask(level, todayIso)
-      .then((result) => {
-        if (!result.ok) return;
-        const local = readDailyTaskLocal(level, todayIso);
-        const merged = mergeDailyTaskRecord(local, result.task);
-        if (!merged) return;
-        saveDailyTaskLocal(merged);
-        if (!result.task || JSON.stringify(merged) !== JSON.stringify(result.task)) {
-          void saveDailyTask(merged).catch(() => undefined);
-        }
-      })
-      .catch(() => undefined);
-  }, [hydrated, level, saveDailyTaskLocal, todayIso, userId]);
+    void pullDailyTask(level, todayIso, taskContext).catch(() => undefined);
+  }, [hydrated, level, taskContext, todayIso, userId]);
 
   const activeTaskSummary = useMemo(
     () => (previewTask ? summarizeDailyTask(previewTask, questionsById) : null),
@@ -310,7 +312,7 @@ export function StudyPlanView({
     const activeRecord = storedDailyTask ?? previewTask!;
     return (
       <DailyTaskRunner
-        key={`${activeRecord.dateIso}:${runnerMode}`}
+        key={`${activeRecord.dateIso}:${runnerMode}:${activeRecord.questionIds.join()}`}
         level={level}
         record={activeRecord}
         questionsById={questionsById}
