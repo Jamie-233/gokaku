@@ -1806,6 +1806,7 @@
     "diagnosticTitle": "Kiểm tra trình độ hiện tại trước",
     "diagnosticReason": "Bạn sẽ biết phần nào còn yếu.",
     "focusReason": "Đây là phần bạn chọn để tập trung.",
+    "diagnosedReason": "Gợi ý dựa trên kết quả chẩn đoán của bạn.",
     "weakReason": "Gần đây bạn sai nhiều ở phần này.",
     "startReason": "Bắt đầu với các câu ngắn.",
     "targetReason": "Chọn theo độ khó phù hợp với mục tiêu {target}.",

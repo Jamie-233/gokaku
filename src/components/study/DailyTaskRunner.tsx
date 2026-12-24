@@ -35,6 +35,7 @@ import {
   type DailyTaskQuestion,
   type DailyTaskRecord,
 } from "@/study/dailyTask";
+import { useSessionTop } from "@/study/useSessionTop";
 
 type DailyTaskRunnerProps = {
   level: Level;
@@ -114,6 +115,7 @@ export function DailyTaskRunner({
   }, [elapsedSeconds, view]);
 
   const current = questions[index];
+  const sessionTopRef = useSessionTop(`${view}:${index}`, true);
   const levelUpper = level.toUpperCase();
 
   const bucketLabel = (bucket: DailyTaskBucket) => {
@@ -232,7 +234,12 @@ export function DailyTaskRunner({
   if (view === "complete") {
     const summary = summarizeDailyTask(latestRecord, questionsById);
     return (
-      <section className="card flex flex-col gap-5 p-6">
+      <section
+        ref={sessionTopRef}
+        tabIndex={-1}
+        aria-labelledby="daily-task-done-title"
+        className="card flex scroll-mt-20 flex-col gap-5 p-6 outline-none"
+      >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">
             <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-success-500/15 text-success-600 dark:text-success-500">
@@ -242,7 +249,7 @@ export function DailyTaskRunner({
               <p className="text-xs font-extrabold uppercase tracking-wider text-success-600 dark:text-success-500">
                 {t("dailyDoneEyebrow", { level: levelUpper, date: latestRecord.dateIso })}
               </p>
-              <h2 className="mt-0.5 text-2xl font-extrabold tracking-tight">{t("dailyDoneTitle")}</h2>
+              <h2 id="daily-task-done-title" className="mt-0.5 text-2xl font-extrabold tracking-tight">{t("dailyDoneTitle")}</h2>
               <p className="mt-1 text-sm text-[var(--text-secondary)]">
                 {t("dailyDoneSummary", {
                   correct: summary.correct,
@@ -336,7 +343,12 @@ export function DailyTaskRunner({
   const isMastered = mastered.has(current.id);
 
   return (
-    <div className="flex flex-col gap-4">
+    <section
+      ref={sessionTopRef}
+      tabIndex={-1}
+      aria-labelledby="daily-task-question-label"
+      className="flex scroll-mt-20 flex-col gap-4 outline-none"
+    >
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
           <div className="flex flex-wrap items-center gap-2">
@@ -513,6 +525,6 @@ export function DailyTaskRunner({
           </div>
         )}
       </div>
-    </div>
+    </section>
   );
 }

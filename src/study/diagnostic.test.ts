@@ -6,6 +6,7 @@ import {
   N2_DIAGNOSTIC_COUNTS,
   evaluateDiagnostic,
   isPublicDiagnosticPage,
+  normalizeDiagnosticPretest,
   normalizeDiagnosticResult,
   sampleConfidenceOf,
   sectionRating,
@@ -212,6 +213,41 @@ describe("diagnostic engine", () => {
     expect(legacyPerfect?.weakestSections).toEqual([]);
     expect(legacyPerfect?.sections[0]?.sampleConfidence).toBe("preliminary");
     expect(legacyPerfect?.missedTypes).toEqual([]);
+  });
+
+  const scored = (section: Section, correct: number, total: number) =>
+    Array.from({ length: total }, (_, i) => ({ id: `${section}-${i}`, section, passed: i < correct }));
+  const evaluate = (...groups: ReturnType<typeof scored>[]) => {
+    const questions = groups.flat();
+    const outcomes = Object.fromEntries(questions.map((item) => [item.id, item.passed]));
+    return evaluateDiagnostic("n2", questions, outcomes, 60, 1700000000000);
+  };
+
+  it("ranks sections with enough questions ahead of lower scores from two-question samples", () => {
+    const result = evaluate(scored("VOC", 2, 6), scored("GRA", 2, 6), scored("REA", 0, 2), scored("LIS", 1, 4));
+    expect(result.weakestSections).toEqual(["VOC", "GRA"]);
+    expect(result.weakestSection).toBe("VOC");
+  });
+
+  it("falls back to small samples only when every well-sampled section is perfect", () => {
+    const small = evaluate(scored("VOC", 6, 6), scored("GRA", 6, 6), scored("REA", 0, 2), scored("LIS", 3, 4));
+    expect(small.weakestSections).toEqual(["REA"]);
+
+    const oneMiss = evaluate(scored("VOC", 6, 6), scored("GRA", 5, 6), scored("REA", 0, 2), scored("LIS", 0, 4));
+    expect(oneMiss.weakestSections).toEqual(["GRA"]);
+  });
+
+  it("re-ranks a stored result whose focus came from a two-question sample", () => {
+    const fresh = evaluate(scored("VOC", 6, 6), scored("GRA", 2, 6), scored("REA", 0, 2), scored("LIS", 4, 4));
+    const stored = normalizeDiagnosticResult({ ...fresh, weakestSection: "REA", weakestSections: ["REA"] });
+    expect(stored?.weakestSection).toBe("GRA");
+    expect(stored?.weakestSections).toEqual(["GRA"]);
+  });
+
+  it("loads pretest answers saved with a past score and drops the score", () => {
+    expect(normalizeDiagnosticPretest({ experience: "retake", pastScoreNote: "86" })).toEqual({ experience: "retake" });
+    expect(normalizeDiagnosticPretest({ experience: "unknown", pastScoreNote: 5 })).toEqual({ experience: null });
+    expect(normalizeDiagnosticPretest(null)).toEqual({ experience: null });
   });
 
   it("exposes public SEO diagnostic only for zh and vi N2", () => {

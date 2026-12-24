@@ -26,3 +26,13 @@ export function dailySet<T extends { id: string; passage: { id: string } | null 
   }
   return chosen.length ? chosen : groups[first].slice(0, limit);
 }
+
+export function dailyRounds<T extends { id: string; passage: { id: string } | null }>(available: T[], limit: number, now: number, rounds: number): string[][] {
+  return Array.from({ length: rounds }, (_, round) => dailySet(available, limit, now, round).map((item) => item.id));
+}
+
+export function freshestRound(rounds: readonly (readonly string[])[], seenIds: readonly string[]): number {
+  const seen = new Set(seenIds);
+  const repeats = rounds.map((ids) => ids.filter((id) => seen.has(id)).length);
+  return Math.max(0, repeats.indexOf(Math.min(...repeats)));
+}

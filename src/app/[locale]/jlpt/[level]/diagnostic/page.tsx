@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ChevronLeft } from "lucide-react";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getNow, getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/EmptyState";
 import { Faq } from "@/components/Faq";
 import { DiagnosticSession } from "@/components/study/DiagnosticSession";
@@ -9,6 +9,8 @@ import { parseLevel, SECTIONS, type Section } from "@/domain/jlpt";
 import { LANGUAGES } from "@/i18n/languages";
 import { resolveLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
+import { dailyRounds } from "@/practice/dailySet";
+import { SHORT_SET_SIZE } from "@/practice/shortSet";
 import { JsonLd } from "@/seo/JsonLd";
 import { PRIVATE_PAGE, SHARE_IMAGE } from "@/seo/metadata";
 import { SITE_NAME, absoluteUrl } from "@/seo/site";
@@ -20,6 +22,8 @@ import {
   selectDiagnosticQuestions,
   type DiagnosticQuestion,
 } from "@/study/diagnostic";
+
+const PRACTICE_ROUND_CHOICES = 8;
 
 const PUBLIC_DIAGNOSTIC_LOCALES = ["zh", "vi"] as const;
 
@@ -65,17 +69,20 @@ export default async function LevelDiagnosticPage({
   const level = parseLevel((await params).level);
   if (!level) notFound();
 
-  const [t, levelT, practiceT, faqT, user, sets] = await Promise.all([
+  const [t, levelT, practiceT, faqT, user, now, sets] = await Promise.all([
     getTranslations({ locale, namespace: "studyLoop" }),
     getTranslations({ locale, namespace: "level" }),
     getTranslations({ locale, namespace: "practice" }),
     getTranslations({ locale, namespace: "faq" }),
     getSignedInUser(),
+    getNow({ locale }),
     Promise.all(SECTIONS.map(async (section) => [section, await loadPracticeSet({ exam: "jlpt", level, section, questionTypes: null })] as const)),
   ]);
 
   const bySection: Partial<Record<Section, DiagnosticQuestion[]>> = {};
+  const practiceRounds: Partial<Record<Section, string[][]>> = {};
   for (const [section, set] of sets) {
+    practiceRounds[section] = dailyRounds(set.questions, SHORT_SET_SIZE, now.getTime(), PRACTICE_ROUND_CHOICES);
     bySection[section] = set.questions
       .filter((question) => question.level === level)
       .map((question) => ({
@@ -160,11 +167,11 @@ export default async function LevelDiagnosticPage({
         level={level}
         pool={pool}
         initialQuestions={picked}
+        practiceRounds={practiceRounds}
         userId={user?.id ?? null}
         showLandingDetails={level === "n2"}
+        faq={n2FaqItems.length > 0 ? <Faq title={faqT("title")} items={n2FaqItems} /> : null}
       />
-
-      {n2FaqItems.length > 0 && <Faq title={faqT("title")} items={n2FaqItems} />}
     </div>
   );
 }

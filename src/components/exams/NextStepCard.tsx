@@ -2,12 +2,14 @@
 
 import { ArrowRight } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { parseLevel } from "@/domain/jlpt";
 import { Link } from "@/i18n/navigation";
 import { examMistakesHref } from "@/practice/examContext";
 import { answeredToday, dueReviewsForExam } from "@/practice/progress";
 import { nextJlptStep, nextToeicStep, roundOf, SHORT_SET_SIZE, type TargetCounts } from "@/practice/shortSet";
 import { useNow, useProgress } from "@/practice/useLearner";
 import { localWeakSpot } from "@/practice/weakSpots";
+import { useDiagnosedSection } from "@/study/useStudySrs";
 import { useStudyGoal } from "./StudyGoalPanel";
 
 type NextStepCardProps = { userId: string | null } & ({ exam: "toeic"; counts: TargetCounts } | { exam: "jlpt"; level: string; sections: readonly string[] });
@@ -20,6 +22,7 @@ export function NextStepCard(props: NextStepCardProps) {
   const toeic = useTranslations("toeic.parts");
   const sections = useTranslations("sections");
   const goal = useStudyGoal(exam, userId);
+  const diagnosed = useDiagnosedSection(props.exam === "jlpt" ? parseLevel(props.level) : null);
   const [progress] = useProgress();
   const now = useNow();
   if (now === null) return <div className="min-h-36" aria-hidden />;
@@ -28,6 +31,7 @@ export function NextStepCard(props: NextStepCardProps) {
     due: dueReviewsForExam(progress, exam, now).length,
     round: roundOf(answeredToday(progress, now)),
     weak: localWeakSpot(Object.values(progress.reviews), exam),
+    diagnosed,
   };
   const step =
     props.exam === "toeic"
@@ -47,7 +51,7 @@ export function NextStepCard(props: NextStepCardProps) {
       : step.kind === "diagnostic"
         ? t("diagnosticReason")
         : [
-            step.reason === "focus" ? t("focusReason") : step.reason === "weak" ? t("weakReason") : step.reason === "start" ? t("startReason") : null,
+            step.reason === "focus" ? t("focusReason") : step.reason === "diagnosed" ? t("diagnosedReason") : step.reason === "weak" ? t("weakReason") : step.reason === "start" ? t("startReason") : null,
             step.target && t("targetReason", { target: goalText("points", { n: step.target }) }),
           ]
             .filter(Boolean)
