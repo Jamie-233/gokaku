@@ -5,8 +5,7 @@ import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import { EmptyState } from "@/components/EmptyState";
-import { Markup } from "@/components/Markup";
-import { EXAMS, examOfQuestion, type ExamId } from "@/domain/exams";
+import { examOfQuestion, type ExamId } from "@/domain/exams";
 import { Link } from "@/i18n/navigation";
 import { examHomeHref } from "@/practice/examContext";
 import {
@@ -21,22 +20,11 @@ import {
 } from "@/practice/mistakeFilter";
 import { buildLocalSyncEntries, buildSyncSignature, syncMarkerKey } from "@/practice/localSync";
 import { REVIEW_INTERVALS, dueReviews } from "@/practice/progress";
+import { relativeTime } from "@/practice/relativeTime";
 import { useNow, useProgress } from "@/practice/useLearner";
 import type { CloudMistakeItem, UnavailableMistake } from "@/server/attempts";
 import { syncLocalProgress } from "@/server/practiceActions";
-import { OriginChip } from "./OriginChip";
-
-const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
-  ["day", 86_400_000],
-  ["hour", 3_600_000],
-  ["minute", 60_000],
-];
-
-function relativeTime(locale: string, target: number, now: number): string {
-  const diff = target - now;
-  const [unit, size] = UNITS.find(([, ms]) => Math.abs(diff) >= ms) ?? UNITS[UNITS.length - 1];
-  return new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(Math.round(diff / size), unit);
-}
+import { MistakeCard } from "./MistakeCard";
 
 function TypeFilter({
   exam,
@@ -232,21 +220,24 @@ export function MistakesBoard({ exam, cloudItems, unavailable, userId, filter }:
 
         {shownCloud.length === 0 && <FilteredEmpty />}
         <ul className="flex flex-col gap-3">
-          {shownCloud.map((item) => (
-            <li key={item.questionId} className="card flex flex-col gap-3 p-4">
-              <div className="flex items-center gap-2 text-xs font-semibold">
-                <OriginChip questionId={item.questionId} />
-                <span className="ms-auto text-xs font-medium text-[var(--text-muted)]">
-                  {t("misses", { count: item.misses })}
-                </span>
-              </div>
-              <Markup
-                text={item.stem || item.choices[0] || item.questionId}
-                lang={EXAMS[exam].questionLanguage}
-                className="line-clamp-2 text-lg"
+          {shownCloud.map((item) => {
+            const saved = progress.reviews[item.questionId];
+            return (
+              <MistakeCard
+                key={item.questionId}
+                exam={exam}
+                questionId={item.questionId}
+                questionType={item.questionType}
+                stem={saved?.snapshot.stem ?? item.stem}
+                choices={saved?.snapshot.choices ?? item.choices}
+                snapshot={saved?.snapshot ?? null}
+                learnerChoice={saved?.choice ?? null}
+                status={
+                  <span className="ms-auto text-xs font-medium text-[var(--text-muted)]">{t("misses", { count: item.misses })}</span>
+                }
               />
-            </li>
-          ))}
+            );
+          })}
         </ul>
 
         <UnavailableMistakes items={examUnavailable} />
@@ -336,29 +327,33 @@ export function MistakesBoard({ exam, cloudItems, unavailable, userId, filter }:
       {shown.length === 0 && <FilteredEmpty />}
       <ul className="flex flex-col gap-3">
         {shown.map((item) => (
-          <li key={item.questionId} className="card flex flex-col gap-3 p-4">
-            <div className="flex items-center gap-2 text-xs font-semibold">
-              <OriginChip questionId={item.questionId} />
+          <MistakeCard
+            key={item.questionId}
+            exam={exam}
+            questionId={item.questionId}
+            questionType={item.questionType}
+            stem={item.snapshot.stem}
+            choices={item.snapshot.choices}
+            snapshot={item.snapshot}
+            learnerChoice={item.choice ?? null}
+            status={
               <span className="ms-auto inline-flex items-center gap-1 text-[var(--text-muted)]">
                 <CalendarClock className="size-3.5" aria-hidden />
                 {item.dueAt <= now ? t("dueNow") : relativeTime(locale, item.dueAt, now)}
               </span>
-            </div>
-            <Markup
-              text={item.snapshot.stem || item.snapshot.choices[item.snapshot.answer - 1]}
-              lang={EXAMS[exam].questionLanguage}
-              className="line-clamp-2 text-lg"
-            />
-            <div className="flex items-center gap-1.5" aria-label={t("stage", { stage: item.stage, total: REVIEW_INTERVALS.length })}>
-              {REVIEW_INTERVALS.map((_, index) => (
-                <span
-                  key={index}
-                  className={`h-1.5 flex-1 rounded-full ${index < item.stage ? "bg-success-500" : "bg-[var(--surface-subtle)]"}`}
-                />
-              ))}
-              <span className="ms-2 text-xs font-medium text-[var(--text-muted)]">{t("misses", { count: item.misses })}</span>
-            </div>
-          </li>
+            }
+            footer={
+              <div className="flex items-center gap-1.5" aria-label={t("stage", { stage: item.stage, total: REVIEW_INTERVALS.length })}>
+                {REVIEW_INTERVALS.map((_, index) => (
+                  <span
+                    key={index}
+                    className={`h-1.5 flex-1 rounded-full ${index < item.stage ? "bg-success-500" : "bg-[var(--surface-subtle)]"}`}
+                  />
+                ))}
+                <span className="ms-2 text-xs font-medium text-[var(--text-muted)]">{t("misses", { count: item.misses })}</span>
+              </div>
+            }
+          />
         ))}
       </ul>
 

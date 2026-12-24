@@ -30,6 +30,14 @@ describe("review queue", () => {
     expect(dueReviews(progress, start + 4 * HOUR).map((item) => item.questionId)).toEqual(["q"]);
   });
 
+  it("keeps the learner's latest wrong choice and drops it when a later miss does not record one", () => {
+    const missed = recordAnswer(emptyProgress, { ...answer("q", false), choice: 3 }, start);
+    expect(missed.reviews.q.choice).toBe(3);
+    const recalled = recordAnswer(missed, { ...answer("q", true), choice: 1 }, start + REVIEW_INTERVALS[0]);
+    expect(recalled.reviews.q.choice).toBe(3);
+    expect(recordAnswer(missed, answer("q", false), start + HOUR).reviews.q).not.toHaveProperty("choice");
+  });
+
   it("graduates a question after a correct answer at every interval", () => {
     let now = start;
     let progress = recordAnswer(emptyProgress, answer("q", false), now);

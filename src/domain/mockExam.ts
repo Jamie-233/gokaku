@@ -1,6 +1,6 @@
 import { isJlptQuestionType, type QuestionType } from "../content/questionTypes.ts";
 import { parseMockId } from "./exams.ts";
-import { parseLevel, parseSection, type Level } from "./jlpt.ts";
+import { parseLevel, parseSection, type Level, type Section } from "./jlpt.ts";
 import { EXAM_STRUCTURE, type ExamPartKey } from "./jlptExam.ts";
 import { scoreMockExam, type MockScoreResult } from "./jlptScore.ts";
 import { breakdownView, type BreakdownView, type JlptQuestionTypeResult } from "./questionTypeBreakdown.ts";
@@ -38,9 +38,14 @@ export function mockPath(target: MockTarget): string {
   return `${examHomePath(target)}/mock/${target.mockId}`;
 }
 
-export function mockQuestionTag(question: { section: string; questionType: QuestionType | null }): string {
+export function mockQuestionTag(
+  question: { section: string; questionType: QuestionType | null },
+  sectionName: (section: Section) => string,
+): string {
   const part = question.questionType === null ? null : toeicPartOfQuestionType(question.questionType);
-  return part === null ? question.section : `Part ${part}`;
+  if (part !== null) return `Part ${part}`;
+  const section = parseSection(question.section);
+  return section === null ? question.section : sectionName(section);
 }
 
 export type GradedMockQuestion = { section: string; questionType: QuestionType | null; correct: boolean };

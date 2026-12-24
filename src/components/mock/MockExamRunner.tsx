@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FuriganaIcon } from "@/components/FuriganaIcon";
 import { Markup } from "@/components/Markup";
+import { QuestionStem } from "@/components/QuestionStem";
 import { AudioPlayer } from "@/components/practice/AudioPlayer";
 import { SceneImage } from "@/components/practice/SceneImage";
 import { hidesTextBeforeAnswer } from "@/content/questionTypes";
@@ -91,6 +92,7 @@ export function MockExamRunner({ target, access, paper: initialPaper }: MockExam
   const t = useTranslations("mock");
   const levelT = useTranslations("level");
   const practiceT = useTranslations("practice");
+  const sectionsT = useTranslations("sections");
   const locale = useLocale();
   const router = useRouter();
   const [furiganaVisible, setFuriganaVisible] = useFurigana();
@@ -474,15 +476,15 @@ export function MockExamRunner({ target, access, paper: initialPaper }: MockExam
           <X className="size-5" aria-hidden />
         </Link>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-extrabold">{title}</p>
-          <p className="truncate text-xs text-[var(--text-muted)]">
+          <p className="text-sm leading-snug font-extrabold tracking-tight">{title}</p>
+          <p className="text-xs text-[var(--text-muted)]">
             {t(`modes.${draft.mode}.name`)} · {t("answered", { answered: answeredCount, total: allQuestions.length })}
           </p>
         </div>
         <span
           role="timer"
           aria-label={exam ? t("partTimeLeft") : t("elapsed")}
-          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 font-mono text-sm font-extrabold tabular-nums ${
+          className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-2.5 py-1.5 font-mono text-sm font-extrabold tabular-nums ${
             lowTime
               ? "border-brand-500 bg-brand-500/15 text-brand-500"
               : "border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-primary)]"
@@ -491,35 +493,37 @@ export function MockExamRunner({ target, access, paper: initialPaper }: MockExam
           {exam ? <Hourglass className="size-4" aria-hidden /> : <Clock className="size-4" aria-hidden />}
           {formatClock(exam ? secondsLeft : (now - draft.startedAt) / 1000)}
         </span>
-        {questionLanguage === "ja" && (
+        <div className="flex w-full items-center gap-2 md:w-auto md:gap-3">
+          {questionLanguage === "ja" && (
+            <button
+              type="button"
+              onClick={() => setFuriganaVisible(!furiganaVisible)}
+              aria-pressed={furiganaVisible}
+              aria-label={furiganaVisible ? practiceT("furiganaHide") : practiceT("furiganaShow")}
+              className="pressable grid size-9 shrink-0 place-items-center rounded-xl text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]"
+            >
+              <FuriganaIcon visible={furiganaVisible} />
+            </button>
+          )}
           <button
             type="button"
-            onClick={() => setFuriganaVisible(!furiganaVisible)}
-            aria-pressed={furiganaVisible}
-            aria-label={furiganaVisible ? practiceT("furiganaHide") : practiceT("furiganaShow")}
-            className="pressable grid size-9 shrink-0 place-items-center rounded-xl text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]"
+            onClick={() => setMapOpen((prev) => !prev)}
+            aria-expanded={mapOpen}
+            className="pressable inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2.5 text-xs font-bold text-[var(--text-primary)]"
           >
-            <FuriganaIcon visible={furiganaVisible} />
+            <LayoutGrid className="size-3.5 text-brand-500" aria-hidden />
+            {t("questionMap")}
           </button>
-        )}
-        <button
-          type="button"
-          onClick={() => setMapOpen((prev) => !prev)}
-          aria-expanded={mapOpen}
-          className="pressable inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2.5 text-xs font-bold text-[var(--text-primary)]"
-        >
-          <LayoutGrid className="size-3.5 text-brand-500" aria-hidden />
-          {t("questionMap")}
-        </button>
-        <button
-          type="button"
-          disabled={submitting}
-          onClick={requestFinish}
-          className="pressable pop inline-flex h-9 items-center gap-1.5 rounded-xl bg-brand-500 px-3 text-xs font-bold text-white disabled:opacity-50 sm:px-3.5 sm:text-sm"
-        >
-          <Send className="size-3.5" aria-hidden />
-          {submitting ? t("submitting") : finishLabel}
-        </button>
+          <button
+            type="button"
+            disabled={submitting}
+            onClick={requestFinish}
+            className="pressable pop inline-flex h-9 items-center gap-1.5 rounded-xl bg-brand-500 px-3 text-xs font-bold text-white disabled:opacity-50 max-md:ms-auto sm:px-3.5 sm:text-sm"
+          >
+            <Send className="size-3.5" aria-hidden />
+            {submitting ? t("submitting") : finishLabel}
+          </button>
+        </div>
       </div>
 
       {notice && (
@@ -632,7 +636,7 @@ export function MockExamRunner({ target, access, paper: initialPaper }: MockExam
       <article key={question.id} className="card flex flex-col gap-5 p-5 sm:p-6">
         <div className="flex items-center justify-between gap-2">
           <span className="rounded-lg bg-[var(--surface-subtle)] px-2.5 py-1 text-xs font-extrabold tabular-nums text-[var(--text-secondary)]">
-            Q{index + 1} / {allQuestions.length} · {mockQuestionTag(question)}
+            Q{index + 1} / {allQuestions.length} · {mockQuestionTag(question, (section) => sectionsT(`${section}.name`))}
           </span>
           <button
             type="button"
@@ -685,7 +689,12 @@ export function MockExamRunner({ target, access, paper: initialPaper }: MockExam
         {textHidden && !question.retired && <p className="text-sm font-semibold text-[var(--text-secondary)]">{t("blindHint")}</p>}
 
         {question.stem && !textHidden && (
-          <Markup text={question.stem} lang={questionLanguage} className="block text-xl leading-loose font-medium" />
+          <QuestionStem
+            stem={question.stem}
+            questionType={question.questionType}
+            lang={questionLanguage}
+            className="block text-xl leading-loose font-medium"
+          />
         )}
 
         <div className="flex flex-col gap-2.5">

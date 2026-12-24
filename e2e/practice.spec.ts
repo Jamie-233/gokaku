@@ -31,6 +31,29 @@ test("practice grades answers, celebrates, and sends misses to review", async ({
   await expect(page.locator("main li").first()).toBeVisible();
 });
 
+test("a fresh mistake opens to its answer and explanation while review stays honest about timing", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/vi/jlpt/n5/practice/voc");
+  await page.getByRole("button", { name: "Đáp án 1" }).click();
+  await expect(page.getByText(/Đáp án đúng là [2-4]\./)).toBeVisible();
+
+  await page.goto("/vi/jlpt/mistakes");
+  const card = page.getByRole("button", { name: vi.mistakes.showAnswer }).first();
+  await expect(card).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByText(vi.mistakes.correctAnswer, { exact: true })).toHaveCount(0);
+  await card.click();
+  const panel = page.locator("main li").first();
+  await expect(panel.getByText(vi.mistakes.correctAnswer, { exact: true })).toBeVisible();
+  await expect(panel.getByText(vi.practice.yourAnswer, { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  await page.goto("/vi/jlpt/mistakes/review");
+  await expect(page.getByRole("heading", { level: 1, name: vi.mistakes.notDueTitle })).toBeVisible();
+  await expect(page.getByText(vi.mistakes.nothingDueTitle)).toHaveCount(0);
+  await page.getByRole("link", { name: vi.mistakes.openList }).click();
+  await expect(page).toHaveURL(/\/vi\/jlpt\/mistakes$/);
+});
+
 test("practice supports left/right navigation buttons, arrow keys, and Enter next", async ({ page }) => {
   await page.goto("/vi/jlpt/n5/practice/voc");
   const prevBtn = page.getByRole("button", { name: vi.practice.prev });

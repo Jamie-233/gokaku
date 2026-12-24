@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 import en from "../messages/en.json" with { type: "json" };
 import ja from "../messages/ja.json" with { type: "json" };
+import vi from "../messages/vi.json" with { type: "json" };
+import zh from "../messages/zh.json" with { type: "json" };
 
 test("takes sample N5 mock exam, sees estimated score, and opens share score card", async ({ page }) => {
   const errors: string[] = [];
@@ -40,6 +42,20 @@ test("takes sample N5 mock exam, sees estimated score, and opens share score car
 
   expect(errors).toEqual([]);
 });
+
+for (const [locale, messages] of [["zh", zh], ["vi", vi]] as const) {
+  test(`study mode keeps the full mock title and a translated section name at 375px in ${locale}`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(`/${locale}/jlpt/n5/mock/n5-01`);
+    await page.getByRole("button", { name: messages.mock.modes.study.start }).click();
+    await expect(page.getByRole("timer")).toBeVisible();
+    const title = page.getByText(messages.mock.title.replace("{level}", "N5").replace("{id}", "N5-01"), { exact: true });
+    await expect(title).toBeVisible();
+    expect(await title.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+    await expect(page.getByText(new RegExp(`^Q1 / \\d+ · ${messages.sections.VOC.name}$`))).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+}
 
 test("JLPT schedule page shows JST badge and no horizontal overflow on mobile", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });

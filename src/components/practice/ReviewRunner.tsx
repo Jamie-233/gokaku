@@ -8,6 +8,8 @@ import type { ExamId } from "@/domain/exams";
 import { Link } from "@/i18n/navigation";
 import { matchesMistakeFilter, mistakesHref, type MistakeFilter } from "@/practice/mistakeFilter";
 import { dueReviews } from "@/practice/progress";
+import { relativeTime } from "@/practice/relativeTime";
+import { reviewOutlook, type ReviewOutlook } from "@/practice/reviewOutlook";
 import { useNow, useProgress } from "@/practice/useLearner";
 import { PracticeSession } from "./PracticeSession";
 import { localReviewQuestion } from "./localReviewQuestion";
@@ -21,8 +23,36 @@ type ReviewRunnerProps = {
   aiFollowup?: boolean;
 };
 
-export function ReviewRunner({ exam, cloudQuestions, filter = null, source = "mistakes", aiFollowup = false }: ReviewRunnerProps) {
+type ReviewEmptyProps = { exam: ExamId; exitHref: string; outlook: ReviewOutlook; now: number | null };
+
+function ReviewEmpty({ exam, exitHref, outlook, now }: ReviewEmptyProps) {
   const t = useTranslations("mistakes");
+  const locale = useLocale();
+  const finished = outlook.kind === "finished";
+  const copy =
+    outlook.kind === "scheduled" && now !== null
+      ? { title: t("notDueTitle"), body: t("notDueBody", { count: outlook.count, time: relativeTime(locale, outlook.nextDueAt, now) }) }
+      : finished
+        ? { title: t("nothingDueTitle"), body: t("nothingDueBody") }
+        : { title: t("title"), body: t("filterEmpty") };
+  return (
+    <EmptyState
+      scene="all-correct"
+      title={copy.title}
+      body={copy.body}
+      action={
+        <Link
+          href={outlook.kind === "otherTypes" ? mistakesHref(exam) : exitHref}
+          className="pressable pop mt-2 inline-flex min-h-12 items-center rounded-full bg-brand-500 px-6 font-semibold text-white"
+        >
+          {t(finished ? "back" : "openList")}
+        </Link>
+      }
+    />
+  );
+}
+
+export function ReviewRunner({ exam, cloudQuestions, filter = null, source = "mistakes", aiFollowup = false }: ReviewRunnerProps) {
   const [progress] = useProgress();
   const now = useNow();
   const locale = useLocale();
@@ -31,18 +61,7 @@ export function ReviewRunner({ exam, cloudQuestions, filter = null, source = "mi
 
   if (cloudQuestions !== null) {
     if (cloudQuestions.length === 0) {
-      return (
-        <EmptyState
-          scene="all-correct"
-          title={t("nothingDueTitle")}
-          body={t("nothingDueBody")}
-          action={
-            <Link href={exitHref} className="pressable pop mt-2 inline-flex h-12 items-center rounded-full bg-brand-500 px-6 font-semibold text-white">
-              {t("back")}
-            </Link>
-          }
-        />
-      );
+      return <ReviewEmpty exam={exam} exitHref={exitHref} outlook={{ kind: filter ? "otherTypes" : "finished" }} now={now} />;
     }
     return <PracticeSession questions={cloudQuestions} exitHref={exitHref} lockedCount={0} source={source} aiFollowup={aiFollowup} />;
   }
@@ -56,18 +75,7 @@ export function ReviewRunner({ exam, cloudQuestions, filter = null, source = "mi
       .map((item) => localReviewQuestion(item, locale));
 
   if (due.length === 0) {
-    return (
-      <EmptyState
-        scene="all-correct"
-        title={t("nothingDueTitle")}
-        body={t("nothingDueBody")}
-        action={
-          <Link href={exitHref} className="pressable pop mt-2 inline-flex h-12 items-center rounded-full bg-brand-500 px-6 font-semibold text-white">
-            {t("back")}
-          </Link>
-        }
-      />
-    );
+    return <ReviewEmpty exam={exam} exitHref={exitHref} outlook={reviewOutlook(progress, exam, filter)} now={now} />;
   }
 
   if (frozen === null) setFrozen(due);

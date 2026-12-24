@@ -283,6 +283,8 @@
       "itpassport_management": "管理类",
       "itpassport_technology": "技术类"
     },
+    "audioOnly": "纯听力题",
+    "audioOnlyTyped": "纯听力题 · {type}",
     "blindHint": "请先听音频再选择答案，英文原文会在作答后显示。",
     "scene": {
       "alt": "本题的场景图。可在下方展开文字描述。",
@@ -370,6 +372,13 @@
     "startPractice": "开始练习",
     "nothingDueTitle": "都复习完了",
     "nothingDueBody": "现在没有需要复习的题，晚点再来吧。",
+    "notDueTitle": "还没到复习时间",
+    "notDueBody": "有 {count} 道错题等待复习，最早一道{time}开放。",
+    "openList": "查看错题本",
+    "showAnswer": "查看答案和解析",
+    "hideAnswer": "收起答案和解析",
+    "correctAnswer": "正确答案",
+    "notSaved": "这台设备没有保存完整的答案和解析，重新作答后可以查看。",
     "back": "返回复习",
     "filterAll": "全部",
     "filterLabel": "按题型筛选",

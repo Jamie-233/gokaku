@@ -283,6 +283,8 @@
       "itpassport_management": "Management",
       "itpassport_technology": "Technology"
     },
+    "audioOnly": "Audio-only question",
+    "audioOnlyTyped": "Audio-only question · {type}",
     "blindHint": "Listen to the audio, then choose an answer. The text appears after you answer.",
     "scene": {
       "alt": "Scene picture for this question. A written description is available below.",
@@ -370,6 +372,13 @@
     "startPractice": "Start practicing",
     "nothingDueTitle": "All caught up",
     "nothingDueBody": "Nothing to review right now. Come back later.",
+    "notDueTitle": "No review is due yet",
+    "notDueBody": "{count, plural, one {# mistake is} other {# mistakes are}} waiting for review. The next one opens {time}.",
+    "openList": "Open mistakes list",
+    "showAnswer": "Show answer and explanation",
+    "hideAnswer": "Hide answer and explanation",
+    "correctAnswer": "Correct answer",
+    "notSaved": "The full answer and explanation are not saved on this device. Answer this question again to see them.",
     "back": "Back to review",
     "filterAll": "All",
     "filterLabel": "Filter by question type",

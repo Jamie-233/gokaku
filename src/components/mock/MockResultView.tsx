@@ -7,6 +7,7 @@ import { track } from "@/analytics/client";
 import { WasureArt } from "@/components/wasure/WasureArt";
 import { WasureSays } from "@/components/wasure/WasureSays";
 import { Markup } from "@/components/Markup";
+import { QuestionStem } from "@/components/QuestionStem";
 import { SceneImage } from "@/components/practice/SceneImage";
 import { ShareCardButton } from "@/components/ShareCardModal";
 import { EXAMS } from "@/domain/exams";
@@ -387,7 +388,13 @@ function MockReviewList({
                 />
               </details>
             )}
-            {item.stem && <Markup text={item.stem} lang={questionLanguage} className="block text-lg leading-relaxed font-medium" />}
+            {item.stem && (
+              <QuestionStem
+                stem={item.stem}
+                lang={questionLanguage}
+                className="block text-lg leading-relaxed font-medium"
+              />
+            )}
             <div className="flex flex-wrap gap-3 text-xs font-bold">
               <span className={item.correct ? "text-success-600 dark:text-success-500" : "text-brand-500"}>
                 {item.choice === null
