@@ -348,6 +348,28 @@ export function sanitizeDailyTaskRecord(
   };
 }
 
+export function dailyTaskToRow(task: DailyTaskRecord, userId: string) {
+  return {
+    user_id: userId,
+    exam: task.exam,
+    level: task.level,
+    task_date: task.dateIso,
+    daily_minutes: task.dailyMinutes,
+    question_ids: task.questionIds,
+    buckets: task.buckets,
+    outcomes: task.outcomes,
+    current_index: task.currentIndex,
+    elapsed_seconds: task.elapsedSeconds,
+    started_at: task.startedAt !== null ? new Date(task.startedAt).toISOString() : null,
+    completed_at: task.completedAt !== null ? new Date(task.completedAt).toISOString() : null,
+  };
+}
+
+function earliest(a: number | null, b: number | null): number | null {
+  if (a === null || b === null) return a ?? b;
+  return Math.min(a, b);
+}
+
 export function mergeDailyTaskRecord(
   local: DailyTaskRecord | null,
   cloud: DailyTaskRecord | null,
@@ -355,30 +377,30 @@ export function mergeDailyTaskRecord(
   if (!local) return cloud;
   if (!cloud) return local;
 
-  if (sameQuestionIds(local.questionIds, cloud.questionIds)) {
-    const outcomes = { ...cloud.outcomes, ...local.outcomes };
-    const startedAt =
-      local.startedAt !== null && cloud.startedAt !== null
-        ? Math.min(local.startedAt, cloud.startedAt)
-        : (local.startedAt ?? cloud.startedAt);
-    const completedAt =
-      local.completedAt !== null && cloud.completedAt !== null
-        ? Math.min(local.completedAt, cloud.completedAt)
-        : (local.completedAt ?? cloud.completedAt);
-    return {
-      ...cloud,
-      outcomes,
-      currentIndex: Math.max(local.currentIndex, cloud.currentIndex),
-      elapsedSeconds: Math.max(local.elapsedSeconds, cloud.elapsedSeconds),
-      startedAt,
-      completedAt,
-    };
-  }
+  const sameQuestions = sameQuestionIds(local.questionIds, cloud.questionIds);
+  if (!sameQuestions && Object.keys(cloud.outcomes).length === 0 && cloud.completedAt === null) return local;
 
-  if (cloud.completedAt !== null && local.completedAt === null) return cloud;
-  if (local.completedAt !== null && cloud.completedAt === null) return local;
-  const localAnswered = Object.keys(local.outcomes).length;
-  const cloudAnswered = Object.keys(cloud.outcomes).length;
-  if (localAnswered > cloudAnswered) return local;
-  return cloud;
+  const outcomes: Record<string, boolean> = {};
+  for (const id of cloud.questionIds) {
+    const outcome = cloud.outcomes[id] ?? local.outcomes[id];
+    if (outcome !== undefined) outcomes[id] = outcome;
+  }
+  const merged = { ...cloud, outcomes, startedAt: earliest(local.startedAt, cloud.startedAt) };
+  if (!sameQuestions) return merged;
+  return {
+    ...merged,
+    currentIndex: Math.max(local.currentIndex, cloud.currentIndex),
+    elapsedSeconds: Math.max(local.elapsedSeconds, cloud.elapsedSeconds),
+    completedAt: earliest(local.completedAt, cloud.completedAt),
+  };
+}
+
+export function completeDailyTask(
+  record: DailyTaskRecord,
+  nowMs: number,
+  isOffered: (id: string) => boolean = () => true,
+): DailyTaskRecord {
+  if (record.completedAt !== null || Object.keys(record.outcomes).length === 0) return record;
+  const finished = record.questionIds.every((id) => record.outcomes[id] !== undefined || !isOffered(id));
+  return finished ? { ...record, completedAt: nowMs } : record;
 }

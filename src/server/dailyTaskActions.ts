@@ -2,9 +2,11 @@
 
 import { createSupabaseServer } from "@/auth/server";
 import { parseLevel } from "@/domain/jlpt";
-import { sanitizeDailyTaskRecord, type DailyTaskRecord } from "@/study/dailyTask";
+import { dailyTaskToRow, sanitizeDailyTaskRecord, type DailyTaskRecord } from "@/study/dailyTask";
 
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const DAILY_TASK_COLUMNS =
+  "exam, level, task_date, daily_minutes, question_ids, buckets, outcomes, current_index, elapsed_seconds, started_at, completed_at";
 
 type DailyTaskRow = {
   exam: string;
@@ -20,11 +22,11 @@ type DailyTaskRow = {
   completed_at: string | null;
 };
 
-async function signedInClient() {
+async function signedInClient(expectedUserId: unknown) {
   const supabase = await createSupabaseServer();
   if (!supabase) return null;
   const { data } = await supabase.auth.getUser();
-  return data.user ? { supabase, userId: data.user.id } : null;
+  return data.user && data.user.id === expectedUserId ? { supabase, userId: data.user.id } : null;
 }
 
 function rowToRecord(row: DailyTaskRow | null): DailyTaskRecord | null {
@@ -47,19 +49,18 @@ function rowToRecord(row: DailyTaskRow | null): DailyTaskRecord | null {
 export async function loadDailyTask(
   levelRaw: unknown,
   dateIsoRaw: unknown,
+  userId: unknown,
 ): Promise<{ ok: boolean; task: DailyTaskRecord | null }> {
   const level = typeof levelRaw === "string" ? parseLevel(levelRaw) : null;
   if (!level || typeof dateIsoRaw !== "string" || !ISO_DATE_PATTERN.test(dateIsoRaw)) {
     return { ok: false, task: null };
   }
-  const session = await signedInClient();
+  const session = await signedInClient(userId);
   if (!session) return { ok: false, task: null };
 
   const { data, error } = await session.supabase
     .from("daily_tasks")
-    .select(
-      "exam, level, task_date, daily_minutes, question_ids, buckets, outcomes, current_index, elapsed_seconds, started_at, completed_at",
-    )
+    .select(DAILY_TASK_COLUMNS)
     .eq("user_id", session.userId)
     .eq("exam", "jlpt")
     .eq("level", level)
@@ -70,29 +71,21 @@ export async function loadDailyTask(
   return { ok: true, task: rowToRecord(data) };
 }
 
-export async function saveDailyTask(rawTask: unknown): Promise<{ ok: boolean }> {
+export async function saveDailyTask(
+  rawTask: unknown,
+  userId: unknown,
+): Promise<{ ok: boolean; task: DailyTaskRecord | null }> {
   const task = sanitizeDailyTaskRecord(rawTask);
-  if (!task || !parseLevel(task.level)) return { ok: false };
-  const session = await signedInClient();
-  if (!session) return { ok: false };
+  if (!task || !parseLevel(task.level)) return { ok: false, task: null };
+  const session = await signedInClient(userId);
+  if (!session) return { ok: false, task: null };
 
-  const { error } = await session.supabase.from("daily_tasks").upsert(
-    {
-      user_id: session.userId,
-      exam: task.exam,
-      level: task.level,
-      task_date: task.dateIso,
-      daily_minutes: task.dailyMinutes,
-      question_ids: task.questionIds,
-      buckets: task.buckets,
-      outcomes: task.outcomes,
-      current_index: task.currentIndex,
-      elapsed_seconds: task.elapsedSeconds,
-      started_at: task.startedAt !== null ? new Date(task.startedAt).toISOString() : null,
-      completed_at: task.completedAt !== null ? new Date(task.completedAt).toISOString() : null,
-    },
-    { onConflict: "user_id,exam,level,task_date" },
-  );
+  const { data, error } = await session.supabase
+    .from("daily_tasks")
+    .upsert(dailyTaskToRow(task, session.userId), { onConflict: "user_id,exam,level,task_date" })
+    .select(DAILY_TASK_COLUMNS)
+    .single<DailyTaskRow>();
 
-  return { ok: !error };
+  if (error) return { ok: false, task: null };
+  return { ok: true, task: rowToRecord(data) };
 }

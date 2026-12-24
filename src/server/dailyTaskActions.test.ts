@@ -26,12 +26,17 @@ const fakeSupabase = {
       };
       return chain;
     },
-    upsert: async (row: Row) => {
-      if (simulateError) return { error: { code: "42P01" } };
-      const key = `${row.user_id}:${row.exam}:${row.level}:${row.task_date}`;
-      rows.set(key, row);
-      return { error: null };
-    },
+    upsert: (row: Row) => ({
+      select: () => ({
+        single: async () => {
+          if (simulateError) return { data: null, error: { code: "42P01" } };
+          const key = `${row.user_id}:${row.exam}:${row.level}:${row.task_date}`;
+          const saved = { ...row, outcomes: { ...(row.outcomes as Row), ...(rows.get(key)?.outcomes as Row | undefined) } };
+          rows.set(key, saved);
+          return { data: saved, error: null };
+        },
+      }),
+    }),
   }),
 };
 
@@ -58,20 +63,34 @@ beforeEach(() => {
 
 describe("dailyTaskActions", () => {
   it("saves and reloads a user's daily task", async () => {
-    expect(await saveDailyTask(sampleTask)).toEqual({ ok: true });
-    const loaded = await loadDailyTask("n2", "2026-12-24");
+    expect(await saveDailyTask(sampleTask, userId)).toEqual({ ok: true, task: sampleTask });
+    const loaded = await loadDailyTask("n2", "2026-12-24", userId);
     expect(loaded).toEqual({ ok: true, task: sampleTask });
   });
 
+  it("returns the stored row so a stale device learns what it was missing", async () => {
+    await saveDailyTask(sampleTask, userId);
+    const stale = await saveDailyTask({ ...sampleTask, outcomes: { "N2-GRA-0001": false } }, userId);
+    expect(stale.task?.outcomes).toEqual({ "N2-VOC-0001": true, "N2-GRA-0001": false });
+  });
+
+  it("refuses a page that belongs to a different account than the session", async () => {
+    const otherUser = "00000000-0000-4000-8000-00000000000b";
+    expect(await saveDailyTask(sampleTask, otherUser)).toEqual({ ok: false, task: null });
+    expect(rows.size).toBe(0);
+    await saveDailyTask(sampleTask, userId);
+    expect(await loadDailyTask("n2", "2026-12-24", otherUser)).toEqual({ ok: false, task: null });
+  });
+
   it("rejects invalid levels or dates cleanly", async () => {
-    expect(await loadDailyTask("n9", "2026-12-24")).toEqual({ ok: false, task: null });
-    expect(await loadDailyTask("n2", "bad-date")).toEqual({ ok: false, task: null });
-    expect(await saveDailyTask({ ...sampleTask, questionIds: [] })).toEqual({ ok: false });
+    expect(await loadDailyTask("n9", "2026-12-24", userId)).toEqual({ ok: false, task: null });
+    expect(await loadDailyTask("n2", "bad-date", userId)).toEqual({ ok: false, task: null });
+    expect(await saveDailyTask({ ...sampleTask, questionIds: [] }, userId)).toEqual({ ok: false, task: null });
   });
 
   it("degrades gracefully when the daily_tasks table is unavailable", async () => {
     simulateError = true;
-    expect(await saveDailyTask(sampleTask)).toEqual({ ok: false });
-    expect(await loadDailyTask("n2", "2026-12-24")).toEqual({ ok: false, task: null });
+    expect(await saveDailyTask(sampleTask, userId)).toEqual({ ok: false, task: null });
+    expect(await loadDailyTask("n2", "2026-12-24", userId)).toEqual({ ok: false, task: null });
   });
 });

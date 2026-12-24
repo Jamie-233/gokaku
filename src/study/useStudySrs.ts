@@ -4,6 +4,7 @@ import { useCallback, useEffect, useSyncExternalStore } from "react";
 import type { Level } from "@/domain/jlpt";
 import { loadStudySrsCards, saveStudySrsCard, syncLocalStudySrs } from "@/server/studyActions";
 import {
+  mergeDailyTaskRecord,
   sanitizeDailyTaskRecord,
   type DailyTaskRecord,
 } from "./dailyTask";
@@ -478,17 +479,17 @@ export function useDiagnosticResult(
   return [stored, save];
 }
 
-const DAILY_TASK_PREFIX = "gokaku:study:daily:";
+const DAILY_TASK_PREFIX = "gokaku:study:daily:v1:";
 const DAILY_TASK_CHANGE_EVENT = "gokaku:study-daily-task-change";
 const dailyTaskCache = new Map<string, { raw: string | null; parsed: DailyTaskRecord | null }>();
 
-function dailyTaskKey(level: Level, dateIso: string): string {
-  return `${DAILY_TASK_PREFIX}${level}:${dateIso}`;
+function dailyTaskKey(level: Level, dateIso: string, userId: string | null): string {
+  return `${DAILY_TASK_PREFIX}${userId === null ? "guest" : "user:" + userId}:${level}:${dateIso}`;
 }
 
-export function readDailyTaskLocal(level: Level, dateIso: string): DailyTaskRecord | null {
+export function readDailyTaskLocal(level: Level, dateIso: string, userId: string | null): DailyTaskRecord | null {
   if (typeof window === "undefined") return null;
-  const key = dailyTaskKey(level, dateIso);
+  const key = dailyTaskKey(level, dateIso, userId);
   const raw = window.localStorage.getItem(key);
   const existing = dailyTaskCache.get(key);
   if (existing && existing.raw === raw) return existing.parsed;
@@ -504,17 +505,25 @@ export function readDailyTaskLocal(level: Level, dateIso: string): DailyTaskReco
   return parsed;
 }
 
-export function writeDailyTaskLocal(record: DailyTaskRecord): void {
-  if (typeof window === "undefined") return;
-  const key = dailyTaskKey(record.level, record.dateIso);
+export function writeDailyTaskLocal(record: DailyTaskRecord, userId: string | null): boolean {
+  if (typeof window === "undefined") return false;
+  const key = dailyTaskKey(record.level, record.dateIso, userId);
   try {
     const serialized = JSON.stringify(record);
     window.localStorage.setItem(key, serialized);
     dailyTaskCache.set(key, { raw: serialized, parsed: record });
     window.dispatchEvent(new Event(DAILY_TASK_CHANGE_EVENT));
+    return true;
   } catch {
-    return;
+    return false;
   }
+}
+
+export function adoptGuestDailyTask(level: Level, dateIso: string, userId: string): void {
+  const guest = readDailyTaskLocal(level, dateIso, null);
+  if (!guest) return;
+  const adopted = mergeDailyTaskRecord(guest, readDailyTaskLocal(level, dateIso, userId)) ?? guest;
+  if (writeDailyTaskLocal(adopted, userId)) window.localStorage.removeItem(dailyTaskKey(level, dateIso, null));
 }
 
 function subscribeDailyTask(onChange: () => void): () => void {
@@ -529,17 +538,10 @@ function subscribeDailyTask(onChange: () => void): () => void {
   };
 }
 
-export function useDailyTaskLocal(
-  level: Level,
-  dateIso: string,
-): [DailyTaskRecord | null, (record: DailyTaskRecord) => void] {
-  const stored = useSyncExternalStore(
+export function useDailyTaskLocal(level: Level, dateIso: string, userId: string | null): DailyTaskRecord | null {
+  return useSyncExternalStore(
     subscribeDailyTask,
-    () => readDailyTaskLocal(level, dateIso),
+    () => readDailyTaskLocal(level, dateIso, userId),
     () => null,
   );
-  const save = useCallback((record: DailyTaskRecord) => {
-    writeDailyTaskLocal(record);
-  }, []);
-  return [stored, save];
 }

@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { track } from "@/analytics/client";
 import { Markup } from "@/components/Markup";
 import { AudioPlayer } from "@/components/practice/AudioPlayer";
 import { parseQuestionType } from "@/content/questionTypes";
@@ -43,7 +42,7 @@ type DailyTaskRunnerProps = {
   questionsById: ReadonlyMap<string, DailyTaskQuestion>;
   userId: string | null;
   initialView: "running" | "complete";
-  onSaveRecord: (next: DailyTaskRecord) => void;
+  onSaveRecord: (next: DailyTaskRecord) => DailyTaskRecord;
   onExit: () => void;
 };
 
@@ -83,7 +82,7 @@ export function DailyTaskRunner({
     return Math.min(record.currentIndex, Math.max(0, questions.length - 1));
   }, [questions, record.currentIndex, record.outcomes]);
 
-  const [view, setView] = useState<"running" | "complete">(initialView);
+  const [view, setView] = useState<"running" | "complete">(record.completedAt !== null ? "complete" : initialView);
   const [index, setIndex] = useState(initialIndex);
   const [elapsedSeconds, setElapsedSeconds] = useState(record.elapsedSeconds);
   const [submitting, setSubmitting] = useState(false);
@@ -161,7 +160,6 @@ export function DailyTaskRunner({
           startedAt: latestRecord.startedAt ?? Date.now(),
         };
         setGraded(result);
-        setLatestRecord(nextRecord);
         recordProgress({
           questionId: current.id,
           level: current.level,
@@ -179,7 +177,7 @@ export function DailyTaskRunner({
             transcript: result.transcript,
           },
         });
-        onSaveRecord(nextRecord);
+        setLatestRecord(onSaveRecord(nextRecord));
       } catch {
         setFailed(true);
       } finally {
@@ -195,42 +193,21 @@ export function DailyTaskRunner({
       startedAtRef.current > 0
         ? Math.max(1, Math.floor((Date.now() - startedAtRef.current) / 1000))
         : Math.max(1, latestRecord.elapsedSeconds);
-    const nextIndex = index + 1;
-    if (nextIndex < questions.length) {
-      const nextRecord: DailyTaskRecord = {
-        ...latestRecord,
-        currentIndex: nextIndex,
-        elapsedSeconds: elapsed,
-      };
-      setLatestRecord(nextRecord);
-      onSaveRecord(nextRecord);
-      setIndex(nextIndex);
-      setGraded(null);
-      setFailed(false);
+    const saved = onSaveRecord({
+      ...latestRecord,
+      currentIndex: Math.min(index + 1, questions.length - 1),
+      elapsedSeconds: elapsed,
+    });
+    setLatestRecord(saved);
+    const nextIndex = questions.findIndex((item) => saved.outcomes[item.id] === undefined);
+    if (nextIndex === -1) {
+      setView("complete");
       return;
     }
-
-    const completedRecord: DailyTaskRecord = {
-      ...latestRecord,
-      currentIndex: questions.length - 1,
-      elapsedSeconds: elapsed,
-      completedAt: latestRecord.completedAt ?? Date.now(),
-    };
-    const summary = summarizeDailyTask(completedRecord, questionsById);
-    setLatestRecord(completedRecord);
-    onSaveRecord(completedRecord);
-    setView("complete");
-    track("daily_task_completed", {
-      exam: "jlpt",
-      level,
-      locale,
-      task_date: completedRecord.dateIso,
-      question_count: summary.total,
-      correct_count: summary.correct,
-      accuracy: summary.accuracy,
-      elapsed_seconds: completedRecord.elapsedSeconds,
-    });
-  }, [current, graded, index, latestRecord, level, locale, onSaveRecord, questions.length, questionsById]);
+    setIndex(nextIndex);
+    setGraded(null);
+    setFailed(false);
+  }, [current, graded, index, latestRecord, onSaveRecord, questions]);
 
   useEffect(() => {
     if (view !== "running" || !current) return;
@@ -530,7 +507,7 @@ export function DailyTaskRunner({
               onClick={advance}
               className="pressable pop inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-brand-500 px-5 text-sm font-extrabold text-white"
             >
-              {index + 1 < questions.length ? t("diagNextCta") : t("dailyFinishCta")}
+              {latestRecord.completedAt === null ? t("diagNextCta") : t("dailyFinishCta")}
               <ArrowRight className="size-4" aria-hidden />
             </button>
           </div>
