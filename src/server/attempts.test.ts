@@ -3,7 +3,12 @@ import { cloudMistakeItem, deriveCloudMistakes, mergeLocalAttempts, type DbQuest
 
 type StoredAttempt = { user_id: string; question_id: string; choice: number; is_correct: boolean };
 
-const database = vi.hoisted(() => ({ questions: [] as { id: string }[], attempts: [] as StoredAttempt[] }));
+const database = vi.hoisted(() => ({
+  questions: [] as { id: string }[],
+  attempts: [] as StoredAttempt[],
+  failing: null as string | null,
+  largestLookup: 0,
+}));
 
 vi.mock("./access", () => ({ hasAccess: vi.fn() }));
 vi.mock("./admin", () => ({
@@ -13,9 +18,17 @@ vi.mock("./admin", () => ({
         const filters: ((row: Record<string, unknown>) => boolean)[] = [];
         const query = {
           eq: (column: string, value: unknown) => (filters.push((row) => row[column] === value), query),
-          in: (column: string, values: unknown[]) => (filters.push((row) => values.includes(row[column])), query),
-          then: (resolve: (result: { data: unknown[] }) => unknown) =>
-            resolve({ data: database[table].filter((row) => filters.every((matches) => matches(row))) }),
+          in: (column: string, values: unknown[]) => {
+            database.largestLookup = Math.max(database.largestLookup, values.length);
+            filters.push((row) => values.includes(row[column]));
+            return query;
+          },
+          then: (resolve: (result: { data: unknown[] | null; error: { code: string } | null }) => unknown) =>
+            resolve(
+              database.failing === table
+                ? { data: null, error: { code: "57014" } }
+                : { data: database[table].filter((row) => filters.every((matches) => matches(row))), error: null },
+            ),
         };
         return query;
       },
@@ -31,6 +44,28 @@ describe("mergeLocalAttempts", () => {
   beforeEach(() => {
     database.questions = [{ id: "N5-VOC-0001" }, { id: "N5-VOC-0002" }];
     database.attempts = [];
+    database.failing = null;
+    database.largestLookup = 0;
+  });
+
+  it("stores every answer when a guest brings more than one batch", async () => {
+    const ids = Array.from({ length: 450 }, (_, index) => `N2-VOC-${String(index + 1).padStart(4, "0")}`);
+    database.questions = ids.map((id) => ({ id }));
+    const entries = ids.map((questionId) => ({ questionId, choice: 3, correct: false }));
+    expect(await mergeLocalAttempts("guest", entries)).toEqual({ synced: 450, ok: true });
+    expect(new Set(database.attempts.map((row) => row.question_id)).size).toBe(450);
+    expect(database.largestLookup).toBeLessThanOrEqual(200);
+    expect(await mergeLocalAttempts("guest", entries)).toEqual({ synced: 0, ok: true });
+  });
+
+  it.each(["questions", "attempts"])("reports failure and stores nothing when the %s lookup fails", async (table) => {
+    database.failing = table;
+    const entries = [{ questionId: "N5-VOC-0001", choice: 3, correct: false }];
+    expect(await mergeLocalAttempts("guest", entries)).toEqual({ synced: 0, ok: false });
+    expect(database.attempts).toEqual([]);
+
+    database.failing = null;
+    expect(await mergeLocalAttempts("guest", entries)).toEqual({ synced: 1, ok: true });
   });
 
   it("stores each local mistake once with the uploaded choice", async () => {
