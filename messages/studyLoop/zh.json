@@ -69,7 +69,7 @@
   "diagPageTitle": "JLPT {level} 3 分钟摸底诊断",
   "diagPageDesc": "3 分钟快速检测词汇、语法、阅读与听力四科水平，自动定位最薄弱科目并优化每日刷题计划。",
   "diagIntroTitle": "{level} 快速摸底测评",
-  "diagIntroDesc": "精选 {count} 道涵盖四科的真题感短题。完成后将自动把你最薄弱的科目设为每日优先刷题目标。",
+  "diagIntroDesc": "精选 {count} 道涵盖四科的原创短题。完成后将自动把你最薄弱的科目设为每日优先刷题目标。",
   "diagSectionCount": "{count} 题",
   "diagLastSummary": "上次摸底：正确率 {accuracy}% · 建议主攻「{section}」",
   "diagViewLast": "查看报告",
