@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { LANGUAGE_CODES, LANGUAGES, pickExplanation } from "./languages";
+import { LANGUAGE_CODES, LANGUAGES, languageOfPath, pickExplanation } from "./languages";
 
 describe("language registry", () => {
   it.each(LANGUAGE_CODES)("%s has an interface message file", (code) => {
@@ -32,5 +32,15 @@ describe("pickExplanation", () => {
 
   it("returns nothing when no explanation exists", () => {
     expect(pickExplanation({}, "vi")).toBeNull();
+  });
+});
+
+describe("languageOfPath", () => {
+  it("reads the leading locale segment and falls back to English", () => {
+    expect(languageOfPath("/zh/jlpt/n2")).toBe("zh");
+    expect(languageOfPath("/vi/jlpt/n2?utm=1")).toBe("vi");
+    expect(languageOfPath("/ja#top")).toBe("ja");
+    expect(languageOfPath("/jlpt/n2")).toBe("en");
+    expect(languageOfPath("/")).toBe("en");
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildGrowthFunnel, buildSegmentFunnel, channelLabel, buildOmikujiMetrics, cohortStart, cohortWeeks, formedHabit, jstWeekStart, type GrowthInput } from "./growth";
+import { buildGrowthFunnel, buildRetention, buildSegmentFunnel, channelLabel, buildOmikujiMetrics, cohortStart, cohortWeeks, formedHabit, jstWeekStart, mainLevel, withLandingLocale, type GrowthInput } from "./growth";
 
 const NOW = new Date("2026-12-07T03:00:00Z");
 
@@ -244,5 +244,95 @@ describe("buildOmikujiMetrics", () => {
     expect(metrics.completedUserDays).toBe(0);
     expect(metrics.completionRatePercent).toBe(0);
     expect(metrics.sourceCounts.omikuji).toBe(4);
+  });
+});
+
+describe("withLandingLocale", () => {
+  it("keeps the recorded language and falls back to the first page", () => {
+    const signup = (user_id: string, locale: string | null) => ({ user_id, created_at: "2026-12-01T00:00:00Z", locale });
+    const attribution = (user_id: string, landing_path: string | null) => ({ user_id, source: "direct", medium: null, country: null, landing_path });
+    const rows = withLandingLocale(
+      [signup("a", "ja"), signup("b", null), signup("c", null), signup("d", null), signup("e", null)],
+      [attribution("a", "/zh/jlpt"), attribution("b", "/vi/jlpt/n2"), attribution("c", "/jlpt/n2"), attribution("d", null)],
+    );
+    expect(rows.map((row) => row.locale)).toEqual(["ja", "vi", "en", null, null]);
+  });
+});
+
+describe("mainLevel", () => {
+  const answer = (question_id: string) => ({ user_id: "a", answered_at: "2026-12-01T00:00:00Z", question_id });
+
+  it("picks the exam and level answered most", () => {
+    expect(mainLevel([answer("N3-VOC-0001"), answer("N2-VOC-0001"), answer("N2-GRA-0001")])).toBe("JLPT N2");
+    expect(mainLevel([answer("TOEIC-REA-0001")])).toBe("TOEIC");
+  });
+
+  it("is null without recognisable answers", () => {
+    expect(mainLevel([])).toBeNull();
+    expect(mainLevel([answer("broken")])).toBeNull();
+  });
+});
+
+describe("language and level segments", () => {
+  it("counts each user once per split", () => {
+    const data = input({
+      signups: [
+        { user_id: "a", created_at: "2026-12-01T00:00:00Z", locale: "zh" },
+        { user_id: "b", created_at: "2026-12-01T00:00:00Z", locale: null },
+      ],
+      attempts: [
+        { user_id: "a", answered_at: "2026-12-01T01:00:00Z", question_id: "N2-VOC-0001" },
+        { user_id: "a", answered_at: "2026-12-01T02:00:00Z", question_id: "N2-VOC-0002" },
+        { user_id: "a", answered_at: "2026-12-01T03:00:00Z", question_id: "N3-VOC-0001" },
+      ],
+    });
+    expect(buildSegmentFunnel(data, [], "locale").map((row) => [row.segment, row.counts.signups])).toEqual([["unknown", 1], ["zh", 1]]);
+    expect(buildSegmentFunnel(data, [], "level").map((row) => [row.segment, row.counts.activated])).toEqual([["JLPT N2", 1], ["none", 0]]);
+  });
+});
+
+describe("buildRetention", () => {
+  const signup = (user_id: string, locale = "zh") => ({ user_id, created_at: "2026-11-01T00:00:00Z", locale });
+  const answer = (user_id: string, answered_at: string, question_id = "N2-VOC-0001") => ({ user_id, answered_at, question_id });
+  const cells = (data: Pick<GrowthInput, "signups" | "attempts">, group: string) =>
+    buildRetention(data, NOW).find((row) => row.group === group)?.cells.map((cell) => [cell.day, cell.returned, cell.eligible]);
+
+  it("counts returns on the exact Japan date after the first answer", () => {
+    const data = {
+      signups: [signup("a"), signup("b"), signup("silent")],
+      attempts: [
+        answer("a", "2026-11-01T14:59:00Z"),
+        answer("a", "2026-11-01T15:01:00Z"),
+        answer("a", "2026-11-08T03:00:00Z"),
+        answer("b", "2026-11-01T03:00:00Z"),
+        answer("b", "2026-11-03T03:00:00Z"),
+      ],
+    };
+    expect(cells(data, "all")).toEqual([[1, 1, 2], [7, 1, 2], [30, 0, 2]]);
+  });
+
+  it("leaves out users whose observation day has not fully ended", () => {
+    const data = {
+      signups: [signup("yesterday"), signup("twoDaysAgo")],
+      attempts: [
+        answer("yesterday", "2026-12-06T03:00:00Z"),
+        answer("yesterday", "2026-12-07T01:00:00Z"),
+        answer("twoDaysAgo", "2026-12-05T03:00:00Z"),
+      ],
+    };
+    expect(cells(data, "all")).toEqual([[1, 0, 1], [7, 0, 0], [30, 0, 0]]);
+  });
+
+  it("narrows to N2 and to Chinese or Vietnamese interfaces", () => {
+    const data = {
+      signups: [signup("zh"), signup("vi", "vi"), signup("ja", "ja"), signup("n3")],
+      attempts: [
+        answer("zh", "2026-12-01T03:00:00Z"),
+        answer("vi", "2026-12-01T03:00:00Z"),
+        answer("ja", "2026-12-01T03:00:00Z"),
+        answer("n3", "2026-12-01T03:00:00Z", "N3-VOC-0001"),
+      ],
+    };
+    expect([cells(data, "all"), cells(data, "n2"), cells(data, "n2ZhVi")].map((row) => row?.[0][2])).toEqual([4, 3, 2]);
   });
 });

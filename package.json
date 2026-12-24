@@ -16,6 +16,7 @@
     "test:e2e": "playwright test",
     "check:supabase-env": "node scripts/check-supabase-env.ts",
     "validate:content": "node scripts/validate-content.ts",
+    "report:n2-coverage": "node scripts/n2-coverage.ts",
     "import:questions": "node scripts/import-questions.ts",
     "build:mocks": "node scripts/build-mocks.ts",
     "blind:review": "node scripts/blind-review.ts",

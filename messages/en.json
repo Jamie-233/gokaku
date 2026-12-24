@@ -892,6 +892,30 @@
         "segment": "Country / region",
         "empty": "No sign-ups with a recorded country yet."
       },
+      "locales": {
+        "title": "By interface language",
+        "intro": "The same sign-ups split by interface language at sign-up. Sorted by paying users.",
+        "segment": "Interface language",
+        "empty": "No sign-ups yet."
+      },
+      "levels": {
+        "title": "By exam level",
+        "intro": "The same sign-ups split by the exam and level they answered most in the last 8 weeks. Sorted by paying users.",
+        "segment": "Exam / level",
+        "empty": "No sign-ups yet."
+      },
+      "retention": {
+        "title": "Signed-in retention",
+        "intro": "Users who signed up in the last 8 weeks and answered again on day 1, 7 or 30 after their first answer.",
+        "segment": "Users",
+        "day": "Day {day}",
+        "cell": "{returned} / {eligible}",
+        "groups": {
+          "all": "All",
+          "n2": "Mainly N2",
+          "n2ZhVi": "Mainly N2, Chinese or Vietnamese interface"
+        }
+      },
       "stages": {
         "signups": "Sign-ups",
         "activated": "Activated",
@@ -908,6 +932,8 @@
         "measured": "Finished a mock: submitted at least one mock exam. Study and exam mode are counted separately and one user can appear in both; submissions from before modes were recorded count only in the total.",
         "converted": "Paid: bought any access through Stripe. Passes granted in the admin console are not counted.",
         "channels": "Source: utm_source / utm_medium from the user's first visit; without UTM, the referring site (search engines count as organic), or direct. Users who signed up before source tracking show as unknown.",
+        "levels": "Level: each user counts once, under the exam and level they answered most. Users with no recorded answers show as none. Earlier users with no recorded interface language use the language of their first page, or unknown if that is missing.",
+        "retention": "Retention: the denominator only includes users whose observation day has fully ended. Dates use Japan time. Signed-in users only; see learner_returned in PostHog for visitors who are not signed in.",
         "compare": "To compare before and after a release, use sign-up weeks that have each had a full 7 days; the habit and later steps of the last two weeks are still growing. With few sign-ups per week, a difference may be chance.",
         "scope": "Admin accounts are excluded. Only counts are shown, never user details."
       },

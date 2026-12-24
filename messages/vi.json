@@ -892,6 +892,30 @@
         "segment": "Quốc gia / khu vực",
         "empty": "Chưa có người đăng ký nào được ghi nhận quốc gia."
       },
+      "locales": {
+        "title": "Theo ngôn ngữ giao diện",
+        "intro": "Cùng nhóm người đăng ký, chia theo ngôn ngữ giao diện khi đăng ký. Sắp xếp theo số người trả phí.",
+        "segment": "Ngôn ngữ giao diện",
+        "empty": "Chưa có người đăng ký."
+      },
+      "levels": {
+        "title": "Theo kỳ thi và cấp độ",
+        "intro": "Cùng nhóm người đăng ký, chia theo kỳ thi và cấp độ làm nhiều nhất trong 8 tuần qua. Sắp xếp theo số người trả phí.",
+        "segment": "Kỳ thi / cấp độ",
+        "empty": "Chưa có người đăng ký."
+      },
+      "retention": {
+        "title": "Tỷ lệ quay lại của người đã đăng nhập",
+        "intro": "Người đăng ký trong 8 tuần qua và làm bài lại đúng vào ngày thứ 1, 7 hoặc 30 sau lần trả lời đầu tiên.",
+        "segment": "Người dùng",
+        "day": "Ngày {day}",
+        "cell": "{returned} / {eligible} người",
+        "groups": {
+          "all": "Tất cả",
+          "n2": "Chủ yếu luyện N2",
+          "n2ZhVi": "Chủ yếu luyện N2, giao diện tiếng Trung hoặc tiếng Việt"
+        }
+      },
       "stages": {
         "signups": "Đăng ký",
         "activated": "Kích hoạt",
@@ -908,6 +932,8 @@
         "measured": "Hoàn thành đề thi thử: đã nộp ít nhất 1 đề thi thử. Chế độ luyện tập và chế độ thi được đếm riêng, một người có thể nằm ở cả hai; các lần nộp trước khi ghi nhận chế độ chỉ tính vào tổng.",
         "converted": "Trả phí: đã mua bất kỳ quyền truy cập nào qua Stripe. Quyền cấp thủ công trong trang quản trị không được tính.",
         "channels": "Nguồn: utm_source / utm_medium ở lần truy cập đầu tiên; nếu không có UTM thì là trang giới thiệu (công cụ tìm kiếm tính là organic), truy cập trực tiếp là direct. Người đăng ký trước khi bắt đầu ghi nguồn hiển thị là unknown.",
+        "levels": "Cấp độ: mỗi người chỉ được tính một lần, theo kỳ thi và cấp độ làm nhiều nhất. Người chưa có câu trả lời hiển thị là none. Người dùng cũ chưa có dữ liệu ngôn ngữ được suy ra từ trang đầu tiên đã mở; nếu không suy ra được thì hiển thị unknown.",
+        "retention": "Tỷ lệ quay lại: mẫu số chỉ gồm người có ngày quan sát đã kết thúc hoàn toàn. Ngày tính theo giờ Nhật. Chỉ tính người đã đăng nhập; khách chưa đăng nhập xem learner_returned trong PostHog.",
         "compare": "Khi so sánh trước và sau một bản phát hành, hãy dùng các tuần đăng ký đã đủ 7 ngày; thói quen và các bước sau của hai tuần gần nhất vẫn đang tăng. Khi mỗi tuần có ít đăng ký, chênh lệch có thể chỉ là ngẫu nhiên.",
         "scope": "Không tính tài khoản quản trị. Chỉ hiển thị số lượng, không hiển thị thông tin người dùng."
       },

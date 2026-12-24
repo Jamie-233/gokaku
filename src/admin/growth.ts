@@ -1,5 +1,7 @@
 import { ATTEMPT_SOURCES, parseAttemptSource, type AttemptSource } from "@/domain/attemptSource";
+import { parseContentId } from "@/domain/exams";
 import type { MockMode } from "@/domain/mockMode";
+import { languageOfPath } from "@/i18n/languages";
 
 export const GROWTH_WEEKS = 8;
 export const HABIT_DAYS = 3;
@@ -8,8 +10,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
 const HABIT_WINDOW_MS = 7 * DAY_MS;
 
-export type SignupRow = { user_id: string; created_at: string };
-export type AttemptRow = { user_id: string; answered_at: string; source?: AttemptSource | null };
+export type SignupRow = { user_id: string; created_at: string; locale?: string | null };
+export type AttemptRow = { user_id: string; answered_at: string; source?: AttemptSource | null; question_id?: string };
 export type MockSubmissionRow = { user_id: string; mode: MockMode | null };
 export type PurchaseRow = { user_id: string };
 
@@ -81,9 +83,9 @@ function groupBy<T extends { user_id: string }>(rows: readonly T[]): Map<string,
   return groups;
 }
 
-export type AttributionRow = { user_id: string; source: string; medium: string | null; country: string | null };
+export type AttributionRow = { user_id: string; source: string; medium: string | null; country: string | null; landing_path?: string | null };
 export type SegmentRow = { segment: string; counts: StageCounts };
-export type SegmentKind = "channel" | "country";
+export type SegmentKind = "channel" | "country" | "locale" | "level";
 
 type UserActivity = {
   attempts: Map<string, AttemptRow[]>;
@@ -139,9 +141,30 @@ export function channelLabel(row: Pick<AttributionRow, "source" | "medium"> | un
   return row.medium ? `${row.source} / ${row.medium}` : row.source;
 }
 
-function segmentLabel(kind: SegmentKind, row: AttributionRow | undefined): string {
+export function withLandingLocale(signups: readonly SignupRow[], attributions: readonly AttributionRow[]): SignupRow[] {
+  const landings = new Map(attributions.map((row) => [row.user_id, row.landing_path]));
+  return signups.map((user) => {
+    const landing = landings.get(user.user_id);
+    return user.locale || !landing ? user : { ...user, locale: languageOfPath(landing) };
+  });
+}
+
+export function mainLevel(attempts: readonly AttemptRow[]): string | null {
+  const counts = new Map<string, number>();
+  for (const row of attempts) {
+    const content = row.question_id ? parseContentId(row.question_id) : null;
+    if (!content) continue;
+    const label = content.level === "all" ? content.exam.toUpperCase() : `${content.exam} ${content.level}`.toUpperCase();
+    counts.set(label, (counts.get(label) ?? 0) + 1);
+  }
+  return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] ?? null;
+}
+
+function segmentLabel(kind: SegmentKind, user: SignupRow, row: AttributionRow | undefined, activity: UserActivity): string {
   if (kind === "channel") return channelLabel(row);
-  return row?.country ?? "unknown";
+  if (kind === "country") return row?.country ?? "unknown";
+  if (kind === "locale") return user.locale ?? "unknown";
+  return mainLevel(activity.attempts.get(user.user_id) ?? []) ?? "none";
 }
 
 export function buildSegmentFunnel(input: GrowthInput, attributions: readonly AttributionRow[], kind: SegmentKind): SegmentRow[] {
@@ -150,7 +173,7 @@ export function buildSegmentFunnel(input: GrowthInput, attributions: readonly At
   const segments = new Map<string, StageCounts>();
 
   for (const user of input.signups) {
-    const segment = segmentLabel(kind, byUser.get(user.user_id));
+    const segment = segmentLabel(kind, user, byUser.get(user.user_id), activity);
     const counts = segments.get(segment) ?? emptyCounts();
     segments.set(segment, counts);
     addReached(counts, reachedStages(user.user_id, activity));
@@ -159,6 +182,41 @@ export function buildSegmentFunnel(input: GrowthInput, attributions: readonly At
   return [...segments.entries()]
     .map(([segment, counts]) => ({ segment, counts }))
     .sort((a, b) => b.counts.converted - a.counts.converted || b.counts.signups - a.counts.signups || a.segment.localeCompare(b.segment));
+}
+
+export const RETENTION_DAYS = [1, 7, 30] as const;
+export const RETENTION_GROUPS = ["all", "n2", "n2ZhVi"] as const;
+const FOCUS_LEVEL = "JLPT N2";
+const FOCUS_LOCALES = ["zh", "vi"];
+
+export type RetentionGroup = (typeof RETENTION_GROUPS)[number];
+export type RetentionCell = { day: number; eligible: number; returned: number };
+export type RetentionRow = { group: RetentionGroup; cells: RetentionCell[] };
+
+function inRetentionGroup(group: RetentionGroup, user: SignupRow, attempts: readonly AttemptRow[]): boolean {
+  if (group === "all") return true;
+  if (mainLevel(attempts) !== FOCUS_LEVEL) return false;
+  return group === "n2" || FOCUS_LOCALES.includes(user.locale ?? "");
+}
+
+export function buildRetention(input: Pick<GrowthInput, "signups" | "attempts">, now: Date): RetentionRow[] {
+  const byUser = groupBy(input.attempts);
+  const today = jstDay(now.getTime());
+  return RETENTION_GROUPS.map((group) => {
+    const cells = RETENTION_DAYS.map((day) => ({ day, eligible: 0, returned: 0 }));
+    for (const user of input.signups) {
+      const attempts = byUser.get(user.user_id) ?? [];
+      if (attempts.length === 0 || !inRetentionGroup(group, user, attempts)) continue;
+      const days = new Set(attempts.map((row) => jstDay(Date.parse(row.answered_at))));
+      const first = Math.min(...days);
+      for (const cell of cells) {
+        if (first + cell.day >= today) continue;
+        cell.eligible += 1;
+        if (days.has(first + cell.day)) cell.returned += 1;
+      }
+    }
+    return { group, cells };
+  });
 }
 
 export function buildOmikujiMetrics(attempts: readonly AttemptRow[], minCompleted: number = 5): OmikujiMetrics {

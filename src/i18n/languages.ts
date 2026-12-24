@@ -35,3 +35,8 @@ export function pickExplanation(explanations: Explanations, wanted: LanguageCode
   }
   return null;
 }
+
+export function languageOfPath(path: string): LanguageCode {
+  const first = path.split(/[/?#]/)[1] ?? "";
+  return isLanguageCode(first) ? first : DEFAULT_LANGUAGE;
+}

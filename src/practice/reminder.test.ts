@@ -44,4 +44,12 @@ describe("isReminderDue", () => {
   it("stops after the exam date", () => {
     expect(isReminderDue({ ...candidate, examDate: "2027-01-09" }, Date.parse("2027-01-10T11:00:00Z"))).toBe(false);
   });
+
+  it("covers Japan, China and Vietnam default evening windows during the 13:00 UTC hour", () => {
+    for (const utc of ["2027-01-10T13:00:00Z", "2027-01-10T13:59:00Z"]) {
+      for (const timezone of ["Asia/Tokyo", "Asia/Shanghai", "Asia/Ho_Chi_Minh"]) {
+        expect(isReminderDue({ ...candidate, reminderHour: null, timezone }, Date.parse(utc))).toBe(true);
+      }
+    }
+  });
 });

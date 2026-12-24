@@ -7,7 +7,7 @@ import { EXAM_IDS, EXAMS, type ExamId } from "@/domain/exams";
 import type { Level, Section } from "@/domain/jlpt";
 import { isLanguageCode, type Explanations } from "@/i18n/languages";
 import { createServiceClient } from "@/server/admin";
-import { buildGrowthFunnel, buildOmikujiMetrics, buildSegmentFunnel, cohortStart, type AttributionRow, type SegmentRow, type GrowthFunnel, type GrowthInput, type OmikujiMetrics } from "./growth";
+import { buildGrowthFunnel, buildOmikujiMetrics, buildRetention, buildSegmentFunnel, cohortStart, withLandingLocale, type AttributionRow, type SegmentRow, type GrowthFunnel, type GrowthInput, type OmikujiMetrics, type RetentionRow } from "./growth";
 import { aiUsageCap, aiUsageSince, summarizeAiUsage, type AiUsageCap, type AiUsageDay, type AiUsageRow } from "./aiUsage";
 import type { SocialQuestion } from "./social";
 import { activeScopes, signInProviders, type EntitlementRow } from "./view";
@@ -170,6 +170,9 @@ export type GrowthOverview = {
   funnel: GrowthFunnel;
   channels: SegmentRow[];
   countries: SegmentRow[];
+  locales: SegmentRow[];
+  levels: SegmentRow[];
+  retention: RetentionRow[];
   omikuji: OmikujiMetrics;
 };
 
@@ -179,10 +182,10 @@ export async function loadGrowthOverview(now: Date): Promise<GrowthOverview | nu
   const since = cohortStart(now);
   const [signups, attempts, mockSubmissions, purchases, attributions] = await Promise.all([
     readAllPages<GrowthInput["signups"][number]>((from, to) =>
-      service.from("profiles").select("user_id, created_at").neq("role", "admin").gte("created_at", since).order("user_id").range(from, to),
+      service.from("profiles").select("user_id, created_at, locale").neq("role", "admin").gte("created_at", since).order("user_id").range(from, to),
     ),
     readAllPages<GrowthInput["attempts"][number]>((from, to) =>
-      service.from("attempts").select("user_id, answered_at, source").gte("answered_at", since).order("id").range(from, to),
+      service.from("attempts").select("user_id, answered_at, source, question_id").gte("answered_at", since).order("id").range(from, to),
     ),
     readAllPages<GrowthInput["mockSubmissions"][number]>((from, to) =>
       service.from("mock_sessions").select("user_id, mode").eq("status", "submitted").gte("submitted_at", since).order("id").range(from, to),
@@ -191,14 +194,17 @@ export async function loadGrowthOverview(now: Date): Promise<GrowthOverview | nu
       service.from("entitlements").select("user_id").not("stripe_checkout_session_id", "is", null).gte("created_at", since).order("id").range(from, to),
     ),
     readAllPages<AttributionRow>((from, to) =>
-      service.from("user_attributions").select("user_id, source, medium, country").gte("created_at", since).order("user_id").range(from, to),
+      service.from("user_attributions").select("user_id, source, medium, country, landing_path").gte("created_at", since).order("user_id").range(from, to),
     ),
   ]);
-  const input = { signups, attempts, mockSubmissions, purchases };
+  const input = { signups: withLandingLocale(signups, attributions), attempts, mockSubmissions, purchases };
   return {
     funnel: buildGrowthFunnel(input, now),
     channels: buildSegmentFunnel(input, attributions, "channel"),
     countries: buildSegmentFunnel(input, attributions, "country"),
+    locales: buildSegmentFunnel(input, attributions, "locale"),
+    levels: buildSegmentFunnel(input, attributions, "level"),
+    retention: buildRetention(input, now),
     omikuji: buildOmikujiMetrics(attempts),
   };
 }
