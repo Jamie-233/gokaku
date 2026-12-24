@@ -41,15 +41,31 @@ export async function listStripePlans(): Promise<DisplayPlan[] | null> {
   return parseStripePrices(payload.data);
 }
 
-export async function fetchStripeSubscriptionPeriodEnd(subscriptionId: string): Promise<string | null> {
-  if (!stripeConfigured()) return null;
+export type StripeSubscriptionState = {
+  status: string;
+  periodEnd: string | null;
+  endedAt: string | null;
+};
+
+export function unixToIso(value: unknown): string | null {
+  return typeof value === "number" && Number.isFinite(value) && value > 0
+    ? new Date(value * 1000).toISOString()
+    : null;
+}
+
+export async function fetchStripeSubscription(subscriptionId: string): Promise<StripeSubscriptionState | null> {
   const payload = await stripeRequest<{
+    status?: string;
+    ended_at?: number | null;
     current_period_end?: number | null;
     items?: { data?: { current_period_end?: number | null }[] };
   }>(`/subscriptions/${encodeURIComponent(subscriptionId)}`);
-  if (!payload) return null;
-  const periodEnd = payload.current_period_end ?? payload.items?.data?.[0]?.current_period_end ?? null;
-  return typeof periodEnd === "number" && periodEnd > 0 ? new Date(periodEnd * 1000).toISOString() : null;
+  if (!payload?.status) return null;
+  return {
+    status: payload.status,
+    periodEnd: unixToIso(payload.current_period_end ?? payload.items?.data?.[0]?.current_period_end),
+    endedAt: unixToIso(payload.ended_at),
+  };
 }
 
 export async function createCheckoutSession(input: {

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createCheckoutSession } from "./stripe";
+import { createCheckoutSession, fetchStripeSubscription } from "./stripe";
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -59,5 +59,25 @@ describe("createCheckoutSession", () => {
     const form = await requestForm({ mode: "subscription", customerId });
     expect(form.has("customer_creation")).toBe(false);
     expect(form.get("subscription_data[metadata][user_id]")).toBe("user-1");
+  });
+});
+
+describe("fetchStripeSubscription", () => {
+  const periodEnd = Date.parse("2027-02-25T00:00:00.000Z") / 1000;
+
+  it.each([
+    { shape: "the subscription", payload: { current_period_end: periodEnd } },
+    { shape: "the subscription item", payload: { items: { data: [{ current_period_end: periodEnd }] } } },
+  ])("reads the period end from $shape", async ({ payload }) => {
+    fetchMock.mockImplementation(async () => Response.json({ status: "active", ended_at: null, ...payload }));
+    expect(await fetchStripeSubscription("sub_1")).toEqual({ status: "active", periodEnd: "2027-02-25T00:00:00.000Z", endedAt: null });
+  });
+
+  it.each([
+    { name: "an error response", reply: () => Response.json({ error: { type: "api_error" } }, { status: 500 }) },
+    { name: "a body without a status", reply: () => Response.json({}) },
+  ])("returns nothing for $name", async ({ reply }) => {
+    fetchMock.mockImplementation(async () => reply());
+    expect(await fetchStripeSubscription("sub_1")).toBeNull();
   });
 });

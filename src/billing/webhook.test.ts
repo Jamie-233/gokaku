@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { verifyStripeSignature } from "./stripe";
+import { verifyStripeSignature, type StripeSubscriptionState } from "./stripe";
 import {
   processStripeEvent,
   purchaseAnalytics,
@@ -15,7 +15,9 @@ function sign(payload: string, secret: string, timestamp: number): string {
   return `t=${timestamp},v1=${sig}`;
 }
 
-function createMemoryStore(periodEnd: string | null = "2027-01-05T00:00:00.000Z") {
+const activeSubscription = (periodEnd: string | null): StripeSubscriptionState => ({ status: "active", periodEnd, endedAt: null });
+
+function createMemoryStore(subscription: StripeSubscriptionState | null = activeSubscription("2027-01-05T00:00:00.000Z")) {
   const processed = new Set<string>();
   const checkouts: CheckoutEntitlementUpdate[] = [];
   const subscriptions: SubscriptionEntitlementUpdate[] = [];
@@ -33,8 +35,8 @@ function createMemoryStore(periodEnd: string | null = "2027-01-05T00:00:00.000Z"
     async upsertSubscriptionEntitlement(input) {
       subscriptions.push(input);
     },
-    async fetchSubscriptionPeriodEnd() {
-      return periodEnd;
+    async fetchSubscription() {
+      return subscription;
     },
   };
 
@@ -152,7 +154,7 @@ describe("processStripeEvent", () => {
   });
 
   it("grants a time-bounded entitlement for a subscription checkout", async () => {
-    const { store, checkouts } = createMemoryStore("2027-01-10T00:00:00.000Z");
+    const { store, checkouts } = createMemoryStore(activeSubscription("2027-01-10T00:00:00.000Z"));
     const event: StripeEvent = {
       id: "evt_sub_checkout",
       type: "checkout.session.completed",
@@ -206,7 +208,7 @@ describe("processStripeEvent", () => {
   });
 
   it("updates expiration on subscription updates and revokes on deletion", async () => {
-    const { store, subscriptions } = createMemoryStore();
+    const { store, subscriptions } = createMemoryStore(activeSubscription("2027-01-15T08:00:00.000Z"));
     const now = new Date("2026-12-05T12:00:00.000Z");
 
     await processStripeEvent(
@@ -218,7 +220,6 @@ describe("processStripeEvent", () => {
             id: "sub_123",
             status: "active",
             customer: "cus_sub",
-            current_period_end: 1_800_000_000,
             metadata: { user_id: "user-2", scope: "all" },
           },
         },
@@ -248,7 +249,7 @@ describe("processStripeEvent", () => {
       {
         userId: "user-2",
         scope: "all",
-        expiresAt: new Date(1_800_000_000 * 1000).toISOString(),
+        expiresAt: "2027-01-15T08:00:00.000Z",
         stripeCustomerId: "cus_sub",
         stripeSubscriptionId: "sub_123",
       },
@@ -263,7 +264,7 @@ describe("processStripeEvent", () => {
   });
 
   it("extends expiration on invoice.paid renewals", async () => {
-    const { store, subscriptions } = createMemoryStore();
+    const { store, subscriptions } = createMemoryStore(activeSubscription("2027-05-11T01:20:00.000Z"));
     const outcome = await processStripeEvent(
       {
         id: "evt_inv_1",
@@ -272,7 +273,6 @@ describe("processStripeEvent", () => {
           object: {
             subscription: "sub_999",
             customer: "cus_999",
-            lines: { data: [{ period: { end: 1_810_000_000 } }] },
           },
         },
       },
@@ -282,17 +282,50 @@ describe("processStripeEvent", () => {
     expect(subscriptions[0]).toEqual({
       userId: null,
       scope: null,
-      expiresAt: new Date(1_810_000_000 * 1000).toISOString(),
+      expiresAt: "2027-05-11T01:20:00.000Z",
       stripeCustomerId: "cus_999",
       stripeSubscriptionId: "sub_999",
     });
   });
 
+  it.each(["past_due", "unpaid", "canceled"])("does not extend access on invoice.paid while the subscription is %s", async (status) => {
+    const { store, subscriptions } = createMemoryStore({ ...activeSubscription("2027-05-11T01:20:00.000Z"), status });
+    const event: StripeEvent = { id: "evt_inv_inactive", type: "invoice.paid", data: { object: { subscription: "sub_999" } } };
+    expect(await processStripeEvent(event, store)).toBe("ignored");
+    expect(subscriptions).toEqual([]);
+  });
+
   it.each([
-    { name: "the period end lookup returns nothing", subscription: "sub_123" },
-    { name: "the subscription id is missing", subscription: null },
-  ])("fails a subscription checkout without granting access when $name", async ({ subscription }) => {
-    const { store, processed, checkouts } = createMemoryStore(null);
+    { name: "a one-off invoice", invoice: { subscription: null } },
+    { name: "a quote invoice", invoice: { parent: { type: "quote_details", quote_details: { quote: "qt_1" }, subscription_details: null } } },
+  ])("ignores invoice.paid for $name without a subscription lookup", async ({ invoice }) => {
+    const { store, processed, subscriptions } = createMemoryStore(null);
+    expect(await processStripeEvent({ id: "evt_inv_other", type: "invoice.paid", data: { object: invoice } }, store)).toBe("ignored");
+    expect(subscriptions).toEqual([]);
+    expect(processed.has("evt_inv_other")).toBe(true);
+  });
+
+  it.each([
+    { name: "the subscription lookup returns nothing", invoice: { subscription: "sub_999" }, found: null },
+    { name: "no period end can be found", invoice: { subscription: "sub_999" }, found: activeSubscription(null) },
+    {
+      name: "a subscription invoice carries no subscription id",
+      invoice: { parent: { type: "subscription_details", subscription_details: {} } },
+      found: activeSubscription("2027-05-11T01:20:00.000Z"),
+    },
+  ])("fails invoice.paid when $name", async ({ invoice, found }) => {
+    const { store, processed, subscriptions } = createMemoryStore(found);
+    await expect(processStripeEvent({ id: "evt_inv_fail", type: "invoice.paid", data: { object: invoice } }, store)).rejects.toThrow();
+    expect(subscriptions).toEqual([]);
+    expect(processed.size).toBe(0);
+  });
+
+  it.each([
+    { name: "the subscription lookup returns nothing", subscription: "sub_123", found: null },
+    { name: "the subscription has no period end", subscription: "sub_123", found: activeSubscription(null) },
+    { name: "the subscription id is missing", subscription: null, found: activeSubscription("2027-01-05T00:00:00.000Z") },
+  ])("fails a subscription checkout without granting access when $name", async ({ subscription, found }) => {
+    const { store, processed, checkouts } = createMemoryStore(found);
     const event: StripeEvent = {
       id: "evt_sub_checkout_incomplete",
       type: "checkout.session.completed",
@@ -324,20 +357,21 @@ describe("processStripeEvent", () => {
     ["customer.subscription.updated", "active"],
     ["customer.subscription.updated", "trialing"],
   ])("fails %s with status %s when no period end can be found", async (type, status) => {
-    const { store, processed, subscriptions } = createMemoryStore(null);
+    const { store, processed, subscriptions } = createMemoryStore({ ...activeSubscription(null), status });
     await expect(processStripeEvent(subscriptionEvent(type, { status }), store)).rejects.toThrow();
     expect(subscriptions).toEqual([]);
     expect(processed.size).toBe(0);
   });
 
-  it("looks up the period end when an active subscription event does not carry one", async () => {
-    const { store, subscriptions } = createMemoryStore("2027-03-01T00:00:00.000Z");
-    expect(await processStripeEvent(subscriptionEvent("customer.subscription.updated", { status: "active" }), store)).toBe("processed");
+  it("uses the current subscription period instead of the one in the event", async () => {
+    const { store, subscriptions } = createMemoryStore(activeSubscription("2027-03-01T00:00:00.000Z"));
+    const event = subscriptionEvent("customer.subscription.updated", { status: "active", current_period_end: 1_800_000_000 });
+    expect(await processStripeEvent(event, store)).toBe("processed");
     expect(subscriptions[0]?.expiresAt).toBe("2027-03-01T00:00:00.000Z");
   });
 
   it("computes the same expiry when an event is processed again later", async () => {
-    const { store, checkouts, subscriptions } = createMemoryStore();
+    const { store, checkouts, subscriptions } = createMemoryStore({ status: "past_due", periodEnd: null, endedAt: null });
     store.recordEvent = async () => {
       throw new Error("record failed");
     };
@@ -386,6 +420,14 @@ describe("purchaseAnalytics", () => {
       userId: "user-1",
       properties: { exam: "jlpt", scope: "exam:jlpt", mode: "subscription", currency: "usd", amount_minor: 799, source: "x", medium: "social", campaign: null, country: null },
     });
+  });
+
+  it("counts a delayed payment when it succeeds and not when it completes or fails", () => {
+    const session = (type: string, paymentStatus: string) =>
+      purchaseAnalytics({ id: `evt_${type}`, type, data: { object: { payment_status: paymentStatus, metadata: { user_id: "user-1" } } } });
+    expect(session("checkout.session.completed", "unpaid")).toBeNull();
+    expect(session("checkout.session.async_payment_failed", "unpaid")).toBeNull();
+    expect(session("checkout.session.async_payment_succeeded", "paid")?.userId).toBe("user-1");
   });
 
   it("ignores unpaid sessions and other events", () => {
