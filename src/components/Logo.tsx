@@ -8,7 +8,7 @@ export function Logo() {
       </span>
       <span className="flex items-baseline gap-0.5 @max-[152px]/brand:hidden font-[family-name:var(--font-heading)] text-lg leading-none font-extrabold tracking-[-0.03em] text-[var(--text-primary)] sm:text-[1.35rem]">
         <span>gokaku</span>
-        <span className="text-brand-500">.me</span>
+        <span className="text-[var(--logo-suffix,var(--color-brand-500))]">.me</span>
       </span>
     </span>
   );

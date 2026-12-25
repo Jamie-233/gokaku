@@ -3,12 +3,23 @@ import { jstDay } from "./progress.ts";
 import { parseRound, parseShortSet, parseToeicTarget } from "./shortSet.ts";
 import { parseQuestionType, questionTypeBelongs } from "../content/questionTypes.ts";
 import { parseContentId, type ExamId } from "../domain/exams.ts";
-import { parseLevel, parseSection } from "../domain/jlpt.ts";
-import { parseToeicPartSlug, TOEIC_PARTS, toeicPartOfQuestionType, toeicPartSlug } from "../domain/toeic.ts";
+import { parseLevel, parseSection, type Section } from "../domain/jlpt.ts";
+import { parseToeicPartSlug, TOEIC_PARTS, toeicPartOfQuestionType, toeicPartSlug, type ToeicPartNumber } from "../domain/toeic.ts";
 
 export type PracticeScope = { exam: ExamId; href: string; userId: string | null };
 type Bookmark = { ids: string[]; index: number; activeType: string; shuffled: boolean; flags: string[] };
 type ResumeLink = { href: string; index: number; total: number };
+
+export type PracticePlace = { level: string; section: Section } | { part: ToeicPartNumber };
+
+export function practicePlace(href: string): PracticePlace | null {
+  const [, , first, second, third] = href.split("?")[0].split("/");
+  const part = parseToeicPartSlug(second ?? "");
+  if (part) return { part };
+  const level = parseLevel(first ?? "");
+  const section = parseSection((third ?? "").toUpperCase());
+  return level && section ? { level, section } : null;
+}
 
 function sectionOf({ exam, href }: PracticeScope): string | null {
   if (exam === "jlpt") {

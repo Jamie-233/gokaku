@@ -377,6 +377,33 @@ describe("paid access and retired questions", () => {
     expect(locked?.items).toEqual([]);
     expect(locked?.unavailable.map(({ reason }) => reason).sort()).toEqual(["locked", "retired"]);
   });
+
+  it("keeps an account mistake scheduled until four due answers are correct, across more than one page of attempts", async () => {
+    await grant(db, learner, "level:n2");
+    const id = paperA[5];
+    const day = 86_400_000;
+    const missedAt = Date.now() - 30 * day;
+    const add = (questionId: string, correct: boolean, at: number) =>
+      db.query("insert into public.attempts (user_id, question_id, choice, is_correct, source, answered_at) values ($1, $2, 1, $3, 'practice', $4)", [
+        learner,
+        questionId,
+        correct,
+        new Date(at).toISOString(),
+      ]);
+    await add(id, false, missedAt);
+    await db.query(
+      "insert into public.attempts (user_id, question_id, choice, is_correct, source, answered_at) select $1, $2, 2, true, 'practice', now() from generate_series(1, 1100)",
+      [learner, paperA[6]],
+    );
+    const steps = [day, 3 * day, 7 * day, 15 * day];
+    for (const [stage, offset] of steps.entries()) {
+      const book = await loadCloudMistakes(learner, "jlpt");
+      expect(book?.items).toMatchObject([{ questionId: id, stage, misses: 1 }]);
+      expect(JSON.stringify(book)).not.toMatch(/"answer"|explanation N2/);
+      await add(id, true, missedAt + offset);
+    }
+    expect(await loadCloudMistakes(learner, "jlpt")).toEqual({ items: [], unavailable: [] });
+  });
 });
 
 describe("database guards", () => {

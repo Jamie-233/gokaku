@@ -1,10 +1,9 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { AccountLink } from "./AccountLink";
 import { ExamNavLinks } from "./ExamNavLinks";
 import { LocaleMenu } from "./LocaleMenu";
 import { Logo } from "./Logo";
-import { NavLink } from "./NavLink";
-import { ThemeMenu } from "./ThemeMenu";
 
 export async function SiteHeader() {
   const t = await getTranslations("nav");
@@ -17,11 +16,8 @@ export async function SiteHeader() {
           </Link>
         </div>
         <ExamNavLinks />
-        <ThemeMenu />
         <LocaleMenu />
-        <div className="hidden md:block">
-          <NavLink href="/account" label={t("account")} icon="account" variant="top" />
-        </div>
+        <AccountLink />
       </div>
     </header>
   );

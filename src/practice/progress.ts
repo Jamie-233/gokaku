@@ -82,8 +82,24 @@ export function isValidTimestamp(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value > 0 && value <= MAX_EPOCH_MS;
 }
 
+export type ReviewState = { stage: number; dueAt: number };
+
+export function nextReviewState(current: ReviewState | null, correct: boolean, answeredAt: number): ReviewState | null {
+  if (!correct) return { stage: 0, dueAt: answeredAt + REVIEW_INTERVALS[0] };
+  if (!current || current.dueAt > answeredAt) return current;
+  const stage = current.stage + 1;
+  return stage < REVIEW_INTERVALS.length ? { stage, dueAt: answeredAt + REVIEW_INTERVALS[stage] } : null;
+}
+
+export function dueFirst<T extends Pick<ReviewState, "dueAt">>(items: readonly T[], now: number): T[] {
+  return items.filter((item) => item.dueAt <= now).sort((a, b) => a.dueAt - b.dueAt);
+}
+
 function nextReviews(reviews: Progress["reviews"], answered: AnsweredQuestion, now: number): Progress["reviews"] {
-  const existing = reviews[answered.questionId];
+  const existing = reviews[answered.questionId] ?? null;
+  const next = nextReviewState(existing, answered.correct, now);
+  if (next === existing) return reviews;
+  if (!next) return withoutKey(reviews, answered.questionId);
   if (!answered.correct) {
     return {
       ...reviews,
@@ -92,8 +108,7 @@ function nextReviews(reviews: Progress["reviews"], answered: AnsweredQuestion, n
         level: answered.level,
         section: answered.section,
         ...(answered.questionType ? { questionType: answered.questionType } : {}),
-        stage: 0,
-        dueAt: now + REVIEW_INTERVALS[0],
+        ...next,
         misses: (existing?.misses ?? 0) + 1,
         ...(answered.choice ? { choice: answered.choice } : {}),
         answeredAt: now,
@@ -101,10 +116,7 @@ function nextReviews(reviews: Progress["reviews"], answered: AnsweredQuestion, n
       },
     };
   }
-  if (!existing || existing.dueAt > now) return reviews;
-  const stage = existing.stage + 1;
-  if (stage >= REVIEW_INTERVALS.length) return withoutKey(reviews, answered.questionId);
-  return { ...reviews, [answered.questionId]: { ...existing, stage, dueAt: now + REVIEW_INTERVALS[stage] } };
+  return { ...reviews, [answered.questionId]: { ...existing, ...next } };
 }
 
 export function xpFor(progress: Progress, answered: AnsweredQuestion): number {
@@ -125,9 +137,7 @@ export function recordAnswer(progress: Progress, answered: AnsweredQuestion, now
 }
 
 export function dueReviews(progress: Progress, now: number): ReviewItem[] {
-  return Object.values(progress.reviews)
-    .filter((item) => item.dueAt <= now)
-    .sort((a, b) => a.dueAt - b.dueAt);
+  return dueFirst(Object.values(progress.reviews), now);
 }
 
 export function dueReviewsForExam(progress: Progress, exam: ExamId, now: number): ReviewItem[] {

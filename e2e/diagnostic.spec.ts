@@ -7,9 +7,6 @@ test("N2 diagnostic SEO indexing, draft resume, mistake saving, and credible 100
 
   await page.setViewportSize({ width: 390, height: 844 });
 
-  await page.goto("/zh");
-  await expect(page.getByRole("link", { name: studyZh.diagN2HomeLink })).toBeVisible();
-
   await page.goto("/zh/jlpt/n2");
   await expect(page.getByRole("link", { name: new RegExp(studyZh.diagN2EntryTitle) })).toBeVisible();
 

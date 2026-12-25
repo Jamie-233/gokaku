@@ -1,3 +1,4 @@
+import { getNow } from "next-intl/server";
 import { MistakesBoard } from "@/components/practice/MistakesBoard";
 import type { ExamId } from "@/domain/exams";
 import { parseMistakeFilter } from "@/practice/mistakeFilter";
@@ -32,6 +33,7 @@ export async function ExamMistakesPage({
       unavailable={book?.unavailable ?? []}
       userId={user?.id ?? null}
       filter={filter}
+      loadedAt={(await getNow()).getTime()}
     />
   );
 }

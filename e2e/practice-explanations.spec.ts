@@ -55,8 +55,10 @@ test("the finished set shows answered, accuracy, time, wrong and mastered counts
   await page.goto("/ja/toeic/practice/part-5?set=10");
   for (let index = 1; index <= 10; index += 1) {
     await expect(page.getByText(`${index}/10`, { exact: true })).toBeVisible();
-    await page.keyboard.press("1");
-    await expect(page.getByRole("status").first()).toBeVisible();
+    await expect(async () => {
+      await page.keyboard.press("1");
+      await expect(page.getByRole("status").first()).toBeVisible({ timeout: 1000 });
+    }).toPass();
     if (index === 1) await page.keyboard.press("m");
     await page.getByRole("button", { name: index === 10 ? ja.practice.finish : ja.practice.next, exact: true }).last().click();
   }

@@ -2,7 +2,7 @@ import path from "node:path";
 import { cache } from "react";
 import type { Locale } from "next-intl";
 import { readWorkingSnapshot } from "@/content/snapshotFs";
-import { jlptContent, type Content, type JlptPassage, type Passage, type Question } from "@/content/model";
+import { jlptContent, type Content, type Passage, type Question } from "@/content/model";
 import { isLocalImageId, preAnswerImage, withheldChoices } from "@/content/localImages";
 import { validateContent } from "@/content/validate";
 import { isLanguageCode, pickExplanation, type Explanations, type LanguageCode } from "@/i18n/languages";
@@ -370,51 +370,28 @@ export async function loadTodaySet(level: Level): Promise<DailyQuestion[]> {
   return picked.flatMap((id) => open.filter((question) => question.id === id));
 }
 
-export const loadTrialQuestionsByLevel = cache(async (): Promise<Partial<Record<Level, DailyQuestion>>> => {
-  const service = createServiceClient();
-  if (service && (await hasDatabaseQuestions())) {
-    const emptyPassages = new Map<string, DbPassageRow>();
-    const entries = await Promise.all(
-      LEVELS.map(async (level) => {
-        const { data, error } = await service
-          .from("questions")
-          .select("id, level, section, question_type, group_id, group_order, stem, choices, audio_id, image_id, is_free, is_active")
-          .eq("level", level)
-          .eq("is_active", true)
-          .eq("is_free", true)
-          .is("group_id", null)
-          .is("audio_id", null)
-          .order("id", { ascending: true })
-          .limit(1);
-        if (error || !data || data.length === 0) return null;
-        const row = data[0] as DbQuestionListRow;
-        return [
-          level,
-          { ...toDbPracticeQuestion(row, emptyPassages), level, section: row.section },
-        ] as const;
-      }),
-    );
-    return Object.fromEntries(entries.filter((entry): entry is readonly [Level, DailyQuestion] => entry !== null));
-  }
+export type ExamFacts = { questions: number; mocks: number };
 
-  const content = await loadJlptSampleContent();
-  const emptyPassages = new Map<string, JlptPassage>();
-  const trials: Partial<Record<Level, DailyQuestion>> = {};
-  for (const level of LEVELS) {
-    const match = content.questions.find(
-      (question) =>
-        question.isActive && question.level === level && question.isFree && !question.group && !question.audioId,
-    );
-    if (match) {
-      trials[level] = { ...toSamplePracticeQuestion(match, emptyPassages), level, section: match.section };
-    }
+export const loadExamFacts = cache(async (exam: ExamId): Promise<ExamFacts> => {
+  const service = createServiceClient();
+  if (service) {
+    const [questions, mocks] = await Promise.all([
+      service.from("questions").select("id", { count: "exact", head: true }).eq("exam", exam).eq("is_active", true),
+      service.from("mocks").select("id", { count: "exact", head: true }).eq("exam", exam).eq("is_active", true),
+    ]);
+    if (questions.error || mocks.error) throw new Error(`exam facts for ${exam} are unavailable`);
+    return { questions: questions.count ?? 0, mocks: mocks.count ?? 0 };
   }
-  return trials;
+  const content = await loadSampleContent();
+  return {
+    questions: content.questions.filter((question) => question.exam === exam && question.isActive).length,
+    mocks: new Set(content.mockEntries.filter((entry) => entry.exam === exam).map((entry) => entry.mockId)).size,
+  };
 });
 
 export async function loadHomeQuestion(id: string): Promise<PracticeQuestion | null> {
   const service = createServiceClient();
-  if (service && (await hasDatabaseQuestions())) {
+  if (service) {
     const { data, error } = await service
       .from("questions")
       .select("id, level, section, question_type, group_id, group_order, stem, choices, audio_id, image_id, is_free, is_active")
@@ -423,15 +400,13 @@ export async function loadHomeQuestion(id: string): Promise<PracticeQuestion | n
       .eq("is_free", true)
       .is("group_id", null)
       .maybeSingle();
-    return error || !data ? null : toDbPracticeQuestion(data as DbQuestionListRow, new Map());
+    if (error) throw new Error(`home question ${id} is unavailable`);
+    if (data) return toDbPracticeQuestion(data as DbQuestionListRow, new Map());
+    if (await hasDatabaseQuestions()) return null;
   }
   const content = await loadSampleContent();
   const question = content.questions.find((item) => item.id === id && item.isActive && item.isFree && !item.group);
   return question ? toSamplePracticeQuestion(question, new Map()) : null;
-}
-
-export async function loadTrialQuestion(): Promise<DailyQuestion | null> {
-  return (await loadTrialQuestionsByLevel()).n5 ?? null;
 }
 
 export type GradedAnswer = {

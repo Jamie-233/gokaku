@@ -1,7 +1,14 @@
 import { EXAMS, parseExamId, type ExamId } from "../domain/exams.ts";
 
 export const ACTIVE_EXAM_KEY = "gokaku:exam:v1";
+export const TODAY_HREF = "/today";
+export const EXAM_LIST_HREF = "/#exams";
 const CHANGE_EVENT = "gokaku:active-exam-change";
+const FOCUS_ROUTES = [/\/practice\//, /\/mock\//, /\/mistakes\/review$/];
+
+export function isFocusRoute(pathname: string): boolean {
+  return FOCUS_ROUTES.some((pattern) => pattern.test(pathname));
+}
 
 function liveExam(value: string): ExamId | null {
   const exam = parseExamId(value);
@@ -19,6 +26,14 @@ export function examHomeHref(exam: ExamId): string {
 
 export function examMistakesHref(exam: ExamId): string {
   return `/${exam}/mistakes`;
+}
+
+export function examEntryHref(exam: ExamId | null): string {
+  return exam ? examHomeHref(exam) : EXAM_LIST_HREF;
+}
+
+export function mistakesEntryHref(exam: ExamId | null): string {
+  return exam ? examMistakesHref(exam) : "/mistakes";
 }
 
 export function examStatsHref(exam: ExamId): string {

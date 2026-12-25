@@ -1,48 +1,77 @@
-import { EXAM_IDS, EXAMS, type ExamDefinition, type ExamId } from "./exams";
+import { EXAM_CATEGORIES, EXAM_IDS, EXAMS, type ExamCategory, type ExamDefinition, type ExamId } from "./exams.ts";
 
 export type ExamStatuses = Record<ExamId, ExamDefinition["status"]>;
 
-export type ExamPickerEntry =
-  | { exam: ExamId; kind: "live"; href: string; questionCount: number | null }
-  | { exam: ExamId; kind: "preview"; href: string }
-  | { exam: ExamId; kind: "soon" };
-
-export const QUESTION_COUNT_DISPLAY_MIN = 100;
-
 const CURRENT_STATUSES = Object.fromEntries(EXAM_IDS.map((exam) => [exam, EXAMS[exam].status])) as ExamStatuses;
 
-const JAPANESE_REVENUE_ORDER: readonly ExamId[] = ["toeic", "itpassport", "eiken", "jlpt"];
-const GLOBAL_REVENUE_ORDER: readonly ExamId[] = ["jlpt", "toeic", "itpassport", "eiken"];
+const JAPANESE_ORDER: readonly ExamId[] = ["toeic", "itpassport", "eiken", "jlpt"];
 
-const PREVIEW_PAGES: Partial<Record<ExamId, string>> = { toeic: "/toeic" };
-
-export type HomeExams = { choices: ExamId[]; aside: ExamId | null; upcoming: ExamId[]; focus: ExamId | null };
-
-export function homeExams(locale: string, statuses: ExamStatuses = CURRENT_STATUSES): HomeExams {
-  const aside = locale === "ja" && statuses.jlpt === "live" ? "jlpt" : null;
-  const entries = examPickerEntries(locale, {}, statuses);
-  const choices = entries.flatMap(({ exam, kind }) => (kind === "live" && exam !== aside ? [exam] : []));
-  const upcoming = entries.flatMap(({ exam, kind }) => (kind === "live" ? [] : [exam]));
-  return { choices, aside, upcoming, focus: choices[0] ?? aside };
+export function orderedExams(locale: string, statuses: ExamStatuses = CURRENT_STATUSES): { live: ExamId[]; upcoming: ExamId[] } {
+  const ordered = [...new Set([...(locale === "ja" ? JAPANESE_ORDER : []), ...EXAM_IDS])];
+  return {
+    live: ordered.filter((exam) => statuses[exam] === "live"),
+    upcoming: ordered.filter((exam) => statuses[exam] !== "live"),
+  };
 }
 
-export function examPickerEntries(
-  locale: string,
-  questionCounts: Partial<Record<ExamId, number>>,
-  statuses: ExamStatuses = CURRENT_STATUSES,
-): ExamPickerEntry[] {
-  const preferred = locale === "ja" ? JAPANESE_REVENUE_ORDER : GLOBAL_REVENUE_ORDER;
-  const byRevenue = [...new Set([...preferred, ...EXAM_IDS])];
-  const ordered = [
-    ...byRevenue.filter((exam) => statuses[exam] === "live"),
-    ...byRevenue.filter((exam) => statuses[exam] !== "live"),
-  ];
-  return ordered.map((exam): ExamPickerEntry => {
-    if (statuses[exam] === "live") {
-      const count = questionCounts[exam] ?? 0;
-      return { exam, kind: "live", href: `/${exam}`, questionCount: count >= QUESTION_COUNT_DISPLAY_MIN ? count : null };
-    }
-    const preview = PREVIEW_PAGES[exam];
-    return preview ? { exam, kind: "preview", href: preview } : { exam, kind: "soon" };
+export type ExamTarget = { value: string; label: string; href: string };
+
+export function targetHref(exam: ExamId, target: string): string {
+  return EXAMS[exam].levels.includes(target) ? `/${exam}/${target}` : `/${exam}`;
+}
+
+export function examTargets(exam: ExamId): ExamTarget[] {
+  return EXAMS[exam].targets.map((value) => ({ value, label: value.toUpperCase(), href: targetHref(exam, value) }));
+}
+
+export type ExamCard = {
+  id: ExamId;
+  category: ExamCategory;
+  live: boolean;
+  name: string;
+  fullName: string;
+  scale: string;
+  rule: string;
+  facts: { questions: number; mocks: number } | null;
+  targets: ExamTarget[];
+  terms: readonly string[];
+};
+
+export function categoriesOf(cards: readonly Pick<ExamCard, "category">[]): ExamCategory[] {
+  const present = new Set(cards.map((card) => card.category));
+  return EXAM_CATEGORIES.filter((category) => present.has(category));
+}
+
+export type ExamMatch = { card: ExamCard; target: ExamTarget | null };
+
+function normalized(text: string): string {
+  return text
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/đ/g, "d")
+    .replace(/[\s・.\-_]/g, "");
+}
+
+function withoutLevel(wanted: string, level: string): string | null {
+  if (wanted.endsWith(level)) return wanted.slice(0, -level.length);
+  return wanted.startsWith(level) ? wanted.slice(level.length) : null;
+}
+
+export function searchExams(query: string, cards: readonly ExamCard[]): ExamMatch[] {
+  const wanted = normalized(query);
+  if (!wanted) return [];
+  return cards.flatMap((card): ExamMatch[] => {
+    const names = [card.id, card.name, card.fullName, ...card.terms].map(normalized);
+    const isNamed = (text: string) => names.some((name) => name.includes(text));
+    const target = card.targets.find(({ value, label }) =>
+      [value, label].some((level) => {
+        const rest = withoutLevel(wanted, normalized(level));
+        return rest !== null && isNamed(rest);
+      }),
+    );
+    if (target) return [{ card, target }];
+    return isNamed(wanted) ? [{ card, target: null }] : [];
   });
 }
