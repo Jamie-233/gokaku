@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { AI_FOLLOWUP_FREE_DAILY, AI_FOLLOWUP_PASS_DAILY, jstDayStart } from "@/ai/followup";
+import { AI_FOLLOWUP_FREE_DAILY, AI_FOLLOWUP_MAX_OUTPUT_TOKENS, AI_FOLLOWUP_PASS_DAILY, jstDayStart } from "@/ai/followup";
 import { handleFollowup, type FollowupDeps } from "./aiFollowup";
 
 
@@ -110,6 +110,14 @@ describe("handleFollowup", () => {
     expect(await response.text()).toBe("Because of grammar.");
     expect(d.finish).toHaveBeenCalledWith(7, "Because of grammar.", { inputTokens: 120, outputTokens: 30 });
     expect(d.reserve).toHaveBeenCalledWith(expect.objectContaining({ dayStart: new Date("2026-12-14T15:00:00Z") }));
+  });
+
+  it("reserves the largest possible usage before asking the provider", async () => {
+    const d = deps({ history: async () => [{ question: "なぜですか", answer: "文法です" }] });
+    await (await handleFollowup(post(), d)).text();
+    const { reservedUsage } = d.reserve.mock.calls[0][0];
+    expect(reservedUsage.outputTokens).toBe(AI_FOLLOWUP_MAX_OUTPUT_TOKENS);
+    expect(reservedUsage.inputTokens).toBeGreaterThan(Buffer.byteLength(`なぜですか文法です${SECRET_EXPLANATION}`));
   });
 
   it("releases the reservation when generation fails", async () => {

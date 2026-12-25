@@ -34,7 +34,7 @@ export type FollowupDeps = {
   hasAccess: (userId: string, scope: Scope) => Promise<boolean>;
   hasAnswered: (userId: string, questionId: string) => Promise<boolean>;
   history: (userId: string, questionId: string, since: Date) => Promise<FollowupTurn[]>;
-  reserve: (input: { userId: string; questionId: string; locale: LanguageCode; question: string; limit: number; maxTurns: number; dayStart: Date }) => Promise<Reservation | null>;
+  reserve: (input: { userId: string; questionId: string; locale: LanguageCode; question: string; limit: number; maxTurns: number; dayStart: Date; reservedUsage: ChatUsage }) => Promise<Reservation | null>;
   generate: (messages: ChatMessage[]) => AsyncIterable<ChatStreamEvent>;
   finish: (id: number, answer: string, usage: ChatUsage) => Promise<void>;
   release: (id: number) => Promise<void>;
@@ -49,6 +49,13 @@ export function estimateUsage(messages: ChatMessage[], answer: string): ChatUsag
   return {
     inputTokens: messages.reduce((total, message) => total + message.content.length, 0),
     outputTokens: answer.length,
+  };
+}
+
+export function maximumUsage(messages: ChatMessage[]): ChatUsage {
+  return {
+    inputTokens: messages.reduce((total, message) => total + Buffer.byteLength(message.content), 0),
+    outputTokens: AI_FOLLOWUP_MAX_OUTPUT_TOKENS,
   };
 }
 
@@ -70,6 +77,15 @@ export async function handleFollowup(request: Request, deps: FollowupDeps): Prom
   const history = await deps.history(user.id, input.questionId, dayStart);
   if (history.length >= AI_FOLLOWUP_MAX_TURNS) return refuse("turn_limit");
 
+  const messages: ChatMessage[] = [
+    { role: "system", content: `${followupSystemPrompt(LANGUAGES[locale].nativeName)}\n\n${followupContextText(question.context)}` },
+    ...history.flatMap((turn): ChatMessage[] => [
+      { role: "user", content: turn.question },
+      { role: "assistant", content: turn.answer },
+    ]),
+    { role: "user", content: input.question },
+  ];
+
   const limit = dailyLimit(hasPass);
   const reservation = await deps.reserve({
     userId: user.id,
@@ -79,20 +95,13 @@ export async function handleFollowup(request: Request, deps: FollowupDeps): Prom
     limit,
     maxTurns: AI_FOLLOWUP_MAX_TURNS,
     dayStart,
+    reservedUsage: maximumUsage(messages),
   });
   if (!reservation) return refuse("unavailable");
   if (reservation.status === "site_cap") return refuse("site_cap");
   if (reservation.status === "turn_limit") return refuse("turn_limit");
   if (reservation.status === "quota") return refuse(hasPass ? "fair_use" : "quota");
 
-  const messages: ChatMessage[] = [
-    { role: "system", content: `${followupSystemPrompt(LANGUAGES[locale].nativeName)}\n\n${followupContextText(question.context)}` },
-    ...history.flatMap((turn): ChatMessage[] => [
-      { role: "user", content: turn.question },
-      { role: "assistant", content: turn.answer },
-    ]),
-    { role: "user", content: input.question },
-  ];
   const encoder = new TextEncoder();
   const reservedId = reservation.id;
 
@@ -221,7 +230,7 @@ export function liveFollowupDeps(): FollowupDeps {
       return ((data ?? []) as { question: string | null; answer: string | null }[])
         .filter((row): row is FollowupTurn => row.question !== null && row.answer !== null);
     },
-    async reserve({ userId, questionId, locale, question, limit, maxTurns, dayStart }) {
+    async reserve({ userId, questionId, locale, question, limit, maxTurns, dayStart, reservedUsage }) {
       if (!service || !config) return null;
       const { data, error } = await service.rpc("reserve_ai_followup", {
         p_user_id: userId,
@@ -236,6 +245,8 @@ export function liveFollowupDeps(): FollowupDeps {
         p_output_usd_per_mtok: config.prices?.output ?? null,
         p_site_daily_usd: AI_FOLLOWUP_SITE_DAILY_USD,
         p_site_daily_requests: AI_FOLLOWUP_SITE_DAILY_REQUESTS,
+        p_reserved_input_tokens: reservedUsage.inputTokens,
+        p_reserved_output_tokens: reservedUsage.outputTokens,
       });
       if (error || !data) return null;
       const result = data as { status: string; id?: number };
