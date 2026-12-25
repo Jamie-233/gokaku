@@ -4,8 +4,9 @@ import { ArrowRight, Check, Compass, Crown, ShieldCheck } from "lucide-react";
 import { useLocale, useTranslations, type Locale } from "next-intl";
 import { useState, useTransition } from "react";
 import { track } from "@/analytics/client";
-import { openBillingPortal, startCheckout } from "@/billing/actions";
-import type { MembershipSummary, PurchaseConflict } from "@/billing/membership";
+import { openBillingPortal, startCheckout, type CheckoutActionResult } from "@/billing/actions";
+import type { CheckoutRefusal } from "@/billing/checkout";
+import type { MembershipSummary } from "@/billing/membership";
 import {
   annualSavingsPercent,
   formatJstDate,
@@ -34,6 +35,12 @@ type PricingGridProps = {
   selectedPlan?: PlanTier | null;
   catalogStats?: { questions: number; vocab: number; grammar: number };
 };
+
+type CheckoutError = "checkoutError" | "earlyBirdClosed" | CheckoutRefusal;
+
+function checkoutErrorKey(reason: Extract<CheckoutActionResult, { ok: false }>["reason"]): CheckoutError {
+  return reason === "unauthenticated" || reason === "unavailable" || reason === "invalidPrice" || reason === "failed" ? "checkoutError" : reason;
+}
 
 function planCopy(
   t: ReturnType<typeof useTranslations<"pricing">>,
@@ -90,7 +97,8 @@ export function PricingGrid({
   const t = useTranslations("pricing");
   const locale = useLocale();
   const [pendingId, setPendingId] = useState<string | null>(null);
-  const [error, setError] = useState<"checkoutError" | "earlyBirdClosed" | PurchaseConflict | null>(null);
+  const [error, setError] = useState<CheckoutError | null>(null);
+  const [voucherUrl, setVoucherUrl] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const managesOnCard = (plan: DisplayPlan) =>
@@ -110,11 +118,8 @@ export function PricingGrid({
         return;
       }
       setPendingId(null);
-      setError(
-        result.reason === "earlyBirdClosed" || result.reason === "alreadyPermanent" || result.reason === "alreadySubscribed"
-          ? result.reason
-          : "checkoutError",
-      );
+      setError(checkoutErrorKey(result.reason));
+      setVoucherUrl(result.voucherUrl ?? null);
     });
   };
 
@@ -197,12 +202,30 @@ export function PricingGrid({
         </p>
       )}
       {error && (
-        <p
+        <div
           role="alert"
-          className="mx-auto max-w-xl rounded-2xl border border-danger-500/40 bg-danger-500/15 px-5 py-3 text-center text-sm font-semibold text-[var(--text-danger)]"
+          className="mx-auto flex max-w-xl flex-col items-center gap-3 rounded-2xl border border-danger-500/40 bg-danger-500/15 px-5 py-3 text-center text-sm font-semibold text-[var(--text-danger)]"
         >
-          {t(error)}
-        </p>
+          <p>{t(error)}</p>
+          {(error === "subscriptionOpen" || error === "alreadySubscribed") && (
+            <button
+              type="button"
+              disabled={isPending}
+              onClick={launchPortal}
+              className="pressable pop flex h-13 w-full items-center justify-center rounded-2xl bg-[var(--surface-card)] px-6 font-bold text-[var(--text-primary)] disabled:opacity-60 sm:w-auto"
+            >
+              {t("ctaManage")}
+            </button>
+          )}
+          {error === "paymentPending" && voucherUrl && (
+            <a
+              href={voucherUrl}
+              className="pressable pop flex h-13 w-full items-center justify-center rounded-2xl bg-[var(--surface-card)] px-6 font-bold text-[var(--text-primary)] sm:w-auto"
+            >
+              {t("ctaOpenVoucher")}
+            </a>
+          )}
+        </div>
       )}
 
       <section className="card mx-auto flex w-full max-w-3xl flex-col gap-3 p-5">

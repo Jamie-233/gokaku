@@ -39,6 +39,19 @@ async function stripeRequest<T>(path: string, init: StripeRequestInit = {}): Pro
   return response?.ok ? ((await response.json()) as T) : null;
 }
 
+export class BillingFault extends Error {}
+
+function stripeFault(action: string, response: Response | null): BillingFault {
+  return new BillingFault(`stripe ${action} answered ${response?.status ?? "nothing"}`);
+}
+
+async function stripeRead<T>(resource: string, path: string): Promise<T | null> {
+  const response = await stripeFetch(path);
+  if (response?.status === 404) return null;
+  if (!response?.ok) throw stripeFault(`${resource} read`, response);
+  return (await response.json()) as T;
+}
+
 export async function listStripePlans(): Promise<DisplayPlan[] | null> {
   if (!stripeConfigured()) return null;
   const payload = await stripeRequest<{ data?: RawStripePrice[] }>("/prices?active=true&limit=100");
@@ -82,7 +95,14 @@ export async function fetchStripeSubscription(
   return response?.ok ? parseStripeSubscription((await response.json()) as StripeSubscriptionPayload) : null;
 }
 
-export async function createCheckoutSession(input: {
+const ENDED_SUBSCRIPTION_STATUSES = new Set(["canceled", "incomplete_expired"]);
+
+export async function subscriptionEnded(subscriptionId: string): Promise<boolean> {
+  const subscription = await stripeRead<{ status: string }>("subscription", `/subscriptions/${encodeURIComponent(subscriptionId)}`);
+  return subscription === null || ENDED_SUBSCRIPTION_STATUSES.has(subscription.status);
+}
+
+export type CheckoutInput = {
   priceId: string;
   mode: BillingMode;
   userId: string;
@@ -94,7 +114,38 @@ export async function createCheckoutSession(input: {
   expiresAt?: string | null;
   durationMonths?: number | null;
   attribution?: Pick<Attribution, "source" | "medium" | "campaign" | "country"> | null;
-}): Promise<string | null> {
+};
+
+export type StripeCheckoutSession = {
+  id: string;
+  status: "open" | "complete" | "expired";
+  payment_status: "paid" | "unpaid" | "no_payment_required";
+  created: number;
+  url: string | null;
+  customer: string | null;
+  success_url: string | null;
+  payment_intent: string | null;
+  subscription: string | null;
+  metadata: Record<string, string> | null;
+};
+
+function checkoutTerms(input: CheckoutInput): Record<string, string> {
+  const terms: Record<string, string> = { price_id: input.priceId };
+  if (input.mode === "payment" && input.expiresAt) terms.expires_at = input.expiresAt;
+  else if (input.mode === "payment" && input.durationMonths) terms.duration_months = String(input.durationMonths);
+  return terms;
+}
+
+export function sameCheckoutTerms(session: StripeCheckoutSession, input: CheckoutInput): boolean {
+  const terms = checkoutTerms(input);
+  return (
+    session.success_url === input.successUrl &&
+    session.customer === input.customerId &&
+    ["price_id", "expires_at", "duration_months"].every((key) => session.metadata?.[key] === terms[key])
+  );
+}
+
+export async function createCheckoutSession(input: CheckoutInput): Promise<{ id: string; url: string }> {
   const form: Record<string, string> = {
     mode: input.mode,
     "line_items[0][price]": input.priceId,
@@ -106,11 +157,7 @@ export async function createCheckoutSession(input: {
     "metadata[user_id]": input.userId,
     "metadata[scope]": input.scope,
   };
-  if (input.mode === "payment" && input.expiresAt) {
-    form["metadata[expires_at]"] = input.expiresAt;
-  } else if (input.mode === "payment" && input.durationMonths) {
-    form["metadata[duration_months]"] = String(input.durationMonths);
-  }
+  for (const [key, value] of Object.entries(checkoutTerms(input))) form[`metadata[${key}]`] = value;
   for (const key of ["source", "medium", "campaign", "country"] as const) {
     const value = input.attribution?.[key];
     if (value) form[`metadata[${key}]`] = value;
@@ -125,8 +172,53 @@ export async function createCheckoutSession(input: {
     form["subscription_data[metadata][user_id]"] = input.userId;
     form["subscription_data[metadata][scope]"] = input.scope;
   }
-  const payload = await stripeRequest<{ url?: string }>("/checkout/sessions", { method: "POST", form });
-  return typeof payload?.url === "string" && payload.url ? payload.url : null;
+  const response = await stripeFetch("/checkout/sessions", { method: "POST", form });
+  if (!response?.ok) throw stripeFault("checkout session create", response);
+  const { id, url } = (await response.json()) as StripeCheckoutSession;
+  if (!id || !url) throw new BillingFault("stripe checkout session has no page");
+  return { id, url };
+}
+
+export async function readCheckoutSession(sessionId: string): Promise<StripeCheckoutSession | null> {
+  return stripeRead("checkout session", `/checkout/sessions/${encodeURIComponent(sessionId)}`);
+}
+
+export async function expireCheckoutSession(sessionId: string): Promise<boolean> {
+  const response = await stripeFetch(`/checkout/sessions/${encodeURIComponent(sessionId)}/expire`, { method: "POST" });
+  if (response?.status === 400) return false;
+  if (!response?.ok) throw stripeFault("checkout session expire", response);
+  return true;
+}
+
+export type PendingPayment = { status: string; voucherUrl: string | null };
+
+type StripePaymentIntentPayload = {
+  status: string;
+  next_action?: { konbini_display_details?: { hosted_voucher_url?: string | null } | null } | null;
+};
+
+export async function readPaymentIntent(paymentIntentId: string): Promise<PendingPayment | null> {
+  const payment = await stripeRead<StripePaymentIntentPayload>("payment intent", `/payment_intents/${encodeURIComponent(paymentIntentId)}`);
+  return payment && { status: payment.status, voucherUrl: payment.next_action?.konbini_display_details?.hosted_voucher_url ?? null };
+}
+
+export type CollectedPayment = { paidAt: number | null; refunded: boolean };
+
+function sessionChargesQuery(session: StripeCheckoutSession): Record<string, string> | null {
+  if (session.payment_status === "no_payment_required") return null;
+  if (session.payment_intent) return { payment_intent: session.payment_intent };
+  return session.customer ? { customer: session.customer, "created[gte]": String(session.created) } : null;
+}
+
+export async function readCollectedPayment(session: StripeCheckoutSession): Promise<CollectedPayment> {
+  const query = sessionChargesQuery(session);
+  if (!query) return { paidAt: null, refunded: false };
+  const charges = await stripeRead<{ data: { created: number; paid: boolean; refunded: boolean }[] }>(
+    "charges",
+    `/charges?${new URLSearchParams({ ...query, limit: "100" })}`,
+  );
+  const paid = (charges?.data ?? []).filter((charge) => charge.paid);
+  return { paidAt: paid[0]?.created ?? null, refunded: paid.length > 0 && paid.every((charge) => charge.refunded) };
 }
 
 export async function createBillingPortalSession(customerId: string, returnUrl: string): Promise<string | null> {
