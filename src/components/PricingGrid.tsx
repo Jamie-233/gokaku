@@ -431,12 +431,6 @@ export function PricingGrid({
             <Check className="mt-1 size-4 shrink-0 text-success-600 dark:text-success-500" aria-hidden />
             <span>{t("guaranteeRefund")}</span>
           </li>
-          {passKey === "jlpt" && plans.some((plan) => plan.tier === "cycle") && (
-            <li className="flex items-start gap-2.5">
-              <Check className="mt-1 size-4 shrink-0 text-success-600 dark:text-success-500" aria-hidden />
-              <span>{t("guaranteeExtend")}</span>
-            </li>
-          )}
           <li className="flex items-start gap-2.5">
             <Check className="mt-1 size-4 shrink-0 text-success-600 dark:text-success-500" aria-hidden />
             <span>{t("guaranteeNoAutoRenew")}</span>

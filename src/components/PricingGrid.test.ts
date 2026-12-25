@@ -67,6 +67,8 @@ const JULY_CYCLE_PASS: RawStripePrice = {
   metadata: { scope: "exam:jlpt", plan: "cycle", expires_at: "2027-07-31T23:59:59+09:00" },
 };
 
+const FREE_EXTENSION = /extend|extension|延期|延至|延長|gia hạn miễn phí/i;
+
 function pricingText(locale: Locale, messages: typeof en, ...prices: RawStripePrice[]): string {
   const intl: ComponentProps<typeof NextIntlClientProvider> = {
     locale,
@@ -117,15 +119,16 @@ describe.each(LOCALES)("pricing copy in %s", (locale, messages) => {
     expect(full).toContain(plans.lifetime.name);
     expect(full).toContain(plans.lifetime.feature1);
     expect(full).not.toContain(passes.jlpt.lifetimeFeature1);
-    expect(full).not.toContain(messages.pricing.guaranteeExtend);
   });
 
-  it("centers the July pass when it is the only plan and includes its extension pledge", () => {
+  it("centers the July pass when it is the only plan and promises no free extension", () => {
     const single = pricingText(locale, messages, JULY_CYCLE_PASS);
     expect(single).toContain(plans.cycle.name);
     expect(single).toContain("max-w-xl grid-cols-1");
     expect(single).not.toContain("md:grid-cols-3");
-    expect(single).toContain(messages.pricing.guaranteeExtend);
+    expect(single).toContain(plans.cycle.feature3);
+    expect(single).not.toMatch(FREE_EXTENSION);
+    expect(JSON.stringify([messages.legal.tokushoho, messages.seo.tokushoho])).not.toMatch(FREE_EXTENSION);
 
     const pair = pricingText(locale, messages, JULY_CYCLE_PASS, TWELVE_MONTH_PASS);
     expect(pair).toContain("md:grid-cols-2");
