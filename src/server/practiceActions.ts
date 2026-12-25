@@ -13,11 +13,12 @@ export async function checkAnswer(
   choice: unknown,
   locale: unknown,
   source?: unknown,
+  learnerId?: unknown,
 ): Promise<GradedAnswer | null> {
   if (typeof questionId !== "string" || parseContentId(questionId)?.kind !== "question") return null;
   if (typeof choice !== "number" || !Number.isInteger(choice) || choice < 1 || choice > 4) return null;
   if (typeof locale !== "string" || !hasLocale(routing.locales, locale)) return null;
-  return gradeAnswer(questionId, choice, locale, parseAttemptSource(source) ?? "practice");
+  return gradeAnswer(questionId, choice, locale, parseAttemptSource(source) ?? "practice", learnerId);
 }
 
 export async function revealScene(questionId: unknown): Promise<string | null> {
@@ -25,9 +26,9 @@ export async function revealScene(questionId: unknown): Promise<string | null> {
   return loadQuestionScene(questionId);
 }
 
-export async function syncLocalProgress(rawEntries: unknown): Promise<{ synced: number; ok: boolean }> {
+export async function syncLocalProgress(rawEntries: unknown, learnerId: unknown): Promise<{ synced: number; ok: boolean }> {
   const user = await getSignedInUser();
-  if (!user || !Array.isArray(rawEntries)) return { synced: 0, ok: false };
+  if (!user || user.id !== learnerId || !Array.isArray(rawEntries)) return { synced: 0, ok: false };
   const nowMs = Date.now();
   const entries: LocalAttemptInput[] = [];
   for (const item of rawEntries) {

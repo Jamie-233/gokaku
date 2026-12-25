@@ -155,7 +155,7 @@ describe("syncLocalProgress", () => {
       { questionId: "N5-VOC-0005", choice: 2, correct: false, answeredAt: 1796871600000 },
       { questionId: "N5-VOC-0006", choice: 2, correct: false, answeredAt: null },
       { questionId: "N5-VOC-0007", choice: 1, correct: true },
-    ]);
+    ], "guest");
     expect(result).toEqual({ synced: 7, ok: true });
     expect(database.attempts.map((row) => [row.question_id, row.answered_at])).toEqual([
       ["N5-VOC-0001", "2026-12-10T03:00:00.000Z"],
@@ -166,6 +166,25 @@ describe("syncLocalProgress", () => {
       ["N5-VOC-0006", nowIso],
       ["N5-VOC-0007", nowIso],
     ]);
+  });
+});
+
+describe("syncLocalProgress ownership", () => {
+  beforeEach(() => {
+    database.questions = [{ id: "N5-VOC-0001" }];
+    database.attempts = [];
+    database.failing = null;
+    database.user = { id: "learner-b" };
+  });
+
+  it.each(["learner-a", null, undefined])("stores nothing when the answers belong to %s and another account is signed in", async (learnerId) => {
+    expect(await syncLocalProgress([{ questionId: "N5-VOC-0001", choice: 2, correct: false }], learnerId)).toEqual({ synced: 0, ok: false });
+    expect(database.attempts).toEqual([]);
+  });
+
+  it("stores the answers of the signed-in account", async () => {
+    expect(await syncLocalProgress([{ questionId: "N5-VOC-0001", choice: 2, correct: false }], "learner-b")).toEqual({ synced: 1, ok: true });
+    expect(database.attempts).toMatchObject([{ user_id: "learner-b", question_id: "N5-VOC-0001" }]);
   });
 });
 

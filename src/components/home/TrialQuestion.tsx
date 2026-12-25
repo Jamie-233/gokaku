@@ -9,6 +9,7 @@ import { ChoiceButton, type ChoiceState } from "@/components/practice/ChoiceButt
 import { EXAMS, examOfQuestion } from "@/domain/exams";
 import { LANGUAGES } from "@/i18n/languages";
 import { Link } from "@/i18n/navigation";
+import { useLocalOwner } from "@/practice/localRecords";
 import { checkAnswer } from "@/server/practiceActions";
 import type { GradedAnswer, PracticeQuestion } from "@/server/practiceContent";
 
@@ -16,6 +17,7 @@ export function TrialQuestion({ question, tag, practiceHref }: { question: Pract
   const t = useTranslations("home");
   const practice = useTranslations("practice");
   const locale = useLocale();
+  const owner = useLocalOwner();
   const exam = examOfQuestion(question.id);
   const { choiceMarkers: markers, questionLanguage } = EXAMS[exam];
   const [checking, setChecking] = useState<number | null>(null);
@@ -26,7 +28,7 @@ export function TrialQuestion({ question, tag, practiceHref }: { question: Pract
     if (checking !== null || result) return;
     setFailed(false);
     setChecking(choice);
-    const graded = await checkAnswer(question.id, choice, locale, "trial").catch(() => null);
+    const graded = await checkAnswer(question.id, choice, locale, "trial", owner).catch(() => null);
     setChecking(null);
     if (!graded) return setFailed(true);
     setResult(graded);

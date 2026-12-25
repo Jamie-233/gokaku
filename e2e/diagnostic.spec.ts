@@ -30,7 +30,7 @@ test("N2 diagnostic SEO indexing, draft resume, mistake saving, and credible 100
   ).toBeVisible();
 
   const savedReviews = await page.evaluate(() => {
-    const raw = window.localStorage.getItem("gokaku:progress:v1");
+    const raw = window.localStorage.getItem("gokaku:records:v1:guest:progress:v1");
     return raw ? Object.keys((JSON.parse(raw) as { reviews?: Record<string, unknown> }).reviews ?? {}).length : 0;
   });
   expect(savedReviews).toBe(1);

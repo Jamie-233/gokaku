@@ -14,6 +14,7 @@ import { scopeTarget, type Scope } from "@/domain/access";
 import { EXAM_IDS, EXAMS, type ExamId } from "@/domain/exams";
 import { Link } from "@/i18n/navigation";
 import { clearActiveExam, examHomeHref, examMistakesHref, examPricingHref, examStatsHref, saveActiveExam } from "@/practice/examContext";
+import { refreshLocalOwner } from "@/practice/localRecords";
 import { useActiveExam } from "@/practice/useActiveExam";
 import { THEMES, THEME_SWATCHES } from "@/theme/themes";
 import { useTheme } from "@/theme/useTheme";
@@ -268,6 +269,7 @@ function SignedIn({ name, admin }: { name: string; admin: boolean }) {
         onClick={() =>
           startTransition(async () => {
             await signOut();
+            refreshLocalOwner();
             clearActiveExam();
             router.refresh();
           })

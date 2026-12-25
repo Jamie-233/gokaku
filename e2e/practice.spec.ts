@@ -252,7 +252,7 @@ test("listening mistakes saved without an audio id can be skipped or answered in
       snapshot: { stem: "（なし。音声のみ）", choices: ["一", "二", "三"], answer: 2, explanation: "解説", passage: null },
     });
     const reviews = { "N2-LIS-0054": review("N2-LIS-0054", 1), "N2-LIS-0055": review("N2-LIS-0055", 2) };
-    window.localStorage.setItem("gokaku:progress:v1", JSON.stringify({ version: 1, reviews, days: {}, xp: 0, goal: null, solved: {}, stamps: {}, plan: null }));
+    window.localStorage.setItem("gokaku:records:v1:guest:progress:v1", JSON.stringify({ version: 1, reviews, days: {}, xp: 0, goal: null, solved: {}, stamps: {}, plan: null }));
   });
 
   await page.goto("/vi/jlpt/mistakes/review");
@@ -266,7 +266,7 @@ test("listening mistakes saved without an audio id can be skipped or answered in
   await page.getByRole("button", { name: vi.practice.finish, exact: true }).last().click();
   await expect(page.getByRole("button", { name: /Làm lại \d+ câu sai/ })).toBeVisible();
 
-  const reviews = await page.evaluate(() => JSON.parse(window.localStorage.getItem("gokaku:progress:v1") ?? "{}").reviews);
+  const reviews = await page.evaluate(() => JSON.parse(window.localStorage.getItem("gokaku:records:v1:guest:progress:v1") ?? "{}").reviews);
   expect(reviews["N2-LIS-0054"]).toMatchObject({ dueAt: 1, misses: 1 });
   expect(reviews["N2-LIS-0055"]).toMatchObject({ choice: 1, misses: 2 });
 });

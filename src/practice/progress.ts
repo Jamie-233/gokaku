@@ -196,3 +196,34 @@ export function parseProgress(raw: unknown): Progress {
     planDirty: candidate.planDirty === true,
   };
 }
+
+function mergeReviews(own: Progress["reviews"], incoming: Progress["reviews"]): Progress["reviews"] {
+  const merged = { ...own };
+  for (const [id, item] of Object.entries(incoming)) {
+    const existing = own[id];
+    if (!existing) {
+      merged[id] = item;
+      continue;
+    }
+    const latest = (item.answeredAt ?? 0) >= (existing.answeredAt ?? 0) ? item : existing;
+    merged[id] = { ...latest, misses: existing.misses + item.misses };
+  }
+  return merged;
+}
+
+export function mergeProgress(incoming: Progress, own: Progress): Progress {
+  const days = { ...own.days };
+  for (const [day, count] of Object.entries(incoming.days)) days[day] = (days[day] ?? 0) + count;
+  const takesPlan = incoming.plan !== null && incoming.plan.createdAt >= (own.plan?.createdAt ?? 0);
+  return {
+    ...own,
+    reviews: mergeReviews(own.reviews, incoming.reviews),
+    days,
+    xp: own.xp + incoming.xp,
+    goal: own.goal ?? incoming.goal,
+    solved: { ...own.solved, ...incoming.solved },
+    ...(own.solvedAt || incoming.solvedAt ? { solvedAt: { ...own.solvedAt, ...incoming.solvedAt } } : {}),
+    stamps: { ...own.stamps, ...incoming.stamps },
+    ...(takesPlan ? { plan: incoming.plan, planDirty: own.planDirty || incoming.planDirty } : {}),
+  };
+}

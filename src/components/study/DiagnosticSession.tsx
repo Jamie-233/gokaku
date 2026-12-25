@@ -23,11 +23,12 @@ import type { Level, Section } from "@/domain/jlpt";
 import { Link } from "@/i18n/navigation";
 import { answeredQuestion } from "@/practice/answeredQuestion";
 import { freshestRound } from "@/practice/dailySet";
-import { buildLocalSyncEntries, buildSyncSignature, syncMarkerKey } from "@/practice/localSync";
+import { useLocalOwner } from "@/practice/localRecords";
 import { highlightEvidence } from "@/practice/mastered";
+import { uploadLocalProgress } from "@/practice/progressUpload";
 import { SHORT_SET_SIZE, shortSetQuery } from "@/practice/shortSet";
-import { readProgress, useProgress } from "@/practice/useLearner";
-import { checkAnswer, syncLocalProgress } from "@/server/practiceActions";
+import { useProgress } from "@/practice/useLearner";
+import { checkAnswer } from "@/server/practiceActions";
 import type { GradedAnswer } from "@/server/practiceContent";
 import {
   diagnosticVersion,
@@ -101,6 +102,7 @@ export function DiagnosticSession({
   const sectionT = useTranslations("sections");
   const practiceT = useTranslations("practice");
   const [savedResult, saveResult] = useDiagnosticResult(level);
+  const owner = useLocalOwner();
   const [progress, recordProgress] = useProgress();
   const planHref = `/jlpt/${level}/plan`;
   const arrivedFromPlan = useArrivedFrom(planHref);
@@ -139,36 +141,12 @@ export function DiagnosticSession({
   const startedAtRef = useRef<number>(0);
   const viewedRef = useRef(false);
   const reportedRef = useRef<number | null>(null);
-  const syncingRef = useRef(false);
 
   const current = questions[index];
   const sessionTopRef = useSessionTop(`${stage}:${index}`);
 
   const syncSignedInProgress = useCallback(() => {
-    if (!userId || syncingRef.current) return;
-    const entries = buildLocalSyncEntries(readProgress());
-    if (entries.length === 0) return;
-    const marker = syncMarkerKey(userId);
-    const signature = buildSyncSignature(entries);
-    try {
-      if (window.localStorage.getItem(marker) === signature) return;
-    } catch {
-      return;
-    }
-    syncingRef.current = true;
-    void syncLocalProgress(entries)
-      .then((result) => {
-        if (!result.ok) return;
-        try {
-          window.localStorage.setItem(marker, signature);
-        } catch {
-          return;
-        }
-      })
-      .catch(() => undefined)
-      .finally(() => {
-        syncingRef.current = false;
-      });
+    if (userId) void uploadLocalProgress(userId);
   }, [userId]);
 
   useEffect(() => {
@@ -218,9 +196,9 @@ export function DiagnosticSession({
         startedAt: startedAtRef.current,
         elapsedSeconds: elapsed,
       };
-      writeDiagnosticDraft(level, draft);
+      writeDiagnosticDraft(level, draft, owner);
     },
-    [level, version],
+    [level, owner, version],
   );
 
   const startDiagnostic = useCallback(
@@ -291,7 +269,7 @@ export function DiagnosticSession({
       setSubmitting(true);
       setFailed(false);
       try {
-        const result = await checkAnswer(current.id, choiceIndex + 1, locale, "practice");
+        const result = await checkAnswer(current.id, choiceIndex + 1, locale, "practice", owner);
         if (!result) {
           setFailed(true);
           return;
@@ -307,7 +285,7 @@ export function DiagnosticSession({
         setSubmitting(false);
       }
     },
-    [current, graded, index, locale, outcomes, persistDraft, questions, recordProgress, submitting],
+    [current, graded, index, locale, outcomes, owner, persistDraft, questions, recordProgress, submitting],
   );
 
   const advance = useCallback(() => {

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition, type FormEvent } from "react";
 import { track } from "@/analytics/client";
 import { sendCode, verifyCode, type AuthResult } from "@/auth/actions";
+import { refreshLocalOwner } from "@/practice/localRecords";
 import { CodeInput } from "./CodeInput";
 
 type Step = { kind: "email" } | { kind: "code"; email: string };
@@ -48,6 +49,7 @@ export function LoginForm({ redirectTo }: { redirectTo?: string } = {}) {
     startTransition(async () => {
       const result = await verifyCode(email, value, locale);
       if (result.ok) {
+        refreshLocalOwner();
         if (redirectTo) router.push(redirectTo);
         else router.refresh();
         return;

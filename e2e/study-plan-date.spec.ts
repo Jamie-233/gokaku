@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import studyZh from "../messages/studyLoop/zh.json" with { type: "json" };
 
-const PLAN_KEY = "gokaku:study:plan:n2";
+const PLAN_KEY = "gokaku:records:v1:guest:study:plan:n2";
 const countdown = new RegExp(studyZh.planDaysLeft.replace("{days}", "\\d+"));
 
 async function openPlan(page: Page, now: string, saved?: Record<string, unknown>) {
