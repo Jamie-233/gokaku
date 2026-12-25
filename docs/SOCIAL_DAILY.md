@@ -86,3 +86,41 @@ pnpm social:munch [--date YYYY-MM-DD] [--language en] [--level n2] [--question I
 6. 打开 `/admin/social` 点「连接 YouTube」，选 Gokaku 频道。应用没有送审，Google 会提示「未经验证」，点「高级」继续，两项权限都勾上。
 
 授权失效时自动发布停止，每日任务会失败，后台显示重新连接。
+
+## Instagram 自动发布
+
+每天的短片存好后，同一个任务把英语版公开发成 `/admin/social` 里连接的账号的 Reel，只走 Meta 官方接口。规则与 YouTube 相同：同一天只发一条，Meta 明确拒绝时记为失败、可以重试，结果不明时不重发，需到账号确认。两个平台互不影响。
+
+Meta 的应用和接口不收费。只发自己的账号不需要提交 App Review。
+
+首次设置由站长完成，按顺序做：
+
+1. 在 Instagram 把账号切换成专业账号（商业或创作者），并保持公开。
+2. 用自己的 Facebook 账号打开 [Meta Business Suite](https://business.facebook.com/)，确认这个 Instagram 账号所在的商业资产组合由你完全控制。
+3. 用同一个 Facebook 账号打开 [新建应用](https://developers.facebook.com/apps/creation/)，第一次使用时先注册开发者。用例选 Manage messaging & content on Instagram。商业资产组合一步选 Create a business portfolio，给应用单独建一个：Meta 要求它和 Instagram 账号所在的组合不是同一个。不要改动网站 Facebook 登录正在用的应用。
+4. 在应用里打开 Use cases > Manage messaging & content on Instagram > Customize > API setup with Unified login，展开 Configure your app，点 Create new configuration：
+   - 授权有效期选永不过期。
+   - 点 Edit permissions，保留 `instagram_basic` 和 `instagram_content_publish`，去掉广告和评论权限。`instagram_manage_messages` 是 Meta 固定带上的，去不掉，本站不使用。
+   - 只能选 60 天有效期时，另外加上 `business_management`，每日任务用它自动续期。
+   - 点 Use this configuration。Redirect URL 填 `https://gokaku.me/api/admin/social/instagram/callback`，点 Save。
+   - 复制 Login URL，其中 `config_id=` 后面的数字就是配置编号。
+5. 打开 App settings > Basic，隐私政策和数据删除说明的网址都填 `https://gokaku.me/privacy`，上传图标，类别选教育。在这一页记下 App ID 和 App secret，不要用名称带 Instagram 的那一组。
+6. 打开左侧的 Publish，把应用发布。Meta 文档写明，未发布的应用产生的内容可能只有应用成员看得到。如果这一步要求 App Review 或商业验证，先停下，不要提交。
+7. 把三个值填到 Vercel，只勾选 Production，然后重新部署：App ID 填 `META_APP_ID`，App secret 填 `META_APP_SECRET`，配置编号填 `INSTAGRAM_LOGIN_CONFIG_ID`。
+8. 打开 `/admin/social` 点「连接 Instagram」，用创建应用的 Facebook 账号登录，选 Instagram 账号所在的组合，只选这一个 Instagram 账号，广告账号跳过。
+9. 第一条发出后，用没有登录 Instagram 的浏览器打开账号主页，确认能看到这条 Reel。看不到时先断开连接。
+
+不需要做的事：提交 App Review、设置 Webhooks、投放广告、把 Instagram 密码或授权码填到任何地方、每天手动操作或定期续期。
+
+授权失效时自动发布停止，每日任务会失败，后台显示重新连接。没有发出去时，后台的记录会显示原因代码：
+
+| 代码 | 含义 |
+| --- | --- |
+| `meta_9004_2207052` | Meta 没有取到视频 |
+| `container_2207026` | Meta 不接受视频格式 |
+| `container_timeout` | Meta 处理视频超过 2 分钟，没有发布，可以重试 |
+| `meta_9_2207042` | 当天通过接口发布的数量到了上限 |
+
+其他代码见 [Meta 错误代码](https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/error-codes)。
+
+在后台断开后，还可以到 Meta 商业设置的 Integrations > Connected apps 移除这个应用。

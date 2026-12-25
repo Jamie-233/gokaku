@@ -832,6 +832,47 @@
           "disconnected": "Disconnected. Nothing more will be published.",
           "token_failed": "Google did not accept the app credentials. Please check the two variables in Vercel."
         }
+      },
+      "instagram": {
+        "title": "Instagram auto-publishing",
+        "intro": "Connect once. The day's English video is then published publicly as a Reel every morning after 06:00 JST, at most one a day.",
+        "unavailable": "The data cannot be read right now. Please try again later.",
+        "notConfigured": "Not configured. Create the Meta app as described in docs/SOCIAL_DAILY.md, add the three variables below to Production in Vercel, then redeploy.",
+        "connect": "Connect Instagram",
+        "reconnect": "Reconnect",
+        "channel": "Connected account:",
+        "reconnectNeeded": "The authorization is no longer valid and publishing has stopped. Please reconnect.",
+        "publishNow": "Publish today's English video now",
+        "working": "Working, up to about 5 minutes…",
+        "disconnect": "Disconnect",
+        "open": "Open",
+        "post": {
+          "posting": "Not confirmed, please check the account",
+          "published": "Published",
+          "failed": "Not published"
+        },
+        "outcome": {
+          "connected": "Connected.",
+          "denied": "You cancelled the authorization. Nothing was connected.",
+          "expired": "The authorization page expired. Please connect again.",
+          "missing_scope": "The login configuration of the Meta app lacks a permission. Add it as described in the setup guide, then connect again.",
+          "no_account": "No Instagram professional account was selected. Check that the account type is business or creator, then connect again and select it.",
+          "many_accounts": "Several Instagram accounts were selected. Connect again and select only the one to publish to.",
+          "failed": "The connection did not succeed. Check the three variables in Vercel and the callback address in the Meta app, then try again."
+        },
+        "result": {
+          "published": "Published publicly.",
+          "already_published": "Today's video is already published. Nothing was posted twice.",
+          "not_connected": "No account is connected.",
+          "needs_reconnect": "The authorization is no longer valid. Please reconnect.",
+          "no_video": "Today's video has not been made yet.",
+          "unconfirmed": "Instagram did not confirm the post. Please check the account. To avoid a duplicate, nothing more is posted today.",
+          "failed": "Not published. The reason is in the list below.",
+          "not_configured": "Not configured.",
+          "unavailable": "This cannot be done right now. Please try again later.",
+          "disconnected": "Disconnected. Nothing more will be published.",
+          "token_failed": "The authorization could not be checked with Meta. Try again later; if it keeps happening, check the variables in Vercel."
+        }
       }
     },
     "schedule": {

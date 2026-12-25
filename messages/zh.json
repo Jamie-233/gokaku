@@ -832,6 +832,47 @@
           "disconnected": "已断开，不会再自动发布。",
           "token_failed": "Google 没有接受应用密钥，请检查 Vercel 里的两个变量。"
         }
+      },
+      "instagram": {
+        "title": "Instagram 自动发布",
+        "intro": "连接一次，之后每天早上 6 点多（JST）自动把当天的英语版短片公开发成 Reel，每天最多一条。",
+        "unavailable": "暂时读不到数据，请稍后再试。",
+        "notConfigured": "未配置。先按 docs/SOCIAL_DAILY.md 创建 Meta 应用，在 Vercel 的 Production 添加下面三个变量，再重新部署。",
+        "connect": "连接 Instagram",
+        "reconnect": "重新连接",
+        "channel": "已连接账号：",
+        "reconnectNeeded": "授权已失效，自动发布已停止，请重新连接。",
+        "publishNow": "现在公开发布今天的英语版",
+        "working": "处理中，最多约 5 分钟…",
+        "disconnect": "断开连接",
+        "open": "查看",
+        "post": {
+          "posting": "结果未确认，请到账号查看",
+          "published": "已发布",
+          "failed": "没有发出去"
+        },
+        "outcome": {
+          "connected": "连接成功。",
+          "denied": "你取消了授权，没有连接。",
+          "expired": "授权页面已过期，请重新点连接。",
+          "missing_scope": "Meta 应用的登录配置缺少权限。请按设置说明补上权限，再重新连接。",
+          "no_account": "没有选中 Instagram 专业账号。请确认账号类型是商业或创作者，再重新连接并选中它。",
+          "many_accounts": "选中了多个 Instagram 账号。请重新连接，只选要发布的那一个。",
+          "failed": "连接没有成功。请检查 Vercel 里的三个变量和 Meta 应用里的回调地址，再试一次。"
+        },
+        "result": {
+          "published": "已公开发布。",
+          "already_published": "今天的已经发过了，没有重复发布。",
+          "not_connected": "还没有连接账号。",
+          "needs_reconnect": "授权已失效，请重新连接。",
+          "no_video": "今天的视频还没有生成。",
+          "unconfirmed": "没有收到 Instagram 的确认，请到账号查看。为避免重复，今天不会再自动发。",
+          "failed": "没有发出去，原因见下方记录。",
+          "not_configured": "未配置。",
+          "unavailable": "暂时无法处理，请稍后再试。",
+          "disconnected": "已断开，不会再自动发布。",
+          "token_failed": "暂时无法向 Meta 核对授权。请稍后再试；一直这样时，检查 Vercel 里的变量。"
+        }
       }
     },
     "schedule": {
