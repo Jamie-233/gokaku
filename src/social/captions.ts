@@ -1,6 +1,6 @@
 import { parseMarkup, type MarkupNode } from "../content/markup.ts";
 import { DEFAULT_LANGUAGE, type LanguageCode } from "../i18n/languages.ts";
-import { VIDEO_COPY } from "./copy.ts";
+import { VIDEO_COPY, XIAOHONGSHU_FOLLOW } from "./copy.ts";
 import { IMAGE_SETS, slidePath, videoPath, type ImageSet } from "./files.ts";
 import type { CardQuestion, DailyPlan, VideoPlan, VideoQuestion } from "./pick.ts";
 import { cardCopy, profileOf, questionSlug, type VideoLanguage } from "./profile.ts";
@@ -151,7 +151,7 @@ function xiaohongshuBody(question: CardQuestion): string {
     "✍️ 评论区留下你的答案：A / B / C / D",
     "💡 第 4 张是这类题的小技巧",
     "",
-    "每天一题，陪你备考到考试日。免费练习网站：主页简介有网址",
+    `${XIAOHONGSHU_FOLLOW}，陪你备考到考试日。`,
     "",
     hashtags(profile.tags.xiaohongshu(question)),
   ].join("\n");

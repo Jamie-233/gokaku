@@ -42,7 +42,7 @@ pnpm social:daily [--date YYYY-MM-DD] [--exam toeic] [--level n3] [--out .social
 
 | 平台 | 文件 | 做法 |
 | --- | --- | --- |
-| 小红书 | `{级别或 toeic}/xiaohongshu/1～4` | 图文笔记，按 1→4 顺序上传；标题和正文用 `captions.md` 的「小红书」段。正文和图片都不放网址，只说「主页简介有网址」。 |
+| 小红书 | `{级别或 toeic}/xiaohongshu/1～4` | 图文笔记，按 1→4 顺序上传；标题和正文用 `captions.md` 的「小红书」段。正文和图片都不放网址，也不说网址在哪里，只请人关注和评论。个人简介里也不要放网址：小红书 2025-03-12 起施行的《交易导流违规管理细则》把用户资料列为常见违规位置（[光明网转载](https://m.gmw.cn/2025-03/12/content_1303989067.htm)，2026-12-26 核对）。 |
 | Instagram | `{级别或 toeic}/instagram/1～4` | 轮播帖，按 1→4 顺序上传；用「Instagram」段的 Caption。 |
 | X（英文） | `instagram/2-question.png`，`instagram/3-answer.png` | 先发 Post 1 配题目图（或改用投票选项）；几个小时后在同一串里回复，配答案图，回复里才有答案和练习链接。 |
 | X（日文） | `x-ja/2-question.png`，`x-ja/3-answer.png` | 同上，用「X（ja）」段的文案。 |

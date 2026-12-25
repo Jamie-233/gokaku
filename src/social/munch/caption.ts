@@ -2,7 +2,7 @@ import type { LanguageCode } from "../../i18n/languages.ts";
 import { hashtags, plainText, siteUrl, type UtmSource } from "../captions.ts";
 import { cardCopy, profileOf } from "../profile.ts";
 import { X_LIMIT, xLength } from "../xLength.ts";
-import { MUNCH_COPY } from "./copy.ts";
+import { MUNCH_COPY, XIAOHONGSHU_ENDING } from "./copy.ts";
 import type { MunchEdition } from "./editions.ts";
 import type { MunchQuestion } from "./pick.ts";
 
@@ -60,10 +60,21 @@ function xText(question: MunchQuestion, language: LanguageCode): string {
   return drafts.find((draft) => xLength(draft) <= X_LIMIT) ?? drafts[drafts.length - 1];
 }
 
+function xiaohongshuPost(question: MunchQuestion, language: LanguageCode): MunchPost {
+  const { prompt, stem, tags } = captionParts(question, language);
+  const { cta, note } = XIAOHONGSHU_ENDING;
+  return {
+    platform: "xiaohongshu",
+    title: `${profileOf(question).xiaohongshuLabel(question)} ${prompt}`,
+    text: [prompt, stem, "", `${note}。${cta}`, "", hashtags(tags)].join("\n"),
+    tags,
+  };
+}
+
 export function munchPosts(question: MunchQuestion, { language, showsDomain }: MunchEdition): MunchPost[] {
+  if (!showsDomain) return [xiaohongshuPost(question, language)];
   const { prompt, stem, invite, bio, tags } = captionParts(question, language);
   const bioText = [prompt, stem, "", invite, bio, "", hashtags(tags)].join("\n");
-  if (!showsDomain) return [{ platform: "xiaohongshu", title: `${profileOf(question).xiaohongshuLabel(question)} ${prompt}`, text: bioText, tags }];
   const { title, description } = munchCaption(question, language);
   return [
     { platform: "youtube", title, text: description, tags },

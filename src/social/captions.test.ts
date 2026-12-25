@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { content, passage, question } from "../../tests/fixtures/social.ts";
 import { captionsMarkdown, cardCaptions, oneLine, practiceUrl, videoCaptions, type Caption } from "./captions.ts";
+import { XIAOHONGSHU_FOLLOW } from "./copy.ts";
 import { planDaily, type CardQuestion, type VideoQuestion } from "./pick.ts";
 import { X_LIMIT, xLength } from "./xLength.ts";
 
@@ -92,10 +93,10 @@ describe("post captions never reveal the answer", () => {
 describe("小红书 captions", () => {
   const captions = find(cardCaptions(kanji), "xiaohongshu", "zh", "post");
 
-  it("points to the profile instead of an external link", () => {
+  it("asks for a follow and never points to a site or to the profile", () => {
     const text = captions.map((caption) => caption.text).join("\n");
-    expect(text).not.toMatch(/https?:|gokaku\.me/);
-    expect(text).toContain("主页简介有网址");
+    expect(text).not.toMatch(/https?:|gokaku|网址|简介/);
+    expect(text).toContain(XIAOHONGSHU_FOLLOW);
   });
 
   it("ends with five to eight hashtags and keeps the title within 20 characters", () => {
@@ -191,7 +192,7 @@ describe("JLPT captions", () => {
       ✍️ 评论区留下你的答案：A / B / C / D
       💡 第 4 张是这类题的小技巧
 
-      每天一题，陪你备考到考试日。免费练习网站：主页简介有网址
+      关注我，每天一题，陪你备考到考试日。
 
       #日语学习 #JLPT #日语N3 #日语能力考 #每日一题 #日语单词 #日语打卡
       ---

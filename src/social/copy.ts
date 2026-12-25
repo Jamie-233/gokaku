@@ -11,6 +11,8 @@ export const CLOSING_LINE: Readonly<Record<LanguageCode, readonly [string, strin
   vi: ["Mỗi ngày 10 câu.", "Bỏ đói Wasure."],
 };
 
+export const XIAOHONGSHU_FOLLOW = "关注我，每天一题";
+
 export const CARD_COPY: Readonly<Record<JlptCardType, { prompt: string; hook: Lines }>> = {
   kanji_reading: {
     prompt: "下線のことばの読み方は？",

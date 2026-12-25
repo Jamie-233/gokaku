@@ -3,7 +3,7 @@ import type { Question } from "../content/model.ts";
 import { EXAMS } from "../domain/exams.ts";
 import { LANGUAGES, pickExplanation, type LanguageCode } from "../i18n/languages.ts";
 import { CHOICE_LABELS, oneLine } from "./captions.ts";
-import { CLOSING_LINE, VIDEO_COPY } from "./copy.ts";
+import { CLOSING_LINE, VIDEO_COPY, XIAOHONGSHU_FOLLOW } from "./copy.ts";
 import type { CardLanguage, ImageSetSpec } from "./files.ts";
 import type { CardQuestion, DailyListening, VideoQuestion } from "./pick.ts";
 import { hungryMonsterSvg } from "./monster.ts";
@@ -32,7 +32,7 @@ const LABELS = {
     answer: "正解",
     explanation: "解析",
     tip: "小技巧",
-    ctaSub: "免费练习：主页简介有网址",
+    ctaSub: XIAOHONGSHU_FOLLOW,
   },
   en: {
     daily: "Daily question",
