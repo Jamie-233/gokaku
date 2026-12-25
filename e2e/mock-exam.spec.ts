@@ -80,7 +80,7 @@ test("drops a draft answered on an older paper and shows the result tally on a 3
     await page.evaluate((selectedTheme) => {
       window.localStorage.setItem("gokaku:theme:v1", selectedTheme);
       window.localStorage.setItem(
-        "gokaku:mock-draft:v1:n5-01",
+        "gokaku:records:v1:guest:mock-draft:v1:n5-01",
         JSON.stringify({
           sessionId: null,
           paperKey: "0".repeat(32),
@@ -96,7 +96,7 @@ test("drops a draft answered on an older paper and shows the result tally on a 3
     }, theme);
     await page.goto("/en/jlpt/n5/mock/n5-01");
     await expect(page.getByText(en.mock.paperChanged)).toBeVisible();
-    expect(await page.evaluate(() => window.localStorage.getItem("gokaku:mock-draft:v1:n5-01"))).toBeNull();
+    expect(await page.evaluate(() => window.localStorage.getItem("gokaku:records:v1:guest:mock-draft:v1:n5-01"))).toBeNull();
 
     await page.getByRole("button", { name: en.mock.modes.study.start }).click();
     await page.getByRole("button", { name: /^1\s/ }).click();
@@ -115,7 +115,7 @@ test("drops a draft answered on an older paper and shows the result tally on a 3
 test("keeps a recorded draft when the learner is signed out and only discards it after confirmation", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/en/jlpt/n5");
-  const key = "gokaku:mock-draft:v1:n5-01";
+  const key = "gokaku:records:v1:guest:mock-draft:v1:n5-01";
   const draft = JSON.stringify({
     sessionId: "00000000-0000-4000-8000-000000000001",
     paperKey: "session:00000000-0000-4000-8000-000000000001",

@@ -44,7 +44,7 @@ test("daily task stays fixed for the JST day, syncs exam date, resumes after rel
   const dateInput = page.locator('input[type="date"]');
   await dateInput.fill("2027-07-04");
   const syncedPlanDate = await page.evaluate(() => {
-    const raw = window.localStorage.getItem("gokaku:progress:v1");
+    const raw = window.localStorage.getItem("gokaku:records:v1:guest:progress:v1");
     return raw ? (JSON.parse(raw) as { plan?: { examDate?: string } }).plan?.examDate : null;
   });
   expect(syncedPlanDate).toBe("2027-07-04");

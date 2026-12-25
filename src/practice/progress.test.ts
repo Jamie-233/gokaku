@@ -7,6 +7,7 @@ import {
   dueReviewsForExam,
   emptyProgress,
   jstDay,
+  mergeProgress,
   parseProgress,
   recordAnswer,
   type AnsweredQuestion,
@@ -199,5 +200,26 @@ describe("parseProgress", () => {
 
     expect(parseProgress({ version: 1, reviews: {}, days: {}, solvedAt: "bad" }).solvedAt).toBeUndefined();
     expect(parseProgress({ version: 1, reviews: {}, days: {}, solvedAt: { a: "bad" } }).solvedAt).toBeUndefined();
+  });
+});
+
+describe("mergeProgress", () => {
+  it("adds guest work to an account without losing either side", () => {
+    const own = recordAnswer(recordAnswer(emptyProgress, answer("both", false), start), answer("own", true), start);
+    const guest = recordAnswer(recordAnswer(emptyProgress, answer("both", false), start + HOUR), answer("guest", true), start + HOUR);
+    const merged = mergeProgress(guest, own);
+    expect(merged.reviews.both).toMatchObject({ misses: 2, answeredAt: start + HOUR });
+    expect(Object.keys(merged.solved).sort()).toEqual(["guest", "own"]);
+    expect(merged.solvedAt).toEqual({ own: start, guest: start + HOUR });
+    expect(merged.days).toEqual({ [jstDay(start)]: 4 });
+    expect(merged.xp).toBe(own.xp + guest.xp);
+  });
+
+  it("keeps the exam plan that was made last and still has to be uploaded", () => {
+    const plan = (level: string, createdAt: number) => ({ exam: "jlpt" as const, level, examDate: "2099-07-04", createdAt });
+    const own = { ...emptyProgress, plan: plan("n3", 1_000) };
+    expect(mergeProgress({ ...emptyProgress, plan: plan("n2", 2_000), planDirty: true }, own)).toMatchObject({ plan: { level: "n2" }, planDirty: true });
+    expect(mergeProgress({ ...emptyProgress, plan: plan("n2", 500), planDirty: true }, own)).toMatchObject({ plan: { level: "n3" }, planDirty: false });
+    expect(mergeProgress({ ...emptyProgress, planDirty: true }, own)).toMatchObject({ plan: { level: "n3" }, planDirty: false });
   });
 });

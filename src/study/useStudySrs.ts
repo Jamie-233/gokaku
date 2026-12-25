@@ -2,12 +2,9 @@
 
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import type { Level, Section } from "@/domain/jlpt";
+import { localSetting, parsedRecord, readRecord, subscribeRecords, useLocalOwner, writeRecord, type LocalOwner } from "@/practice/localRecords";
 import { loadStudySrsCards, saveStudySrsCard, syncLocalStudySrs } from "@/server/studyActions";
-import {
-  mergeDailyTaskRecord,
-  sanitizeDailyTaskRecord,
-  type DailyTaskRecord,
-} from "./dailyTask";
+import { sanitizeDailyTaskRecord, type DailyTaskRecord } from "./dailyTask";
 import {
   normalizeDiagnosticPretest,
   normalizeDiagnosticResult,
@@ -32,170 +29,78 @@ const SRS_STORAGE_KEYS = {
 
 const PLAN_STORAGE_PREFIX = "gokaku:study:plan:";
 const DIAGNOSTIC_STORAGE_PREFIX = "gokaku:study:diagnostic:";
-const SRS_CHANGE_EVENT = "gokaku:study-srs-change";
-const PLAN_CHANGE_EVENT = "gokaku:study-plan-change";
-const DIAGNOSTIC_CHANGE_EVENT = "gokaku:study-diagnostic-change";
+const DIAGNOSTIC_DRAFT_PREFIX = "gokaku:study:diagnostic:draft:";
+const DIAGNOSTIC_RECENT_PREFIX = "gokaku:study:diagnostic:recent:";
+const DIAGNOSTIC_PRETEST_PREFIX = "gokaku:study:diagnostic:pretest:";
+const MAX_RECENT_DIAGNOSTIC_IDS = 54;
 
 const EMPTY_SRS: SrsMap = {};
+const EMPTY_PRETEST: DiagnosticPretest = { experience: null };
 
-const srsCache: Record<"vocab" | "grammar", { raw: string | null; parsed: SrsMap }> = {
-  vocab: { raw: null, parsed: EMPTY_SRS },
-  grammar: { raw: null, parsed: EMPTY_SRS },
-};
+const cloudSyncedOwner: Record<"vocab" | "grammar", string | null> = { vocab: null, grammar: null };
 
-const srsCloudSynced = {
-  vocab: false,
-  grammar: false,
-};
+const storedSrs = parsedRecord((value) => (typeof value === "object" && value !== null ? (value as SrsMap) : EMPTY_SRS), EMPTY_SRS);
+const storedPlan = parsedRecord<StudyPlanSettings | null>(parsePlanSettings, null);
+const storedDiagnostic = parsedRecord<DiagnosticResult | null>(normalizeDiagnosticResult, null);
+const storedDraft = parsedRecord<DiagnosticDraft | null>(parseDiagnosticDraft, null);
+const storedPretest = parsedRecord<DiagnosticPretest>(normalizeDiagnosticPretest, EMPTY_PRETEST);
 
-const planCache = new Map<string, { raw: string | null; parsed: StudyPlanSettings | null }>();
-const diagnosticCache = new Map<string, { raw: string | null; parsed: DiagnosticResult | null }>();
-
-function readSrsLocal(kind: "vocab" | "grammar"): SrsMap {
-  if (typeof window === "undefined") return EMPTY_SRS;
-  const raw = window.localStorage.getItem(SRS_STORAGE_KEYS[kind]);
-  if (raw !== srsCache[kind].raw) {
-    srsCache[kind].raw = raw;
-    try {
-      srsCache[kind].parsed = raw ? (JSON.parse(raw) as SrsMap) : EMPTY_SRS;
-    } catch {
-      srsCache[kind].parsed = EMPTY_SRS;
-    }
-  }
-  return srsCache[kind].parsed;
+function readSrsLocal(kind: "vocab" | "grammar", owner: LocalOwner): SrsMap {
+  return storedSrs(SRS_STORAGE_KEYS[kind], owner);
 }
 
-function writeSrsLocal(kind: "vocab" | "grammar", map: SrsMap) {
-  if (typeof window === "undefined") return;
-  try {
-    const serialized = JSON.stringify(map);
-    window.localStorage.setItem(SRS_STORAGE_KEYS[kind], serialized);
-    srsCache[kind].raw = serialized;
-    srsCache[kind].parsed = map;
-    window.dispatchEvent(new Event(SRS_CHANGE_EVENT));
-  } catch {
-    return;
-  }
+function writeSrsLocal(kind: "vocab" | "grammar", map: SrsMap, owner: LocalOwner) {
+  writeRecord(SRS_STORAGE_KEYS[kind], JSON.stringify(map), owner);
 }
 
-function subscribeSrs(onChange: () => void): () => void {
-  const handleStorage = (event: StorageEvent) => {
-    if (event.key === SRS_STORAGE_KEYS.vocab || event.key === SRS_STORAGE_KEYS.grammar) onChange();
-  };
-  window.addEventListener("storage", handleStorage);
-  window.addEventListener(SRS_CHANGE_EVENT, onChange);
-  return () => {
-    window.removeEventListener("storage", handleStorage);
-    window.removeEventListener(SRS_CHANGE_EVENT, onChange);
-  };
+async function syncSrsWithCloud(kind: "vocab" | "grammar", owner: string): Promise<void> {
+  const { ok, cards } = await loadStudySrsCards(kind, owner);
+  if (!ok) return;
+  const merged = mergeSrsMaps(readSrsLocal(kind, owner), cards);
+  if (Object.keys(merged).length > 0) writeSrsLocal(kind, merged, owner);
+  const unsynced = diffUnsyncedSrs(merged, cards);
+  if (unsynced.length === 0) return;
+  await syncLocalStudySrs(
+    unsynced.map((entry) => ({ itemType: kind, itemId: entry.id, card: entry.card })),
+    owner,
+  );
 }
 
 export function useStudySrs(
   kind: "vocab" | "grammar",
   signedIn = false,
 ): [SrsMap, (id: string, rating: SrsRating) => ReturnType<typeof gradeSrsCard>] {
+  const owner = useLocalOwner();
   const srs = useSyncExternalStore(
-    subscribeSrs,
-    () => readSrsLocal(kind),
+    subscribeRecords,
+    () => readSrsLocal(kind, owner),
     () => EMPTY_SRS,
   );
 
   useEffect(() => {
-    if (!signedIn || srsCloudSynced[kind]) return;
-    srsCloudSynced[kind] = true;
-    let active = true;
-    void loadStudySrsCards(kind).then((result) => {
-      if (!active || !result.ok) return;
-      const local = readSrsLocal(kind);
-      const merged = mergeSrsMaps(local, result.cards);
-      if (Object.keys(merged).length > 0) {
-        writeSrsLocal(kind, merged);
-      }
-      const unsynced = diffUnsyncedSrs(merged, result.cards);
-      if (unsynced.length > 0) {
-        void syncLocalStudySrs(
-          unsynced.map((entry) => ({
-            itemType: kind,
-            itemId: entry.id,
-            card: entry.card,
-          })),
-        );
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, [kind, signedIn]);
+    if (!signedIn || !owner || cloudSyncedOwner[kind] === owner) return;
+    cloudSyncedOwner[kind] = owner;
+    void syncSrsWithCloud(kind, owner).catch(() => undefined);
+  }, [kind, owner, signedIn]);
 
   const review = useCallback(
     (id: string, rating: SrsRating) => {
-      const current = readSrsLocal(kind);
+      const current = readSrsLocal(kind, owner);
       const nextCard = gradeSrsCard(current[id], rating, Date.now());
-      writeSrsLocal(kind, { ...current, [id]: nextCard });
+      writeSrsLocal(kind, { ...current, [id]: nextCard }, owner);
       if (signedIn) {
-        void saveStudySrsCard(kind, id, nextCard, studyStatusFromSrs(nextCard, rating));
+        void saveStudySrsCard(kind, id, nextCard, studyStatusFromSrs(nextCard, rating), owner);
       }
       return nextCard;
     },
-    [kind, signedIn],
+    [kind, owner, signedIn],
   );
 
   return [srs, review];
 }
 
-function readStoredText(key: string): string | null {
-  try {
-    return window.localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
 function planKey(level: Level): string {
   return `${PLAN_STORAGE_PREFIX}${level}`;
-}
-
-function readPlanLocal(level: Level): StudyPlanSettings | null {
-  if (typeof window === "undefined") return null;
-  const key = planKey(level);
-  const raw = readStoredText(key);
-  const existing = planCache.get(key);
-  if (!existing || existing.raw !== raw) {
-    let parsed: StudyPlanSettings | null = null;
-    try {
-      parsed = raw ? parsePlanSettings(JSON.parse(raw)) : null;
-    } catch {
-      parsed = null;
-    }
-    planCache.set(key, { raw, parsed });
-    return parsed;
-  }
-  return existing.parsed;
-}
-
-function writePlanLocal(level: Level, settings: StudyPlanSettings) {
-  if (typeof window === "undefined") return;
-  const key = planKey(level);
-  try {
-    const serialized = JSON.stringify(settings);
-    window.localStorage.setItem(key, serialized);
-    planCache.set(key, { raw: serialized, parsed: settings });
-    window.dispatchEvent(new Event(PLAN_CHANGE_EVENT));
-  } catch {
-    return;
-  }
-}
-
-function subscribePlan(onChange: () => void): () => void {
-  const handleStorage = (event: StorageEvent) => {
-    if (event.key?.startsWith(PLAN_STORAGE_PREFIX)) onChange();
-  };
-  window.addEventListener("storage", handleStorage);
-  window.addEventListener(PLAN_CHANGE_EVENT, onChange);
-  return () => {
-    window.removeEventListener("storage", handleStorage);
-    window.removeEventListener(PLAN_CHANGE_EVENT, onChange);
-  };
 }
 
 export function useStudyUrlMode(): string | null {
@@ -211,8 +116,8 @@ export function useStudyUrlMode(): string | null {
 
 export function useHasStudyPlan(level: Level): boolean {
   return useSyncExternalStore(
-    subscribePlan,
-    () => readPlanLocal(level) !== null,
+    subscribeRecords,
+    () => storedPlan(planKey(level)) !== null,
     () => false,
   );
 }
@@ -221,8 +126,8 @@ export function useStudyPlanSettings(
   level: Level,
 ): [StudyPlanSettings, (patch: Partial<StudyPlanSettings>) => void] {
   const stored = useSyncExternalStore(
-    subscribePlan,
-    () => readPlanLocal(level),
+    subscribeRecords,
+    () => storedPlan(planKey(level)),
     () => null,
   );
 
@@ -230,7 +135,8 @@ export function useStudyPlanSettings(
 
   const update = useCallback(
     (patch: Partial<StudyPlanSettings>) => {
-      writePlanLocal(level, { ...(readPlanLocal(level) ?? DEFAULT_PLAN_SETTINGS), ...patch });
+      const name = planKey(level);
+      writeRecord(name, JSON.stringify({ ...(storedPlan(name) ?? DEFAULT_PLAN_SETTINGS), ...patch }));
     },
     [level],
   );
@@ -238,129 +144,56 @@ export function useStudyPlanSettings(
   return [settings, update];
 }
 
-function diagnosticKey(level: Level): string {
-  return `${DIAGNOSTIC_STORAGE_PREFIX}${level}`;
+function parseDiagnosticDraft(value: unknown): DiagnosticDraft | null {
+  if (typeof value !== "object" || value === null) return null;
+  const parsed = value as Partial<DiagnosticDraft>;
+  if (
+    typeof parsed.level !== "string" ||
+    !Array.isArray(parsed.questionIds) ||
+    typeof parsed.index !== "number" ||
+    typeof parsed.startedAt !== "number" ||
+    typeof parsed.outcomes !== "object" ||
+    parsed.outcomes === null
+  ) {
+    return null;
+  }
+  const questionIds = parsed.questionIds.filter((id): id is string => typeof id === "string");
+  if (questionIds.length === 0) return null;
+  return {
+    version: typeof parsed.version === "string" ? parsed.version : "",
+    level: parsed.level,
+    questionIds,
+    index: Math.max(0, Math.min(parsed.index, questionIds.length - 1)),
+    outcomes: parsed.outcomes,
+    startedAt: parsed.startedAt,
+    elapsedSeconds: typeof parsed.elapsedSeconds === "number" ? parsed.elapsedSeconds : 0,
+  };
 }
 
-function readDiagnosticLocal(level: Level): DiagnosticResult | null {
-  if (typeof window === "undefined") return null;
-  const key = diagnosticKey(level);
-  const raw = readStoredText(key);
-  const existing = diagnosticCache.get(key);
-  if (!existing || existing.raw !== raw) {
-    let parsed: DiagnosticResult | null = null;
-    try {
-      parsed = raw ? normalizeDiagnosticResult(JSON.parse(raw)) : null;
-    } catch {
-      parsed = null;
-    }
-    diagnosticCache.set(key, { raw, parsed });
-    return parsed;
-  }
-  return existing.parsed;
+function readDiagnosticDraft(level: Level): DiagnosticDraft | null {
+  const draft = storedDraft(`${DIAGNOSTIC_DRAFT_PREFIX}${level}`);
+  return draft?.level === level ? draft : null;
 }
 
-const DIAGNOSTIC_DRAFT_PREFIX = "gokaku:study:diagnostic:draft:";
-const DIAGNOSTIC_RECENT_PREFIX = "gokaku:study:diagnostic:recent:";
-const DIAGNOSTIC_PRETEST_PREFIX = "gokaku:study:diagnostic:pretest:";
-const DIAGNOSTIC_DRAFT_CHANGE_EVENT = "gokaku:study-diagnostic-draft-change";
-const DIAGNOSTIC_PRETEST_CHANGE_EVENT = "gokaku:study-diagnostic-pretest-change";
-const MAX_RECENT_DIAGNOSTIC_IDS = 54;
-const EMPTY_PRETEST: DiagnosticPretest = { experience: null };
-
-const draftCache = new Map<string, { raw: string | null; parsed: DiagnosticDraft | null }>();
-const pretestCache = new Map<string, { raw: string | null; parsed: DiagnosticPretest }>();
-
-export function readDiagnosticDraft(level: Level): DiagnosticDraft | null {
-  if (typeof window === "undefined") return null;
-  const key = `${DIAGNOSTIC_DRAFT_PREFIX}${level}`;
-  const raw = window.localStorage.getItem(key);
-  const existing = draftCache.get(key);
-  if (existing && existing.raw === raw) return existing.parsed;
-  let parsedDraft: DiagnosticDraft | null = null;
-  if (raw) {
-    try {
-      const parsed = JSON.parse(raw) as Partial<DiagnosticDraft>;
-      if (
-        parsed.level === level &&
-        Array.isArray(parsed.questionIds) &&
-        parsed.questionIds.length > 0 &&
-        typeof parsed.index === "number" &&
-        typeof parsed.startedAt === "number" &&
-        typeof parsed.outcomes === "object" &&
-        parsed.outcomes !== null
-      ) {
-        const questionIds = parsed.questionIds.filter((id): id is string => typeof id === "string");
-        if (questionIds.length > 0) {
-          parsedDraft = {
-            version: typeof parsed.version === "string" ? parsed.version : "",
-            level,
-            questionIds,
-            index: Math.max(0, Math.min(parsed.index, questionIds.length - 1)),
-            outcomes: parsed.outcomes,
-            startedAt: parsed.startedAt,
-            elapsedSeconds: typeof parsed.elapsedSeconds === "number" ? parsed.elapsedSeconds : 0,
-          };
-        }
-      }
-    } catch {
-      parsedDraft = null;
-    }
-  }
-  draftCache.set(key, { raw, parsed: parsedDraft });
-  return parsedDraft;
-}
-
-export function writeDiagnosticDraft(level: Level, draft: DiagnosticDraft): void {
-  if (typeof window === "undefined") return;
-  const key = `${DIAGNOSTIC_DRAFT_PREFIX}${level}`;
-  try {
-    const serialized = JSON.stringify(draft);
-    window.localStorage.setItem(key, serialized);
-    draftCache.set(key, { raw: serialized, parsed: draft });
-    window.dispatchEvent(new Event(DIAGNOSTIC_DRAFT_CHANGE_EVENT));
-  } catch {
-    return;
-  }
+export function writeDiagnosticDraft(level: Level, draft: DiagnosticDraft, owner: LocalOwner): void {
+  writeRecord(`${DIAGNOSTIC_DRAFT_PREFIX}${level}`, JSON.stringify(draft), owner);
 }
 
 export function clearDiagnosticDraft(level: Level): void {
-  if (typeof window === "undefined") return;
-  const key = `${DIAGNOSTIC_DRAFT_PREFIX}${level}`;
-  try {
-    window.localStorage.removeItem(key);
-    draftCache.set(key, { raw: null, parsed: null });
-    window.dispatchEvent(new Event(DIAGNOSTIC_DRAFT_CHANGE_EVENT));
-  } catch {
-    return;
-  }
-}
-
-function subscribeDiagnosticDraft(onChange: () => void): () => void {
-  const handleStorage = (event: StorageEvent) => {
-    if (event.key?.startsWith(DIAGNOSTIC_DRAFT_PREFIX)) onChange();
-  };
-  window.addEventListener("storage", handleStorage);
-  window.addEventListener(DIAGNOSTIC_DRAFT_CHANGE_EVENT, onChange);
-  return () => {
-    window.removeEventListener("storage", handleStorage);
-    window.removeEventListener(DIAGNOSTIC_DRAFT_CHANGE_EVENT, onChange);
-  };
+  writeRecord(`${DIAGNOSTIC_DRAFT_PREFIX}${level}`, null);
 }
 
 export function useDiagnosticDraft(level: Level): DiagnosticDraft | null {
   return useSyncExternalStore(
-    subscribeDiagnosticDraft,
+    subscribeRecords,
     () => readDiagnosticDraft(level),
     () => null,
   );
 }
 
 export function readRecentDiagnosticIds(level: Level): string[] {
-  if (typeof window === "undefined") return [];
   try {
-    const raw = window.localStorage.getItem(`${DIAGNOSTIC_RECENT_PREFIX}${level}`);
-    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    const parsed: unknown = JSON.parse(readRecord(`${DIAGNOSTIC_RECENT_PREFIX}${level}`) ?? "[]");
     return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : [];
   } catch {
     return [];
@@ -368,124 +201,50 @@ export function readRecentDiagnosticIds(level: Level): string[] {
 }
 
 export function recordRecentDiagnosticIds(level: Level, ids: readonly string[]): void {
-  if (typeof window === "undefined") return;
-  try {
-    const previous = readRecentDiagnosticIds(level);
-    const merged = [...new Set([...ids, ...previous])].slice(0, MAX_RECENT_DIAGNOSTIC_IDS);
-    window.localStorage.setItem(`${DIAGNOSTIC_RECENT_PREFIX}${level}`, JSON.stringify(merged));
-  } catch {
-    return;
-  }
-}
-
-export function readDiagnosticPretest(level: Level): DiagnosticPretest {
-  if (typeof window === "undefined") return EMPTY_PRETEST;
-  const key = `${DIAGNOSTIC_PRETEST_PREFIX}${level}`;
-  const raw = window.localStorage.getItem(key);
-  const existing = pretestCache.get(key);
-  if (existing && existing.raw === raw) return existing.parsed;
-  let parsedPretest: DiagnosticPretest = EMPTY_PRETEST;
-  if (raw) {
-    try {
-      parsedPretest = normalizeDiagnosticPretest(JSON.parse(raw));
-    } catch {
-      parsedPretest = EMPTY_PRETEST;
-    }
-  }
-  pretestCache.set(key, { raw, parsed: parsedPretest });
-  return parsedPretest;
-}
-
-export function writeDiagnosticPretest(level: Level, pretest: DiagnosticPretest): void {
-  if (typeof window === "undefined") return;
-  const key = `${DIAGNOSTIC_PRETEST_PREFIX}${level}`;
-  try {
-    const serialized = JSON.stringify(pretest);
-    window.localStorage.setItem(key, serialized);
-    pretestCache.set(key, { raw: serialized, parsed: pretest });
-    window.dispatchEvent(new Event(DIAGNOSTIC_PRETEST_CHANGE_EVENT));
-  } catch {
-    return;
-  }
-}
-
-function subscribeDiagnosticPretest(onChange: () => void): () => void {
-  const handleStorage = (event: StorageEvent) => {
-    if (event.key?.startsWith(DIAGNOSTIC_PRETEST_PREFIX)) onChange();
-  };
-  window.addEventListener("storage", handleStorage);
-  window.addEventListener(DIAGNOSTIC_PRETEST_CHANGE_EVENT, onChange);
-  return () => {
-    window.removeEventListener("storage", handleStorage);
-    window.removeEventListener(DIAGNOSTIC_PRETEST_CHANGE_EVENT, onChange);
-  };
+  const merged = [...new Set([...ids, ...readRecentDiagnosticIds(level)])].slice(0, MAX_RECENT_DIAGNOSTIC_IDS);
+  writeRecord(`${DIAGNOSTIC_RECENT_PREFIX}${level}`, JSON.stringify(merged));
 }
 
 export function useDiagnosticPretest(
   level: Level,
 ): [DiagnosticPretest, (patch: Partial<DiagnosticPretest>) => void] {
+  const name = `${DIAGNOSTIC_PRETEST_PREFIX}${level}`;
   const pretest = useSyncExternalStore(
-    subscribeDiagnosticPretest,
-    () => readDiagnosticPretest(level),
+    subscribeRecords,
+    () => storedPretest(name),
     () => EMPTY_PRETEST,
   );
   const update = useCallback(
     (patch: Partial<DiagnosticPretest>) => {
-      writeDiagnosticPretest(level, { ...readDiagnosticPretest(level), ...patch });
+      writeRecord(name, JSON.stringify({ ...storedPretest(name), ...patch }));
     },
-    [level],
+    [name],
   );
   return [pretest, update];
-}
-
-function writeDiagnosticLocal(level: Level, result: DiagnosticResult) {
-  if (typeof window === "undefined") return;
-  const key = diagnosticKey(level);
-  try {
-    const serialized = JSON.stringify(result);
-    window.localStorage.setItem(key, serialized);
-    diagnosticCache.set(key, { raw: serialized, parsed: result });
-    window.dispatchEvent(new Event(DIAGNOSTIC_CHANGE_EVENT));
-  } catch {
-    return;
-  }
-}
-
-function subscribeDiagnostic(onChange: () => void): () => void {
-  const handleStorage = (event: StorageEvent) => {
-    if (event.key?.startsWith(DIAGNOSTIC_STORAGE_PREFIX)) onChange();
-  };
-  window.addEventListener("storage", handleStorage);
-  window.addEventListener(DIAGNOSTIC_CHANGE_EVENT, onChange);
-  return () => {
-    window.removeEventListener("storage", handleStorage);
-    window.removeEventListener(DIAGNOSTIC_CHANGE_EVENT, onChange);
-  };
 }
 
 export function useDiagnosticResult(
   level: Level,
 ): [DiagnosticResult | null, (result: DiagnosticResult) => void] {
+  const name = `${DIAGNOSTIC_STORAGE_PREFIX}${level}`;
   const stored = useSyncExternalStore(
-    subscribeDiagnostic,
-    () => readDiagnosticLocal(level),
+    subscribeRecords,
+    () => storedDiagnostic(name),
     () => null,
   );
-
   const save = useCallback(
     (result: DiagnosticResult) => {
-      writeDiagnosticLocal(level, result);
+      writeRecord(name, JSON.stringify(result));
     },
-    [level],
+    [name],
   );
-
   return [stored, save];
 }
 
 export function useDiagnosedSection(level: Level | null): Section | null {
   return useSyncExternalStore(
-    subscribeDiagnostic,
-    () => (level ? (readDiagnosticLocal(level)?.weakestSection ?? null) : null),
+    subscribeRecords,
+    () => (level ? (storedDiagnostic(`${DIAGNOSTIC_STORAGE_PREFIX}${level}`)?.weakestSection ?? null) : null),
     () => null,
   );
 }
@@ -501,7 +260,7 @@ function dailyTaskKey(level: Level, dateIso: string, userId: string | null): str
 export function readDailyTaskLocal(level: Level, dateIso: string, userId: string | null): DailyTaskRecord | null {
   if (typeof window === "undefined") return null;
   const key = dailyTaskKey(level, dateIso, userId);
-  const raw = window.localStorage.getItem(key);
+  const raw = localSetting(key).read();
   const existing = dailyTaskCache.get(key);
   if (existing && existing.raw === raw) return existing.parsed;
   let parsed: DailyTaskRecord | null = null;
@@ -530,16 +289,9 @@ export function writeDailyTaskLocal(record: DailyTaskRecord, userId: string | nu
   }
 }
 
-export function adoptGuestDailyTask(level: Level, dateIso: string, userId: string): void {
-  const guest = readDailyTaskLocal(level, dateIso, null);
-  if (!guest) return;
-  const adopted = mergeDailyTaskRecord(guest, readDailyTaskLocal(level, dateIso, userId)) ?? guest;
-  if (writeDailyTaskLocal(adopted, userId)) window.localStorage.removeItem(dailyTaskKey(level, dateIso, null));
-}
-
 function subscribeDailyTask(onChange: () => void): () => void {
   const handleStorage = (event: StorageEvent) => {
-    if (event.key?.startsWith(DAILY_TASK_PREFIX)) onChange();
+    if (event.key === null || event.key.startsWith(DAILY_TASK_PREFIX)) onChange();
   };
   window.addEventListener("storage", handleStorage);
   window.addEventListener(DAILY_TASK_CHANGE_EVENT, onChange);

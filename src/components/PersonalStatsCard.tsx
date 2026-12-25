@@ -8,9 +8,9 @@ import { formatJstDate } from "@/billing/plans";
 import { parseContentId, type ExamId } from "@/domain/exams";
 import { buildLocalExamStats, type ExamPersonalStats } from "@/domain/personalStats";
 import { Link } from "@/i18n/navigation";
+import { useLocalOwner } from "@/practice/localRecords";
 import { useProgress } from "@/practice/useLearner";
-import { syncLocalStudyProgress } from "@/server/studyActions";
-import { useLocalStudyProgress } from "@/study/useStudyProgress";
+import { uploadStudyStatuses, useLocalStudyProgress, type StudyStatusEntry } from "@/study/useStudyProgress";
 
 function DailyBars({ days, label }: { days: { day: string; count: number }[]; label: string }) {
   const max = Math.max(1, ...days.map((d) => d.count));
@@ -49,13 +49,14 @@ export function PersonalStatsCard({ exam, cloudStats }: { exam: ExamId; cloudSta
   const toeicT = useTranslations("toeic");
   const locale = useLocale();
   const router = useRouter();
+  const owner = useLocalOwner();
   const [learner] = useProgress();
   const localVocab = useLocalStudyProgress("vocab");
   const localGrammar = useLocalStudyProgress("grammar");
   const [syncing, startSync] = useTransition();
   const [synced, setSynced] = useState(false);
 
-  const localPendingEntries = [
+  const localPendingEntries: StudyStatusEntry[] = [
     ...Object.entries(localVocab)
       .filter(([itemId]) => parseContentId(itemId)?.exam === exam)
       .map(([itemId, status]) => ({ itemType: "vocab" as const, itemId, status })),
@@ -65,19 +66,11 @@ export function PersonalStatsCard({ exam, cloudStats }: { exam: ExamId; cloudSta
   ];
 
   const handleSyncLocal = () => {
+    if (!owner) return;
     startSync(async () => {
-      const res = await syncLocalStudyProgress(localPendingEntries);
-      if (res.ok) {
-        try {
-          window.localStorage.removeItem("gokaku:study:vocab");
-          window.localStorage.removeItem("gokaku:study:grammar");
-          window.dispatchEvent(new Event("gokaku:study-progress-change"));
-        } catch {
-          return;
-        }
-        setSynced(true);
-        router.refresh();
-      }
+      if (!(await uploadStudyStatuses(localPendingEntries, owner))) return;
+      setSynced(true);
+      router.refresh();
     });
   };
 

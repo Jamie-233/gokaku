@@ -7,6 +7,11 @@ import { createServiceClient } from "./admin";
 
 const VALID_ID = /^N[1-5]-(WORD|GRAM)-[0-9]{4}$/;
 
+async function signedInLearner(learnerId: unknown) {
+  const user = await getSignedInUser();
+  return user && user.id === learnerId ? user : null;
+}
+
 type DbSrsRow = {
   item_id: string;
   srs_due_at: string | null;
@@ -42,12 +47,13 @@ export async function setStudyItemStatus(
   itemType: unknown,
   itemId: unknown,
   status: unknown,
+  learnerId: unknown,
 ): Promise<{ ok: boolean }> {
   if (itemType !== "vocab" && itemType !== "grammar") return { ok: false };
   if (typeof itemId !== "string" || !VALID_ID.test(itemId)) return { ok: false };
   if (status !== "learning" && status !== "mastered" && status !== null) return { ok: false };
 
-  const user = await getSignedInUser();
+  const user = await signedInLearner(learnerId);
   const service = createServiceClient();
   if (!user || !service) return { ok: false };
 
@@ -75,9 +81,10 @@ export async function setStudyItemStatus(
 
 export async function syncLocalStudyProgress(
   entries: unknown,
+  learnerId: unknown,
 ): Promise<{ ok: boolean; count: number }> {
   if (!Array.isArray(entries) || entries.length === 0) return { ok: true, count: 0 };
-  const user = await getSignedInUser();
+  const user = await signedInLearner(learnerId);
   const service = createServiceClient();
   if (!user || !service) return { ok: false, count: 0 };
 
@@ -105,9 +112,10 @@ export async function syncLocalStudyProgress(
 
 export async function loadStudySrsCards(
   itemType: unknown,
+  learnerId: unknown,
 ): Promise<{ ok: boolean; cards: SrsMap }> {
   if (itemType !== "vocab" && itemType !== "grammar") return { ok: false, cards: {} };
-  const user = await getSignedInUser();
+  const user = await signedInLearner(learnerId);
   const service = createServiceClient();
   if (!user || !service) return { ok: false, cards: {} };
 
@@ -132,14 +140,15 @@ export async function saveStudySrsCard(
   itemType: unknown,
   itemId: unknown,
   rawCard: unknown,
-  status?: unknown,
+  status: unknown,
+  learnerId: unknown,
 ): Promise<{ ok: boolean }> {
   if (itemType !== "vocab" && itemType !== "grammar") return { ok: false };
   if (typeof itemId !== "string" || !VALID_ID.test(itemId)) return { ok: false };
   const card = sanitizeSrsCard(rawCard);
   if (!card) return { ok: false };
 
-  const user = await getSignedInUser();
+  const user = await signedInLearner(learnerId);
   const service = createServiceClient();
   if (!user || !service) return { ok: false };
 
@@ -180,9 +189,10 @@ export async function saveStudySrsCard(
 
 export async function syncLocalStudySrs(
   entries: unknown,
+  learnerId: unknown,
 ): Promise<{ ok: boolean; count: number }> {
   if (!Array.isArray(entries) || entries.length === 0) return { ok: true, count: 0 };
-  const user = await getSignedInUser();
+  const user = await signedInLearner(learnerId);
   const service = createServiceClient();
   if (!user || !service) return { ok: false, count: 0 };
 

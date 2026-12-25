@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { fakeBrowser } from "../../tests/fixtures/browser";
 
 vi.mock("react", () => ({
   useCallback: (fn: () => unknown) => fn,
@@ -38,7 +39,7 @@ describe("learner preferences and progress", () => {
   it("keeps existing progress on quota errors, retries on the next update and reflects changes in other tabs", async () => {
     const { readProgress, updateProgress, useFurigana } = await import("./useLearner");
     const data = new Map([
-      ["gokaku:progress:v1", JSON.stringify({ version: 1, xp: 50 })],
+      ["gokaku:records:v1:guest:progress:v1", JSON.stringify({ version: 1, xp: 50 })],
       ["gokaku:furigana:v1", "hidden"],
     ]);
     let full = true;
@@ -56,11 +57,29 @@ describe("learner preferences and progress", () => {
     expect(useFurigana()[0]).toBe(true);
     expect(updateProgress(current => ({ ...current, xp: current.xp + 10 }))).toBe(false);
     expect(readProgress().xp).toBe(60);
-    expect(data.get("gokaku:progress:v1")).toBe(JSON.stringify({ version: 1, xp: 50 }));
+    expect(data.get("gokaku:records:v1:guest:progress:v1")).toBe(JSON.stringify({ version: 1, xp: 50 }));
     full = false;
     expect(updateProgress(current => ({ ...current, xp: current.xp + 10 }))).toBe(true);
-    expect(JSON.parse(data.get("gokaku:progress:v1")!).xp).toBe(70);
-    data.set("gokaku:progress:v1", JSON.stringify({ version: 1, xp: 90 }));
+    expect(JSON.parse(data.get("gokaku:records:v1:guest:progress:v1")!).xp).toBe(70);
+    data.set("gokaku:records:v1:guest:progress:v1", JSON.stringify({ version: 1, xp: 90 }));
     expect(readProgress().xp).toBe(90);
+  });
+
+  it("records an answer for the account that was signed in when the question was shown", async () => {
+    const browser = fakeBrowser();
+    browser.signIn("user-a");
+    const [{ readProgress, useProgress }, { refreshLocalOwner }] = await Promise.all([import("./useLearner"), import("./localRecords")]);
+    const [, record] = useProgress();
+    browser.signIn("user-b");
+    refreshLocalOwner();
+    record({
+      questionId: "N2-VOC-0001",
+      level: "n2",
+      section: "VOC",
+      correct: true,
+      snapshot: { stem: "s", choices: ["a", "b"], answer: 1, explanation: "e", passage: null },
+    });
+    expect(readProgress().solved).toEqual({});
+    expect(readProgress("user-a").solved).toEqual({ "N2-VOC-0001": true });
   });
 });

@@ -3,7 +3,7 @@
 import { ArrowRight, CalendarClock, Cloud, EyeOff, HardDrive } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { EmptyState } from "@/components/EmptyState";
 import { examOfQuestion, type ExamId } from "@/domain/exams";
 import { Link } from "@/i18n/navigation";
@@ -18,12 +18,11 @@ import {
   type FilterableMistake,
   type MistakeFilter,
 } from "@/practice/mistakeFilter";
-import { buildLocalSyncEntries, buildSyncSignature, syncMarkerKey } from "@/practice/localSync";
 import { REVIEW_INTERVALS, dueReviews } from "@/practice/progress";
+import { uploadLocalProgress } from "@/practice/progressUpload";
 import { relativeTime } from "@/practice/relativeTime";
 import { useNow, useProgress } from "@/practice/useLearner";
 import type { CloudMistakeItem, UnavailableMistake } from "@/server/attempts";
-import { syncLocalProgress } from "@/server/practiceActions";
 import { MistakeCard } from "./MistakeCard";
 
 function TypeFilter({
@@ -122,28 +121,14 @@ export function MistakesBoard({ exam, cloudItems, unavailable, userId, filter }:
   const router = useRouter();
   const [progress] = useProgress();
   const now = useNow();
-  const syncingRef = useRef(false);
   const examName = examsT(exam);
   const startHref = examHomeHref(exam);
 
   useEffect(() => {
-    if (!userId || cloudItems === null || syncingRef.current) return;
-    const entries = buildLocalSyncEntries(progress);
-    if (entries.length === 0) return;
-    const marker = syncMarkerKey(userId);
-    const signature = buildSyncSignature(entries);
-    if (window.localStorage.getItem(marker) === signature) return;
-    syncingRef.current = true;
-    void syncLocalProgress(entries)
-      .then((result) => {
-        if (!result.ok) return;
-        window.localStorage.setItem(marker, signature);
-        if (result.synced > 0) router.refresh();
-      })
-      .catch(() => undefined)
-      .finally(() => {
-        syncingRef.current = false;
-      });
+    if (!userId || cloudItems === null) return;
+    void uploadLocalProgress(userId).then((synced) => {
+      if (synced > 0) router.refresh();
+    });
   }, [userId, cloudItems, progress, router]);
 
   if (cloudItems !== null) {
