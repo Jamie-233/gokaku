@@ -13,7 +13,7 @@ beforeAll(async () => {
     await tx.query("set local role supabase_auth_admin");
     await tx.query("insert into auth.users (id) values ($1), ($2)", [userA, userB]);
   });
-});
+}, 30_000);
 
 afterAll(async () => {
   await db.close();

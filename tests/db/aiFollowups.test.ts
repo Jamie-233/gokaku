@@ -17,7 +17,7 @@ beforeAll(async () => {
     insert into public.questions (id, level, section, question_type, stem, choices, answer)
       values ('N5-GRA-0001', 'n5', 'GRA', 'grammar_form', 'もんだい', array['あ', 'い', 'う', 'え'], 2);
   `);
-});
+}, 30_000);
 
 afterAll(async () => {
   await db.close();
