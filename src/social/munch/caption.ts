@@ -15,7 +15,7 @@ export type MunchPlatform = (typeof MUNCH_PLATFORMS)[number];
 
 export type MunchCaption = { title: string; description: string; tags: string[] };
 
-export type MunchPost = { platform: MunchPlatform; title: string | null; text: string };
+export type MunchPost = { platform: MunchPlatform; title: string | null; text: string; tags: string[] };
 
 const LANGUAGE_TAGS: Readonly<Record<LanguageCode, readonly string[]>> = {
   en: ["LearnJapanese", "StudyJapanese"],
@@ -72,15 +72,15 @@ function xText(question: MunchQuestion, language: LanguageCode): string {
 }
 
 export function munchPosts(question: MunchQuestion, { language, showsDomain }: MunchEdition): MunchPost[] {
-  const { level, prompt, stem, invite, bio, hashtags } = captionParts(question, language);
+  const { level, prompt, stem, invite, bio, tags, hashtags } = captionParts(question, language);
   const bioText = [prompt, stem, "", invite, bio, "", hashtags].join("\n");
-  if (!showsDomain) return [{ platform: "xiaohongshu", title: `${level} ${prompt}`, text: bioText }];
+  if (!showsDomain) return [{ platform: "xiaohongshu", title: `${level} ${prompt}`, text: bioText, tags }];
   const { title, description } = munchCaption(question, language);
   return [
-    { platform: "youtube", title, text: description },
-    { platform: "instagram", title: null, text: bioText },
-    { platform: "tiktok", title: null, text: bioText },
-    { platform: "x", title: null, text: xText(question, language) },
-    { platform: "facebook", title: null, text: [prompt, stem, "", invite, diagnosticUrl(question, language, "facebook")].join("\n") },
+    { platform: "youtube", title, text: description, tags },
+    { platform: "instagram", title: null, text: bioText, tags },
+    { platform: "tiktok", title: null, text: bioText, tags },
+    { platform: "x", title: null, text: xText(question, language), tags },
+    { platform: "facebook", title: null, text: [prompt, stem, "", invite, diagnosticUrl(question, language, "facebook")].join("\n"), tags },
   ];
 }

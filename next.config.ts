@@ -17,6 +17,7 @@ const nextConfig: NextConfig = {
     "/[locale]/jlpt/textbooks/[slug]": ["./content/jlpt/study/**/*"],
     "/admin/schedule": ["./content/jlpt/n*/**/*"],
     "/admin/social": ["./content/jlpt/n*/**/*"],
+    "/api/cron/social-publish": ["./content/jlpt/n*/**/*"],
     "/api/cron/schedule": ["./content/jlpt/n*/**/*"],
   },
   agentRules: false,

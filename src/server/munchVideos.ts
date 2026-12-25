@@ -12,15 +12,11 @@ const URL_SECONDS = 300;
 
 export type MunchVideo = { date: string; edition: string; questionId: string; seconds: number; posts: MunchPost[] };
 
-export async function loadMunchVideos(): Promise<MunchVideo[] | null> {
-  const service = createServiceClient();
-  if (!service) return null;
-  const { data, error } = await service
-    .from("social_videos")
-    .select("post_date, edition, question_id, seconds")
-    .order("post_date", { ascending: false })
-    .limit(RECENT_DAYS * MUNCH_EDITIONS.length);
-  if (error) return null;
+type VideoRow = { post_date: unknown; edition: unknown; question_id: unknown; seconds: unknown };
+
+const VIDEO_COLUMNS = "post_date, edition, question_id, seconds";
+
+async function withPosts(data: readonly VideoRow[]): Promise<MunchVideo[]> {
   if (data.length === 0) return [];
   const { content } = loadContent(await readWorkingSnapshot(process.cwd()));
   const questions = new Map(munchSequence(jlptContent(content)).map((question) => [question.id, question]));
@@ -30,6 +26,25 @@ export async function loadMunchVideos(): Promise<MunchVideo[] | null> {
     if (!edition || !question) return [];
     return [{ date: String(row.post_date), edition: edition.id, questionId: question.id, seconds: Number(row.seconds), posts: munchPosts(question, edition) }];
   });
+}
+
+export async function loadMunchVideos(): Promise<MunchVideo[] | null> {
+  const service = createServiceClient();
+  if (!service) return null;
+  const { data, error } = await service
+    .from("social_videos")
+    .select(VIDEO_COLUMNS)
+    .order("post_date", { ascending: false })
+    .limit(RECENT_DAYS * MUNCH_EDITIONS.length);
+  return error ? null : withPosts(data);
+}
+
+export async function loadMunchVideo(date: string, edition: string): Promise<MunchVideo | null> {
+  const service = createServiceClient();
+  if (!service) return null;
+  const { data, error } = await service.from("social_videos").select(VIDEO_COLUMNS).eq("post_date", date).eq("edition", edition);
+  if (error) throw new Error("social video could not be read");
+  return (await withPosts(data))[0] ?? null;
 }
 
 export async function openMunchVideo(date: string, edition: string): Promise<Response | null> {

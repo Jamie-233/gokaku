@@ -746,6 +746,46 @@
         "publishTo": "Đăng lên {platform}",
         "preview": "Xem nội dung",
         "xiaohongshu": "Xiaohongshu"
+      },
+      "youtube": {
+        "title": "Tự động đăng YouTube",
+        "intro": "Kết nối một lần. Mỗi sáng sau 06:00 (JST), video tiếng Anh của ngày được đăng công khai, tối đa một video mỗi ngày.",
+        "unavailable": "Hiện không đọc được dữ liệu. Vui lòng thử lại sau.",
+        "notConfigured": "Chưa thiết lập ứng dụng Google. Thêm hai biến bên dưới vào Production trên Vercel rồi triển khai lại.",
+        "connect": "Kết nối YouTube",
+        "reconnect": "Kết nối lại",
+        "terms": "Video đã đăng tuân theo Điều khoản dịch vụ của YouTube",
+        "channel": "Kênh đã kết nối:",
+        "reconnectNeeded": "Quyền truy cập đã hết hiệu lực và việc đăng đã dừng. Vui lòng kết nối lại.",
+        "publishNow": "Đăng công khai video tiếng Anh hôm nay",
+        "working": "Đang xử lý…",
+        "disconnect": "Ngắt kết nối",
+        "open": "Xem",
+        "post": {
+          "posting": "Chưa xác nhận, hãy kiểm tra kênh",
+          "published": "Đã đăng",
+          "failed": "Chưa đăng được"
+        },
+        "outcome": {
+          "connected": "Đã kết nối.",
+          "denied": "Bạn đã hủy cấp quyền nên chưa kết nối.",
+          "expired": "Trang cấp quyền đã hết hạn. Vui lòng kết nối lại.",
+          "missing_scope": "Còn quyền chưa được chọn. Hãy kết nối lại và chọn cả hai.",
+          "no_channel": "Tài khoản này không có kênh YouTube. Vui lòng dùng tài khoản khác.",
+          "failed": "Kết nối không thành công. Vui lòng thử lại."
+        },
+        "result": {
+          "published": "Đã đăng công khai.",
+          "already_published": "Video hôm nay đã được đăng. Không đăng trùng.",
+          "not_connected": "Chưa kết nối kênh nào.",
+          "needs_reconnect": "Quyền truy cập đã hết hiệu lực. Vui lòng kết nối lại.",
+          "no_video": "Video hôm nay chưa được tạo.",
+          "unconfirmed": "YouTube chưa xác nhận. Hãy kiểm tra kênh. Để tránh trùng lặp, hôm nay sẽ không đăng thêm.",
+          "failed": "Chưa đăng được. Lý do ở danh sách bên dưới.",
+          "not_configured": "Chưa thiết lập ứng dụng Google.",
+          "unavailable": "Hiện không thực hiện được. Vui lòng thử lại sau.",
+          "disconnected": "Đã ngắt kết nối. Sẽ không tự động đăng nữa."
+        }
       }
     },
     "schedule": {

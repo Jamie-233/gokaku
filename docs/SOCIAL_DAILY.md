@@ -68,6 +68,21 @@ pnpm social:munch [--date YYYY-MM-DD] [--language en] [--level n2] [--question I
 - 文字放不下、字体没加载、尺寸或时长不对、没有声音时脚本报错，不留下可发布的清单。
 - 输出 `munch/{版本}-{ID}.mp4` 和 `munch/manifest.json`（时长和各平台文案）。版本是四种语言，加上画面和文案都不出现网址的 `zh-plain`（小红书用）。说明里的链接带 `utm_campaign=munch` 和题目 ID，不写答案。
 - 每天 JST 06:00 自动生成并存好。打开 `/admin/social` 的「一键发布」，选语言、点平台：手机打开系统分享面板并带上视频和文案，文案同时复制到剪贴板；电脑下载视频、复制文案并打开该平台的发布页。最后的发布由站长点。
-- 不用脚本登录或操作各平台的网页：X、小红书和知乎的规则禁止，账号会被封。
+- 不用脚本登录或操作各平台的网页，以免违反平台规则导致账号被封。能自动发布的平台只走官方接口。
 - 声音由脚本合成，不使用外部素材。
 - 本机没有 ffmpeg 时，在 GitHub 的 Actions 里手动运行 `Social video`，从 artifact 下载成片。
+
+## YouTube 自动发布
+
+每天的短片存好后，自动把英语版公开发布到 `/admin/social` 里连接的频道。同一天只发一条：先在 `social_posts` 占位再上传，YouTube 明确拒绝时记为失败、可以重试，结果不明时不重发，需到频道确认。
+
+首次设置由站长完成：
+
+1. 用频道所属的 Google 账号打开 [Google Cloud](https://console.cloud.google.com/)，新建一个单独的项目，不要用网站登录所在的项目。
+2. 在该项目启用 YouTube Data API v3。
+3. 在 Google Auth Platform 填写应用名称和邮箱，受众类型选 Personal（只有创建者能用，不需要审核，授权不会 7 天过期；类型选定后不能改）。没有 Personal 时选 External，并点 Publish app 切到 In production。
+4. 新建 OAuth client，类型选 Web application，回调地址填 `https://gokaku.me/api/admin/social/youtube/callback`。密钥只显示一次。
+5. 把 Client ID 和 Client secret 填到 Vercel 的 `YOUTUBE_CLIENT_ID`、`YOUTUBE_CLIENT_SECRET`，只勾选 Production，然后重新部署。
+6. 打开 `/admin/social` 点「连接 YouTube」，选频道，两项权限都勾上。
+
+授权失效时自动发布停止，每日任务会失败，后台显示重新连接。
