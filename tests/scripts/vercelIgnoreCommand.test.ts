@@ -8,7 +8,7 @@ const { ignoreCommand } = JSON.parse(readFileSync("vercel.json", "utf8")) as { i
 
 const inheritedEnv = Object.fromEntries(
   Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_") && !name.startsWith("VERCEL")),
-);
+) as NodeJS.ProcessEnv;
 
 let repository: string;
 
@@ -36,7 +36,7 @@ function skipsBuild(current: string, previous?: string): boolean {
     env: {
       ...inheritedEnv,
       ...(previous === undefined ? {} : { VERCEL_GIT_PREVIOUS_SHA: previous }),
-    } as NodeJS.ProcessEnv,
+    },
   });
   return status === 0;
 }
