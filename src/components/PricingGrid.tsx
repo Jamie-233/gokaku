@@ -97,6 +97,7 @@ export function PricingGrid({
     plan.mode === "subscription" && membership.subscribed && membership.canManageSubscription;
   const showsManageAbovePlans = membership.canManageSubscription && !plans.some(managesOnCard);
   const passExpiresAt = membership.permanent ? null : membership.passExpiresAt;
+  const hasAccessNow = membership.permanent || membership.subscribed || membership.passExpiresAt !== null;
   const monthlyPlan = plans.find((plan) => plan.tier === "monthly");
 
   const launchCheckout = (priceId: string) => {
@@ -171,7 +172,7 @@ export function PricingGrid({
           role="status"
           className="mx-auto max-w-xl rounded-2xl border border-success-500/40 bg-success-500/15 px-5 py-3 text-center text-sm font-bold text-success-600 dark:text-success-500"
         >
-          {t("checkoutSuccess")}
+          {t(hasAccessNow ? "checkoutSuccess" : "checkoutPending")}
         </p>
       )}
       {checkoutStatus === "canceled" && (
