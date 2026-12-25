@@ -6,6 +6,7 @@ import { parsePlan, type StudyPlan } from "./plan.ts";
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 const JST_OFFSET = 9 * HOUR;
+const MAX_EPOCH_MS = 8_640_000_000_000_000;
 
 export const REVIEW_INTERVALS = [4 * HOUR, DAY, 3 * DAY, 7 * DAY] as const;
 
@@ -36,6 +37,7 @@ export type ReviewItem = {
   dueAt: number;
   misses: number;
   choice?: number;
+  answeredAt?: number;
   snapshot: QuestionSnapshot;
 };
 
@@ -46,6 +48,7 @@ export type Progress = {
   xp: number;
   goal: Level | null;
   solved: Record<string, true>;
+  solvedAt?: Record<string, number>;
   stamps: Record<string, true>;
   plan: StudyPlan | null;
   planDirty: boolean;
@@ -75,6 +78,10 @@ function withoutKey<T>(record: Record<string, T>, key: string): Record<string, T
   return Object.fromEntries(Object.entries(record).filter(([candidate]) => candidate !== key));
 }
 
+export function isValidTimestamp(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value > 0 && value <= MAX_EPOCH_MS;
+}
+
 function nextReviews(reviews: Progress["reviews"], answered: AnsweredQuestion, now: number): Progress["reviews"] {
   const existing = reviews[answered.questionId];
   if (!answered.correct) {
@@ -89,6 +96,7 @@ function nextReviews(reviews: Progress["reviews"], answered: AnsweredQuestion, n
         dueAt: now + REVIEW_INTERVALS[0],
         misses: (existing?.misses ?? 0) + 1,
         ...(answered.choice ? { choice: answered.choice } : {}),
+        answeredAt: now,
         snapshot: answered.snapshot,
       },
     };
@@ -112,6 +120,7 @@ export function recordAnswer(progress: Progress, answered: AnsweredQuestion, now
     days: { ...progress.days, [day]: (progress.days[day] ?? 0) + 1 },
     xp: progress.xp + xpFor(progress, answered),
     solved: answered.correct ? { ...progress.solved, [answered.questionId]: true } : progress.solved,
+    ...(answered.correct ? { solvedAt: { ...progress.solvedAt, [answered.questionId]: now } } : {}),
   };
 }
 
@@ -143,18 +152,45 @@ function isRecord(value: unknown): value is Record<string, never> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+function parseReviewItem(raw: unknown): ReviewItem | null {
+  if (!isRecord(raw)) return null;
+  const item = raw as Record<string, unknown>;
+  if (!("answeredAt" in item) || isValidTimestamp(item.answeredAt)) return item as unknown as ReviewItem;
+  return withoutKey(item, "answeredAt") as unknown as ReviewItem;
+}
+
+function parseReviews(raw: unknown): Record<string, ReviewItem> {
+  if (!isRecord(raw)) return {};
+  return Object.fromEntries(
+    Object.entries(raw as Record<string, unknown>).flatMap(([id, item]) => {
+      const parsed = parseReviewItem(item);
+      return parsed ? [[id, parsed]] : [];
+    }),
+  );
+}
+
+function parseSolvedAt(raw: unknown): Record<string, number> | undefined {
+  if (!isRecord(raw)) return undefined;
+  const entries = Object.entries(raw as Record<string, unknown>).filter(
+    (entry): entry is [string, number] => isValidTimestamp(entry[1]),
+  );
+  return entries.length > 0 ? Object.fromEntries(entries) : undefined;
+}
+
 export function parseProgress(raw: unknown): Progress {
   if (!isRecord(raw) || (raw as { version?: unknown }).version !== 1) return emptyProgress;
   const candidate = raw as { [key in keyof Progress]?: unknown };
   const xp = candidate.xp;
   const goal = candidate.goal;
+  const solvedAt = parseSolvedAt(candidate.solvedAt);
   return {
     version: 1,
-    reviews: isRecord(candidate.reviews) ? candidate.reviews : {},
+    reviews: parseReviews(candidate.reviews),
     days: isRecord(candidate.days) ? candidate.days : {},
     xp: typeof xp === "number" && Number.isFinite(xp) && xp >= 0 ? xp : 0,
     goal: typeof goal === "string" && (LEVELS as readonly string[]).includes(goal) ? (goal as Level) : null,
     solved: isRecord(candidate.solved) ? candidate.solved : {},
+    ...(solvedAt ? { solvedAt } : {}),
     stamps: isRecord(candidate.stamps) ? candidate.stamps : {},
     plan: parsePlan(candidate.plan),
     planDirty: candidate.planDirty === true,

@@ -1,9 +1,10 @@
-import type { Progress, ReviewItem } from "./progress";
+import { isValidTimestamp, type Progress, type ReviewItem } from "./progress";
 
 export type LocalSyncEntry = {
   questionId: string;
   choice: number;
   correct: boolean;
+  answeredAt?: string;
 };
 
 function missedChoice({ choice, snapshot }: ReviewItem): number {
@@ -12,14 +13,30 @@ function missedChoice({ choice, snapshot }: ReviewItem): number {
   return snapshot.answer === 1 ? 2 : 1;
 }
 
+function isoTimestamp(value: unknown): string | undefined {
+  return isValidTimestamp(value) ? new Date(value).toISOString() : undefined;
+}
+
 export function buildLocalSyncEntries(progress: Progress): LocalSyncEntry[] {
   const entries: LocalSyncEntry[] = [];
   for (const item of Object.values(progress.reviews)) {
-    entries.push({ questionId: item.questionId, choice: missedChoice(item), correct: false });
+    const answeredAt = isoTimestamp(item.answeredAt);
+    entries.push({
+      questionId: item.questionId,
+      choice: missedChoice(item),
+      correct: false,
+      ...(answeredAt ? { answeredAt } : {}),
+    });
   }
   for (const questionId of Object.keys(progress.solved)) {
     if (progress.reviews[questionId]) continue;
-    entries.push({ questionId, choice: 1, correct: true });
+    const answeredAt = isoTimestamp(progress.solvedAt?.[questionId]);
+    entries.push({
+      questionId,
+      choice: 1,
+      correct: true,
+      ...(answeredAt ? { answeredAt } : {}),
+    });
   }
   return entries;
 }

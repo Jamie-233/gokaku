@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { buildLocalSyncEntries, buildSyncSignature } from "./localSync";
-import { emptyProgress, recordAnswer, type AnsweredQuestion, type Progress } from "./progress";
+import { buildLocalSyncEntries, buildSyncSignature, syncMarkerKey } from "./localSync";
+import { REVIEW_INTERVALS, emptyProgress, recordAnswer, type AnsweredQuestion, type Progress } from "./progress";
 
+const HOUR = 60 * 60 * 1000;
 const start = Date.parse("2026-12-25T03:00:00Z");
+const startIso = "2026-12-25T03:00:00.000Z";
 
 const missed = (questionId: string, answer: number, choice?: number): AnsweredQuestion => ({
   questionId,
@@ -16,9 +18,9 @@ const missed = (questionId: string, answer: number, choice?: number): AnsweredQu
 const withMiss = (answered: AnsweredQuestion): Progress => recordAnswer(emptyProgress, answered, start);
 
 describe("buildLocalSyncEntries", () => {
-  it("uploads the choice the learner made", () => {
+  it("uploads the choice and answer time the learner made", () => {
     expect(buildLocalSyncEntries(withMiss(missed("N5-VOC-0001", 1, 3)))).toEqual([
-      { questionId: "N5-VOC-0001", choice: 3, correct: false },
+      { questionId: "N5-VOC-0001", choice: 3, correct: false, answeredAt: startIso },
     ]);
   });
 
@@ -27,7 +29,7 @@ describe("buildLocalSyncEntries", () => {
     [3, 1],
   ])("keeps a wrong choice for older mistakes saved without one when the answer is %i", (answer, expected) => {
     expect(buildLocalSyncEntries(withMiss(missed("N5-VOC-0001", answer)))).toEqual([
-      { questionId: "N5-VOC-0001", choice: expected, correct: false },
+      { questionId: "N5-VOC-0001", choice: expected, correct: false, answeredAt: startIso },
     ]);
   });
 
@@ -37,21 +39,136 @@ describe("buildLocalSyncEntries", () => {
       ...progress,
       reviews: { "N5-VOC-0001": { ...progress.reviews["N5-VOC-0001"], choice: choice as number } },
     };
-    expect(buildLocalSyncEntries(damaged)).toEqual([{ questionId: "N5-VOC-0001", choice: 2, correct: false }]);
+    expect(buildLocalSyncEntries(damaged)).toEqual([
+      { questionId: "N5-VOC-0001", choice: 2, correct: false, answeredAt: startIso },
+    ]);
   });
 
-  it("uploads a question once when it is both solved and under review", () => {
-    const solved = recordAnswer(emptyProgress, { ...missed("N5-VOC-0001", 1, 1), correct: true }, start);
-    const progress = recordAnswer(solved, missed("N5-VOC-0001", 1, 2), start);
-    expect(buildLocalSyncEntries(progress)).toEqual([{ questionId: "N5-VOC-0001", choice: 2, correct: false }]);
+  it("uploads the latest correct time for solved questions", () => {
+    const first = recordAnswer(emptyProgress, { ...missed("N5-VOC-0001", 1, 1), correct: true }, start);
+    const second = recordAnswer(first, { ...missed("N5-VOC-0001", 1, 1), correct: true }, start + HOUR);
+    expect(buildLocalSyncEntries(second)).toEqual([
+      { questionId: "N5-VOC-0001", choice: 1, correct: true, answeredAt: new Date(start + HOUR).toISOString() },
+    ]);
+  });
+
+  it("omits answeredAt for old saved progress without timestamps", () => {
+    const legacy: Progress = {
+      ...emptyProgress,
+      reviews: {
+        "N5-VOC-0001": {
+          questionId: "N5-VOC-0001",
+          level: "n5",
+          section: "VOC",
+          stage: 0,
+          dueAt: start + REVIEW_INTERVALS[0],
+          misses: 1,
+          choice: 2,
+          snapshot: missed("N5-VOC-0001", 1, 2).snapshot,
+        },
+      },
+      solved: { "N5-VOC-0002": true },
+    };
+    const entries = buildLocalSyncEntries(legacy);
+    expect(entries).toEqual([
+      { questionId: "N5-VOC-0001", choice: 2, correct: false },
+      { questionId: "N5-VOC-0002", choice: 1, correct: true },
+    ]);
+    expect(entries[0]).not.toHaveProperty("answeredAt");
+    expect(entries[1]).not.toHaveProperty("answeredAt");
+  });
+
+  it("omits invalid timestamps from damaged progress without throwing", () => {
+    const base = withMiss(missed("N5-VOC-0001", 1, 2));
+    const damaged: Progress = {
+      ...base,
+      reviews: {
+        "N5-VOC-0001": { ...base.reviews["N5-VOC-0001"], answeredAt: 1e20 },
+      },
+      solved: { "N5-VOC-0002": true },
+      solvedAt: { "N5-VOC-0002": Number.NaN },
+    };
+    const entries = buildLocalSyncEntries(damaged);
+    expect(entries).toEqual([
+      { questionId: "N5-VOC-0001", choice: 2, correct: false },
+      { questionId: "N5-VOC-0002", choice: 1, correct: true },
+    ]);
+    expect(entries[0]).not.toHaveProperty("answeredAt");
+    expect(entries[1]).not.toHaveProperty("answeredAt");
+  });
+
+  it("uses the wrong answer time when answered wrongly then later correctly while still in reviews", () => {
+    const t1 = start;
+    const t2 = start + REVIEW_INTERVALS[0];
+    const wrong = recordAnswer(emptyProgress, missed("N5-VOC-0001", 1, 3), t1);
+    const recalled = recordAnswer(wrong, { ...missed("N5-VOC-0001", 1, 1), correct: true }, t2);
+    expect(buildLocalSyncEntries(recalled)).toEqual([
+      { questionId: "N5-VOC-0001", choice: 3, correct: false, answeredAt: new Date(t1).toISOString() },
+    ]);
+  });
+
+  it("uses the final correct answer time once a missed question graduates out of reviews", () => {
+    let now = start;
+    let progress = recordAnswer(emptyProgress, missed("N5-VOC-0001", 1, 3), now);
+    for (const interval of REVIEW_INTERVALS) {
+      now += interval;
+      progress = recordAnswer(progress, { ...missed("N5-VOC-0001", 1, 1), correct: true }, now);
+    }
+    expect(buildLocalSyncEntries(progress)).toEqual([
+      { questionId: "N5-VOC-0001", choice: 1, correct: true, answeredAt: new Date(now).toISOString() },
+    ]);
+  });
+
+  it("uses the latest wrong answer time when missed again", () => {
+    const t1 = start;
+    const t2 = start + 2 * HOUR;
+    const first = recordAnswer(emptyProgress, missed("N5-VOC-0001", 1, 3), t1);
+    const second = recordAnswer(first, missed("N5-VOC-0001", 1, 2), t2);
+    expect(buildLocalSyncEntries(second)).toEqual([
+      { questionId: "N5-VOC-0001", choice: 2, correct: false, answeredAt: new Date(t2).toISOString() },
+    ]);
+  });
+
+  it("uses the wrong answer time when answered correctly first and wrongly later", () => {
+    const t1 = start;
+    const t2 = start + HOUR;
+    const solved = recordAnswer(emptyProgress, { ...missed("N5-VOC-0001", 1, 1), correct: true }, t1);
+    const progress = recordAnswer(solved, missed("N5-VOC-0001", 1, 2), t2);
+    expect(buildLocalSyncEntries(progress)).toEqual([
+      { questionId: "N5-VOC-0001", choice: 2, correct: false, answeredAt: new Date(t2).toISOString() },
+    ]);
+  });
+
+  it("does not fall back to solvedAt when a review item has no answeredAt", () => {
+    const legacyReviewWithSolvedAt: Progress = {
+      ...emptyProgress,
+      reviews: {
+        "N5-VOC-0001": {
+          questionId: "N5-VOC-0001",
+          level: "n5",
+          section: "VOC",
+          stage: 0,
+          dueAt: start + REVIEW_INTERVALS[0],
+          misses: 1,
+          choice: 2,
+          snapshot: missed("N5-VOC-0001", 1, 2).snapshot,
+        },
+      },
+      solved: { "N5-VOC-0001": true },
+      solvedAt: { "N5-VOC-0001": start + HOUR },
+    };
+    const entries = buildLocalSyncEntries(legacyReviewWithSolvedAt);
+    expect(entries).toEqual([{ questionId: "N5-VOC-0001", choice: 2, correct: false }]);
+    expect(entries[0]).not.toHaveProperty("answeredAt");
   });
 });
 
 describe("buildSyncSignature", () => {
-  it("still matches the marker stored when the same mistakes were uploaded with a made-up choice", () => {
+  it("still matches the marker stored when the same mistakes were uploaded without answeredAt", () => {
     const entries = buildLocalSyncEntries(withMiss(missed("N5-VOC-0001", 1, 3)));
     expect(buildSyncSignature(entries)).toBe("N5-VOC-0001:0");
     expect(buildSyncSignature(entries)).toBe(buildSyncSignature([{ questionId: "N5-VOC-0001", correct: false }]));
+    expect(syncMarkerKey("u1")).toBe("gokaku:synced:v2:u1");
   });
 
   it("changes when a new mistake is added", () => {

@@ -72,6 +72,25 @@ describe("review queue", () => {
     expect(dueReviewsForExam(progress, "jlpt", start + 4 * HOUR).map((item) => item.questionId)).toEqual(["N3-VOC-0001"]);
     expect(dueReviewsForExam(progress, "toeic", start + 4 * HOUR).map((item) => item.questionId)).toEqual(["TOEIC-LIS-0001"]);
   });
+
+  it("records wrong answer times on review items and latest correct times in solvedAt", () => {
+    const missed = recordAnswer(emptyProgress, answer("q", false), start);
+    expect(missed.reviews.q.answeredAt).toBe(start);
+    expect(missed.solvedAt).toBeUndefined();
+
+    const earlyCorrect = recordAnswer(missed, answer("q", true), start + HOUR);
+    expect(earlyCorrect.reviews.q.answeredAt).toBe(start);
+    expect(earlyCorrect.solved).toEqual({ q: true });
+    expect(earlyCorrect.solvedAt).toEqual({ q: start + HOUR });
+
+    const recalled = recordAnswer(earlyCorrect, answer("q", true), start + REVIEW_INTERVALS[0]);
+    expect(recalled.reviews.q.answeredAt).toBe(start);
+    expect(recalled.solvedAt).toEqual({ q: start + REVIEW_INTERVALS[0] });
+
+    const remissed = recordAnswer(recalled, answer("q", false), start + REVIEW_INTERVALS[0] + HOUR);
+    expect(remissed.reviews.q.answeredAt).toBe(start + REVIEW_INTERVALS[0] + HOUR);
+    expect(remissed.solvedAt).toEqual({ q: start + REVIEW_INTERVALS[0] });
+  });
 });
 
 describe("daily progress", () => {
@@ -96,5 +115,89 @@ describe("daily progress", () => {
 describe("parseProgress", () => {
   it.each([null, "x", {}, { version: 2 }])("falls back to empty progress for %j", (raw) => {
     expect(parseProgress(raw)).toEqual(emptyProgress);
+  });
+
+  it("accepts old saved data without answeredAt or solvedAt without losing saved items", () => {
+    const legacyReview = {
+      questionId: "N5-VOC-0001",
+      level: "n5",
+      section: "VOC",
+      stage: 1,
+      dueAt: start + HOUR,
+      misses: 2,
+      choice: 3,
+      snapshot: answer("N5-VOC-0001", false).snapshot,
+    };
+    const raw = {
+      version: 1,
+      reviews: { "N5-VOC-0001": legacyReview },
+      days: { "2026-12-03": 2 },
+      xp: 20,
+      goal: "n5",
+      solved: { "N5-VOC-0002": true },
+      stamps: {},
+      plan: null,
+      planDirty: false,
+    };
+    const parsed = parseProgress(raw);
+    expect(parsed.reviews["N5-VOC-0001"]).toEqual(legacyReview);
+    expect(parsed.reviews["N5-VOC-0001"]).not.toHaveProperty("answeredAt");
+    expect(parsed.solved).toEqual({ "N5-VOC-0002": true });
+    expect(parsed.solvedAt).toBeUndefined();
+  });
+
+  it("keeps valid timestamps and drops invalid answeredAt and solvedAt values", () => {
+    const baseReview = {
+      questionId: "N5-VOC-0001",
+      level: "n5",
+      section: "VOC",
+      stage: 0,
+      dueAt: start + REVIEW_INTERVALS[0],
+      misses: 1,
+      snapshot: answer("N5-VOC-0001", false).snapshot,
+    };
+    const raw = {
+      version: 1,
+      reviews: {
+        valid: { ...baseReview, questionId: "valid", answeredAt: start },
+        stringDate: { ...baseReview, questionId: "stringDate", answeredAt: "2026-12-03T03:00:00Z" },
+        zero: { ...baseReview, questionId: "zero", answeredAt: 0 },
+        negative: { ...baseReview, questionId: "negative", answeredAt: -100 },
+        float: { ...baseReview, questionId: "float", answeredAt: 1.5 },
+        nan: { ...baseReview, questionId: "nan", answeredAt: Number.NaN },
+        inf: { ...baseReview, questionId: "inf", answeredAt: Number.POSITIVE_INFINITY },
+        huge: { ...baseReview, questionId: "huge", answeredAt: 1e20 },
+        nil: { ...baseReview, questionId: "nil", answeredAt: null },
+      },
+      days: {},
+      xp: 0,
+      goal: null,
+      solved: { a: true, b: true },
+      solvedAt: {
+        a: start,
+        str: "2026-12-03T03:00:00Z",
+        zero: 0,
+        negative: -1,
+        float: 12.5,
+        nan: Number.NaN,
+        inf: Number.POSITIVE_INFINITY,
+        huge: 1e20,
+        nil: null,
+      },
+      stamps: {},
+      plan: null,
+      planDirty: false,
+    };
+    const parsed = parseProgress(raw);
+    expect(parsed.reviews.valid.answeredAt).toBe(start);
+    for (const key of ["stringDate", "zero", "negative", "float", "nan", "inf", "huge", "nil"]) {
+      expect(parsed.reviews[key]).toEqual({ ...baseReview, questionId: key });
+      expect(parsed.reviews[key]).not.toHaveProperty("answeredAt");
+    }
+    expect(parsed.solved).toEqual({ a: true, b: true });
+    expect(parsed.solvedAt).toEqual({ a: start });
+
+    expect(parseProgress({ version: 1, reviews: {}, days: {}, solvedAt: "bad" }).solvedAt).toBeUndefined();
+    expect(parseProgress({ version: 1, reviews: {}, days: {}, solvedAt: { a: "bad" } }).solvedAt).toBeUndefined();
   });
 });

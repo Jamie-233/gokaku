@@ -5,7 +5,7 @@ import { parseAttemptSource } from "@/domain/attemptSource";
 import { parseContentId } from "@/domain/exams";
 import { routing } from "@/i18n/routing";
 import { getSignedInUser } from "./access";
-import { mergeLocalAttempts, type LocalAttemptInput } from "./attempts";
+import { mergeLocalAttempts, parseAnsweredAt, type LocalAttemptInput } from "./attempts";
 import { gradeAnswer, loadQuestionScene, type GradedAnswer } from "./practiceContent";
 
 export async function checkAnswer(
@@ -28,6 +28,7 @@ export async function revealScene(questionId: unknown): Promise<string | null> {
 export async function syncLocalProgress(rawEntries: unknown): Promise<{ synced: number; ok: boolean }> {
   const user = await getSignedInUser();
   if (!user || !Array.isArray(rawEntries)) return { synced: 0, ok: false };
+  const nowMs = Date.now();
   const entries: LocalAttemptInput[] = [];
   for (const item of rawEntries) {
     if (typeof item !== "object" || item === null) continue;
@@ -39,7 +40,7 @@ export async function syncLocalProgress(rawEntries: unknown): Promise<{ synced: 
       questionId: candidate.questionId,
       choice: candidate.choice,
       correct: candidate.correct,
-      answeredAt: typeof candidate.answeredAt === "string" ? candidate.answeredAt : undefined,
+      answeredAt: parseAnsweredAt(candidate.answeredAt, nowMs),
       source: parseAttemptSource(candidate.source) ?? "practice",
     });
   }
