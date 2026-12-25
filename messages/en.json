@@ -1809,6 +1809,16 @@
     "scoringMarksA": "Overall pass marks: {marks}. The sectional pass mark is 19 for each 60-point section and 38 for the 120-point section of N4 and N5.",
     "scoringScaledQ": "Is the JLPT score the number of correct answers?",
     "scoringScaledA": "No. Official JLPT scores are scaled scores, not a count of correct answers. Mock exam scores on gokaku.me are estimates based on the share of correct answers in each section.",
+    "scoringExpiryQ": "Does a JLPT certificate expire?",
+    "scoringExpiryA": "No, the JLPT Certificate of Japanese-Language Proficiency has no expiration date. However, individual schools or employers may require a score from a recent test year, so check their rules before submitting.",
+    "jlptLevelsQ": "How many levels does the JLPT have?",
+    "jlptLevelsA": "The JLPT has five levels, from N1 to N5. N1 is the most difficult level and N5 is the easiest.",
+    "jlptDurationQ": "How long is the JLPT exam for each level?",
+    "jlptDurationA": "Under the 2026 test format, total answer time is {n1Total} minutes for N1, {n2Total} for N2, {n3Total} for N3, {n4Total} for N4, and {n5Total} for N5. N1 ({n1Parts} min) and N2 ({n2Parts} min) have two timed sections, while N3 ({n3Parts} min), N4 ({n4Parts} min), and N5 ({n5Parts} min) have three.",
+    "scheduleFrequencyQ": "How many times a year is the JLPT held?",
+    "scheduleFrequencyA": "The JLPT is held twice a year in Japan, in July and December. The two most recent dates were {dates} (JST). Dates for 2027 are added once JEES announces them.",
+    "scheduleMultiLevelQ": "Can I take two JLPT levels in the same test session?",
+    "scheduleMultiLevelA": "No. You can apply for only one JLPT level per test session, even though the levels are held at different times: in Japan in December 2026, N1 and N2 started at 9:10 and N3, N4, and N5 at 15:10 (JST).",
     "vocabScopeQ": "Is there an official JLPT {level} vocabulary list?",
     "vocabScopeA": "No. JEES does not publish an official JLPT {level} word list. This deck organizes {level} vocabulary by high, medium, and low frequency with readings, parts of speech, usage notes, example sentences, and audio.",
     "vocabStudyQ": "How can I study JLPT {level} vocabulary on gokaku.me?",
@@ -1895,7 +1905,17 @@
         "q3": "If I get 25% right by guessing, do I get 25% of the points?",
         "a3": "No. IIBC, which runs the test in Japan, gives this example: about 50 correct answers out of {questions} by guessing does not give 250 points but a much lower score, about 17% of the maximum.",
         "q4": "Do TOEIC scores expire?",
-        "a4": "IIBC says that scores do not expire and that it can reissue a certificate for up to two years after the test date. A school or an employer may have its own rule, so check with them first."
+        "a4": "IIBC says that scores do not expire and that it can reissue a certificate for up to two years after the test date. A school or an employer may have its own rule, so check with them first.",
+        "q5": "When do TOEIC L&R scores come out for public tests in Japan?",
+        "a5": "Under the 2026 IIBC rules, scores appear online 17 days after the test date, or later around public holidays. The digital Official Score Certificate follows about 19 days after the test. A paper certificate is mailed within 30 days, but only if you asked for one when you registered.",
+        "q6": "How do TOEIC L&R scores map to CEFR levels?",
+        "a6": "ETS sets a minimum for each section, not for the total. Listening: A1 60, A2 110, B1 275, B2 400, C1 490. Reading: A1 60, A2 115, B1 275, B2 385, C1 455. A total of 785 is therefore B2 only when Listening is at least 400 and Reading at least 385. TOEIC L&R does not measure C2."
+      },
+      "overviewFaq": {
+        "q1": "What English level do I need before taking TOEIC Listening & Reading?",
+        "a1": "No specific English level is required before taking the TOEIC Listening & Reading Test. ETS designs the test to measure workplace English from beginner to advanced, covering CEFR levels A1 to C1.",
+        "q2": "Can I reschedule or get a refund after registering for a TOEIC public test in Japan?",
+        "a2": "No, under 2026 IIBC rules, you cannot change the test date, switch test takers, or get a refund after completing registration for a public test in Japan. Double-check the date and test area before completing payment."
       }
     },
     "itpassport": {
@@ -1911,13 +1931,23 @@
       "formatNote": "IPA, which runs the exam, published the new rules on December 22, 2026 and plans to start them in April 2027.",
       "faq": {
         "q1": "What changes in April 2027?",
-        "a1": "The three fields become Business, Technology, and Security & Ethics. The test still has {questions} questions in {minutes} minutes, and the pass marks stay the same: {total} in total and {field} in each field.",
+        "a1": "Through March 2027 the three fields are Strategy, Management, and Technology; from April 2027 they become Business, Technology, and Security & Ethics (announced by IPA on December 22, 2026). The test still has {questions} questions in {minutes} minutes, and the pass marks stay the same: {total} in total and {field} in each field.",
         "q2": "How many questions do I need to get right?",
         "a2": "There is no fixed number, because scores are worked out with IRT. Getting 60% of the questions right is not the same as scoring {total}.",
         "q3": "Can a strong field make up for a weak one?",
         "a3": "Only for the total. A field below {field} means you do not pass, even when the total is {total} or more.",
         "q4": "Can I practice for the IT Passport exam on gokaku.me?",
-        "a4": "Not yet. We are still preparing the question bank. Open now: {openExams}."
+        "a4": "Not yet. We are still preparing the question bank. Open now: {openExams}.",
+        "q5": "When is the IT Passport exam held, and can I reschedule?",
+        "a5": "It is a computer-based test held throughout the year at test centers across Japan. IPA is moving to a new booking site, so there are no tests from December 28, 2026; it plans to take applications again from January 12, 2027 and to hold tests again from January 19, 2027. Under the 2026 rules you can change the date, time, or venue up to three days before the test, but you cannot cancel for a refund.",
+        "q6": "How much does the IT Passport exam cost?",
+        "a6": "The exam fee is 7,500 yen (tax included, as of 2026). Payment is accepted by credit card, convenience store payment, or voucher, and fees are non-refundable once paid.",
+        "q7": "When do you get your IT Passport exam score?",
+        "a7": "Your total and field scores appear on the screen as soon as you finish. You can download the score report for one year after the test. The old IT Passport site closes on January 28, 2027 at 19:00 JST, so download any report stored there before then.",
+        "q8": "Who can take the IT Passport exam, and can I retake it?",
+        "a8": "Anyone can take it. There are no limits on age, nationality, or IT experience, and you can take it as many times as you like. You can book the next test from the day after your last one.",
+        "q9": "Does the IT Passport certification expire?",
+        "a9": "No, once you pass, the IT Passport certification has no expiration date. Only the online score report download window ends one year after your exam date."
       }
     },
     "eiken": {
@@ -1939,7 +1969,15 @@
         "q3": "What if I pass the first stage but fail the second?",
         "a3": "When you apply again, you can ask to skip the first stage. You can do this up to the same session of the next fiscal year. The same applies if you miss the second stage.",
         "q4": "Can I practice for Eiken on gokaku.me?",
-        "a4": "Not yet. We are still preparing the question bank. Open now: {openExams}."
+        "a4": "Not yet. We are still preparing the question bank. Open now: {openExams}.",
+        "q5": "What is Eiken Grade Pre-2 Plus?",
+        "a5": "Grade Pre-2 Plus sits between Grade Pre-2 and Grade 2 at an upper high-school target level. Its first stage lasts 85 minutes for Reading and Writing plus about 25 minutes for Listening (pass mark 1402/1875), followed by a second-stage speaking interview of about 7 minutes (pass mark 427/625).",
+        "q6": "How is Eiken S-CBT different from traditional Eiken?",
+        "a6": "Eiken S-CBT is a computer-based test that covers all four skills in one day and awards the exact same grade, qualification, and CSE score as traditional Eiken. It is offered for Grades 3, Pre-2, Pre-2 Plus, 2, and Pre-1 on most weekends, and you can take the same grade up to three times per test period.",
+        "q7": "What does the Eiken Band (+1, -1) on a score report mean?",
+        "a7": "The Eiken Band shows how far your CSE score is above or below each stage's fixed pass mark in 25-point steps. Positive bands starting at +1 show your margin above passing, while negative bands show how far short of passing you scored.",
+        "q8": "How do Eiken CSE scores map to CEFR levels?",
+        "a8": "The official four-skill CSE totals are 1400 for A1, 1700 for A2, 1950 for B1, 2300 for B2, and 2600 for C1. Score reports for Grade 3 and above show a CEFR level only when you have taken all four skills and reached the minimum set for your grade."
       }
     },
     "labels": {

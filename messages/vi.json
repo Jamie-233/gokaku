@@ -1809,6 +1809,16 @@
     "scoringMarksA": "Điểm đỗ tổng: {marks}. Điểm sàn là 19 cho mỗi phần 60 điểm và 38 cho phần 120 điểm của N4, N5.",
     "scoringScaledQ": "Điểm JLPT có phải là số câu đúng không?",
     "scoringScaledA": "Không. Điểm JLPT chính thức là điểm quy đổi theo thang chuẩn hóa, không phải số câu đúng. Điểm bài thi thử trên gokaku.me là ước tính theo tỷ lệ đúng của từng phần.",
+    "scoringExpiryQ": "Chứng chỉ JLPT có thời hạn không?",
+    "scoringExpiryA": "Không, chứng chỉ JLPT không có thời hạn sử dụng. Tuy nhiên, một số trường học hoặc công ty có thể yêu cầu chứng chỉ thi trong những năm gần đây, nên hãy kiểm tra trước khi nộp.",
+    "jlptLevelsQ": "Kỳ thi JLPT có bao nhiêu cấp độ?",
+    "jlptLevelsA": "JLPT có năm cấp độ từ N1 đến N5. Trong đó N1 là cấp độ khó nhất và N5 là cấp độ cơ bản nhất.",
+    "jlptDurationQ": "Thời gian làm bài thi JLPT của từng cấp độ là bao lâu?",
+    "jlptDurationA": "Theo lịch thi năm 2026, tổng thời gian làm bài là N1 {n1Total} phút, N2 {n2Total} phút, N3 {n3Total} phút, N4 {n4Total} phút và N5 {n5Total} phút. N1 ({n1Parts} phút) và N2 ({n2Parts} phút) chia thành 2 ca làm bài, còn N3 ({n3Parts} phút), N4 ({n4Parts} phút) và N5 ({n5Parts} phút) chia thành 3 ca.",
+    "scheduleFrequencyQ": "JLPT tổ chức mấy lần mỗi năm?",
+    "scheduleFrequencyA": "Tại Nhật Bản, JLPT được tổ chức hai lần mỗi năm, vào tháng 7 và tháng 12. Hai đợt gần nhất là {dates} (JST). Lịch thi năm 2027 sẽ được cập nhật sau khi JEES công bố.",
+    "scheduleMultiLevelQ": "Có thể đăng ký hai cấp độ JLPT trong cùng một đợt thi không?",
+    "scheduleMultiLevelA": "Không. Mỗi đợt thi bạn chỉ được đăng ký một cấp độ, dù giờ thi các cấp không trùng nhau: tại Nhật vào tháng 12/2026, N1 và N2 bắt đầu lúc 9:10, còn N3, N4, N5 bắt đầu lúc 15:10 (JST).",
     "vocabScopeQ": "JLPT {level} có danh sách từ vựng chính thức không?",
     "vocabScopeA": "Không. Ban tổ chức JLPT không công bố danh sách từ vựng chính thức cho {level}. Bộ từ vựng này phân loại từ {level} theo tần suất cao, trung bình và thấp kèm cách đọc, từ loại, ngữ cảnh, ví dụ và âm thanh.",
     "vocabStudyQ": "Học từ vựng JLPT {level} trên gokaku.me như thế nào?",
@@ -1895,7 +1905,17 @@
         "q3": "Đoán mò đúng 25% thì có được 25% số điểm không?",
         "a3": "Không. IIBC, đơn vị tổ chức thi tại Nhật, đưa ra ví dụ: đoán đúng khoảng 50 trong {questions} câu không được 250 điểm mà thấp hơn nhiều, khoảng 17% điểm tối đa.",
         "q4": "Điểm TOEIC có hết hạn không?",
-        "a4": "IIBC cho biết điểm không hết hạn và có thể cấp lại chứng nhận trong vòng 2 năm kể từ ngày thi. Trường học hoặc công ty có thể có quy định riêng, nên hãy hỏi họ trước."
+        "a4": "IIBC cho biết điểm không hết hạn và có thể cấp lại chứng nhận trong vòng 2 năm kể từ ngày thi. Trường học hoặc công ty có thể có quy định riêng, nên hãy hỏi họ trước.",
+        "q5": "Thi TOEIC công khai tại Nhật sau bao lâu thì có điểm?",
+        "a5": "Theo quy định năm 2026 của IIBC, bạn xem được điểm trên mạng sau ngày thi 17 ngày, có thể muộn hơn nếu trúng ngày lễ. Chứng nhận điểm chính thức bản điện tử có sau khoảng 19 ngày. Bản giấy được gửi trong vòng 30 ngày, nhưng chỉ khi bạn chọn nhận lúc đăng ký.",
+        "q6": "Điểm TOEIC L&R tương ứng với các mức CEFR nào?",
+        "a6": "ETS đặt mức tối thiểu riêng cho từng phần, không tính theo tổng điểm. Nghe: A1 60, A2 110, B1 275, B2 400, C1 490. Đọc: A1 60, A2 115, B1 275, B2 385, C1 455. Vì vậy tổng 785 chỉ là B2 khi Nghe từ 400 và Đọc từ 385 trở lên. TOEIC L&R không đo bậc C2."
+      },
+      "overviewFaq": {
+        "q1": "Cần trình độ tiếng Anh đầu vào nào để thi TOEIC Listening & Reading?",
+        "a1": "Không cần trình độ tiếng Anh tối thiểu nào trước khi dự thi. ETS thiết kế bài thi để đánh giá tiếng Anh nơi làm việc từ sơ cấp đến cao cấp, tương ứng CEFR A1 đến C1.",
+        "q2": "Sau khi đăng ký thi TOEIC công khai tại Nhật, có đổi lịch hoặc hoàn phí được không?",
+        "a2": "Không, theo quy định năm 2026 của IIBC, sau khi hoàn tất đăng ký bạn không thể đổi ngày thi, đổi thí sinh hoặc hoàn lệ phí. Hãy kiểm tra kỹ ngày thi và khu vực thi trước khi thanh toán."
       }
     },
     "itpassport": {
@@ -1911,13 +1931,23 @@
       "formatNote": "IPA, đơn vị tổ chức kỳ thi, công bố quy định mới ngày 22/12/2026 và dự kiến áp dụng từ tháng 4/2027.",
       "faq": {
         "q1": "Từ tháng 4/2027 có gì thay đổi?",
-        "a1": "Ba lĩnh vực đổi thành Kinh doanh, Công nghệ, và Bảo mật & Đạo đức. Bài thi vẫn có {questions} câu trong {minutes} phút, và mức đỗ giữ nguyên: tổng {total}, mỗi lĩnh vực {field}.",
+        "a1": "Đến hết tháng 3/2027 kỳ thi vẫn dùng ba lĩnh vực Chiến lược, Quản lý, Công nghệ; từ tháng 4/2027 sẽ đổi thành Kinh doanh, Công nghệ, và Bảo mật & Đạo đức (IPA công bố ngày 22/12/2026). Bài thi vẫn có {questions} câu trong {minutes} phút, và mức đỗ giữ nguyên: tổng {total}, mỗi lĩnh vực {field}.",
         "q2": "Cần đúng bao nhiêu câu để đỗ?",
         "a2": "Không có con số cố định vì điểm được tính theo IRT. Đúng 60% số câu không có nghĩa là được {total} điểm.",
         "q3": "Lĩnh vực mạnh có bù được lĩnh vực yếu không?",
         "a3": "Chỉ giúp tăng tổng điểm. Có lĩnh vực dưới {field} là không đỗ, kể cả khi tổng điểm từ {total} trở lên.",
         "q4": "Có thể luyện thi IT Passport trên gokaku.me không?",
-        "a4": "Chưa. Chúng tôi vẫn đang chuẩn bị ngân hàng câu hỏi. Hiện đã mở: {openExams}."
+        "a4": "Chưa. Chúng tôi vẫn đang chuẩn bị ngân hàng câu hỏi. Hiện đã mở: {openExams}.",
+        "q5": "Kỳ thi IT Passport tổ chức khi nào và có đổi lịch thi được không?",
+        "a5": "Đây là bài thi trên máy tính, tổ chức quanh năm tại các điểm thi trên khắp Nhật Bản. IPA đang chuyển sang trang đăng ký mới nên tạm dừng thi từ 28/12/2026; dự kiến nhận đăng ký lại từ 12/1/2027 và thi lại từ 19/1/2027. Theo quy định năm 2026, bạn có thể đổi ngày, giờ hoặc địa điểm muộn nhất 3 ngày trước ngày thi, nhưng không thể hủy để lấy lại lệ phí.",
+        "q6": "Lệ phí thi IT Passport là bao nhiêu?",
+        "a6": "Lệ phí thi là 7.500 yên đã bao gồm thuế (áp dụng năm 2026). Bạn có thể thanh toán bằng thẻ tín dụng, tại cửa hàng tiện lợi hoặc bằng phiếu dự thi, và lệ phí không được hoàn lại sau khi nộp.",
+        "q7": "Thi IT Passport sau bao lâu thì biết điểm?",
+        "a7": "Tổng điểm và điểm từng lĩnh vực hiện ngay trên màn hình khi bạn làm bài xong. Bạn có thể tải báo cáo điểm trong vòng 1 năm sau khi thi. Trang IT Passport cũ sẽ đóng lúc 19:00 (JST) ngày 28/1/2027, vì vậy hãy tải các báo cáo lưu ở đó trước thời điểm này.",
+        "q8": "Người mới bắt đầu có thi IT Passport được không và có giới hạn số lần thi lại không?",
+        "a8": "Được. Kỳ thi không giới hạn tuổi, quốc tịch hay kinh nghiệm IT, và bạn có thể thi bao nhiêu lần tùy ý. Bạn đặt được lần thi tiếp theo từ ngày hôm sau của lần thi trước.",
+        "q9": "Chứng chỉ IT Passport có hết hạn không?",
+        "a9": "Không, sau khi đỗ thì chứng chỉ IT Passport không có thời hạn hết hiệu lực. Chỉ có thời hạn tải báo cáo điểm trực tuyến là 1 năm kể từ ngày thi."
       }
     },
     "eiken": {
@@ -1939,7 +1969,15 @@
         "q3": "Đỗ vòng 1 nhưng trượt vòng 2 thì sao?",
         "a3": "Khi đăng ký lại, bạn có thể xin miễn vòng 1 và thi thẳng vòng 2. Quyền này dùng được đến đợt thi cùng kỳ của năm tài chính sau. Người vắng mặt ở vòng 2 cũng được áp dụng.",
         "q4": "Có thể luyện thi Eiken trên gokaku.me không?",
-        "a4": "Chưa. Chúng tôi vẫn đang chuẩn bị ngân hàng câu hỏi. Hiện đã mở: {openExams}."
+        "a4": "Chưa. Chúng tôi vẫn đang chuẩn bị ngân hàng câu hỏi. Hiện đã mở: {openExams}.",
+        "q5": "Cấp độ Eiken Pre-2 Plus (準2級プラス) là gì?",
+        "a5": "Pre-2 Plus nằm giữa Pre-2 và Cấp 2, tương ứng mục tiêu trình độ THPT nâng cao. Vòng 1 gồm Đọc và Viết 85 phút cùng Nghe khoảng 25 phút (điểm đỗ 1402/1875), tiếp theo là vòng 2 phỏng vấn Nói khoảng 7 phút (điểm đỗ 427/625).",
+        "q6": "Eiken S-CBT khác gì với kỳ thi Eiken truyền thống?",
+        "a6": "Eiken S-CBT là hình thức thi trên máy tính hoàn thành cả 4 kỹ năng trong một ngày, với bằng cấp, chứng nhận và điểm CSE hoàn toàn tương đương Eiken truyền thống. Kỳ thi áp dụng cho các cấp 3, Pre-2, Pre-2 Plus, 2 và Pre-1 vào hầu hết các cuối tuần, cho phép thi cùng một cấp tối đa 3 lần mỗi đợt.",
+        "q7": "Chỉ số Eiken Band (+1, -1) trên phiếu điểm có ý nghĩa gì?",
+        "a7": "Eiken Band cho biết điểm CSE của bạn cao hơn hay thấp hơn mức điểm đỗ cố định bao nhiêu theo từng nấc 25 điểm. Mức dương bắt đầu từ +1 thể hiện khoảng vượt chuẩn, còn số âm cho thấy bạn còn thiếu bao xa để đạt mức đỗ.",
+        "q8": "Điểm Eiken CSE tương ứng với các mức CEFR nào?",
+        "a8": "Theo tổng điểm CSE của 4 kỹ năng, mức tối thiểu chính thức là 1400 cho A1, 1700 cho A2, 1950 cho B1, 2300 cho B2 và 2600 cho C1. Phiếu điểm từ Cấp 3 trở lên ghi bậc CEFR, nhưng chỉ khi bạn đã thi đủ 4 kỹ năng và đạt mức tối thiểu của cấp mình thi."
       }
     },
     "labels": {
