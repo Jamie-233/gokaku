@@ -43,6 +43,7 @@ beforeEach(async () => {
   holder.admin = true;
   vi.stubEnv("YOUTUBE_CLIENT_ID", client.clientId);
   vi.stubEnv("YOUTUBE_CLIENT_SECRET", client.clientSecret);
+  vi.stubEnv("META_APP_ID", "");
   vi.stubEnv("CRON_SECRET", "cron");
   google = {
     token: () => Response.json({ access_token: "access", refresh_token: "refresh-token", scope: YOUTUBE_SCOPES.join(" ") }),
@@ -227,7 +228,7 @@ describe("POST /api/cron/social-publish", () => {
   it("succeeds quietly before an account is connected or the app is set up", async () => {
     expect((await run()).status).toBe(200);
     vi.stubEnv("YOUTUBE_CLIENT_ID", "");
-    expect(await (await run()).json()).toEqual({ ok: true, youtube: { status: "not_configured" } });
+    expect(await (await run()).json()).toEqual({ ok: true, youtube: { status: "not_configured" }, instagram: { status: "not_configured" } });
   });
 
   it("fails the job when a connected account could not publish", async () => {

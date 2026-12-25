@@ -787,6 +787,47 @@
           "disconnected": "接続を解除しました。自動投稿は行いません。",
           "token_failed": "Google がアプリの認証情報を受け付けませんでした。Vercel の 2 つの変数をご確認ください。"
         }
+      },
+      "instagram": {
+        "title": "Instagram 自動投稿",
+        "intro": "一度接続すると、毎朝 6 時過ぎ（JST）にその日の英語版動画をリールとして公開で投稿します。1 日 1 本までです。",
+        "unavailable": "データを読み込めません。しばらくしてからお試しください。",
+        "notConfigured": "未設定です。docs/SOCIAL_DAILY.md の手順で Meta アプリを作成し、Vercel の Production に次の 3 つの変数を追加して、再デプロイしてください。",
+        "connect": "Instagram を接続",
+        "reconnect": "再接続",
+        "channel": "接続中のアカウント：",
+        "reconnectNeeded": "認証が無効になり、自動投稿は停止しています。再接続してください。",
+        "publishNow": "今日の英語版を今すぐ公開",
+        "working": "処理中です。最長で約 5 分かかります…",
+        "disconnect": "接続を解除",
+        "open": "見る",
+        "post": {
+          "posting": "結果未確認。アカウントをご確認ください",
+          "published": "公開済み",
+          "failed": "投稿できませんでした"
+        },
+        "outcome": {
+          "connected": "接続しました。",
+          "denied": "認証がキャンセルされ、接続していません。",
+          "expired": "認証ページの有効期限が切れました。もう一度接続してください。",
+          "missing_scope": "Meta アプリのログイン設定に権限が足りません。設定手順に沿って追加し、再接続してください。",
+          "no_account": "Instagram のプロアカウントが選択されていません。ビジネスまたはクリエイターであることを確認し、再接続して選択してください。",
+          "many_accounts": "複数の Instagram アカウントが選択されています。再接続し、投稿先の 1 つだけを選択してください。",
+          "failed": "接続できませんでした。Vercel の 3 つの変数と Meta アプリのコールバック URL を確認し、もう一度お試しください。"
+        },
+        "result": {
+          "published": "公開しました。",
+          "already_published": "今日の動画は公開済みです。重複投稿はしていません。",
+          "not_connected": "アカウントが接続されていません。",
+          "needs_reconnect": "認証が無効です。再接続してください。",
+          "no_video": "今日の動画はまだ作成されていません。",
+          "unconfirmed": "Instagram から確認が取れませんでした。アカウントをご確認ください。重複を防ぐため、今日はこれ以上投稿しません。",
+          "failed": "投稿できませんでした。理由は下の一覧にあります。",
+          "not_configured": "未設定です。",
+          "unavailable": "今は処理できません。しばらくしてからお試しください。",
+          "disconnected": "接続を解除しました。自動投稿は行いません。",
+          "token_failed": "Meta に認証を確認できませんでした。しばらくしてからお試しください。続く場合は Vercel の変数をご確認ください。"
+        }
       }
     },
     "schedule": {

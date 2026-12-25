@@ -7,7 +7,7 @@ const SHOWN_POSTS = 5;
 
 const UNIQUE_VIOLATION = "23505";
 
-export type SocialPlatform = Extract<MunchPlatform, "youtube">;
+export type SocialPlatform = Extract<MunchPlatform, "youtube" | "instagram">;
 
 export type ServiceClient = NonNullable<ReturnType<typeof createServiceClient>>;
 
