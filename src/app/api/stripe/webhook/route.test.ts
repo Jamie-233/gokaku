@@ -289,6 +289,51 @@ describe("POST /api/stripe/webhook", () => {
     expect(state.afterTasks).toHaveLength(0);
   });
 
+  it("keeps access when the event record fails after the entitlement was written", async () => {
+    await db.exec("revoke insert on public.stripe_events from service_role");
+    expect((await deliver(oneTimeCheckout)).status).toBe(500);
+    const granted = await entitlements();
+    expect(granted).toEqual([expect.objectContaining({ expires_at: "2028-01-25T00:00:00.000Z", stripe_checkout_session_id: "cs_one_time" })]);
+
+    await restorePrivileges();
+    expect((await deliver(oneTimeCheckout)).status).toBe(200);
+    expect(await entitlements()).toEqual(granted);
+  });
+
+  it("does not restore access that was ended when an event for the same checkout arrives later", async () => {
+    await deliver(oneTimeCheckout);
+    await db.query("update public.entitlements set expires_at = $1", [endedAtIso]);
+    await db.exec("truncate public.stripe_events");
+    for (const event of [oneTimeCheckout, delayedCheckoutPaid]) {
+      expect(await (await deliver(event)).json()).toEqual({ received: true, outcome: "processed" });
+    }
+    expect(await entitlements()).toEqual([expect.objectContaining({ expires_at: endedAtIso })]);
+  });
+
+  it("keeps the end of a delayed payment when its event is processed again later", async () => {
+    await deliver(delayedCheckoutPaid);
+    const granted = await entitlements();
+    await deliver({ ...delayedCheckoutPaid, id: "evt_delayed_paid_again", created: paidAt + 86_400 });
+    expect(await entitlements()).toEqual(granted);
+  });
+
+  it("grants both of two checkouts paid at the same moment", async () => {
+    const second = { ...oneTimeCheckout, id: "evt_second", data: { object: { ...oneTimeCheckout.data.object, id: "cs_second" } } };
+    const responses = await Promise.all([deliver(oneTimeCheckout), deliver(second), deliver(oneTimeCheckout)]);
+    expect(responses.map((response) => response.status)).toEqual([200, 200, 200]);
+    expect((await entitlements()).map((row) => row.stripe_checkout_session_id).sort()).toEqual(["cs_one_time", "cs_second"]);
+  });
+
+  it("still moves the end of a subscription when its checkout is processed again", async () => {
+    await deliver(subscriptionCheckout);
+    const renewedEnd = periodEnd + 28 * 86_400;
+    fetchMock.mockImplementation(async () => Response.json({ status: "active", items: { data: [{ current_period_end: renewedEnd }] } }));
+    await deliver({ ...subscriptionCheckout, id: "evt_sub_checkout_again" });
+    expect(await entitlements()).toEqual([
+      expect.objectContaining({ expires_at: new Date(renewedEnd * 1000).toISOString(), stripe_checkout_session_id: "cs_sub" }),
+    ]);
+  });
+
   it.each([
     { shape: "invoice.subscription", event: legacyInvoicePaid },
     { shape: "invoice.parent.subscription_details.subscription", event: parentInvoicePaid },
