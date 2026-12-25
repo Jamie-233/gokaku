@@ -17,7 +17,7 @@ export type YoutubePublishPorts = {
 export type YoutubePublishResult =
   | { status: "not_connected" | "already_published" }
   | { status: "published"; videoId: string }
-  | { status: "needs_reconnect" | "no_video" | "unconfirmed" }
+  | { status: "needs_reconnect" | "token_failed" | "no_video" | "unconfirmed" }
   | { status: "failed"; reason: string };
 
 export function isHealthy(result: YoutubePublishResult): boolean {
@@ -27,12 +27,15 @@ export function isHealthy(result: YoutubePublishResult): boolean {
 export async function publishYoutube(ports: YoutubePublishPorts): Promise<YoutubePublishResult> {
   const account = await ports.loadToken();
   if (account.kind === "none") return { status: "not_connected" };
-  if (account.kind === "reconnect") return { status: "needs_reconnect" };
+  if (account.kind === "reconnect") {
+    await ports.markReconnect();
+    return { status: "needs_reconnect" };
+  }
   const day = await ports.loadVideo();
   if (!day) return { status: "no_video" };
   const access = await ports.refreshAccess(account.refreshToken);
   if (!access.ok) {
-    if (!access.revoked) return { status: "failed", reason: "token" };
+    if (!access.revoked) return { status: "token_failed" };
     await ports.markReconnect();
     return { status: "needs_reconnect" };
   }
@@ -42,10 +45,17 @@ export async function publishYoutube(ports: YoutubePublishPorts): Promise<Youtub
   if (claim === "published") return { status: "already_published" };
   if (claim !== "claimed") return { status: "unconfirmed" };
   const uploaded = await ports.upload(access.accessToken, bytes, day.video);
-  if (uploaded.ok) {
-    await ports.finish({ status: "published", externalId: uploaded.videoId });
-    return { status: "published", videoId: uploaded.videoId };
-  }
-  await ports.finish({ status: uploaded.confirmed ? "failed" : "posting", reason: uploaded.reason });
+  const recorded = await ports
+    .finish(
+      uploaded.ok
+        ? { status: "published", externalId: uploaded.videoId }
+        : { status: uploaded.confirmed ? "failed" : "posting", reason: uploaded.reason },
+    )
+    .then(
+      () => true,
+      () => false,
+    );
+  if (!recorded) return { status: "unconfirmed" };
+  if (uploaded.ok) return { status: "published", videoId: uploaded.videoId };
   return uploaded.confirmed ? { status: "failed", reason: uploaded.reason } : { status: "unconfirmed" };
 }

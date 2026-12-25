@@ -14,7 +14,7 @@ export async function publishYoutubeNow(): Promise<YoutubeActionStatus> {
   if (!(await isAdmin())) return "unavailable";
   const result = await publishYoutubeDay(todayInTokyo()).catch(() => null);
   revalidatePath(SOCIAL_PAGE);
-  return result?.status ?? "failed";
+  return result?.status ?? "unavailable";
 }
 
 export async function disconnectYoutube(): Promise<YoutubeActionStatus> {

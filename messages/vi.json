@@ -772,7 +772,7 @@
           "expired": "Trang cấp quyền đã hết hạn. Vui lòng kết nối lại.",
           "missing_scope": "Còn quyền chưa được chọn. Hãy kết nối lại và chọn cả hai.",
           "no_channel": "Tài khoản này không có kênh YouTube. Vui lòng dùng tài khoản khác.",
-          "failed": "Kết nối không thành công. Vui lòng thử lại."
+          "failed": "Kết nối không thành công. Nếu vừa thiết lập, hãy kiểm tra YouTube Data API v3 đã được bật rồi thử lại."
         },
         "result": {
           "published": "Đã đăng công khai.",
@@ -784,7 +784,8 @@
           "failed": "Chưa đăng được. Lý do ở danh sách bên dưới.",
           "not_configured": "Chưa thiết lập ứng dụng Google.",
           "unavailable": "Hiện không thực hiện được. Vui lòng thử lại sau.",
-          "disconnected": "Đã ngắt kết nối. Sẽ không tự động đăng nữa."
+          "disconnected": "Đã ngắt kết nối. Sẽ không tự động đăng nữa.",
+          "token_failed": "Google không chấp nhận thông tin ứng dụng. Vui lòng kiểm tra hai biến trên Vercel."
         }
       }
     },

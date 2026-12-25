@@ -93,18 +93,20 @@ export async function revokeYoutubeToken(token: string, request: Request = fetch
   await postForm(request, REVOKE_URL, { token });
 }
 
-export async function readYoutubeChannel(accessToken: string, request: Request = fetch): Promise<YoutubeChannel | null> {
-  const response = await request(CHANNELS_URL, { headers: { Authorization: `Bearer ${accessToken}` }, cache: "no-store" });
-  if (!response.ok) return null;
-  const { items } = (await readJson(response)) as { items?: { id?: unknown; snippet?: { title?: unknown } }[] };
-  const id = text(items?.[0]?.id);
-  return id ? { id, name: text(items?.[0]?.snippet?.title) ?? id } : null;
-}
-
 async function errorReason(response: Response): Promise<string> {
   const { error } = (await readJson(response)) as { error?: { errors?: { reason?: unknown }[] } };
   const reason = text(error?.errors?.[0]?.reason);
   return reason && /^\w+$/.test(reason) ? reason : `http_${response.status}`;
+}
+
+export type ChannelResult = { kind: "channel"; channel: YoutubeChannel } | { kind: "none" } | { kind: "failed"; reason: string };
+
+export async function readYoutubeChannel(accessToken: string, request: Request = fetch): Promise<ChannelResult> {
+  const response = await request(CHANNELS_URL, { headers: { Authorization: `Bearer ${accessToken}` }, cache: "no-store" });
+  if (!response.ok) return { kind: "failed", reason: await errorReason(response) };
+  const { items } = (await readJson(response)) as { items?: { id?: unknown; snippet?: { title?: unknown } }[] };
+  const id = text(items?.[0]?.id);
+  return id ? { kind: "channel", channel: { id, name: text(items?.[0]?.snippet?.title) ?? id } } : { kind: "none" };
 }
 
 export type UploadResult = { ok: true; videoId: string } | { ok: false; confirmed: boolean; reason: string };
@@ -168,11 +170,15 @@ export async function uploadYoutubeVideo(
       }),
     );
   let offset = 0;
+  let answerLost = false;
   for (let attempt = 0; attempt < MAX_SEND_ATTEMPTS; attempt += 1) {
     let step = await send(offset > 0 ? `bytes ${offset}-${bytes.length - 1}/${bytes.length}` : null, bytes.subarray(offset));
-    if (step.kind === "unclear") step = await send(`bytes */${bytes.length}`);
+    if (step.kind === "unclear") {
+      answerLost = true;
+      step = await send(`bytes */${bytes.length}`);
+    }
     if (step.kind === "done") return { ok: true, videoId: step.videoId };
-    if (step.kind === "rejected") return { ok: false, confirmed: true, reason: step.reason };
+    if (step.kind === "rejected") return { ok: false, confirmed: !answerLost, reason: step.reason };
     if (step.kind === "partial") offset = Math.min(step.offset, bytes.length - 1);
     else return { ok: false, confirmed: false, reason: "no_answer" };
   }

@@ -772,7 +772,7 @@
           "expired": "The authorization page expired. Please connect again.",
           "missing_scope": "A permission was left unticked. Connect again and tick both.",
           "no_channel": "This account has no YouTube channel. Please use another account.",
-          "failed": "The connection did not succeed. Please try again."
+          "failed": "The connection did not succeed. If you have just set it up, check that YouTube Data API v3 is enabled, then try again."
         },
         "result": {
           "published": "Published publicly.",
@@ -784,7 +784,8 @@
           "failed": "Not published. The reason is in the list below.",
           "not_configured": "The Google app is not set up yet.",
           "unavailable": "This cannot be done right now. Please try again later.",
-          "disconnected": "Disconnected. Nothing more will be published."
+          "disconnected": "Disconnected. Nothing more will be published.",
+          "token_failed": "Google did not accept the app credentials. Please check the two variables in Vercel."
         }
       }
     },

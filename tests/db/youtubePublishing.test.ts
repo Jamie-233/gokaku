@@ -9,7 +9,7 @@ const holder = vi.hoisted(() => ({ service: null as unknown, admin: true }));
 vi.mock("@/server/admin", () => ({ createServiceClient: () => holder.service, isAdmin: async () => holder.admin }));
 vi.mock("@/server/munchVideos", () => ({
   loadMunchVideo: async (date: string, edition: string) =>
-    date === "2026-12-31"
+    date === "2020-01-01"
       ? null
       : { date, edition, questionId: "N2-VOC-0114", seconds: 15, posts: [{ platform: "youtube", title: "Title", text: "Text", tags: ["JLPT"] }] },
   openMunchVideo: async () => new Response(new Uint8Array(8)),
@@ -27,7 +27,7 @@ const DAY = "2026-12-26";
 const CALLBACK = "https://gokaku.me/api/admin/social/youtube/callback";
 
 let db: PGlite;
-let google: { token: () => Response; start: () => Response; send: () => Response; uploads: number; revoked: string[] };
+let google: { token: () => Response; channels: () => Response; start: () => Response; send: () => Response; uploads: number; revoked: string[] };
 
 beforeAll(async () => {
   db = await createTestDatabase();
@@ -46,6 +46,7 @@ beforeEach(async () => {
   vi.stubEnv("CRON_SECRET", "cron");
   google = {
     token: () => Response.json({ access_token: "access", refresh_token: "refresh-token", scope: YOUTUBE_SCOPES.join(" ") }),
+    channels: () => Response.json({ items: [{ id: channel.id, snippet: { title: channel.name } }] }),
     start: () => new Response(null, { status: 200, headers: { location: "https://www.googleapis.com/upload/session" } }),
     send: () => Response.json({ id: `video-${google.uploads}` }, { status: 201 }),
     uploads: 0,
@@ -59,7 +60,7 @@ beforeEach(async () => {
         google.revoked.push(String((init?.body as URLSearchParams).get("token")));
         return new Response(null);
       }
-      if (input.includes("/youtube/v3/channels")) return Response.json({ items: [{ id: channel.id, snippet: { title: channel.name } }] });
+      if (input.includes("/youtube/v3/channels")) return google.channels();
       if (input.includes("uploadType=resumable")) return google.start();
       google.uploads += 1;
       return google.send();
@@ -118,6 +119,14 @@ describe("connecting", () => {
   it("reports a cancelled authorization", async () => {
     const { state, cookie } = await start();
     expect((await finish(`error=access_denied&state=${state}`, cookie)).headers.get("location")).toContain("youtube=denied");
+  });
+
+  it("reports a failed channel lookup as a failure", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    google.channels = () => Response.json({ error: { errors: [{ reason: "accessNotConfigured" }] } }, { status: 403 });
+    const { state, cookie } = await start();
+    expect((await finish(`code=code&state=${state}`, cookie)).headers.get("location")).toContain("youtube=failed");
+    expect(console.error).toHaveBeenCalledWith("youtube channel lookup failed: accessNotConfigured");
   });
 
   it("does not exist for anyone but administrators", async () => {
@@ -179,10 +188,30 @@ describe("publishing", () => {
   it("asks to reconnect when the client secret has changed", async () => {
     vi.stubEnv("YOUTUBE_CLIENT_SECRET", "rotated");
     expect(await publishYoutubeDay(DAY)).toEqual({ status: "needs_reconnect" });
+    expect(await loadYoutubeState()).toMatchObject({ kind: "connected", needsReconnect: true });
+  });
+
+  it("tells a rejected app from a withdrawn authorization", async () => {
+    google.token = () => Response.json({ error: "invalid_client" }, { status: 401 });
+    expect(await publishYoutubeDay(DAY)).toEqual({ status: "token_failed" });
+    expect(await loadYoutubeState()).toMatchObject({ needsReconnect: false });
+    expect(await rows("social_posts")).toEqual([]);
+  });
+
+  it("does not report failure when the video is public but could not be recorded", async () => {
+    google.send = () => Response.json({ id: "video-1" }, { status: 201 });
+    await db.exec("create function public.refuse_update() returns trigger language plpgsql as $$ begin raise exception 'offline'; end $$; create trigger refuse before update on public.social_posts for each row execute function public.refuse_update();");
+    try {
+      expect(await publishYoutubeDay(DAY)).toEqual({ status: "unconfirmed" });
+    } finally {
+      await db.exec("drop trigger refuse on public.social_posts; drop function public.refuse_update();");
+    }
+    expect(await publishYoutubeDay(DAY)).toEqual({ status: "unconfirmed" });
+    expect(google.uploads).toBe(1);
   });
 
   it("says so when the day has no video", async () => {
-    expect(await publishYoutubeDay("2026-12-31")).toEqual({ status: "no_video" });
+    expect(await publishYoutubeDay("2020-01-01")).toEqual({ status: "no_video" });
   });
 });
 

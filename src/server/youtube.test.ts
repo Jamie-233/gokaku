@@ -85,8 +85,12 @@ describe("refreshYoutubeAccess", () => {
 
 describe("readYoutubeChannel", () => {
   it("returns the channel, or nothing for an account without one", async () => {
-    expect(await readYoutubeChannel("access", answering(Response.json({ items: [{ id: "UC1", snippet: { title: "Gokaku" } }] })))).toEqual({ id: "UC1", name: "Gokaku" });
-    expect(await readYoutubeChannel("access", answering(Response.json({ pageInfo: { totalResults: 0 } })))).toBeNull();
+    expect(await readYoutubeChannel("access", answering(Response.json({ items: [{ id: "UC1", snippet: { title: "Gokaku" } }] })))).toEqual({ kind: "channel", channel: { id: "UC1", name: "Gokaku" } });
+    expect(await readYoutubeChannel("access", answering(Response.json({ pageInfo: { totalResults: 0 } })))).toEqual({ kind: "none" });
+  });
+
+  it("does not mistake a refused lookup for a missing channel", async () => {
+    expect(await readYoutubeChannel("access", answering(refused(403, "accessNotConfigured")))).toEqual({ kind: "failed", reason: "accessNotConfigured" });
   });
 });
 
@@ -125,6 +129,21 @@ describe("uploadYoutubeVideo", () => {
     const rest = request.mock.calls[3][1];
     expect(rest?.headers).toMatchObject({ "Content-Range": "bytes 4-9/10" });
     expect((rest?.body as Uint8Array).length).toBe(6);
+  });
+
+  it.each([401, 404, 410, 429])("does not call an upload refused when the check after a lost answer returns %i", async (status) => {
+    const request = answering(started(), new Error("lost"), refused(status, "other"));
+    expect(await uploadYoutubeVideo("access", bytes, video, request)).toEqual({ ok: false, confirmed: false, reason: "other" });
+  });
+
+  it("does not call an upload refused after continuing it", async () => {
+    const request = answering(started(), new Error("lost"), incomplete("bytes=0-3"), refused(404, "notFound"));
+    expect(await uploadYoutubeVideo("access", bytes, video, request)).toEqual({ ok: false, confirmed: false, reason: "notFound" });
+  });
+
+  it("reports a refusal of the video itself", async () => {
+    const request = answering(started(), refused(400, "invalidTitle"));
+    expect(await uploadYoutubeVideo("access", bytes, video, request)).toEqual({ ok: false, confirmed: true, reason: "invalidTitle" });
   });
 
   it("admits when the result stays unknown", async () => {

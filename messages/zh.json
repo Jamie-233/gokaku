@@ -772,7 +772,7 @@
           "expired": "授权页面已过期，请重新点连接。",
           "missing_scope": "有权限没有勾选。请重新连接，把两项都勾上。",
           "no_channel": "这个账号下没有 YouTube 频道，请换一个账号。",
-          "failed": "连接没有成功，请再试一次。"
+          "failed": "连接没有成功。如果刚设置完，请确认已启用 YouTube Data API v3，再试一次。"
         },
         "result": {
           "published": "已公开发布。",
@@ -784,7 +784,8 @@
           "failed": "没有发出去，原因见下方记录。",
           "not_configured": "还没有设置 Google 应用。",
           "unavailable": "暂时无法处理，请稍后再试。",
-          "disconnected": "已断开，不会再自动发布。"
+          "disconnected": "已断开，不会再自动发布。",
+          "token_failed": "Google 没有接受应用密钥，请检查 Vercel 里的两个变量。"
         }
       }
     },

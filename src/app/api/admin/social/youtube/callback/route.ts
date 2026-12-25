@@ -20,9 +20,13 @@ async function connect(client: YoutubeClient, request: NextRequest): Promise<You
   if (!code) return "denied";
   const grant = await exchangeYoutubeCode(client, code, `${origin}${YOUTUBE_CALLBACK_PATH}`);
   if (!grant.ok) return grant.reason;
-  const channel = await readYoutubeChannel(grant.accessToken);
-  if (!channel) return "no_channel";
-  return (await saveYoutubeAccount(client, channel, grant.refreshToken)) ? "connected" : "failed";
+  const found = await readYoutubeChannel(grant.accessToken);
+  if (found.kind === "none") return "no_channel";
+  if (found.kind === "failed") {
+    console.error(`youtube channel lookup failed: ${found.reason}`);
+    return "failed";
+  }
+  return (await saveYoutubeAccount(client, found.channel, grant.refreshToken)) ? "connected" : "failed";
 }
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
