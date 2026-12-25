@@ -19,12 +19,14 @@ create function public.reserve_sign_in_request(
 ) returns jsonb
 language plpgsql
 set search_path = ''
+set lock_timeout = '1s'
 as $$
 declare
   entry record;
   used integer;
   resets_at timestamptz;
   blocked_until timestamptz;
+  windows jsonb := '{}'::jsonb;
 begin
   for entry in
     select pair.key_hash, pair.request_limit
@@ -37,6 +39,7 @@ begin
         set requests = case when saved.expires_at <= now() then 0 else saved.requests end,
             expires_at = case when saved.expires_at <= now() then excluded.expires_at else saved.expires_at end
       returning saved.requests, saved.expires_at into used, resets_at;
+    windows := windows || jsonb_build_object(entry.key_hash, resets_at);
     if used >= entry.request_limit then
       blocked_until := greatest(blocked_until, resets_at);
     end if;
@@ -62,9 +65,33 @@ begin
   end if;
 
   update public.sign_in_requests set requests = requests + 1 where key_hash = any(p_keys);
-  return jsonb_build_object('status', 'ok');
+  return jsonb_build_object('status', 'ok', 'windows', windows);
+end;
+$$;
+
+create function public.return_sign_in_request(p_windows jsonb) returns void
+language plpgsql
+set search_path = ''
+set lock_timeout = '1s'
+as $$
+declare
+  entry record;
+begin
+  for entry in
+    select held.key as key_hash, held.value::timestamptz as resets_at
+      from jsonb_each_text(p_windows) as held
+      order by held.key
+  loop
+    update public.sign_in_requests as saved
+      set requests = saved.requests - 1
+      where saved.key_hash = entry.key_hash
+        and saved.expires_at = entry.resets_at
+        and saved.requests > 0;
+  end loop;
 end;
 $$;
 
 revoke all on function public.reserve_sign_in_request(text[], integer[], integer) from public, anon, authenticated;
+revoke all on function public.return_sign_in_request(jsonb) from public, anon, authenticated;
 grant execute on function public.reserve_sign_in_request(text[], integer[], integer) to service_role;
+grant execute on function public.return_sign_in_request(jsonb) to service_role;

@@ -7,7 +7,7 @@ import { parseProvider, resolveOAuthCallbackUrl } from "./oauth";
 import { headers } from "next/headers";
 import { isLanguageCode } from "@/i18n/languages";
 import { recordSignIn } from "@/server/attribution";
-import { reserveSignInRequest } from "@/server/signInRequests";
+import { reserveSignInRequest, returnSignInRequest } from "@/server/signInRequests";
 
 export type AuthResult =
   | { ok: true }
@@ -28,7 +28,9 @@ export async function sendCode(rawEmail: unknown): Promise<AuthResult> {
   const reservation = await reserveSignInRequest("send", email);
   if (!reservation.allowed) return { ok: false, error: "tooManyRequests", retryMinutes: reservation.retryMinutes };
   const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
-  return error ? sendFailure(error) : { ok: true };
+  if (!error) return { ok: true };
+  await returnSignInRequest(reservation.returnable);
+  return sendFailure(error);
 }
 
 export async function verifyCode(rawEmail: unknown, rawCode: unknown, rawLocale: unknown): Promise<AuthResult> {
