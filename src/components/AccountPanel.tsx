@@ -18,6 +18,7 @@ import { refreshLocalOwner } from "@/practice/localRecords";
 import { useActiveExam } from "@/practice/useActiveExam";
 import { THEMES, THEME_SWATCHES } from "@/theme/themes";
 import { useTheme } from "@/theme/useTheme";
+import { EmbeddedBrowserHint } from "./EmbeddedBrowserHint";
 import { LoginForm } from "./LoginForm";
 import { FuriganaIcon } from "./FuriganaIcon";
 import { useLocale, useTranslations } from "next-intl";
@@ -52,9 +53,11 @@ export type ActiveEntitlementSummary = {
   expiresAt: string | null;
 };
 
+type SignInChoices = { providers: OAuthProvider[]; embeddedBrowser: boolean };
+
 export type AuthState =
   | { kind: "unavailable" }
-  | { kind: "signedOut"; providers: OAuthProvider[]; loginFailed: boolean }
+  | ({ kind: "signedOut" } & SignInChoices)
   | {
       kind: "signedIn";
       name: string;
@@ -78,13 +81,26 @@ const PROVIDER_MARKS: Record<OAuthProvider, () => React.JSX.Element> = {
   x: XMark,
 };
 
-function OAuthButtons({ providers, nextPath }: { providers: OAuthProvider[]; nextPath?: string }) {
+function OrDivider() {
+  const t = useTranslations("account");
+  return (
+    <div className="flex items-center gap-3 text-xs text-[var(--text-muted)]">
+      <span className="h-px flex-1 bg-[var(--border-subtle)]" />
+      {t("or")}
+      <span className="h-px flex-1 bg-[var(--border-subtle)]" />
+    </div>
+  );
+}
+
+function OAuthButtons({ providers, embeddedBrowser, nextPath }: SignInChoices & { nextPath?: string }) {
   const t = useTranslations("account");
   const [pending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
   if (providers.length === 0) return null;
   return (
     <div className="flex w-full flex-col gap-3">
+      {embeddedBrowser && <OrDivider />}
+      {embeddedBrowser && providers.includes("google") && <EmbeddedBrowserHint />}
       {providers.map((provider) => {
         const Mark = PROVIDER_MARKS[provider];
         return (
@@ -113,12 +129,24 @@ function OAuthButtons({ providers, nextPath }: { providers: OAuthProvider[]; nex
           {t("errors.oauthFailed")}
         </p>
       )}
-      <div className="flex items-center gap-3 text-xs text-[var(--text-muted)]">
-        <span className="h-px flex-1 bg-[var(--border-subtle)]" />
-        {t("or")}
-        <span className="h-px flex-1 bg-[var(--border-subtle)]" />
-      </div>
+      {!embeddedBrowser && <OrDivider />}
     </div>
+  );
+}
+
+function SignInOptions({ nextPath, ...choices }: SignInChoices & { nextPath?: string }) {
+  const oauth = <OAuthButtons {...choices} nextPath={nextPath} />;
+  const email = <LoginForm redirectTo={nextPath} />;
+  return choices.embeddedBrowser ? (
+    <>
+      {email}
+      {oauth}
+    </>
+  ) : (
+    <>
+      {oauth}
+      {email}
+    </>
   );
 }
 
@@ -135,11 +163,7 @@ function SignInPreview() {
           <FacebookMark />
           {t("facebook")}
         </button>
-        <div className="flex items-center gap-3 text-xs text-[var(--text-muted)]">
-          <span className="h-px flex-1 bg-[var(--border-subtle)]" />
-          {t("or")}
-          <span className="h-px flex-1 bg-[var(--border-subtle)]" />
-        </div>
+        <OrDivider />
         <label className="flex h-12 items-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-input)] px-4">
           <Mail className="size-5 text-[var(--text-muted)]" aria-hidden />
           <span className="sr-only">{t("email")}</span>
@@ -286,9 +310,11 @@ function SignedIn({ name, admin }: { name: string; admin: boolean }) {
 export function LoginCard({
   auth,
   redirectTo,
+  failed = false,
 }: {
   auth: Extract<AuthState, { kind: "signedOut" | "unavailable" }>;
   redirectTo: string;
+  failed?: boolean;
 }) {
   const t = useTranslations("account");
   return (
@@ -299,16 +325,16 @@ export function LoginCard({
           <h1 className="text-2xl font-extrabold tracking-tight">{t("loginTitle")}</h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">{t("loginBody")}</p>
         </div>
+        {failed && (
+          <p
+            role="alert"
+            className="w-full rounded-2xl border border-danger-500/40 bg-danger-500/15 px-4 py-3 text-sm font-semibold text-[var(--text-danger)]"
+          >
+            {t("errors.oauthFailed")}
+          </p>
+        )}
         {auth.kind === "signedOut" ? (
-          <>
-            {auth.loginFailed && (
-              <p role="alert" className="text-sm font-medium text-brand-700 dark:text-brand-200">
-                {t("errors.oauthFailed")}
-              </p>
-            )}
-            <OAuthButtons providers={auth.providers} nextPath={redirectTo} />
-            <LoginForm redirectTo={redirectTo} />
-          </>
+          <SignInOptions providers={auth.providers} embeddedBrowser={auth.embeddedBrowser} nextPath={redirectTo} />
         ) : (
           <SignInPreview />
         )}
@@ -400,15 +426,7 @@ export function AccountPanel({
               <p className="mt-1 text-sm text-[var(--text-secondary)]">{t("loginBody")}</p>
             </div>
             {auth.kind === "signedOut" ? (
-              <>
-                {auth.loginFailed && (
-                  <p role="alert" className="text-sm font-medium text-brand-700 dark:text-brand-200">
-                    {t("errors.oauthFailed")}
-                  </p>
-                )}
-                <OAuthButtons providers={auth.providers} />
-                <LoginForm />
-              </>
+              <SignInOptions providers={auth.providers} embeddedBrowser={auth.embeddedBrowser} />
             ) : (
               <SignInPreview />
             )}

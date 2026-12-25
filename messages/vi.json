@@ -427,6 +427,12 @@
       "tooManyRequests": "Có quá nhiều lượt đăng nhập. Vui lòng thử lại sau {minutes} phút.",
       "oauthFailed": "Đăng nhập bằng tài khoản đó chưa hoàn tất. Hãy thử lại hoặc dùng email."
     },
+    "embedded": {
+      "hint": "Không thể đăng nhập bằng Google ngay trong ứng dụng này, bạn hãy dùng email ở trên hoặc mở trang này bằng trình duyệt thường từ menu “⋯”.",
+      "stays": "Báo cáo chẩn đoán và câu sai đã lưu ở đây sẽ không hiện ở trình duyệt khác.",
+      "copyLink": "Sao chép liên kết trang này",
+      "copied": "Đã sao chép liên kết"
+    },
     "resend": "Gửi lại mã",
     "resendIn": "Gửi lại sau {seconds} giây",
     "x": "Tiếp tục với X",
