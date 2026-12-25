@@ -53,7 +53,7 @@ export type ActiveEntitlementSummary = {
 
 export type AuthState =
   | { kind: "unavailable" }
-  | { kind: "signedOut"; providers: OAuthProvider[]; loginFailed: boolean }
+  | { kind: "signedOut"; providers: OAuthProvider[] }
   | {
       kind: "signedIn";
       name: string;
@@ -284,9 +284,11 @@ function SignedIn({ name, admin }: { name: string; admin: boolean }) {
 export function LoginCard({
   auth,
   redirectTo,
+  failed = false,
 }: {
   auth: Extract<AuthState, { kind: "signedOut" | "unavailable" }>;
   redirectTo: string;
+  failed?: boolean;
 }) {
   const t = useTranslations("account");
   return (
@@ -297,13 +299,16 @@ export function LoginCard({
           <h1 className="text-2xl font-extrabold tracking-tight">{t("loginTitle")}</h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">{t("loginBody")}</p>
         </div>
+        {failed && (
+          <p
+            role="alert"
+            className="w-full rounded-2xl border border-danger-500/40 bg-danger-500/15 px-4 py-3 text-sm font-semibold text-[var(--text-danger)]"
+          >
+            {t("errors.oauthFailed")}
+          </p>
+        )}
         {auth.kind === "signedOut" ? (
           <>
-            {auth.loginFailed && (
-              <p role="alert" className="text-sm font-medium text-brand-700 dark:text-brand-200">
-                {t("errors.oauthFailed")}
-              </p>
-            )}
             <OAuthButtons providers={auth.providers} nextPath={redirectTo} />
             <LoginForm redirectTo={redirectTo} />
           </>
@@ -399,11 +404,6 @@ export function AccountPanel({
             </div>
             {auth.kind === "signedOut" ? (
               <>
-                {auth.loginFailed && (
-                  <p role="alert" className="text-sm font-medium text-brand-700 dark:text-brand-200">
-                    {t("errors.oauthFailed")}
-                  </p>
-                )}
                 <OAuthButtons providers={auth.providers} />
                 <LoginForm />
               </>

@@ -15,7 +15,6 @@ export default async function LoginPage({
   const locale = await resolveLocale(params);
   const query = await searchParams;
   const destination = safeNextPath(query.next, localizedPath(locale, "/account"));
-  const loginFailed = query.login === "failed";
 
   const supabase = await createSupabaseServer();
   if (!supabase) {
@@ -30,8 +29,9 @@ export default async function LoginPage({
   const providers = await fetchEnabledProviders();
   return (
     <LoginCard
-      auth={{ kind: "signedOut", providers, loginFailed }}
+      auth={{ kind: "signedOut", providers }}
       redirectTo={destination}
+      failed={query.login === "failed"}
     />
   );
 }

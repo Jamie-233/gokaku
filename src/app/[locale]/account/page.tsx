@@ -8,7 +8,7 @@ import { loadReminderSettings } from "@/server/reminderActions";
 
 export const metadata = PRIVATE_PAGE;
 
-async function readAuthState(loginFailed: boolean): Promise<AuthState> {
+async function readAuthState(): Promise<AuthState> {
   const supabase = await createSupabaseServer();
   if (!supabase) return { kind: "unavailable" };
   const { data } = await supabase.auth.getUser();
@@ -33,15 +33,11 @@ async function readAuthState(loginFailed: boolean): Promise<AuthState> {
       reminder,
     };
   }
-  return { kind: "signedOut", providers: await fetchEnabledProviders(), loginFailed };
+  return { kind: "signedOut", providers: await fetchEnabledProviders() };
 }
 
-export default async function AccountPage({
-  params,
-  searchParams,
-}: PageProps<"/[locale]/account">) {
+export default async function AccountPage({ params }: PageProps<"/[locale]/account">) {
   await resolveLocale(params);
-  const { login } = await searchParams;
-  const auth = await readAuthState(login === "failed");
+  const auth = await readAuthState();
   return <AccountPanel auth={auth} />;
 }
