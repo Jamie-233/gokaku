@@ -424,6 +424,7 @@
       "invalidCode": "That code is wrong or has expired.",
       "failed": "We couldn't send the code. Please try again later.",
       "rateLimited": "Too many requests. Please wait a minute and try again.",
+      "tooManyRequests": "Too many sign-in attempts. Please try again in {minutes, plural, one {# minute} other {# minutes}}.",
       "oauthFailed": "Sign-in with that account didn't finish. Try again or use your email."
     },
     "resend": "Resend code",

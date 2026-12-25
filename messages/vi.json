@@ -424,6 +424,7 @@
       "invalidCode": "Mã không đúng hoặc đã hết hạn.",
       "failed": "Không gửi được mã. Vui lòng thử lại sau.",
       "rateLimited": "Bạn thao tác quá nhanh. Vui lòng đợi một phút rồi thử lại.",
+      "tooManyRequests": "Có quá nhiều lượt đăng nhập. Vui lòng thử lại sau {minutes} phút.",
       "oauthFailed": "Đăng nhập bằng tài khoản đó chưa hoàn tất. Hãy thử lại hoặc dùng email."
     },
     "resend": "Gửi lại mã",
