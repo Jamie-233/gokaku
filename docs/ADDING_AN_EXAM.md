@@ -24,7 +24,11 @@
 
 `src/domain/examUi.ts` 按语言决定先后。日语先列面向日本考生的考试。
 
-## 5. 开放前
+## 5. 搜索、AI 回答和分享图
+
+未开放的考试也要有计分说明页。做法和核对要求见 `docs/brand-facts.md` 的“新考试要让搜索和 AI 回答引用到”。
+
+## 6. 开放前
 
 - 题库和模拟考试按 `docs/QUESTION_FORMAT.md` 与 `docs/CONTENT_RULES.md`，数据库约束与登记表一致。
 - 学习目标在 `src/practice/studyGoal.ts` 的 `GOAL_OPTIONS` 里加一项，否则不能保存目标。

@@ -7,22 +7,19 @@ import { parseArgs } from "node:util";
 import { chromium, type Page } from "@playwright/test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { EXAM_IDS, EXAMS, type ExamId } from "../src/domain/exams.ts";
+import { EXAMS, type ExamId } from "../src/domain/exams.ts";
+import { orderedExams } from "../src/domain/examUi.ts";
 import { LANGUAGE_CODES, type LanguageCode } from "../src/i18n/languages.ts";
 
 const CARD_SIZE = { width: 1200, height: 630 } as const;
 const MAX_BYTES = 160_000;
 const JPEG_QUALITIES = [90, 86, 82, 76, 70] as const;
 
-const DEFAULT_SNACK_LABELS: Partial<Record<ExamId, string>> = {
-  jlpt: "N2",
-  toeic: "700",
-};
-
 type FontSpec = {
   family: string;
   bodyWeight: number;
   stylesheet: string;
+  punctuation?: { family: string; stylesheet: string };
 };
 
 const LANGUAGE_FONTS: Record<LanguageCode, FontSpec> = {
@@ -30,6 +27,10 @@ const LANGUAGE_FONTS: Record<LanguageCode, FontSpec> = {
     family: "Chiron GoRound TC",
     bodyWeight: 500,
     stylesheet: "https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;800&display=block",
+    punctuation: {
+      family: "Noto Sans SC",
+      stylesheet: `https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;800&display=block&text=${encodeURIComponent("，。")}`,
+    },
   },
   ja: {
     family: "M PLUS Rounded 1c",
@@ -57,7 +58,6 @@ type CardSpec = {
   file: string;
   language: LanguageCode;
   snackExam: ExamId;
-  snackLabel: string;
   pill: string;
   titleLines: [string, string];
   subtitle: string;
@@ -123,28 +123,8 @@ function escapeHtml(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-function liveExams(): ExamId[] {
-  return EXAM_IDS.filter((exam) => EXAMS[exam].status === "live");
-}
-
-type ExamUiModule = {
-  orderedExams?: (locale: string) => { live: ExamId[] };
-  homeExams?: (locale: string) => { focus: ExamId | null };
-};
-
-function firstOpenExam(ui: ExamUiModule, language: LanguageCode, live: readonly ExamId[]): ExamId {
-  const chosen = ui.orderedExams ? ui.orderedExams(language).live[0] : ui.homeExams?.(language).focus;
-  if (chosen && live.includes(chosen)) return chosen;
-  return live[0];
-}
-
-function snackLabelFor(exam: ExamId): string {
-  const definition = EXAMS[exam] as { startingTarget?: string | null; levels: readonly string[] };
-  if (definition.startingTarget) return definition.startingTarget.toUpperCase();
-  const fallback = DEFAULT_SNACK_LABELS[exam];
-  if (fallback) return fallback;
-  const firstLevel = definition.levels[0];
-  return firstLevel && firstLevel !== "all" ? firstLevel.toUpperCase() : "";
+function snackLabel(exam: ExamId): string {
+  return EXAMS[exam].startingTarget?.toUpperCase() ?? "";
 }
 
 function requiredText(value: string | undefined, key: string, language: LanguageCode): string {
@@ -311,13 +291,16 @@ document.fonts.ready.then(() => {
 
 function renderHtml(spec: CardSpec, monsterHtml: string, faceHtml: string, siteName: string): string {
   const font = LANGUAGE_FONTS[spec.language];
+  const fonts = [font.punctuation, font].filter((entry) => entry !== undefined);
+  const links = fonts.map(({ stylesheet }) => `<link rel="stylesheet" href="${escapeHtml(stylesheet)}">`).join("");
+  const families = fonts.map(({ family }) => `"${family}"`).join(",");
   const lines = spec.titleLines.map((line) => `<span class="title-line">${escapeHtml(line)}</span>`).join("");
   return `<!doctype html>
 <html lang="${spec.language}">
 <head>
 <meta charset="utf-8">
-<link rel="stylesheet" href="${font.stylesheet}">
-<style>:root{--font-heading:"${font.family}",sans-serif;--body-weight:${font.bodyWeight};}${STYLE}</style>
+${links}
+<style>:root{--font-heading:${families},sans-serif;--body-weight:${font.bodyWeight};}${STYLE}</style>
 </head>
 <body>
 <main class="card">
@@ -385,28 +368,23 @@ async function main() {
     },
   });
   registerTsxLoader();
-  const [{ ExamSnack }, { HungryMonster, PeekMonster }, ui, { SITE_NAME }] = await Promise.all([
+  const [{ ExamSnack }, { HungryMonster, PeekMonster }, { SITE_NAME }] = await Promise.all([
     import("../src/components/home/snacks.tsx"),
     import("../src/components/home/monsters.tsx"),
-    import("../src/domain/examUi.ts"),
     import("../src/seo/site.ts"),
   ]);
   const messagesDir = resolve(process.cwd(), values.messages);
   const outDir = resolve(process.cwd(), values.out);
-  const live = liveExams();
-  if (live.length === 0) throw new Error("no live exams found in src/domain/exams.ts");
-
   const specs: CardSpec[] = [];
   for (const language of LANGUAGE_CODES) {
     const messages = await loadMessages(messagesDir, language);
     const titleLines = twoLines(requiredText(messages.home?.title, "home.title", language), language);
     const subtitle = requiredText(messages.home?.endBody, "home.endBody", language);
-    const homeExam = firstOpenExam(ui as ExamUiModule, language, live);
+    const { live } = orderedExams(language);
     specs.push({
       file: `home-${language}.jpg`,
       language,
-      snackExam: homeExam,
-      snackLabel: snackLabelFor(homeExam),
+      snackExam: live[0],
       pill: requiredText(messages.home?.kicker, "home.kicker", language),
       titleLines,
       subtitle,
@@ -418,7 +396,6 @@ async function main() {
         file: `${exam}-${language}.jpg`,
         language,
         snackExam: exam,
-        snackLabel: snackLabelFor(exam),
         pill: `${name} · ${scale}`,
         titleLines,
         subtitle,
@@ -432,7 +409,7 @@ async function main() {
     const page = await browser.newPage({ viewport: { ...CARD_SIZE }, deviceScaleFactor: 1 });
     for (const spec of specs) {
       const monsterHtml = renderToStaticMarkup(
-        createElement(HungryMonster, null, createElement(ExamSnack, { exam: spec.snackExam, label: spec.snackLabel })),
+        createElement(HungryMonster, { label: SITE_NAME }, createElement(ExamSnack, { exam: spec.snackExam, label: snackLabel(spec.snackExam) })),
       );
       const faceHtml = renderToStaticMarkup(createElement(PeekMonster, { className: "brand-face" }));
       const html = renderHtml(spec, monsterHtml, faceHtml, SITE_NAME);

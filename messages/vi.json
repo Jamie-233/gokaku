@@ -495,7 +495,7 @@
       "organization": "Gokaku (gokaku.me) — Luyện đề JLPT và TOEIC có giải thích, bắt đầu miễn phí"
     },
     "jlpt": {
-      "title": "Đề thi thử JLPT N5, N4, N3, N2, N1 online · Chọn cấp độ · gokaku.me",
+      "title": "Luyện thi JLPT online N5–N1 và đề thi thử · gokaku.me",
       "description": "Chọn cấp độ N1, N2, N3, N4, N5 và luyện đề JLPT online theo từng phần: từ vựng, ngữ pháp, đọc hiểu, nghe hiểu. Miễn phí."
     },
     "level": {
@@ -549,7 +549,7 @@
       }
     },
     "toeic": {
-      "title": "Luyện thi TOEIC L&R & Đề thi thử (Part 1–7) · gokaku.me",
+      "title": "Thi thử TOEIC online miễn phí, Part 1–7 · gokaku.me",
       "description": "Luyện TOEIC L&R Part 1–7 với âm thanh, lời giải và đề thi thử 200 câu. Part 1 dùng hình ảnh bối cảnh do trang tự tạo, có thể mở mô tả bằng chữ khi cần."
     },
     "tokushoho": {
@@ -1181,7 +1181,7 @@
       "privacy": "Chính sách bảo mật",
       "terms": "Điều khoản",
       "tokushoho": "Công bố thương mại",
-      "trademarkNote": "gokaku.me là nền tảng tự học độc lập. JLPT và TOEIC là nhãn hiệu đã đăng ký của các đơn vị chủ quản và không liên kết với gokaku.me."
+      "trademarkNote": "gokaku.me là nền tảng tự học độc lập. JLPT, TOEIC và EIKEN là nhãn hiệu đã đăng ký của các đơn vị chủ quản và không liên kết với gokaku.me."
     },
     "updated": "Cập nhật: {date}",
     "privacy": {

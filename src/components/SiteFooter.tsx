@@ -38,19 +38,22 @@ export function SiteFooter() {
           <Link href="/jlpt/schedule" className={linkClass}>{t("schedule")}</Link>
         </>
       )}
+      {exam && <Link href={examScoringHref(exam)} className={linkClass}>{t("scoring")}</Link>}
       {pricingHref && <Link href={pricingHref} className={linkClass}>{t("pricing")}</Link>}
       <Link href="/privacy" className={linkClass}>{t("privacy")}</Link>
       <Link href="/terms" className={linkClass}>{t("terms")}</Link>
       <Link href="/tokushoho" className={linkClass}>{t("tokushoho")}</Link>
       <ThemeMenu labelled />
-      <nav aria-label={t("scoring")} className="flex w-full flex-wrap items-center justify-center gap-x-3">
-        <span className="text-xs text-[var(--text-muted)]">{t("scoring")}</span>
-        {EXAM_IDS.map((id) => (
-          <Link key={id} href={examScoringHref(id)} aria-label={t("examScoring", { exam: examsT(id) })} className={linkClass}>
-            {examsT(id)}
-          </Link>
-        ))}
-      </nav>
+      {!exam && (
+        <nav aria-label={t("scoring")} className="flex w-full flex-wrap items-center justify-center gap-x-3">
+          <span className="text-xs text-[var(--text-muted)]">{t("scoring")}</span>
+          {EXAM_IDS.map((id) => (
+            <Link key={id} href={examScoringHref(id)} aria-label={t("examScoring", { exam: examsT(id) })} className={linkClass}>
+              {examsT(id)}
+            </Link>
+          ))}
+        </nav>
+      )}
       <p className="mt-1 w-full text-center text-xs text-[var(--text-muted)]">{t("trademarkNote")}</p>
     </footer>
   );

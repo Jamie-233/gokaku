@@ -495,7 +495,7 @@
       "organization": "Gokaku (gokaku.me) — JLPT and TOEIC practice with explanations, free to start"
     },
     "jlpt": {
-      "title": "JLPT N5, N4, N3, N2, N1 Practice Tests · Choose your level · gokaku.me",
+      "title": "JLPT Practice Tests & Mock Exams, N5 to N1 · gokaku.me",
       "description": "Pick JLPT N1, N2, N3, N4 or N5 and practice vocabulary, grammar, reading and listening online. Free to start."
     },
     "level": {
@@ -549,7 +549,7 @@
       }
     },
     "toeic": {
-      "title": "TOEIC L&R Practice Questions & Mock Exam · gokaku.me",
+      "title": "Free TOEIC Practice Test & Mock Exam, Parts 1–7 · gokaku.me",
       "description": "Practice TOEIC Listening and Reading Parts 1–7 with audio, explanations and a 200-question mock exam. Part 1 uses original scene pictures, with a written description on request."
     },
     "tokushoho": {
@@ -1181,7 +1181,7 @@
       "privacy": "Privacy",
       "terms": "Terms",
       "tokushoho": "Commercial Disclosure",
-      "trademarkNote": "gokaku.me is an independent study platform. JLPT and TOEIC are registered trademarks of their respective owners, with no affiliation or endorsement."
+      "trademarkNote": "gokaku.me is an independent study platform. JLPT, TOEIC and EIKEN are registered trademarks of their respective owners, with no affiliation or endorsement."
     },
     "updated": "Last updated: {date}",
     "privacy": {

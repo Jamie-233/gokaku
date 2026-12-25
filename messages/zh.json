@@ -495,7 +495,7 @@
       "organization": "Gokaku（gokaku.me）— 带多语解析的 JLPT 与托业刷题网站，可免费试做"
     },
     "jlpt": {
-      "title": "JLPT N5–N1 模拟题 · 日语能力考在线刷题 选择级别 · gokaku.me",
+      "title": "JLPT 日语能力考 N5–N1 模拟题・在线刷题 · gokaku.me",
       "description": "选择 N1、N2、N3、N4、N5 级别，在线刷日语能力考模拟题：文字词汇、语法、阅读、听力分项练习，免费开始。"
     },
     "level": {
@@ -549,8 +549,8 @@
       }
     },
     "toeic": {
-      "title": "TOEIC L&R 练习题与模拟考试（Part 1–7） · gokaku.me",
-      "description": "按 Part 1–7 练习 TOEIC 听力与阅读，含多语解析和 200 题模拟考试。Part 1 使用本站原创场景图，可按需查看文字描述。"
+      "title": "托业 TOEIC 模拟题・在线刷题（Part 1–7） · gokaku.me",
+      "description": "按 Part 1–7 练习托业（多益）TOEIC 听力与阅读，含多语解析和 200 题模拟考试。Part 1 使用本站原创场景图，可按需查看文字描述。"
     },
     "tokushoho": {
       "title": "特定商取引法商业披露 · gokaku.me",
@@ -1181,7 +1181,7 @@
       "privacy": "隐私政策",
       "terms": "服务条款",
       "tokushoho": "商业披露与退款政策",
-      "trademarkNote": "gokaku.me 为独立备考学习平台。JLPT 与 TOEIC 为各自权利人的注册商标，本站与官方考试机构无隶属或背书关系。"
+      "trademarkNote": "gokaku.me 为独立备考学习平台。JLPT、TOEIC 与英検为各自权利人的注册商标，本站与官方考试机构无隶属或背书关系。"
     },
     "updated": "更新日期：{date}",
     "privacy": {

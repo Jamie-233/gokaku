@@ -2,8 +2,8 @@ import type { Locale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import type { FaqItem } from "@/components/Faq";
 import { EXAM_SCORING, type GuideExam } from "@/domain/examScoring";
+import { orderedExams } from "@/domain/examUi";
 import { LANGUAGES } from "@/i18n/languages";
-import { openExams } from "./examList";
 
 const FAQ_KEYS = ["1", "2", "3", "4"] as const;
 
@@ -19,7 +19,7 @@ export async function examScoringFaq(locale: Locale, exam: GuideExam): Promise<F
   const list = new Intl.ListFormat(LANGUAGES[locale].hreflang, { type: "conjunction" });
   const values = {
     ...EXAM_SCORING[exam].facts,
-    openExams: list.format(openExams(locale).map((id) => names(id))),
+    openExams: list.format(orderedExams(locale).live.map((id) => names(id))),
   };
   return FAQ_KEYS.map((key) => ({
     question: t(`${exam}.faq.q${key}`, values),

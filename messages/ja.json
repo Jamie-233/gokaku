@@ -495,7 +495,7 @@
       "organization": "Gokaku（gokaku.me）— 解説付きの TOEIC・JLPT 問題演習サイト（無料問題あり）"
     },
     "jlpt": {
-      "title": "JLPT N5〜N1 練習問題 · レベルを選ぶ · gokaku.me",
+      "title": "JLPT N5〜N1 練習問題・模擬試験 · gokaku.me",
       "description": "JLPT N1・N2・N3・N4・N5 の文字語彙・文法・読解・聴解を分野別にオンライン演習。無料から始められます。"
     },
     "level": {
@@ -549,7 +549,7 @@
       }
     },
     "toeic": {
-      "title": "TOEIC L&R 練習問題・模擬試験（Part 1〜7） · gokaku.me",
+      "title": "TOEIC L&R 練習問題・模試（Part 1〜7・無料） · gokaku.me",
       "description": "TOEIC L&R の Part 1〜7 を音声と解説付きで練習。200 問の模擬試験も収録。Part 1 はオリジナルの場面画像を使い、場面説明の英文も表示できます。"
     },
     "tokushoho": {
@@ -1181,7 +1181,7 @@
       "privacy": "プライバシー",
       "terms": "利用規約",
       "tokushoho": "特定商取引法に基づく表記",
-      "trademarkNote": "gokaku.me は独立した学習サービスです。JLPT・TOEIC は各権利者の登録商標であり、公式機関とは一切関係ありません。"
+      "trademarkNote": "gokaku.me は独立した学習サービスです。JLPT・TOEIC・英検は各権利者の登録商標であり、公式機関とは一切関係ありません。"
     },
     "updated": "最終更新日：{date}",
     "privacy": {

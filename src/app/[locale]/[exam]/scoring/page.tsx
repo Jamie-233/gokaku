@@ -7,11 +7,11 @@ import { ScoreComparison } from "@/components/scoring/ScoreComparison";
 import { ScoringFactsTable } from "@/components/scoring/ScoringFactsTable";
 import { EXAM_SCORING, GUIDE_EXAMS, parseGuideExam, type GuideExam } from "@/domain/examScoring";
 import { EXAMS } from "@/domain/exams";
+import { orderedExams } from "@/domain/examUi";
 import { resolveLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
 import { examHomeHref, examScoringHref } from "@/practice/examContext";
 import { breadcrumbList } from "@/seo/breadcrumbs";
-import { openExams } from "@/seo/examList";
 import { examScoringFaq, formatCheckedOn } from "@/seo/examScoringFaq";
 import { JsonLd } from "@/seo/JsonLd";
 import { pageMetadata } from "@/seo/metadata";
@@ -51,7 +51,7 @@ export default async function ExamScoringPage({ params }: PageProps<"/[locale]/[
   ]);
   const { facts, example, tables, sources, checkedOn } = EXAM_SCORING[exam];
   const isOpen = EXAMS[exam].status === "live";
-  const practiceExams = isOpen ? [exam] : openExams(locale);
+  const practiceExams = isOpen ? [exam] : orderedExams(locale).live;
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-8">

@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import type { Locale } from "next-intl";
-import share from "@/assets/brand/share.jpg";
 import { LANGUAGES } from "@/i18n/languages";
+import { examFromPathname } from "@/practice/examContext";
+import { shareImage } from "./shareImages";
 import { SITE_NAME, absoluteUrl, languageAlternates } from "./site";
-
-export const SHARE_IMAGE = { url: share.src, width: share.width, height: share.height, alt: SITE_NAME };
 
 type PageSeo = {
   locale: Locale;
@@ -20,6 +19,7 @@ export function pageMetadata({
   description,
 }: PageSeo): Metadata {
   const url = absoluteUrl(locale, path);
+  const images = [shareImage(locale, examFromPathname(path))];
   return {
     title: { absolute: title },
     description,
@@ -31,9 +31,9 @@ export function pageMetadata({
       title,
       description,
       locale: LANGUAGES[locale].openGraphLocale,
-      images: [SHARE_IMAGE],
+      images,
     },
-    twitter: { card: "summary_large_image", title, description, images: [SHARE_IMAGE] },
+    twitter: { card: "summary_large_image", title, description, images },
   };
 }
 

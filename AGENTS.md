@@ -159,4 +159,5 @@ gokaku.me 是多语言备考站。当前工作看 `docs/BACKLOG.md`，对外口�
 - `pnpm blind:review sheet|grade --mock n3-01` — 生成不含答案的模拟考试答卷供盲答复核，或把盲答结果与答案对比
 - `pnpm social:daily [--date YYYY-MM-DD] [--level n3] [--out .social]` — 生成当天的社媒素材：小红书、Instagram、X 的题目图片，≤ 20 秒的听力短视频和各平台文案，写入 `.social/{日期}/`。需要 ffmpeg、Playwright Chromium、R2 凭据和网络（Google Fonts），用法和发布顺序见 `docs/SOCIAL_DAILY.md`
 - `pnpm social:munch [--date YYYY-MM-DD] [--language en] [--level n2] [--question N2-GRA-0100] [--stills 0,5,11]` — 用同一套模板把当天的一道题生成英、日、中、越四条竖屏动画短片（ワスレ吃掉错误选项）和一条不带网址的小红书版，写入 `.social/{日期}/munch/`。题库里合格的题用完一轮之前不重复。`--stills` 只截指定秒数的画面。需要 ffmpeg、Playwright Chromium 和网络，不需要任何密钥；`--upload` 存到 R2 和 `social_videos`，按已用记录选题，需要 R2 和 Supabase 密钥
+- `pnpm share:cards [--out <dir>]` — 按 `messages/` 的文案和首页插画生成链接分享图（首页和每门已开放的考试，每种语言各一张，1200×630），写入 `src/assets/share/`。改首页标语、零食或开放考试后运行。需要 Playwright Chromium 和网络（Google Fonts）
 - `pnpm generate:audio [--kind listening|reading|word|example] [--level n3] [ID ...] [--upload]` — 从数据库读取内容，用 Google Cloud Text-to-Speech（Chirp 3 HD）生成音频。默认写入 `.audio/` 供试听；`--upload` 只生成 R2 中缺失或脚本已变化的音频并上传。ID 可以是音频 ID（如 `N5-WORD-0001-EX1`）或词条/文章 ID（包含其例句）

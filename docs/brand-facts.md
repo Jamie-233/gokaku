@@ -21,7 +21,7 @@
 1. 在 `src/domain/exams.ts` 登记考试和状态。`sitemap.xml`、`/llms.txt`、页脚和已开放考试的列表都从这里生成。
 2. 在 `src/domain/examScoring.ts` 加一条数据：题数、时间、合格线、示例、官方来源链接和核对日期。每个数字都要在官方网站上看到原文，查不到的不写。
 3. 在四种语言的 `messages/*.json` 里补 `examScoring.{exam}`（第一段直接回答最常见的误解）、`seo.examScoring.{exam}`、`play.exams.{exam}`，新用到的科目名、表头和表名补在 `examScoring` 下。
-4. 在 `src/proxy.ts` 的考试路径里加上该考试，避免英文链接被浏览器语言带走。
-5. 考试开放时改 `status`，并改写 `examScoring.{exam}.faq` 里“现在还不能练习”的问答，在 `src/seo/llms.ts` 写明哪些免费、哪些付费。
+4. 考试开放时改 `status`，并改写 `examScoring.{exam}.faq` 里“现在还不能练习”的问答，在 `src/seo/llms.ts` 写明哪些免费、哪些付费。
+5. 考试开放后运行 `pnpm share:cards`，把新图登记到 `src/seo/shareImages.ts`。链接分享到聊天和社交平台时，每门考试、每种语言各用一张图。
 6. 官方规则变化时更新数据和核对日期。IT Passport 的三个领域计划从 2027 年 4 月起改变，届时复核页面，并核对 `src/domain/exams.ts` 里的科目划分。
-7. 跑 `src/domain/examScoring.test.ts`、`src/seo/examScoringPage.test.ts`、`src/seo/llms.test.ts`、`src/app/sitemap.test.ts`。
+7. 跑 `src/domain/examScoring.test.ts`、`src/seo/examScoringPage.test.ts`、`src/seo/llms.test.ts`、`src/seo/shareImages.test.ts`、`src/app/sitemap.test.ts`。
