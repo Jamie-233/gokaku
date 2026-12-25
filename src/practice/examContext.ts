@@ -10,14 +10,20 @@ export function isFocusRoute(pathname: string): boolean {
   return FOCUS_ROUTES.some((pattern) => pattern.test(pathname));
 }
 
-function liveExam(value: string): ExamId | null {
-  const exam = parseExamId(value);
+function liveExam(exam: ExamId | null): ExamId | null {
   return exam && EXAMS[exam].status === "live" ? exam : null;
 }
 
+function examOfPage(pathname: string): ExamId | null {
+  return parseExamId(pathname.split("/").find((part) => part.length > 0) ?? "");
+}
+
 export function examFromPathname(pathname: string): ExamId | null {
-  const segment = pathname.split("/").find((part) => part.length > 0);
-  return segment ? liveExam(segment) : null;
+  return liveExam(examOfPage(pathname));
+}
+
+export function activeExamOf(pathname: string, remembered: ExamId | null): ExamId | null {
+  return examOfPage(pathname) ? examFromPathname(pathname) : remembered;
 }
 
 export function examHomeHref(exam: ExamId): string {
@@ -62,7 +68,7 @@ export function subscribeActiveExam(onChange: () => void): () => void {
 
 export function readActiveExam(): ExamId | null {
   try {
-    return liveExam(window.localStorage.getItem(ACTIVE_EXAM_KEY) ?? "");
+    return liveExam(parseExamId(window.localStorage.getItem(ACTIVE_EXAM_KEY) ?? ""));
   } catch {
     return null;
   }

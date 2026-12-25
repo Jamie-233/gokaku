@@ -126,7 +126,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             <div className="scene-wrap grid gap-[62px] lg:grid-cols-[1fr_1.16fr] lg:items-start lg:gap-11">
               <div className="min-w-0">
                 <h2 id="trial-title" className="scene-subtitle lg:pt-9">{t("trialTitle")}</h2>
-                <p className="mt-2 max-w-[27em] text-[1.06rem] text-[var(--scene-soft)] lg:text-[1.2rem]">{t("trialBody")}</p>
+                <p className="mt-2 max-w-[27em] text-[1.06rem] lg:text-balance text-[var(--scene-soft)] lg:text-[1.2rem]">{t("trialBody")}</p>
               </div>
               <HomeQuestion samples={samples} />
             </div>
@@ -147,7 +147,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           <div className="scene-wrap grid gap-[26px] lg:grid-cols-[1fr_1.16fr] lg:items-start lg:gap-11">
             <div className="min-w-0">
               <h2 id="retest-title" className="scene-subtitle lg:pt-9">{t("retestTitle")}</h2>
-              <p className="mt-2 max-w-[27em] text-[1.06rem] text-[var(--scene-soft)] lg:text-[1.2rem]">{t("retestBody")}</p>
+              <p className="mt-2 max-w-[27em] text-[1.06rem] lg:text-balance text-[var(--scene-soft)] lg:text-[1.2rem]">{t("retestBody")}</p>
             </div>
             <RetestTrack samples={samples} />
           </div>
@@ -158,7 +158,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           <div className="scene-wrap grid gap-1 lg:grid-cols-[1.25fr_0.75fr] lg:items-end lg:gap-10">
             <div className="min-w-0 lg:pb-[88px]">
               <h2 id="mock-title" className="scene-subtitle">{t("mockTitle")}</h2>
-              <p className="mt-2 max-w-[27em] text-[1.06rem] text-[var(--scene-soft-teal)] lg:text-[1.2rem]">{t("mockBody")}</p>
+              <p className="mt-2 max-w-[27em] text-[1.06rem] lg:text-balance text-[var(--scene-soft-teal)] lg:text-[1.2rem]">{t("mockBody")}</p>
               <ul className="mt-[22px] flex gap-2.5 lg:mt-[30px] lg:gap-[26px]">
                 {PLATES.map(({ key, Plate }) => (
                   <li key={key} className="scene-heading max-w-[170px] min-w-0 flex-1 text-center text-base leading-[1.3] lg:max-w-40 lg:text-[1.2rem]">

@@ -12,8 +12,8 @@ import { SiteFooter } from "./SiteFooter";
 const route = vi.hoisted(() => ({ pathname: "/", remembered: null as ExamId | null }));
 
 vi.mock("@/practice/useActiveExam", async () => {
-  const { examFromPathname } = await import("@/practice/examContext");
-  return { useActiveExam: () => examFromPathname(route.pathname) ?? route.remembered };
+  const { activeExamOf } = await import("@/practice/examContext");
+  return { useActiveExam: () => activeExamOf(route.pathname, route.remembered) };
 });
 
 vi.mock("@/i18n/navigation", () => ({
@@ -85,6 +85,16 @@ describe("exam navigation", () => {
     route.pathname = "/today";
     route.remembered = "toeic";
     expect(links(ExamNavLinks)).toEqual(["/#exams", "/toeic", "/today", "/toeic/mistakes", "/toeic/stats"]);
+  });
+
+  it("does not carry the remembered exam onto the pages of an exam that is not open", () => {
+    route.pathname = "/itpassport/scoring";
+    route.remembered = "toeic";
+    expect(links(ExamNavLinks)).toEqual(["/#exams", "/today", "/mistakes"]);
+    expect(links(BottomNav)).toEqual(["/", "/#exams", "/today", "/mistakes", "/account"]);
+    const footer = links(SiteFooter);
+    expect(footer).not.toContain("/toeic");
+    expect(footer.filter((href) => href.endsWith("/scoring"))).toEqual(EXAM_IDS.map(examScoringHref));
   });
 
   it.each([
