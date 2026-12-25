@@ -47,12 +47,16 @@ export async function loadMunchVideo(date: string, edition: string): Promise<Mun
   return (await withPosts(data))[0] ?? null;
 }
 
-export async function openMunchVideo(date: string, edition: string): Promise<Response | null> {
+export async function signMunchVideo(date: string, edition: string, expiresSeconds: number): Promise<string | null> {
   const service = createServiceClient();
   if (!service) return null;
   const { data, error } = await service.from("social_videos").select("video_key").eq("post_date", date).eq("edition", edition).maybeSingle();
   if (error || !data) return null;
-  const url = await signR2GetUrl(String(data.video_key), { signedAt: new Date(), expiresSeconds: URL_SECONDS, cacheControl: "private, no-store" });
+  return signR2GetUrl(String(data.video_key), { signedAt: new Date(), expiresSeconds, cacheControl: "private, no-store" });
+}
+
+export async function openMunchVideo(date: string, edition: string): Promise<Response | null> {
+  const url = await signMunchVideo(date, edition, URL_SECONDS);
   if (!url) return null;
   const response = await fetch(url, { cache: "no-store" });
   return response.ok ? response : null;

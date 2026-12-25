@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { refreshLocalOwner } from "@/practice/localRecords";
+import { fakeBrowser } from "../../tests/fixtures/browser";
 import { mergeDailyTaskRecord, type DailyTaskRecord } from "./dailyTask";
 import { pullDailyTask, recordDailyTask } from "./dailyTaskSync";
-import { adoptGuestDailyTask, readDailyTaskLocal, writeDailyTaskLocal } from "./useStudySrs";
+import { readDailyTaskLocal, writeDailyTaskLocal } from "./useStudySrs";
 
 const cloud = vi.hoisted(() => ({
   rows: new Map<string, unknown>(),
@@ -136,13 +138,22 @@ describe("daily task across devices", () => {
 
 describe("daily task ownership", () => {
   it("gives a guest task to the first account only", async () => {
+    const browser = fakeBrowser(store);
     writeDailyTaskLocal({ ...task, outcomes: { [first]: true } }, null);
+    writeDailyTaskLocal({ ...task, level: "n3", outcomes: { [first]: true } }, null);
+    browser.signIn(userA);
+    refreshLocalOwner();
     await pullDailyTask("n2", dateIso, { userId: userA, onCompleted: vi.fn() });
     expect(cloud.rows.get(userA)).toMatchObject({ outcomes: { [first]: true } });
     expect(readDailyTaskLocal("n2", dateIso, null)).toBeNull();
 
+    browser.signIn(userB);
+    refreshLocalOwner();
     await pullDailyTask("n2", dateIso, { userId: userB, onCompleted: vi.fn() });
+    await pullDailyTask("n3", dateIso, { userId: userB, onCompleted: vi.fn() });
     expect(readDailyTaskLocal("n2", dateIso, userB)).toBeNull();
+    expect(readDailyTaskLocal("n3", dateIso, userB)).toBeNull();
+    expect(readDailyTaskLocal("n3", dateIso, userA)).toMatchObject({ outcomes: { [first]: true } });
     expect(cloud.saves.every((save) => save.userId === userA)).toBe(true);
   });
 
@@ -154,18 +165,10 @@ describe("daily task ownership", () => {
     expect(cloud.saves).toEqual([]);
   });
 
-  it("keeps the guest task when the account copy cannot be written", () => {
-    writeDailyTaskLocal(task, null);
-    vi.stubGlobal("window", {
-      ...window,
-      localStorage: {
-        ...window.localStorage,
-        setItem: () => {
-          throw new Error("quota");
-        },
-      },
-    });
-    adoptGuestDailyTask("n2", dateIso, userA);
-    expect(readDailyTaskLocal("n2", dateIso, null)).toEqual(task);
+  it("opens without a saved task when storage is blocked", () => {
+    const browser = fakeBrowser(store);
+    browser.blocked = true;
+    expect(readDailyTaskLocal("n2", dateIso, userA)).toBeNull();
+    expect(writeDailyTaskLocal(task, userA)).toBe(false);
   });
 });

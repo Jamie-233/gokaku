@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { startAnalytics } from "@/analytics/client";
 import { observeReturn, observeStart } from "@/analytics/retention";
 import { observeScoringLocation } from "@/analytics/scoring";
-import { subscribeLearner } from "@/practice/useLearner";
+import { subscribeRecords } from "@/practice/localRecords";
 
 export function Analytics() {
   const pathname = usePathname();
@@ -21,7 +21,7 @@ export function Analytics() {
 
   useEffect(() => {
     observeStart();
-    return subscribeLearner(() => observeStart());
+    return subscribeRecords(() => observeStart());
   }, []);
 
   useEffect(() => {

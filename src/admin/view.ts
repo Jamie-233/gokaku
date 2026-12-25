@@ -20,10 +20,31 @@ export function parsePage(value: string | string[] | undefined): number {
   return Number.isInteger(page) && page >= 1 ? page : 1;
 }
 
-export type EntitlementRow = { scope: string; expires_at: string | null };
+export type EntitlementRow = {
+  id: string;
+  scope: string;
+  expires_at: string | null;
+  stripe_subscription_id: string | null;
+  stripe_checkout_session_id: string | null;
+};
 
-export function activeScopes(rows: readonly EntitlementRow[], now: Date): string[] {
-  return rows.filter((row) => row.expires_at === null || new Date(row.expires_at) > now).map((row) => row.scope);
+export type EntitlementSource = "subscription" | "purchase" | "manual";
+
+export type ActiveEntitlement = { id: string; scope: string; expiresAt: string | null; source: EntitlementSource };
+
+export function entitlementActive(expiresAt: string | null, now: Date): boolean {
+  return expiresAt === null || new Date(expiresAt) > now;
+}
+
+function entitlementSource(row: EntitlementRow): EntitlementSource {
+  if (row.stripe_subscription_id) return "subscription";
+  return row.stripe_checkout_session_id ? "purchase" : "manual";
+}
+
+export function activeEntitlements(rows: readonly EntitlementRow[], now: Date): ActiveEntitlement[] {
+  return rows
+    .filter((row) => entitlementActive(row.expires_at, now))
+    .map((row) => ({ id: row.id, scope: row.scope, expiresAt: row.expires_at, source: entitlementSource(row) }));
 }
 
 export function signInProviders(appMetadata: unknown): string[] {

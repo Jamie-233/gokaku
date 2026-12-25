@@ -2,7 +2,7 @@ export const YOUTUBE_OAUTH_PATH = "/api/admin/social/youtube";
 
 export const YOUTUBE_CALLBACK_PATH = `${YOUTUBE_OAUTH_PATH}/callback`;
 
-export const YOUTUBE_STATE_COOKIE = "gk_youtube_state";
+export const YOUTUBE_STATE = { name: "gk_youtube_state", path: YOUTUBE_OAUTH_PATH };
 
 export const YOUTUBE_OUTCOMES = ["connected", "denied", "expired", "missing_scope", "no_channel", "failed"] as const;
 

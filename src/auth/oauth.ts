@@ -1,3 +1,5 @@
+import { languageOfPath } from "@/i18n/languages";
+import { localizedPath } from "@/seo/site";
 import { isVercelProductionRuntime, type RuntimePlatformEnv } from "./config";
 
 export const OAUTH_PROVIDERS = ["google", "facebook", "x"] as const;
@@ -35,10 +37,9 @@ export function safeNextPath(raw: unknown, fallback: string = FALLBACK_PATH): st
   return resolved?.origin === base.origin && !resolved.pathname.startsWith("//") ? raw : fallback;
 }
 
-export function failedLoginPath(path: string): string {
-  const url = new URL(path, CANONICAL_PRODUCTION_ORIGIN);
-  url.searchParams.set("login", "failed");
-  return `${url.pathname}${url.search}${url.hash}`;
+export function failedLoginPath(destination: string): string {
+  const query = new URLSearchParams({ login: "failed", next: destination });
+  return `${localizedPath(languageOfPath(destination), "/login")}?${query}`;
 }
 
 type HeaderReader = { get(name: string): string | null };

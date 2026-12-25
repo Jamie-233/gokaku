@@ -424,7 +424,14 @@
       "invalidCode": "That code is wrong or has expired.",
       "failed": "We couldn't send the code. Please try again later.",
       "rateLimited": "Too many requests. Please wait a minute and try again.",
+      "tooManyRequests": "Too many sign-in attempts. Please try again in {minutes, plural, one {# minute} other {# minutes}}.",
       "oauthFailed": "Sign-in with that account didn't finish. Try again or use your email."
+    },
+    "embedded": {
+      "hint": "Google sign-in doesn't work inside this app, so use email above or open this page in your normal browser from the ⋯ menu.",
+      "stays": "The diagnostic report and mistakes saved here won't appear in the other browser.",
+      "copyLink": "Copy link to this page",
+      "copied": "Link copied"
     },
     "resend": "Resend code",
     "resendIn": "Resend in {seconds}s",
@@ -658,7 +665,51 @@
       "grantDays": "{days} days",
       "grantButton": "Grant pass",
       "granted": "Pass granted.",
-      "grantFailed": "Could not grant pass."
+      "grantFailed": "Could not grant pass.",
+      "endAccess": {
+        "title": "Active access",
+        "intro": "After refunding a buyer in Stripe, end their access here. This does not issue a refund. Only users on this page are listed, so change pages if the buyer is not here.",
+        "empty": "No user on this page has active access.",
+        "account": "Account",
+        "scope": "Scope",
+        "endsAt": "Ends (Japan time)",
+        "permanent": "Lifetime",
+        "cancel": "Cancel",
+        "source": {
+          "purchase": "One-time purchase",
+          "subscription": "Subscription",
+          "manual": "Granted manually"
+        },
+        "end": {
+          "open": "End access",
+          "title": "End this access?",
+          "date": "Current end (Japan time)",
+          "note": "Access stops immediately. The record is kept.",
+          "subscriptionNote": "This is a subscription. Cancel it immediately in Stripe first, then confirm. While it is live, the next renewal would restore access, so ending is refused.",
+          "confirm": "End access now",
+          "working": "Ending…",
+          "done": "Ended {scope} access for {account}. Previous end date (Japan time): {date}."
+        },
+        "restore": {
+          "open": "Restore access",
+          "title": "Restore this access?",
+          "date": "Restore to (Japan time)",
+          "note": "Access works again immediately, with the end date it had before.",
+          "confirm": "Restore access now",
+          "working": "Restoring…",
+          "done": "Restored {scope} access for {account}. Ends (Japan time): {date}."
+        },
+        "failure": {
+          "changed": "The end date has been updated, so nothing was done. Current end date (Japan time): {date}. Refresh the page and check it before trying again.",
+          "forbidden": "This account is not an admin. Nothing was changed.",
+          "unavailable": "The database is not configured. Nothing was changed.",
+          "notFound": "This access was not found. Refresh the page.",
+          "alreadyEnded": "This access has already expired. Nothing was changed. Refresh the page.",
+          "subscriptionLive": "The subscription is still live. Nothing was changed. In Stripe, cancel it immediately, not at the end of the period.",
+          "subscriptionUnknown": "Stripe could not confirm the subscription status. Nothing was changed. Try again later, or check that the Stripe key can read subscriptions.",
+          "failed": "The change was not completed. Refresh the page and check the current state before trying again."
+        }
+      }
     },
     "pager": {
       "previous": "Previous",
@@ -786,6 +837,47 @@
           "unavailable": "This cannot be done right now. Please try again later.",
           "disconnected": "Disconnected. Nothing more will be published.",
           "token_failed": "Google did not accept the app credentials. Please check the two variables in Vercel."
+        }
+      },
+      "instagram": {
+        "title": "Instagram auto-publishing",
+        "intro": "Connect once. The day's English video is then published publicly as a Reel every morning after 06:00 JST, at most one a day.",
+        "unavailable": "The data cannot be read right now. Please try again later.",
+        "notConfigured": "Not configured. Create the Meta app as described in docs/SOCIAL_DAILY.md, add the three variables below to Production in Vercel, then redeploy.",
+        "connect": "Connect Instagram",
+        "reconnect": "Reconnect",
+        "channel": "Connected account:",
+        "reconnectNeeded": "The authorization is no longer valid and publishing has stopped. Please reconnect.",
+        "publishNow": "Publish today's English video now",
+        "working": "Working, up to about 5 minutes…",
+        "disconnect": "Disconnect",
+        "open": "Open",
+        "post": {
+          "posting": "Not confirmed, please check the account",
+          "published": "Published",
+          "failed": "Not published"
+        },
+        "outcome": {
+          "connected": "Connected.",
+          "denied": "You cancelled the authorization. Nothing was connected.",
+          "expired": "The authorization page expired. Please connect again.",
+          "missing_scope": "The login configuration of the Meta app lacks a permission. Add it as described in the setup guide, then connect again.",
+          "no_account": "No Instagram professional account was selected. Check that the account type is business or creator, then connect again and select it.",
+          "many_accounts": "Several Instagram accounts were selected. Connect again and select only the one to publish to.",
+          "failed": "The connection did not succeed. Check the three variables in Vercel and the callback address in the Meta app, then try again."
+        },
+        "result": {
+          "published": "Published publicly.",
+          "already_published": "Today's video is already published. Nothing was posted twice.",
+          "not_connected": "No account is connected.",
+          "needs_reconnect": "The authorization is no longer valid. Please reconnect.",
+          "no_video": "Today's video has not been made yet.",
+          "unconfirmed": "Instagram did not confirm the post. Please check the account. To avoid a duplicate, nothing more is posted today.",
+          "failed": "Not published. The reason is in the list below.",
+          "not_configured": "Not configured.",
+          "unavailable": "This cannot be done right now. Please try again later.",
+          "disconnected": "Disconnected. Nothing more will be published.",
+          "token_failed": "The authorization could not be checked with Meta. Try again later; if it keeps happening, check the variables in Vercel."
         }
       }
     },
@@ -1074,7 +1166,7 @@
       "sections": {
         "collect": {
           "title": "What we collect",
-          "body": "Account information: when you sign in with email, we store your email address. When you sign in with Google, Facebook or X, we receive the email, name and avatar that service provides. We never receive your password.\n\nLearning data: your answers, mistakes and review progress.\n\nUsage statistics: we record page views and key actions, such as finishing a practice set or starting checkout, to see which parts of the site help learners. These statistics do not use cookies and are not used for advertising. When you are signed in, they are linked to your account ID, never to your email address.\n\nPayment information: payments are handled by a third-party payment provider. We do not store your card number."
+          "body": "Account information: when you sign in with email, we store your email address. When you sign in with Google, Facebook or X, we receive the email, name and avatar that service provides. We never receive your password.\n\nSign-in protection: when you request or enter an email sign-in code, we count the attempts for 30 minutes to stop abuse. The count is stored under a code made from your email address and network address, not the addresses themselves.\n\nLearning data: your answers, mistakes and review progress.\n\nUsage statistics: we record page views and key actions, such as finishing a practice set or starting checkout, to see which parts of the site help learners. These statistics do not use cookies and are not used for advertising. When you are signed in, they are linked to your account ID, never to your email address.\n\nPayment information: payments are handled by a third-party payment provider. We do not store your card number."
         },
         "use": {
           "title": "How we use it",
@@ -1090,7 +1182,7 @@
         },
         "cookies": {
           "title": "Cookies",
-          "body": "We use cookies the site needs to work, to keep you signed in and remember your language, and one cookie that remembers how you first arrived (for example, which link you followed) and your country or region so we can see which channels bring learners. It contains no identifier. We do not use advertising cookies."
+          "body": "We use cookies the site needs to work, to keep you signed in and remember your language, and one cookie that remembers how you first arrived (for example, which link you followed) and your country or region so we can see which channels bring learners. When you finish the N2 level check, another cookie remembers the date, the campaign you came from and the language for 90 days, so we can count how many people finish it. If you sign in or start checkout, those three details are saved with your account. Neither cookie contains an identifier. We do not use advertising cookies."
         },
         "rights": {
           "title": "Your rights",
@@ -1112,7 +1204,7 @@
       "sections": {
         "service": {
           "title": "The service",
-          "body": "The service offers practice questions, explanations and progress tracking for the JLPT. Other exams such as TOEIC, IT Passport and Eiken may be added later and are not part of the service until they launch. The questions and explanations are original content of this site.\n\nThe service is not affiliated with the organizers of any exam. Exam names belong to their respective owners."
+          "body": "The service offers practice questions, explanations and progress tracking for the JLPT and TOEIC Listening & Reading. Other exams such as IT Passport and Eiken may be added later and are not part of the service until they launch. The questions and explanations are original content of this site.\n\nThe service is not affiliated with the organizers of any exam. Exam names belong to their respective owners."
         },
         "account": {
           "title": "Your account",
@@ -1166,7 +1258,7 @@
         },
         "refunds": {
           "title": "Refunds, Cancellation & Pass-or-Extend Pledge",
-          "body": "14-Day Refund: You may request a full refund within 14 days of purchase by emailing {email} with your receipt email. Refunds are issued back to your original payment method via Stripe.\n\nPass-or-Extend Pledge: For the July 2027 JLPT N2 Exam Pass, learners who complete at least 30 daily tasks and 2 timed mock exams and submit an official non-pass score notice after results release receive free extension through December 31, 2027.\n\nOne-time passes require no cancellation; subscriptions can be canceled anytime from Account → Manage Billing."
+          "body": "14-Day Refund: You may request a full refund within 14 days of purchase by emailing {email} with your receipt email. Refunds are issued back to your original payment method via Stripe.\n\nPass-or-Extend Pledge: For the July 2027 Exam Pass, learners who complete at least 30 days of daily tasks and 2 timed mock exams, do not pass the July 2027 JLPT N2, and submit the official score notice after results are released receive a free extension through December 31, 2027.\n\nOne-time passes require no cancellation; subscriptions can be canceled anytime from Account → Manage Billing."
         },
         "environment": {
           "title": "Recommended Environment",
@@ -1238,11 +1330,16 @@
     "ctaManage": "Manage billing",
     "previewNotice": "Online checkout opens soon. Launch plans are shown below.",
     "checkoutSuccess": "Payment received. Your membership is now active.",
+    "checkoutPending": "Thank you. Your access starts as soon as the payment is confirmed. If you just paid by card, reload this page in a minute; there is no need to buy again.",
     "checkoutCanceled": "Checkout was canceled. You were not charged.",
     "checkoutError": "Couldn't start checkout. Please try again.",
     "earlyBirdClosed": "Early-bird pricing has ended (spots filled or deadline passed). Refresh the page to see the current price.",
     "alreadyPermanent": "You already have permanent access to this pass, so checkout was not opened. You were not charged.",
     "alreadySubscribed": "You already have an active subscription that covers this pass, so checkout was not opened. Use Manage billing to change it.",
+    "alreadyCovered": "Your current pass already lasts at least as long as this one, so checkout was not opened. You were not charged.",
+    "subscriptionOpen": "You still have a subscription for this pass with a payment to sort out, so a second subscription was not opened. Use Manage billing to update your payment method. One-time passes are still available.",
+    "paymentPending": "A payment for this pass is already in progress, so a second checkout was not opened. Your pass starts once that payment is confirmed. If you chose to pay at a convenience store, use the payment details you already received, or buy again after they expire.",
+    "ctaOpenVoucher": "See payment details",
     "note": "Payments are processed securely by Stripe (cards, Apple Pay and Google Pay). Subscriptions priced per month or per year renew automatically until you cancel. Renewal dates are shown in JST.",
     "catalogSummary": "{questions} practice questions · {vocab} vocabulary entries · {grammar} grammar notes",
     "selectedPlanHint": "You're signed in. Your chosen plan is highlighted below.",
@@ -1272,8 +1369,8 @@
         "name": "July 2027 Exam Pass",
         "tagline": "One-time pass through July 31, 2027 — no auto-renewal",
         "feature1": "All JLPT N5–N1 mock exams (#2 & #3+) and unlimited timed Exam Mode",
-        "feature2": "Weakness breakdown by question type synced with daily tasks",
-        "feature3": "14-day full refund + free Dec 2027 extension if you complete 30 daily tasks & 2 timed mocks"
+        "feature2": "Weakness breakdown by question type for your mock exams",
+        "feature3": "14-day full refund + free Dec 2027 extension if you complete 30 days of daily tasks & 2 timed mocks but do not pass the July 2027 N2"
       },
       "annualSubscription": {
         "name": "Annual Pro",
@@ -1385,8 +1482,8 @@
     "validDurationMonths": "Valid for {months} months · No auto-renewal",
     "ctaOneTime": "Get one-time pass",
     "guaranteeTitle": "Transparent guarantee & quality promise",
-    "guaranteeRefund": "14-day full refund: if our explanations are not clearer than your current app or book, email support@gokaku.me within 14 days for a full refund.",
-    "guaranteeExtend": "Pass-or-Extend pledge: finish at least 30 daily tasks and 2 timed mocks; if you do not pass the July 2027 N2 exam, send your official score notice for free December 2027 access.",
+    "guaranteeRefund": "14-day full refund: email support@gokaku.me within 14 days of purchase for a full refund, no reason needed.",
+    "guaranteeExtend": "Pass-or-Extend pledge for the July 2027 Exam Pass: finish at least 30 days of daily tasks and 2 timed mocks; if you do not pass the July 2027 N2 exam, send your official score notice for free December 2027 access.",
     "guaranteeNoAutoRenew": "One-time passes never auto-renew: you are charged once. Monthly and yearly subscriptions renew until you cancel.",
     "tokushohoLink": "Commercial Disclosure (Tokushoho / Refund & Operator Info)"
   },
@@ -1498,7 +1595,7 @@
       },
       "exam": {
         "name": "Exam mode",
-        "summary": "Real JLPT conditions and a real score.",
+        "summary": "Real JLPT conditions and an estimated score.",
         "pointTime": "Each part has its official time limit",
         "pointNav": "Finished parts lock, and the exam submits itself at the end",
         "pointAudio": "Listening audio plays once, with no pause or replay",

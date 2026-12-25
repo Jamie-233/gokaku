@@ -465,6 +465,7 @@ export async function gradeAnswer(
   choice: number,
   locale: Locale,
   source: AttemptSource = "practice",
+  learnerId?: unknown,
 ): Promise<GradedAnswer | null> {
   const user = await getSignedInUser();
   const service = createServiceClient();
@@ -503,7 +504,7 @@ export async function gradeAnswer(
 
       const correct = choice === question.answer;
       const passage = passageRow as { body: string | null; transcript: string | null } | null;
-      if (user) {
+      if (user && (learnerId === undefined || learnerId === user.id)) {
         await recordAttempt(user.id, questionId, choice, correct, source);
       }
 

@@ -424,7 +424,14 @@
       "invalidCode": "Mã không đúng hoặc đã hết hạn.",
       "failed": "Không gửi được mã. Vui lòng thử lại sau.",
       "rateLimited": "Bạn thao tác quá nhanh. Vui lòng đợi một phút rồi thử lại.",
+      "tooManyRequests": "Có quá nhiều lượt đăng nhập. Vui lòng thử lại sau {minutes} phút.",
       "oauthFailed": "Đăng nhập bằng tài khoản đó chưa hoàn tất. Hãy thử lại hoặc dùng email."
+    },
+    "embedded": {
+      "hint": "Không thể đăng nhập bằng Google ngay trong ứng dụng này, bạn hãy dùng email ở trên hoặc mở trang này bằng trình duyệt thường từ menu “⋯”.",
+      "stays": "Báo cáo chẩn đoán và câu sai đã lưu ở đây sẽ không hiện ở trình duyệt khác.",
+      "copyLink": "Sao chép liên kết trang này",
+      "copied": "Đã sao chép liên kết"
     },
     "resend": "Gửi lại mã",
     "resendIn": "Gửi lại sau {seconds} giây",
@@ -658,7 +665,51 @@
       "grantDays": "{days} ngày",
       "grantButton": "Cấp quyền",
       "granted": "Đã cấp quyền.",
-      "grantFailed": "Không thể cấp quyền."
+      "grantFailed": "Không thể cấp quyền.",
+      "endAccess": {
+        "title": "Quyền đang có hiệu lực",
+        "intro": "Sau khi hoàn tiền trong Stripe, hãy kết thúc quyền của người mua tại đây. Thao tác này không hoàn tiền. Danh sách chỉ gồm người dùng ở trang này, hãy chuyển trang nếu không thấy người mua.",
+        "empty": "Không có người dùng nào ở trang này có quyền còn hiệu lực.",
+        "account": "Tài khoản",
+        "scope": "Phạm vi",
+        "endsAt": "Hết hạn (giờ Nhật Bản)",
+        "permanent": "Trọn đời",
+        "cancel": "Hủy",
+        "source": {
+          "purchase": "Mua một lần",
+          "subscription": "Gói đăng ký",
+          "manual": "Cấp thủ công"
+        },
+        "end": {
+          "open": "Kết thúc quyền",
+          "title": "Kết thúc quyền này?",
+          "date": "Hạn hiện tại (giờ Nhật Bản)",
+          "note": "Quyền mất hiệu lực ngay. Dữ liệu vẫn được lưu.",
+          "subscriptionNote": "Đây là gói đăng ký. Hãy hủy ngay trong Stripe trước rồi mới xác nhận. Khi gói chưa hủy, lần gia hạn tiếp theo sẽ mở lại quyền nên hệ thống sẽ từ chối.",
+          "confirm": "Xác nhận kết thúc",
+          "working": "Đang kết thúc…",
+          "done": "Đã kết thúc quyền {scope} của {account}. Hạn cũ (giờ Nhật Bản): {date}."
+        },
+        "restore": {
+          "open": "Khôi phục quyền",
+          "title": "Khôi phục quyền này?",
+          "date": "Khôi phục đến (giờ Nhật Bản)",
+          "note": "Quyền có hiệu lực lại ngay, với hạn như trước khi kết thúc.",
+          "confirm": "Xác nhận khôi phục",
+          "working": "Đang khôi phục…",
+          "done": "Đã khôi phục quyền {scope} của {account}. Hết hạn (giờ Nhật Bản): {date}."
+        },
+        "failure": {
+          "changed": "Hạn đã được cập nhật nên không có thay đổi nào. Hạn hiện tại (giờ Nhật Bản): {date}. Hãy tải lại trang và kiểm tra trước khi thử lại.",
+          "forbidden": "Tài khoản này không phải quản trị viên. Không có thay đổi nào.",
+          "unavailable": "Chưa cấu hình cơ sở dữ liệu. Không có thay đổi nào.",
+          "notFound": "Không tìm thấy quyền này. Hãy tải lại trang.",
+          "alreadyEnded": "Quyền này đã hết hạn. Không có thay đổi nào. Hãy tải lại trang.",
+          "subscriptionLive": "Gói đăng ký chưa được hủy. Không có thay đổi nào. Trong Stripe, hãy chọn hủy ngay, không chọn hủy khi hết kỳ.",
+          "subscriptionUnknown": "Không xác nhận được trạng thái gói đăng ký với Stripe. Không có thay đổi nào. Hãy thử lại sau hoặc kiểm tra khóa Stripe có đọc được gói đăng ký không.",
+          "failed": "Thao tác chưa hoàn tất. Hãy tải lại trang và kiểm tra trạng thái hiện tại trước khi thử lại."
+        }
+      }
     },
     "pager": {
       "previous": "Trang trước",
@@ -786,6 +837,47 @@
           "unavailable": "Hiện không thực hiện được. Vui lòng thử lại sau.",
           "disconnected": "Đã ngắt kết nối. Sẽ không tự động đăng nữa.",
           "token_failed": "Google không chấp nhận thông tin ứng dụng. Vui lòng kiểm tra hai biến trên Vercel."
+        }
+      },
+      "instagram": {
+        "title": "Tự động đăng Instagram",
+        "intro": "Kết nối một lần. Mỗi sáng sau 06:00 (JST), video tiếng Anh của ngày được đăng công khai thành Reel, tối đa một video mỗi ngày.",
+        "unavailable": "Hiện không đọc được dữ liệu. Vui lòng thử lại sau.",
+        "notConfigured": "Chưa thiết lập. Tạo ứng dụng Meta theo docs/SOCIAL_DAILY.md, thêm ba biến bên dưới vào Production trên Vercel rồi triển khai lại.",
+        "connect": "Kết nối Instagram",
+        "reconnect": "Kết nối lại",
+        "channel": "Tài khoản đã kết nối:",
+        "reconnectNeeded": "Quyền truy cập đã hết hiệu lực và việc đăng đã dừng. Vui lòng kết nối lại.",
+        "publishNow": "Đăng công khai video tiếng Anh hôm nay",
+        "working": "Đang xử lý, tối đa khoảng 5 phút…",
+        "disconnect": "Ngắt kết nối",
+        "open": "Xem",
+        "post": {
+          "posting": "Chưa xác nhận, hãy kiểm tra tài khoản",
+          "published": "Đã đăng",
+          "failed": "Chưa đăng được"
+        },
+        "outcome": {
+          "connected": "Đã kết nối.",
+          "denied": "Bạn đã hủy cấp quyền nên chưa kết nối.",
+          "expired": "Trang cấp quyền đã hết hạn. Vui lòng kết nối lại.",
+          "missing_scope": "Cấu hình đăng nhập của ứng dụng Meta còn thiếu quyền. Hãy bổ sung theo hướng dẫn thiết lập rồi kết nối lại.",
+          "no_account": "Chưa chọn tài khoản Instagram chuyên nghiệp. Hãy kiểm tra loại tài khoản là doanh nghiệp hoặc nhà sáng tạo, rồi kết nối lại và chọn tài khoản đó.",
+          "many_accounts": "Đã chọn nhiều tài khoản Instagram. Hãy kết nối lại và chỉ chọn tài khoản cần đăng.",
+          "failed": "Kết nối không thành công. Hãy kiểm tra ba biến trên Vercel và địa chỉ callback trong ứng dụng Meta rồi thử lại."
+        },
+        "result": {
+          "published": "Đã đăng công khai.",
+          "already_published": "Video hôm nay đã được đăng. Không đăng trùng.",
+          "not_connected": "Chưa kết nối tài khoản nào.",
+          "needs_reconnect": "Quyền truy cập đã hết hiệu lực. Vui lòng kết nối lại.",
+          "no_video": "Video hôm nay chưa được tạo.",
+          "unconfirmed": "Instagram chưa xác nhận. Hãy kiểm tra tài khoản. Để tránh trùng lặp, hôm nay sẽ không đăng thêm.",
+          "failed": "Chưa đăng được. Lý do ở danh sách bên dưới.",
+          "not_configured": "Chưa thiết lập.",
+          "unavailable": "Hiện không thực hiện được. Vui lòng thử lại sau.",
+          "disconnected": "Đã ngắt kết nối. Sẽ không tự động đăng nữa.",
+          "token_failed": "Chưa kiểm tra được quyền truy cập với Meta. Hãy thử lại sau; nếu vẫn vậy, hãy kiểm tra các biến trên Vercel."
         }
       }
     },
@@ -1074,7 +1166,7 @@
       "sections": {
         "collect": {
           "title": "Thông tin chúng tôi thu thập",
-          "body": "Thông tin tài khoản: khi bạn đăng nhập bằng email, chúng tôi lưu địa chỉ email của bạn. Khi bạn đăng nhập bằng Google, Facebook hoặc X, chúng tôi nhận email, tên và ảnh đại diện mà dịch vụ đó cung cấp. Chúng tôi không bao giờ nhận mật khẩu của bạn.\n\nDữ liệu học tập: câu trả lời, câu sai và tiến độ ôn tập của bạn.\n\nThống kê truy cập: chúng tôi ghi nhận lượt xem trang và các thao tác chính, như hoàn thành một lượt luyện tập hay bắt đầu thanh toán, để biết phần nào của trang giúp ích cho người học. Thống kê này không dùng cookie và không dùng cho quảng cáo. Khi bạn đăng nhập, dữ liệu được gắn với ID tài khoản, không bao giờ với địa chỉ email.\n\nThông tin thanh toán: việc thanh toán do đơn vị thanh toán bên thứ ba xử lý. Chúng tôi không lưu số thẻ của bạn."
+          "body": "Thông tin tài khoản: khi bạn đăng nhập bằng email, chúng tôi lưu địa chỉ email của bạn. Khi bạn đăng nhập bằng Google, Facebook hoặc X, chúng tôi nhận email, tên và ảnh đại diện mà dịch vụ đó cung cấp. Chúng tôi không bao giờ nhận mật khẩu của bạn.\n\nBảo vệ đăng nhập: khi bạn yêu cầu hoặc nhập mã đăng nhập qua email, chúng tôi đếm số lần trong 30 phút để ngăn lạm dụng. Số lần được lưu theo một mã tạo từ địa chỉ email và địa chỉ mạng của bạn, không lưu chính các địa chỉ đó.\n\nDữ liệu học tập: câu trả lời, câu sai và tiến độ ôn tập của bạn.\n\nThống kê truy cập: chúng tôi ghi nhận lượt xem trang và các thao tác chính, như hoàn thành một lượt luyện tập hay bắt đầu thanh toán, để biết phần nào của trang giúp ích cho người học. Thống kê này không dùng cookie và không dùng cho quảng cáo. Khi bạn đăng nhập, dữ liệu được gắn với ID tài khoản, không bao giờ với địa chỉ email.\n\nThông tin thanh toán: việc thanh toán do đơn vị thanh toán bên thứ ba xử lý. Chúng tôi không lưu số thẻ của bạn."
         },
         "use": {
           "title": "Cách chúng tôi sử dụng thông tin",
@@ -1090,7 +1182,7 @@
         },
         "cookies": {
           "title": "Cookie",
-          "body": "Chúng tôi dùng cookie cần thiết để giữ trạng thái đăng nhập và ghi nhớ ngôn ngữ, cùng một cookie ghi nhớ bạn đến trang lần đầu từ đâu (ví dụ bạn bấm vào liên kết nào) và quốc gia hoặc khu vực của bạn để biết người học đến từ những kênh nào. Cookie này không chứa thông tin nhận diện. Chúng tôi không dùng cookie quảng cáo."
+          "body": "Chúng tôi dùng cookie cần thiết để giữ trạng thái đăng nhập và ghi nhớ ngôn ngữ, cùng một cookie ghi nhớ bạn đến trang lần đầu từ đâu (ví dụ bạn bấm vào liên kết nào) và quốc gia hoặc khu vực của bạn để biết người học đến từ những kênh nào. Khi bạn làm xong bài kiểm tra trình độ N2, một cookie khác ghi nhớ ngày hoàn thành, chiến dịch đã đưa bạn đến và ngôn ngữ trong 90 ngày để chúng tôi đếm số người làm xong. Nếu bạn đăng nhập hoặc bắt đầu thanh toán, ba thông tin này được lưu vào tài khoản của bạn. Cả hai cookie đều không chứa thông tin nhận diện. Chúng tôi không dùng cookie quảng cáo."
         },
         "rights": {
           "title": "Quyền của bạn",
@@ -1112,7 +1204,7 @@
       "sections": {
         "service": {
           "title": "Dịch vụ",
-          "body": "Dịch vụ cung cấp câu hỏi luyện tập, lời giải thích và chức năng theo dõi tiến độ cho kỳ thi JLPT. Các kỳ thi khác như TOEIC, IT Passport và Eiken có thể được bổ sung sau và chỉ được cung cấp khi chính thức ra mắt. Câu hỏi và lời giải thích là nội dung gốc của trang.\n\nDịch vụ không liên kết với đơn vị tổ chức của bất kỳ kỳ thi nào. Tên các kỳ thi thuộc về chủ sở hữu tương ứng."
+          "body": "Dịch vụ cung cấp câu hỏi luyện tập, lời giải thích và chức năng theo dõi tiến độ cho kỳ thi JLPT và TOEIC L&R. Các kỳ thi khác như IT Passport và Eiken có thể được bổ sung sau và chỉ được cung cấp khi chính thức ra mắt. Câu hỏi và lời giải thích là nội dung gốc của trang.\n\nDịch vụ không liên kết với đơn vị tổ chức của bất kỳ kỳ thi nào. Tên các kỳ thi thuộc về chủ sở hữu tương ứng."
         },
         "account": {
           "title": "Tài khoản",
@@ -1166,7 +1258,7 @@
         },
         "refunds": {
           "title": "Hoàn tiền 14 ngày, Hủy gói & Gia hạn miễn phí",
-          "body": "Hoàn tiền 14 ngày: Gửi email từ địa chỉ mua hàng tới {email} trong vòng 14 ngày để được hoàn đủ tiền về phương thức thanh toán ban đầu qua Stripe.\n\nGia hạn miễn phí: Với Gói Kỳ Thi N2 Tháng 7/2027, nếu bạn hoàn thành tối thiểu 30 ngày nhiệm vụ hàng ngày và 2 đề bấm giờ nhưng chưa đỗ, hãy gửi thông báo điểm chính thức về {email} để được gia hạn miễn phí đến 31/12/2027.\n\nGói một lần không cần thao tác hủy; gói đăng ký có thể hủy bất cứ lúc nào tại Tài khoản → Quản lý thanh toán."
+          "body": "Hoàn tiền 14 ngày: Gửi email từ địa chỉ mua hàng tới {email} trong vòng 14 ngày để được hoàn đủ tiền về phương thức thanh toán ban đầu qua Stripe.\n\nGia hạn miễn phí: Với Gói Kỳ Thi Tháng 7/2027, nếu bạn hoàn thành tối thiểu 30 ngày nhiệm vụ hàng ngày và 2 đề bấm giờ nhưng chưa đỗ JLPT N2 kỳ tháng 7/2027, hãy gửi thông báo điểm chính thức về {email} để được gia hạn miễn phí đến 31/12/2027.\n\nGói một lần không cần thao tác hủy; gói đăng ký có thể hủy bất cứ lúc nào tại Tài khoản → Quản lý thanh toán."
         },
         "environment": {
           "title": "Môi trường khuyến nghị",
@@ -1238,11 +1330,16 @@
     "ctaManage": "Quản lý gói",
     "previewNotice": "Thanh toán trực tuyến sắp mở. Bảng giá ra mắt được hiển thị bên dưới.",
     "checkoutSuccess": "Thanh toán thành công. Quyền hội viên của bạn đã được kích hoạt.",
+    "checkoutPending": "Cảm ơn bạn. Quyền truy cập sẽ được mở ngay khi thanh toán được xác nhận. Nếu vừa thanh toán bằng thẻ, hãy đợi một phút rồi tải lại trang; bạn không cần mua lại.",
     "checkoutCanceled": "Đã hủy thanh toán. Bạn chưa bị trừ tiền.",
     "checkoutError": "Không thể khởi tạo thanh toán. Vui lòng thử lại.",
     "earlyBirdClosed": "Ưu đãi sớm đã kết thúc (hết suất hoặc đã quá hạn). Hãy tải lại trang để xem giá hiện tại.",
     "alreadyPermanent": "Bạn đã có quyền sử dụng vĩnh viễn gói này nên trang thanh toán không được mở. Bạn chưa bị trừ tiền.",
     "alreadySubscribed": "Bạn đang có gói đăng ký còn hiệu lực bao gồm gói này nên trang thanh toán không được mở. Hãy dùng “Quản lý gói” để thay đổi.",
+    "alreadyCovered": "Gói hiện tại của bạn có thời hạn bằng hoặc dài hơn gói này nên trang thanh toán không được mở. Bạn chưa bị trừ tiền.",
+    "subscriptionOpen": "Gói đăng ký của bạn còn khoản thanh toán chưa hoàn tất nên trang đăng ký mới không được mở. Hãy dùng “Quản lý gói” để cập nhật phương thức thanh toán. Bạn vẫn có thể mua gói một lần.",
+    "paymentPending": "Một khoản thanh toán cho gói này đang được xử lý nên trang thanh toán thứ hai không được mở. Gói sẽ có hiệu lực khi khoản thanh toán đó được xác nhận. Nếu bạn chọn trả tiền tại cửa hàng tiện lợi, hãy dùng thông tin thanh toán đã nhận hoặc mua lại sau khi thông tin đó hết hạn.",
+    "ctaOpenVoucher": "Xem thông tin thanh toán",
     "note": "Thanh toán được xử lý an toàn qua Stripe (thẻ, Apple Pay và Google Pay). Gói đăng ký tính phí theo tháng hoặc theo năm tự động gia hạn cho đến khi bạn hủy. Ngày gia hạn hiển thị theo giờ Nhật (JST).",
     "catalogSummary": "{questions} câu hỏi luyện tập · {vocab} từ vựng · {grammar} mẫu ngữ pháp",
     "selectedPlanHint": "Đã đăng nhập. Gói bạn đã chọn đang được làm nổi bật bên dưới.",
@@ -1272,8 +1369,8 @@
         "name": "Gói Kỳ Thi Tháng 7/2027",
         "tagline": "Trả một lần dùng đến 31/07/2027 — không tự động gia hạn",
         "feature1": "Mở khóa đề thi thử số 2 & 3 mọi cấp độ JLPT và chế độ thi bấm giờ không giới hạn",
-        "feature2": "Phân tích điểm yếu theo dạng câu hỏi đồng bộ với nhiệm vụ hàng ngày",
-        "feature3": "Hoàn tiền 14 ngày + gia hạn miễn phí kỳ tháng 12/2027 nếu hoàn thành 30 nhiệm vụ ngày & 2 đề bấm giờ"
+        "feature2": "Phân tích điểm yếu theo dạng câu hỏi cho các đề thi thử",
+        "feature3": "Hoàn tiền 14 ngày + gia hạn miễn phí kỳ tháng 12/2027 nếu hoàn thành 30 ngày nhiệm vụ & 2 đề bấm giờ mà chưa đỗ N2 tháng 7/2027"
       },
       "annualSubscription": {
         "name": "Hội viên năm",
@@ -1385,8 +1482,8 @@
     "validDurationMonths": "Hiệu lực {months} tháng · Không tự động gia hạn",
     "ctaOneTime": "Mua gói một lần",
     "guaranteeTitle": "Cam kết minh bạch & hoàn tiền",
-    "guaranteeRefund": "Hoàn tiền 100% trong 14 ngày: nếu giải thích không rõ ràng hơn app hoặc sách bạn đang dùng, hãy gửi email tới support@gokaku.me trong 14 ngày để được hoàn đủ tiền.",
-    "guaranteeExtend": "Cam kết Đỗ hoặc Gia hạn miễn phí: hoàn thành tối thiểu 30 ngày nhiệm vụ hàng ngày và 2 đề thi thử bấm giờ; nếu chưa đỗ kỳ N2 tháng 7/2027, gửi bảng điểm chính thức để được gia hạn miễn phí sang kỳ tháng 12/2027.",
+    "guaranteeRefund": "Hoàn tiền 100% trong 14 ngày: gửi email tới support@gokaku.me trong vòng 14 ngày sau khi mua để được hoàn đủ tiền, không cần nêu lý do.",
+    "guaranteeExtend": "Cam kết Đỗ hoặc Gia hạn miễn phí (Gói Kỳ Thi Tháng 7/2027): hoàn thành tối thiểu 30 ngày nhiệm vụ hàng ngày và 2 đề thi thử bấm giờ; nếu chưa đỗ kỳ N2 tháng 7/2027, gửi bảng điểm chính thức để được gia hạn miễn phí sang kỳ tháng 12/2027.",
     "guaranteeNoAutoRenew": "Gói một lần không bao giờ tự động gia hạn: bạn chỉ bị trừ tiền một lần. Gói đăng ký theo tháng hoặc theo năm tự động gia hạn cho đến khi bạn hủy.",
     "tokushohoLink": "Công bố thương mại & chính sách hoàn tiền (Tokushoho)"
   },
@@ -1498,7 +1595,7 @@
       },
       "exam": {
         "name": "Chế độ thi thật",
-        "summary": "Điều kiện như kỳ thi JLPT thật, điểm số thật.",
+        "summary": "Điều kiện như kỳ thi JLPT thật, có điểm ước tính.",
         "pointTime": "Mỗi phần có thời gian chính thức riêng",
         "pointNav": "Phần đã xong sẽ bị khóa, bài tự nộp khi hết giờ",
         "pointAudio": "Âm thanh nghe hiểu chỉ phát một lần, không tạm dừng hay nghe lại",

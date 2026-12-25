@@ -4,6 +4,7 @@ import type { ReviewItem } from "@/practice/progress";
 import {
   buildDailyTaskSet,
   createDailyTaskRecord,
+  expandMockReservedIds,
   inferWeakSections,
   mergeDailyTaskRecord,
   sanitizeDailyTaskRecord,
@@ -242,5 +243,63 @@ describe("daily task recommendation engine", () => {
       outcomes: { [shared]: true, [base.questionIds[1]]: false },
       completedAt: null,
     });
+  });
+
+  it("keeps the reserved paper out of daily tasks, even once every other question is solved", () => {
+    const pool = makePool();
+    const reservedIds = pool.filter((question) => question.id.endsWith("1")).map((question) => question.id);
+    const solvedIds = Object.fromEntries(pool.filter((question) => !reservedIds.includes(question.id)).map((question) => [question.id, true as const]));
+    const input = { level: "n2", dateIso: "2026-12-25", dailyMinutes: 15, pool, dueReviewIds: [], weakSections: ["GRA"], reservedIds } as const;
+
+    for (const built of [buildDailyTaskSet(input), buildDailyTaskSet({ ...input, solvedIds })]) {
+      expect(built.questionIds.length).toBeGreaterThanOrEqual(5);
+      expect(built.questionIds.filter((id) => reservedIds.includes(id))).toEqual([]);
+    }
+  });
+
+  it("still reviews a reserved question the learner has already met", () => {
+    const pool = makePool();
+    const built = buildDailyTaskSet({
+      level: "n2",
+      dateIso: "2026-12-25",
+      dailyMinutes: 10,
+      pool,
+      dueReviewIds: ["N2-GRA-0001"],
+      weakSections: ["GRA"],
+      reservedIds: ["N2-GRA-0001", "N2-GRA-0002"],
+    });
+
+    expect(built.buckets["N2-GRA-0001"]).toBe("due");
+    expect(built.questionIds).not.toContain("N2-GRA-0002");
+  });
+
+  it("uses reserved questions only when too few others are left", () => {
+    const pool = ["1", "2", "3", "4", "5", "6"].map((n) => makeQ(`N1-VOC-000${n}`, "VOC", "n1"));
+    const built = buildDailyTaskSet({
+      level: "n1",
+      dateIso: "2026-12-25",
+      dailyMinutes: 10,
+      pool,
+      dueReviewIds: [],
+      weakSections: ["VOC"],
+      reservedIds: pool.slice(0, 4).map((question) => question.id),
+    });
+
+    expect(built.questionIds.length).toBeGreaterThanOrEqual(5);
+  });
+
+  it("reserves sibling questions that share a mock passage or audio track", () => {
+    const reserved = expandMockReservedIds(
+      [
+        { id: "N2-REA-0001", groupId: "N2-REA-G001", audioId: null },
+        { id: "N2-REA-0002", groupId: "N2-REA-G001", audioId: null },
+        { id: "N2-LIS-0001", groupId: null, audioId: "N2-LIS-G001" },
+        { id: "N2-LIS-0002", groupId: null, audioId: "N2-LIS-G001" },
+        { id: "N2-VOC-0001", groupId: null, audioId: null },
+      ],
+      ["N2-REA-0001", "N2-LIS-0001"],
+    );
+
+    expect(reserved.sort()).toEqual(["N2-LIS-0001", "N2-LIS-0002", "N2-REA-0001", "N2-REA-0002"]);
   });
 });

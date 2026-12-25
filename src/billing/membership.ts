@@ -26,7 +26,7 @@ export const NO_MEMBERSHIP: MembershipSummary = {
   coveredPlanIds: [],
 };
 
-export type PurchaseConflict = "alreadyPermanent" | "alreadySubscribed";
+export type PurchaseConflict = "alreadyPermanent" | "alreadySubscribed" | "alreadyCovered";
 
 function latestExpiry(rows: readonly UserEntitlement[]): string | null {
   return rows.reduce<string | null>(
@@ -92,5 +92,6 @@ export function purchaseConflict(
 ): PurchaseConflict | null {
   const access = currentAccess(rows, plan.scope, now);
   if (access.permanent) return "alreadyPermanent";
-  return plan.mode === "subscription" && access.subscribed ? "alreadySubscribed" : null;
+  if (!planCovered(plan, access, now)) return null;
+  return plan.mode === "subscription" ? "alreadySubscribed" : "alreadyCovered";
 }

@@ -40,7 +40,36 @@ export type BuildDailyTaskInput = {
   weakSections: readonly Section[];
   solvedIds?: Readonly<Record<string, true>>;
   masteredIds?: readonly string[];
+  reservedIds?: readonly string[];
 };
+
+export type MockReservableQuestion = {
+  id: string;
+  groupId?: string | null;
+  audioId?: string | null;
+};
+
+export function expandMockReservedIds(
+  pool: readonly MockReservableQuestion[],
+  mockQuestionIds: readonly string[],
+): string[] {
+  const direct = new Set(mockQuestionIds);
+  if (direct.size === 0) return [];
+  const mockGroups = new Set<string>();
+  const mockAudios = new Set<string>();
+  for (const item of pool) {
+    if (!direct.has(item.id)) continue;
+    if (item.groupId) mockGroups.add(item.groupId);
+    if (item.audioId) mockAudios.add(item.audioId);
+  }
+  const reserved = new Set<string>(direct);
+  for (const item of pool) {
+    if ((item.groupId && mockGroups.has(item.groupId)) || (item.audioId && mockAudios.has(item.audioId))) {
+      reserved.add(item.id);
+    }
+  }
+  return [...reserved];
+}
 
 export const SECTION_MINUTES: Readonly<Record<Section, number>> = {
   VOC: 0.6,
@@ -125,7 +154,11 @@ export function buildDailyTaskSet(input: BuildDailyTaskInput): {
 } {
   const mastered = new Set(input.masteredIds ?? []);
   const solvedIds = input.solvedIds ?? {};
-  const available = input.pool.filter((question) => !mastered.has(question.id));
+  const seen = new Set([...Object.keys(solvedIds), ...input.dueReviewIds]);
+  const reserved = new Set((input.reservedIds ?? []).filter((id) => !seen.has(id)));
+  const unmastered = input.pool.filter((question) => !mastered.has(question.id));
+  const open = unmastered.filter((question) => !reserved.has(question.id));
+  const available = open.length >= MIN_DAILY_QUESTIONS ? open : unmastered;
   if (available.length === 0) {
     return { questionIds: [], buckets: {}, estimatedMinutes: 0 };
   }
@@ -186,18 +219,22 @@ export function buildDailyTaskSet(input: BuildDailyTaskInput): {
     }
   };
 
+  const unsolved = (question: DailyTaskQuestion) => !solvedIds[question.id];
+  const newWeak = weakPool.filter(unsolved);
+  const newSupplement = supplementPool.filter(unsolved);
+
   take(duePool, dueQuota, "due");
-  take(weakPool, weakQuota, "weak");
-  take(supplementPool, supplementQuota, "supplement");
+  take(newWeak, weakQuota, "weak");
+  take(newSupplement, supplementQuota, "supplement");
 
   if (picked.length < targetCount) {
-    take(weakPool, targetCount - picked.length, "weak");
+    take(newWeak, targetCount - picked.length, "weak");
   }
   if (picked.length < targetCount) {
     take(duePool, targetCount - picked.length, "due");
   }
   if (picked.length < targetCount) {
-    take(supplementPool, targetCount - picked.length, "supplement");
+    take(newSupplement, targetCount - picked.length, "supplement");
   }
   if (picked.length < targetCount) {
     const rest = sortCandidates(available, `${seed}:rest`, solvedIds);

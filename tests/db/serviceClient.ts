@@ -3,7 +3,7 @@ import type { PGlite, Transaction } from "@electric-sql/pglite";
 type Row = Record<string, unknown>;
 type QueryError = { message: string; code?: string };
 type Result = { data: unknown; error: QueryError | null; count?: number | null };
-type Filter = { column: string; op: "=" | "in" | "is"; value: unknown };
+type Filter = { column: string; op: "=" | "in" | "is" | "is not" | ">=" | "<="; value: unknown };
 type Write =
   | { kind: "insert"; rows: Row[] }
   | { kind: "upsert"; rows: Row[]; onConflict: string[]; ignoreDuplicates: boolean }
@@ -60,6 +60,7 @@ class Query implements PromiseLike<Result> {
   private write: Write | null = null;
   private shape: "many" | "single" | "maybeSingle" = "many";
   private limitTo: number | null = null;
+  private offsetBy = 0;
   private countOnly = false;
 
   constructor(
@@ -85,12 +86,29 @@ class Query implements PromiseLike<Result> {
     this.filters.push({ column, op: "is", value });
     return this;
   }
+  not(column: string, operator: "is", value: null) {
+    this.filters.push({ column, op: `${operator} not`, value });
+    return this;
+  }
+  gte(column: string, value: unknown) {
+    this.filters.push({ column, op: ">=", value });
+    return this;
+  }
+  lte(column: string, value: unknown) {
+    this.filters.push({ column, op: "<=", value });
+    return this;
+  }
   order(column: string, options?: { ascending?: boolean }) {
     this.orders.push(`${identifier(column)} ${options?.ascending === false ? "desc" : "asc"}`);
     return this;
   }
   limit(count: number) {
     this.limitTo = count;
+    return this;
+  }
+  range(from: number, to: number) {
+    this.offsetBy = from;
+    this.limitTo = to - from + 1;
     return this;
   }
   insert(rows: Row | Row[]) {
@@ -133,9 +151,9 @@ class Query implements PromiseLike<Result> {
   private where(params: unknown[]): string {
     if (this.filters.length === 0) return "";
     const clauses = this.filters.map((filter) => {
-      if (filter.op === "is") return `${identifier(filter.column)} is null`;
+      if (filter.op === "is" || filter.op === "is not") return `${identifier(filter.column)} ${filter.op} null`;
       params.push(filter.value);
-      return filter.op === "in" ? `${identifier(filter.column)} = any($${params.length})` : `${identifier(filter.column)} = $${params.length}`;
+      return filter.op === "in" ? `${identifier(filter.column)} = any($${params.length})` : `${identifier(filter.column)} ${filter.op} $${params.length}`;
     });
     return ` where ${clauses.join(" and ")}`;
   }
@@ -178,7 +196,7 @@ class Query implements PromiseLike<Result> {
     if (this.write?.kind === "delete") return `delete from ${table}${this.where(params)}${returning}`;
     const projection = this.countOnly ? "count(*)::int as count" : columnList(this.columns);
     const order = this.orders.length > 0 && !this.countOnly ? ` order by ${this.orders.join(", ")}` : "";
-    const limit = this.limitTo === null || this.countOnly ? "" : ` limit ${Math.trunc(this.limitTo)}`;
+    const limit = this.limitTo === null || this.countOnly ? "" : ` limit ${Math.trunc(this.limitTo)} offset ${Math.trunc(this.offsetBy)}`;
     return `select ${projection} from ${table}${this.where(params)}${order}${limit}`;
   }
 

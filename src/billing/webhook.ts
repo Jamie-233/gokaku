@@ -254,7 +254,7 @@ export function createSupabaseWebhookStore(): StripeWebhookStore | null {
           stripe_subscription_id: input.stripeSubscriptionId,
           stripe_checkout_session_id: input.stripeCheckoutSessionId,
         },
-        { onConflict: "stripe_checkout_session_id" },
+        { onConflict: "stripe_checkout_session_id", ignoreDuplicates: true },
       );
       throwOnError("checkout entitlement upsert", error);
     },

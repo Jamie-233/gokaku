@@ -19,13 +19,12 @@ import type { Level } from "@/domain/jlpt";
 import { formatJstDate, nextJlptExam } from "@/domain/jlptSchedule";
 import { LANGUAGES } from "@/i18n/languages";
 import { Link } from "@/i18n/navigation";
-import { buildLocalSyncEntries, buildSyncSignature, syncMarkerKey } from "@/practice/localSync";
-import { mergeGuestMastered, parseMastered, readMastered, subscribeMastered } from "@/practice/mastered";
+import { parseMastered, readMastered, subscribeMastered } from "@/practice/mastered";
 import { isValidPlanDate, latestPlanDate } from "@/practice/plan";
 import { dueReviewsForExam } from "@/practice/progress";
-import { readProgress, useProgress } from "@/practice/useLearner";
+import { uploadLocalProgress } from "@/practice/progressUpload";
+import { useProgress } from "@/practice/useLearner";
 import { savePlan, usePlanSync } from "@/practice/usePlanSync";
-import { syncLocalProgress } from "@/server/practiceActions";
 import {
   createDailyTaskRecord,
   inferWeakSections,
@@ -62,6 +61,7 @@ type StudyPlanViewProps = {
   signedIn: boolean;
   userId: string | null;
   questionPool: DailyTaskQuestion[];
+  reservedIds: readonly string[];
 };
 
 const subscribeNoop = () => () => {};
@@ -76,6 +76,7 @@ export function StudyPlanView({
   signedIn,
   userId,
   questionPool,
+  reservedIds,
 }: StudyPlanViewProps) {
   const t = useTranslations("studyLoop");
   const sectionT = useTranslations("sections");
@@ -121,7 +122,6 @@ export function StudyPlanView({
     [questionPool],
   );
 
-  const syncedRef = useRef(false);
   const viewedDateRef = useRef<string | null>(null);
   const cloudLoadedRef = useRef<string | null>(null);
 
@@ -135,28 +135,7 @@ export function StudyPlanView({
   const scheduleUnannounced = nextJlptExam(nowMs) === null;
 
   useEffect(() => {
-    if (!hydrated || !userId || syncedRef.current) return;
-    syncedRef.current = true;
-    mergeGuestMastered("jlpt", userId);
-    const entries = buildLocalSyncEntries(readProgress());
-    if (entries.length === 0) return;
-    const marker = syncMarkerKey(userId);
-    const signature = buildSyncSignature(entries);
-    try {
-      if (window.localStorage.getItem(marker) === signature) return;
-    } catch {
-      return;
-    }
-    void syncLocalProgress(entries)
-      .then((result) => {
-        if (!result.ok) return;
-        try {
-          window.localStorage.setItem(marker, signature);
-        } catch {
-          return;
-        }
-      })
-      .catch(() => undefined);
+    if (hydrated && userId) void uploadLocalProgress(userId);
   }, [hydrated, userId]);
 
   const dueReviewIds = useMemo(() => {
@@ -181,12 +160,14 @@ export function StudyPlanView({
       weakSections,
       solvedIds: progress.solved,
       masteredIds,
+      reservedIds,
     });
   }, [
     dueReviewIds,
     hydrated,
     level,
     masteredIds,
+    reservedIds,
     progress.solved,
     questionPool,
     settings.dailyMinutes,
