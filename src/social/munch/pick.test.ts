@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { content, mockEntry, question } from "../../../tests/fixtures/social.ts";
 import type { JlptQuestion } from "../../content/model.ts";
-import { MAX_CHOICE_CHARS, MAX_REASON_WIDTH, MAX_STEM_CHARS, MUNCH_FIRST_DATE, choiceParts, munchSequence, pickMunch } from "./pick.ts";
+import { MAX_CHOICE_CHARS, MAX_REASON_WIDTH, MAX_STEM_CHARS, MUNCH_FIRST_DATE, choiceParts, munchSequence, nextMunch, pickMunch } from "./pick.ts";
 
 const explanations = { en: "It is read きょり.", ja: "「きょり」と読みます。", zh: "读作きょり。", vi: "Đọc là きょり." };
 
@@ -79,6 +79,35 @@ describe("munchSequence", () => {
       mockEntries: [mockEntry("n4-02", "N4-VOC-0011")],
     });
     expect(ids(munchSequence(mixed))).toEqual(["N4-VOC-0001"]);
+  });
+});
+
+describe("nextMunch", () => {
+  const sequence = munchSequence(content({ questions: ["0001", "0002", "0003"].map((number) => short(`N2-VOC-${number}`)) }));
+  const [first, second, third] = sequence;
+
+  it("takes the first question that was never used", () => {
+    expect(nextMunch(sequence, new Map([[first.id, "2026-12-26"]]), "2026-12-27")).toEqual(second);
+  });
+
+  it("keeps the question already stored for the same day", () => {
+    const history = new Map([[first.id, "2026-12-26"], [second.id, "2026-12-27"]]);
+    expect(nextMunch(sequence, history, "2026-12-27")).toEqual(second);
+  });
+
+  it("returns to the one shown longest ago after all were used", () => {
+    const history = new Map([[first.id, "2026-12-28"], [second.id, "2026-12-26"], [third.id, "2026-12-27"]]);
+    expect(nextMunch(sequence, history, "2026-12-29")).toEqual(second);
+  });
+
+  it("does not repeat a used question when new ones join the bank", () => {
+    const larger = munchSequence(content({ questions: ["0001", "0002", "0003", "0004", "0005"].map((number) => short(`N2-VOC-${number}`)) }));
+    const history = new Map([[first.id, "2026-12-26"], [second.id, "2026-12-27"], [third.id, "2026-12-28"]]);
+    expect(["N2-VOC-0004", "N2-VOC-0005"]).toContain(nextMunch(larger, history, "2026-12-29")?.id);
+  });
+
+  it("returns nothing for an empty bank", () => {
+    expect(nextMunch([], new Map(), "2026-12-26")).toBeNull();
   });
 });
 

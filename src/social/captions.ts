@@ -13,7 +13,7 @@ export const SITE_ORIGIN = "https://gokaku.me";
 
 export const CHOICE_LABELS = ["A", "B", "C", "D"] as const;
 
-export type UtmSource = "x" | "youtube";
+export type UtmSource = "x" | "youtube" | "facebook";
 
 export type Platform = "xiaohongshu" | "instagram" | "x" | "tiktok" | "youtube_shorts" | "instagram_reels";
 

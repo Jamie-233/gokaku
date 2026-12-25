@@ -731,7 +731,22 @@
       "copyScript": "Copy script",
       "downloadSrt": "Download .srt",
       "copied": "Copied",
-      "empty": "No questions available yet."
+      "empty": "No questions available yet.",
+      "share": {
+        "title": "One-tap publishing",
+        "intro": "Choose a language, then a platform. On a phone the share sheet opens with the video and text; on a computer the video downloads, the text is copied and the upload page opens.",
+        "date": "Date",
+        "edition": "Edition",
+        "plain": "Chinese (Xiaohongshu, no site address)",
+        "loading": "Preparing the video…",
+        "failed": "The video did not load.",
+        "retry": "Try again",
+        "empty": "No videos yet. They are made every day at 06:00 JST.",
+        "copied": "Text copied, ready to paste",
+        "publishTo": "Post to {platform}",
+        "preview": "Preview the text",
+        "xiaohongshu": "Xiaohongshu"
+      }
     },
     "schedule": {
       "title": "Scheduled Publishing & Monitoring Hub",

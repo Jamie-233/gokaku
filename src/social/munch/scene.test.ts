@@ -1,12 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { question } from "../../../tests/fixtures/social.ts";
 import { LANGUAGE_CODES } from "../../i18n/languages.ts";
-import { munchCaption, TITLE_LIMIT } from "./caption.ts";
+import { X_LIMIT, xLength } from "../captions.ts";
+import { TITLE_LIMIT, XIAOHONGSHU_TITLE_LIMIT, munchCaption, munchPosts } from "./caption.ts";
 import { MUNCH_COPY, MUNCH_TYPE_LABELS } from "./copy.ts";
+import { MUNCH_EDITIONS, type MunchEdition } from "./editions.ts";
 import { MAX_REASON_WIDTH, MAX_STEM_CHARS, MUNCH_TYPES, type MunchQuestion } from "./pick.ts";
+import { postText, publishPage } from "./publish.ts";
 import { isSolved, munchFrame, munchPage, munchScene } from "./scene.ts";
 import { SAMPLE_RATE, munchSound } from "./sound.ts";
 import { MAX_MUNCH_SECONDS, longestMunchSeconds, munchTimeline } from "./timeline.ts";
+
+const ENGLISH: MunchEdition = { id: "en", language: "en", showsDomain: true };
+
+const PLAIN: MunchEdition = { id: "zh-plain", language: "zh", showsDomain: false };
 
 const EXPLANATIONS = { en: "Means the moment after.", ja: "直後という意味です。", zh: "表示刚一做完。", vi: "Nghĩa là vừa mới." };
 
@@ -43,7 +50,7 @@ describe("munchTimeline", () => {
 
 describe("munchPage", () => {
   it.each(LANGUAGE_CODES)("writes the frame around the question in %s", (language) => {
-    const html = munchPage(munchQuestion(), language);
+    const html = munchPage(munchQuestion(), { id: language, language, showsDomain: true });
     const copy = MUNCH_COPY[language];
     expect(html).toContain(`<html lang="${language}">`);
     for (const text of [copy.hook, copy.question, copy.reveal, copy.refuse, ...copy.invite, copy.cta("N2"), copy.note]) {
@@ -55,13 +62,54 @@ describe("munchPage", () => {
   });
 
   it("escapes text from the bank", () => {
-    const html = munchPage(munchQuestion({ explanations: { ...EXPLANATIONS, en: "A < B & C" } }), "en");
+    const html = munchPage(munchQuestion({ explanations: { ...EXPLANATIONS, en: "A < B & C" } }), ENGLISH);
     expect(html).toContain("A &lt; B &amp; C");
   });
 
   it("fills each blank with its own part of the answer", () => {
-    const html = munchPage(munchQuestion({ stem: "好き（　）好き（　）たまらない。", choices: ["が/が", "に/に", "で/を", "は/は"], answer: 3 }), "en");
+    const html = munchPage(munchQuestion({ stem: "好き（　）好き（　）たまらない。", choices: ["が/が", "に/に", "で/を", "は/は"], answer: 3 }), ENGLISH);
     expect([...html.matchAll(/<span class="answer">(.+?)<\/span>/g)].map((match) => match[1])).toEqual(["で", "を"]);
+  });
+});
+
+describe("the edition without a site address", () => {
+  it("does not show or mention the site", () => {
+    expect(munchPage(munchQuestion(), PLAIN)).not.toContain("gokaku");
+    for (const post of munchPosts(munchQuestion(), PLAIN)) expect(postText(post)).not.toMatch(/gokaku|https?:/);
+  });
+
+  it("is written for Xiaohongshu only, with a title that fits", () => {
+    for (const questionType of MUNCH_TYPES) {
+      const posts = munchPosts(munchQuestion({ questionType }), PLAIN);
+      expect(posts.map((post) => post.platform)).toEqual(["xiaohongshu"]);
+      expect([...(posts[0].title ?? "")].length).toBeLessThanOrEqual(XIAOHONGSHU_TITLE_LIMIT);
+    }
+  });
+});
+
+describe("munchPosts", () => {
+  const longStem = "長".repeat(MAX_STEM_CHARS);
+
+  it.each(MUNCH_EDITIONS.filter((edition) => edition.showsDomain))("keeps the X post within the limit in $id", (edition) => {
+    for (const questionType of MUNCH_TYPES) {
+      const post = munchPosts(munchQuestion({ questionType, stem: longStem }), edition).find((item) => item.platform === "x");
+      expect(xLength(post?.text ?? "")).toBeLessThanOrEqual(X_LIMIT);
+      expect(post?.text).toContain("utm_source=x&");
+    }
+  });
+
+  it("names the platform in the link where links can be opened", () => {
+    const texts = Object.fromEntries(munchPosts(munchQuestion(), ENGLISH).map((post) => [post.platform, post.text]));
+    expect(texts.youtube).toContain("utm_source=youtube&");
+    expect(texts.facebook).toContain("utm_source=facebook&");
+    expect(texts.instagram).not.toContain("https://");
+    expect(texts.tiktok).not.toContain("https://");
+  });
+
+  it("opens the X composer with the text filled in", () => {
+    const post = munchPosts(munchQuestion(), ENGLISH).find((item) => item.platform === "x");
+    if (!post) throw new Error("no X post");
+    expect(new URL(publishPage(post)).searchParams.get("text")).toBe(post.text);
   });
 });
 
@@ -87,7 +135,7 @@ describe("munchFrame", () => {
 
   it("only paints elements that are on the page", () => {
     const scene = munchScene(munchQuestion(), "en");
-    const html = munchPage(scene.question, "en");
+    const html = munchPage(scene.question, ENGLISH);
     for (const { id } of munchFrame(scene, 6)) expect(html).toContain(`id="${id}"`);
   });
 
@@ -111,17 +159,17 @@ describe("munchSound", () => {
 describe("munchCaption", () => {
   it.each(LANGUAGE_CODES)("fits the title limit for every question type in %s", (language) => {
     for (const questionType of MUNCH_TYPES) {
-      expect([...munchCaption(munchQuestion({ questionType }), language, "youtube").title].length).toBeLessThanOrEqual(TITLE_LIMIT);
+      expect([...munchCaption(munchQuestion({ questionType }), language).title].length).toBeLessThanOrEqual(TITLE_LIMIT);
     }
   });
 
   it("links to the free check in the reader's language without giving the answer away", () => {
-    const { description } = munchCaption(munchQuestion(), "zh", "youtube");
+    const { description } = munchCaption(munchQuestion(), "zh");
     expect(description).toContain("https://gokaku.me/zh/jlpt/n2/diagnostic?utm_source=youtube&utm_medium=social&utm_campaign=munch&utm_content=n2-gra-0100");
     expect(description).not.toContain("とたん");
   });
 
   it("links to the English page without a language prefix", () => {
-    expect(munchCaption(munchQuestion(), "en", "youtube").description).toContain("https://gokaku.me/jlpt/n2/diagnostic?");
+    expect(munchCaption(munchQuestion(), "en").description).toContain("https://gokaku.me/jlpt/n2/diagnostic?");
   });
 });

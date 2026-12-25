@@ -2,6 +2,7 @@ import type { LanguageCode } from "../../i18n/languages.ts";
 import { CARD_COPY } from "../copy.ts";
 import { VIDEO_SIZE, escapeHtml, markupHtml } from "../templates.ts";
 import { MUNCH_COPY, MUNCH_TYPE_LABELS } from "./copy.ts";
+import type { MunchEdition } from "./editions.ts";
 import { GROUND, crumbsSvg, mascotPose, mascotSvg, type Point } from "./mascot.ts";
 import { clamp, easeIn, easeOut, mix, overshoot, progress } from "./motion.ts";
 import { BLANK, choiceParts, reasonText, type MunchQuestion } from "./pick.ts";
@@ -82,6 +83,7 @@ body { background: #ffe9cf; color: #222222; font-family: "M PLUS Rounded 1c", "N
 #cta { left: 90px; top: 540px; width: 900px; height: 176px; padding: 0 56px; border-radius: 999px; background: #ff7a3d; font-size: 78px; }
 #note { left: 60px; top: 748px; width: 960px; height: 76px; font-size: 50px; font-weight: 800; }
 #address { left: 60px; top: 836px; width: 960px; height: 140px; text-align: center; font-size: 112px; line-height: 1.2; }
+#address.bio { font-size: 64px; }
 svg { overflow: visible; }
 `;
 
@@ -153,7 +155,7 @@ export function munchScene(question: MunchQuestion, language: LanguageCode): Mun
   };
 }
 
-export function munchPage(question: MunchQuestion, language: LanguageCode): string {
+export function munchPage(question: MunchQuestion, { language, showsDomain }: MunchEdition): string {
   const copy = MUNCH_COPY[language];
   const level = question.level.toUpperCase();
   const tiles = question.choices
@@ -166,7 +168,7 @@ export function munchPage(question: MunchQuestion, language: LanguageCode): stri
   return `<!DOCTYPE html><html lang="${language}"><head><meta charset="utf-8"><link rel="stylesheet" href="${FONT_STYLESHEET}"><style>${STYLE}</style></head><body><div id="stage">
 <div id="rays" class="layer"></div><div id="floor" class="layer"></div>
 <div id="play">
-<div id="top" class="layer"><span id="pill">JLPT ${level} · ${escapeHtml(MUNCH_TYPE_LABELS[language][question.questionType])}</span><span class="site">${SITE_HTML}</span></div>
+<div id="top" class="layer"><span id="pill">JLPT ${level} · ${escapeHtml(MUNCH_TYPE_LABELS[language][question.questionType])}</span>${showsDomain ? `<span class="site">${SITE_HTML}</span>` : ""}</div>
 ${fitBox("hook", "line", 44, escapeHtml(copy.hook))}
 ${fitBox("ask", "line", 44, escapeHtml(copy.question), { className: "ask" })}
 ${fitBox("reveal", "line", 44, escapeHtml(copy.reveal), { className: "ask" })}
@@ -180,7 +182,7 @@ ${fitBox("reason", "wrap", 32, escapeHtml(reasonText(question, language) ?? ""))
 ${fitBox("invite", "line", 60, copy.invite.map(escapeHtml).join("<br>"))}
 ${fitBox("cta", "line", 44, escapeHtml(copy.cta(level)))}
 ${fitBox("note", "line", 32, escapeHtml(copy.note))}
-<div id="address" class="layer site">${SITE_HTML}</div>
+${showsDomain ? `<div id="address" class="layer site">${SITE_HTML}</div>` : fitBox("address", "line", 44, escapeHtml(copy.bio), { className: "bio" })}
 </div>
 <svg id="mascot" class="layer" width="${VIDEO_SIZE.width}" height="${VIDEO_SIZE.height}" viewBox="0 0 ${VIDEO_SIZE.width} ${VIDEO_SIZE.height}"></svg>
 ${chomps}

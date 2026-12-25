@@ -731,7 +731,22 @@
       "copyScript": "复制脚本",
       "downloadSrt": "下载 .srt",
       "copied": "已复制",
-      "empty": "暂无可用题目。"
+      "empty": "暂无可用题目。",
+      "share": {
+        "title": "一键发布",
+        "intro": "选语言，点平台。手机上会打开分享面板，视频和文案一起带过去；电脑上会下载视频、复制文案并打开发布页。",
+        "date": "日期",
+        "edition": "版本",
+        "plain": "中文（小红书，无网址）",
+        "loading": "正在准备视频…",
+        "failed": "视频没有加载成功。",
+        "retry": "重试",
+        "empty": "还没有视频。每天 JST 06:00 自动生成。",
+        "copied": "文案已复制，粘贴即可",
+        "publishTo": "发到 {platform}",
+        "preview": "预览文案",
+        "xiaohongshu": "小红书"
+      }
     },
     "schedule": {
       "title": "定时发布与巡检中心",
