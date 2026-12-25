@@ -1257,8 +1257,8 @@
           "body": "Quyền truy cập tính năng trả phí được mở khóa ngay sau khi Stripe xác nhận thanh toán."
         },
         "refunds": {
-          "title": "Hoàn tiền 14 ngày, Hủy gói & Gia hạn miễn phí",
-          "body": "Hoàn tiền 14 ngày: Gửi email từ địa chỉ mua hàng tới {email} trong vòng 14 ngày để được hoàn đủ tiền về phương thức thanh toán ban đầu qua Stripe.\n\nGia hạn miễn phí: Với Gói Kỳ Thi Tháng 7/2027, nếu bạn hoàn thành tối thiểu 30 ngày nhiệm vụ hàng ngày và 2 đề bấm giờ nhưng chưa đỗ JLPT N2 kỳ tháng 7/2027, hãy gửi thông báo điểm chính thức về {email} để được gia hạn miễn phí đến 31/12/2027.\n\nGói một lần không cần thao tác hủy; gói đăng ký có thể hủy bất cứ lúc nào tại Tài khoản → Quản lý thanh toán."
+          "title": "Hoàn tiền 14 ngày & Hủy gói",
+          "body": "Hoàn tiền 14 ngày: Gửi email từ địa chỉ mua hàng tới {email} trong vòng 14 ngày để được hoàn đủ tiền về phương thức thanh toán ban đầu qua Stripe.\n\nGói một lần không cần thao tác hủy; gói đăng ký có thể hủy bất cứ lúc nào tại Tài khoản → Quản lý thanh toán."
         },
         "environment": {
           "title": "Môi trường khuyến nghị",
@@ -1370,7 +1370,7 @@
         "tagline": "Trả một lần dùng đến 31/07/2027 — không tự động gia hạn",
         "feature1": "Mở khóa đề thi thử số 2 & 3 mọi cấp độ JLPT và chế độ thi bấm giờ không giới hạn",
         "feature2": "Phân tích điểm yếu theo dạng câu hỏi cho các đề thi thử",
-        "feature3": "Hoàn tiền 14 ngày + gia hạn miễn phí kỳ tháng 12/2027 nếu hoàn thành 30 ngày nhiệm vụ & 2 đề bấm giờ mà chưa đỗ N2 tháng 7/2027"
+        "feature3": "Hoàn tiền đầy đủ trong 14 ngày"
       },
       "annualSubscription": {
         "name": "Hội viên năm",
@@ -1483,7 +1483,6 @@
     "ctaOneTime": "Mua gói một lần",
     "guaranteeTitle": "Cam kết minh bạch & hoàn tiền",
     "guaranteeRefund": "Hoàn tiền 100% trong 14 ngày: gửi email tới support@gokaku.me trong vòng 14 ngày sau khi mua để được hoàn đủ tiền, không cần nêu lý do.",
-    "guaranteeExtend": "Cam kết Đỗ hoặc Gia hạn miễn phí (Gói Kỳ Thi Tháng 7/2027): hoàn thành tối thiểu 30 ngày nhiệm vụ hàng ngày và 2 đề thi thử bấm giờ; nếu chưa đỗ kỳ N2 tháng 7/2027, gửi bảng điểm chính thức để được gia hạn miễn phí sang kỳ tháng 12/2027.",
     "guaranteeNoAutoRenew": "Gói một lần không bao giờ tự động gia hạn: bạn chỉ bị trừ tiền một lần. Gói đăng ký theo tháng hoặc theo năm tự động gia hạn cho đến khi bạn hủy.",
     "tokushohoLink": "Công bố thương mại & chính sách hoàn tiền (Tokushoho)"
   },
