@@ -7,7 +7,7 @@ import type { Content } from "@/content/model";
 import { parseQuestionType, type QuestionType } from "@/content/questionTypes";
 import { validateContent } from "@/content/validate";
 import { preAnswerImage, withheldChoices } from "@/content/localImages";
-import { isFreeMock, type MockAccess } from "@/domain/mockAccess";
+import { isFreeMock, reservedMockId, type MockAccess } from "@/domain/mockAccess";
 import {
   gradeMock,
   mockMinutes,
@@ -338,6 +338,17 @@ export async function listMocks({ exam, level }: { exam: MockExamId; level: stri
   return [...counts.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
     .flatMap(([mockId, count]) => mockSummary(mockId, count, "sample"));
+}
+
+export async function listReservedMockQuestionIds(owner: { exam: MockExamId; level: string }): Promise<string[]> {
+  const mockId = reservedMockId(owner);
+  const service = createServiceClient();
+  if (service) {
+    const { data } = await service.from("mock_questions").select("question_id").eq("mock_id", mockId);
+    return (data ?? []).map((row) => String(row.question_id));
+  }
+  const content = await loadSampleContent();
+  return content.mockEntries.filter((entry) => entry.mockId === mockId).map((entry) => entry.questionId);
 }
 
 export async function loadMockExam(mockId: string): Promise<MockExamLoad> {

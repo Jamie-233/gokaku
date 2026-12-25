@@ -37,10 +37,10 @@ function owned(overrides: Partial<UserEntitlement> = {}): UserEntitlement {
 const subscribed = (overrides: Partial<UserEntitlement> = {}) =>
   owned({ expiresAt: "2027-01-20T00:00:00Z", stripeCustomerId: "cus_1", stripeSubscriptionId: "sub_1", ...overrides });
 
-async function render(prices: RawStripePrice[], entitlements: UserEntitlement[]) {
+async function render(prices: RawStripePrice[], entitlements: UserEntitlement[], search: Record<string, string> = {}) {
   state.prices = prices;
   state.entitlements = entitlements;
-  const page = await PricingPage({ params: Promise.resolve({ locale: "en" }), searchParams: Promise.resolve({}) } as never);
+  const page = await PricingPage({ params: Promise.resolve({ locale: "en" }), searchParams: Promise.resolve(search) } as never);
   const intl: ComponentProps<typeof NextIntlClientProvider> = { locale: "en", messages: en, timeZone: "Asia/Tokyo", children: page };
   const html = renderToStaticMarkup(createElement(NextIntlClientProvider, intl));
   const card = (name: string) => html.split("<section").find((section) => section.includes(`>${name}</h2>`)) ?? "";
@@ -107,5 +107,16 @@ describe("pricing buttons by current access", () => {
     const { html } = await render([PERMANENT], [owned({ expiresAt: "2026-12-01T00:00:00Z" }), owned({ scope: "level:n3" })]);
     expect(count(html, pricing.ctaActive)).toBe(0);
     expect(count(html, pricing.ctaOneTime)).toBe(1);
+  });
+});
+
+describe("message after checkout", () => {
+  it("says access is active only once it has been granted", async () => {
+    const waiting = await render([CYCLE], [], { checkout: "success" });
+    expect(waiting.html).toContain(pricing.checkoutPending);
+    expect(waiting.html).not.toContain(pricing.checkoutSuccess);
+    const granted = await render([CYCLE], [owned({ expiresAt: "2027-07-31T14:59:59Z" })], { checkout: "success" });
+    expect(granted.html).toContain(pricing.checkoutSuccess);
+    expect(granted.html).not.toContain(pricing.checkoutPending);
   });
 });

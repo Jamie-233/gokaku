@@ -6,11 +6,11 @@ import { parseTimezone } from "@/practice/reminder";
 
 type PlanRow = { exam: string | null; level: string | null; exam_date: string | null };
 
-async function signedInClient() {
+async function signedInClient(learnerId: unknown) {
   const supabase = await createSupabaseServer();
   if (!supabase) return null;
   const { data } = await supabase.auth.getUser();
-  return data.user ? { supabase, userId: data.user.id } : null;
+  return data.user && data.user.id === learnerId ? { supabase, userId: data.user.id } : null;
 }
 
 function fromRow(row: PlanRow | null): CloudPlan {
@@ -37,8 +37,13 @@ function writable(plan: StudyPlan | null): boolean {
   return plan === null || isValidPlanDate(plan.examDate, Date.now());
 }
 
-export async function syncStudyPlan(localRaw: unknown, dirty: unknown, timezone: unknown): Promise<{ plan: StudyPlan | null } | null> {
-  const session = await signedInClient();
+export async function syncStudyPlan(
+  localRaw: unknown,
+  dirty: unknown,
+  timezone: unknown,
+  learnerId: unknown,
+): Promise<{ plan: StudyPlan | null } | null> {
+  const session = await signedInClient(learnerId);
   if (!session) return null;
   const { data, error } = await session.supabase
     .from("study_plans")
@@ -54,8 +59,8 @@ export async function syncStudyPlan(localRaw: unknown, dirty: unknown, timezone:
   return { plan: local };
 }
 
-export async function saveStudyPlan(planRaw: unknown, timezone: unknown): Promise<{ ok: boolean }> {
-  const session = await signedInClient();
+export async function saveStudyPlan(planRaw: unknown, timezone: unknown, learnerId: unknown): Promise<{ ok: boolean }> {
+  const session = await signedInClient(learnerId);
   if (!session) return { ok: false };
   const plan = planRaw === null ? null : parsePlan(planRaw);
   if ((planRaw !== null && !plan) || !writable(plan)) return { ok: false };

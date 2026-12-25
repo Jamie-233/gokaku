@@ -1,11 +1,16 @@
-import { isFreeExam, parseMockId } from "./exams.ts";
+import { EXAMS, isFreeExam, parseMockId, type ExamLevel } from "./exams.ts";
 import type { MockMode } from "./mockMode.ts";
 
 export const FREE_MOCK_SET = "01";
+export const RESERVED_MOCK_SET = "03";
 export const FREE_EXAM_SESSIONS_PER_LEVEL = 1;
 
 export function isFreeMock(mockId: string): boolean {
   return mockId.endsWith(`-${FREE_MOCK_SET}`);
+}
+
+export function reservedMockId({ exam, level }: ExamLevel): string {
+  return `${EXAMS[exam].mockPrefix(level)}-${RESERVED_MOCK_SET}`;
 }
 
 export function freeMockId(mockId: string): string {

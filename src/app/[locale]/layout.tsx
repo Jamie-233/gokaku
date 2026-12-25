@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { Analytics } from "@/components/Analytics";
 import { BottomNav } from "@/components/BottomNav";
 import { EasterEggs } from "@/components/EasterEggs";
+import { LocalRecordsWatch } from "@/components/LocalRecordsWatch";
 import { SiteHeader } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SHARE_IMAGE } from "@/seo/metadata";
@@ -57,6 +58,7 @@ export default async function LocaleLayout({
       <body className="min-h-dvh font-sans antialiased">
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <NextIntlClientProvider>
+          <LocalRecordsWatch />
           <SiteHeader />
           <main className="mx-auto max-w-5xl px-4 pt-6 pb-28 md:pb-16">
             {children}

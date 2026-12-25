@@ -15,7 +15,7 @@ test("pricing page displays checkout statuses and guides unauthenticated visitor
   await expect(page.getByRole("status")).toHaveText(en.pricing.checkoutCanceled);
 
   await page.goto("/en/pricing?checkout=success");
-  await expect(page.getByRole("status")).toHaveText(en.pricing.checkoutSuccess);
+  await expect(page.getByRole("status")).toHaveText(en.pricing.checkoutPending);
 
   const signInLinks = page.getByRole("link", { name: en.pricing.ctaSignIn });
   const linkCount = await signInLinks.count();

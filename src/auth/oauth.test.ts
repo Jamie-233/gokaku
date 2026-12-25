@@ -68,10 +68,17 @@ describe("safeNextPath", () => {
 
 describe("failedLoginPath", () => {
   it.each([
-    ["/zh/account", "/zh/account?login=failed"],
-    ["/zh/pricing?exam=jlpt#plans", "/zh/pricing?exam=jlpt&login=failed#plans"],
-  ])("marks %s", (path, expected) => {
+    ["/zh/account", "/zh/login?login=failed&next=%2Fzh%2Faccount"],
+    ["/vi/pricing?exam=jlpt&plan=cycle#plans", "/vi/login?login=failed&next=%2Fvi%2Fpricing%3Fexam%3Djlpt%26plan%3Dcycle%23plans"],
+    ["/pricing?exam=jlpt", "/login?login=failed&next=%2Fpricing%3Fexam%3Djlpt"],
+  ])("returns from %s to the login page in the same language", (path, expected) => {
     expect(failedLoginPath(path)).toBe(expected);
+  });
+
+  it("keeps the whole destination readable for the login page", () => {
+    const destination = "/ja/pricing?exam=jlpt&plan=annual#plans";
+    const next = new URL(failedLoginPath(destination), "https://gokaku.me").searchParams.get("next");
+    expect(safeNextPath(next)).toBe(destination);
   });
 });
 

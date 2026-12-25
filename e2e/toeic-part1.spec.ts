@@ -120,12 +120,12 @@ test("TOEIC Part 1 practice protects pre-answer privacy, retries failures, dedup
   await expect(page.getByText(/rolled-out floor plan/)).toBeVisible();
 
   await page.evaluate(() => {
-    const raw = window.localStorage.getItem("gokaku:progress:v1");
+    const raw = window.localStorage.getItem("gokaku:records:v1:guest:progress:v1");
     if (!raw) return;
     const parsed = JSON.parse(raw) as { reviews?: Record<string, { dueAt: number }> };
     if (parsed.reviews?.["TOEIC-LIS-0085"]) {
       parsed.reviews["TOEIC-LIS-0085"].dueAt = Date.now() - 120_000;
-      window.localStorage.setItem("gokaku:progress:v1", JSON.stringify(parsed));
+      window.localStorage.setItem("gokaku:records:v1:guest:progress:v1", JSON.stringify(parsed));
     }
   });
 
@@ -156,7 +156,7 @@ test("TOEIC Part 1 practice protects pre-answer privacy, retries failures, dedup
   await expect(page.getByText(en.practice.transcript)).toBeVisible();
 
   const savedAfterReanswer = await page.evaluate(() => {
-    const raw = window.localStorage.getItem("gokaku:progress:v1");
+    const raw = window.localStorage.getItem("gokaku:records:v1:guest:progress:v1");
     return raw ? JSON.parse(raw) : null;
   });
   expect(savedAfterReanswer?.reviews?.["TOEIC-LIS-0085"]?.snapshot).toMatchObject({
@@ -201,7 +201,7 @@ test("TOEIC Part 1 practice protects pre-answer privacy, retries failures, dedup
       plan: null,
       planDirty: false,
     };
-    window.localStorage.setItem("gokaku:progress:v1", JSON.stringify(legacy));
+    window.localStorage.setItem("gokaku:records:v1:guest:progress:v1", JSON.stringify(legacy));
   });
 
   await page.goto("/en/toeic/mistakes/review");

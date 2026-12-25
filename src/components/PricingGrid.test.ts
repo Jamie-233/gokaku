@@ -58,7 +58,16 @@ const TWENTY_FOUR_MONTH_PASS: RawStripePrice = {
   metadata: { scope: "exam:jlpt", plan: "lifetime", duration_months: "24" },
 };
 
-function pricingText(locale: Locale, messages: typeof en, price: RawStripePrice): string {
+const JULY_CYCLE_PASS: RawStripePrice = {
+  id: "price_cycle",
+  active: true,
+  unit_amount: 1900,
+  currency: "usd",
+  type: "one_time",
+  metadata: { scope: "exam:jlpt", plan: "cycle", expires_at: "2027-07-31T23:59:59+09:00" },
+};
+
+function pricingText(locale: Locale, messages: typeof en, ...prices: RawStripePrice[]): string {
   const intl: ComponentProps<typeof NextIntlClientProvider> = {
     locale,
     messages,
@@ -66,7 +75,7 @@ function pricingText(locale: Locale, messages: typeof en, price: RawStripePrice)
     children: createElement(PricingGrid, {
       passKey: "jlpt",
       passKeys: ["jlpt"],
-      plans: parseStripePrices([price]),
+      plans: parseStripePrices(prices),
       live: true,
       signedIn: false,
       membership: NO_MEMBERSHIP,
@@ -108,5 +117,21 @@ describe.each(LOCALES)("pricing copy in %s", (locale, messages) => {
     expect(full).toContain(plans.lifetime.name);
     expect(full).toContain(plans.lifetime.feature1);
     expect(full).not.toContain(passes.jlpt.lifetimeFeature1);
+    expect(full).not.toContain(messages.pricing.guaranteeExtend);
+  });
+
+  it("centers the July pass when it is the only plan and includes its extension pledge", () => {
+    const single = pricingText(locale, messages, JULY_CYCLE_PASS);
+    expect(single).toContain(plans.cycle.name);
+    expect(single).toContain("max-w-xl grid-cols-1");
+    expect(single).not.toContain("md:grid-cols-3");
+    expect(single).toContain(messages.pricing.guaranteeExtend);
+
+    const pair = pricingText(locale, messages, JULY_CYCLE_PASS, TWELVE_MONTH_PASS);
+    expect(pair).toContain("md:grid-cols-2");
+    expect(pair).not.toContain("md:grid-cols-3");
+
+    const triple = pricingText(locale, messages, JULY_CYCLE_PASS, TWELVE_MONTH_PASS, TWENTY_FOUR_MONTH_PASS);
+    expect(triple).toContain("md:grid-cols-3");
   });
 });

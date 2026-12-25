@@ -31,12 +31,13 @@ import { EXAMS, examOfQuestion, parseExamId } from "@/domain/exams";
 import { toeicBlankMarker } from "@/domain/toeic";
 import { Link, usePathname } from "@/i18n/navigation";
 import { answeredQuestion } from "@/practice/answeredQuestion";
+import { useLocalOwner, type LocalOwner } from "@/practice/localRecords";
 import { stampOmikuji } from "@/practice/play";
 import { REVIVAL_XP, xpFor } from "@/practice/progress";
 import { clearPracticeResume, practiceFilterAction, restorePractice, savePracticeResume, type PracticeScope } from "@/practice/resume";
 import { readProgress, updateProgress, useFurigana, useProgress } from "@/practice/useLearner";
 import { initialSession, sessionReducer, type AnswerResult } from "@/practice/session";
-import { highlightEvidence, mergeGuestMastered, parseMastered, readMastered, subscribeMastered, withoutMastered, writeMastered } from "@/practice/mastered";
+import { highlightEvidence, parseMastered, readMastered, subscribeMastered, withoutMastered, writeMastered } from "@/practice/mastered";
 import { checkAnswer } from "@/server/practiceActions";
 import { AiFollowup } from "./AiFollowup";
 import { AudioNotice } from "./AudioNotice";
@@ -77,6 +78,7 @@ async function grade(
   choice: number,
   locale: string,
   source: AttemptSource,
+  owner: LocalOwner,
 ): Promise<AnswerResult | null> {
   if (question.known) {
     return {
@@ -89,7 +91,7 @@ async function grade(
       transcript: question.known.transcript ?? null,
     };
   }
-  return checkAnswer(question.id, choice, locale, source);
+  return checkAnswer(question.id, choice, locale, source, owner);
 }
 
 const subscribe = () => () => {};
@@ -129,11 +131,6 @@ export function PracticeSession(props: PracticeSessionProps) {
   const skipsMastered = (source ?? "practice") === "practice" && !omikuji && offered.length > 0;
   const exam = offered.length > 0 ? examOfQuestion(offered[0].id) : null;
   const userId = resumeUserId ?? null;
-  useEffect(() => {
-    if (hydrated && exam && userId) {
-      mergeGuestMastered(exam, userId);
-    }
-  }, [hydrated, exam, userId]);
   const masteredAtStart = useMemo(
     () => (hydrated && exam && skipsMastered ? parseMastered(readMastered(exam, userId)) : []),
     [hydrated, exam, userId, skipsMastered],
@@ -237,6 +234,7 @@ function PracticeRound({
   );
   const [failed, setFailed] = useState(false);
   const [furiganaVisible, setFuriganaVisible] = useFurigana();
+  const owner = useLocalOwner();
   const [progress, recordProgress] = useProgress();
   const [gained, setGained] = useState(0);
   const [gridOpen, setGridOpen] = useState(false);
@@ -327,7 +325,7 @@ function PracticeRound({
       if (!question || state.status !== "answering") return;
       setFailed(false);
       dispatch({ type: "choose", choice });
-      const result = await grade(question, choice, locale, source);
+      const result = await grade(question, choice, locale, source, owner);
       if (!result) {
         setFailed(true);
         dispatch({ type: "failed" });
@@ -338,7 +336,7 @@ function PracticeRound({
       setGained(xpFor(progress, answered));
       recordProgress(answered);
     },
-    [question, state.status, locale, source, recordProgress, progress],
+    [question, state.status, locale, source, owner, recordProgress, progress],
   );
 
   const finished = state.status === "finished";

@@ -1,7 +1,8 @@
 import type { Level } from "@/domain/jlpt";
+import { settleLocalRecords } from "@/practice/localRecords";
 import { loadDailyTask, saveDailyTask } from "@/server/dailyTaskActions";
 import { completeDailyTask, mergeDailyTaskRecord, type DailyTaskRecord } from "./dailyTask";
-import { adoptGuestDailyTask, readDailyTaskLocal, writeDailyTaskLocal } from "./useStudySrs";
+import { readDailyTaskLocal, writeDailyTaskLocal } from "./useStudySrs";
 
 export type DailyTaskContext = {
   userId: string | null;
@@ -41,7 +42,7 @@ export function recordDailyTask(
 
 export async function pullDailyTask(level: Level, dateIso: string, context: DailyTaskContext): Promise<void> {
   if (!context.userId) return;
-  adoptGuestDailyTask(level, dateIso, context.userId);
+  settleLocalRecords();
   const { ok, task } = await loadDailyTask(level, dateIso, context.userId);
   if (!ok) return;
   const merged = mergeDailyTaskRecord(readDailyTaskLocal(level, dateIso, context.userId), task);

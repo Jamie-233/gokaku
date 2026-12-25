@@ -22,6 +22,7 @@ import {
 } from "@/domain/mockMode";
 import { toeicBlankMarker } from "@/domain/toeic";
 import { Link, useRouter } from "@/i18n/navigation";
+import { accountHoldsRecord, localOwner, readRecord, settleLocalRecords, writeRecord } from "@/practice/localRecords";
 import { draftAnsweredIds, draftSessionId, mockDraftKey, parseMockDraft, type MockDraft, type OnceAudioProgress } from "@/practice/mockDraft";
 import { useFurigana } from "@/practice/useLearner";
 import { resumeMockSession, saveExamCheckpoint, startMockSession, submitMockExam } from "@/server/mockActions";
@@ -98,6 +99,7 @@ export function MockExamRunner({ target, access, paper: initialPaper }: MockExam
   const [furiganaVisible, setFuriganaVisible] = useFurigana();
 
   const storageKey = mockDraftKey(mockId);
+  const [owner] = useState(localOwner);
   const [paper, setPaper] = useState(initialPaper);
   const layout = useMemo(() => layoutOf(paper), [paper]);
   const { parts, allQuestions, partMinutes, partStarts, examMinutes } = layout;
@@ -122,8 +124,8 @@ export function MockExamRunner({ target, access, paper: initialPaper }: MockExam
 
   useEffect(() => {
     draftRef.current = draft;
-    if (draft) window.localStorage.setItem(storageKey, JSON.stringify(draft));
-  }, [draft, storageKey]);
+    if (draft) writeRecord(storageKey, JSON.stringify(draft), owner);
+  }, [draft, owner, storageKey]);
 
   const adoptPaper = useCallback((next: MockPaper) => {
     layoutRef.current = layoutOf(next);
@@ -173,7 +175,7 @@ export function MockExamRunner({ target, access, paper: initialPaper }: MockExam
       setFailed(true);
       return;
     }
-    window.localStorage.removeItem(storageKey);
+    writeRecord(storageKey, null, owner);
     if (graded.kind === "submitted" || (graded.kind === "graded" && graded.sessionId)) {
       router.replace(`${mockPath(target)}/result/${graded.sessionId}`);
       return;
@@ -188,7 +190,7 @@ export function MockExamRunner({ target, access, paper: initialPaper }: MockExam
     }
     setResult({ grade: graded.grade, review: graded.review, mode: graded.mode, tally: graded.tally, paper: "live" });
     setPhase("result");
-  }, [target, mockId, locale, router, storageKey]);
+  }, [target, mockId, locale, router, owner, storageKey]);
 
   const settleAt = useCallback(
     (at: number) => {
@@ -228,14 +230,15 @@ export function MockExamRunner({ target, access, paper: initialPaper }: MockExam
   useEffect(() => {
     let active = true;
     const discard = (reason: StartError | null) => {
-      window.localStorage.removeItem(storageKey);
+      writeRecord(storageKey, null, owner);
       if (reason) setStartError(reason);
       setPhase("choosing");
     };
     const restore = async () => {
+      settleLocalRecords();
+      const stored = readRecord(storageKey, owner);
       let raw: unknown = null;
       try {
-        const stored = window.localStorage.getItem(storageKey);
         raw = stored === null ? null : JSON.parse(stored);
       } catch {
         raw = null;
@@ -281,7 +284,9 @@ export function MockExamRunner({ target, access, paper: initialPaper }: MockExam
       await Promise.resolve();
       if (!active) return;
       if (raw === null) {
-        setPhase("choosing");
+        const heldByAccount = owner === null && accountHoldsRecord(storageKey);
+        if (heldByAccount) setBlockedBy("signIn");
+        setPhase(heldByAccount ? "blocked" : "choosing");
         return;
       }
       const initialLayout = layoutOf(initialPaper);
@@ -297,7 +302,7 @@ export function MockExamRunner({ target, access, paper: initialPaper }: MockExam
     return () => {
       active = false;
     };
-  }, [access, adoptPaper, begin, initialPaper, mockId, router, storageKey]);
+  }, [access, adoptPaper, begin, initialPaper, mockId, owner, router, storageKey]);
 
   useEffect(() => {
     if (phase !== "running") return;
@@ -398,7 +403,7 @@ export function MockExamRunner({ target, access, paper: initialPaper }: MockExam
         target={target}
         reason={blockedBy}
         onDiscard={() => {
-          window.localStorage.removeItem(storageKey);
+          writeRecord(storageKey, null, owner);
           setPhase("choosing");
         }}
       />

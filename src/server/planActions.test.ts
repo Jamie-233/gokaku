@@ -34,29 +34,39 @@ beforeEach(() => {
 
 describe("study plan sync", () => {
   it("does not resurrect a plan deleted on another device", async () => {
-    await saveStudyPlan(plan, "Asia/Tokyo");
-    const deviceB = await syncStudyPlan(plan, false, "Asia/Tokyo");
+    await saveStudyPlan(plan, "Asia/Tokyo", userId);
+    const deviceB = await syncStudyPlan(plan, false, "Asia/Tokyo", userId);
     expect(deviceB).toEqual({ plan });
 
-    expect(await saveStudyPlan(null, "Asia/Tokyo")).toEqual({ ok: true });
-    expect(await syncStudyPlan(plan, false, "Asia/Tokyo")).toEqual({ plan: null });
+    expect(await saveStudyPlan(null, "Asia/Tokyo", userId)).toEqual({ ok: true });
+    expect(await syncStudyPlan(plan, false, "Asia/Tokyo", userId)).toEqual({ plan: null });
     expect(rows.get(userId)).toMatchObject({ exam: null, level: null, exam_date: null, reminder_enabled: false });
   });
 
   it("uploads a local plan when the account never had one", async () => {
-    expect(await syncStudyPlan(plan, false, "Asia/Tokyo")).toEqual({ plan });
+    expect(await syncStudyPlan(plan, false, "Asia/Tokyo", userId)).toEqual({ plan });
     expect(rows.get(userId)).toMatchObject({ exam: "jlpt", level: "n3", exam_date: "2099-01-01" });
   });
 
   it("uploads an unsynced local edit over the cloud", async () => {
-    await saveStudyPlan(null, "Asia/Tokyo");
-    expect(await syncStudyPlan(plan, true, "Asia/Tokyo")).toEqual({ plan });
+    await saveStudyPlan(null, "Asia/Tokyo", userId);
+    expect(await syncStudyPlan(plan, true, "Asia/Tokyo", userId)).toEqual({ plan });
     expect(rows.get(userId)).toMatchObject({ exam: "jlpt" });
   });
 
+  it("neither reads nor writes when another account is signed in by the time the request arrives", async () => {
+    await saveStudyPlan(plan, "Asia/Tokyo", userId);
+    const stored = { ...rows.get(userId) };
+    for (const learnerId of ["00000000-0000-4000-8000-00000000000b", null, undefined]) {
+      expect(await syncStudyPlan({ ...plan, level: "n1" }, true, "Asia/Tokyo", learnerId)).toBeNull();
+      expect(await saveStudyPlan(null, "Asia/Tokyo", learnerId)).toEqual({ ok: false });
+    }
+    expect(rows.get(userId)).toEqual(stored);
+  });
+
   it("keeps the stored timezone when the browser's is unknown", async () => {
-    await saveStudyPlan(plan, "Asia/Tokyo");
-    await saveStudyPlan({ ...plan, level: "n2" }, "Mars/Olympus");
+    await saveStudyPlan(plan, "Asia/Tokyo", userId);
+    await saveStudyPlan({ ...plan, level: "n2" }, "Mars/Olympus", userId);
     expect(rows.get(userId)).toMatchObject({ level: "n2", timezone: "Asia/Tokyo" });
   });
 });

@@ -97,7 +97,7 @@ describe("readYoutubeChannel", () => {
 describe("uploadYoutubeVideo", () => {
   it("publishes publicly, not made for kids, without characters YouTube refuses", async () => {
     const request = answering(started(), uploaded());
-    expect(await uploadYoutubeVideo("access", bytes, video, request)).toEqual({ ok: true, videoId: "video-1" });
+    expect(await uploadYoutubeVideo("access", bytes, video, request)).toEqual({ ok: true, externalId: "video-1" });
     const body = JSON.parse(String(request.mock.calls[0][1]?.body));
     expect(body.status).toEqual({ privacyStatus: "public", selfDeclaredMadeForKids: false });
     expect(body.snippet).toMatchObject({ title: "JLPT N2 b", description: "One  two", defaultLanguage: "en" });
@@ -117,7 +117,7 @@ describe("uploadYoutubeVideo", () => {
 
   it("asks what happened after a lost answer instead of sending again", async () => {
     const request = answering(started(), new Error("socket closed"), uploaded());
-    expect(await uploadYoutubeVideo("access", bytes, video, request)).toEqual({ ok: true, videoId: "video-1" });
+    expect(await uploadYoutubeVideo("access", bytes, video, request)).toEqual({ ok: true, externalId: "video-1" });
     const check = request.mock.calls[2][1];
     expect(check?.body).toBeUndefined();
     expect(check?.headers).toMatchObject({ "Content-Range": "bytes */10" });
@@ -125,7 +125,7 @@ describe("uploadYoutubeVideo", () => {
 
   it("continues from where the upload stopped", async () => {
     const request = answering(started(), new Response(null, { status: 503 }), incomplete("bytes=0-3"), uploaded());
-    expect(await uploadYoutubeVideo("access", bytes, video, request)).toEqual({ ok: true, videoId: "video-1" });
+    expect(await uploadYoutubeVideo("access", bytes, video, request)).toEqual({ ok: true, externalId: "video-1" });
     const rest = request.mock.calls[3][1];
     expect(rest?.headers).toMatchObject({ "Content-Range": "bytes 4-9/10" });
     expect((rest?.body as Uint8Array).length).toBe(6);

@@ -28,6 +28,7 @@ import {
   subscribeMastered,
   writeMastered,
 } from "@/practice/mastered";
+import { useLocalOwner } from "@/practice/localRecords";
 import { useProgress } from "@/practice/useLearner";
 import { checkAnswer } from "@/server/practiceActions";
 import type { GradedAnswer } from "@/server/practiceContent";
@@ -69,6 +70,7 @@ export function DailyTaskRunner({
   const sectionT = useTranslations("sections");
   const practiceT = useTranslations("practice");
   const locale = useLocale();
+  const owner = useLocalOwner();
   const [, recordProgress] = useProgress();
 
   const questions = useMemo(
@@ -146,7 +148,7 @@ export function DailyTaskRunner({
       setSubmitting(true);
       setFailed(false);
       try {
-        const result = await checkAnswer(current.id, choiceIndex + 1, locale, "practice");
+        const result = await checkAnswer(current.id, choiceIndex + 1, locale, "practice", owner);
         if (!result) {
           setFailed(true);
           return;
@@ -172,7 +174,7 @@ export function DailyTaskRunner({
         setSubmitting(false);
       }
     },
-    [current, graded, index, latestRecord, locale, onSaveRecord, recordProgress, submitting],
+    [current, graded, index, latestRecord, locale, onSaveRecord, owner, recordProgress, submitting],
   );
 
   const advance = useCallback(() => {

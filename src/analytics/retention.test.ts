@@ -3,7 +3,7 @@ import { learnerDay } from "./retention";
 
 const at = (iso: string) => Date.parse(iso);
 const on = () => true;
-const PROGRESS_KEY = "gokaku:progress:v1";
+const PROGRESS_KEY = "gokaku:records:v1:guest:progress:v1";
 
 describe("learnerDay", () => {
   it("counts Japanese calendar days since the first answered day", () => {

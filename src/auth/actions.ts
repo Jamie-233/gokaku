@@ -7,10 +7,12 @@ import { parseProvider, resolveOAuthCallbackUrl } from "./oauth";
 import { headers } from "next/headers";
 import { isLanguageCode } from "@/i18n/languages";
 import { recordSignIn } from "@/server/attribution";
+import { reserveSignInRequest, returnSignInRequest } from "@/server/signInRequests";
 
 export type AuthResult =
   | { ok: true }
-  | { ok: false; error: "unavailable" | "invalidEmail" | "invalidCode" | "rateLimited" | "failed" };
+  | { ok: false; error: "unavailable" | "invalidEmail" | "invalidCode" | "rateLimited" | "failed" }
+  | { ok: false; error: "tooManyRequests"; retryMinutes: number };
 
 function sendFailure(error: AuthError): AuthResult {
   if (error.status === 429) return { ok: false, error: "rateLimited" };
@@ -23,8 +25,12 @@ export async function sendCode(rawEmail: unknown): Promise<AuthResult> {
   if (!email) return { ok: false, error: "invalidEmail" };
   const supabase = await createSupabaseServer();
   if (!supabase) return { ok: false, error: "unavailable" };
+  const reservation = await reserveSignInRequest("send", email);
+  if (!reservation.allowed) return { ok: false, error: "tooManyRequests", retryMinutes: reservation.retryMinutes };
   const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
-  return error ? sendFailure(error) : { ok: true };
+  if (!error) return { ok: true };
+  await returnSignInRequest(reservation.returnable);
+  return sendFailure(error);
 }
 
 export async function verifyCode(rawEmail: unknown, rawCode: unknown, rawLocale: unknown): Promise<AuthResult> {
@@ -34,6 +40,8 @@ export async function verifyCode(rawEmail: unknown, rawCode: unknown, rawLocale:
   if (!code) return { ok: false, error: "invalidCode" };
   const supabase = await createSupabaseServer();
   if (!supabase) return { ok: false, error: "unavailable" };
+  const reservation = await reserveSignInRequest("verify", email);
+  if (!reservation.allowed) return { ok: false, error: "tooManyRequests", retryMinutes: reservation.retryMinutes };
   const { data, error } = await supabase.auth.verifyOtp({ email, token: code, type: "email" });
   if (error?.status === 429) return { ok: false, error: "rateLimited" };
   if (error) return { ok: false, error: "invalidCode" };

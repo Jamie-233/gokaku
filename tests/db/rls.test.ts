@@ -19,6 +19,7 @@ const contentTables = [
   "vocab_entries",
   "grammar_entries",
   "app_settings",
+  "sign_in_requests",
 ];
 const userTables = ["profiles", "attempts", "mock_sessions", "entitlements", "user_study_progress"];
 
@@ -251,6 +252,7 @@ describe("service_role", () => {
       vocab_entries: 1,
       grammar_entries: 1,
       app_settings: 3,
+      sign_in_requests: 0,
       profiles: 3,
       attempts: 2,
       mock_sessions: 2,
