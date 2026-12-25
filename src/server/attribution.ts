@@ -7,7 +7,7 @@ import { createServiceClient } from "./admin";
 
 const NEW_USER_WINDOW_MS = 15 * 60 * 1000;
 
-export type SignedInUser = { id: string; created_at?: string | null };
+export type SignedInUser = { id: string; created_at?: string | null; email_confirmed_at?: string | null };
 
 export async function readAttribution(): Promise<Attribution | null> {
   const store = await cookies();
@@ -15,9 +15,8 @@ export async function readAttribution(): Promise<Attribution | null> {
 }
 
 export function isNewUser(user: SignedInUser, now: Date): boolean {
-  if (!user.created_at) return false;
-  const created = Date.parse(user.created_at);
-  return !Number.isNaN(created) && now.getTime() - created < NEW_USER_WINDOW_MS;
+  const firstSignIn = Date.parse(user.email_confirmed_at ?? user.created_at ?? "");
+  return !Number.isNaN(firstSignIn) && now.getTime() - firstSignIn < NEW_USER_WINDOW_MS;
 }
 
 export function attributionProperties(attribution: Attribution | null) {
