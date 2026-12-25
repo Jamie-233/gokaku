@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   clearPracticeResume,
   practiceFilterAction,
+  practicePlace,
   readPracticeResume,
   restorePractice,
   savePracticeResume,
@@ -279,5 +280,17 @@ describe("practice filter protection", () => {
     expect(practiceFilterAction(current, "all", true)).toBe("confirm");
     expect(practiceFilterAction(current, "quick_response", false)).toBe("confirm");
     expect(practiceFilterAction({ ...current, hasProgress: false }, "quick_response", false)).toBe("change");
+  });
+});
+
+describe("practicePlace", () => {
+  it("names the level and section of JLPT practice and the part of TOEIC practice", () => {
+    expect(practicePlace("/jlpt/n2/practice/gra?set=10")).toEqual({ level: "n2", section: "GRA" });
+    expect(practicePlace("/jlpt/n5/practice/lis")).toEqual({ level: "n5", section: "LIS" });
+    expect(practicePlace("/toeic/practice/part-5?set=10&target=700")).toEqual({ part: 5 });
+  });
+
+  it("knows no place outside practice", () => {
+    for (const href of ["/", "/jlpt/n2", "/toeic/practice/part-9", "/jlpt/n9/practice/gra", ""]) expect(practicePlace(href)).toBeNull();
   });
 });

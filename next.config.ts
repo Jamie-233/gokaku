@@ -6,6 +6,8 @@ const posthog = posthogHosts(posthogRegion());
 
 const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
+    "/[locale]": ["./samples/**/*"],
+    "/[locale]/today": ["./samples/**/*"],
     "/[locale]/jlpt/[level]/practice/[section]": ["./samples/**/*"],
     "/[locale]/jlpt/[level]/practice/[section]/*": ["./samples/**/*"],
     "/[locale]/jlpt/[level]/mock/[mockId]": ["./samples/**/*"],

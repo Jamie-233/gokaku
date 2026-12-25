@@ -18,9 +18,10 @@ import {
   type FilterableMistake,
   type MistakeFilter,
 } from "@/practice/mistakeFilter";
-import { REVIEW_INTERVALS, dueReviews } from "@/practice/progress";
+import { REVIEW_INTERVALS, type QuestionSnapshot, type ReviewItem } from "@/practice/progress";
 import { uploadLocalProgress } from "@/practice/progressUpload";
 import { relativeTime } from "@/practice/relativeTime";
+import { reviewQueue, type ScheduledMistake } from "@/practice/reviewOutlook";
 import { useNow, useProgress } from "@/practice/useLearner";
 import type { CloudMistakeItem, UnavailableMistake } from "@/server/attempts";
 import { MistakeCard } from "./MistakeCard";
@@ -106,21 +107,46 @@ function FilteredEmpty() {
   return <p className="card p-4 text-sm text-[var(--text-secondary)]">{t("filterEmpty")}</p>;
 }
 
+type BoardItem = ScheduledMistake & {
+  stage: number;
+  misses: number;
+  stem: string;
+  choices: readonly string[];
+  snapshot: QuestionSnapshot | null;
+  learnerChoice: number | null;
+};
+
+function localBoardItem({ snapshot, choice, ...item }: ReviewItem): BoardItem {
+  return { ...item, stem: snapshot.stem, choices: snapshot.choices, snapshot, learnerChoice: choice ?? null };
+}
+
+function cloudBoardItem(item: CloudMistakeItem, saved: ReviewItem | undefined): BoardItem {
+  return {
+    ...item,
+    stem: saved?.snapshot.stem ?? item.stem,
+    choices: saved?.snapshot.choices ?? item.choices,
+    snapshot: saved?.snapshot ?? null,
+    learnerChoice: saved?.choice ?? null,
+  };
+}
+
 type MistakesBoardProps = {
   exam: ExamId;
   cloudItems: CloudMistakeItem[] | null;
   unavailable: readonly UnavailableMistake[];
   userId: string | null;
   filter: MistakeFilter | null;
+  loadedAt: number;
 };
 
-export function MistakesBoard({ exam, cloudItems, unavailable, userId, filter }: MistakesBoardProps) {
+export function MistakesBoard({ exam, cloudItems, unavailable, userId, filter, loadedAt }: MistakesBoardProps) {
   const t = useTranslations("mistakes");
   const examsT = useTranslations("play.exams");
   const locale = useLocale();
   const router = useRouter();
   const [progress] = useProgress();
-  const now = useNow();
+  const clock = useNow();
+  const now = clock ?? (cloudItems ? loadedAt : null);
   const examName = examsT(exam);
   const startHref = examHomeHref(exam);
 
@@ -131,11 +157,21 @@ export function MistakesBoard({ exam, cloudItems, unavailable, userId, filter }:
     });
   }, [userId, cloudItems, progress, router]);
 
-  if (cloudItems !== null) {
-    const examCloudItems = cloudItems.filter((item) => examOfQuestion(item.questionId) === exam);
-    const examUnavailable = unavailable.filter((item) => examOfQuestion(item.questionId) === exam);
-    if (examCloudItems.length === 0) {
-      const empty = (
+  if (now === null) return null;
+
+  const all = cloudItems
+    ? cloudItems.map((item) => cloudBoardItem(item, progress.reviews[item.questionId]))
+    : Object.values(progress.reviews).map(localBoardItem);
+  const items = all.filter((item) => examOfQuestion(item.questionId) === exam).sort((a, b) => a.dueAt - b.dueAt);
+  const examUnavailable = unavailable.filter((item) => examOfQuestion(item.questionId) === exam);
+  const due = reviewQueue(items, exam, null, now);
+  const dueFiltered = reviewQueue(items, exam, filter, now);
+  const shown = items.filter((item) => matchesMistakeFilter(exam, item, filter));
+  const StorageIcon = cloudItems ? Cloud : HardDrive;
+
+  if (items.length === 0) {
+    return (
+      <div className="mx-auto flex max-w-2xl flex-col gap-6">
         <EmptyState
           scene="all-correct"
           title={t("emptyTitle")}
@@ -147,116 +183,8 @@ export function MistakesBoard({ exam, cloudItems, unavailable, userId, filter }:
             </Link>
           }
         />
-      );
-      if (examUnavailable.length === 0) return empty;
-      return (
-        <div className="mx-auto flex max-w-2xl flex-col gap-6">
-          {empty}
-          <UnavailableMistakes items={examUnavailable} />
-        </div>
-      );
-    }
-
-    const shownCloud = examCloudItems.filter((item) => matchesMistakeFilter(exam, item, filter));
-    return (
-      <div className="mx-auto flex max-w-2xl flex-col gap-6">
-        <header>
-          <p className="text-xs font-extrabold tracking-wide text-brand-500">{examName}</p>
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t("title")}</h1>
-          <p className="mt-1 text-[var(--text-secondary)]">{t("cloudDescription")}</p>
-        </header>
-
-        <section className="relative overflow-hidden rounded-[var(--radius-card)] border-[length:var(--pop-border-width)] border-[var(--pop-border-color)] bg-gradient-to-br from-brand-500 to-amber-500 p-5 text-white shadow-[var(--pop-shadow)]">
-          <div className="absolute -end-10 -top-10 size-40 rounded-full bg-white/10" aria-hidden />
-          <p className="text-sm font-semibold text-white/85">{t("dueTitle")}</p>
-          <p className="mt-1 text-4xl font-extrabold tabular-nums">{t("cloudCount", { count: examCloudItems.length })}</p>
-          <div className="relative mt-4 flex flex-wrap gap-2.5">
-            {filter && shownCloud.length > 0 ? (
-              <>
-                <Link
-                  href={reviewHref(exam, filter)}
-                  className="pressable pop inline-flex h-12 items-center gap-2 rounded-full bg-[var(--surface-card)] px-5 font-bold text-[var(--text-primary)]"
-                >
-                  {t("startFilteredReview", { count: shownCloud.length })}
-                  <ArrowRight className="size-5" aria-hidden />
-                </Link>
-                {shownCloud.length < examCloudItems.length && (
-                  <Link
-                    href={reviewHref(exam, null)}
-                    className="pressable inline-flex h-12 items-center gap-2 rounded-full border border-white/40 bg-white/15 px-5 font-bold text-white hover:bg-white/25"
-                  >
-                    {t("startAllReview", { count: examCloudItems.length })}
-                  </Link>
-                )}
-              </>
-            ) : (
-              <Link
-                href={reviewHref(exam, null)}
-                className="pressable pop inline-flex h-12 items-center gap-2 rounded-full bg-[var(--surface-card)] px-6 font-bold text-[var(--text-primary)]"
-              >
-                {t("startReview")}
-                <ArrowRight className="size-5" aria-hidden />
-              </Link>
-            )}
-          </div>
-        </section>
-
-        <TypeFilter exam={exam} items={examCloudItems} active={filter} />
-
-        {shownCloud.length === 0 && <FilteredEmpty />}
-        <ul className="flex flex-col gap-3">
-          {shownCloud.map((item) => {
-            const saved = progress.reviews[item.questionId];
-            return (
-              <MistakeCard
-                key={item.questionId}
-                exam={exam}
-                questionId={item.questionId}
-                questionType={item.questionType}
-                stem={saved?.snapshot.stem ?? item.stem}
-                choices={saved?.snapshot.choices ?? item.choices}
-                snapshot={saved?.snapshot ?? null}
-                learnerChoice={saved?.choice ?? null}
-                status={
-                  <span className="ms-auto text-xs font-medium text-[var(--text-muted)]">{t("misses", { count: item.misses })}</span>
-                }
-              />
-            );
-          })}
-        </ul>
-
         <UnavailableMistakes items={examUnavailable} />
-
-        <p className="inline-flex items-center gap-2 text-xs text-[var(--text-muted)]">
-          <Cloud className="size-3.5" aria-hidden />
-          {t("cloudNote")}
-        </p>
       </div>
-    );
-  }
-
-  if (now === null) return null;
-
-  const items = Object.values(progress.reviews)
-    .filter((item) => examOfQuestion(item.questionId) === exam)
-    .sort((a, b) => a.dueAt - b.dueAt);
-  const due = dueReviews(progress, now).filter((item) => examOfQuestion(item.questionId) === exam);
-  const dueFiltered = due.filter((item) => matchesMistakeFilter(exam, item, filter));
-  const shown = items.filter((item) => matchesMistakeFilter(exam, item, filter));
-
-  if (items.length === 0) {
-    return (
-      <EmptyState
-        scene="all-correct"
-        title={t("emptyTitle")}
-        body={t("emptyBody")}
-        action={
-          <Link href={startHref} className="pressable pop mt-2 inline-flex h-12 items-center gap-2 rounded-full bg-brand-500 px-6 font-semibold text-white">
-            {t("startPractice")}
-            <ArrowRight className="size-5" aria-hidden />
-          </Link>
-        }
-      />
     );
   }
 
@@ -317,10 +245,10 @@ export function MistakesBoard({ exam, cloudItems, unavailable, userId, filter }:
             exam={exam}
             questionId={item.questionId}
             questionType={item.questionType}
-            stem={item.snapshot.stem}
-            choices={item.snapshot.choices}
+            stem={item.stem}
+            choices={item.choices}
             snapshot={item.snapshot}
-            learnerChoice={item.choice ?? null}
+            learnerChoice={item.learnerChoice}
             status={
               <span className="ms-auto inline-flex items-center gap-1 text-[var(--text-muted)]">
                 <CalendarClock className="size-3.5" aria-hidden />
@@ -342,9 +270,11 @@ export function MistakesBoard({ exam, cloudItems, unavailable, userId, filter }:
         ))}
       </ul>
 
+      <UnavailableMistakes items={examUnavailable} />
+
       <p className="inline-flex items-center gap-2 text-xs text-[var(--text-muted)]">
-        <HardDrive className="size-3.5" aria-hidden />
-        {t("localNote")}
+        <StorageIcon className="size-3.5" aria-hidden />
+        {t(cloudItems ? "cloudNote" : "localNote")}
       </p>
     </div>
   );

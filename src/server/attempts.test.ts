@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cloudMistakeItem, deriveCloudMistakes, mergeLocalAttempts, type DbQuestionRow } from "./attempts";
+import { REVIEW_INTERVALS, emptyProgress, recordAnswer } from "@/practice/progress";
+import { cloudMistakeItem, deriveCloudMistakes, mergeLocalAttempts, type AttemptRow, type DbQuestionRow } from "./attempts";
 import { syncLocalProgress } from "./practiceActions";
 
 type StoredAttempt = { user_id: string; question_id: string; choice: number; is_correct: boolean; answered_at?: string };
@@ -189,33 +190,75 @@ describe("syncLocalProgress ownership", () => {
 });
 
 describe("deriveCloudMistakes", () => {
-  it("keeps questions whose latest attempt is wrong and removes cleared ones", () => {
-    const mistakes = deriveCloudMistakes([
-      { question_id: "N3-VOC-0001", choice: 2, is_correct: false, answered_at: "2026-12-01T01:00:00Z" },
-      { question_id: "N3-VOC-0001", choice: 1, is_correct: true, answered_at: "2026-12-02T01:00:00Z" },
-      { question_id: "N3-VOC-0002", choice: 3, is_correct: false, answered_at: "2026-12-01T02:00:00Z" },
-      { question_id: "N3-VOC-0002", choice: 4, is_correct: false, answered_at: "2026-12-03T02:00:00Z" },
-      { question_id: "N3-GRA-0001", choice: 1, is_correct: true, answered_at: "2026-12-01T03:00:00Z" },
-      { question_id: "N3-GRA-0001", choice: 2, is_correct: false, answered_at: "2026-12-04T03:00:00Z" },
-    ]);
-
-    expect(mistakes).toEqual([
-      { questionId: "N3-GRA-0001", misses: 1, lastAnsweredAt: "2026-12-04T03:00:00Z" },
-      { questionId: "N3-VOC-0002", misses: 2, lastAnsweredAt: "2026-12-03T02:00:00Z" },
-    ]);
+  const start = Date.parse("2026-12-01T00:00:00Z");
+  const attempt = (questionId: string, at: number, correct: boolean): AttemptRow => ({
+    question_id: questionId,
+    choice: correct ? 1 : 2,
+    is_correct: correct,
+    answered_at: new Date(at).toISOString(),
   });
 
-  it("handles rows arriving in reverse chronological order", () => {
-    const mistakes = deriveCloudMistakes([
-      { question_id: "N5-VOC-0001", choice: 1, is_correct: true, answered_at: "2026-12-05T10:00:00Z" },
-      { question_id: "N5-VOC-0001", choice: 2, is_correct: false, answered_at: "2026-12-04T10:00:00Z" },
-    ]);
-    expect(mistakes).toEqual([]);
+  it("walks a missed question through all four steps and then drops it", () => {
+    const rows = [attempt("N3-VOC-0001", start, false)];
+    let at = start;
+    REVIEW_INTERVALS.forEach((interval, stage) => {
+      expect(deriveCloudMistakes(rows)).toEqual([
+        { questionId: "N3-VOC-0001", misses: 1, stage, dueAt: at + interval, lastAnsweredAt: new Date(at).toISOString() },
+      ]);
+      at += interval;
+      rows.push(attempt("N3-VOC-0001", at, true));
+    });
+    expect(deriveCloudMistakes(rows)).toEqual([]);
+  });
+
+  it("ignores a correct answer given before the question is due", () => {
+    const missed = attempt("N3-VOC-0001", start, false);
+    const early = attempt("N3-VOC-0001", start + REVIEW_INTERVALS[0] - 1, true);
+    expect(deriveCloudMistakes([missed, early])).toMatchObject([{ stage: 0, dueAt: start + REVIEW_INTERVALS[0], misses: 1 }]);
+  });
+
+  it("returns a question to the first step when it is missed again", () => {
+    const again = start + REVIEW_INTERVALS[0] + 1;
+    const rows = [attempt("N3-VOC-0001", start, false), attempt("N3-VOC-0001", start + REVIEW_INTERVALS[0], true), attempt("N3-VOC-0001", again, false)];
+    expect(deriveCloudMistakes(rows)).toMatchObject([{ stage: 0, dueAt: again + REVIEW_INTERVALS[0], misses: 2 }]);
+  });
+
+  it("gives the same earliest-due-first result for rows in any order", () => {
+    const rows = [
+      attempt("N3-VOC-0001", start, false),
+      attempt("N3-VOC-0001", start + REVIEW_INTERVALS[0], true),
+      attempt("N3-VOC-0002", start, false),
+      attempt("N3-GRA-0001", start + 1, false),
+      attempt("N3-GRA-0002", start, true),
+      attempt("N3-GRA-0003", start, false),
+      attempt("N3-GRA-0003", start, true),
+    ];
+    const expected = deriveCloudMistakes(rows);
+    expect(expected.map((item) => item.questionId)).toEqual(["N3-GRA-0003", "N3-VOC-0002", "N3-GRA-0001", "N3-VOC-0001"]);
+    for (let shift = 0; shift < rows.length; shift += 1) {
+      const rotated = [...rows.slice(shift), ...rows.slice(0, shift)];
+      expect(deriveCloudMistakes(rotated)).toEqual(expected);
+      expect(deriveCloudMistakes(rotated.reverse())).toEqual(expected);
+    }
+  });
+
+  it("schedules exactly like the records kept in the browser", () => {
+    const snapshot = { stem: "", choices: ["a", "b"], answer: 1, explanation: "", passage: null };
+    const answers: [number, boolean][] = [[0, false], [1, true], [5, true], [20, true], [30, true], [31, false], [36, true], [70, true], [150, true]];
+    const rows: AttemptRow[] = [];
+    let progress = emptyProgress;
+    for (const [hours, correct] of answers) {
+      const at = start + hours * 60 * 60 * 1000;
+      rows.push(attempt("N3-VOC-0001", at, correct));
+      progress = recordAnswer(progress, { questionId: "N3-VOC-0001", level: "n3", section: "VOC", correct, snapshot }, at);
+      const { stage, dueAt, misses } = progress.reviews["N3-VOC-0001"];
+      expect(deriveCloudMistakes(rows)).toMatchObject([{ stage, dueAt, misses }]);
+    }
   });
 });
 
 describe("cloudMistakeItem", () => {
-  const summary = { questionId: "TOEIC-LIS-0085", misses: 1, lastAnsweredAt: "2026-12-15T00:00:00Z" };
+  const summary = { questionId: "TOEIC-LIS-0085", misses: 1, stage: 2, dueAt: Date.parse("2026-12-18T00:00:00Z"), lastAnsweredAt: "2026-12-15T00:00:00Z" };
   const scene = { id: "TOEIC-LIS-G049", body: "Photograph Scene: a woman examines a floor plan.", audio_id: "TOEIC-LIS-G049" };
   const row = (imageId: string | null): DbQuestionRow => ({
     id: "TOEIC-LIS-0085",
@@ -234,7 +277,7 @@ describe("cloudMistakeItem", () => {
 
   it("re-asks a Part 1 picture question without its written scene or spoken statements", () => {
     const item = cloudMistakeItem(row("TOEIC-LIS-0085"), "toeic", scene, summary);
-    expect(item).toMatchObject({ imageId: "TOEIC-LIS-0085", passage: null, choices: ["", "", "", ""], audioId: "TOEIC-LIS-G049" });
+    expect(item).toMatchObject({ stage: 2, dueAt: summary.dueAt, imageId: "TOEIC-LIS-0085", passage: null, choices: ["", "", "", ""], audioId: "TOEIC-LIS-G049" });
     expect(JSON.stringify(item)).not.toMatch(/floor plan|blueprint/);
   });
 

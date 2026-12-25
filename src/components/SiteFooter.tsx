@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { ThemeMenu } from "@/components/ThemeMenu";
 import { WasureFace } from "@/components/wasure/WasureFace";
 import { Link } from "@/i18n/navigation";
 import { examHomeHref, examPricingHref } from "@/practice/examContext";
@@ -40,6 +41,7 @@ export function SiteFooter() {
       <Link href="/privacy" className={linkClass}>{t("privacy")}</Link>
       <Link href="/terms" className={linkClass}>{t("terms")}</Link>
       <Link href="/tokushoho" className={linkClass}>{t("tokushoho")}</Link>
+      <ThemeMenu labelled />
       <p className="mt-1 w-full text-center text-xs text-[var(--text-muted)]">{t("trademarkNote")}</p>
     </footer>
   );

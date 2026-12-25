@@ -2,53 +2,13 @@
 
 import { ArrowRight, Pencil, Target } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import type { ExamId } from "@/domain/exams";
 import { Link } from "@/i18n/navigation";
 import { daysUntil } from "@/practice/plan";
 import { useNow } from "@/practice/useLearner";
-import { GOAL_OPTIONS, goalDestination, goalKey, parseGoal, type GoalExam, type LevelTotals, type StudyGoal } from "@/practice/studyGoal";
-
-const EVENT = "gokaku:goal-change";
-
-function subscribe(notify: () => void) {
-  window.addEventListener(EVENT, notify);
-  window.addEventListener("storage", notify);
-  return () => {
-    window.removeEventListener(EVENT, notify);
-    window.removeEventListener("storage", notify);
-  };
-}
-
-export function storeGoal(exam: ExamId, userId: string | null, value: string): boolean {
-  try {
-    localStorage.setItem(goalKey(exam, userId), value);
-    window.dispatchEvent(new Event(EVENT));
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-export function readGoal(exam: ExamId, userId: string | null) {
-  try {
-    return parseGoal(exam, localStorage.getItem(goalKey(exam, userId)));
-  } catch {
-    return null;
-  }
-}
-
-export function useStudyGoal(exam: ExamId, userId: string | null) {
-  const key = goalKey(exam, userId);
-  const raw = useSyncExternalStore(subscribe, () => {
-    try {
-      return localStorage.getItem(key);
-    } catch {
-      return null;
-    }
-  }, () => null);
-  return parseGoal(exam, raw);
-}
+import { GOAL_OPTIONS, goalDestination, parseGoal, type GoalExam, type LevelTotals, type StudyGoal } from "@/practice/studyGoal";
+import { storeGoal, useStudyGoal } from "@/practice/useStudyGoal";
 
 export function GoalSummary({ exam, goal }: { exam: ExamId; goal: StudyGoal }) {
   const t = useTranslations("studyGoal");

@@ -1,9 +1,11 @@
+import { cache } from "react";
 import type { AttemptSource } from "@/domain/attemptSource";
 import { createServiceClient } from "./admin";
 import { hasAccess } from "./access";
 import { contentScope } from "@/domain/access";
 import { isFreeExam, parseExamId, type ExamId } from "@/domain/exams";
 import { preAnswerImage, withheldChoices } from "@/content/localImages";
+import { nextReviewState, type ReviewState } from "@/practice/progress";
 
 export type AttemptRow = {
   question_id: string;
@@ -15,6 +17,8 @@ export type AttemptRow = {
 export type CloudMistakeSummary = {
   questionId: string;
   misses: number;
+  stage: number;
+  dueAt: number;
   lastAnsweredAt: string;
 };
 
@@ -30,6 +34,8 @@ export type CloudMistakeItem = {
   audioId: string | null;
   imageId: string | null;
   misses: number;
+  stage: number;
+  dueAt: number;
   lastAnsweredAt: string;
 };
 
@@ -50,41 +56,34 @@ export type LocalAttemptInput = {
   source?: AttemptSource;
 };
 
+type ReplayedMistake = ReviewState & { misses: number };
+
+function attemptTime(row: AttemptRow): number {
+  const timestamp = Date.parse(row.answered_at);
+  return Number.isNaN(timestamp) ? 0 : timestamp;
+}
+
+function replayAttempts(rows: readonly AttemptRow[]): ReplayedMistake | null {
+  return rows.reduce<ReplayedMistake | null>((current, row) => {
+    const next = nextReviewState(current, row.is_correct, attemptTime(row));
+    return next && { stage: next.stage, dueAt: next.dueAt, misses: (current?.misses ?? 0) + (row.is_correct ? 0 : 1) };
+  }, null);
+}
+
 export function deriveCloudMistakes(rows: readonly AttemptRow[]): CloudMistakeSummary[] {
-  const byQuestion = new Map<string, { latestAt: number; latestIso: string; latestCorrect: boolean; misses: number }>();
-  for (const row of rows) {
-    const timestamp = Date.parse(row.answered_at);
-    const ms = Number.isNaN(timestamp) ? 0 : timestamp;
-    const current = byQuestion.get(row.question_id);
-    if (!current) {
-      byQuestion.set(row.question_id, {
-        latestAt: ms,
-        latestIso: row.answered_at,
-        latestCorrect: row.is_correct,
-        misses: row.is_correct ? 0 : 1,
-      });
-      continue;
-    }
-    const misses = current.misses + (row.is_correct ? 0 : 1);
-    if (ms >= current.latestAt) {
-      byQuestion.set(row.question_id, {
-        latestAt: ms,
-        latestIso: row.answered_at,
-        latestCorrect: row.is_correct,
-        misses,
-      });
-    } else {
-      byQuestion.set(row.question_id, { ...current, misses });
-    }
+  const byQuestion = new Map<string, AttemptRow[]>();
+  const inOrder = [...rows].sort((a, b) => attemptTime(a) - attemptTime(b) || Number(b.is_correct) - Number(a.is_correct));
+  for (const row of inOrder) {
+    const history = byQuestion.get(row.question_id);
+    if (history) history.push(row);
+    else byQuestion.set(row.question_id, [row]);
   }
   return [...byQuestion.entries()]
-    .filter(([, state]) => !state.latestCorrect)
-    .sort((a, b) => b[1].latestAt - a[1].latestAt)
-    .map(([questionId, state]) => ({
-      questionId,
-      misses: state.misses,
-      lastAnsweredAt: state.latestIso,
-    }));
+    .flatMap(([questionId, history]) => {
+      const mistake = replayAttempts(history);
+      return mistake ? [{ questionId, ...mistake, lastAnsweredAt: history[history.length - 1].answered_at }] : [];
+    })
+    .sort((a, b) => a.dueAt - b.dueAt || a.questionId.localeCompare(b.questionId));
 }
 
 export async function recordAttempt(
@@ -141,7 +140,7 @@ export async function mergeLocalAttempts(userId: string, entries: readonly Local
 }
 
 async function mergeAttemptBatch(
-  service: NonNullable<ReturnType<typeof createServiceClient>>,
+  service: Service,
   userId: string,
   entries: readonly LocalAttemptInput[],
 ): Promise<SyncOutcome> {
@@ -213,8 +212,56 @@ export function cloudMistakeItem(
     audioId,
     imageId: image.imageId,
     misses: summary.misses,
+    stage: summary.stage,
+    dueAt: summary.dueAt,
     lastAnsweredAt: summary.lastAnsweredAt,
   };
+}
+
+type Service = NonNullable<ReturnType<typeof createServiceClient>>;
+
+const ATTEMPT_PAGE_SIZE = 1000;
+const LOOKUP_BATCH_SIZE = 200;
+
+export const loadAttempts = cache(async (userId: string): Promise<AttemptRow[] | null> => {
+  const service = createServiceClient();
+  if (!service) return null;
+  const rows: AttemptRow[] = [];
+  for (let from = 0; ; from += ATTEMPT_PAGE_SIZE) {
+    const { data, error } = await service
+      .from("attempts")
+      .select("question_id, choice, is_correct, answered_at")
+      .eq("user_id", userId)
+      .order("id", { ascending: true })
+      .range(from, from + ATTEMPT_PAGE_SIZE - 1);
+    if (error || !data) return null;
+    rows.push(...(data as AttemptRow[]));
+    if (data.length < ATTEMPT_PAGE_SIZE) return rows;
+  }
+});
+
+function batches(ids: readonly string[]): string[][] {
+  return Array.from({ length: Math.ceil(ids.length / LOOKUP_BATCH_SIZE) }, (_, index) =>
+    ids.slice(index * LOOKUP_BATCH_SIZE, (index + 1) * LOOKUP_BATCH_SIZE),
+  );
+}
+
+async function loadMistakeQuestions(service: Service, ids: readonly string[], exam?: ExamId): Promise<DbQuestionRow[] | null> {
+  const results = await Promise.all(
+    batches(ids).map((batch) => {
+      const query = service
+        .from("questions")
+        .select("id, exam, level, section, question_type, group_id, stem, choices, audio_id, image_id, is_free, is_active")
+        .in("id", batch);
+      return exam ? query.eq("exam", exam) : query;
+    }),
+  );
+  return results.some(({ data, error }) => error || !data) ? null : results.flatMap(({ data }) => data as DbQuestionRow[]);
+}
+
+async function loadMistakePassages(service: Service, ids: readonly string[]): Promise<Map<string, DbPassageRow>> {
+  const results = await Promise.all(batches(ids).map((batch) => service.from("passages").select("id, body, audio_id").in("id", batch)));
+  return new Map(results.flatMap(({ data }) => (data ?? []) as DbPassageRow[]).map((passage) => [passage.id, passage]));
 }
 
 export async function loadCloudMistakes(userId: string, examFilter?: ExamId): Promise<CloudMistakeBook | null> {
@@ -227,37 +274,18 @@ export async function loadCloudMistakes(userId: string, examFilter?: ExamId): Pr
     .eq("is_active", true);
   if (countError || !questionCount) return null;
 
-  const { data: attempts, error: attemptsError } = await service
-    .from("attempts")
-    .select("question_id, choice, is_correct, answered_at")
-    .eq("user_id", userId)
-    .order("answered_at", { ascending: false })
-    .limit(5000);
-  if (attemptsError) return null;
+  const attempts = await loadAttempts(userId);
+  if (!attempts) return null;
 
-  const summaries = deriveCloudMistakes((attempts ?? []) as AttemptRow[]);
+  const summaries = deriveCloudMistakes(attempts);
   if (summaries.length === 0) return { items: [], unavailable: [] };
 
-  const questionIds = summaries.map((item) => item.questionId);
-  let questionQuery = service
-    .from("questions")
-    .select("id, exam, level, section, question_type, group_id, stem, choices, audio_id, image_id, is_free, is_active")
-    .in("id", questionIds);
-  if (examFilter) questionQuery = questionQuery.eq("exam", examFilter);
-  const { data: questionRows, error: questionError } = await questionQuery;
-  if (questionError || !questionRows) return null;
+  const questionRows = await loadMistakeQuestions(service, summaries.map((item) => item.questionId), examFilter);
+  if (!questionRows) return null;
 
-  const questions = new Map((questionRows as DbQuestionRow[]).map((row) => [row.id, row]));
-  const activeRows = (questionRows as DbQuestionRow[]).filter((row) => row.is_active);
-  const groupIds = [...new Set(activeRows.map((row) => row.group_id).filter((id): id is string => Boolean(id)))];
-
-  const passages = new Map<string, DbPassageRow>();
-  if (groupIds.length > 0) {
-    const { data: passageRows } = await service.from("passages").select("id, body, audio_id").in("id", groupIds);
-    for (const passage of (passageRows ?? []) as DbPassageRow[]) {
-      passages.set(passage.id, passage);
-    }
-  }
+  const questions = new Map(questionRows.map((row) => [row.id, row]));
+  const groupIds = [...new Set(questionRows.filter((row) => row.is_active).map((row) => row.group_id).filter((id): id is string => Boolean(id)))];
+  const passages = await loadMistakePassages(service, groupIds);
 
   const scopeAccess = new Map<string, boolean>();
   const items: CloudMistakeItem[] = [];

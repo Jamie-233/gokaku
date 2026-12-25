@@ -234,7 +234,7 @@ test("a missed listening question plays its audio in guest review and stays usab
   await expect(page.getByText(vi.practice.transcript)).toHaveCount(0);
   await page.getByRole("link", { name: vi.practice.audioNotice.skip }).click();
   await expect(page).toHaveURL(/\/vi\/toeic\/mistakes$/);
-  await expect(page.locator("main li")).toHaveCount(1);
+  await expect(page.locator("main > div li")).toHaveCount(1);
 });
 
 test("listening mistakes saved without an audio id can be skipped or answered in guest review", async ({ page }) => {

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { gradeAndSaveMockExam, loadMockExam } from "./mockContent";
-import { gradeAnswer, loadPracticeSet, loadTodaySet, loadTrialQuestion } from "./practiceContent";
+import { gradeAnswer, loadHomeQuestion, loadPracticeSet, loadTodaySet } from "./practiceContent";
 
 async function paperKeyOf(mockId: string): Promise<string> {
   const loaded = await loadMockExam(mockId);
@@ -47,11 +47,11 @@ describe("listening transcript before submit", () => {
     expect(JSON.stringify(set)).not.toContain(SPOKEN_LINE);
   });
 
-  it("keeps the transcript out of daily and trial questions", async () => {
+  it("keeps the transcript out of daily questions and off the home page", async () => {
     const today = await loadTodaySet("n4");
     expect(today.map((question) => question.id)).toEqual(["N4-LIS-0001"]);
     expect(JSON.stringify(today)).not.toContain(SPOKEN_LINE);
-    expect(JSON.stringify(await loadTrialQuestion())).not.toContain("audioScript");
+    expect(await loadHomeQuestion("N4-LIS-0001")).toBeNull();
   });
 
   it("keeps the transcript out of mock exam questions", async () => {

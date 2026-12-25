@@ -356,6 +356,32 @@
     --field-button: #1a2130;
     --field-button-text: #ffffff;
     --guide-line: #1a2130;
+    --scene-hero: #ffcbdd;
+    --scene-paper: #fff9f5;
+    --scene-blue: #cfddfb;
+    --scene-teal: #bfe6e0;
+    --scene-text: #222222;
+    --scene-soft: #6a5d58;
+    --scene-soft-blue: #34436a;
+    --scene-soft-teal: #26504d;
+    --scene-card: #ffffff;
+    --scene-card-shadow: 0 14px 40px -18px rgba(120, 60, 30, 0.28);
+    --scene-line: #222222;
+    --scene-quiet: #f6efea;
+    --scene-rule: #e6dcd6;
+    --scene-track: #ede2db;
+    --scene-button: #222222;
+    --scene-button-text: #ffffff;
+    --scene-accent: #ff7a3d;
+    --scene-on-accent: #222222;
+    --scene-badge: #ffe3d3;
+    --scene-hover: #fff0e6;
+    --scene-continue: #ffd3ba;
+    --scene-wrong: #ffd8d2;
+    --scene-wrong-mark: #d8402f;
+    --scene-right: #cbede6;
+    --scene-right-mark: #00757b;
+    --scene-note: #4d423e;
   }
 
   html[data-theme="pop"] {
@@ -396,6 +422,32 @@
     --field-button: #1c2333;
     --field-button-text: #ffffff;
     --guide-line: #1c2333;
+    --scene-hero: #ffcbdd;
+    --scene-paper: #fffdf7;
+    --scene-blue: #cfddfb;
+    --scene-teal: #bfe6e0;
+    --scene-text: #1c2333;
+    --scene-soft: #4d5468;
+    --scene-soft-blue: #34436a;
+    --scene-soft-teal: #26504d;
+    --scene-card: #ffffff;
+    --scene-card-shadow: 0 0 0 2.5px #1c2333, 0 7px 0 2.5px #1c2333;
+    --scene-line: #1c2333;
+    --scene-quiet: #fff4e0;
+    --scene-rule: #1c2333;
+    --scene-track: #e5ddcc;
+    --scene-button: #1c2333;
+    --scene-button-text: #ffffff;
+    --scene-accent: #ffb703;
+    --scene-on-accent: #1c2333;
+    --scene-badge: #ffe3d3;
+    --scene-hover: #fff4e0;
+    --scene-continue: #ffb703;
+    --scene-wrong: #ffd8d2;
+    --scene-wrong-mark: #d8402f;
+    --scene-right: #cbede6;
+    --scene-right-mark: #00757b;
+    --scene-note: #3f4a61;
   }
 
   html[data-theme="arcade"] {
@@ -436,6 +488,32 @@
     --field-button: #ffd166;
     --field-button-text: #0f131f;
     --guide-line: #6478ad;
+    --scene-hero: #46233f;
+    --scene-paper: #0f131f;
+    --scene-blue: #1a2443;
+    --scene-teal: #12373a;
+    --scene-text: #f3f6fc;
+    --scene-soft: #b7c2d9;
+    --scene-soft-blue: #b7c2d9;
+    --scene-soft-teal: #b9d6d3;
+    --scene-card: #232d49;
+    --scene-card-shadow: 0 14px 40px -18px rgba(0, 0, 0, 0.7);
+    --scene-line: #7f92c4;
+    --scene-quiet: #2f3b5e;
+    --scene-rule: #46557f;
+    --scene-track: #46557f;
+    --scene-button: #ffd166;
+    --scene-button-text: #0f131f;
+    --scene-accent: #ff8a4c;
+    --scene-on-accent: #0f131f;
+    --scene-badge: #3a4870;
+    --scene-hover: #2f3b5e;
+    --scene-continue: #55402f;
+    --scene-wrong: #5a2730;
+    --scene-wrong-mark: #ff8f82;
+    --scene-right: #17494b;
+    --scene-right-mark: #7fe0d3;
+    --scene-note: #d5ddee;
   }
 
   html {
@@ -548,36 +626,6 @@
 @utility home-field {
   background-color: var(--field);
   color: var(--field-text);
-}
-
-@utility guide-panel {
-  background-color: var(--surface-card);
-  color: var(--text-primary);
-  border: 3px solid var(--guide-line);
-
-  @media (min-width: 48rem) {
-    &::before {
-      content: "";
-      position: absolute;
-      left: -1.45rem;
-      bottom: 7rem;
-      width: 1.5rem;
-      height: 2rem;
-      background: var(--guide-line);
-      clip-path: polygon(100% 0, 0 78%, 100% 100%);
-    }
-
-    &::after {
-      content: "";
-      position: absolute;
-      left: -0.95rem;
-      bottom: 7.2rem;
-      width: 1.2rem;
-      height: 1.5rem;
-      background: var(--surface-card);
-      clip-path: polygon(100% 0, 0 78%, 100% 100%);
-    }
-  }
 }
 
 html:lang(zh) .home-type {

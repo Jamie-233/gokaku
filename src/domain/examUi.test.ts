@@ -1,70 +1,117 @@
 import { describe, expect, it } from "vitest";
-import { examPickerEntries, homeExams, type ExamStatuses } from "./examUi";
+import { GOAL_OPTIONS, supportsGoal } from "../practice/studyGoal";
+import { EXAM_CATEGORIES, EXAM_IDS, EXAMS, type ExamCategory, type ExamId } from "./exams";
+import { categoriesOf, examTargets, orderedExams, searchExams, targetHref, type ExamCard, type ExamStatuses } from "./examUi";
 
 const JLPT_ONLY: ExamStatuses = { jlpt: "live", toeic: "coming_soon", itpassport: "coming_soon", eiken: "coming_soon" };
 const JLPT_AND_TOEIC: ExamStatuses = { ...JLPT_ONLY, toeic: "live" };
 
-const order = (locale: string, statuses: ExamStatuses) => examPickerEntries(locale, {}, statuses).map((entry) => entry.exam);
+function card(id: string, name: string, fullName: string, category: ExamCategory, extra: Partial<ExamCard> = {}): ExamCard {
+  return { id: id as ExamId, category, live: true, name, fullName, scale: "", rule: "", facts: null, targets: [], terms: [], ...extra };
+}
 
-describe("examPickerEntries order", () => {
-  it("puts the live exam first, then Japanese revenue order", () => {
-    expect(order("ja", JLPT_ONLY)).toEqual(["jlpt", "toeic", "itpassport", "eiken"]);
+const registered = (id: ExamId, name: string, fullName: string): ExamCard =>
+  card(id, name, fullName, EXAMS[id].category, { live: EXAMS[id].status === "live", targets: examTargets(id), terms: EXAMS[id].searchTerms });
+
+const TWELVE: ExamCard[] = [
+  registered("jlpt", "JLPT", "日本语能力测试"),
+  registered("toeic", "TOEIC", "托业听力与阅读"),
+  registered("itpassport", "IT Passport", "日本信息技术基础考试"),
+  registered("eiken", "英检", "实用英语技能检定"),
+  card("exam5", "HSK", "汉语水平考试", "language"),
+  card("exam6", "TOPIK", "韩国语能力考试", "language"),
+  card("exam7", "基本情報", "基本情報技術者試験", "it"),
+  card("exam8", "SG", "情報セキュリティマネジメント試験", "it"),
+  card("exam9", "簿記", "日商簿記検定", "finance", { targets: [{ value: "3kyu", label: "3級", href: "/exam9/3kyu" }] }),
+  card("exam10", "FP", "ファイナンシャル・プランニング技能検定", "finance"),
+  card("exam11", "宅建", "宅地建物取引士", "qualification"),
+  card("exam12", "証券外務員", "証券外務員資格試験", "qualification", { live: false }),
+];
+
+const found = (query: string) => searchExams(query, TWELVE).map(({ card: { name }, target }) => (target ? `${name} ${target.label}` : name));
+
+describe("orderedExams", () => {
+  it("puts TOEIC first and JLPT right after it as an equal exam for Japanese", () => {
+    expect(orderedExams("ja", JLPT_AND_TOEIC)).toEqual({ live: ["toeic", "jlpt"], upcoming: ["itpassport", "eiken"] });
   });
 
-  it("puts TOEIC ahead of JLPT for Japanese visitors once both are live", () => {
-    expect(order("ja", JLPT_AND_TOEIC)).toEqual(["toeic", "jlpt", "itpassport", "eiken"]);
-  });
-
-  it("keeps JLPT first for en, zh and vi", () => {
+  it("puts JLPT first for the other languages", () => {
     for (const locale of ["en", "zh", "vi"]) {
-      expect(order(locale, JLPT_ONLY)).toEqual(["jlpt", "toeic", "itpassport", "eiken"]);
-      expect(order(locale, JLPT_AND_TOEIC)).toEqual(["jlpt", "toeic", "itpassport", "eiken"]);
+      expect(orderedExams(locale, JLPT_AND_TOEIC)).toEqual({ live: ["jlpt", "toeic"], upcoming: ["itpassport", "eiken"] });
+    }
+  });
+
+  it("never lists an exam that is not open as live", () => {
+    expect(orderedExams("ja", JLPT_ONLY)).toEqual({ live: ["jlpt"], upcoming: ["toeic", "itpassport", "eiken"] });
+  });
+
+  it("lists every registered exam once", () => {
+    for (const locale of ["ja", "zh"]) {
+      const { live, upcoming } = orderedExams(locale);
+      expect([...live, ...upcoming].toSorted()).toEqual([...EXAM_IDS].toSorted());
     }
   });
 });
 
-describe("examPickerEntries cards", () => {
-  it("hides question counts below 100 and shows them from 100", () => {
-    const [jlptSmall] = examPickerEntries("en", { jlpt: 99 }, JLPT_ONLY);
-    const [jlptLarge] = examPickerEntries("en", { jlpt: 100 }, JLPT_ONLY);
-    const [jlptUnknown] = examPickerEntries("en", {}, JLPT_ONLY);
-    expect(jlptSmall).toEqual({ exam: "jlpt", kind: "live", href: "/jlpt", questionCount: null });
-    expect(jlptLarge).toEqual({ exam: "jlpt", kind: "live", href: "/jlpt", questionCount: 100 });
-    expect(jlptUnknown).toMatchObject({ kind: "live", questionCount: null });
-  });
-
-  it("links coming-soon TOEIC to its preview and leaves exams without a page unlinked", () => {
-    const entries = examPickerEntries("ja", { toeic: 500 }, JLPT_ONLY);
-    expect(entries.find((entry) => entry.exam === "toeic")).toEqual({ exam: "toeic", kind: "preview", href: "/toeic" });
-    expect(entries.find((entry) => entry.exam === "itpassport")).toEqual({ exam: "itpassport", kind: "soon" });
-    expect(entries.find((entry) => entry.exam === "eiken")).toEqual({ exam: "eiken", kind: "soon" });
-  });
-
-  it("links TOEIC as a live exam once it launches", () => {
-    const entries = examPickerEntries("ja", { toeic: 54 }, JLPT_AND_TOEIC);
-    expect(entries[0]).toEqual({ exam: "toeic", kind: "live", href: "/toeic", questionCount: null });
+describe("categoriesOf", () => {
+  it("shows only categories that contain an exam, in the registry order", () => {
+    expect(categoriesOf([...TWELVE].reverse())).toEqual(["language", "it", "finance", "qualification"]);
+    expect(categoriesOf([...TWELVE, card("exam13", "EJU", "日本留学試験", "admission")])).toEqual(EXAM_CATEGORIES);
+    expect(categoriesOf([])).toEqual([]);
   });
 });
 
-describe("homeExams", () => {
-  it("leads with TOEIC on the Japanese home page, keeps JLPT as a text link and lists unopened exams separately", () => {
-    expect(homeExams("ja", JLPT_AND_TOEIC)).toEqual({
-      choices: ["toeic"],
-      aside: "jlpt",
-      upcoming: ["itpassport", "eiken"],
-      focus: "toeic",
-    });
+describe("searchExams", () => {
+  it("finds an exam by its name, full name or another term", () => {
+    expect(found("toeic")).toEqual(["TOEIC"]);
+    expect(found("ＴＯＥＩＣ")).toEqual(["TOEIC"]);
+    expect(found("宅地建物")).toEqual(["宅建"]);
+    expect(found("托业")).toEqual(["TOEIC"]);
+    expect(found("ファイナンシャルプランニング")).toEqual(["FP"]);
+    expect(found("tieng nhat")).toEqual(["JLPT"]);
   });
 
-  it("never offers an exam that is not open yet as a choice", () => {
-    expect(homeExams("ja", JLPT_ONLY)).toEqual({ choices: [], aside: "jlpt", upcoming: ["toeic", "itpassport", "eiken"], focus: "jlpt" });
-    const noLiveJlpt: ExamStatuses = { jlpt: "coming_soon", toeic: "live", itpassport: "coming_soon", eiken: "coming_soon" };
-    expect(homeExams("ja", noLiveJlpt)).toEqual({ choices: ["toeic"], aside: null, upcoming: ["itpassport", "eiken", "jlpt"], focus: "toeic" });
+  it("finds a level alone or next to the exam in either order", () => {
+    for (const query of ["N2", "n2", "日语 n2", "N2 日语", "JLPT N2", "jlpt-n2", "日本語能力試験Ｎ２"]) expect(found(query)).toEqual(["JLPT N2"]);
+    expect(found("toeic 700")).toEqual(["TOEIC 700"]);
+    expect(found("簿記3級")).toEqual(["簿記 3級"]);
   });
 
-  it("puts JLPT first and TOEIC second for the other languages", () => {
-    for (const locale of ["en", "zh", "vi"]) {
-      expect(homeExams(locale, JLPT_AND_TOEIC)).toEqual({ choices: ["jlpt", "toeic"], aside: null, upcoming: ["itpassport", "eiken"], focus: "jlpt" });
+  it("does not match a level of another exam", () => {
+    expect(found("toeic n2")).toEqual([]);
+    expect(found("n6")).toEqual([]);
+  });
+
+  it("links a level to its page", () => {
+    expect(searchExams("n2", TWELVE)[0].target?.href).toBe("/jlpt/n2");
+  });
+
+  it("finds upcoming exams without opening them", () => {
+    for (const query of ["証券", "英検", "it passport"]) {
+      const matches = searchExams(query, TWELVE);
+      expect(matches).toHaveLength(1);
+      expect(matches[0]).toMatchObject({ target: null, card: { live: false } });
     }
+  });
+
+  it("returns nothing for an empty or unknown query", () => {
+    for (const query of ["", "  ", "・", "zzz"]) expect(found(query)).toEqual([]);
+  });
+});
+
+describe("exam targets", () => {
+  it("links a level to its own page and a score to the exam page", () => {
+    expect(targetHref("jlpt", "n2")).toBe("/jlpt/n2");
+    expect(targetHref("toeic", "700")).toBe("/toeic");
+    expect(examTargets("jlpt")[3]).toEqual({ value: "n2", label: "N2", href: "/jlpt/n2" });
+    expect(examTargets("itpassport")).toEqual([]);
+  });
+
+  it.each(EXAM_IDS.filter((exam) => EXAMS[exam].status === "live"))("%s has what an open exam needs on the home page", (exam) => {
+    const { targets, startingTarget, firstSet, sample } = EXAMS[exam];
+    expect(sample).not.toBeNull();
+    expect(firstSet).not.toBeNull();
+    if (targets.length > 0) expect(targets).toContain(startingTarget);
+    if (supportsGoal(exam)) expect(GOAL_OPTIONS[exam].targets).toEqual(expect.arrayContaining([...targets]));
   });
 });

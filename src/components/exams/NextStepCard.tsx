@@ -8,9 +8,9 @@ import { examMistakesHref } from "@/practice/examContext";
 import { answeredToday, dueReviewsForExam } from "@/practice/progress";
 import { nextJlptStep, nextToeicStep, roundOf, SHORT_SET_SIZE, type TargetCounts } from "@/practice/shortSet";
 import { useNow, useProgress } from "@/practice/useLearner";
+import { useStudyGoal } from "@/practice/useStudyGoal";
 import { localWeakSpot } from "@/practice/weakSpots";
 import { useDiagnosedSection } from "@/study/useStudySrs";
-import { useStudyGoal } from "./StudyGoalPanel";
 
 type NextStepCardProps = { userId: string | null } & ({ exam: "toeic"; counts: TargetCounts } | { exam: "jlpt"; level: string; sections: readonly string[] });
 

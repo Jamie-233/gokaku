@@ -3,7 +3,6 @@
 import { ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
-import { storeGoal, useStudyGoal } from "@/components/exams/StudyGoalPanel";
 import type { ExamId } from "@/domain/exams";
 import { jstDateIso } from "@/domain/jlptSchedule";
 import { parseLevel } from "@/domain/jlpt";
@@ -12,6 +11,7 @@ import { daysUntil, isValidPlanDate, latestPlanDate } from "@/practice/plan";
 import { GOAL_OPTIONS, supportsGoal, type StudyGoal } from "@/practice/studyGoal";
 import { useNow, useProgress } from "@/practice/useLearner";
 import { savePlan } from "@/practice/usePlanSync";
+import { storeGoal, useStudyGoal } from "@/practice/useStudyGoal";
 
 const EMPTY: StudyGoal = { target: null, stage: null, focus: null };
 
