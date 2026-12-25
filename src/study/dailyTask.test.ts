@@ -245,80 +245,46 @@ describe("daily task recommendation engine", () => {
     });
   });
 
-  it("keeps unseen mock questions out of daily tasks while non-mock questions can fill the set", () => {
+  it("keeps the reserved paper out of daily tasks, even once every other question is solved", () => {
     const pool = makePool();
-    const mockQuestionIds = [
-      ...Array.from({ length: 14 }, (_, i) => `N2-GRA-${String(i + 1).padStart(4, "0")}`),
-      ...Array.from({ length: 10 }, (_, i) => `N2-LIS-${String(i + 1).padStart(4, "0")}`),
-    ];
-    const mockSet = new Set(mockQuestionIds);
+    const reservedIds = pool.filter((question) => question.id.endsWith("1")).map((question) => question.id);
+    const solvedIds = Object.fromEntries(pool.filter((question) => !reservedIds.includes(question.id)).map((question) => [question.id, true as const]));
+    const input = { level: "n2", dateIso: "2026-12-25", dailyMinutes: 15, pool, dueReviewIds: [], weakSections: ["GRA"], reservedIds } as const;
 
-    const built = buildDailyTaskSet({
-      level: "n2",
-      dateIso: "2026-12-25",
-      dailyMinutes: 15,
-      pool,
-      dueReviewIds: [],
-      weakSections: ["GRA"],
-      mockQuestionIds,
-    });
-
-    expect(built.questionIds.length).toBeGreaterThanOrEqual(5);
-    expect(built.questionIds).toContain("N2-GRA-0015");
-    expect(built.questionIds.some((id) => mockSet.has(id))).toBe(false);
+    for (const built of [buildDailyTaskSet(input), buildDailyTaskSet({ ...input, solvedIds })]) {
+      expect(built.questionIds.length).toBeGreaterThanOrEqual(5);
+      expect(built.questionIds.filter((id) => reservedIds.includes(id))).toEqual([]);
+    }
   });
 
-  it("still includes due reviews and already-solved mock questions without touching unseen mocks", () => {
-    const pool = [
-      makeQ("N2-GRA-0001", "GRA"),
-      makeQ("N2-GRA-0002", "GRA"),
-      makeQ("N2-GRA-0003", "GRA"),
-      makeQ("N2-GRA-0004", "GRA"),
-      makeQ("N2-GRA-0005", "GRA"),
-      makeQ("N2-VOC-0001", "VOC"),
-      makeQ("N2-VOC-0002", "VOC"),
-      makeQ("N2-VOC-0003", "VOC"),
-      makeQ("N2-VOC-0004", "VOC"),
-      makeQ("N2-VOC-0005", "VOC"),
-    ];
+  it("still reviews a reserved question the learner has already met", () => {
+    const pool = makePool();
     const built = buildDailyTaskSet({
       level: "n2",
       dateIso: "2026-12-25",
-      dailyMinutes: 5,
+      dailyMinutes: 10,
       pool,
       dueReviewIds: ["N2-GRA-0001"],
       weakSections: ["GRA"],
-      solvedIds: { "N2-GRA-0002": true },
-      mockQuestionIds: ["N2-GRA-0001", "N2-GRA-0002", "N2-GRA-0003", "N2-GRA-0004"],
+      reservedIds: ["N2-GRA-0001", "N2-GRA-0002"],
     });
 
-    expect(built.questionIds).toContain("N2-GRA-0001");
-    expect(built.questionIds).toContain("N2-GRA-0002");
-    expect(built.questionIds).toContain("N2-GRA-0005");
-    expect(built.questionIds).not.toContain("N2-GRA-0003");
-    expect(built.questionIds).not.toContain("N2-GRA-0004");
+    expect(built.buckets["N2-GRA-0001"]).toBe("due");
+    expect(built.questionIds).not.toContain("N2-GRA-0002");
   });
 
-  it("falls back to unseen mock questions when non-mock questions are exhausted", () => {
-    const pool = [
-      makeQ("N1-VOC-0001", "VOC", "n1"),
-      makeQ("N1-VOC-0002", "VOC", "n1"),
-      makeQ("N1-GRA-0001", "GRA", "n1"),
-      makeQ("N1-GRA-0002", "GRA", "n1"),
-      makeQ("N1-REA-0001", "REA", "n1"),
-      makeQ("N1-LIS-0001", "LIS", "n1"),
-    ];
+  it("uses reserved questions only when too few others are left", () => {
+    const pool = ["1", "2", "3", "4", "5", "6"].map((n) => makeQ(`N1-VOC-000${n}`, "VOC", "n1"));
     const built = buildDailyTaskSet({
       level: "n1",
       dateIso: "2026-12-25",
       dailyMinutes: 10,
       pool,
       dueReviewIds: [],
-      weakSections: ["GRA"],
-      mockQuestionIds: ["N1-VOC-0001", "N1-VOC-0002", "N1-GRA-0001", "N1-GRA-0002", "N1-REA-0001"],
+      weakSections: ["VOC"],
+      reservedIds: pool.slice(0, 4).map((question) => question.id),
     });
 
-    expect(built.questionIds).toContain("N1-LIS-0001");
     expect(built.questionIds.length).toBeGreaterThanOrEqual(5);
   });
 

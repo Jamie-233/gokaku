@@ -61,7 +61,7 @@ type StudyPlanViewProps = {
   signedIn: boolean;
   userId: string | null;
   questionPool: DailyTaskQuestion[];
-  mockQuestionIds?: readonly string[];
+  reservedIds: readonly string[];
 };
 
 const subscribeNoop = () => () => {};
@@ -76,7 +76,7 @@ export function StudyPlanView({
   signedIn,
   userId,
   questionPool,
-  mockQuestionIds = [],
+  reservedIds,
 }: StudyPlanViewProps) {
   const t = useTranslations("studyLoop");
   const sectionT = useTranslations("sections");
@@ -160,14 +160,14 @@ export function StudyPlanView({
       weakSections,
       solvedIds: progress.solved,
       masteredIds,
-      mockQuestionIds,
+      reservedIds,
     });
   }, [
     dueReviewIds,
     hydrated,
     level,
     masteredIds,
-    mockQuestionIds,
+    reservedIds,
     progress.solved,
     questionPool,
     settings.dailyMinutes,

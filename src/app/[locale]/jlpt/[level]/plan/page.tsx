@@ -10,7 +10,7 @@ import { JsonLd } from "@/seo/JsonLd";
 import { pageMetadata } from "@/seo/metadata";
 import { absoluteUrl } from "@/seo/site";
 import { getSignedInUser } from "@/server/access";
-import { listMockQuestionIds } from "@/server/mockContent";
+import { listReservedMockQuestionIds } from "@/server/mockContent";
 import { loadPracticeSet } from "@/server/practiceContent";
 import { loadGrammarDeck, loadVocabDeck } from "@/server/studyContent";
 import { expandMockReservedIds, type DailyTaskQuestion, type MockReservableQuestion } from "@/study/dailyTask";
@@ -38,7 +38,7 @@ export default async function LevelStudyPlanPage({
   const level = parseLevel((await params).level);
   if (!level) notFound();
 
-  const [t, levelT, navT, jlptT, user, vocabDeck, grammarDeck, rawMockQuestionIds, sets] = await Promise.all([
+  const [t, levelT, navT, jlptT, user, vocabDeck, grammarDeck, reservedMockIds, sets] = await Promise.all([
     getTranslations({ locale, namespace: "studyLoop" }),
     getTranslations({ locale, namespace: "level" }),
     getTranslations({ locale, namespace: "nav" }),
@@ -46,7 +46,7 @@ export default async function LevelStudyPlanPage({
     getSignedInUser(),
     loadVocabDeck(level),
     loadGrammarDeck(level),
-    listMockQuestionIds({ exam: "jlpt", level }),
+    listReservedMockQuestionIds({ exam: "jlpt", level }),
     Promise.all(
       SECTIONS.map(
         async (section) => [section, await loadPracticeSet({ exam: "jlpt", level, section, questionTypes: null })] as const,
@@ -73,7 +73,7 @@ export default async function LevelStudyPlanPage({
       });
     }
   }
-  const mockQuestionIds = expandMockReservedIds(poolMeta, rawMockQuestionIds);
+  const reservedIds = expandMockReservedIds(poolMeta, reservedMockIds);
 
   const name = level.toUpperCase();
 
@@ -115,7 +115,7 @@ export default async function LevelStudyPlanPage({
         signedIn={vocabDeck.signedIn}
         userId={user?.id ?? null}
         questionPool={questionPool}
-        mockQuestionIds={mockQuestionIds}
+        reservedIds={reservedIds}
       />
     </div>
   );
