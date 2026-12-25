@@ -24,6 +24,10 @@ export function examHomeHref(exam: ExamId): string {
   return `/${exam}`;
 }
 
+export function examScoringHref(exam: ExamId): string {
+  return `/${exam}/scoring`;
+}
+
 export function examMistakesHref(exam: ExamId): string {
   return `/${exam}/mistakes`;
 }

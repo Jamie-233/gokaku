@@ -15,6 +15,7 @@ import { examTargets, orderedExams, type ExamCard } from "@/domain/examUi";
 import { HEADING_ZH_FACE, HEADING_ZH_URL } from "@/fonts/headingZh";
 import { LANGUAGES, type LanguageCode } from "@/i18n/languages";
 import { resolveLocale } from "@/i18n/locale";
+import { openExamList } from "@/seo/examList";
 import { JsonLd } from "@/seo/JsonLd";
 import { pageMetadata } from "@/seo/metadata";
 import { BRAND_NAME, OFFICIAL_PROFILES, SITE_NAME, SITE_URL, absoluteUrl } from "@/seo/site";
@@ -73,11 +74,12 @@ async function homeSamples(live: readonly ExamId[]): Promise<HomeSample[]> {
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const locale = await resolveLocale(params);
   const { live, upcoming } = orderedExams(locale);
-  const [seo, t, cards, samples] = await Promise.all([
+  const [seo, t, cards, samples, examList] = await Promise.all([
     getTranslations({ locale, namespace: "seo.home" }),
     getTranslations({ locale, namespace: "home" }),
     examCards(locale, live, upcoming),
     homeSamples(live),
+    openExamList(locale),
   ]);
   if (locale === "zh") preload(HEADING_ZH_URL, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
 
@@ -101,6 +103,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           },
         }}
       />
+      <JsonLd data={examList} />
       <div className="home-scene">
         <section aria-labelledby="home-title" className="relative overflow-hidden bg-[var(--scene-hero)]">
           <div className="scene-wrap lg:grid lg:grid-cols-[1fr_500px] lg:items-center lg:gap-10">

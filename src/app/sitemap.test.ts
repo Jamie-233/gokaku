@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { EXAM_IDS } from "@/domain/exams";
 import sitemap from "./sitemap";
 
 afterEach(() => {
@@ -10,7 +11,7 @@ describe("sitemap", () => {
     vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "");
     const entries = await sitemap();
     const urls = entries.map((entry) => entry.url);
-    expect(urls).toHaveLength(28 * 4 + 2);
+    expect(urls).toHaveLength(31 * 4 + 2);
     expect(new Set(urls).size).toBe(urls.length);
     expect(urls).toContain("https://gokaku.me/tokushoho");
     expect(urls).toContain("https://gokaku.me/ja/tokushoho");
@@ -26,8 +27,11 @@ describe("sitemap", () => {
     expect(urls).toContain("https://gokaku.me/jlpt/textbooks/jlpt-core");
     expect(urls).toContain("https://gokaku.me/jlpt/schedule");
     expect(urls).toContain("https://gokaku.me/ja/jlpt/schedule");
-    expect(urls).toContain("https://gokaku.me/jlpt/scoring");
-    expect(urls).toContain("https://gokaku.me/vi/jlpt/scoring");
+    for (const exam of EXAM_IDS) {
+      for (const prefix of ["", "/ja", "/zh", "/vi"]) expect(urls).toContain(`https://gokaku.me${prefix}/${exam}/scoring`);
+    }
+    expect(urls).not.toContain("https://gokaku.me/itpassport");
+    expect(urls).not.toContain("https://gokaku.me/eiken");
     expect(urls).toContain("https://gokaku.me/zh/jlpt/n2/diagnostic");
     expect(urls).toContain("https://gokaku.me/vi/jlpt/n2/diagnostic");
     expect(urls).not.toContain("https://gokaku.me/jlpt/n2/diagnostic");
@@ -49,6 +53,14 @@ describe("sitemap", () => {
       "zh-Hans": "https://gokaku.me/zh",
       vi: "https://gokaku.me/vi",
       "x-default": "https://gokaku.me/",
+    });
+    const eiken = entries.find((entry) => entry.url === "https://gokaku.me/zh/eiken/scoring");
+    expect(eiken?.alternates?.languages).toEqual({
+      en: "https://gokaku.me/eiken/scoring",
+      ja: "https://gokaku.me/ja/eiken/scoring",
+      "zh-Hans": "https://gokaku.me/zh/eiken/scoring",
+      vi: "https://gokaku.me/vi/eiken/scoring",
+      "x-default": "https://gokaku.me/eiken/scoring",
     });
     const textbook = entries.find((entry) => entry.url === "https://gokaku.me/jlpt/textbooks/minna-1");
     expect(textbook?.alternates?.languages).toEqual({

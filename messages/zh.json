@@ -490,12 +490,12 @@
   },
   "seo": {
     "home": {
-      "title": "gokaku.me · JLPT 日语能力考与托业 TOEIC 模拟题在线刷题，可免费试做",
-      "description": "在线练习 JLPT N5–N1 和托业 TOEIC L&R，按题型刷题、参加模拟考试、复习错题。手机可免费开始。",
+      "title": "JLPT 日语能力考・托业 TOEIC 在线刷题，每题有解析 · gokaku.me",
+      "description": "在线练习 JLPT N5–N1 和托业 TOEIC L&R，每天 10 题，每题都有解析。做错的题会在 4 小时、1 天、3 天、7 天后再出现。手机可免费开始。",
       "organization": "Gokaku（gokaku.me）— 带多语解析的 JLPT 与托业刷题网站，可免费试做"
     },
     "jlpt": {
-      "title": "JLPT N5–N1 模拟题 · 日语能力考在线刷题 选择级别 · gokaku.me",
+      "title": "JLPT 日语能力考 N5–N1 模拟题・在线刷题 · gokaku.me",
       "description": "选择 N1、N2、N3、N4、N5 级别，在线刷日语能力考模拟题：文字词汇、语法、阅读、听力分项练习，免费开始。"
     },
     "level": {
@@ -534,9 +534,23 @@
       "title": "JLPT 合格线与计分方式详解（N1–N5） · gokaku.me",
       "description": "JLPT 总分够了为什么还不合格？用 N2 同分示例说明基准分，列出 N1 到 N5 的合格线，并可检查自己的各项得分，附官方来源链接。"
     },
+    "examScoring": {
+      "toeic": {
+        "title": "托业 TOEIC 多少分算及格？10–990 分计分方式 · gokaku.me",
+        "description": "托业 TOEIC 听力与阅读没有及格线。说明 10–990 分怎么算、两个部分的题数和时间、成绩单上有哪些内容，附官方来源链接。"
+      },
+      "itpassport": {
+        "title": "IT Passport 合格线：总分 600，三个领域各 300 · gokaku.me",
+        "description": "日本 IT Passport 考试总分到 600 还不够，三个领域都要达到 300 分。附题数、时间、计分示例和 2027 年 4 月的领域变化。"
+      },
+      "eiken": {
+        "title": "英検（英检）各级合格分数线：1 级到 5 级 · gokaku.me",
+        "description": "英检 1 级到 5 级第一次、第二次考试的合格分数线，各级题数和时间，并用 2 级示例说明第一次考试的高分为什么补不了口语。"
+      }
+    },
     "toeic": {
-      "title": "TOEIC L&R 练习题与模拟考试（Part 1–7） · gokaku.me",
-      "description": "按 Part 1–7 练习 TOEIC 听力与阅读，含多语解析和 200 题模拟考试。Part 1 使用本站原创场景图，可按需查看文字描述。"
+      "title": "托业 TOEIC 模拟题・在线刷题（Part 1–7） · gokaku.me",
+      "description": "按 Part 1–7 练习托业（多益）TOEIC 听力与阅读，含多语解析和 200 题模拟考试。Part 1 使用本站原创场景图，可按需查看文字描述。"
     },
     "tokushoho": {
       "title": "特定商取引法商业披露 · gokaku.me",
@@ -1161,11 +1175,13 @@
       "toeic": "托业 TOEIC",
       "textbooks": "教材伴学",
       "schedule": "考试日程",
+      "scoring": "计分方式",
+      "examScoring": "{exam} 计分方式",
       "pricing": "价格方案",
       "privacy": "隐私政策",
       "terms": "服务条款",
       "tokushoho": "商业披露与退款政策",
-      "trademarkNote": "gokaku.me 为独立备考学习平台。JLPT 与 TOEIC 为各自权利人的注册商标，本站与官方考试机构无隶属或背书关系。"
+      "trademarkNote": "gokaku.me 为独立备考学习平台。JLPT、TOEIC 与英検为各自权利人的注册商标，本站与官方考试机构无隶属或背书关系。"
     },
     "updated": "更新日期：{date}",
     "privacy": {
@@ -1858,6 +1874,136 @@
     "practiceLink": "练习 {level}",
     "source": "来源：{title}",
     "estimateNote": "官方分数为尺度得分。本站模拟考试的分数按各得分项目的正确率折算，属于推定分。"
+  },
+  "examScoring": {
+    "toeic": {
+      "title": "托业 TOEIC L&R 计分方式：没有及格线",
+      "question": "托业多少分算及格？",
+      "answer": "没有及格线。托业听力与阅读考试给出 {totalMin}–{totalMax} 分的成绩，不分合格与不合格。听力和阅读各 {sectionMin}–{sectionMax} 分，以 {step} 分为一档。学校或公司要求的分数由它们自己决定。",
+      "exampleCaption": "示例：两种成绩，总分都是 {exampleTotal}",
+      "exampleNote": "示例为本站自拟。总分是两个部分的分数相加，每个部分都没有最低分要求。",
+      "rule1": "全卷 {questions} 题：听力 {listeningQuestions} 题，约 {listeningMinutes} 分钟；阅读 {readingQuestions} 题，{readingMinutes} 分钟。",
+      "rule2": "成绩是换算后的分数，不是答对的题数，也不是每题固定 5 分。",
+      "rule3": "答错不扣分，所以每道题都要作答。",
+      "formatTitle": "题数、时间和分数范围",
+      "formatNote": "Part 7 有 29 题是单篇阅读，25 题是多篇阅读。",
+      "faq": {
+        "q1": "要答对多少题才能拿到目标分数？",
+        "a1": "没有简单的算法。分数经过名为 equating（等化）的统计处理，使每次考试的评分标准一致。本站显示的是正确率，不是托业分数。",
+        "q2": "成绩单上有哪些内容？",
+        "a2": "听力、阅读和总分，百分位排名（分数比你低的考生比例），对应水平的说明，以及听力 5 项、阅读 5 项能力的正确率。",
+        "q3": "靠猜答对 25%，能拿到 25% 的分数吗？",
+        "a3": "不能。日本的主办方 IIBC 举例说明：{questions} 题里靠猜答对约 50 题，得到的不是 250 分，而是低得多的分数，约为满分的 17%。",
+        "q4": "托业成绩会过期吗？",
+        "a4": "IIBC 表示分数本身没有有效期，成绩证书可在考试日起 2 年内补发。学校或公司可能另有要求，请先向对方确认。"
+      }
+    },
+    "itpassport": {
+      "title": "IT Passport 计分方式：总分和各领域最低分",
+      "question": "考到 {total} 分就能合格吗？",
+      "answer": "只看总分还不够。总分要达到 {total} 分（满分 {max}），战略、管理、技术三个领域也都要达到 {field} 分（满分各 {max}）。只要有一个领域低于 {field} 分，总分再高也不合格。",
+      "exampleCaption": "示例：总分同为 {exampleTotal}，结果不同",
+      "exampleNote": "示例为本站自拟。总分是另外计算的分数，满分 {max}，不是三个领域分数之和。",
+      "rule1": "共 {questions} 道四选一的题，时间 {minutes} 分钟，在考点用电脑作答。",
+      "rule2": "总分只按 {questions} 题中的 {scored} 题计算，另外 {trial} 题用来评估今后要出的题。",
+      "rule3": "分数按项目反应理论（IRT）计算，所以每道题没有固定分值。",
+      "formatTitle": "领域、题数和最低分",
+      "formatNote": "主办方 IPA 于 2026 年 12 月 22 日公布了新制度，计划从 2027 年 4 月开始实施。",
+      "faq": {
+        "q1": "2027 年 4 月起有什么变化？",
+        "a1": "三个领域改为商务、技术、安全与伦理。考试仍是 {questions} 题、{minutes} 分钟，合格标准也不变：总分 {total}，每个领域 {field}。",
+        "q2": "要答对多少题才能合格？",
+        "a2": "没有固定题数。分数按 IRT 计算，答对 60% 不等于得到 {total} 分。",
+        "q3": "强项能弥补弱项吗？",
+        "a3": "只能帮你提高总分。只要有领域低于 {field} 分，总分达到 {total} 也不合格。",
+        "q4": "能在 gokaku.me 练习 IT Passport 吗？",
+        "a4": "现在还不能，题库正在准备。目前开放的考试：{openExams}。"
+      }
+    },
+    "eiken": {
+      "title": "英検（英检）计分方式：各级、各阶段的合格线",
+      "question": "第一次考试分数高，能弥补口语吗？",
+      "answer": "不能。英检每个级别、每个阶段都有固定的合格线。3 级以上分两个阶段，两次都要达到合格线，第一次考试多出的分数不会计入第二次。",
+      "exampleCaption": "2 级示例：第一次考试分数更高，仍不合格",
+      "exampleNote": "示例为本站自拟。第一次考试看阅读、写作、听力的分数之和，第二次考试只看口语分数。",
+      "rule1": "3 级以上：第一次考试考阅读、写作和听力，第二次考试考口语。",
+      "rule2": "4 级和 5 级：是否合格只看第一次考试，内容是阅读和听力。口语测试另外进行，不影响级别的合格结果。",
+      "rule3": "同一级别里，各项技能的题数不同，但满分相同。2 级每项 {skillMax} 分。",
+      "formatTitle": "合格线、题数和时间",
+      "formatNote": "第一次考试的满分是各项技能满分之和：3 级以上为三项，4 级和 5 级为两项。时间为“阅读和写作 + 听力”。题数和时间以纸笔考试为准。",
+      "faq": {
+        "q1": "英检 2 级的合格线是多少？",
+        "a1": "第一次考试 {firstMark} 分（满分 {firstMax}），第二次考试 {secondMark} 分（满分 {secondMax}）。合格线固定，不会随考试场次变化。",
+        "q2": "要答对多少题才能合格？",
+        "a2": "没有固定题数。分数在全部答卷批改后用统计方法算出，答对同样多的题，不同场次的分数也可能不同。",
+        "q3": "第一次考试合格、第二次没通过怎么办？",
+        "a3": "再次报名时可以申请免考第一次考试，直接参加第二次考试，最晚可用到下一年度的同一场次。缺席第二次考试的人也一样。",
+        "q4": "能在 gokaku.me 练习英检吗？",
+        "a4": "现在还不能，题库正在准备。目前开放的考试：{openExams}。"
+      }
+    },
+    "labels": {
+      "listening": "听力",
+      "reading": "阅读",
+      "writing": "写作",
+      "speaking": "口语（第二次考试）",
+      "total": "总分",
+      "firstStage": "第一次考试合计",
+      "strategy": "战略",
+      "management": "管理",
+      "technology": "技术",
+      "business": "商务",
+      "securityEthics": "安全与伦理",
+      "grade1": "1 级",
+      "gradePre1": "准 1 级",
+      "grade2": "2 级",
+      "gradePre2Plus": "准 2 级 Plus",
+      "gradePre2": "准 2 级",
+      "grade3": "3 级",
+      "grade4": "4 级",
+      "grade5": "5 级"
+    },
+    "columns": {
+      "section": "部分",
+      "part": "Part",
+      "field": "领域",
+      "grade": "级别",
+      "questions": "题数",
+      "scored": "计分题",
+      "time": "时间",
+      "score": "分数",
+      "minimum": "最低分",
+      "firstStage": "第一次考试",
+      "secondStage": "第二次考试",
+      "reading": "阅读",
+      "writing": "写作",
+      "listening": "听力"
+    },
+    "tables": {
+      "toeicSections": "各部分",
+      "toeicParts": "各 Part 题数",
+      "itpassportCurrent": "2027 年 3 月前的领域",
+      "itpassportNext": "2027 年 4 月起的领域（计划）",
+      "eikenPassMarks": "合格线和满分（英检 CSE 分数）",
+      "eikenFormat": "第一次考试的题数和时间"
+    },
+    "cells": {
+      "aboutCount": "约 {value}",
+      "minutes": "{value} 分钟",
+      "aboutMinutes": "约 {value} 分钟",
+      "splitMinutes": "{written} + 约 {listening} 分钟",
+      "range": "{min}–{max}",
+      "mark": "{mark} / {max}",
+      "none": "无"
+    },
+    "openTitle": "练习 {exam}",
+    "openBody": "每道练习题都有解析，不用注册就能开始。",
+    "soonTitle": "{exam} 练习尚未开放",
+    "soonBody": "我们正在准备 {exam} 题库。现在可以练习的考试：",
+    "practiceLink": "练习 {exam}",
+    "sourcesTitle": "官方来源",
+    "checked": "以上页面核对于 {date}。如有出入，以官方网站为准。",
+    "independent": "gokaku.me 是独立的备考网站，与本考试的主办机构没有隶属关系，也未获其认可或推荐。"
   },
   "exams": {
     "jlpt": "JLPT",

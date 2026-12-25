@@ -12,7 +12,8 @@ import { Link } from "@/i18n/navigation";
 import { dailyRounds } from "@/practice/dailySet";
 import { SHORT_SET_SIZE } from "@/practice/shortSet";
 import { JsonLd } from "@/seo/JsonLd";
-import { PRIVATE_PAGE, SHARE_IMAGE } from "@/seo/metadata";
+import { PRIVATE_PAGE } from "@/seo/metadata";
+import { shareImage } from "@/seo/shareImages";
 import { SITE_NAME, absoluteUrl } from "@/seo/site";
 import { getSignedInUser } from "@/server/access";
 import { loadPracticeSet } from "@/server/practiceContent";
@@ -39,6 +40,7 @@ export async function generateMetadata({
   const url = absoluteUrl(locale, path);
   const title = t("diagN2SeoTitle");
   const description = t("diagN2SeoDesc");
+  const images = [shareImage(locale, "jlpt")];
   const languages = Object.fromEntries([
     ...PUBLIC_DIAGNOSTIC_LOCALES.map((code) => [LANGUAGES[code].hreflang, absoluteUrl(code, path)]),
     ["x-default", absoluteUrl("zh", path)],
@@ -56,9 +58,9 @@ export async function generateMetadata({
       title,
       description,
       locale: LANGUAGES[locale].openGraphLocale,
-      images: [SHARE_IMAGE],
+      images,
     },
-    twitter: { card: "summary_large_image", title, description, images: [SHARE_IMAGE] },
+    twitter: { card: "summary_large_image", title, description, images },
   };
 }
 

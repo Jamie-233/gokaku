@@ -8,7 +8,7 @@ import { EasterEggs } from "@/components/EasterEggs";
 import { LocalRecordsWatch } from "@/components/LocalRecordsWatch";
 import { SiteHeader } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
-import { SHARE_IMAGE } from "@/seo/metadata";
+import { shareImage } from "@/seo/shareImages";
 import { SITE_URL } from "@/seo/site";
 import { resolveLocale } from "@/i18n/locale";
 import { routing } from "@/i18n/routing";
@@ -33,12 +33,13 @@ export async function generateMetadata({
 }: LayoutProps<"/[locale]">): Promise<Metadata> {
   const locale = await resolveLocale(params);
   const t = await getTranslations({ locale, namespace: "metadata" });
+  const images = [shareImage(locale, null)];
   return {
     metadataBase: new URL(SITE_URL),
     title: { default: t("title"), template: "%s · gokaku.me" },
     description: t("description"),
-    openGraph: { images: [SHARE_IMAGE] },
-    twitter: { card: "summary_large_image", images: [SHARE_IMAGE] },
+    openGraph: { images },
+    twitter: { card: "summary_large_image", images },
   };
 }
 
