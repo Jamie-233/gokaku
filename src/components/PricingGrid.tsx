@@ -251,8 +251,17 @@ export function PricingGrid({
         </div>
       )}
 
-      <div className="grid gap-5 md:grid-cols-3 md:items-stretch">
-        {plans.map((plan) => {
+      {plans.length > 0 && (
+        <div
+          className={
+            plans.length === 1
+              ? "mx-auto grid w-full max-w-xl grid-cols-1 gap-5"
+              : plans.length === 2
+                ? "mx-auto grid w-full max-w-3xl gap-5 md:grid-cols-2 md:items-stretch"
+                : "grid gap-5 md:grid-cols-3 md:items-stretch"
+          }
+        >
+          {plans.map((plan) => {
           const copyKey = planCopyKey(plan);
           if (!copyKey) return null;
           const isCycle = plan.tier === "cycle";
@@ -384,8 +393,9 @@ export function PricingGrid({
               </div>
             </section>
           );
-        })}
-      </div>
+          })}
+        </div>
+      )}
 
       <section className="card mx-auto flex w-full max-w-3xl flex-col gap-3 p-5">
         <div className="flex items-center gap-2">
@@ -397,10 +407,12 @@ export function PricingGrid({
             <Check className="mt-1 size-4 shrink-0 text-success-600 dark:text-success-500" aria-hidden />
             <span>{t("guaranteeRefund")}</span>
           </li>
-          <li className="flex items-start gap-2.5">
-            <Check className="mt-1 size-4 shrink-0 text-success-600 dark:text-success-500" aria-hidden />
-            <span>{t("guaranteeExtend")}</span>
-          </li>
+          {passKey === "jlpt" && plans.some((plan) => plan.tier === "cycle") && (
+            <li className="flex items-start gap-2.5">
+              <Check className="mt-1 size-4 shrink-0 text-success-600 dark:text-success-500" aria-hidden />
+              <span>{t("guaranteeExtend")}</span>
+            </li>
+          )}
           <li className="flex items-start gap-2.5">
             <Check className="mt-1 size-4 shrink-0 text-success-600 dark:text-success-500" aria-hidden />
             <span>{t("guaranteeNoAutoRenew")}</span>

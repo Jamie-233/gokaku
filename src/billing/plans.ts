@@ -59,14 +59,11 @@ const JULY_2027_PASS_LAST_DATE = "2027-07-31";
 
 const FIXED_TERM_COPY_MONTHS = { annual: 12, lifetime: 24 } as const;
 
-const PREVIEW_CATALOG: Record<
-  SupportedCurrency,
-  { cycle: number; annual: number; lifetime: number }
-> = {
-  usd: { cycle: 1900, annual: 2900, lifetime: 3900 },
-  jpy: { cycle: 2900, annual: 4400, lifetime: 5900 },
-  cny: { cycle: 12800, annual: 19800, lifetime: 26800 },
-  vnd: { cycle: 349000, annual: 549000, lifetime: 749000 },
+const PREVIEW_CATALOG: Record<SupportedCurrency, { cycle: number }> = {
+  usd: { cycle: 1900 },
+  jpy: { cycle: 2900 },
+  cny: { cycle: 12800 },
+  vnd: { cycle: 349000 },
 };
 
 export function currencyForLocale(locale: string): SupportedCurrency {
@@ -90,36 +87,6 @@ export function previewPlansForLocale(locale: string): DisplayPlan[] {
       interval: null,
       expiresAt: JULY_2027_PASS_EXPIRES_AT,
       durationMonths: null,
-      earlyBirdLimit: null,
-      earlyBirdEndsAt: null,
-    },
-    {
-      id: `preview-${currency}-annual`,
-      priceId: null,
-      tier: "annual",
-      scope: "exam:jlpt",
-      mode: "payment",
-      amount: amounts.annual,
-      compareAtAmount: null,
-      currency,
-      interval: null,
-      expiresAt: null,
-      durationMonths: 12,
-      earlyBirdLimit: null,
-      earlyBirdEndsAt: null,
-    },
-    {
-      id: `preview-${currency}-lifetime`,
-      priceId: null,
-      tier: "lifetime",
-      scope: "exam:jlpt",
-      mode: "payment",
-      amount: amounts.lifetime,
-      compareAtAmount: null,
-      currency,
-      interval: null,
-      expiresAt: null,
-      durationMonths: 24,
       earlyBirdLimit: null,
       earlyBirdEndsAt: null,
     },
