@@ -746,6 +746,47 @@
         "publishTo": "发到 {platform}",
         "preview": "预览文案",
         "xiaohongshu": "小红书"
+      },
+      "youtube": {
+        "title": "YouTube 自动发布",
+        "intro": "连接一次，之后每天早上 6 点多（JST）自动公开发布当天的英语版短片，每天最多一条。",
+        "unavailable": "暂时读不到数据，请稍后再试。",
+        "notConfigured": "还没有设置 Google 应用。先在 Vercel 的 Production 添加下面两个变量，再重新部署。",
+        "connect": "连接 YouTube",
+        "reconnect": "重新连接",
+        "terms": "发布的视频适用 YouTube 服务条款",
+        "channel": "已连接频道：",
+        "reconnectNeeded": "授权已失效，自动发布已停止，请重新连接。",
+        "publishNow": "现在公开发布今天的英语版",
+        "working": "处理中…",
+        "disconnect": "断开连接",
+        "open": "查看",
+        "post": {
+          "posting": "结果未确认，请到频道查看",
+          "published": "已发布",
+          "failed": "没有发出去"
+        },
+        "outcome": {
+          "connected": "连接成功。",
+          "denied": "你取消了授权，没有连接。",
+          "expired": "授权页面已过期，请重新点连接。",
+          "missing_scope": "有权限没有勾选。请重新连接，把两项都勾上。",
+          "no_channel": "这个账号下没有 YouTube 频道，请换一个账号。",
+          "failed": "连接没有成功。如果刚设置完，请确认已启用 YouTube Data API v3，再试一次。"
+        },
+        "result": {
+          "published": "已公开发布。",
+          "already_published": "今天的已经发过了，没有重复发布。",
+          "not_connected": "还没有连接频道。",
+          "needs_reconnect": "授权已失效，请重新连接。",
+          "no_video": "今天的视频还没有生成。",
+          "unconfirmed": "没有收到 YouTube 的确认，请到频道查看。为避免重复，今天不会再自动发。",
+          "failed": "没有发出去，原因见下方记录。",
+          "not_configured": "还没有设置 Google 应用。",
+          "unavailable": "暂时无法处理，请稍后再试。",
+          "disconnected": "已断开，不会再自动发布。",
+          "token_failed": "Google 没有接受应用密钥，请检查 Vercel 里的两个变量。"
+        }
       }
     },
     "schedule": {

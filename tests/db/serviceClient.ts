@@ -7,7 +7,8 @@ type Filter = { column: string; op: "=" | "in" | "is"; value: unknown };
 type Write =
   | { kind: "insert"; rows: Row[] }
   | { kind: "upsert"; rows: Row[]; onConflict: string[]; ignoreDuplicates: boolean }
-  | { kind: "update"; patch: Row };
+  | { kind: "update"; patch: Row }
+  | { kind: "delete" };
 
 const IDENTIFIER = /^[a-z_][a-z0-9_]*$/;
 
@@ -109,6 +110,10 @@ class Query implements PromiseLike<Result> {
     this.write = { kind: "update", patch };
     return this;
   }
+  delete() {
+    this.write = { kind: "delete" };
+    return this;
+  }
   single() {
     this.shape = "single";
     return this;
@@ -170,6 +175,7 @@ class Query implements PromiseLike<Result> {
       });
       return `update ${table} set ${sets.join(", ")}${this.where(params)}${returning}`;
     }
+    if (this.write?.kind === "delete") return `delete from ${table}${this.where(params)}${returning}`;
     const projection = this.countOnly ? "count(*)::int as count" : columnList(this.columns);
     const order = this.orders.length > 0 && !this.countOnly ? ` order by ${this.orders.join(", ")}` : "";
     const limit = this.limitTo === null || this.countOnly ? "" : ` limit ${Math.trunc(this.limitTo)}`;
