@@ -107,6 +107,17 @@ export async function recordAttempt(
 }
 
 const SYNC_BATCH_SIZE = 200;
+const SYNC_ENTRY_LIMIT = 5000;
+const EARLIEST_ATTEMPT_AT = Date.parse("2026-12-01T00:00:00Z");
+
+export function parseAnsweredAt(value: unknown, nowMs = Date.now()): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > 64) return undefined;
+  const ms = Date.parse(trimmed);
+  if (!Number.isFinite(ms) || ms < EARLIEST_ATTEMPT_AT || ms > nowMs) return undefined;
+  return new Date(ms).toISOString();
+}
 
 type SyncOutcome = { synced: number; ok: boolean };
 
@@ -117,6 +128,7 @@ export async function mergeLocalAttempts(userId: string, entries: readonly Local
   for (const entry of entries) {
     if (!firstEntries.has(entry.questionId)) firstEntries.set(entry.questionId, entry);
   }
+  if (firstEntries.size > SYNC_ENTRY_LIMIT) return { synced: 0, ok: false };
   const unique = [...firstEntries.values()];
 
   let synced = 0;
@@ -142,6 +154,8 @@ async function mergeAttemptBatch(
 
   const validIds = new Set(questions.data.map((row) => String(row.id)));
   const alreadyRecorded = new Set(attempts.data.map((row) => String(row.question_id)));
+  const nowMs = Date.now();
+  const fallbackIso = new Date(nowMs).toISOString();
   const toInsert = entries
     .filter((entry) => validIds.has(entry.questionId) && !alreadyRecorded.has(entry.questionId))
     .map((entry) => ({
@@ -150,7 +164,7 @@ async function mergeAttemptBatch(
       choice: entry.choice,
       is_correct: entry.correct,
       source: entry.source ?? "practice",
-      answered_at: entry.answeredAt && !Number.isNaN(Date.parse(entry.answeredAt)) ? entry.answeredAt : new Date().toISOString(),
+      answered_at: parseAnsweredAt(entry.answeredAt, nowMs) ?? fallbackIso,
     }));
 
   if (toInsert.length === 0) return { synced: 0, ok: true };

@@ -1,16 +1,18 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cloudMistakeItem, deriveCloudMistakes, mergeLocalAttempts, type DbQuestionRow } from "./attempts";
+import { syncLocalProgress } from "./practiceActions";
 
-type StoredAttempt = { user_id: string; question_id: string; choice: number; is_correct: boolean };
+type StoredAttempt = { user_id: string; question_id: string; choice: number; is_correct: boolean; answered_at?: string };
 
 const database = vi.hoisted(() => ({
   questions: [] as { id: string }[],
   attempts: [] as StoredAttempt[],
   failing: null as string | null,
   largestLookup: 0,
+  user: { id: "guest" } as { id: string } | null,
 }));
 
-vi.mock("./access", () => ({ hasAccess: vi.fn() }));
+vi.mock("./access", () => ({ hasAccess: vi.fn(), getSignedInUser: async () => database.user }));
 vi.mock("./admin", () => ({
   createServiceClient: () => ({
     from: (table: "questions" | "attempts") => ({
@@ -46,6 +48,11 @@ describe("mergeLocalAttempts", () => {
     database.attempts = [];
     database.failing = null;
     database.largestLookup = 0;
+    database.user = { id: "guest" };
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it("stores every answer when a guest brings more than one batch", async () => {
@@ -56,6 +63,12 @@ describe("mergeLocalAttempts", () => {
     expect(new Set(database.attempts.map((row) => row.question_id)).size).toBe(450);
     expect(database.largestLookup).toBeLessThanOrEqual(200);
     expect(await mergeLocalAttempts("guest", entries)).toEqual({ synced: 0, ok: true });
+  });
+
+  it("looks nothing up when the upload is larger than the whole question bank", async () => {
+    const entries = Array.from({ length: 5001 }, (_, index) => ({ questionId: `N2-VOC-${index}`, choice: 1, correct: true }));
+    expect(await mergeLocalAttempts("guest", entries)).toEqual({ synced: 0, ok: false });
+    expect(database.largestLookup).toBe(0);
   });
 
   it.each(["questions", "attempts"])("reports failure and stores nothing when the %s lookup fails", async (table) => {
@@ -86,6 +99,73 @@ describe("mergeLocalAttempts", () => {
     database.attempts = [{ user_id: "guest", question_id: "N5-VOC-0001", choice: 2, is_correct: false }];
     expect(await mergeLocalAttempts("guest", [{ questionId: "N5-VOC-0001", choice: 3, correct: false }])).toEqual({ synced: 0, ok: true });
     expect(database.attempts).toHaveLength(1);
+  });
+
+  it("normalises valid answeredAt dates and rejects pre-launch, future or invalid dates", async () => {
+    const nowIso = "2026-12-25T10:00:00.000Z";
+    vi.useFakeTimers({ now: Date.parse(nowIso), toFake: ["Date"] });
+    const ids = Array.from({ length: 8 }, (_, index) => `N5-VOC-${String(index + 1).padStart(4, "0")}`);
+    database.questions = ids.map((id) => ({ id }));
+
+    const entries = [
+      { questionId: "N5-VOC-0001", choice: 2, correct: false, answeredAt: "2026-12-10T12:00:00+09:00" },
+      { questionId: "N5-VOC-0002", choice: 1, correct: true, answeredAt: "2026-12-01T00:00:00Z" },
+      { questionId: "N5-VOC-0003", choice: 1, correct: true, answeredAt: nowIso },
+      { questionId: "N5-VOC-0004", choice: 2, correct: false },
+      { questionId: "N5-VOC-0005", choice: 2, correct: false, answeredAt: "2026-11-30T23:59:59.999Z" },
+      { questionId: "N5-VOC-0006", choice: 2, correct: false, answeredAt: "2026-12-25T10:00:00.001Z" },
+      { questionId: "N5-VOC-0007", choice: 2, correct: false, answeredAt: "2099-01-01T00:00:00Z" },
+      { questionId: "N5-VOC-0008", choice: 2, correct: false, answeredAt: "not-a-date" },
+    ];
+    expect(await mergeLocalAttempts("guest", entries)).toEqual({ synced: 8, ok: true });
+    expect(database.attempts.map((row) => [row.question_id, row.answered_at])).toEqual([
+      ["N5-VOC-0001", "2026-12-10T03:00:00.000Z"],
+      ["N5-VOC-0002", "2026-12-01T00:00:00.000Z"],
+      ["N5-VOC-0003", nowIso],
+      ["N5-VOC-0004", nowIso],
+      ["N5-VOC-0005", nowIso],
+      ["N5-VOC-0006", nowIso],
+      ["N5-VOC-0007", nowIso],
+      ["N5-VOC-0008", nowIso],
+    ]);
+  });
+});
+
+describe("syncLocalProgress", () => {
+  beforeEach(() => {
+    database.questions = Array.from({ length: 7 }, (_, index) => ({ id: `N5-VOC-${String(index + 1).padStart(4, "0")}` }));
+    database.attempts = [];
+    database.failing = null;
+    database.largestLookup = 0;
+    database.user = { id: "guest" };
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("validates and normalises answeredAt from raw client input", async () => {
+    const nowIso = "2026-12-25T10:00:00.000Z";
+    vi.useFakeTimers({ now: Date.parse(nowIso), toFake: ["Date"] });
+    const result = await syncLocalProgress([
+      { questionId: "N5-VOC-0001", choice: 2, correct: false, answeredAt: "2026-12-10T12:00:00+09:00" },
+      { questionId: "N5-VOC-0002", choice: 1, correct: true, answeredAt: "2020-01-01T00:00:00Z" },
+      { questionId: "N5-VOC-0003", choice: 3, correct: false, answeredAt: "2099-01-01T00:00:00Z" },
+      { questionId: "N5-VOC-0004", choice: 1, correct: true, answeredAt: "" },
+      { questionId: "N5-VOC-0005", choice: 2, correct: false, answeredAt: 1796871600000 },
+      { questionId: "N5-VOC-0006", choice: 2, correct: false, answeredAt: null },
+      { questionId: "N5-VOC-0007", choice: 1, correct: true },
+    ]);
+    expect(result).toEqual({ synced: 7, ok: true });
+    expect(database.attempts.map((row) => [row.question_id, row.answered_at])).toEqual([
+      ["N5-VOC-0001", "2026-12-10T03:00:00.000Z"],
+      ["N5-VOC-0002", nowIso],
+      ["N5-VOC-0003", nowIso],
+      ["N5-VOC-0004", nowIso],
+      ["N5-VOC-0005", nowIso],
+      ["N5-VOC-0006", nowIso],
+      ["N5-VOC-0007", nowIso],
+    ]);
   });
 });
 

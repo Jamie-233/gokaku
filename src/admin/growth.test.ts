@@ -121,6 +121,15 @@ describe("buildGrowthFunnel", () => {
     expect(funnel.weeks.every((week) => week.counts.signups === 0)).toBe(true);
     expect(funnel.total.signups).toBe(0);
   });
+
+  it("counts answers given before sign-up from the day they were given", () => {
+    const data = input({
+      signups: [{ user_id: "guest", created_at: "2026-12-05T00:00:00Z" }],
+      attempts: ["03", "04", "05"].map((day) => ({ user_id: "guest", answered_at: `2026-12-${day}T01:00:00Z`, question_id: "N2-VOC-0001" })),
+    });
+    expect(buildGrowthFunnel(data, NOW).total).toMatchObject({ signups: 1, activated: 1, habit: 1 });
+    expect(buildSegmentFunnel(data, [], "level").map((row) => row.segment)).toEqual(["JLPT N2"]);
+  });
 });
 
 describe("buildSegmentFunnel", () => {
