@@ -20,6 +20,7 @@ export type MunchCopy = {
   invite: readonly [string, string];
   cta: (level: string) => string;
   note: string;
+  bio: string;
 };
 
 export const MUNCH_COPY: Readonly<Record<LanguageCode, MunchCopy>> = {
@@ -31,6 +32,7 @@ export const MUNCH_COPY: Readonly<Record<LanguageCode, MunchCopy>> = {
     invite: ["How many can", "you get right?"],
     cta: (level) => `Free ${level} check`,
     note: "No sign-up needed",
+    bio: "Link in bio",
   },
   ja: {
     hook: "まちがいだけ食べるよ",
@@ -40,6 +42,7 @@ export const MUNCH_COPY: Readonly<Record<LanguageCode, MunchCopy>> = {
     invite: ["あなたは", "何問解ける？"],
     cta: (level) => `${level}の弱点を無料チェック`,
     note: "登録なしでできます",
+    bio: "リンクはプロフィールから",
   },
   zh: {
     hook: "它只吃错误答案",
@@ -49,6 +52,7 @@ export const MUNCH_COPY: Readonly<Record<LanguageCode, MunchCopy>> = {
     invite: ["这样的题", "你能对几道？"],
     cta: (level) => `免费测 ${level} 弱点`,
     note: "不用注册",
+    bio: "主页简介有网址",
   },
   vi: {
     hook: "Chỉ ăn đáp án sai",
@@ -58,5 +62,6 @@ export const MUNCH_COPY: Readonly<Record<LanguageCode, MunchCopy>> = {
     invite: ["Bạn làm đúng", "được mấy câu?"],
     cta: (level) => `Kiểm tra ${level} miễn phí`,
     note: "Không cần đăng ký",
+    bio: "Link ở phần giới thiệu",
   },
 };

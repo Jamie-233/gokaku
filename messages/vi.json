@@ -731,7 +731,22 @@
       "copyScript": "Chép kịch bản",
       "downloadSrt": "Tải .srt",
       "copied": "Đã sao chép",
-      "empty": "Chưa có câu hỏi nào."
+      "empty": "Chưa có câu hỏi nào.",
+      "share": {
+        "title": "Đăng bằng một chạm",
+        "intro": "Chọn ngôn ngữ rồi chọn nền tảng. Trên điện thoại, bảng chia sẻ mở ra kèm video và nội dung; trên máy tính, video được tải về, nội dung được sao chép và trang đăng bài mở ra.",
+        "date": "Ngày",
+        "edition": "Phiên bản",
+        "plain": "Tiếng Trung (Xiaohongshu, không có địa chỉ web)",
+        "loading": "Đang chuẩn bị video…",
+        "failed": "Không tải được video.",
+        "retry": "Thử lại",
+        "empty": "Chưa có video. Video được tạo lúc 06:00 JST mỗi ngày.",
+        "copied": "Đã sao chép nội dung",
+        "publishTo": "Đăng lên {platform}",
+        "preview": "Xem nội dung",
+        "xiaohongshu": "Xiaohongshu"
+      }
     },
     "schedule": {
       "title": "Trung tâm Lịch đăng & Kiểm tra",

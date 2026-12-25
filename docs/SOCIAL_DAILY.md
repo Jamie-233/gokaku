@@ -63,9 +63,11 @@ pnpm social:munch [--date YYYY-MM-DD] [--language en] [--level n2] [--question I
 ```
 
 - 同一天四种语言用同一道题，标题、题型、说明、解析和结尾按语言切换，题干和选项保持日语。`--language` 可重复，默认全部语言。
-- 选题在 `src/social/munch/pick.ts`：公开免费、四个短选项、短题干、四种语言都有短解析。合格的题按级别数量均匀穿插，全部用完才重复。题库增减题目后顺序会变。
+- 选题在 `src/social/munch/pick.ts`：公开免费、四个短选项、短题干、四种语言都有短解析。合格的题按级别数量均匀穿插，全部用完才重复。每天的定时任务按 `social_videos` 里的记录选没用过的题，题库增减题目不影响；不带 `--upload` 时只按日期推算。
 - 文案在 `src/social/munch/copy.ts`，时长随题干和解析长度变化，上限 20 秒。
 - 文字放不下、字体没加载、尺寸或时长不对、没有声音时脚本报错，不留下可发布的清单。
-- 输出 `munch/{语言}-{ID}.mp4` 和 `munch/manifest.json`（标题、说明、标签、时长）。说明里的链接带 `utm_campaign=munch` 和题目 ID，不写答案。
+- 输出 `munch/{版本}-{ID}.mp4` 和 `munch/manifest.json`（时长和各平台文案）。版本是四种语言，加上画面和文案都不出现网址的 `zh-plain`（小红书用）。说明里的链接带 `utm_campaign=munch` 和题目 ID，不写答案。
+- 每天 JST 06:00 自动生成并存好。打开 `/admin/social` 的「一键发布」，选语言、点平台：手机打开系统分享面板并带上视频和文案，文案同时复制到剪贴板；电脑下载视频、复制文案并打开该平台的发布页。最后的发布由站长点。
+- 不用脚本登录或操作各平台的网页：X、小红书和知乎的规则禁止，账号会被封。
 - 声音由脚本合成，不使用外部素材。
 - 本机没有 ffmpeg 时，在 GitHub 的 Actions 里手动运行 `Social video`，从 artifact 下载成片。

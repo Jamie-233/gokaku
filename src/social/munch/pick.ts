@@ -81,6 +81,15 @@ export function munchSequence(content: JlptContent, levels: readonly Level[] = L
     .map((item) => item.question);
 }
 
+export type MunchHistory = ReadonlyMap<string, string>;
+
+export function nextMunch(sequence: readonly MunchQuestion[], history: MunchHistory, date: string): MunchQuestion | null {
+  const today = sequence.find((question) => history.get(question.id) === date);
+  if (today) return today;
+  const lastDate = (question: MunchQuestion) => history.get(question.id) ?? "";
+  return sequence.reduce<MunchQuestion | null>((oldest, question) => (oldest && lastDate(oldest) <= lastDate(question) ? oldest : question), null);
+}
+
 export function pickMunch(sequence: readonly MunchQuestion[], date: string): MunchQuestion | null {
   if (sequence.length === 0) return null;
   const step = dayNumber(date) - dayNumber(MUNCH_FIRST_DATE);
