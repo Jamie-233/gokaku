@@ -1,7 +1,8 @@
 import { easeIn, easeOut, clamp, mix, overshoot, progress, spring } from "./motion.ts";
+import { FACE_CENTER, faceSvg } from "../monster.ts";
+import { INK, SNACK_SIZE } from "../snacks.ts";
 import { BITE_SECONDS, CHOMP_AT, type MunchTimeline } from "./timeline.ts";
 
-const INK = "#222222";
 const ORANGE = "#FF7A3D";
 const CHEEK = "#FF9A68";
 const MOUTH = "#2A1E1E";
@@ -40,6 +41,7 @@ export type MascotPose = {
   leftHand: Point;
   rightHand: Point;
   handsInFront: boolean;
+  snackInMouth: boolean;
 };
 
 function restingPose(time: number, fullness: number): MascotPose {
@@ -61,6 +63,7 @@ function restingPose(time: number, fullness: number): MascotPose {
     leftHand: { x: 0, y: -22 },
     rightHand: { x: 0, y: -22 },
     handsInFront: false,
+    snackInMouth: false,
   };
 }
 
@@ -173,9 +176,8 @@ function cheeringPose(time: number, elapsed: number, fullness: number): MascotPo
   const swing = Math.sin(elapsed * 13) * 9;
   return {
     ...restingPose(time, fullness),
-    mouth: "smile",
-    look: { x: 0, y: -0.9 },
-    blink: elapsed % 1.7 > 1.58,
+    snackInMouth: true,
+    look: { x: 0, y: 0 },
     y: GROUND - Math.abs(Math.sin((elapsed / 0.55) * Math.PI)) * 24,
     leftHand: { x: -6, y: -86 + swing },
     rightHand: { x: 6, y: -86 - swing },
@@ -232,16 +234,29 @@ function mouthSvg(pose: MascotPose): string {
   return smileSvg(pose.time, pose.mouth === "drool");
 }
 
-export function mascotSvg(pose: MascotPose): string {
+const HELD_SNACK = { x: 140, y: 172, width: 78 } as const;
+
+const FACE = { scale: 0.72, top: 44 } as const;
+
+function heldSnackSvg(snack: string): string {
+  const scale = HELD_SNACK.width / SNACK_SIZE.width;
+  return `<g transform="translate(${HELD_SNACK.x - HELD_SNACK.width / 2} ${HELD_SNACK.y - (SNACK_SIZE.height * scale) / 2}) scale(${scale})">${snack}</g>`;
+}
+
+export function mascotSvg(pose: MascotPose, snack: string): string {
   const { fullness, airborne } = pose;
   const wide = 1 + 0.17 * fullness;
   const tall = 1 + 0.05 * fullness;
   const rise = -(tall - 1) * 160;
   const left = 120 - 72 * wide;
   const right = 120 + 74 * wide;
-  const arms =
-    armSvg({ x: left + 6, y: 146 }, { x: left - 14 + pose.leftHand.x, y: 146 + pose.leftHand.y }, -6) +
-    armSvg({ x: right - 6, y: 146 }, { x: right + 14 + pose.rightHand.x, y: 146 + pose.rightHand.y }, 6);
+  const leftArm = armSvg({ x: left + 6, y: 146 }, { x: left - 14 + pose.leftHand.x, y: 146 + pose.leftHand.y }, -6);
+  const rightArm = pose.snackInMouth
+    ? armSvg({ x: right - 6, y: 146 }, { x: right + 14 + pose.rightHand.x, y: 146 + pose.rightHand.y }, 6)
+    : armSvg({ x: right - 6, y: 146 }, { x: HELD_SNACK.x + HELD_SNACK.width / 2 - 4, y: HELD_SNACK.y + 8 }, 8);
+  const armsBehind = (pose.handsInFront ? "" : leftArm) + (pose.snackInMouth ? rightArm : "");
+  const armsInFront = pose.handsInFront ? leftArm : "";
+  const held = pose.snackInMouth ? "" : heldSnackSvg(snack) + rightArm;
   const grow = `translate(120 204) scale(${wide} ${tall}) translate(-120 -204)`;
   const legs = [
     { x: 100 - 9 * fullness, side: -1 },
@@ -253,20 +268,23 @@ export function mascotSvg(pose: MascotPose): string {
     })
     .join("");
   const crease =
-    fullness > 0.4
+    fullness > 0.4 && !pose.snackInMouth
       ? `<g opacity="${clamp(fullness - 0.4) * 0.55}">${stroke(`M${120 - 40 * wide} ${176 - fullness} Q120 ${190 + fullness * 1.5} ${120 + 40 * wide} ${176 - fullness}`, 3)}</g>`
       : "";
   const brows = pose.eyes === "keen" ? stroke("M78 66 L102 74 M164 64 L140 72", 4.4) : "";
   const blush = (x: number, y: number) => `<ellipse cx="${x}" cy="${y}" rx="8" ry="4.6" fill="${PINK}" opacity="0.55"/>`;
+  const face = pose.snackInMouth
+    ? `<g transform="translate(${120 - FACE_CENTER * FACE.scale} ${FACE.top + rise * 0.55}) scale(${FACE.scale})">${faceSvg(snack)}</g>`
+    : `<g transform="translate(${pose.look.x * 7} ${pose.look.y * 5 + rise * 0.55})">${brows}${eyeSvg(pose, 92, 88)}${eyeSvg(pose, 149, 86)}${blush(62 - fullness * 4, 112)}${blush(181 + fullness * 4, 110)}${mouthSvg(pose)}</g>`;
   const shade = clamp(1 + (pose.y - GROUND) / 900, 0.35, 1);
   return `<ellipse cx="${pose.x}" cy="${GROUND + 6}" rx="${170 * wide * shade}" ry="${16 * shade}" fill="${INK}" opacity="${0.2 * shade}"/>
 <g transform="translate(${pose.x} ${pose.y}) rotate(${pose.rotate}) scale(${SCALE * pose.stretchX} ${SCALE * pose.stretchY}) translate(-120 -222)">
-${legs}${pose.handsInFront ? "" : arms}
+${legs}${armsBehind}
 <path d="${BODY}" fill="${ORANGE}" transform="${grow}"/>
 <g transform="translate(0 ${rise})">${stroke(CURL, 3.8)}</g>
 <path d="${BODY}" fill="none" stroke="${INK}" stroke-width="${4 * SCALE}" vector-effect="non-scaling-stroke" transform="${grow}"/>
-${crease}${pose.handsInFront ? arms : ""}
-<g transform="translate(${pose.look.x * 7} ${pose.look.y * 5 + rise * 0.55})">${brows}${eyeSvg(pose, 92, 88)}${eyeSvg(pose, 149, 86)}${blush(62 - fullness * 4, 112)}${blush(181 + fullness * 4, 110)}${mouthSvg(pose)}</g>
+${crease}${armsInFront}
+${face}${held}
 </g>`;
 }
 

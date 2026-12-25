@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { isAdmin } from "@/server/admin";
 import { openMunchVideo } from "@/server/munchVideos";
 import { parseMunchEdition } from "@/social/munch/editions";
-import { parseIsoDate } from "@/social/pick";
+import { parseIsoDate } from "@/social/dates";
 
 export const dynamic = "force-dynamic";
 

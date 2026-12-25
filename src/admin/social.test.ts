@@ -10,9 +10,10 @@ import {
 
 const sample: SocialQuestion = {
   id: "N2-VOC-0001",
-  level: "n2",
-  section: "VOC",
-  questionType: "kanji_reading",
+  exam: "jlpt",
+  label: "JLPT N2",
+  tags: { en: ["JLPT", "JLPTN2"], ja: ["JLPT"], zh: ["JLPT"], vi: ["JLPT"] },
+  markers: ["1", "2", "3", "4"],
   stem: "[[出発]]の{時間|じかん}を{確認|かくにん}する。",
   choices: ["しゅっぱつ", "しゅつはつ", "でっぱつ", "ではつ"],
   answer: 1,
@@ -21,6 +22,18 @@ const sample: SocialQuestion = {
     zh: "出発读作しゅっぱつ，意思是出发。",
   },
   transcript: null,
+};
+
+const english: SocialQuestion = {
+  ...sample,
+  id: "TOEIC-REA-0001",
+  exam: "toeic",
+  label: "TOEIC Part 5",
+  tags: { en: ["TOEIC", "TOEICPart5"], ja: ["TOEIC"], zh: ["TOEIC"], vi: ["TOEIC"] },
+  markers: ["A", "B", "C", "D"],
+  stem: "Neither the regional director nor the branch supervisors ------- able to attend the briefing.",
+  choices: ["is", "was", "were", "has been"],
+  answer: 3,
 };
 
 describe("social content studio generators", () => {
@@ -49,5 +62,20 @@ describe("social content studio generators", () => {
       expect(svg).toContain('viewBox="0 0 1080 1350"');
       expect(svg).toContain("gokaku");
     }
+  });
+
+  it("names the exam of the question and uses its answer letters", () => {
+    const caption = buildInstagramCaption(english, "en");
+    expect(caption).toContain("TOEIC Part 5");
+    expect(caption).toContain("↓ Answer: C. were");
+    expect(caption).toContain("#TOEICPart5");
+    for (const text of [caption, buildYouTubeShortsScript(english, "en"), buildYouTubeSrt(english, "en")]) expect(text).not.toContain("JLPT");
+  });
+
+  it("breaks English lines between words", () => {
+    const svg = buildInstagramSlideSvg(english, "question", "en");
+    const lines = [...svg.matchAll(/font-size="48"[^>]*>([^<]+)</g)].map((match) => match[1]);
+    expect(lines.length).toBeGreaterThan(1);
+    expect(lines.join(" ")).toBe(english.stem);
   });
 });

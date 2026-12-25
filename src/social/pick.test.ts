@@ -1,13 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { content, mockEntry, passage, question } from "../../tests/fixtures/social.ts";
 import { LEVELS } from "../domain/jlpt.ts";
+import { parseIsoDate, todayInTokyo } from "./dates.ts";
 import {
   firstSpokenLine,
   listeningCandidates,
-  parseIsoDate,
   pickListening,
   planDaily,
-  todayInTokyo,
   type VideoQuestion,
 } from "./pick.ts";
 
@@ -30,25 +29,25 @@ describe("planDaily cards", () => {
   });
 
   it("returns the same picks for the same date", () => {
-    expect(planDaily(bank, "2026-12-07")).toEqual(planDaily(bank, "2026-12-07"));
+    expect(planDaily(bank, "jlpt", "2026-12-07")).toEqual(planDaily(bank, "jlpt", "2026-12-07"));
   });
 
   it("picks one question per level from N5 to N1, skipping levels with nothing to post", () => {
-    expect(planDaily(bank, "2026-12-07").cards.map((card) => card.level)).toEqual(["n5", "n3", "n1"]);
+    expect(planDaily(bank, "jlpt", "2026-12-07").cards.map((card) => card.level)).toEqual(["n5", "n3", "n1"]);
   });
 
   it("limits the picks to the requested level", () => {
-    expect(planDaily(bank, "2026-12-07", ["n3"]).cards.map((card) => card.level)).toEqual(["n3"]);
+    expect(planDaily(bank, "jlpt", "2026-12-07", ["n3"]).cards.map((card) => card.level)).toEqual(["n3"]);
   });
 
   it("alternates question types on consecutive days", () => {
-    const types = days("2026-12-01", 6).map((date) => planDaily(bank, date, ["n3"]).cards[0].questionType);
+    const types = days("2026-12-01", 6).map((date) => planDaily(bank, "jlpt", date, ["n3"]).cards[0].questionType);
     for (let index = 1; index < types.length; index += 1) expect(types[index]).not.toBe(types[index - 1]);
   });
 
   it("shows every question of a type before repeating one", () => {
     const ids = days("2026-12-01", 6)
-      .map((date) => planDaily(bank, date, ["n3"]).cards[0])
+      .map((date) => planDaily(bank, "jlpt", date, ["n3"]).cards[0])
       .filter((card) => card.questionType === "kanji_reading")
       .map((card) => card.id);
     expect(new Set(ids)).toEqual(new Set(["N3-VOC-0001", "N3-VOC-0002", "N3-VOC-0003"]));
@@ -68,7 +67,7 @@ describe("planDaily cards", () => {
       ],
       mockEntries: [mockEntry("n4-01", "N4-VOC-0001"), mockEntry("n4-02", "N4-VOC-0006"), mockEntry("n4-03", "N4-VOC-0007")],
     });
-    const picked = new Set(days("2026-01-01", 40).map((date) => planDaily(excluded, date, ["n4"]).cards[0].id));
+    const picked = new Set(days("2026-01-01", 40).map((date) => planDaily(excluded, "jlpt", date, ["n4"]).cards[0].id));
     expect(picked).toEqual(new Set(["N4-VOC-0001"]));
   });
 });
@@ -110,7 +109,7 @@ describe("listeningCandidates", () => {
   });
 
   it("offers only public listening items with text choices, with their R2 audio key and spoken prompt", () => {
-    expect(listeningCandidates(bank, LEVELS)).toEqual([
+    expect(listeningCandidates(bank, "jlpt", LEVELS)).toEqual([
       {
         question: expect.objectContaining({ id: "N3-LIS-0001" }),
         audioKey: "audio/jlpt/n3/listening/N3-LIS-G001.mp3",
@@ -120,7 +119,7 @@ describe("listeningCandidates", () => {
   });
 
   it("has no listening item when the requested level has none", () => {
-    expect(listeningCandidates(bank, ["n5"])).toEqual([]);
+    expect(listeningCandidates(bank, "jlpt", ["n5"])).toEqual([]);
     expect(pickListening([], "2026-12-07")).toBeNull();
   });
 });

@@ -1,8 +1,8 @@
-import { jlptContent, loadContent } from "@/content/model";
+import { loadContent } from "@/content/model";
 import { readWorkingSnapshot } from "@/content/snapshotFs";
 import { munchPosts, type MunchPost } from "@/social/munch/caption";
 import { MUNCH_EDITIONS, parseMunchEdition } from "@/social/munch/editions";
-import { munchSequence } from "@/social/munch/pick";
+import { allMunchQuestions } from "@/social/munch/pick";
 import { createServiceClient } from "./admin";
 import { signR2GetUrl } from "./r2Sign";
 
@@ -19,7 +19,7 @@ const VIDEO_COLUMNS = "post_date, edition, question_id, seconds";
 async function withPosts(data: readonly VideoRow[]): Promise<MunchVideo[]> {
   if (data.length === 0) return [];
   const { content } = loadContent(await readWorkingSnapshot(process.cwd()));
-  const questions = new Map(munchSequence(jlptContent(content)).map((question) => [question.id, question]));
+  const questions = allMunchQuestions(content);
   return data.flatMap((row) => {
     const edition = parseMunchEdition(String(row.edition));
     const question = questions.get(String(row.question_id));
