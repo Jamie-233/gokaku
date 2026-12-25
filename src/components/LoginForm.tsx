@@ -9,7 +9,7 @@ import { sendCode, verifyCode, type AuthResult } from "@/auth/actions";
 import { CodeInput } from "./CodeInput";
 
 type Step = { kind: "email" } | { kind: "code"; email: string };
-type AuthError = Extract<AuthResult, { ok: false }>["error"];
+type AuthFailure = Extract<AuthResult, { ok: false }>;
 
 const RESEND_SECONDS = 60;
 
@@ -21,7 +21,7 @@ export function LoginForm({ redirectTo }: { redirectTo?: string } = {}) {
   const router = useRouter();
   const [step, setStep] = useState<Step>({ kind: "email" });
   const [code, setCode] = useState("");
-  const [error, setError] = useState<AuthError | null>(null);
+  const [failure, setFailure] = useState<AuthFailure | null>(null);
   const [pending, startTransition] = useTransition();
   const [cooldown, setCooldown] = useState(0);
 
@@ -32,10 +32,10 @@ export function LoginForm({ redirectTo }: { redirectTo?: string } = {}) {
   }, [cooldown]);
 
   function requestCode(rawEmail: FormDataEntryValue | null) {
-    setError(null);
+    setFailure(null);
     startTransition(async () => {
       const result = await sendCode(rawEmail);
-      if (!result.ok) return setError(result.error);
+      if (!result.ok) return setFailure(result);
       track("login_started", { method: "email" });
       setCode("");
       setCooldown(RESEND_SECONDS);
@@ -44,7 +44,7 @@ export function LoginForm({ redirectTo }: { redirectTo?: string } = {}) {
   }
 
   function verify(email: string, value: string) {
-    setError(null);
+    setFailure(null);
     startTransition(async () => {
       const result = await verifyCode(email, value, locale);
       if (result.ok) {
@@ -52,7 +52,7 @@ export function LoginForm({ redirectTo }: { redirectTo?: string } = {}) {
         else router.refresh();
         return;
       }
-      setError(result.error);
+      setFailure(result);
       setCode("");
     });
   }
@@ -91,9 +91,11 @@ export function LoginForm({ redirectTo }: { redirectTo?: string } = {}) {
           />
         </>
       )}
-      {error && (
+      {failure && (
         <p role="alert" className="text-center text-sm font-medium text-brand-700 dark:text-brand-200">
-          {t(`errors.${error}`)}
+          {failure.error === "tooManyRequests"
+            ? t("errors.tooManyRequests", { minutes: failure.retryMinutes })
+            : t(`errors.${failure.error}`)}
         </p>
       )}
       {step.kind === "email" ? (
@@ -105,7 +107,7 @@ export function LoginForm({ redirectTo }: { redirectTo?: string } = {}) {
           <button
             type="button"
             onClick={() => {
-              setError(null);
+              setFailure(null);
               setStep({ kind: "email" });
             }}
             className="pressable h-10"
