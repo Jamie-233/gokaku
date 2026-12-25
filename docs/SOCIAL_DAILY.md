@@ -80,9 +80,9 @@ pnpm social:munch [--date YYYY-MM-DD] [--language en] [--level n2] [--question I
 
 1. 用频道所属的 Google 账号打开 [Google Cloud](https://console.cloud.google.com/)，新建一个单独的项目，不要用网站登录所在的项目。
 2. 在该项目启用 YouTube Data API v3。
-3. 在 Google Auth Platform 填写应用名称和邮箱，受众类型选 Personal（只有创建者能用，不需要审核，授权不会 7 天过期；类型选定后不能改）。没有 Personal 时选 External，并点 Publish app 切到 In production。
-4. 新建 OAuth client，类型选 Web application，回调地址填 `https://gokaku.me/api/admin/social/youtube/callback`。密钥只显示一次。
+3. 在 Google Auth Platform 填写应用名称和邮箱，受众类型选外部（External）。在「品牌塑造」填应用首页 `https://gokaku.me`、隐私权政策 `https://gokaku.me/privacy`、服务条款 `https://gokaku.me/terms`，已获授权的网域填 `gokaku.me`，不上传徽标（上传后需要送审），保存。再到「目标对象」点「发布应用」，状态变为正式版；停留在测试状态时授权 7 天后失效。
+4. 新建 OAuth client，类型选 Web application，回调地址填 `https://gokaku.me/api/admin/social/youtube/callback`。密钥只在创建时显示一次，设置可能要几分钟到几小时后才生效。
 5. 把 Client ID 和 Client secret 填到 Vercel 的 `YOUTUBE_CLIENT_ID`、`YOUTUBE_CLIENT_SECRET`，只勾选 Production，然后重新部署。
-6. 打开 `/admin/social` 点「连接 YouTube」，选频道，两项权限都勾上。
+6. 打开 `/admin/social` 点「连接 YouTube」，选 Gokaku 频道。应用没有送审，Google 会提示「未经验证」，点「高级」继续，两项权限都勾上。
 
 授权失效时自动发布停止，每日任务会失败，后台显示重新连接。
