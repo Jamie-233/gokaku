@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { parseLevel } from "@/domain/jlpt";
 import {
   isEmailAddress,
   isPlatformForKind,
@@ -26,7 +25,7 @@ import {
   transitionScheduledTaskStatus,
   updateScheduledTask,
 } from "@/server/scheduleStore";
-import { parseIsoDate } from "@/social/pick";
+import { parseIsoDate } from "@/social/dates";
 
 const SCHEDULE_PATH = "/admin/schedule";
 
@@ -146,10 +145,9 @@ export async function swapDailyQuestionAction(input: {
 }): Promise<ActionResult<ScheduledTask>> {
   if (!(await isAdmin())) return { ok: false, reason: "forbidden" };
   if (!input.id.trim()) return { ok: false, reason: "invalid" };
-  const level = input.level ? (parseLevel(input.level) ?? undefined) : undefined;
 
   try {
-    const swapped = await swapDailyQuestion(input.id, level);
+    const swapped = await swapDailyQuestion(input.id, input.level || undefined);
     if (!swapped) return { ok: false, reason: "not_found" };
     revalidatePath(SCHEDULE_PATH);
     return { ok: true, data: swapped };

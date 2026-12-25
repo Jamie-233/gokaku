@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { isAdmin } from "@/server/admin";
 import type { AccountActionStatus } from "@/server/socialPublish";
 import { publishYoutubeDay, removeYoutubeAccount } from "@/server/youtubeAccount";
-import { todayInTokyo } from "@/social/pick";
+import { todayInTokyo } from "@/social/dates";
 
 const SOCIAL_PAGE = "/admin/social";
 

@@ -1,5 +1,5 @@
 import type { Level, Section } from "../../src/domain/jlpt.ts";
-import type { JlptContent, JlptMockEntry, JlptPassage, JlptQuestion } from "../../src/content/model.ts";
+import type { Content, JlptMockEntry, JlptPassage, JlptQuestion, Question } from "../../src/content/model.ts";
 
 export function question(fields: Partial<JlptQuestion> & { id: string }): JlptQuestion {
   const [levelPart, section] = fields.id.split("-") as [string, Section];
@@ -45,6 +45,26 @@ export function mockEntry(mockId: string, questionId: string): JlptMockEntry {
   return { exam: "jlpt", mockId, level: mockId.slice(0, 2) as Level, position: 1, questionId, source: { file: "content", row: 1 } };
 }
 
-export function content(fields: Partial<JlptContent>): JlptContent {
+export function partFive(fields: Partial<Question> & { id: string }): Question {
+  return {
+    ...question({ id: "N5-VOC-0001" }),
+    exam: "toeic",
+    level: "all",
+    section: "REA",
+    questionType: "toeic_incomplete_sentences",
+    stem: "Neither the director nor the supervisors _______ able to attend the briefing.",
+    choices: ["is", "was", "were", "has been"],
+    answer: 3,
+    explanations: {
+      en: "The verb agrees with the nearer noun.",
+      ja: "動詞は近い方の名詞に一致します。",
+      zh: "谓语与较近的名词一致。",
+      vi: "Động từ hòa hợp với danh từ gần nhất.",
+    },
+    ...fields,
+  } as Question;
+}
+
+export function content(fields: Partial<Content>): Content {
   return { questions: [], passages: [], mockEntries: [], ...fields };
 }

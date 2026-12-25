@@ -1,5 +1,3 @@
-import type { Level } from "../domain/jlpt.ts";
-
 export const SLIDES = ["cover", "question", "answer", "tip"] as const;
 
 export type Slide = (typeof SLIDES)[number];
@@ -18,8 +16,8 @@ export type ImageSet = keyof typeof IMAGE_SETS;
 
 export const IMAGE_SET_NAMES = Object.keys(IMAGE_SETS) as ImageSet[];
 
-export function slidePath(level: Level, set: ImageSet, slide: Slide): string {
-  return `${level}/${set}/${SLIDES.indexOf(slide) + 1}-${slide}.png`;
+export function slidePath(folder: string, set: ImageSet, slide: Slide): string {
+  return `${folder}/${set}/${SLIDES.indexOf(slide) + 1}-${slide}.png`;
 }
 
 export function videoPath(questionId: string): string {

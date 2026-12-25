@@ -1,7 +1,11 @@
 import type { LanguageCode } from "../../i18n/languages.ts";
-import { CARD_COPY } from "../copy.ts";
-import { VIDEO_SIZE, escapeHtml, markupHtml } from "../templates.ts";
-import { MUNCH_COPY, MUNCH_TYPE_LABELS } from "./copy.ts";
+import { EXAMS } from "../../domain/exams.ts";
+import { CLOSING_LINE } from "../copy.ts";
+import { cardCopy, profileOf } from "../profile.ts";
+import { ROUND_FONT, roundFontLink } from "../roundFont.ts";
+import { snackSvg } from "../snacks.ts";
+import { VIDEO_SIZE, escapeHtml, keepTitles, markupHtml } from "../templates.ts";
+import { MUNCH_COPY } from "./copy.ts";
 import type { MunchEdition } from "./editions.ts";
 import { GROUND, crumbsSvg, mascotPose, mascotSvg, type Point } from "./mascot.ts";
 import { clamp, easeIn, easeOut, mix, overshoot, progress } from "./motion.ts";
@@ -15,6 +19,7 @@ export type MunchScene = {
   timeline: MunchTimeline;
   answer: number;
   wrong: readonly number[];
+  snack: string;
 };
 
 const CHOMP_WORDS = ["パクッ", "もぐっ", "ごくん"] as const;
@@ -38,33 +43,35 @@ export const MUNCH_FONT_FAMILIES = ["Baloo 2", "M PLUS Rounded 1c"] as const;
 const STYLE = `
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { width: ${VIDEO_SIZE.width}px; height: ${VIDEO_SIZE.height}px; overflow: hidden; }
-body { background: #ffe9cf; color: #222222; font-family: "M PLUS Rounded 1c", "Noto Sans JP", sans-serif; font-weight: 900; -webkit-font-smoothing: antialiased; }
+body { background: #ffcbdd; color: #222222; font-family: "M PLUS Rounded 1c", "Noto Sans JP", sans-serif; font-weight: 900; -webkit-font-smoothing: antialiased; }
 :lang(zh) { font-family: "Noto Sans SC", sans-serif; }
 :lang(ja), :lang(en), :lang(vi) { font-family: "M PLUS Rounded 1c", "Noto Sans JP", sans-serif; }
+:is(#hook, .ask, #refuse, #invite, #cta, #note):lang(zh) > div { font-family: ${ROUND_FONT}; }
 .layer { position: absolute; left: 0; top: 0; }
 #stage { position: relative; width: 100%; height: 100%; overflow: hidden; }
-#rays { left: 540px; top: 1300px; width: 3200px; height: 3200px; margin: -1600px 0 0 -1600px; background: repeating-conic-gradient(#ffe2bf 0 10deg, #ffecd6 10deg 20deg); }
-#floor { left: -20px; right: -20px; top: ${GROUND - 24}px; bottom: -20px; background: #ffc88f; border-top: 8px solid #222222; }
+#rays { left: 540px; top: 1300px; width: 3200px; height: 3200px; margin: -1600px 0 0 -1600px; background: repeating-conic-gradient(#ffcbdd 0 10deg, #ffd9e6 10deg 20deg); }
+#floor { left: -20px; right: -20px; top: ${GROUND - 24}px; bottom: -20px; background: #fff9f5; border-top: 8px solid #222222; }
 .panel { background: #ffffff; border: 7px solid #222222; border-radius: 40px; box-shadow: 10px 12px 0 #222222; }
 .fit { display: flex; align-items: center; justify-content: center; text-align: center; }
 .fit > div { max-width: none; }
 .fit.line > div { white-space: nowrap; }
 .fit.wrap > div { width: 100%; text-wrap: balance; }
-#top { left: 90px; right: 90px; top: 138px; display: flex; justify-content: space-between; align-items: center; }
-#pill { padding: 12px 32px; border-radius: 999px; background: #222222; color: #ffffff; font-size: 34px; }
+#top { gap: 24px; left: 90px; right: 90px; top: 138px; display: flex; justify-content: space-between; align-items: center; }
+#pill { padding: 12px 32px; border-radius: 999px; background: #222222; color: #ffffff; font-size: 34px; white-space: nowrap; }
 .site { font-family: "Baloo 2", sans-serif; font-weight: 800; }
-.site b { color: #d9531a; }
+.site b { color: #c2410c; }
 #top .site { font-size: 46px; }
 #hook { left: 60px; top: 218px; width: 960px; height: 92px; font-size: 76px; line-height: 1.15; }
-.ask { left: 60px; top: 308px; width: 960px; height: 112px; font-size: 86px; line-height: 1.15; color: #d9531a; }
+.ask { left: 60px; top: 308px; width: 960px; height: 112px; font-size: 86px; line-height: 1.15; color: #c2410c; }
 #card { left: 76px; top: 444px; width: 928px; height: 284px; padding: 20px 36px; display: flex; flex-direction: column; }
 #prompt { flex: none; height: 48px; font-size: 34px; color: #7a6450; }
 #stem { flex: 1; min-height: 0; font-size: 56px; line-height: 1.6; font-weight: 800; word-break: auto-phrase; }
+#stem:lang(en) { line-height: 1.36; }
 #stem ruby rt { font-size: 0.42em; font-weight: 700; color: #7a6450; }
 #stem u { text-decoration-color: #ff7a3d; text-decoration-thickness: 0.1em; text-underline-offset: 0.22em; }
 #stem u.word { white-space: nowrap; }
 .gap { white-space: nowrap; }
-.blank { display: inline-grid; min-width: 2.4em; line-height: 1.25; border-bottom: 7px solid #ff7a3d; color: #e1312f; font-weight: 900; vertical-align: baseline; }
+.blank { display: inline-grid; min-width: 2.4em; line-height: 1.25; border-bottom: 7px solid #ff7a3d; color: #00757b; font-weight: 900; vertical-align: baseline; }
 .blank > span { grid-area: 1 / 1; visibility: hidden; text-align: center; white-space: nowrap; }
 .blank > .answer { visibility: visible; opacity: 0; }
 .solved .blank > .answer { opacity: 1; }
@@ -74,6 +81,7 @@ body { background: #ffe9cf; color: #222222; font-family: "M PLUS Rounded 1c", "N
 .tile.right { background: #fff3c4; }
 .chomp { width: 330px; text-align: center; font-size: 92px; line-height: 1.2; color: #ffffff; -webkit-text-stroke: 16px #222222; paint-order: stroke fill; white-space: nowrap; }
 #stamp { width: 190px; height: 190px; border-radius: 50%; border: 11px solid #e1312f; color: #e1312f; background: rgba(255, 255, 255, 0.92); display: flex; align-items: center; justify-content: center; font-size: 66px; letter-spacing: -0.04em; }
+#stamp:is(:lang(en), :lang(vi)) { font-size: 40px; letter-spacing: -0.02em; }
 #reason { left: 70px; top: 940px; width: 940px; height: 158px; font-size: 52px; line-height: 1.34; }
 #reason:lang(en), #reason:lang(vi) { word-break: keep-all; overflow-wrap: anywhere; }
 #reason:lang(ja) { word-break: auto-phrase; }
@@ -100,6 +108,10 @@ window.paint = (updates, solved) => {
 document.body.getBoundingClientRect();
 document.fonts.ready.then(() => {
   const overflowing = [];
+  const top = document.getElementById("top");
+  const pill = document.getElementById("pill");
+  for (let size = 34; top.scrollWidth > top.clientWidth && size > 24; size -= 1) pill.style.fontSize = size - 1 + "px";
+  if (top.scrollWidth > top.clientWidth) overflowing.push("pill");
   for (const box of document.querySelectorAll(".fit")) {
     const inner = box.querySelector(":scope > div");
     const style = getComputedStyle(box);
@@ -114,6 +126,9 @@ document.fonts.ready.then(() => {
     }
     if (tooBig()) overflowing.push(box.id);
   }
+  const words = [...document.querySelectorAll(".tile:lang(en)")];
+  const shared = Math.min(...words.map((tile) => parseFloat(getComputedStyle(tile).fontSize)));
+  for (const tile of words) tile.style.fontSize = shared + "px";
   document.documentElement.dataset.overflow = overflowing.join(" ");
   document.documentElement.dataset.ready = "true";
 });
@@ -126,17 +141,20 @@ function fitBox(id: string, kind: "line" | "wrap", smallest: number, html: strin
 
 const SITE_HTML = `gokaku<b>.me</b>`;
 
+const PARENTHESIZED = /^（/;
+
 function stemHtml(question: MunchQuestion): string {
   const parts = question.choices.map((choice) => choiceParts(question, choice) ?? []);
   let blank = -1;
-  return markupHtml(question.stem).replace(BLANK, () => {
+  return markupHtml(question.stem).replace(BLANK, (gap) => {
     blank += 1;
     const index = blank;
     const options = parts.map((part, choice) => {
       const answer = choice === question.answer - 1;
       return `<span${answer ? ` class="answer"` : ""}>${markupHtml(part[index] ?? "")}</span>`;
     });
-    return `<span class="gap">（<span class="blank">${options.join("")}</span>）</span>`;
+    const line = `<span class="blank">${options.join("")}</span>`;
+    return `<span class="gap">${PARENTHESIZED.test(gap) ? `（${line}）` : line}</span>`;
   });
 }
 
@@ -147,8 +165,10 @@ function tileCenter(index: number): Point {
 
 export function munchScene(question: MunchQuestion, language: LanguageCode): MunchScene {
   const answer = question.answer - 1;
+  const profile = profileOf(question);
   return {
     question,
+    snack: snackSvg(profile.snack, profile.badge(question)),
     timeline: munchTimeline(question, language),
     answer,
     wrong: question.choices.map((_, index) => index).filter((index) => index !== answer),
@@ -157,30 +177,34 @@ export function munchScene(question: MunchQuestion, language: LanguageCode): Mun
 
 export function munchPage(question: MunchQuestion, { language, showsDomain }: MunchEdition): string {
   const copy = MUNCH_COPY[language];
-  const level = question.level.toUpperCase();
+  const profile = profileOf(question);
+  const stamp = profile.munch.stamp[language];
+  const { questionLanguage, choiceMarkers } = EXAMS[question.exam];
   const tiles = question.choices
     .map(
       (choice, index) =>
-        `<div id="tile${index}" class="layer panel tile fit line" lang="ja" data-min="28"><span class="number">${index + 1}</span><div>${markupHtml(choice)}</div></div>`,
+        `<div id="tile${index}" class="layer panel tile fit line" lang="${questionLanguage}" data-min="28"><span class="number">${choiceMarkers[index]}</span><div>${markupHtml(choice)}</div></div>`,
     )
     .join("");
   const chomps = CHOMP_WORDS.map((word, index) => `<div id="chomp${index}" class="layer chomp" lang="ja">${word}</div>`).join("");
-  return `<!DOCTYPE html><html lang="${language}"><head><meta charset="utf-8"><link rel="stylesheet" href="${FONT_STYLESHEET}"><style>${STYLE}</style></head><body><div id="stage">
+  const headings = [copy.hook, copy.question, copy.reveal, copy.refuse, copy.note, copy.bio, profile.munch.cta[language](question), ...CLOSING_LINE[language]];
+  const roundFont = language === "zh" ? roundFontLink(headings.join("")) : "";
+  return `<!DOCTYPE html><html lang="${language}"><head><meta charset="utf-8"><link rel="stylesheet" href="${FONT_STYLESHEET}">${roundFont}<style>${STYLE}</style></head><body><div id="stage">
 <div id="rays" class="layer"></div><div id="floor" class="layer"></div>
 <div id="play">
-<div id="top" class="layer"><span id="pill">JLPT ${level} · ${escapeHtml(MUNCH_TYPE_LABELS[language][question.questionType])}</span>${showsDomain ? `<span class="site">${SITE_HTML}</span>` : ""}</div>
+<div id="top" class="layer"><span id="pill">${escapeHtml(`${profile.label(question)} · ${profile.typeLabel(question, language)}`)}</span>${showsDomain ? `<span class="site">${SITE_HTML}</span>` : ""}</div>
 ${fitBox("hook", "line", 44, escapeHtml(copy.hook))}
 ${fitBox("ask", "line", 44, escapeHtml(copy.question), { className: "ask" })}
 ${fitBox("reveal", "line", 44, escapeHtml(copy.reveal), { className: "ask" })}
-<div id="card" class="layer panel"><div id="prompt" class="fit line" data-min="24"><div>${escapeHtml(CARD_COPY[question.questionType].hook[language])}</div></div><div id="stem" class="fit wrap" lang="ja" data-min="34"><div>${stemHtml(question)}</div></div></div>
+<div id="card" class="layer panel"><div id="prompt" class="fit line" data-min="24"><div>${escapeHtml(cardCopy(question).hook[language])}</div></div><div id="stem" class="fit wrap" lang="${questionLanguage}" data-min="34"><div>${stemHtml(question)}</div></div></div>
 <svg id="count" class="layer" viewBox="0 0 132 132"></svg>
 ${tiles}
-${fitBox("reason", "wrap", 32, escapeHtml(reasonText(question, language) ?? ""))}
-<div id="stamp" class="layer" lang="ja">正解</div>
+${fitBox("reason", "wrap", 32, keepTitles(escapeHtml(reasonText(question, language) ?? "")))}
+<div id="stamp" class="layer" lang="${stamp.lang}">${escapeHtml(stamp.text)}</div>
 </div>
 <div id="finale">
-${fitBox("invite", "line", 60, copy.invite.map(escapeHtml).join("<br>"))}
-${fitBox("cta", "line", 44, escapeHtml(copy.cta(level)))}
+${fitBox("invite", "line", 60, CLOSING_LINE[language].map(escapeHtml).join("<br>"))}
+${fitBox("cta", "line", 44, escapeHtml(profile.munch.cta[language](question)))}
 ${fitBox("note", "line", 32, escapeHtml(copy.note))}
 ${showsDomain ? `<div id="address" class="layer site">${SITE_HTML}</div>` : fitBox("address", "line", 44, escapeHtml(copy.bio), { className: "bio" })}
 </div>
@@ -287,6 +311,6 @@ export function munchFrame(scene: MunchScene, time: number): Paint[] {
     { id: "stamp", transform: at({ x: 742, y: 726 }, `rotate(-14deg) scale(${mix(2.6, 1, easeIn(pressed))})`), opacity: pressed },
     { id: "reason", transform: `translateY(${mix(34, 0, easeOut(reason))}px)`, opacity: reason },
     ...finalePaints(time, timeline),
-    { id: "mascot", html: mascotSvg(mascotPose(time, timeline, targets, tileCenter(answer))) + crumbsSvg(time, timeline, targets) },
+    { id: "mascot", html: mascotSvg(mascotPose(time, timeline, targets, tileCenter(answer)), scene.snack) + crumbsSvg(time, timeline, targets) },
   ];
 }

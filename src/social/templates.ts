@@ -1,13 +1,16 @@
 import { parseMarkup, type MarkupNode } from "../content/markup.ts";
-import type { JlptQuestion } from "../content/model.ts";
-import { QUESTION_TYPES } from "../content/questionTypes.ts";
+import type { Question } from "../content/model.ts";
+import { EXAMS } from "../domain/exams.ts";
 import { LANGUAGES, pickExplanation, type LanguageCode } from "../i18n/languages.ts";
 import { CHOICE_LABELS, oneLine } from "./captions.ts";
-import { CARD_COPY, VIDEO_COPY } from "./copy.ts";
+import { CLOSING_LINE, VIDEO_COPY } from "./copy.ts";
 import type { CardLanguage, ImageSetSpec } from "./files.ts";
 import type { CardQuestion, DailyListening, VideoQuestion } from "./pick.ts";
+import { hungryMonsterSvg } from "./monster.ts";
+import { cardCopy, profileOf } from "./profile.ts";
+import { ROUND_FONT, roundFontLink } from "./roundFont.ts";
+import { snackSvg } from "./snacks.ts";
 import type { VideoFrame } from "./timeline.ts";
-import { tipFor } from "./tips.ts";
 
 export const CARD_SIZE = { width: 1080, height: 1350 } as const;
 
@@ -29,16 +32,14 @@ const LABELS = {
     answer: "正解",
     explanation: "解析",
     tip: "小技巧",
-    cta: "每天一题，陪你备考到考试日",
     ctaSub: "免费练习：主页简介有网址",
   },
   en: {
-    daily: "Daily JLPT question",
+    daily: "Daily question",
     swipe: "Swipe for the question →",
     answer: "Answer",
     explanation: "Why",
     tip: "Tip",
-    cta: "One question a day, all the way to exam day",
     ctaSub: "Free practice at gokaku.me",
   },
   ja: {
@@ -47,7 +48,6 @@ const LABELS = {
     answer: "正解",
     explanation: "解説",
     tip: "コツ",
-    cta: "1日1問、試験の日まで一緒に",
     ctaSub: "無料で練習：gokaku.me",
   },
 } as const satisfies Record<CardLanguage, Record<string, string>>;
@@ -75,16 +75,28 @@ function nodesToHtml(nodes: readonly MarkupNode[]): string {
     .join("");
 }
 
+export function keepTitles(html: string): string {
+  return html.replace(/\b(Mr|Ms|Mrs|Dr)\. /g, "$1.&nbsp;");
+}
+
 export function markupHtml(markup: string): string {
   const parsed = parseMarkup(markup);
-  return parsed.ok ? nodesToHtml(parsed.nodes) : escapeHtml(markup);
+  return keepTitles(parsed.ok ? nodesToHtml(parsed.nodes) : escapeHtml(markup));
+}
+
+function stemHtml(question: Question): string {
+  return markupHtml(question.stem).replace(/_{3,}/g, `<span class="blank"></span>`);
+}
+
+function dailyLabel(question: Question, language: CardLanguage): string {
+  return language === "en" ? `Daily ${profileOf(question).name} question` : LABELS[language].daily;
 }
 
 const STYLE = `
 :root {
-  --page: #faf8f4; --card: #ffffff; --subtle: #f3efe7; --ink: #1a2130; --ink-2: #4e596c; --muted: #768196;
-  --accent: #e1312f; --accent-soft: #fdeceb; --highlight: #fdecc8; --line: rgba(26, 33, 48, 0.11); --line-strong: rgba(26, 33, 48, 0.18);
-  --ok: #1f8a70; --ok-soft: #e7f8f3;
+  --page: #fff9f5; --pink: #ffcbdd; --card: #ffffff; --subtle: #ffe3d3; --ink: #222222; --ink-2: #6a5d58; --muted: #7b6e69;
+  --accent: #ff7a3d; --accent-text: #c2410c; --highlight: #ffe9c9; --line: #222222;
+  --ok: #00757b; --ok-soft: #cbede6;
   --display: "Baloo 2", "M PLUS Rounded 1c", sans-serif;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -98,19 +110,21 @@ body {
 :lang(en) { font-family: "M PLUS Rounded 1c", sans-serif; }
 :lang(ja) { font-family: "M PLUS Rounded 1c", "Noto Sans JP", sans-serif; }
 .frame { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; padding: var(--pad); gap: 32px; }
-.frame::before { content: ""; position: absolute; inset: 0; background:
-  radial-gradient(circle at 100% 0%, rgba(225, 49, 47, 0.08) 0 260px, transparent 261px),
-  radial-gradient(circle at 0% 100%, rgba(251, 191, 36, 0.12) 0 220px, transparent 221px); z-index: -1; }
+.cover { background: var(--pink); }
 header { display: flex; align-items: center; gap: 16px; }
 .pill { display: inline-flex; align-items: center; height: 64px; padding: 0 28px; border-radius: 999px; font-size: 32px; font-weight: 700; letter-spacing: 0.02em; }
-.pill.level { background: var(--accent); color: #fff; font-family: var(--display); font-weight: 800; }
-.pill.type { background: var(--card); border: 2px solid var(--line-strong); color: var(--ink); }
+.pill.level { background: var(--accent); border: 3px solid var(--ink); color: var(--ink); font-family: var(--display); font-weight: 800; }
+.pill.type { background: var(--card); border: 3px solid var(--ink); color: var(--ink); }
 header .date { margin-left: auto; font-size: 28px; color: var(--muted); font-weight: 600; }
-.card { background: var(--card); border: 2px solid var(--line); border-radius: 40px; box-shadow: 0 10px 0 rgba(26, 33, 48, 0.05); }
+.card { background: var(--card); border: 3px solid var(--line); border-radius: 40px; }
 .prompt { font-size: 34px; color: var(--ink-2); font-weight: 600; }
 .fit { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 28px; padding-bottom: 12px; }
 .stem { padding: 44px 48px; font-size: 1.45em; line-height: 2.1; font-weight: 600; }
+.stem:lang(en) { line-height: 1.5; text-wrap: pretty; }
+.stem:lang(ja), .note:lang(ja) { word-break: auto-phrase; }
 .stem.small { font-size: 1em; line-height: 2; color: var(--ink-2); padding: 32px 40px; }
+.stem.small:lang(en) { line-height: 1.5; text-wrap: balance; }
+.blank { display: inline-block; width: 3.4em; border-bottom: 0.09em solid var(--accent); }
 ruby rt { font-size: 0.46em; color: var(--ink-2); font-weight: 500; letter-spacing: 0; }
 u { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 0.09em; text-underline-offset: 0.28em; }
 u.word { white-space: nowrap; }
@@ -118,27 +132,33 @@ u.word { white-space: nowrap; }
 .choices li { display: flex; align-items: center; gap: 26px; padding: 20px 30px; font-size: 1.15em; line-height: 1.75; font-weight: 600; }
 .choices .label { flex: none; display: grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 50%; background: var(--subtle); color: var(--ink); font-family: var(--display); font-weight: 800; font-size: 0.85em; }
 .choices li.dim { opacity: 0.42; }
-.choices li.correct { background: var(--ok-soft); border-color: var(--ok); border-width: 4px; }
+.choices li.correct { background: var(--ok-soft); }
 .choices li.correct .label { background: var(--ok); color: #fff; }
 .choices .badge { margin-left: auto; flex: none; padding: 6px 18px; border-radius: 999px; background: var(--ok); color: #fff; font-size: 0.6em; font-weight: 700; }
-.note { padding: 30px 36px; background: var(--highlight); border-radius: 32px; font-size: 34px; line-height: 1.6; font-weight: 600; }
+.note { text-wrap: pretty; padding: 30px 36px; background: var(--highlight); border-radius: 32px; font-size: 34px; line-height: 1.6; font-weight: 600; }
 .note b { display: block; font-size: 26px; color: var(--ink-2); margin-bottom: 8px; letter-spacing: 0.06em; }
 footer { display: flex; align-items: center; gap: 14px; font-size: 30px; font-weight: 800; color: var(--ink); font-family: var(--display); }
 footer svg { width: 52px; height: 52px; }
-footer .me { color: var(--accent); }
+footer .me { color: var(--accent-text); }
 footer .tagline { margin-left: auto; font-size: 26px; font-weight: 600; color: var(--muted); font-family: inherit; }
 .hero { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 36px; }
-.hero .big-level { font-family: var(--display); font-size: 200px; line-height: 1; font-weight: 800; color: var(--accent); letter-spacing: -0.04em; }
+.hero .big-level { font-family: var(--display); font-size: 200px; line-height: 1; font-weight: 800; color: var(--ink); letter-spacing: -0.04em; }
 .hero h1 { text-wrap: balance; font-size: 96px; line-height: 1.3; font-weight: 800; }
 .hero h1:lang(en) { font-family: var(--display); font-size: 92px; line-height: 1.15; letter-spacing: -0.01em; }
 .hero .sub { font-size: 40px; line-height: 1.5; color: var(--ink-2); font-weight: 600; }
-.hero .mark { position: absolute; right: 70px; bottom: 210px; width: 300px; height: 300px; transform: rotate(8deg); }
+.hero h1:lang(zh), .cta strong:lang(zh) { font-family: ${ROUND_FONT}; font-weight: 800; }
+.cover .hero { justify-content: flex-start; }
+.cover .monster { position: absolute; right: -60px; bottom: 0; width: 700px; }
+.monster svg { display: block; width: 100%; overflow: visible; }
+.closing { position: relative; }
+.closing .monster { width: 420px; margin: 0 auto; }
+.closing .monster svg { overflow: hidden; }
 .swipe { align-self: flex-start; padding: 22px 40px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 34px; font-weight: 700; }
 .hero .pill { align-self: flex-start; }
-.tip-text { text-wrap: pretty; font-size: 58px; line-height: 1.65; font-weight: 700; }
+.tip-text { text-wrap: pretty; font-size: 54px; line-height: 1.55; font-weight: 700; }
 .cta { padding: 40px 44px; display: flex; flex-direction: column; gap: 10px; }
 .cta strong { font-size: 40px; line-height: 1.4; }
-.cta span { font-size: 32px; color: var(--accent); font-weight: 700; }
+.cta span { font-size: 32px; color: var(--accent-text); font-weight: 700; }
 .safe-top { flex: none; height: 100px; }
 .video-body .stem { font-size: 0.85em; line-height: 1.9; padding: 32px 40px; }
 .safe-bottom { flex: none; height: 200px; }
@@ -147,7 +167,7 @@ footer .tagline { margin-left: auto; font-size: 26px; font-weight: 600; color: v
 .hint { font-size: 0.7em; color: var(--ink-2); }
 .slot.fit { flex: none; height: 280px; justify-content: center; gap: 0; }
 .slot .note { font-size: 1em; }
-.countdown { align-self: center; width: 260px; height: 260px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-family: var(--display); font-size: 170px; font-weight: 800; box-shadow: 0 14px 0 rgba(26, 33, 48, 0.12); }
+.countdown { align-self: center; width: 260px; height: 260px; border-radius: 50%; background: var(--accent); color: var(--ink); display: grid; place-items: center; font-family: var(--display); font-size: 170px; font-weight: 800; border: 5px solid var(--ink); }
 .listen { align-self: flex-start; display: inline-flex; align-items: center; gap: 16px; padding: 20px 36px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 40px; font-weight: 700; }
 .listen i { display: inline-flex; gap: 8px; align-items: flex-end; height: 40px; }
 .listen i s { display: block; width: 8px; background: #fff; border-radius: 4px; }
@@ -170,15 +190,23 @@ document.fonts.ready.then(() => {
 });
 `;
 
-function page(size: { width: number; height: number }, padding: number, body: string): string {
-  return `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><link rel="stylesheet" href="${FONT_STYLESHEET}"><style>:root{--w:${size.width}px;--h:${size.height}px;--pad:${padding}px}${STYLE}</style></head><body>${body}<script>${FIT_SCRIPT}</script></body></html>`;
+function page(size: { width: number; height: number }, padding: number, body: string, roundText = ""): string {
+  const roundFont = roundText === "" ? "" : roundFontLink(roundText);
+  return `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><link rel="stylesheet" href="${FONT_STYLESHEET}">${roundFont}<style>:root{--w:${size.width}px;--h:${size.height}px;--pad:${padding}px}${STYLE}</style></head><body>${body}<script>${FIT_SCRIPT}</script></body></html>`;
 }
 
-function header(question: JlptQuestion, date: string | null): string {
+function header(question: Question, date: string | null, language: CardLanguage): string {
+  const profile = profileOf(question);
+  const official = profile.officialTypeName(question);
   const dateHtml = date ? `<span class="date">${escapeHtml(date)}</span>` : "";
-  return `<header><span class="pill level">JLPT ${question.level.toUpperCase()}</span><span class="pill type" lang="ja">${escapeHtml(
-    QUESTION_TYPES[question.questionType].name,
-  )}</span>${dateHtml}</header>`;
+  return `<header><span class="pill level">${escapeHtml(profile.label(question))}</span><span class="pill type" lang="${
+    official === null ? language : EXAMS[question.exam].questionLanguage
+  }">${escapeHtml(official ?? profile.typeLabel(question, language))}</span>${dateHtml}</header>`;
+}
+
+function monster(question: Question): string {
+  const profile = profileOf(question);
+  return `<div class="monster">${hungryMonsterSvg(snackSvg(profile.snack, profile.badge(question)))}</div>`;
 }
 
 function footer(brand: Brand, style: CardStyle, tagline: string): string {
@@ -188,53 +216,60 @@ function footer(brand: Brand, style: CardStyle, tagline: string): string {
   return `<footer>${brand.markSvg}<span>gokaku<span class="me">.me</span></span><span class="tagline" lang="${style.language}">${escapeHtml(tagline)}</span></footer>`;
 }
 
-function choicesHtml(question: JlptQuestion, reveal: { language: CardLanguage } | null): string {
+function choicesHtml(question: Question, reveal: { language: CardLanguage } | null): string {
   const items = question.choices
     .map((choice, index) => {
       const correct = index === question.answer - 1;
       const state = reveal ? (correct ? " correct" : " dim") : "";
       const badge = reveal && correct ? `<span class="badge" lang="${reveal.language}">${LABELS[reveal.language].answer}</span>` : "";
-      return `<li class="card${state}"><span class="label">${CHOICE_LABELS[index]}</span><span lang="ja">${markupHtml(choice)}</span>${badge}</li>`;
+      return `<li class="card${state}"><span class="label">${CHOICE_LABELS[index]}</span><span lang="${EXAMS[question.exam].questionLanguage}">${markupHtml(choice)}</span>${badge}</li>`;
     })
     .join("");
   return `<ol class="choices">${items}</ol>`;
 }
 
-function explanationLine(question: JlptQuestion, language: CardLanguage): { language: LanguageCode; text: string } | null {
+function explanationLine(question: Question, language: CardLanguage): { language: LanguageCode; text: string } | null {
   const picked = pickExplanation(question.explanations, language);
   return picked ? { language: picked.language, text: oneLine(picked.text, 150) } : null;
 }
 
 export function coverCard(question: CardQuestion, date: string, style: CardStyle, brand: Brand): string {
   const { language } = style;
-  const labels = LABELS[language];
-  const hook = CARD_COPY[question.questionType].hook[language];
+  const profile = profileOf(question);
+  const daily = dailyLabel(question, language);
+  const official = profile.officialTypeName(question);
+  const typeName =
+    official === null
+      ? escapeHtml(profile.typeLabel(question, language))
+      : `<span lang="${EXAMS[question.exam].questionLanguage}">${escapeHtml(official)}</span>`;
   return page(
     CARD_SIZE,
     80,
-    `<main class="frame">${header(question, date)}
+    `<main class="frame cover">${header(question, date, language)}
       <section class="hero">
-        <div class="big-level">${question.level.toUpperCase()}</div>
-        <h1 lang="${language}">${escapeHtml(hook)}</h1>
-        <p class="sub" lang="${language}">${escapeHtml(labels.daily)} · <span lang="ja">${escapeHtml(QUESTION_TYPES[question.questionType].name)}</span></p>
-        <span class="swipe" lang="${language}">${escapeHtml(labels.swipe)}</span>
+        <div class="big-level">${escapeHtml(profile.badge(question))}</div>
+        <h1 lang="${language}">${escapeHtml(cardCopy(question).hook[language])}</h1>
+        <p class="sub" lang="${language}">${escapeHtml(daily)} · ${typeName}</p>
+        <span class="swipe" lang="${language}">${escapeHtml(LABELS[language].swipe)}</span>
       </section>
-      <div class="hero"><div class="mark">${brand.markSvg}</div></div>
-      ${footer(brand, style, labels.daily)}</main>`,
+      ${monster(question)}
+      ${footer(brand, style, daily)}</main>`,
+    language === "zh" ? cardCopy(question).hook.zh : "",
   );
 }
 
 export function questionCard(question: CardQuestion, date: string, style: CardStyle, brand: Brand): string {
+  const { questionLanguage } = EXAMS[question.exam];
   return page(
     CARD_SIZE,
     72,
-    `<main class="frame">${header(question, date)}
-      <p class="prompt" lang="ja">${escapeHtml(CARD_COPY[question.questionType].promptJa)}</p>
+    `<main class="frame">${header(question, date, style.language)}
+      <p class="prompt" lang="${questionLanguage}">${escapeHtml(cardCopy(question).prompt)}</p>
       <section class="fit" data-size="44">
-        <div class="card stem" lang="ja">${markupHtml(question.stem)}</div>
+        <div class="card stem" lang="${questionLanguage}">${stemHtml(question)}</div>
         ${choicesHtml(question, null)}
       </section>
-      ${footer(brand, style, LABELS[style.language].daily)}</main>`,
+      ${footer(brand, style, dailyLabel(question, style.language))}</main>`,
   );
 }
 
@@ -245,18 +280,18 @@ export function answerCard(question: CardQuestion, date: string, style: CardStyl
   const note = explanation
     ? `<div class="note" lang="${explanation.language}"><b lang="${language}">${labels.explanation}${
         explanation.language === language ? "" : ` · ${LANGUAGES[explanation.language].nativeName}`
-      }</b>${escapeHtml(explanation.text)}</div>`
+      }</b>${keepTitles(escapeHtml(explanation.text))}</div>`
     : "";
   return page(
     CARD_SIZE,
     72,
-    `<main class="frame">${header(question, date)}
+    `<main class="frame">${header(question, date, language)}
       <section class="fit" data-size="40">
-        <div class="card stem small" lang="ja">${markupHtml(question.stem)}</div>
+        <div class="card stem small" lang="${EXAMS[question.exam].questionLanguage}">${stemHtml(question)}</div>
         ${choicesHtml(question, { language })}
       </section>
       ${note}
-      ${footer(brand, style, labels.daily)}</main>`,
+      ${footer(brand, style, dailyLabel(question, language))}</main>`,
   );
 }
 
@@ -266,13 +301,16 @@ export function tipCard(question: CardQuestion, date: string, style: CardStyle, 
   return page(
     CARD_SIZE,
     80,
-    `<main class="frame">${header(question, date)}
+    `<main class="frame">${header(question, date, language)}
       <section class="hero">
         <span class="pill type" lang="${language}">${labels.tip}</span>
-        <p class="tip-text" lang="${language}">${escapeHtml(tipFor(question)[language])}</p>
+        <p class="tip-text" lang="${language}">${escapeHtml(cardCopy(question).tip(question)[language])}</p>
       </section>
-      <div class="card cta" lang="${language}"><strong>${escapeHtml(labels.cta)}</strong><span>${escapeHtml(labels.ctaSub)}</span></div>
-      ${footer(brand, style, labels.daily)}</main>`,
+      <div class="closing">${monster(question)}
+        <div class="card cta" lang="${language}"><strong>${CLOSING_LINE[language].map(escapeHtml).join("<br>")}</strong><span>${escapeHtml(labels.ctaSub)}</span></div>
+      </div>
+      ${footer(brand, style, dailyLabel(question, language))}</main>`,
+    language === "zh" ? CLOSING_LINE.zh.join("") : "",
   );
 }
 
@@ -314,9 +352,9 @@ export function videoFrame(listening: DailyListening, frame: VideoFrame, brand: 
     return page(
       VIDEO_SIZE,
       80,
-      `<main class="frame"><div class="safe-top"></div>${header(question, null)}
+      `<main class="frame"><div class="safe-top"></div>${header(question, null, "en")}
         <section class="hero">
-          <div class="big-level">${question.level.toUpperCase()}</div>
+          <div class="big-level">${escapeHtml(profileOf(question).badge(question))}</div>
           <h1 lang="en" style="font-size:120px">${escapeHtml(hook.en)}</h1>
           <p class="sub" lang="ja" style="font-size:60px">${escapeHtml(hook.ja)}</p>
           ${LISTEN_PILL}
@@ -328,11 +366,11 @@ export function videoFrame(listening: DailyListening, frame: VideoFrame, brand: 
   return page(
     VIDEO_SIZE,
     80,
-    `<main class="frame"><div class="safe-top"></div>${header(question, null)}
+    `<main class="frame"><div class="safe-top"></div>${header(question, null, "en")}
       <h1 lang="en" class="video-title">${escapeHtml(title)}</h1>
       ${listeningBody(listening, frame)}
       <div class="slot fit" data-size="42">${videoSlot(question, frame)}</div>
-      ${footer(brand, VIDEO_STYLE, "Daily JLPT listening")}
+      ${footer(brand, VIDEO_STYLE, `Daily ${profileOf(question).name} listening`)}
       <div class="safe-bottom"></div></main>`,
   );
 }
