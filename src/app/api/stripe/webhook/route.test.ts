@@ -156,7 +156,13 @@ function deliver(event: TestEvent): Promise<Response> {
 }
 
 async function entitlements() {
-  const { rows } = await db.query<{ expires_at: Date | null } & Record<string, unknown>>(
+  const { rows } = await db.query<{
+    user_id: string;
+    scope: string;
+    expires_at: Date | null;
+    stripe_subscription_id: string | null;
+    stripe_checkout_session_id: string | null;
+  }>(
     "select user_id, scope, expires_at, stripe_subscription_id, stripe_checkout_session_id from public.entitlements",
   );
   return rows.map((row) => ({ ...row, expires_at: row.expires_at?.toISOString() ?? null }));

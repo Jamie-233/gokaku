@@ -11,7 +11,7 @@ type EntitlementRow = {
 
 const stripe = vi.hoisted(() => ({
   prices: [] as unknown[],
-  createCheckoutSession: vi.fn(async (): Promise<string | null> => "https://checkout.test/session"),
+  createCheckoutSession: vi.fn(async () => ({ id: "cs_1", url: "https://checkout.test/session" })),
   createBillingPortalSession: vi.fn(async (): Promise<string | null> => "https://portal.test/session"),
 }));
 const database = vi.hoisted(() => ({ rows: [] as unknown[], failing: false }));
@@ -27,21 +27,31 @@ vi.mock("@/auth/server", () => ({
 }));
 vi.mock("@/server/admin", () => ({
   createServiceClient: () => ({
-    from: () => ({
-      select: () => ({
-        eq: () => ({
-          order: async () => (database.failing ? { data: null, error: { message: "unavailable" } } : { data: database.rows, error: null }),
-        }),
-      }),
-    }),
+    from: (table: string) =>
+      table === "checkout_reservations"
+        ? {
+            select: () => ({ eq: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }) }),
+            upsert: () => ({ select: async () => ({ data: [{ checkout_session_id: "cs_1" }], error: null }) }),
+          }
+        : {
+            select: () => ({
+              eq: () => ({
+                order: async () => (database.failing ? { data: null, error: { message: "unavailable" } } : { data: database.rows, error: null }),
+              }),
+            }),
+          },
   }),
 }));
-vi.mock("./stripe", () => ({
+vi.mock("./stripe", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./stripe")>()),
   stripeConfigured: () => true,
   listStripePlans: async () => parseStripePrices(stripe.prices as RawStripePrice[]),
+  subscriptionEnded: async () => true,
   createCheckoutSession: stripe.createCheckoutSession,
   createBillingPortalSession: stripe.createBillingPortalSession,
 }));
+
+vi.spyOn(console, "error").mockImplementation(() => {});
 
 const NOW = "2026-12-25T00:00:00Z";
 const FUTURE = "2027-03-01T00:00:00Z";
@@ -52,6 +62,7 @@ const PRICES: RawStripePrice[] = [
   { ...base, id: "price_month", type: "recurring", recurring: { interval: "month" }, metadata: { scope: "exam:jlpt" } },
   { ...base, id: "price_bundle_month", type: "recurring", recurring: { interval: "month" }, metadata: { scope: "all" } },
   { ...base, id: "price_permanent", type: "one_time", metadata: { scope: "exam:jlpt", plan: "lifetime" } },
+  { ...base, id: "price_twelve_months", type: "one_time", metadata: { scope: "exam:jlpt", plan: "annual", duration_months: "12" } },
   { ...base, id: "price_cycle", type: "one_time", metadata: { scope: "exam:jlpt", plan: "cycle", expires_at: "2027-07-31T23:59:59+09:00" } },
 ];
 
@@ -101,11 +112,28 @@ describe("startCheckout", () => {
     expect(stripe.createCheckoutSession).not.toHaveBeenCalled();
   });
 
+  it("refuses a one-time pass that would not extend the current access", async () => {
+    const refused: [string, EntitlementRow][] = [
+      ["price_cycle", row({ expires_at: "2027-07-31T14:59:59Z" })],
+      ["price_cycle", row({ scope: "all", expires_at: "2027-12-25T00:00:00Z" })],
+      ["price_cycle", subscription({ expires_at: "2027-12-25T00:00:00Z" })],
+      ["price_twelve_months", row({ expires_at: "2027-12-25T00:00:00Z" })],
+    ];
+    for (const [priceId, owned] of refused) {
+      database.rows = [owned];
+      expect(await startCheckout(priceId, "en"), `${priceId} with ${JSON.stringify(owned)}`).toEqual({ ok: false, reason: "alreadyCovered" });
+    }
+    expect(stripe.createCheckoutSession).not.toHaveBeenCalled();
+  });
+
   it("still sells what the current access does not include", async () => {
     const allowed: [string, EntitlementRow][] = [
       ["price_permanent", subscription()],
       ["price_permanent", row({ expires_at: FUTURE })],
       ["price_month", row({ expires_at: FUTURE })],
+      ["price_cycle", row({ expires_at: FUTURE })],
+      ["price_twelve_months", row({ expires_at: "2027-07-31T14:59:59Z" })],
+      ["price_cycle", row({ scope: "level:n3", expires_at: "2028-01-01T00:00:00Z" })],
       ["price_month", subscription({ expires_at: PAST })],
       ["price_month", row({ scope: "level:n3" })],
       ["price_bundle_month", row()],
