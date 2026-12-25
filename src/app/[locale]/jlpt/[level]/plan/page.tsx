@@ -10,9 +10,10 @@ import { JsonLd } from "@/seo/JsonLd";
 import { pageMetadata } from "@/seo/metadata";
 import { absoluteUrl } from "@/seo/site";
 import { getSignedInUser } from "@/server/access";
+import { listMockQuestionIds } from "@/server/mockContent";
 import { loadPracticeSet } from "@/server/practiceContent";
 import { loadGrammarDeck, loadVocabDeck } from "@/server/studyContent";
-import type { DailyTaskQuestion } from "@/study/dailyTask";
+import { expandMockReservedIds, type DailyTaskQuestion, type MockReservableQuestion } from "@/study/dailyTask";
 
 export async function generateMetadata({
   params,
@@ -37,7 +38,7 @@ export default async function LevelStudyPlanPage({
   const level = parseLevel((await params).level);
   if (!level) notFound();
 
-  const [t, levelT, navT, jlptT, user, vocabDeck, grammarDeck, sets] = await Promise.all([
+  const [t, levelT, navT, jlptT, user, vocabDeck, grammarDeck, rawMockQuestionIds, sets] = await Promise.all([
     getTranslations({ locale, namespace: "studyLoop" }),
     getTranslations({ locale, namespace: "level" }),
     getTranslations({ locale, namespace: "nav" }),
@@ -45,6 +46,7 @@ export default async function LevelStudyPlanPage({
     getSignedInUser(),
     loadVocabDeck(level),
     loadGrammarDeck(level),
+    listMockQuestionIds({ exam: "jlpt", level }),
     Promise.all(
       SECTIONS.map(
         async (section) => [section, await loadPracticeSet({ exam: "jlpt", level, section, questionTypes: null })] as const,
@@ -53,9 +55,11 @@ export default async function LevelStudyPlanPage({
   ]);
 
   const questionPool: DailyTaskQuestion[] = [];
+  const poolMeta: MockReservableQuestion[] = [];
   for (const [section, set] of sets) {
     for (const question of set.questions) {
       if (question.level !== level) continue;
+      poolMeta.push({ id: question.id, groupId: question.passage?.id ?? null, audioId: question.audioId });
       questionPool.push({
         id: question.id,
         level,
@@ -69,6 +73,7 @@ export default async function LevelStudyPlanPage({
       });
     }
   }
+  const mockQuestionIds = expandMockReservedIds(poolMeta, rawMockQuestionIds);
 
   const name = level.toUpperCase();
 
@@ -110,6 +115,7 @@ export default async function LevelStudyPlanPage({
         signedIn={vocabDeck.signedIn}
         userId={user?.id ?? null}
         questionPool={questionPool}
+        mockQuestionIds={mockQuestionIds}
       />
     </div>
   );

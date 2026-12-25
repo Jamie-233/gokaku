@@ -340,6 +340,32 @@ export async function listMocks({ exam, level }: { exam: MockExamId; level: stri
     .flatMap(([mockId, count]) => mockSummary(mockId, count, "sample"));
 }
 
+export async function listMockQuestionIds({ exam, level }: { exam: MockExamId; level: string }): Promise<string[]> {
+  const service = createServiceClient();
+  if (service) {
+    const { data: mocks } = await service
+      .from("mocks")
+      .select("id")
+      .eq("exam", exam)
+      .eq("level", level)
+      .eq("is_active", true);
+    if (mocks && mocks.length > 0) {
+      const mockIds = mocks.map((m) => String(m.id));
+      const { data: mqRows } = await service.from("mock_questions").select("question_id").in("mock_id", mockIds);
+      return [...new Set((mqRows ?? []).map((row) => String(row.question_id)))];
+    }
+  }
+
+  const content = await loadSampleContent();
+  return [
+    ...new Set(
+      content.mockEntries
+        .filter((entry) => entry.exam === exam && entry.level === level)
+        .map((entry) => entry.questionId),
+    ),
+  ];
+}
+
 export async function loadMockExam(mockId: string): Promise<MockExamLoad> {
   const target = parseMockTarget(mockId);
   const mock = target ? await loadInternalMock(target) : null;
