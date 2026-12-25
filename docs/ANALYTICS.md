@@ -45,3 +45,12 @@
 | `daily_task_viewed` | 计划页挂载且今日题组就绪时记录一次。页面跨过 JST 0 点后换成新一天的题组，按新的 `task_date` 再记录一次 | `exam`（`jlpt`）、`level`、`locale`、`task_date`（JST `YYYY-MM-DD`）、`question_count`、`weak_count`、`due_count`、`supplement_count`、`is_completed` |
 | `daily_task_started` | 点击“开始今日任务”或“继续今日任务” | `exam`、`level`、`locale`、`task_date`、`question_count`、`daily_minutes`、`resumed` |
 | `daily_task_completed` | 今日题组最后一道未答的题判分后立即记录一次，不必进入完成页。登录用户合并云端记录后题组才全部答完时，在合并时记录 | `exam`、`level`、`locale`、`task_date`、`question_count`、`correct_count`、`accuracy`、`elapsed_seconds` |
+
+# 首次作答与回访
+
+两个事件由 `src/analytics/retention.ts` 上报，读取本机保存的作答日期，`learner_day` 是距离首次作答的日本时间天数。同一浏览器同一天各最多一次，不含用户标识。D1、D7 的算法见 `docs/BACKLOG.md` 的“指标口径”。
+
+| 事件 | 触发条件 | 属性 |
+| --- | --- | --- |
+| `learner_started` | 首次作答当天，任一写入本机学习记录的作答完成后，包括水平诊断、每日任务、常规练习、错题复习和御神签 | `learner_day`（固定为 0）、`exam` |
+| `learner_returned` | 首次作答次日及以后，打开页面、切换页面或切回标签页时 | `learner_day`、`exam` |

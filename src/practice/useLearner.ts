@@ -56,7 +56,7 @@ export function readProgress(): Progress {
   return cachedProgress;
 }
 
-function subscribe(onChange: () => void): () => void {
+export function subscribeLearner(onChange: () => void): () => void {
   const handleStorage = (event: StorageEvent) => {
     if (event.key === null || event.key === PROGRESS_KEY || event.key === FURIGANA_KEY) onChange();
   };
@@ -79,7 +79,7 @@ export function updateProgress(change: (progress: Progress, now: number) => Prog
 }
 
 export function useProgress(): [Progress, (answered: AnsweredQuestion) => void] {
-  const progress = useSyncExternalStore(subscribe, readProgress, () => emptyProgress);
+  const progress = useSyncExternalStore(subscribeLearner, readProgress, () => emptyProgress);
   const record = useCallback((answered: AnsweredQuestion) => {
     updateProgress((current, now) => recordAnswer(current, answered, now));
   }, []);
@@ -88,7 +88,7 @@ export function useProgress(): [Progress, (answered: AnsweredQuestion) => void] 
 
 export function useFurigana(): [boolean, (visible: boolean) => void] {
   const visible = useSyncExternalStore(
-    subscribe,
+    subscribeLearner,
     () => furiganaSetting.read() !== "hidden",
     () => true,
   );

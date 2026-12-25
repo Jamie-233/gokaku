@@ -85,7 +85,7 @@
 - **只记第一次来访。** 以前来过网站、Cookie 还在的人，再点新链接不会改写 `gk_ft`。
 - **注册后才进数据库。** `gk_ft` 在注册时写入 `user_attributions` 表。诊断不用注册，所以只看数据库会漏掉大部分人。
 - **`/admin/growth` 只按来源和媒介分组**，例如 `zhihu / organic_social`，看不出是哪一篇。
-- **点击和完成数看 PostHog。** 点击看 `$pageview`，完成看 `diagnostic_completed`，都按 `utm_content` 筛选。诊断事件的代码没有主动带上这些参数，靠的是 PostHog 自己在同一次打开的页面里附加。这一点只读过 PostHog 的代码，没有看过后台的真实数据。发完知乎 1 之后先查一次，如果 `diagnostic_completed` 上没有 `utm_content`，完成数就填“未知”，不要估。
+- **点击和完成数看 PostHog。** 点击看 `$pageview`，完成看 `diagnostic_completed`，都按 `utm_content` 筛选。诊断事件的代码没有主动带上这些参数，靠的是 PostHog 自己在同一次打开的页面里附加。2026-12-25 用本地生产构建截取上报内容核对过，从带参数的链接进入并做完诊断，`diagnostic_completed` 和 `learner_started` 都带 `utm_content`，次日的 `learner_returned` 不带。后台的真实数据还没有看过。发完知乎 1 之后先查一次，如果 `diagnostic_completed` 上没有 `utm_content`，完成数就填“未知”，不要估。
 - **小红书的数字会偏低。** 看到笔记后自己输入网址的人不带参数，记不到这一篇头上。
 
 想看哪一篇带来了注册，可以在 Supabase SQL Editor 里运行：
