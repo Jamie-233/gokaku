@@ -40,7 +40,36 @@ export type BuildDailyTaskInput = {
   weakSections: readonly Section[];
   solvedIds?: Readonly<Record<string, true>>;
   masteredIds?: readonly string[];
+  mockQuestionIds?: readonly string[];
 };
+
+export type MockReservableQuestion = {
+  id: string;
+  groupId?: string | null;
+  audioId?: string | null;
+};
+
+export function expandMockReservedIds(
+  pool: readonly MockReservableQuestion[],
+  mockQuestionIds: readonly string[],
+): string[] {
+  const direct = new Set(mockQuestionIds);
+  if (direct.size === 0) return [];
+  const mockGroups = new Set<string>();
+  const mockAudios = new Set<string>();
+  for (const item of pool) {
+    if (!direct.has(item.id)) continue;
+    if (item.groupId) mockGroups.add(item.groupId);
+    if (item.audioId) mockAudios.add(item.audioId);
+  }
+  const reserved = new Set<string>(direct);
+  for (const item of pool) {
+    if ((item.groupId && mockGroups.has(item.groupId)) || (item.audioId && mockAudios.has(item.audioId))) {
+      reserved.add(item.id);
+    }
+  }
+  return [...reserved];
+}
 
 export const SECTION_MINUTES: Readonly<Record<Section, number>> = {
   VOC: 0.6,
@@ -104,14 +133,25 @@ function averageMinutes(questions: readonly Pick<DailyTaskQuestion, "section">[]
   return sum / questions.length;
 }
 
+function candidatePriority(
+  id: string,
+  solvedIds: Readonly<Record<string, true>>,
+  reserved: ReadonlySet<string>,
+): number {
+  const solved = Boolean(solvedIds[id]);
+  if (!reserved.has(id)) return solved ? 1 : 0;
+  return solved ? 2 : 3;
+}
+
 function sortCandidates(
   items: readonly DailyTaskQuestion[],
   seed: string,
   solvedIds: Readonly<Record<string, true>>,
+  reserved: ReadonlySet<string>,
 ): DailyTaskQuestion[] {
   return [...items].sort((a, b) => {
-    const solvedDiff = Number(Boolean(solvedIds[a.id])) - Number(Boolean(solvedIds[b.id]));
-    if (solvedDiff !== 0) return solvedDiff;
+    const priorityDiff = candidatePriority(a.id, solvedIds, reserved) - candidatePriority(b.id, solvedIds, reserved);
+    if (priorityDiff !== 0) return priorityDiff;
     const hashDiff = hashKey(`${seed}:${a.id}`) - hashKey(`${seed}:${b.id}`);
     if (hashDiff !== 0) return hashDiff;
     return a.id.localeCompare(b.id);
@@ -125,6 +165,7 @@ export function buildDailyTaskSet(input: BuildDailyTaskInput): {
 } {
   const mastered = new Set(input.masteredIds ?? []);
   const solvedIds = input.solvedIds ?? {};
+  const reserved = new Set(input.mockQuestionIds ?? []);
   const available = input.pool.filter((question) => !mastered.has(question.id));
   if (available.length === 0) {
     return { questionIds: [], buckets: {}, estimatedMinutes: 0 };
@@ -133,6 +174,7 @@ export function buildDailyTaskSet(input: BuildDailyTaskInput): {
   const byId = new Map(available.map((question) => [question.id, question]));
   const weakSet = new Set<Section>(input.weakSections.length > 0 ? input.weakSections : ["VOC", "GRA"]);
   const seed = `${input.dateIso}:${input.level}`;
+  const isUnseenMock = (question: DailyTaskQuestion) => reserved.has(question.id) && !solvedIds[question.id];
 
   const duePool: DailyTaskQuestion[] = [];
   const dueIds = new Set<string>();
@@ -144,20 +186,26 @@ export function buildDailyTaskSet(input: BuildDailyTaskInput): {
     duePool.push(match);
   }
 
-  const weakPool = sortCandidates(
+  const weakAll = sortCandidates(
     available.filter((question) => weakSet.has(question.section)),
     `${seed}:weak`,
     solvedIds,
+    reserved,
   );
-  const supplementPool = sortCandidates(
+  const supplementAll = sortCandidates(
     available.filter((question) => !weakSet.has(question.section)),
     `${seed}:supp`,
     solvedIds,
+    reserved,
   );
+  const weakSafe = weakAll.filter((question) => !isUnseenMock(question));
+  const weakReserved = weakAll.filter(isUnseenMock);
+  const supplementSafe = supplementAll.filter((question) => !isUnseenMock(question));
+  const supplementReserved = supplementAll.filter(isUnseenMock);
 
-  const weakAvg = averageMinutes(weakPool, 0.9);
+  const weakAvg = averageMinutes(weakSafe.length > 0 ? weakSafe : weakAll, 0.9);
   const dueAvg = averageMinutes(duePool, weakAvg);
-  const suppAvg = averageMinutes(supplementPool, weakAvg);
+  const suppAvg = averageMinutes(supplementSafe.length > 0 ? supplementSafe : supplementAll, weakAvg);
   const weightedAvg = Math.max(0.5, weakAvg * DAILY_WEAK_RATIO + dueAvg * DAILY_DUE_RATIO + suppAvg * 0.2);
 
   const safeMinutes = Math.max(5, Math.min(120, Math.round(input.dailyMinutes)));
@@ -187,20 +235,29 @@ export function buildDailyTaskSet(input: BuildDailyTaskInput): {
   };
 
   take(duePool, dueQuota, "due");
-  take(weakPool, weakQuota, "weak");
-  take(supplementPool, supplementQuota, "supplement");
+  take(weakSafe, weakQuota, "weak");
+  take(supplementSafe, supplementQuota, "supplement");
 
   if (picked.length < targetCount) {
-    take(weakPool, targetCount - picked.length, "weak");
+    take(weakSafe, targetCount - picked.length, "weak");
   }
   if (picked.length < targetCount) {
     take(duePool, targetCount - picked.length, "due");
   }
   if (picked.length < targetCount) {
-    take(supplementPool, targetCount - picked.length, "supplement");
+    take(supplementSafe, targetCount - picked.length, "supplement");
   }
   if (picked.length < targetCount) {
-    const rest = sortCandidates(available, `${seed}:rest`, solvedIds);
+    take(weakReserved, weakQuota, "weak");
+  }
+  if (picked.length < targetCount) {
+    take(supplementReserved, targetCount - picked.length, "supplement");
+  }
+  if (picked.length < targetCount) {
+    take(weakReserved, targetCount - picked.length, "weak");
+  }
+  if (picked.length < targetCount) {
+    const rest = sortCandidates(available, `${seed}:rest`, solvedIds, reserved);
     for (const item of rest) {
       if (picked.length >= targetCount) break;
       if (pickedIds.has(item.id)) continue;

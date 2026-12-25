@@ -4,6 +4,7 @@ import type { ReviewItem } from "@/practice/progress";
 import {
   buildDailyTaskSet,
   createDailyTaskRecord,
+  expandMockReservedIds,
   inferWeakSections,
   mergeDailyTaskRecord,
   sanitizeDailyTaskRecord,
@@ -242,5 +243,97 @@ describe("daily task recommendation engine", () => {
       outcomes: { [shared]: true, [base.questionIds[1]]: false },
       completedAt: null,
     });
+  });
+
+  it("keeps unseen mock questions out of daily tasks while non-mock questions can fill the set", () => {
+    const pool = makePool();
+    const mockQuestionIds = [
+      ...Array.from({ length: 14 }, (_, i) => `N2-GRA-${String(i + 1).padStart(4, "0")}`),
+      ...Array.from({ length: 10 }, (_, i) => `N2-LIS-${String(i + 1).padStart(4, "0")}`),
+    ];
+    const mockSet = new Set(mockQuestionIds);
+
+    const built = buildDailyTaskSet({
+      level: "n2",
+      dateIso: "2026-12-25",
+      dailyMinutes: 15,
+      pool,
+      dueReviewIds: [],
+      weakSections: ["GRA"],
+      mockQuestionIds,
+    });
+
+    expect(built.questionIds.length).toBeGreaterThanOrEqual(5);
+    expect(built.questionIds).toContain("N2-GRA-0015");
+    expect(built.questionIds.some((id) => mockSet.has(id))).toBe(false);
+  });
+
+  it("still includes due reviews and already-solved mock questions without touching unseen mocks", () => {
+    const pool = [
+      makeQ("N2-GRA-0001", "GRA"),
+      makeQ("N2-GRA-0002", "GRA"),
+      makeQ("N2-GRA-0003", "GRA"),
+      makeQ("N2-GRA-0004", "GRA"),
+      makeQ("N2-GRA-0005", "GRA"),
+      makeQ("N2-VOC-0001", "VOC"),
+      makeQ("N2-VOC-0002", "VOC"),
+      makeQ("N2-VOC-0003", "VOC"),
+      makeQ("N2-VOC-0004", "VOC"),
+      makeQ("N2-VOC-0005", "VOC"),
+    ];
+    const built = buildDailyTaskSet({
+      level: "n2",
+      dateIso: "2026-12-25",
+      dailyMinutes: 5,
+      pool,
+      dueReviewIds: ["N2-GRA-0001"],
+      weakSections: ["GRA"],
+      solvedIds: { "N2-GRA-0002": true },
+      mockQuestionIds: ["N2-GRA-0001", "N2-GRA-0002", "N2-GRA-0003", "N2-GRA-0004"],
+    });
+
+    expect(built.questionIds).toContain("N2-GRA-0001");
+    expect(built.questionIds).toContain("N2-GRA-0002");
+    expect(built.questionIds).toContain("N2-GRA-0005");
+    expect(built.questionIds).not.toContain("N2-GRA-0003");
+    expect(built.questionIds).not.toContain("N2-GRA-0004");
+  });
+
+  it("falls back to unseen mock questions when non-mock questions are exhausted", () => {
+    const pool = [
+      makeQ("N1-VOC-0001", "VOC", "n1"),
+      makeQ("N1-VOC-0002", "VOC", "n1"),
+      makeQ("N1-GRA-0001", "GRA", "n1"),
+      makeQ("N1-GRA-0002", "GRA", "n1"),
+      makeQ("N1-REA-0001", "REA", "n1"),
+      makeQ("N1-LIS-0001", "LIS", "n1"),
+    ];
+    const built = buildDailyTaskSet({
+      level: "n1",
+      dateIso: "2026-12-25",
+      dailyMinutes: 10,
+      pool,
+      dueReviewIds: [],
+      weakSections: ["GRA"],
+      mockQuestionIds: ["N1-VOC-0001", "N1-VOC-0002", "N1-GRA-0001", "N1-GRA-0002", "N1-REA-0001"],
+    });
+
+    expect(built.questionIds).toContain("N1-LIS-0001");
+    expect(built.questionIds.length).toBeGreaterThanOrEqual(5);
+  });
+
+  it("reserves sibling questions that share a mock passage or audio track", () => {
+    const reserved = expandMockReservedIds(
+      [
+        { id: "N2-REA-0001", groupId: "N2-REA-G001", audioId: null },
+        { id: "N2-REA-0002", groupId: "N2-REA-G001", audioId: null },
+        { id: "N2-LIS-0001", groupId: null, audioId: "N2-LIS-G001" },
+        { id: "N2-LIS-0002", groupId: null, audioId: "N2-LIS-G001" },
+        { id: "N2-VOC-0001", groupId: null, audioId: null },
+      ],
+      ["N2-REA-0001", "N2-LIS-0001"],
+    );
+
+    expect(reserved.sort()).toEqual(["N2-LIS-0001", "N2-LIS-0002", "N2-REA-0001", "N2-REA-0002"]);
   });
 });
