@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { enabledProviders, parseProvider, resolveOAuthCallbackUrl, safeNextPath, unreportedProviders } from "./oauth";
+import { enabledProviders, failedLoginPath, parseProvider, resolveOAuthCallbackUrl, safeNextPath, unreportedProviders } from "./oauth";
 
 describe("enabledProviders", () => {
   it("keeps supported providers that Supabase reports as enabled, in display order", () => {
@@ -41,8 +41,37 @@ describe("safeNextPath", () => {
     expect(safeNextPath("/zh/account")).toBe("/zh/account");
   });
 
-  it.each(["https://evil.example/", "//evil.example", "/\\evil.example", "account", "", null])("falls back for %j", (raw) => {
+  it("keeps the query and fragment of a same-site path", () => {
+    expect(safeNextPath("/zh/pricing?exam=jlpt&from=%2Fzh#plans")).toBe("/zh/pricing?exam=jlpt&from=%2Fzh#plans");
+  });
+
+  it.each([
+    "https://evil.example/",
+    "//evil.example",
+    "/\\evil.example",
+    "/\t/evil.example",
+    "/\n/evil.example",
+    "/\r/evil.example",
+    "\t//evil.example",
+    "/.//evil.example",
+    "/zh/..//evil.example",
+    "/%2e//evil.example",
+    "account",
+    "",
+    null,
+    ["/zh/account"],
+  ])("falls back for %j", (raw) => {
     expect(safeNextPath(raw)).toBe("/account");
+    expect(safeNextPath(raw, "/zh/account")).toBe("/zh/account");
+  });
+});
+
+describe("failedLoginPath", () => {
+  it.each([
+    ["/zh/account", "/zh/account?login=failed"],
+    ["/zh/pricing?exam=jlpt#plans", "/zh/pricing?exam=jlpt&login=failed#plans"],
+  ])("marks %s", (path, expected) => {
+    expect(failedLoginPath(path)).toBe(expected);
   });
 });
 

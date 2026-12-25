@@ -28,9 +28,17 @@ export function unreportedProviders(settings: unknown): OAuthProvider[] {
   return OAUTH_PROVIDERS.filter((provider) => !(provider in external));
 }
 
-export function safeNextPath(raw: unknown): string {
-  if (typeof raw !== "string" || !raw.startsWith("/") || raw.startsWith("//") || raw.includes("\\")) return FALLBACK_PATH;
-  return raw;
+export function safeNextPath(raw: unknown, fallback: string = FALLBACK_PATH): string {
+  if (typeof raw !== "string" || !raw.startsWith("/") || /[\\\u0000-\u001f\u007f]/.test(raw)) return fallback;
+  const base = new URL(CANONICAL_PRODUCTION_ORIGIN);
+  const resolved = URL.canParse(raw, base) ? new URL(raw, base) : null;
+  return resolved?.origin === base.origin && !resolved.pathname.startsWith("//") ? raw : fallback;
+}
+
+export function failedLoginPath(path: string): string {
+  const url = new URL(path, CANONICAL_PRODUCTION_ORIGIN);
+  url.searchParams.set("login", "failed");
+  return `${url.pathname}${url.search}${url.hash}`;
 }
 
 type HeaderReader = { get(name: string): string | null };
