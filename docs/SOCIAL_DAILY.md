@@ -53,3 +53,19 @@ pnpm social:daily [--date YYYY-MM-DD] [--level n3] [--out .social]
 3. 小红书和 Instagram：按 1→4 顺序上传图片，粘贴对应文案。
 4. X：先发英文和日文的 Post 1，几个小时后各自回复答案图和回复文案。
 5. TikTok、Shorts、Reels：上传 `listening/` 里的视频，粘贴对应语言的文案。
+
+## 动画短片
+
+`pnpm social:munch` 用一套模板生成竖屏动画：ワスレ吃掉三个错误选项，剩下的就是正解，最后引导到该级别的免费诊断。换题、换语言都不用改动画。
+
+```bash
+pnpm social:munch [--date YYYY-MM-DD] [--language en] [--level n2] [--question ID] [--stills 0,5,11]
+```
+
+- 同一天四种语言用同一道题，标题、题型、说明、解析和结尾按语言切换，题干和选项保持日语。`--language` 可重复，默认全部语言。
+- 选题在 `src/social/munch/pick.ts`：公开免费、四个短选项、短题干、四种语言都有短解析。合格的题按级别数量均匀穿插，全部用完才重复。题库增减题目后顺序会变。
+- 文案在 `src/social/munch/copy.ts`，时长随题干和解析长度变化，上限 20 秒。
+- 文字放不下、字体没加载、尺寸或时长不对、没有声音时脚本报错，不留下可发布的清单。
+- 输出 `munch/{语言}-{ID}.mp4` 和 `munch/manifest.json`（标题、说明、标签、时长）。说明里的链接带 `utm_campaign=munch` 和题目 ID，不写答案。
+- 声音由脚本合成，不使用外部素材。
+- 本机没有 ffmpeg 时，在 GitHub 的 Actions 里手动运行 `Social video`，从 artifact 下载成片。

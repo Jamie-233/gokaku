@@ -1,4 +1,5 @@
 import type { Level } from "../domain/jlpt.ts";
+import type { LanguageCode } from "../i18n/languages.ts";
 
 export const SLIDES = ["cover", "question", "answer", "tip"] as const;
 
@@ -29,3 +30,11 @@ export function videoPath(questionId: string): string {
 export const CAPTIONS_FILE = "captions.md";
 
 export const AUDIO_SECONDS_CACHE_FILE = "audio-seconds.json";
+
+export const BRAND_MARK_FILE = "src/app/icon.svg";
+
+export function munchVideoPath(language: LanguageCode, questionId: string): string {
+  return `munch/${language}-${questionId}.mp4`;
+}
+
+export const MUNCH_MANIFEST_FILE = "munch/manifest.json";
