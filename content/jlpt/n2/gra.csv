@@ -17,7 +17,15 @@ N2-GRA-0002,grammar_form,,,{年齢|ねんれい}や{経験|けいけん}（　�
 4: 「を通じて」表示“贯穿整个时期”或“通过某种媒介”，不能用来表达招聘条件。","2: に限らず dùng để mở rộng phạm vi (""không chỉ... mà cả những cái khác""), nên câu sẽ thành ""không chỉ tuổi tác và kinh nghiệm"", không diễn đạt được điều kiện ""bất kể tuổi tác hay kinh nghiệm"".
 3: をもとに mang nghĩa ""dựa trên cơ sở/chất liệu"", không phù hợp với ngữ cảnh tuyển dụng rộng rãi.
 4: を通じて chỉ sự xuyên suốt thời gian hoặc thông qua trung gian, không dùng để nêu điều kiện ứng tuyển."
-N2-GRA-0003,grammar_form,,,あの{店|みせ}は{安|やす}い（　　）、{味|あじ}もとてもよい。,うえに,わりに,くせに,せいで,1,"うえに adds a second matching quality (not only is it inexpensive, it also tastes great).",「〜うえに」は同じ方向の評価や事実を付け加えるときに使います。,うえに表示递进叠加（那家店不仅便宜，味道也很好）。,うえに dùng để bổ sung thêm một đặc điểm cùng chiều (vừa rẻ vừa ngon).,,,true,true,"原创,核心",,,,
+N2-GRA-0003,grammar_form,,,あの店は料理がおいしい（　　）、店員もとても親切だ。,うえに,わりに,くせに,せいで,1,"AうえにB means ""not only A but also B"" and adds another point of the same kind. Good food and kind staff are both good points, and 店員も shows that something is being added. わりに is the strongest trap, but it means ""considering, for"", so B would have to be unexpected given A, as in 安いわりにおいしい.",「AうえにB」は「Aだけでなく、さらにBも」と、同じ方向の評価を付け加える表現です。料理がおいしいことも店員が親切なこともよい点で、「店員も」の「も」が手がかりです。迷いやすい「わりに」は「安いわりにおいしい」のように、Aから考えると意外なBが続くので、よい点を重ねるこの文には合いません。,AうえにB表示“不仅A，而且还B”，补充同一方向的评价。菜好吃和店员亲切都是优点，「店員も」的「も」是线索。わりに容易混淆，但它表示“就A来说，B出乎意料”，如安いわりにおいしい，不能用来叠加优点。,"AうえにB nghĩa là ""không những A mà còn B"", thêm một đánh giá cùng chiều. Đồ ăn ngon và nhân viên tử tế đều là ưu điểm, và も trong 店員も là manh mối. わりに dễ nhầm nhưng nghĩa là ""so với A thì B khác dự đoán"", như 安いわりにおいしい, nên không dùng để cộng thêm ưu điểm.",,,true,true,"原创,核心","2: わりに marks a result that does not match what A suggests (安いわりにおいしい). Kind staff is not surprising because the food is good.
+3: くせに means ""even though"" and blames someone (知っているくせに教えない). The sentence praises the shop.
+4: せいで gives the cause of a bad result (雨のせいで). Kind staff is a good thing and is not caused by the food.","2: 「わりに」は「安いわりにおいしい」のように、予想と合わないことを表します。料理がおいしいことから見て、店員が親切なのは意外ではありません。
+3: 「くせに」は「知っているくせに教えない」のように、非難する気持ちを表します。この文は店をほめています。
+4: 「せいで」は「雨のせいで」のように悪い結果の原因を表します。店員が親切なのはよいことで、料理が原因でもありません。","2: 「わりに」表示与预期不符（安いわりにおいしい），菜好吃而店员亲切并不意外。
+3: 「くせに」带有责备语气（知っているくせに教えない），而本句是在称赞这家店。
+4: 「せいで」表示坏结果的原因（雨のせいで），店员亲切是好事，也不是由菜引起的。","2: わりに nêu điều khác với dự đoán (安いわりにおいしい); đồ ăn ngon mà nhân viên tử tế thì không có gì bất ngờ.
+3: くせに mang ý trách móc (知っているくせに教えない), trong khi câu này khen quán.
+4: せいで nêu nguyên nhân của kết quả xấu (雨のせいで); nhân viên tử tế là điều tốt và không phải do đồ ăn."
 N2-GRA-0004,grammar_form,,,{締め切|しめき}りが{迫|せま}っているので、{急|いそ}いで{仕上|しあ}げる（　　）。,わけにはいかない,ほかない,はずがない,ことはない,2,Dictionary form + ほかない means there is no choice but to do something.,「〜ほかない」は「そうする以外に方法がない」という意味です。,动词辞书形 + ほかない 表示“只好、别无选择”。,Động từ thể từ điển + ほかない nghĩa là không còn cách nào khác ngoài việc phải làm gì.,,,true,true,"原创,核心","1: わけにはいかない means ""cannot do something due to circumstances or social rules,"" contradicting the urgent deadline.
 3: はずがない expresses strong certainty that something is impossible (""cannot possibly finish""), which does not fit deciding what to do before a deadline.
 4: ことはない means ""there is no need to,"" the exact opposite of needing to hurry as the deadline approaches.","1: 「わけにはいかない」は、事情や社会的な常識から「〜することはできない」という意味です。急いで仕上げる必要がある状況と逆になります。
@@ -936,7 +944,15 @@ N2-GRA-0105,sentence_composition,,,この仕事は、経験の　＿＿　＿＿
 4: 「とても」与句末否定「任せられない」呼应表示“根本无法托付”，必须放在紧挨谓语的第 4 空。","1: ある nối ngay sau 経験の để tạo cụm 経験のある nên nằm ở vị trí thứ 1.
 3: 人 là danh từ được 経験のある bổ nghĩa, đứng ở vị trí thứ 2 trước でないと.
 4: とても đi kèm phủ định 任せられない (""tuyệt đối không thể giao phó"") nên phải đứng ở vị trí thứ 4 sát trước động từ."
-N2-GRA-0106,sentence_composition,,,親に　＿＿　＿＿　★　＿＿　、留学することにした。,夢を,反対されても,自分の,{諦|あきら}めきれず,1,"Correct order: 反対されても 自分の 夢を 諦めきれず. 親に is the agent of the passive 反対されても, 自分の modifies 夢を, and 夢を is the object of 諦めきれず. The ★ is 夢を.",正しい語順は「反対されても 自分の 夢を 諦めきれず」です。「親に」は受身の動作主なので「反対されても」が続き、「自分の夢を諦めきれず」となります。★は「夢を」です。,正确语序：反対されても 自分の 夢を 諦めきれず。親に是被动句的施动者，后接反対されても；自分の修饰夢を，夢を是諦めきれず的宾语。★处是夢を。,"Thứ tự đúng: 反対されても 自分の 夢を 諦めきれず. 親に là tác nhân của câu bị động 反対されても, 自分の bổ nghĩa cho 夢を, và 夢を là tân ngữ của 諦めきれず. Vị trí ★ là 夢を.",,,true,true,"原创,核心",,,,
+N2-GRA-0106,sentence_composition,,,親に反対されても　＿＿　＿＿　★　＿＿　、留学することにした。,夢を,ころからの,子どもの,{諦|あきら}めきれず,1,"Correct order: 子どもの ころからの 夢を 諦めきれず. 子どもの must be followed by the noun ころ, ころからの modifies 夢, and 夢を is the object of 諦めきれず, which leads into the comma (""unable to give up""). The ★ is 夢を. ころからの is the one most often misplaced: it ends in の, so a noun has to come right after it.",正しい語順は「子どもの ころからの 夢を 諦めきれず」です。「子どもの」は名詞「ころ」に続き、「ころからの」が「夢」を説明し、「夢を」は「諦めきれず」の目的語になります。★は「夢を」です。迷いやすい「ころからの」は「の」で終わるので、すぐ後に名詞「夢」が必要です。,正确语序：子どもの ころからの 夢を 諦めきれず。子どもの后面接名词ころ，ころからの修饰夢，夢を是諦めきれず（无法彻底放弃）的宾语。★处是夢を。最容易放错的是ころからの：它以の结尾，后面必须紧跟名词夢。,"Thứ tự đúng: 子どもの ころからの 夢を 諦めきれず. 子どもの nối với danh từ ころ, ころからの bổ nghĩa cho 夢, và 夢を là tân ngữ của 諦めきれず (""không thể từ bỏ""). Vị trí ★ là 夢を. Dễ đặt sai nhất là ころからの: nó kết thúc bằng の nên ngay sau phải là danh từ 夢.",,,true,true,"原创,核心","2: ころからの follows 子どもの to mean ""since childhood"" and modifies 夢, so it goes in the second slot.
+3: 子どもの needs the noun ころ right after it, so it starts the phrase in the first slot.
+4: 諦めきれず takes 夢を as its object and connects to the comma, so it goes in the fourth slot after ★.","2: 「ころからの」は「子どもの」を受けて「夢」を説明するので、2番目に入ります。
+3: 「子どもの」はすぐ後に名詞「ころ」が必要なので、最初の1番目に入ります。
+4: 「諦めきれず」は「夢を」を目的語にして読点の前に来るので、4番目に入ります。","2: 「ころからの」接在「子どもの」后面修饰「夢」，位于第 2 空。
+3: 「子どもの」后面需要名词「ころ」，位于第 1 空。
+4: 「諦めきれず」以「夢を」为宾语，位于逗号前的第 4 空。","2: ころからの đi sau 子どもの và bổ nghĩa cho 夢 nên nằm ở ô thứ 2.
+3: 子どもの cần danh từ ころ ngay sau nên nằm ở ô thứ 1.
+4: 諦めきれず có tân ngữ là 夢を và đứng trước dấu phẩy nên nằm ở ô thứ 4."
 N2-GRA-0107,sentence_composition,,,山田さんは　＿＿　＿＿　★　＿＿　、料理も上手だ。,だけで,歌が,うまい,なく,1,"Correct order: 歌が うまい だけで なく. The pattern 〜だけでなく…も means ""not only … but also"", leading to 料理も上手だ. The ★ is だけで.",正しい語順は「歌が うまい だけで なく」です。「〜だけでなく…も」の文型で「料理も上手だ」につながります。★は「だけで」です。,正确语序：歌が うまい だけで なく。句型……だけでなく……も表示“不仅……而且……”，接料理も上手だ。★处是だけで。,"Thứ tự đúng: 歌が うまい だけで なく. Mẫu 〜だけでなく…も nghĩa là ""không chỉ ... mà còn"", nối với 料理も上手だ. Vị trí ★ là だけで.",,,true,true,"原创,核心","2: 歌が is the subject of うまい after the topic 山田さんは, placing it in the first slot rather than ★.
 3: うまい predicates 歌が (""good at singing"") in the second slot before だけでなく.
 4: なく completes だけでなく right before the comma, so it belongs in the fourth slot after ★.","2: 「歌が」は「山田さんは」に続いて「うまい」の対象を示すため1番目に入り、★（3番目）には来ません。
@@ -1261,3 +1277,151 @@ N2-GRA-0142,text_grammar,N2-GRA-G003,5,（ 5 ）に入るのに最もよいも�
 4: 「味わったはずだ」是对过去已发生事情的推测（“应该已经体会过了”），不符合面向未来的心愿。","1: 味わわされたい là dạng sai khiến bị động ghép với たい (""muốn bị ép nếm trải""), vừa gượng gạo vừa sai đối tượng nhận niềm vui.
 3: 味わってしまった diễn tả việc đã xảy ra trong quá khứ, mâu thuẫn với cụm hướng tới tương lai 今度は誰かに.
 4: 味わったはずだ là suy đoán về một việc đã qua (""chắc hẳn đã cảm nhận rồi""), không khớp với mong ước trao lại niềm vui cho người khác ở lần tới."
+N2-GRA-0143,grammar_form,,,当スポーツクラブでは、お客様の体力や目的（　　）、一人一人に合った運動の計画をご提案しています。運動が久しぶりの方も、どうぞ安心してお申し込みください。,に際して,に反して,に応じて,にかけて,3,"Noun + に応じて means ""in accordance with, depending on"": what is offered changes to match the condition. 一人一人に合った (""suited to each person"") is the clue. に際して looks equally formal, but it means ""on the occasion of"" and follows an event such as 開会 or 入会, not 体力 or 目的.",「名詞＋に応じて」は、前のことの違いに合わせて後のことを変えるという意味です。「一人一人に合った」が手がかりです。同じように改まった表現の「に際して」は「〜するときに」という意味で、「入会」「開会」など特別な出来事に付き、「体力や目的」には付きません。,名词＋に応じて表示“根据、按照……（而变化）”。线索是「一人一人に合った」（适合每个人的）。に際して同样是郑重的表达，但意思是“在……之际”，前面接入会、開会等事件，不能接体力、目的。,"Danh từ + に応じて nghĩa là ""tùy theo, ứng với"": nội dung thay đổi theo điều kiện đứng trước. Manh mối là 一人一人に合った (""phù hợp với từng người""). に際して cũng trang trọng nhưng nghĩa là ""nhân dịp, khi"", đi sau một sự kiện như 入会, 開会, không đi với 体力 hay 目的.",,,true,true,,"1: に際して means ""on the occasion of"" and follows an event (入会に際して). Physical strength and goals are not events.
+2: に反して means ""contrary to"" (予想に反して). A plan that goes against the customer's goals contradicts 一人一人に合った.
+4: にかけて marks a span of time or place (夜から朝にかけて). There is no span here.","1: 「に際して」は「入会に際して」のように特別な出来事に付きます。「体力」「目的」は出来事ではありません。
+2: 「に反して」は「予想に反して」のように逆の結果を表します。目的に逆らう計画では「一人一人に合った」と矛盾します。
+4: 「にかけて」は「夜から朝にかけて」のように時間や場所の範囲を表します。ここには範囲がありません。","1: 「に際して」接在事件后面（入会に際して），体力和目的不是事件。
+2: 「に反して」表示“与……相反”（予想に反して），与「一人一人に合った」矛盾。
+4: 「にかけて」表示时间或地点的范围（夜から朝にかけて），这里没有范围。","1: に際して đi sau một sự kiện (入会に際して); thể lực và mục đích không phải sự kiện.
+2: に反して là ""trái với"" (予想に反して), mâu thuẫn với 一人一人に合った.
+4: にかけて chỉ khoảng thời gian hay không gian (夜から朝にかけて); ở đây không có khoảng nào."
+N2-GRA-0144,grammar_form,,,この橋は六十年前に造られたもので、あちこちが{傷|いた}んでいる。このまま修理せずに使い続ければ、大きな事故につながり（　　）。,かねる,かねない,きれない,{得|え}ない,2,"Verb ます-stem + かねない means ""might well (lead to something bad)"". The damaged bridge and the condition 使い続ければ lead to a feared result. The trap is かねる: although it has no ない, it is the one that means ""cannot do"", as in お答えしかねます.",「動詞ます形＋かねない」は、悪い結果になるおそれがあるという意味です。傷んだ橋を「使い続ければ」という条件のあとに、心配な結果が続いています。最も間違えやすい「かねる」は、形は肯定でも「〜することができない」という意味で、「お答えしかねます」のように使います。,动词ます形＋かねない表示“很可能会（导致不好的结果）”。桥已损坏，又有「使い続ければ」这个条件，后面是令人担心的结果。最容易混淆的是かねる：它形式上是肯定，意思却是“难以、不能”，如お答えしかねます。,"Gốc ます + かねない nghĩa là ""có nguy cơ, rất có thể (dẫn đến điều xấu)"". Cây cầu đã hư hỏng và điều kiện 使い続ければ dẫn tới một kết quả đáng lo. Bẫy lớn nhất là かねる: hình thức khẳng định nhưng nghĩa là ""không thể"", như お答えしかねます.",,,true,true,,"1: かねる means ""cannot, be unable to"" (賛成しかねる), so it would say that no accident can result.
+3: きれない means ""cannot finish or do completely"" (食べきれない). An accident is not something to complete.
+4: 得ない says something is impossible (あり得ない), which contradicts the warning about a damaged bridge.","1: 「かねる」は「賛成しかねる」のように「〜できない」という意味で、事故にならないことになってしまいます。
+3: 「きれない」は「食べきれない」のように、最後まで〜できないという意味です。事故につながることには合いません。
+4: 「得ない」は「あり得ない」のように可能性がないという意味で、傷んだ橋への心配と矛盾します。","1: 「かねる」意为“难以、不能”（賛成しかねる），句子会变成不会引发事故。
+3: 「きれない」表示“不能全部完成”（食べきれない），与引发事故不搭配。
+4: 「得ない」表示不可能（あり得ない），与对破损桥梁的担心矛盾。","1: かねる nghĩa là ""không thể"" (賛成しかねる), câu sẽ thành không thể gây tai nạn.
+3: きれない là ""không làm hết được"" (食べきれない), không hợp với việc dẫn đến tai nạn.
+4: 得ない là ""không thể xảy ra"" (あり得ない), trái với lời cảnh báo về cây cầu hư hỏng."
+N2-GRA-0145,grammar_form,,,駅の近くだと聞いて部屋を見に行ったが、近い（　　）、歩いて三十分以上もかかった。,どころか,ばかりか,だけあって,からといって,1,"AどころかB rejects A completely and says the truth is the opposite. The speaker heard the room was near, but the walk took over thirty minutes. ばかりか is the strongest trap, but it means ""not only A but also B"" and adds a fact in the same direction, so A would have to be true.",「AどころかB」は、Aを強く否定して、実際は正反対のBだと言う表現です。近いと聞いていたのに三十分以上かかったという流れに合います。迷いやすい「ばかりか」は「Aだけでなく、そのうえB」と同じ方向のことを付け加えるので、部屋が本当に近くなければ使えません。,AどころかB表示“别说A了，实际上恰恰相反是B”。听说离车站近，实际却走了三十多分钟。ばかりか最容易混淆，但它表示“不仅A，而且还B”，是同方向的递进，前提是A属实，与本句不符。,"AどころかB phủ định hẳn A và nói thực tế ngược lại là B. Người nói nghe là gần nhưng phải đi bộ hơn ba mươi phút. ばかりか dễ nhầm nhất, nhưng nó nghĩa là ""không những A mà còn B"", thêm một điều cùng chiều nên A phải đúng.",,,true,true,,"2: ばかりか means ""not only near, but also …"" and needs another point in the same direction. A long walk contradicts ""near"".
+3: だけあって means ""as one would expect from"" and praises a result that fits the reason. A thirty-minute walk is not what one expects of a near place.
+4: からといって means ""just because"" and is followed by a denial such as とは限らない, not by what actually happened.","2: 「ばかりか」は「近いだけでなく、そのうえ」と同じ方向のことを加えます。三十分以上かかるのは「近い」と逆です。
+3: 「だけあって」は「さすが〜だから」と納得する表現です。近い場所なら三十分以上かかるはずがありません。
+4: 「からといって」は「〜とは限らない」「〜てはいけない」などの否定が後に続きます。実際に起きたことは続きません。","2: 「ばかりか」是“不仅近，而且……”，后面要接同方向的内容，走三十多分钟与“近”相反。
+3: 「だけあって」表示“不愧是、正因为”，结果要与原因相符，而近的地方不该走三十多分钟。
+4: 「からといって」后面接「〜とは限らない」等否定判断，不接实际发生的事。","2: ばかりか là ""không những gần mà còn"", cần điều cùng chiều; đi hơn ba mươi phút lại trái với ""gần"".
+3: だけあって là ""quả không hổ, đúng như mong đợi""; nơi gần thì không thể mất hơn ba mươi phút.
+4: からといって phải đi với vế phủ định như 〜とは限らない, không đi với việc thực tế đã xảy ra."
+N2-GRA-0146,grammar_form,,,"（会社の電話で）
+客「高橋部長はいらっしゃいますか。」
+社員「申し訳ございません。高橋はただ今、席を外しております。戻りましたら、こちらからお電話を（　　）申し伝えます。」",なさるよう,くださるよう,いただくよう,差し上げるよう,4,"The employee is speaking to a customer about a colleague, so the colleague's action must be humble: お電話を差し上げる (""to give you a call""). こちらから shows that the call goes from the company to the customer. なさる is the strongest trap because Takahashi is a manager, but you do not use respectful forms for your own side in front of a customer.",客に向かって自分の会社の人の行動を言うので、謙譲語の「お電話を差し上げる」を使います。「こちらから」が、会社から客へ電話することを示しています。高橋さんは部長なので「なさる」を選びたくなりますが、社外の人に対しては、身内である上司に尊敬語を使いません。,对客户说起本公司的人时，要用自谦语，所以是お電話を差し上げる（给您打电话）。「こちらから」表明电话由公司打给客户。因为高橋是部长，容易误选なさる，但在外人面前不能对自己公司的人使用尊敬语。,"Khi nói với khách về người trong công ty mình thì phải dùng khiêm nhường ngữ: お電話を差し上げる (""gọi điện cho quý khách""). こちらから cho biết công ty sẽ gọi cho khách. Vì 高橋 là trưởng phòng nên dễ chọn なさる, nhưng không dùng tôn kính ngữ cho người phía mình trước mặt khách.",,,true,true,,"1: なさる is a respectful form. Using it for a person in your own company when talking to a customer is wrong.
+2: くださる describes someone kindly doing something for the speaker. Here the company calls the customer.
+3: お電話をいただく means ""to receive a call"", which reverses the direction shown by こちらから.","1: 「なさる」は尊敬語です。社外の人に対して自分の会社の人の行動に使うのは誤りです。
+2: 「くださる」は相手がこちらに何かをしてくれるときに使います。ここでは会社から客に電話をします。
+3: 「お電話をいただく」は電話をもらうことで、「こちらから」と方向が逆です。","1: 「なさる」是尊敬语，对外人说自己公司的人时不能使用。
+2: 「くださる」表示对方为我方做事，而这里是公司给客户打电话。
+3: 「お電話をいただく」是“接到来电”，与「こちらから」方向相反。","1: なさる là tôn kính ngữ, không dùng cho người của công ty mình khi nói với khách.
+2: くださる dùng khi người khác làm gì cho phía mình; ở đây công ty gọi cho khách.
+3: お電話をいただく là ""nhận được điện thoại"", ngược chiều với こちらから."
+N2-GRA-0147,grammar_form,,,どの{靴|くつ}にするか決められず、半日かけて何軒もの店を回った（　　）、結局、最初の店で見た{靴|くつ}を買うことにした。,とたん,あげく,きり,最中に,2,"Verb た-form + あげく means ""after doing so much of something, in the end"", usually with a disappointing or wasteful result. 半日かけて and 結局 show the long effort and its outcome. とたん also follows the た-form, but it describes something that happens the very moment an action occurs, not after half a day.",「動詞た形＋あげく」は、いろいろと長く〜したあとで、最後に残念な結果や無駄に思える結果になったことを表します。「半日かけて」「結局」が手がかりです。「とたん」も同じた形に付きますが、「〜したちょうどその瞬間に」という意味なので、半日続いた行動には合いません。,动词た形＋あげく表示“费了很多工夫之后，最终……”，结果多令人遗憾或显得白费力气。线索是「半日かけて」和「結局」。とたん也接た形，但表示“就在……的一瞬间”，与花了半天的行为不符。,"Thể た + あげく nghĩa là ""sau khi làm mãi, rốt cuộc"", kết quả thường đáng tiếc hoặc như uổng công. Manh mối là 半日かけて và 結局. とたん cũng đi với thể た nhưng nghĩa là ""ngay khoảnh khắc vừa"", không hợp với hành động kéo dài nửa ngày.",,,true,true,,"1: とたん means ""the moment something happened"" (立ったとたん). Going round shops for half a day is not a single moment.
+3: きり means ""that was the last time"" and is followed by nothing happening since (会ったきりだ). Here the person does buy shoes.
+4: 最中に follows ている or noun + の (回っている最中に) and means ""in the middle of"", so it cannot follow 回った.","1: 「とたん」は「立ったとたん」のように瞬間の出来事に使い、半日かけて店を回ることには合いません。
+3: 「きり」は「会ったきり連絡がない」のように、その後の動きがないことを表します。ここでは靴を買っています。
+4: 「最中に」は「回っている最中に」「名詞＋の最中に」の形で使い、た形「回った」には付きません。","1: 「とたん」用于瞬间发生的事（立ったとたん），逛了半天不是一瞬间。
+3: 「きり」表示“自那以后就再没……”（会ったきり連絡がない），而这里后来买了鞋。
+4: 「最中に」接「ている」或“名词＋の”（回っている最中に），不能接た形「回った」。","1: とたん dùng cho một khoảnh khắc (立ったとたん); đi các cửa hàng suốt nửa ngày không phải một khoảnh khắc.
+3: きり nghĩa là ""từ đó không còn gì nữa"" (会ったきり連絡がない); ở đây người nói lại mua giày.
+4: 最中に đi sau ている hoặc danh từ + の (回っている最中に), không đi sau thể た 回った."
+N2-GRA-0148,grammar_form,,,"妻「また新しい自転車のカタログを見ているの？」
+夫「見ているだけだよ。こんなに高いの、僕のこづかいじゃ買え（　　）よ。」",っこない,かねない,ずにはいられない,てたまらない,1,"Verb ます-stem + っこない is a casual way to say ""there is no way that …"". The husband says the bicycle is too expensive for his pocket money, so buying it is out of the question. かねない also follows the ます-stem, but it means that something bad may happen, so it does not deny the possibility.",「動詞ます形＋っこない」は「絶対に〜ない」と強く否定するくだけた言い方です。「こんなに高いの」「僕のこづかいじゃ」から、買うのは無理だと言っています。「かねない」もます形に付きますが、「悪い結果になるかもしれない」という意味で、可能性を否定する表現ではありません。,动词ます形＋っこない是口语，表示“绝不可能……”。丈夫说自行车太贵，靠自己的零花钱根本买不起。かねない也接ます形，但表示“有可能发生不好的事”，并不是否定可能性。,"Gốc ます + っこない là cách nói thân mật, nghĩa là ""không đời nào..."". Người chồng nói xe quá đắt, tiền tiêu vặt của mình không thể nào mua nổi. かねない cũng đi với gốc ます nhưng nghĩa là ""có nguy cơ xảy ra điều xấu"", không phủ định khả năng.",,,true,true,,"2: かねない means ""might well"" with a bad result (事故になりかねない). It would not explain why he is only looking.
+3: ずにはいられない means ""cannot help doing"" and needs a voluntary action. It does not go with the potential 買える.
+4: てたまらない means ""unbearably"" and follows feelings (欲しくてたまらない), not the ability to buy.","2: 「かねない」は「事故になりかねない」のように悪いことが起こる可能性を表し、「見ているだけだ」という説明に合いません。
+3: 「ずにはいられない」は「買わずにはいられない」のように、我慢できずに〜してしまうことを表し、可能の「買える」には付きません。
+4: 「てたまらない」は「欲しくてたまらない」のように気持ちの強さを表し、「買える」には付きません。","2: 「かねない」表示可能发生坏事（事故になりかねない），与“只是看看”的解释不符。
+3: 「ずにはいられない」表示“忍不住要做”（買わずにはいられない），不接可能形「買える」。
+4: 「てたまらない」表示感情强烈（欲しくてたまらない），不接「買える」。","2: かねない chỉ khả năng xảy ra điều xấu (事故になりかねない), không hợp với lời giải thích ""chỉ xem thôi"".
+3: ずにはいられない là ""không thể không làm"" (買わずにはいられない), không đi với thể khả năng 買える.
+4: てたまらない diễn tả cảm xúc mạnh (欲しくてたまらない), không đi với 買える."
+N2-GRA-0149,grammar_form,,,社員旅行の参加者は年々減っている。そこで、先月行ったアンケートの結果（　　）、行き先や日程を一から見直すことになった。,をこめて,を問わず,を踏まえて,をはじめ,3,"Noun + を踏まえて means ""taking … into account as a basis"" and is followed by a decision or plan. The survey results are the basis for reviewing the trip. をはじめ also follows a noun, but it gives the first example of a group (""starting with …""), and no group of similar things follows here.",「名詞＋を踏まえて」は、前のことを判断の土台としたうえで次のことを決めるという意味です。アンケートの結果を土台にして旅行の内容を見直すという流れです。「をはじめ」は「Aを代表として、ほかにもBやC」と例を挙げる表現で、ここには同じ種類のものが並んでいません。,名词＋を踏まえて表示“在……的基础上、根据……”，后面接决定或计划。这里是以问卷结果为依据，重新考虑旅行安排。をはじめ表示“以……为首”，用来举出同类事物的代表，而本句后面没有列举同类事物。,"Danh từ + を踏まえて nghĩa là ""dựa trên, có tính đến"", sau đó là quyết định hoặc kế hoạch. Kết quả khảo sát là cơ sở để xem lại chuyến đi. をはじめ dùng để nêu ví dụ tiêu biểu của một nhóm (""đứng đầu là...""), nhưng ở đây không có nhóm sự vật cùng loại nào theo sau.",,,true,true,,"1: をこめて means ""putting a feeling into"" (心をこめて). Survey results are not a feeling.
+2: を問わず means ""regardless of"" (経験を問わず). Ignoring the results contradicts そこで, which says they led to the review.
+4: をはじめ introduces a leading example (京都をはじめ、多くの町). The results are not one item in a list.","1: 「をこめて」は「心をこめて」のように気持ちを入れることで、アンケートの結果には使いません。
+2: 「を問わず」は「経験を問わず」のように関係なくという意味で、結果を受けて見直すという流れと矛盾します。
+4: 「をはじめ」は「京都をはじめ、多くの町」のように代表の例を挙げます。結果は並べた例の一つではありません。","1: 「をこめて」表示倾注感情（心をこめて），不能接问卷结果。
+2: 「を問わず」表示“不论”（経験を問わず），与“根据结果重新考虑”的逻辑矛盾。
+4: 「をはじめ」举出代表（京都をはじめ、多くの町），问卷结果不是列举的一项。","1: をこめて là ""gửi gắm tình cảm"" (心をこめて), không dùng với kết quả khảo sát.
+2: を問わず là ""bất kể"" (経験を問わず), mâu thuẫn với việc xem lại dựa trên kết quả.
+4: をはじめ nêu ví dụ tiêu biểu (京都をはじめ、多くの町); kết quả khảo sát không phải một mục trong danh sách."
+N2-GRA-0150,grammar_form,,,弟は、夕食を全部自分で作った（　　）、得意げに料理の説明をしているが、実際には皿を並べただけだ。,あまり,からには,だけあって,かのように,4,"かのように means ""as if"", describing something that is not actually true. 実際には皿を並べただけだ (""in fact he only set out the plates"") shows that he did not cook. だけあって is the strongest trap because 得意げに sounds like deserved pride, but it would mean that he really did cook everything.",「〜かのように」は、本当はそうではないのに、まるでそうであるような様子を表します。「実際には皿を並べただけだ」から、弟は料理を作っていないことがわかります。「だけあって」は「得意げに」とつながりそうですが、「本当に全部作ったので、さすがに」という意味になり、文の後半と矛盾します。,かのように表示“简直像……一样”，用于与事实不符的情形。从「実際には皿を並べただけだ」（其实只是摆了盘子）可知弟弟并没有做饭。だけあって看似能与得意げに相连，但它的前提是他真的做了全部饭菜，与后半句矛盾。,"かのように nghĩa là ""cứ như thể"", dùng cho điều không đúng sự thật. 実際には皿を並べただけだ (""thực ra chỉ bày đĩa"") cho thấy em trai không hề nấu. だけあって có vẻ hợp với 得意げに, nhưng nó hàm ý em ấy thật sự đã nấu hết, trái với vế sau.",,,true,true,,"1: あまり means ""so much that"" and follows a degree or feeling (心配するあまり). Cooking dinner is not a degree.
+2: からには means ""now that"" and is followed by a duty or resolve (約束したからには守る), not a description of how he looks.
+3: だけあって means ""as expected, because he really did"". The last part says he only set out plates.","1: 「あまり」は「心配するあまり」のように程度や気持ちが強すぎることを表し、「夕食を作った」には合いません。
+2: 「からには」は「約束したからには守る」のように、義務や決意が後に続きます。様子の説明は続きません。
+3: 「だけあって」は本当に作ったことが前提です。皿を並べただけなので合いません。","1: 「あまり」表示程度或感情过度（心配するあまり），与“做了晚饭”不符。
+2: 「からには」后面接义务或决心（約束したからには守る），不接对样子的描写。
+3: 「だけあって」以真的做了为前提，而他只是摆了盘子。","1: あまり chỉ mức độ hay cảm xúc quá mạnh (心配するあまり), không hợp với việc ""đã nấu bữa tối"".
+2: からには đi với nghĩa vụ hoặc quyết tâm (約束したからには守る), không đi với lời tả dáng vẻ.
+3: だけあって dựa trên việc đã thật sự làm, trong khi em ấy chỉ bày đĩa."
+N2-GRA-0151,grammar_form,,,夜中に高い{腕|うで}時計を買ってしまい、翌朝ひどく後悔した。それ以来、眠い時には決して通販のサイトを見る（　　）と心に決めている。,まい,べきだ,はずだ,ものだ,1,"Verb dictionary form + まい expresses a strong negative will, ""I will never …"". 決して needs a negative, and 心に決めている shows a resolution. べきだ is the strongest trap because it also sounds like a rule for oneself, but it is positive, so it would mean that one should look at the site.",「動詞辞書形＋まい」は「絶対に〜しないようにしよう」という強い否定の意志を表します。「決して」は後に否定が必要で、「心に決めている」が意志を示しています。「べきだ」も自分への決まりのように聞こえますが、肯定の表現なので「見たほうがいい」という逆の意味になり、「決して」とも合いません。,动词辞书形＋まい表示强烈的否定意志“绝不……”。「決して」要求后面是否定，「心に決めている」表示下定决心。べきだ听起来也像给自己定的规矩，但它是肯定形式，意思会变成“应该看”，与決して不符。,"Thể từ điển + まい diễn tả ý chí phủ định mạnh ""nhất định không..."". 決して cần vế phủ định và 心に決めている cho thấy sự quyết tâm. べきだ nghe cũng như quy tắc cho bản thân, nhưng là thể khẳng định nên thành ""nên xem"", không đi được với 決して.",,,true,true,,"2: べきだ means ""should do"", the opposite of the resolution. The negative would be 見るべきではない.
+3: はずだ is a guess based on reasons (""should be the case""). You do not guess about your own resolution.
+4: ものだ states what is generally natural (子どもはよく眠るものだ). It is positive and does not fit 決して.","2: 「べきだ」は「見たほうがいい」という意味で、決意と逆です。否定なら「見るべきではない」となります。
+3: 「はずだ」は根拠のある推量を表します。自分の決意を述べる「心に決めている」とは合いません。
+4: 「ものだ」は「子どもはよく眠るものだ」のように一般的なことを述べます。肯定の形なので「決して」とも合いません。","2: 「べきだ」是“应该看”，与决心相反；否定应为「見るべきではない」。
+3: 「はずだ」表示有根据的推测，与表达自己决心的「心に決めている」不符。
+4: 「ものだ」叙述一般常理（子どもはよく眠るものだ），而且是肯定形式，与「決して」不符。","2: べきだ là ""nên xem"", ngược với quyết tâm; dạng phủ định phải là 見るべきではない.
+3: はずだ là suy đoán có căn cứ, không hợp với quyết tâm của chính mình 心に決めている.
+4: ものだ nêu điều hiển nhiên nói chung (子どもはよく眠るものだ), lại là khẳng định nên không hợp với 決して."
+N2-GRA-0152,grammar_form,,,楽しみにしていた旅行だったが、出発の前日に父が入院してしまった。残念だけれど、今回はあきらめ（　　）。,がちだ,ずに済んだ,ざるを得ない,ようがない,3,"Verb ない-stem + ざるを得ない means ""have no choice but to"". The father's hospital stay leaves the speaker no option, and 残念だけれど shows that it is against their wishes. ずに済んだ looks similar in form, but it means ""got by without doing"", so it would mean that the trip was saved.",「動詞ない形＋ざるを得ない」は、したくないけれど事情があって〜するしかないという意味です。父の入院という事情と「残念だけれど」が手がかりです。「ずに済んだ」も同じ形に付きますが、「〜しなくてもよかった」という意味なので、旅行に行けたことになり、「残念だ」と合いません。,动词ない形＋ざるを得ない表示“不得不……”。父亲住院使说话人别无选择，「残念だけれど」说明并非本意。ずに済んだ接续相同，但表示“不用……就解决了”，意思会变成没有放弃旅行，与「残念」矛盾。,"Gốc ない + ざるを得ない nghĩa là ""đành phải, buộc phải"". Việc cha nhập viện khiến người nói không còn lựa chọn, và 残念だけれど cho thấy đó là điều không mong muốn. ずに済んだ có cách nối giống nhưng nghĩa là ""không phải làm nữa"", tức là chuyến đi vẫn diễn ra, trái với 残念.",,,true,true,,"1: がちだ means ""tends to"" (休みがちだ). It describes a repeated tendency, not a decision about 今回.
+2: ずに済んだ means ""did not have to give up"", which would be good news and contradicts 残念だけれど.
+4: ようがない means ""there is no way to do it"" (直しようがない). Giving up is possible; the point is that it is unavoidable.","1: 「がちだ」は「休みがちだ」のように、そうなることが多いという意味で、「今回は」という一度の判断には合いません。
+2: 「ずに済んだ」は「あきらめなくてもよかった」といううれしい結果になり、「残念だけれど」と矛盾します。
+4: 「ようがない」は「直しようがない」のように方法がないという意味です。あきらめる方法がないのではなく、あきらめるしかない場面です。","1: 「がちだ」表示经常有某种倾向（休みがちだ），与「今回は」这一次的决定不符。
+2: 「ずに済んだ」是“不必放弃”，属于好消息，与「残念だけれど」矛盾。
+4: 「ようがない」表示“没有办法做”（直しようがない）。这里不是没法放弃，而是只能放弃。","1: がちだ là ""hay, thường"" (休みがちだ), không hợp với quyết định cho riêng lần này 今回は.
+2: ずに済んだ là ""không phải từ bỏ"", một tin vui, mâu thuẫn với 残念だけれど.
+4: ようがない là ""không có cách nào làm"" (直しようがない). Ở đây không phải không có cách từ bỏ mà là buộc phải từ bỏ."
+N2-GRA-0153,grammar_form,,,兄の引っ越しを手伝うため、金曜日は二時間早く（　　）と店長にお願いした。,帰ってもらいたい,帰らせてもらいたい,帰られたい,帰らせたい,2,"〜(さ)せてもらいたい asks permission for the speaker's own action: ""I would like you to let me go home"". The speaker is the one helping the brother, so the speaker is the one who leaves. 帰ってもらいたい is the strongest trap, but there the listener does the action, so it would ask the manager to go home.",「〜（さ）せてもらいたい」は、自分がすることについて相手に許可を求める表現です。兄を手伝うのは話し手なので、早く帰るのも話し手です。「帰ってもらいたい」は形が似ていますが、帰るのは相手になるので、店長に帰るように頼む文になってしまいます。,〜（さ）せてもらいたい用来请求对方允许自己做某事。要帮哥哥搬家的是说话人，所以早回去的也是说话人。帰ってもらいたい形式相近，但回去的人是对方，会变成请店长回家。,"〜(さ)せてもらいたい dùng để xin phép cho chính mình làm việc gì. Người giúp anh trai là người nói, nên người về sớm cũng là người nói. 帰ってもらいたい trông giống, nhưng người về lại là người nghe, tức là nhờ cửa hàng trưởng đi về.",,,true,true,,"1: 帰ってもらいたい means ""I want you to go home"". The manager would be the one leaving.
+3: 帰られたい is a passive or respectful form with たい. It does not make a request about one's own action.
+4: 帰らせたい means ""I want to let or make someone else go home"". The speaker would be sending another person home.","1: 「帰ってもらいたい」は相手に帰ってほしいという意味で、店長が帰ることになります。
+3: 「帰られたい」は受身や尊敬の形に「たい」が付いたもので、自分の行動の許可を求める言い方になりません。
+4: 「帰らせたい」は、ほかの人を帰るようにしたいという意味です。帰るのが話し手ではなくなります。","1: 「帰ってもらいたい」是“希望你回去”，变成店长回家。
+3: 「帰られたい」是被动或尊敬形加「たい」，不能用来请求允许自己做事。
+4: 「帰らせたい」是“想让别人回去”，回去的就不是说话人了。","1: 帰ってもらいたい là ""muốn anh/chị về"", thành ra cửa hàng trưởng về.
+3: 帰られたい là thể bị động hoặc tôn kính cộng たい, không dùng để xin phép cho hành động của mình.
+4: 帰らせたい là ""muốn cho/bắt người khác về"", người về không còn là người nói."
+N2-GRA-0154,grammar_form,,,駅前に大型店ができてから、小さな店が次々と閉まっている。昔ながらの商店街のにぎわいは、少しずつ失われ（　　）。,ずにいる,たてだ,かねる,つつある,4,"Verb ます-stem + つつある describes a change that is now in progress, ""is gradually …ing"". 次々と and 少しずつ show that the liveliness is disappearing step by step. ずにいる means that something remains undone, so it would say the liveliness has not been lost, the opposite of what the first sentence shows.",「動詞ます形＋つつある」は、変化が今進んでいる途中であることを表します。「次々と」「少しずつ」が手がかりです。「ずにいる」は「〜しないままでいる」という状態の表現なので、にぎわいが失われていないことになり、店が閉まっているという前の文と反対になります。,动词ます形＋つつある表示变化正在进行，“正在逐渐……”。线索是「次々と」和「少しずつ」。ずにいる表示“一直没有……”，意思会变成热闹没有消失，与前一句店铺接连关门相反。,"Gốc ます + つつある diễn tả một thay đổi đang diễn ra dần dần. Manh mối là 次々と và 少しずつ. ずにいる nghĩa là ""vẫn chưa/không..."", tức là sự nhộn nhịp chưa mất đi, trái với câu trước nói các cửa hàng lần lượt đóng cửa.",,,true,true,,"1: ずにいる means ""stays without being lost"". That contradicts shops closing one after another.
+2: たて means ""freshly done"" (焼きたて) and is used with a few verbs of making or completing.
+3: かねる means ""be unable to"" (決めかねる) and is about what a person can do, not a gradual change.","1: 「ずにいる」は失われないままという意味になり、店が次々と閉まっていることと矛盾します。
+2: 「たて」は「焼きたて」「できたて」のように、作られたばかりの状態に使い、「失われる」には付きません。
+3: 「かねる」は「決めかねる」のように人が〜できないという意味で、少しずつ進む変化は表しません。","1: 「ずにいる」表示一直没有失去，与店铺接连关门矛盾。
+2: 「たて」表示刚做好（焼きたて、できたて），不能接「失われる」。
+3: 「かねる」表示人“难以做到”（決めかねる），不表示逐渐的变化。","1: ずにいる là ""vẫn không bị mất"", mâu thuẫn với việc cửa hàng lần lượt đóng cửa.
+2: たて là ""vừa mới làm xong"" (焼きたて, できたて), không gắn với 失われる.
+3: かねる là ""khó có thể làm"" (決めかねる), nói về con người, không diễn tả thay đổi dần dần."
+N2-GRA-0155,grammar_form,,,弟は運動も勉強も苦手だが、魚の種類を見分けること（　　）、クラスの誰にも負けない。,にしては,にかけては,によっては,にとっては,2,"Noun + にかけては means ""when it comes to"" and is followed by praise for outstanding skill. 誰にも負けない (""second to none"") is the clue. にしては is the strongest trap, but it means ""considering that …"" and marks a result that does not match expectations, as in 初めてにしては上手だ.",「名詞＋にかけては」は、その分野ではだれよりもすぐれていると言うときに使います。「誰にも負けない」が手がかりです。「にしては」は「初めてにしては上手だ」のように、予想と違うという意味で、得意な分野を示す表現ではありません。,名词＋にかけては表示“在……方面”，后面接对出众能力的评价。线索是「誰にも負けない」。にしては容易混淆，但它表示“作为……来说（出乎意料）”，如初めてにしては上手だ，不能用来指出擅长的领域。,"Danh từ + にかけては nghĩa là ""về khoản..."", sau đó là lời khen về khả năng vượt trội. Manh mối là 誰にも負けない (""không thua ai""). にしては dễ nhầm nhưng nghĩa là ""so với... thì (khác dự đoán)"", như 初めてにしては上手だ, không dùng để nêu lĩnh vực mình giỏi.",,,true,true,,"1: にしては judges against an expectation (初めてにしては上手だ). 見分けること is a skill, not a standard to compare with.
+3: によっては means ""depending on some cases"" (人によっては). It does not name a field one excels in.
+4: にとっては gives a person's or group's point of view (私にとっては). An ability has no point of view.","1: 「にしては」は「初めてにしては上手だ」のように予想と比べる表現です。「見分けること」は比べる基準になりません。
+3: 「によっては」は「人によっては」のように、場合によって違うことを表し、得意な分野は示しません。
+4: 「にとっては」は「私にとっては」のように、だれの立場から見るかを示します。「見分けること」は立場ではありません。","1: 「にしては」与预期作比较（初めてにしては上手だ），「見分けること」不是比较的基准。
+3: 「によっては」表示因情况而异（人によっては），不指擅长的领域。
+4: 「にとっては」表示从谁的立场看（私にとっては），「見分けること」不是立场。","1: にしては so với mức dự đoán (初めてにしては上手だ); 見分けること không phải chuẩn để so sánh.
+3: によっては là ""tùy trường hợp"" (人によっては), không nêu lĩnh vực giỏi.
+4: にとっては nêu quan điểm của ai đó (私にとっては); 見分けること không phải một chủ thể."
+N2-GRA-0156,grammar_form,,,"A「山本さん、最近どうしているか知ってる？」
+B「さあ。去年の春に一度会った（　　）、連絡も取っていないんだ。」",とたん,末に,きり,ついでに,3,"Verb た-form + きり means ""since then, never again"": an action was the last one and nothing has followed. 連絡も取っていない is the clue. 末に also follows the た-form, but it gives the result reached after a long process, as in 悩んだ末に決めた, and there is no process or result here.",「動詞た形＋きり」は、〜したのを最後に、その後は続くことが起きていないという意味です。「連絡も取っていない」が手がかりです。「末に」もた形に付きますが、「悩んだ末に決めた」のように長い過程のあとの結果を表すので、一度会っただけのことには使えません。,动词た形＋きり表示“自从……之后就再也没有……”。线索是「連絡も取っていない」。末に也接た形，但表示经过长时间过程后的结果，如悩んだ末に決めた，不能用于只见过一次的情况。,"Thể た + きり nghĩa là ""từ lần đó đến nay không còn lần nào nữa"". Manh mối là 連絡も取っていない (""cũng không liên lạc""). 末に cũng đi với thể た nhưng nêu kết quả sau một quá trình dài, như 悩んだ末に決めた, nên không dùng cho việc chỉ gặp một lần.",,,true,true,,"1: とたん means ""the moment we met"" and is followed by a sudden event, not by a long period with no contact.
+2: 末に needs a long process and its outcome (話し合った末に決めた). Meeting once is not a process.
+4: ついでに means ""while doing one thing, also do another"" (買い物に行ったついでに). Not keeping in touch is not an extra action.","1: 「とたん」は会った瞬間に何かが起きたことを表し、その後ずっと連絡がないことには合いません。
+2: 「末に」は「話し合った末に決めた」のように長い過程と結果が必要です。一度会ったことは過程ではありません。
+4: 「ついでに」は「買い物に行ったついでに」のように、その機会に別のこともすることです。連絡しないことはついでの行動ではありません。","1: 「とたん」表示见面那一瞬间发生了什么，与此后一直没联系不符。
+2: 「末に」需要较长的过程和结果（話し合った末に決めた），见一次面不是过程。
+4: 「ついでに」表示顺便做另一件事（買い物に行ったついでに），“没联系”不是顺便做的事。","1: とたん là ""đúng lúc vừa gặp thì có việc xảy ra"", không hợp với việc lâu nay không liên lạc.
+2: 末に cần quá trình dài và kết quả (話し合った末に決めた); gặp một lần không phải quá trình.
+4: ついでに là ""nhân tiện làm thêm việc khác"" (買い物に行ったついでに); không liên lạc không phải việc làm thêm."
+N2-GRA-0157,grammar_form,,,「三日で仕上げます」と自分から言い出した（　　）、今さら間に合わないとは言えない。,以上,反面,あまり,とたん,1,"Clause + 以上 means ""now that, since"" and is followed by a duty or a strong judgement such as 〜とは言えない. Having made the promise personally, the speaker must keep it. あまり can also introduce a cause, but it means ""because of too much …"" and needs a feeling or degree, as in 急ぐあまり.",「〜以上」は「〜のだから当然」という意味で、義務や強い判断が後に続きます。自分から約束したのだから、間に合わないとは言えないという流れです。「あまり」も原因を表すことがありますが、「急ぐあまり」のように程度が強すぎるという意味なので、「言い出した」には合いません。,〜以上表示“既然……就（理应）……”，后面接义务或强烈的判断。既然是自己主动说出口的，现在就不能说来不及。あまり也能表示原因，但意思是“由于过于……”，如急ぐあまり，不适合接「言い出した」。,"〜以上 nghĩa là ""một khi đã làm thì đương nhiên phải"", theo sau là nghĩa vụ hoặc phán đoán mạnh. Vì chính mình đã hứa nên giờ không thể nói là không kịp. あまり cũng có thể nêu nguyên nhân, nhưng nghĩa là ""vì quá..."", như 急ぐあまり, nên không hợp với 言い出した.",,,true,true,,"2: 反面 contrasts two sides of one thing (便利な反面、危険もある). The sentence gives a reason, not a contrast.
+3: あまり means ""so much that"" and needs a degree or feeling (急ぐあまり). Saying something once has no degree.
+4: とたん means ""the moment"" and is followed by an event that happened then, not by a present judgement.","2: 「反面」は「便利な反面、危険もある」のように一つのものの二つの面を比べます。ここは理由を述べる文です。
+3: 「あまり」は「急ぐあまり」のように程度や気持ちの強さが必要です。一度「言い出した」ことには程度がありません。
+4: 「とたん」は「〜した瞬間に」という意味で、その時起きた出来事が続きます。今の判断は続きません。","2: 「反面」对比同一事物的两面（便利な反面、危険もある），而本句说的是理由。
+3: 「あまり」需要程度或感情（急ぐあまり），“说出口”没有程度可言。
+4: 「とたん」表示“就在……的瞬间”，后接当时发生的事，不接现在的判断。","2: 反面 đối chiếu hai mặt của một sự vật (便利な反面、危険もある); câu này nêu lý do.
+3: あまり cần mức độ hay cảm xúc (急ぐあまり); việc ""đã nói ra"" không có mức độ.
+4: とたん là ""ngay lúc vừa"", theo sau là việc xảy ra lúc đó, không phải phán đoán ở hiện tại."
+N2-GRA-0158,grammar_form,,,在宅勤務は通勤の負担が減る（　　）、仕事と生活の区切りがつけにくいという問題もある。,うちに,からには,たびに,一方で,4,"Plain form + 一方で sets two sides of the same matter against each other. Less commuting is an advantage, and 〜という問題もある gives the drawback. からには is the strongest trap because it also joins two clauses, but it means ""now that …"" and must be followed by a duty or resolve, not by another feature.",「普通形＋一方で」は、一つのことについて対立する二つの面を並べる表現です。通勤が楽になるというよい点と、「〜という問題もある」という困る点が並んでいます。「からには」は「〜のだから当然」という意味で、後に義務や決意が必要なので、別の面を述べるこの文には合いません。,普通形＋一方で用于并列同一事物对立的两个方面。前面是通勤负担减轻这一优点，后面的「〜という問題もある」是缺点。からには表示“既然……就……”，后面必须接义务或决心，不能接另一方面的说明。,"Thể thường + 一方で đặt hai mặt trái ngược của cùng một sự việc cạnh nhau. Bớt đi lại là ưu điểm, còn 〜という問題もある nêu nhược điểm. からには nghĩa là ""một khi đã... thì"" và phải có nghĩa vụ hoặc quyết tâm theo sau, không hợp với việc nêu thêm một mặt khác.",,,true,true,,"1: うちに means ""while, before it changes"" (明るいうちに帰る). There is no time limit in this sentence.
+2: からには leads to a duty or resolve (やるからには勝ちたい). 問題もある is a plain description.
+3: たびに means ""every time"" (会うたびに). The difficulty is a constant feature, not something repeated each time commuting decreases.","1: 「うちに」は「明るいうちに帰る」のように、その状態が続いている間にという意味です。この文に時間の条件はありません。
+2: 「からには」は「やるからには勝ちたい」のように義務や決意が続きます。「問題もある」は説明です。
+3: 「たびに」は「会うたびに」のように毎回という意味です。通勤が減ることは何度も繰り返す出来事ではありません。","1: 「うちに」表示“趁……期间”（明るいうちに帰る），本句没有时间条件。
+2: 「からには」后接义务或决心（やるからには勝ちたい），「問題もある」只是说明。
+3: 「たびに」表示“每次”（会うたびに），通勤负担减轻不是反复发生的事件。","1: うちに là ""trong lúc còn"" (明るいうちに帰る); câu này không có điều kiện thời gian.
+2: からには đi với nghĩa vụ hay quyết tâm (やるからには勝ちたい); 問題もある chỉ là mô tả.
+3: たびに là ""mỗi lần"" (会うたびに); việc bớt đi lại không phải sự kiện lặp đi lặp lại."
