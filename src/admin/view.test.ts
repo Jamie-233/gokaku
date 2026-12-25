@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeScopes, formatJst, parsePage, signInProviders } from "./view";
+import { activeEntitlements, formatJst, parsePage, signInProviders, type EntitlementRow } from "./view";
 
 describe("formatJst", () => {
   it("shows a UTC timestamp in Japan time", () => {
@@ -30,20 +30,34 @@ describe("parsePage", () => {
   });
 });
 
-describe("activeScopes", () => {
+describe("activeEntitlements", () => {
   const now = new Date("2026-12-04T00:00:00Z");
 
-  it("keeps lifetime and unexpired entitlements", () => {
-    expect(
-      activeScopes(
-        [
-          { scope: "all", expires_at: "2027-01-01T00:00:00Z" },
-          { scope: "level:n3", expires_at: null },
-          { scope: "mock:n2-01", expires_at: "2026-12-01T00:00:00Z" },
-        ],
-        now,
-      ),
-    ).toEqual(["all", "level:n3"]);
+  function row(overrides: Partial<EntitlementRow>): EntitlementRow {
+    return { id: "row", scope: "exam:jlpt", expires_at: null, stripe_subscription_id: null, stripe_checkout_session_id: null, ...overrides };
+  }
+
+  it("keeps permanent and unexpired entitlements", () => {
+    const rows = [
+      row({ id: "a", scope: "all", expires_at: "2027-01-01T00:00:00Z" }),
+      row({ id: "b", scope: "level:n3" }),
+      row({ id: "c", scope: "mock:n2-01", expires_at: "2026-12-01T00:00:00Z" }),
+      row({ id: "d", scope: "level:n1", expires_at: "2026-12-04T00:00:00Z" }),
+    ];
+    expect(activeEntitlements(rows, now).map(({ id, scope, expiresAt }) => ({ id, scope, expiresAt }))).toEqual([
+      { id: "a", scope: "all", expiresAt: "2027-01-01T00:00:00Z" },
+      { id: "b", scope: "level:n3", expiresAt: null },
+    ]);
+  });
+
+  it("tells subscriptions, one-time purchases and manual grants apart", () => {
+    const rows = [
+      row({ stripe_subscription_id: "sub_1", stripe_checkout_session_id: "cs_1" }),
+      row({ stripe_subscription_id: "sub_2" }),
+      row({ stripe_checkout_session_id: "cs_2" }),
+      row({}),
+    ];
+    expect(activeEntitlements(rows, now).map(({ source }) => source)).toEqual(["subscription", "subscription", "purchase", "manual"]);
   });
 });
 

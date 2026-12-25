@@ -4,6 +4,7 @@ import { ADMIN_PAGE_SIZE, loadUsers } from "@/admin/data";
 import { ADMIN_LOCALE, requireAdmin } from "@/admin/guard";
 import { formatJst, parsePage } from "@/admin/view";
 import { AdminPage, Pager, TimezoneNote, Unavailable } from "@/components/admin/AdminParts";
+import { UserAccessList } from "@/components/admin/UserAccessList";
 import { UserGrantForm } from "@/components/admin/UserGrantForm";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -30,6 +31,15 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
               label: row.email ?? row.id.slice(0, 8),
             }))}
           />
+          <UserAccessList
+            accounts={result.rows
+              .filter((row) => row.entitlements.length > 0)
+              .map((row) => ({
+                id: row.id,
+                label: row.email ?? row.id,
+                entitlements: row.entitlements.map(({ id, scope, source, expiresAt }) => ({ id, scope, source, endsAt: formatJst(expiresAt) })),
+              }))}
+          />
           <div className="card overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="text-[var(--text-muted)]">
@@ -45,7 +55,7 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
                     <td className="max-w-xs truncate px-3 py-2.5">{row.email ?? t("none")}</td>
                     <td className="px-3 py-2.5 whitespace-nowrap">{row.providers.join(", ") || t("none")}</td>
                     <td className="px-3 py-2.5 whitespace-nowrap">{row.role === "admin" ? t("admin") : t("user")}</td>
-                    <td className="px-3 py-2.5 font-mono text-xs">{row.scopes.join(", ") || t("none")}</td>
+                    <td className="px-3 py-2.5 font-mono text-xs">{row.entitlements.map(({ scope }) => scope).join(", ") || t("none")}</td>
                     <td className="px-3 py-2.5 whitespace-nowrap tabular-nums">{formatJst(row.createdAt)}</td>
                     <td className="px-3 py-2.5 whitespace-nowrap tabular-nums">{formatJst(row.lastSignInAt) ?? t("none")}</td>
                   </tr>

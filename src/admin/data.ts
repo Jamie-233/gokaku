@@ -10,7 +10,7 @@ import { createServiceClient } from "@/server/admin";
 import { buildGrowthFunnel, buildOmikujiMetrics, buildRetention, buildSegmentFunnel, cohortStart, withLandingLocale, type AttributionRow, type SegmentRow, type GrowthFunnel, type GrowthInput, type OmikujiMetrics, type RetentionRow } from "./growth";
 import { aiUsageCap, aiUsageSince, summarizeAiUsage, type AiUsageCap, type AiUsageDay, type AiUsageRow } from "./aiUsage";
 import type { SocialQuestion } from "./social";
-import { activeScopes, signInProviders, type EntitlementRow } from "./view";
+import { activeEntitlements, signInProviders, type ActiveEntitlement, type EntitlementRow } from "./view";
 
 export const ADMIN_PAGE_SIZE = 50;
 
@@ -274,7 +274,7 @@ export type UserRow = {
   email: string | null;
   providers: string[];
   role: string;
-  scopes: string[];
+  entitlements: ActiveEntitlement[];
   createdAt: string;
   lastSignInAt: string | null;
 };
@@ -288,7 +288,11 @@ export async function loadUsers(page: number): Promise<{ rows: UserRow[]; total:
   const [profiles, entitlements, total] = await Promise.all([
     ids.length ? service.from("profiles").select("user_id, role").in("user_id", ids) : Promise.resolve({ data: [], error: null }),
     ids.length
-      ? service.from("entitlements").select("user_id, scope, expires_at").in("user_id", ids)
+      ? service
+          .from("entitlements")
+          .select("id, user_id, scope, expires_at, stripe_subscription_id, stripe_checkout_session_id")
+          .in("user_id", ids)
+          .order("created_at", { ascending: false })
       : Promise.resolve({ data: [], error: null }),
     count(service.from("profiles").select("user_id", { count: "exact", head: true })),
   ]);
@@ -305,7 +309,7 @@ export async function loadUsers(page: number): Promise<{ rows: UserRow[]; total:
     email: user.email ?? null,
     providers: signInProviders(user.app_metadata),
     role: roles.get(user.id) ?? "user",
-    scopes: activeScopes(grants.get(user.id) ?? [], now),
+    entitlements: activeEntitlements(grants.get(user.id) ?? [], now),
     createdAt: user.created_at,
     lastSignInAt: user.last_sign_in_at ?? null,
   }));

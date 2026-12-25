@@ -658,7 +658,38 @@
       "grantDays": "{days} ngày",
       "grantButton": "Cấp quyền",
       "granted": "Đã cấp quyền.",
-      "grantFailed": "Không thể cấp quyền."
+      "grantFailed": "Không thể cấp quyền.",
+      "endAccess": {
+        "title": "Quyền đang có hiệu lực",
+        "intro": "Sau khi hoàn tiền trong Stripe, hãy kết thúc quyền của người mua tại đây. Thao tác này không hoàn tiền. Danh sách chỉ gồm người dùng ở trang này, hãy chuyển trang nếu không thấy người mua.",
+        "empty": "Không có người dùng nào ở trang này có quyền còn hiệu lực.",
+        "account": "Tài khoản",
+        "scope": "Phạm vi",
+        "endsAt": "Hết hạn (giờ Nhật Bản)",
+        "permanent": "Trọn đời",
+        "source": {
+          "purchase": "Mua một lần",
+          "subscription": "Gói đăng ký",
+          "manual": "Cấp thủ công"
+        },
+        "open": "Kết thúc quyền",
+        "confirmTitle": "Kết thúc quyền này?",
+        "confirmNote": "Quyền mất hiệu lực ngay. Dữ liệu vẫn được lưu.",
+        "subscriptionNote": "Đây là gói đăng ký. Hãy hủy ngay trong Stripe trước rồi mới xác nhận. Khi gói chưa hủy, lần gia hạn tiếp theo sẽ mở lại quyền nên hệ thống sẽ từ chối.",
+        "confirm": "Xác nhận kết thúc",
+        "working": "Đang kết thúc…",
+        "cancel": "Hủy",
+        "done": "Đã kết thúc quyền {scope} của {account}.",
+        "failure": {
+          "forbidden": "Tài khoản này không phải quản trị viên. Không có thay đổi nào.",
+          "unavailable": "Chưa cấu hình cơ sở dữ liệu. Không có thay đổi nào.",
+          "notFound": "Không tìm thấy quyền này. Hãy tải lại trang.",
+          "alreadyEnded": "Quyền này đã kết thúc. Hãy tải lại trang.",
+          "subscriptionLive": "Gói đăng ký chưa được hủy. Không có thay đổi nào. Trong Stripe, hãy chọn hủy ngay, không chọn hủy khi hết kỳ.",
+          "subscriptionUnknown": "Không xác nhận được trạng thái gói đăng ký với Stripe. Không có thay đổi nào. Hãy thử lại sau hoặc kiểm tra khóa Stripe có đọc được gói đăng ký không.",
+          "failed": "Không thể kết thúc quyền. Hãy tải lại trang rồi thử lại."
+        }
+      }
     },
     "pager": {
       "previous": "Trang trước",

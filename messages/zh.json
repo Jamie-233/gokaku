@@ -658,7 +658,38 @@
       "grantDays": "{days} 天",
       "grantButton": "发放权限",
       "granted": "已发放权限。",
-      "grantFailed": "发放失败，请重试。"
+      "grantFailed": "发放失败，请重试。",
+      "endAccess": {
+        "title": "有效权限",
+        "intro": "在 Stripe 退款后，在这里结束该用户的权限。这里不会退款。只列出本页用户，买家不在本页时请翻页。",
+        "empty": "本页用户没有有效权限。",
+        "account": "账号",
+        "scope": "权限范围",
+        "endsAt": "到期（日本时间）",
+        "permanent": "永久",
+        "source": {
+          "purchase": "一次性购买",
+          "subscription": "订阅",
+          "manual": "手动发放"
+        },
+        "open": "结束权限",
+        "confirmTitle": "确认结束这项权限？",
+        "confirmNote": "结束后立即失效，记录会保留。",
+        "subscriptionNote": "这是订阅。请先在 Stripe 立即取消订阅，再确认结束。订阅未取消时，下次续费会重新开通权限，所以系统会拒绝结束。",
+        "confirm": "确认结束",
+        "working": "正在结束…",
+        "cancel": "取消",
+        "done": "已结束 {account} 的 {scope} 权限。",
+        "failure": {
+          "forbidden": "当前账号没有管理员权限，没有改动。",
+          "unavailable": "数据库未配置，没有改动。",
+          "notFound": "找不到这项权限，请刷新页面。",
+          "alreadyEnded": "这项权限已经结束，请刷新页面。",
+          "subscriptionLive": "订阅还没有取消，没有改动。请先在 Stripe 选择立即取消，不要选到期取消。",
+          "subscriptionUnknown": "无法向 Stripe 确认订阅状态，没有改动。请稍后重试，或检查 Stripe 密钥能否读取订阅。",
+          "failed": "结束失败，请刷新页面后重试。"
+        }
+      }
     },
     "pager": {
       "previous": "上一页",

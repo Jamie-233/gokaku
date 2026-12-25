@@ -658,7 +658,38 @@
       "grantDays": "{days} days",
       "grantButton": "Grant pass",
       "granted": "Pass granted.",
-      "grantFailed": "Could not grant pass."
+      "grantFailed": "Could not grant pass.",
+      "endAccess": {
+        "title": "Active access",
+        "intro": "After refunding a buyer in Stripe, end their access here. This does not issue a refund. Only users on this page are listed, so change pages if the buyer is not here.",
+        "empty": "No user on this page has active access.",
+        "account": "Account",
+        "scope": "Scope",
+        "endsAt": "Ends (Japan time)",
+        "permanent": "Lifetime",
+        "source": {
+          "purchase": "One-time purchase",
+          "subscription": "Subscription",
+          "manual": "Granted manually"
+        },
+        "open": "End access",
+        "confirmTitle": "End this access?",
+        "confirmNote": "Access stops immediately. The record is kept.",
+        "subscriptionNote": "This is a subscription. Cancel it immediately in Stripe first, then confirm. While it is live, the next renewal would restore access, so ending is refused.",
+        "confirm": "End access now",
+        "working": "Ending…",
+        "cancel": "Cancel",
+        "done": "Ended {scope} access for {account}.",
+        "failure": {
+          "forbidden": "This account is not an admin. Nothing was changed.",
+          "unavailable": "The database is not configured. Nothing was changed.",
+          "notFound": "This access was not found. Refresh the page.",
+          "alreadyEnded": "This access has already ended. Refresh the page.",
+          "subscriptionLive": "The subscription is still live. Nothing was changed. In Stripe, cancel it immediately, not at the end of the period.",
+          "subscriptionUnknown": "Stripe could not confirm the subscription status. Nothing was changed. Try again later, or check that the Stripe key can read subscriptions.",
+          "failed": "Could not end access. Refresh the page and try again."
+        }
+      }
     },
     "pager": {
       "previous": "Previous",
