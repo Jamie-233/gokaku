@@ -34,11 +34,7 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
           <UserAccessList
             accounts={result.rows
               .filter((row) => row.entitlements.length > 0)
-              .map((row) => ({
-                id: row.id,
-                label: row.email ?? row.id,
-                entitlements: row.entitlements.map(({ id, scope, source, expiresAt }) => ({ id, scope, source, endsAt: formatJst(expiresAt) })),
-              }))}
+              .map(({ id, email, entitlements }) => ({ id, label: email ?? id, entitlements }))}
           />
           <div className="card overflow-x-auto">
             <table className="w-full text-sm">

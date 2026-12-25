@@ -667,27 +667,40 @@
         "scope": "Scope",
         "endsAt": "Ends (Japan time)",
         "permanent": "Lifetime",
+        "cancel": "Cancel",
         "source": {
           "purchase": "One-time purchase",
           "subscription": "Subscription",
           "manual": "Granted manually"
         },
-        "open": "End access",
-        "confirmTitle": "End this access?",
-        "confirmNote": "Access stops immediately. The record is kept.",
-        "subscriptionNote": "This is a subscription. Cancel it immediately in Stripe first, then confirm. While it is live, the next renewal would restore access, so ending is refused.",
-        "confirm": "End access now",
-        "working": "Ending…",
-        "cancel": "Cancel",
-        "done": "Ended {scope} access for {account}.",
+        "end": {
+          "open": "End access",
+          "title": "End this access?",
+          "date": "Current end (Japan time)",
+          "note": "Access stops immediately. The record is kept.",
+          "subscriptionNote": "This is a subscription. Cancel it immediately in Stripe first, then confirm. While it is live, the next renewal would restore access, so ending is refused.",
+          "confirm": "End access now",
+          "working": "Ending…",
+          "done": "Ended {scope} access for {account}. Previous end date (Japan time): {date}."
+        },
+        "restore": {
+          "open": "Restore access",
+          "title": "Restore this access?",
+          "date": "Restore to (Japan time)",
+          "note": "Access works again immediately, with the end date it had before.",
+          "confirm": "Restore access now",
+          "working": "Restoring…",
+          "done": "Restored {scope} access for {account}. Ends (Japan time): {date}."
+        },
         "failure": {
+          "changed": "The end date has been updated, so nothing was done. Current end date (Japan time): {date}. Refresh the page and check it before trying again.",
           "forbidden": "This account is not an admin. Nothing was changed.",
           "unavailable": "The database is not configured. Nothing was changed.",
           "notFound": "This access was not found. Refresh the page.",
-          "alreadyEnded": "This access has already ended. Refresh the page.",
+          "alreadyEnded": "This access has already expired. Nothing was changed. Refresh the page.",
           "subscriptionLive": "The subscription is still live. Nothing was changed. In Stripe, cancel it immediately, not at the end of the period.",
           "subscriptionUnknown": "Stripe could not confirm the subscription status. Nothing was changed. Try again later, or check that the Stripe key can read subscriptions.",
-          "failed": "Could not end access. Refresh the page and try again."
+          "failed": "The change was not completed. Refresh the page and check the current state before trying again."
         }
       }
     },
