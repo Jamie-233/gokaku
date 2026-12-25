@@ -1166,7 +1166,7 @@
       "sections": {
         "collect": {
           "title": "What we collect",
-          "body": "Account information: when you sign in with email, we store your email address. When you sign in with Google, Facebook or X, we receive the email, name and avatar that service provides. We never receive your password.\n\nLearning data: your answers, mistakes and review progress.\n\nUsage statistics: we record page views and key actions, such as finishing a practice set or starting checkout, to see which parts of the site help learners. These statistics do not use cookies and are not used for advertising. When you are signed in, they are linked to your account ID, never to your email address.\n\nPayment information: payments are handled by a third-party payment provider. We do not store your card number."
+          "body": "Account information: when you sign in with email, we store your email address. When you sign in with Google, Facebook or X, we receive the email, name and avatar that service provides. We never receive your password.\n\nSign-in protection: when you request or enter an email sign-in code, we count the attempts for 30 minutes to stop abuse. The count is stored under a code made from your email address and network address, not the addresses themselves.\n\nLearning data: your answers, mistakes and review progress.\n\nUsage statistics: we record page views and key actions, such as finishing a practice set or starting checkout, to see which parts of the site help learners. These statistics do not use cookies and are not used for advertising. When you are signed in, they are linked to your account ID, never to your email address.\n\nPayment information: payments are handled by a third-party payment provider. We do not store your card number."
         },
         "use": {
           "title": "How we use it",
@@ -1182,7 +1182,7 @@
         },
         "cookies": {
           "title": "Cookies",
-          "body": "We use cookies the site needs to work, to keep you signed in and remember your language, and one cookie that remembers how you first arrived (for example, which link you followed) and your country or region so we can see which channels bring learners. It contains no identifier. We do not use advertising cookies."
+          "body": "We use cookies the site needs to work, to keep you signed in and remember your language, and one cookie that remembers how you first arrived (for example, which link you followed) and your country or region so we can see which channels bring learners. When you finish the N2 level check, another cookie remembers the date, the campaign you came from and the language for 90 days, so we can count how many people finish it. If you sign in or start checkout, those three details are saved with your account. Neither cookie contains an identifier. We do not use advertising cookies."
         },
         "rights": {
           "title": "Your rights",

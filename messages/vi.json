@@ -1166,7 +1166,7 @@
       "sections": {
         "collect": {
           "title": "Thông tin chúng tôi thu thập",
-          "body": "Thông tin tài khoản: khi bạn đăng nhập bằng email, chúng tôi lưu địa chỉ email của bạn. Khi bạn đăng nhập bằng Google, Facebook hoặc X, chúng tôi nhận email, tên và ảnh đại diện mà dịch vụ đó cung cấp. Chúng tôi không bao giờ nhận mật khẩu của bạn.\n\nDữ liệu học tập: câu trả lời, câu sai và tiến độ ôn tập của bạn.\n\nThống kê truy cập: chúng tôi ghi nhận lượt xem trang và các thao tác chính, như hoàn thành một lượt luyện tập hay bắt đầu thanh toán, để biết phần nào của trang giúp ích cho người học. Thống kê này không dùng cookie và không dùng cho quảng cáo. Khi bạn đăng nhập, dữ liệu được gắn với ID tài khoản, không bao giờ với địa chỉ email.\n\nThông tin thanh toán: việc thanh toán do đơn vị thanh toán bên thứ ba xử lý. Chúng tôi không lưu số thẻ của bạn."
+          "body": "Thông tin tài khoản: khi bạn đăng nhập bằng email, chúng tôi lưu địa chỉ email của bạn. Khi bạn đăng nhập bằng Google, Facebook hoặc X, chúng tôi nhận email, tên và ảnh đại diện mà dịch vụ đó cung cấp. Chúng tôi không bao giờ nhận mật khẩu của bạn.\n\nBảo vệ đăng nhập: khi bạn yêu cầu hoặc nhập mã đăng nhập qua email, chúng tôi đếm số lần trong 30 phút để ngăn lạm dụng. Số lần được lưu theo một mã tạo từ địa chỉ email và địa chỉ mạng của bạn, không lưu chính các địa chỉ đó.\n\nDữ liệu học tập: câu trả lời, câu sai và tiến độ ôn tập của bạn.\n\nThống kê truy cập: chúng tôi ghi nhận lượt xem trang và các thao tác chính, như hoàn thành một lượt luyện tập hay bắt đầu thanh toán, để biết phần nào của trang giúp ích cho người học. Thống kê này không dùng cookie và không dùng cho quảng cáo. Khi bạn đăng nhập, dữ liệu được gắn với ID tài khoản, không bao giờ với địa chỉ email.\n\nThông tin thanh toán: việc thanh toán do đơn vị thanh toán bên thứ ba xử lý. Chúng tôi không lưu số thẻ của bạn."
         },
         "use": {
           "title": "Cách chúng tôi sử dụng thông tin",
@@ -1182,7 +1182,7 @@
         },
         "cookies": {
           "title": "Cookie",
-          "body": "Chúng tôi dùng cookie cần thiết để giữ trạng thái đăng nhập và ghi nhớ ngôn ngữ, cùng một cookie ghi nhớ bạn đến trang lần đầu từ đâu (ví dụ bạn bấm vào liên kết nào) và quốc gia hoặc khu vực của bạn để biết người học đến từ những kênh nào. Cookie này không chứa thông tin nhận diện. Chúng tôi không dùng cookie quảng cáo."
+          "body": "Chúng tôi dùng cookie cần thiết để giữ trạng thái đăng nhập và ghi nhớ ngôn ngữ, cùng một cookie ghi nhớ bạn đến trang lần đầu từ đâu (ví dụ bạn bấm vào liên kết nào) và quốc gia hoặc khu vực của bạn để biết người học đến từ những kênh nào. Khi bạn làm xong bài kiểm tra trình độ N2, một cookie khác ghi nhớ ngày hoàn thành, chiến dịch đã đưa bạn đến và ngôn ngữ trong 90 ngày để chúng tôi đếm số người làm xong. Nếu bạn đăng nhập hoặc bắt đầu thanh toán, ba thông tin này được lưu vào tài khoản của bạn. Cả hai cookie đều không chứa thông tin nhận diện. Chúng tôi không dùng cookie quảng cáo."
         },
         "rights": {
           "title": "Quyền của bạn",
