@@ -5,7 +5,7 @@ import { cardCopy, profileOf } from "../profile.ts";
 import { ROUND_FONT, roundFontLink } from "../roundFont.ts";
 import { snackSvg } from "../snacks.ts";
 import { VIDEO_SIZE, escapeHtml, keepTitles, markupHtml } from "../templates.ts";
-import { MUNCH_COPY } from "./copy.ts";
+import { MUNCH_COPY, XIAOHONGSHU_ENDING } from "./copy.ts";
 import type { MunchEdition } from "./editions.ts";
 import { GROUND, crumbsSvg, mascotPose, mascotSvg, type Point } from "./mascot.ts";
 import { clamp, easeIn, easeOut, mix, overshoot, progress } from "./motion.ts";
@@ -46,7 +46,7 @@ html, body { width: ${VIDEO_SIZE.width}px; height: ${VIDEO_SIZE.height}px; overf
 body { background: #ffcbdd; color: #222222; font-family: "M PLUS Rounded 1c", "Noto Sans JP", sans-serif; font-weight: 900; -webkit-font-smoothing: antialiased; }
 :lang(zh) { font-family: "Noto Sans SC", sans-serif; }
 :lang(ja), :lang(en), :lang(vi) { font-family: "M PLUS Rounded 1c", "Noto Sans JP", sans-serif; }
-:is(#hook, .ask, #refuse, #invite, #cta, #note):lang(zh) > div { font-family: ${ROUND_FONT}; }
+:is(#hook, .ask, #refuse, #invite, #cta, #note, #address):lang(zh) > div { font-family: ${ROUND_FONT}; }
 .layer { position: absolute; left: 0; top: 0; }
 #stage { position: relative; width: 100%; height: 100%; overflow: hidden; }
 #rays { left: 540px; top: 1300px; width: 3200px; height: 3200px; margin: -1600px 0 0 -1600px; background: repeating-conic-gradient(#ffcbdd 0 10deg, #ffd9e6 10deg 20deg); }
@@ -91,7 +91,7 @@ body { background: #ffcbdd; color: #222222; font-family: "M PLUS Rounded 1c", "N
 #cta { left: 90px; top: 540px; width: 900px; height: 176px; padding: 0 56px; border-radius: 999px; background: #ff7a3d; font-size: 78px; }
 #note { left: 60px; top: 748px; width: 960px; height: 76px; font-size: 50px; font-weight: 800; }
 #address { left: 60px; top: 836px; width: 960px; height: 140px; text-align: center; font-size: 112px; line-height: 1.2; }
-#address.bio { font-size: 64px; }
+#address.farewell { font-size: 64px; }
 svg { overflow: visible; }
 `;
 
@@ -179,6 +179,7 @@ export function munchPage(question: MunchQuestion, { language, showsDomain }: Mu
   const copy = MUNCH_COPY[language];
   const profile = profileOf(question);
   const stamp = profile.munch.stamp[language];
+  const { cta, note } = showsDomain ? { cta: profile.munch.cta[language](question), note: copy.note } : XIAOHONGSHU_ENDING;
   const { questionLanguage, choiceMarkers } = EXAMS[question.exam];
   const tiles = question.choices
     .map(
@@ -187,7 +188,7 @@ export function munchPage(question: MunchQuestion, { language, showsDomain }: Mu
     )
     .join("");
   const chomps = CHOMP_WORDS.map((word, index) => `<div id="chomp${index}" class="layer chomp" lang="ja">${word}</div>`).join("");
-  const headings = [copy.hook, copy.question, copy.reveal, copy.refuse, copy.note, copy.bio, profile.munch.cta[language](question), ...CLOSING_LINE[language]];
+  const headings = [copy.hook, copy.question, copy.reveal, copy.refuse, cta, note, XIAOHONGSHU_ENDING.farewell, ...CLOSING_LINE[language]];
   const roundFont = language === "zh" ? roundFontLink(headings.join("")) : "";
   return `<!DOCTYPE html><html lang="${language}"><head><meta charset="utf-8"><link rel="stylesheet" href="${FONT_STYLESHEET}">${roundFont}<style>${STYLE}</style></head><body><div id="stage">
 <div id="rays" class="layer"></div><div id="floor" class="layer"></div>
@@ -204,9 +205,9 @@ ${fitBox("reason", "wrap", 32, keepTitles(escapeHtml(reasonText(question, langua
 </div>
 <div id="finale">
 ${fitBox("invite", "line", 60, CLOSING_LINE[language].map(escapeHtml).join("<br>"))}
-${fitBox("cta", "line", 44, escapeHtml(profile.munch.cta[language](question)))}
-${fitBox("note", "line", 32, escapeHtml(copy.note))}
-${showsDomain ? `<div id="address" class="layer site">${SITE_HTML}</div>` : fitBox("address", "line", 44, escapeHtml(copy.bio), { className: "bio" })}
+${fitBox("cta", "line", 44, escapeHtml(cta))}
+${fitBox("note", "line", 32, escapeHtml(note))}
+${showsDomain ? `<div id="address" class="layer site">${SITE_HTML}</div>` : fitBox("address", "line", 44, escapeHtml(XIAOHONGSHU_ENDING.farewell), { className: "farewell" })}
 </div>
 <svg id="mascot" class="layer" width="${VIDEO_SIZE.width}" height="${VIDEO_SIZE.height}" viewBox="0 0 ${VIDEO_SIZE.width} ${VIDEO_SIZE.height}"></svg>
 ${chomps}

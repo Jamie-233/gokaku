@@ -7,7 +7,7 @@ import { TYPE_LABELS } from "../typeLabels.ts";
 import { X_LIMIT, xLength } from "../xLength.ts";
 import { CLOSING_LINE } from "../copy.ts";
 import { TITLE_LIMIT, XIAOHONGSHU_TITLE_LIMIT, munchCaption, munchPosts } from "./caption.ts";
-import { MUNCH_COPY } from "./copy.ts";
+import { MUNCH_COPY, XIAOHONGSHU_ENDING } from "./copy.ts";
 import { MUNCH_EDITIONS, type MunchEdition } from "./editions.ts";
 import { MAX_REASON_WIDTH, type MunchQuestion } from "./pick.ts";
 import { postText, publishPage } from "./publish.ts";
@@ -77,9 +77,12 @@ describe("munchPage", () => {
 });
 
 describe("the edition without a site address", () => {
-  it("does not show or mention the site", () => {
-    expect(munchPage(munchQuestion(), PLAIN)).not.toContain("gokaku");
-    for (const post of munchPosts(munchQuestion(), PLAIN)) expect(postText(post)).not.toMatch(/gokaku|https?:/);
+  it("does not show, mention or point to the site", () => {
+    for (const text of [munchPage(munchQuestion(), PLAIN), ...munchPosts(munchQuestion(), PLAIN).map(postText)]) {
+      expect(text).not.toMatch(/gokaku|网址|简介|不用注册/);
+      expect(text).toContain(XIAOHONGSHU_ENDING.cta);
+    }
+    expect(postText(munchPosts(munchQuestion(), PLAIN)[0])).not.toMatch(/https?:/);
   });
 
   it("is written for Xiaohongshu only, with a title that fits", () => {
@@ -222,8 +225,7 @@ describe("JLPT posts", () => {
       这个语法空，你选哪个？
       窓を開けた（　）、強い風が吹き込んできた。
 
-      免费测 N2 弱点 · 不用注册
-      主页简介有网址
+      评论区写下你的答案。关注我，每天一题
 
       #JLPT #JLPTN2 #日语学习 #日语能力考"
     `);
@@ -241,7 +243,7 @@ describe("TOEIC Part 5", () => {
     expect([...html.matchAll(/<span class="number">(.)<\/span>/g)].map((match) => match[1])).toEqual(["A", "B", "C", "D"]);
     expect(html).toContain('id="stem" class="fit wrap" lang="en"');
     expect(html).toContain(sample.explanations[edition.language]);
-    expect(html).toContain(TOEIC_PROFILE.munch.cta[edition.language](sample));
+    expect(html).toContain(edition.showsDomain ? TOEIC_PROFILE.munch.cta[edition.language](sample) : XIAOHONGSHU_ENDING.cta);
   });
 
   it("links to free Part 5 practice", () => {

@@ -1,4 +1,5 @@
 import type { LanguageCode } from "../../i18n/languages.ts";
+import { XIAOHONGSHU_FOLLOW } from "../copy.ts";
 
 export type MunchCopy = {
   hook: string;
@@ -8,6 +9,8 @@ export type MunchCopy = {
   note: string;
   bio: string;
 };
+
+export const XIAOHONGSHU_ENDING = { cta: XIAOHONGSHU_FOLLOW, note: "评论区写下你的答案", farewell: "明天见！" } as const;
 
 export const MUNCH_COPY: Readonly<Record<LanguageCode, MunchCopy>> = {
   en: {
