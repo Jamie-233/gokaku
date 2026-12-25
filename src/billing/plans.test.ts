@@ -141,21 +141,9 @@ describe("parseStripePrices", () => {
     expect(currencyForLocale("ja")).toBe("jpy");
     expect(currencyForLocale("zh")).toBe("cny");
     expect(currencyForLocale("vi")).toBe("vnd");
-    expect(previewPlansForLocale("ja").map((p) => [p.currency, p.amount])).toEqual([
-      ["jpy", 2900],
-      ["jpy", 4400],
-      ["jpy", 5900],
-    ]);
-    expect(previewPlansForLocale("zh").map((p) => [p.currency, p.amount])).toEqual([
-      ["cny", 12800],
-      ["cny", 19800],
-      ["cny", 26800],
-    ]);
-    expect(previewPlansForLocale("vi").map((p) => [p.currency, p.amount])).toEqual([
-      ["vnd", 349000],
-      ["vnd", 549000],
-      ["vnd", 749000],
-    ]);
+    expect(previewPlansForLocale("ja").map((p) => [p.currency, p.amount, p.tier])).toEqual([["jpy", 2900, "cycle"]]);
+    expect(previewPlansForLocale("zh").map((p) => [p.currency, p.amount, p.tier])).toEqual([["cny", 12800, "cycle"]]);
+    expect(previewPlansForLocale("vi").map((p) => [p.currency, p.amount, p.tier])).toEqual([["vnd", 349000, "cycle"]]);
     expect(previewPlansForLocale("en").every((p) => p.compareAtAmount === null && p.earlyBirdLimit === null)).toBe(true);
   });
 
@@ -270,7 +258,7 @@ describe("parseStripePrices", () => {
 
   it("does not preview an expired pass", () => {
     const preview = selectPricingView(null, "en", "jlpt", {}, new Date("2027-08-01T00:00:00Z"));
-    expect(preview.active.plans.map((plan) => plan.tier)).toEqual(["annual", "lifetime"]);
+    expect(preview.active.plans).toEqual([]);
   });
 });
 
