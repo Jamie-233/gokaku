@@ -8,7 +8,10 @@ import { pgliteServiceClient } from "./serviceClient";
 
 const state = vi.hoisted(() => ({ service: null as unknown, userId: "" }));
 
-vi.mock("next/headers", () => ({ headers: async () => new Headers({ origin: "https://gokaku.test" }) }));
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers({ origin: "https://gokaku.test" }),
+  cookies: async () => ({ get: () => undefined }),
+}));
 vi.mock("next/server", () => ({ after: () => undefined }));
 vi.mock("@/server/analytics", () => ({ captureUserEvent: async () => undefined }));
 vi.mock("@/server/attribution", () => ({ attributionProperties: () => ({}), readAttribution: async () => null }));
