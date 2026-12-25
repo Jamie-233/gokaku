@@ -205,7 +205,8 @@ describe("POST /api/stripe/webhook", () => {
     const second = await deliver(oneTimeCheckout);
     expect(await second.json()).toEqual({ received: true, outcome: "duplicate" });
     expect(await entitlements()).toHaveLength(1);
-    expect(state.afterTasks).toHaveLength(1);
+    await Promise.all(state.afterTasks.map((task) => task()));
+    expect(state.captureUserEvent).toHaveBeenCalledTimes(1);
   });
 
   it.each([

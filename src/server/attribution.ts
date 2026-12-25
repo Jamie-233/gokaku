@@ -4,6 +4,7 @@ import { ATTRIBUTION_COOKIE, decodeAttribution, type Attribution } from "@/analy
 import { captureServerEvent } from "@/analytics/posthog";
 import type { LanguageCode } from "@/i18n/languages";
 import { createServiceClient } from "./admin";
+import { linkFinishedDiagnostic } from "./diagnosticFinish";
 
 const NEW_USER_WINDOW_MS = 15 * 60 * 1000;
 
@@ -30,6 +31,7 @@ export function attributionProperties(attribution: Attribution | null) {
 }
 
 export async function recordSignIn(user: SignedInUser, method: string, locale: LanguageCode | null): Promise<void> {
+  await linkFinishedDiagnostic(user.id);
   if (!isNewUser(user, new Date())) return;
   const attribution = await readAttribution();
   after(async () => {
