@@ -14,12 +14,14 @@ const stripe = vi.hoisted(() => ({
   createCheckoutSession: vi.fn(async () => ({ id: "cs_1", url: "https://checkout.test/session" })),
   createBillingPortalSession: vi.fn(async (): Promise<string | null> => "https://portal.test/session"),
 }));
+const linkFinishedDiagnostic = vi.hoisted(() => vi.fn(async () => undefined));
 const database = vi.hoisted(() => ({ rows: [] as unknown[], failing: false }));
 
 vi.mock("next/headers", () => ({ headers: async () => new Headers({ origin: "https://gokaku.test" }) }));
 vi.mock("next/server", () => ({ after: () => undefined }));
 vi.mock("@/server/analytics", () => ({ captureUserEvent: async () => undefined }));
 vi.mock("@/server/attribution", () => ({ attributionProperties: () => ({}), readAttribution: async () => null }));
+vi.mock("@/server/diagnosticFinish", () => ({ linkFinishedDiagnostic }));
 vi.mock("@/auth/server", () => ({
   createSupabaseServer: async () => ({
     auth: { getUser: async () => ({ data: { user: { id: "user-1", email: null } } }) },
@@ -86,6 +88,12 @@ describe("startCheckout", () => {
   it("opens checkout for a new buyer", async () => {
     expect(await startCheckout("price_cycle", "en")).toEqual({ ok: true, url: "https://checkout.test/session" });
     expect(stripe.createCheckoutSession).toHaveBeenCalledWith(expect.objectContaining({ priceId: "price_cycle", expiresAt: "2027-07-31T14:59:59.000Z" }));
+  });
+
+  it("ties an earlier diagnostic to the buyer", async () => {
+    linkFinishedDiagnostic.mockClear();
+    await startCheckout("price_cycle", "en");
+    expect(linkFinishedDiagnostic).toHaveBeenCalledWith("user-1");
   });
 
   it("refuses a fixed-expiry pass after its expiry", async () => {

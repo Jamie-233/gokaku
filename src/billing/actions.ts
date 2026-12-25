@@ -9,6 +9,7 @@ import { captureUserEvent } from "@/server/analytics";
 import { countLifetimeClaims, getSignedInUser, listUserEntitlements } from "@/server/access";
 import { createServiceClient } from "@/server/admin";
 import { attributionProperties, readAttribution } from "@/server/attribution";
+import { linkFinishedDiagnostic } from "@/server/diagnosticFinish";
 import { openCheckout, type CheckoutOutcome } from "./checkout";
 import { earlyBirdClosed, isEarlyBirdPlan, passKeyOfScope, planExpired, scopeOnSale } from "./plans";
 import { createBillingPortalSession, listStripePlans, stripeConfigured } from "./stripe";
@@ -48,6 +49,7 @@ export async function startCheckout(priceId: unknown, rawLocale: unknown): Promi
   const passKey = passKeyOfScope(plan.scope);
   const pricingPath = `${localizedPath(locale, "/pricing")}${passKey ? `?exam=${passKey}&` : "?"}`;
   const attribution = await readAttribution();
+  await linkFinishedDiagnostic(user.id);
   const checkout = await openCheckout(service, { ...plan, priceId }, {
     userId: user.id,
     email: user.email,

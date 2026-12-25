@@ -37,6 +37,17 @@ export function excludeThisBrowser(): void {
   client?.opt_out_capturing();
 }
 
+export function reportDiagnosticFinish(locale: string): void {
+  if (optedOut()) return;
+  const campaign = new URLSearchParams(window.location.search).get("utm_campaign");
+  void fetch("/api/diagnostic/finish", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ locale, campaign }),
+    keepalive: true,
+  }).catch(() => undefined);
+}
+
 export function startAnalytics(): void {
   const env = analyticsEnv();
   const key = posthogKey(env);

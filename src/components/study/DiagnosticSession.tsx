@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { track } from "@/analytics/client";
+import { reportDiagnosticFinish, track } from "@/analytics/client";
 import { Markup } from "@/components/Markup";
 import { QuestionStem } from "@/components/QuestionStem";
 import { AudioPlayer } from "@/components/practice/AudioPlayer";
@@ -320,6 +320,7 @@ export function DiagnosticSession({
       accuracy: report.accuracy,
       elapsed_seconds: report.elapsedSeconds,
     });
+    if (level === "n2") reportDiagnosticFinish(locale);
   }, [current, graded, index, level, locale, outcomes, persistDraft, questions, saveResult, syncSignedInProgress]);
 
   useEffect(() => {
