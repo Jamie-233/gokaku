@@ -659,7 +659,51 @@
       "grantDays": "{days} ngày",
       "grantButton": "Cấp quyền",
       "granted": "Đã cấp quyền.",
-      "grantFailed": "Không thể cấp quyền."
+      "grantFailed": "Không thể cấp quyền.",
+      "endAccess": {
+        "title": "Quyền đang có hiệu lực",
+        "intro": "Sau khi hoàn tiền trong Stripe, hãy kết thúc quyền của người mua tại đây. Thao tác này không hoàn tiền. Danh sách chỉ gồm người dùng ở trang này, hãy chuyển trang nếu không thấy người mua.",
+        "empty": "Không có người dùng nào ở trang này có quyền còn hiệu lực.",
+        "account": "Tài khoản",
+        "scope": "Phạm vi",
+        "endsAt": "Hết hạn (giờ Nhật Bản)",
+        "permanent": "Trọn đời",
+        "cancel": "Hủy",
+        "source": {
+          "purchase": "Mua một lần",
+          "subscription": "Gói đăng ký",
+          "manual": "Cấp thủ công"
+        },
+        "end": {
+          "open": "Kết thúc quyền",
+          "title": "Kết thúc quyền này?",
+          "date": "Hạn hiện tại (giờ Nhật Bản)",
+          "note": "Quyền mất hiệu lực ngay. Dữ liệu vẫn được lưu.",
+          "subscriptionNote": "Đây là gói đăng ký. Hãy hủy ngay trong Stripe trước rồi mới xác nhận. Khi gói chưa hủy, lần gia hạn tiếp theo sẽ mở lại quyền nên hệ thống sẽ từ chối.",
+          "confirm": "Xác nhận kết thúc",
+          "working": "Đang kết thúc…",
+          "done": "Đã kết thúc quyền {scope} của {account}. Hạn cũ (giờ Nhật Bản): {date}."
+        },
+        "restore": {
+          "open": "Khôi phục quyền",
+          "title": "Khôi phục quyền này?",
+          "date": "Khôi phục đến (giờ Nhật Bản)",
+          "note": "Quyền có hiệu lực lại ngay, với hạn như trước khi kết thúc.",
+          "confirm": "Xác nhận khôi phục",
+          "working": "Đang khôi phục…",
+          "done": "Đã khôi phục quyền {scope} của {account}. Hết hạn (giờ Nhật Bản): {date}."
+        },
+        "failure": {
+          "changed": "Hạn đã được cập nhật nên không có thay đổi nào. Hạn hiện tại (giờ Nhật Bản): {date}. Hãy tải lại trang và kiểm tra trước khi thử lại.",
+          "forbidden": "Tài khoản này không phải quản trị viên. Không có thay đổi nào.",
+          "unavailable": "Chưa cấu hình cơ sở dữ liệu. Không có thay đổi nào.",
+          "notFound": "Không tìm thấy quyền này. Hãy tải lại trang.",
+          "alreadyEnded": "Quyền này đã hết hạn. Không có thay đổi nào. Hãy tải lại trang.",
+          "subscriptionLive": "Gói đăng ký chưa được hủy. Không có thay đổi nào. Trong Stripe, hãy chọn hủy ngay, không chọn hủy khi hết kỳ.",
+          "subscriptionUnknown": "Không xác nhận được trạng thái gói đăng ký với Stripe. Không có thay đổi nào. Hãy thử lại sau hoặc kiểm tra khóa Stripe có đọc được gói đăng ký không.",
+          "failed": "Thao tác chưa hoàn tất. Hãy tải lại trang và kiểm tra trạng thái hiện tại trước khi thử lại."
+        }
+      }
     },
     "pager": {
       "previous": "Trang trước",
