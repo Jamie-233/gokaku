@@ -46,7 +46,7 @@ export function todayInTokyo(now: Date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 }
 
-function dayNumber(date: string): number {
+export function dayNumber(date: string): number {
   return Math.floor(Date.parse(`${date}T00:00:00Z`) / DAY_MS);
 }
 
@@ -59,7 +59,7 @@ function fnv1a(text: string): number {
   return hash;
 }
 
-function shuffled<T>(items: readonly T[], salt: string, idOf: (item: T) => string): T[] {
+export function shuffled<T>(items: readonly T[], salt: string, idOf: (item: T) => string): T[] {
   const rank = (item: T) => fnv1a(`${salt}:${idOf(item)}`);
   return [...items].sort((a, b) => rank(a) - rank(b) || idOf(a).localeCompare(idOf(b)));
 }

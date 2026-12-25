@@ -124,6 +124,7 @@ gokaku.me 是多语言备考站。当前工作看 `docs/BACKLOG.md`，对外口�
   - `.github/workflows/content-import.yml`：`content/` 有变更并合并到 `main` 时，自动执行 `pnpm import:questions` 导入生产库
   - `.github/workflows/audio-generate.yml`：内容导入成功后、每天一次（UTC 18:30）以及手动触发（可填 ID）时执行 `pnpm generate:audio --upload`，只生成缺失或脚本变化的音频
   - `.github/workflows/schedule-dispatch.yml`：每天 JST 08:00 和 20:00 及手动触发时调用 `/api/cron/schedule`，生成 `/admin/schedule` 的当日草稿并发送审核与发布提醒邮件；不自动发布到任何平台（未设置 `CRON_SECRET` 时安全跳过）
+  - `.github/workflows/social-video.yml`：手动触发（可填日期和语言）或 PR 改到动画模板时执行 `pnpm social:munch`，成片作为 artifact 保留 14 天；不发布到任何平台
   - `/api/cron/study-reminder`（`CRON_SECRET` 鉴权，需每小时调用一次，由站长添加 `.github/workflows/study-reminder-dispatch.yml`，写法同 `schedule-dispatch.yml`）：给 `study_plans.reminder_enabled = true` 且当地时间到达 `reminder_hour`、当日未达标的用户发学习提醒邮件（发件人 `study@gokaku.me`，`reminder_sends` 保证每人每天最多一封，退订走 `/unsubscribe?token=` 和 `List-Unsubscribe` 一键退订）。总开关是 `app_settings` 中 key 为 `study_reminders` 的行，默认没有这行即关闭，接口只返回 `enabled: false`、不发信。站长在 Resend 验证 `study@gokaku.me` 并审定隐私条款后，在 Supabase SQL Editor 执行 `insert into public.app_settings (key, value) values ('study_reminders', '{"enabled": true}') on conflict (key) do update set value = excluded.value;` 开启；把 `enabled` 改为 `false` 即关闭
 - **环境变量**：
   - 运行时变量放在 Vercel 的 Environment Variables 里，Production 和 Preview 分开设置
@@ -150,4 +151,5 @@ gokaku.me 是多语言备考站。当前工作看 `docs/BACKLOG.md`，对外口�
 - `pnpm build:mocks [--sets 3] [--check]` — 按官方构成从题库组出每级的模拟考试并写入 `mocks.csv`；`--check` 不写文件，已上线考试缺套时退出非零
 - `pnpm blind:review sheet|grade --mock n3-01` — 生成不含答案的模拟考试答卷供盲答复核，或把盲答结果与答案对比
 - `pnpm social:daily [--date YYYY-MM-DD] [--level n3] [--out .social]` — 生成当天的社媒素材：小红书、Instagram、X 的题目图片，≤ 20 秒的听力短视频和各平台文案，写入 `.social/{日期}/`。需要 ffmpeg、Playwright Chromium、R2 凭据和网络（Google Fonts），用法和发布顺序见 `docs/SOCIAL_DAILY.md`
+- `pnpm social:munch [--date YYYY-MM-DD] [--language en] [--level n2] [--question N2-GRA-0100] [--stills 0,5,11]` — 用同一套模板把当天的一道题生成英、日、中、越四条竖屏动画短片（ワスレ吃掉错误选项），写入 `.social/{日期}/munch/`。题库里合格的题用完一轮之前不重复。`--stills` 只截指定秒数的画面。需要 ffmpeg、Playwright Chromium 和网络，不需要任何密钥
 - `pnpm generate:audio [--kind listening|reading|word|example] [--level n3] [ID ...] [--upload]` — 从数据库读取内容，用 Google Cloud Text-to-Speech（Chirp 3 HD）生成音频。默认写入 `.audio/` 供试听；`--upload` 只生成 R2 中缺失或脚本已变化的音频并上传。ID 可以是音频 ID（如 `N5-WORD-0001-EX1`）或词条/文章 ID（包含其例句）

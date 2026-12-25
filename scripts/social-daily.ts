@@ -11,6 +11,7 @@ import { readR2SignConfig, signR2GetUrl } from "../src/server/r2Sign.ts";
 import { captionsMarkdown } from "../src/social/captions.ts";
 import {
   AUDIO_SECONDS_CACHE_FILE,
+  BRAND_MARK_FILE,
   CAPTIONS_FILE,
   IMAGE_SETS,
   IMAGE_SET_NAMES,
@@ -71,7 +72,7 @@ const content = jlptContent(loadedContent);
 if (errors.length > 0) fail(`content has ${errors.length} errors; run pnpm validate:content`);
 
 const plan = planDaily(content, date, levels);
-const brand: Brand = { markSvg: await readFile(join(root, "src/assets/brand/daruma.svg"), "utf8") };
+const brand: Brand = { markSvg: await readFile(join(root, BRAND_MARK_FILE), "utf8") };
 
 async function screenshot(page: Page, html: string, size: { width: number; height: number }, path: string) {
   await page.setViewportSize(size);

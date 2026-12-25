@@ -1,0 +1,55 @@
+name: Social video
+
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: Date in YYYY-MM-DD; empty uses today in Tokyo
+        required: false
+        default: ""
+      language:
+        description: One language code; empty renders every language
+        required: false
+        default: ""
+  pull_request:
+    paths:
+      - .github/workflows/social-video.yml
+      - scripts/social-munch.ts
+      - src/social/munch/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: social-video-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - run: |
+          options=()
+          if [ -n "$DATE" ]; then options+=(--date "$DATE"); fi
+          if [ -n "$VIDEO_LANGUAGE" ]; then options+=(--language "$VIDEO_LANGUAGE"); fi
+          pnpm social:munch "${options[@]}"
+        env:
+          DATE: ${{ inputs.date }}
+          VIDEO_LANGUAGE: ${{ inputs.language }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: munch
+          path: .social/*/munch/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
