@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { channelOf, countryCode, decodeAttribution, encodeAttribution, firstTouch } from "./attribution";
+import { campaignParams, channelOf, countryCode, decodeAttribution, encodeAttribution, firstTouch } from "./attribution";
 
 const now = new Date("2026-12-11T00:00:00.000Z");
 
@@ -81,5 +81,29 @@ describe("countryCode", () => {
     expect(countryCode("XX")).toBeNull();
     expect(countryCode("USA")).toBeNull();
     expect(countryCode(null)).toBeNull();
+  });
+});
+
+describe("campaignParams", () => {
+  const moved = (from: string, referrer: string | null) => {
+    const first = firstTouch(new URL(from), referrer, null, now);
+    const link = new URL("https://gokaku.me/vi/login");
+    for (const [key, value] of Object.entries(campaignParams(first))) link.searchParams.set(key, value);
+    return { first, again: firstTouch(link, null, null, now) };
+  };
+
+  it.each([
+    ["https://gokaku.me/vi/jlpt/n2/diagnostic?utm_source=facebook&utm_medium=organic_social&utm_campaign=n2_trial_01&utm_content=post_2&utm_term=n2", "https://l.facebook.com/"],
+    ["https://gokaku.me/vi/jlpt/n2/diagnostic?utm_source=zalo", null],
+    ["https://gokaku.me/vi/jlpt/n2/diagnostic", "https://l.instagram.com/"],
+    ["https://gokaku.me/vi/jlpt/n2/diagnostic", null],
+  ])("lets another browser record the same source as %s", (from, referrer) => {
+    const { first, again } = moved(from, referrer);
+    for (const key of ["source", "medium", "campaign", "content", "term"] as const) expect(again[key]).toBe(first[key]);
+  });
+
+  it("adds nothing for direct visits and missing records", () => {
+    expect(campaignParams(firstTouch(new URL("https://gokaku.me/"), null, null, now))).toEqual({});
+    expect(campaignParams(null)).toEqual({});
   });
 });

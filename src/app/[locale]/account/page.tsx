@@ -1,3 +1,5 @@
+import { headers } from "next/headers";
+import { isEmbeddedBrowser } from "@/auth/embeddedBrowser";
 import { PRIVATE_PAGE } from "@/seo/metadata";
 import { resolveLocale } from "@/i18n/locale";
 import { AccountPanel, type AuthState } from "@/components/AccountPanel";
@@ -33,7 +35,8 @@ async function readAuthState(): Promise<AuthState> {
       reminder,
     };
   }
-  return { kind: "signedOut", providers: await fetchEnabledProviders() };
+  const embeddedBrowser = isEmbeddedBrowser((await headers()).get("user-agent"));
+  return { kind: "signedOut", providers: await fetchEnabledProviders(), embeddedBrowser };
 }
 
 export default async function AccountPage({ params }: PageProps<"/[locale]/account">) {

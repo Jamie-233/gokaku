@@ -17,6 +17,7 @@ import { clearActiveExam, examHomeHref, examMistakesHref, examPricingHref, examS
 import { useActiveExam } from "@/practice/useActiveExam";
 import { THEMES, THEME_SWATCHES } from "@/theme/themes";
 import { useTheme } from "@/theme/useTheme";
+import { EmbeddedBrowserHint } from "./EmbeddedBrowserHint";
 import { LoginForm } from "./LoginForm";
 import { FuriganaIcon } from "./FuriganaIcon";
 import { useLocale, useTranslations } from "next-intl";
@@ -51,9 +52,11 @@ export type ActiveEntitlementSummary = {
   expiresAt: string | null;
 };
 
+type SignInChoices = { providers: OAuthProvider[]; embeddedBrowser: boolean };
+
 export type AuthState =
   | { kind: "unavailable" }
-  | { kind: "signedOut"; providers: OAuthProvider[] }
+  | ({ kind: "signedOut" } & SignInChoices)
   | {
       kind: "signedIn";
       name: string;
@@ -77,13 +80,26 @@ const PROVIDER_MARKS: Record<OAuthProvider, () => React.JSX.Element> = {
   x: XMark,
 };
 
-function OAuthButtons({ providers, nextPath }: { providers: OAuthProvider[]; nextPath?: string }) {
+function OrDivider() {
+  const t = useTranslations("account");
+  return (
+    <div className="flex items-center gap-3 text-xs text-[var(--text-muted)]">
+      <span className="h-px flex-1 bg-[var(--border-subtle)]" />
+      {t("or")}
+      <span className="h-px flex-1 bg-[var(--border-subtle)]" />
+    </div>
+  );
+}
+
+function OAuthButtons({ providers, embeddedBrowser, nextPath }: SignInChoices & { nextPath?: string }) {
   const t = useTranslations("account");
   const [pending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
   if (providers.length === 0) return null;
   return (
     <div className="flex w-full flex-col gap-3">
+      {embeddedBrowser && <OrDivider />}
+      {embeddedBrowser && providers.includes("google") && <EmbeddedBrowserHint />}
       {providers.map((provider) => {
         const Mark = PROVIDER_MARKS[provider];
         return (
@@ -112,12 +128,24 @@ function OAuthButtons({ providers, nextPath }: { providers: OAuthProvider[]; nex
           {t("errors.oauthFailed")}
         </p>
       )}
-      <div className="flex items-center gap-3 text-xs text-[var(--text-muted)]">
-        <span className="h-px flex-1 bg-[var(--border-subtle)]" />
-        {t("or")}
-        <span className="h-px flex-1 bg-[var(--border-subtle)]" />
-      </div>
+      {!embeddedBrowser && <OrDivider />}
     </div>
+  );
+}
+
+function SignInOptions({ nextPath, ...choices }: SignInChoices & { nextPath?: string }) {
+  const oauth = <OAuthButtons {...choices} nextPath={nextPath} />;
+  const email = <LoginForm redirectTo={nextPath} />;
+  return choices.embeddedBrowser ? (
+    <>
+      {email}
+      {oauth}
+    </>
+  ) : (
+    <>
+      {oauth}
+      {email}
+    </>
   );
 }
 
@@ -134,11 +162,7 @@ function SignInPreview() {
           <FacebookMark />
           {t("facebook")}
         </button>
-        <div className="flex items-center gap-3 text-xs text-[var(--text-muted)]">
-          <span className="h-px flex-1 bg-[var(--border-subtle)]" />
-          {t("or")}
-          <span className="h-px flex-1 bg-[var(--border-subtle)]" />
-        </div>
+        <OrDivider />
         <label className="flex h-12 items-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-input)] px-4">
           <Mail className="size-5 text-[var(--text-muted)]" aria-hidden />
           <span className="sr-only">{t("email")}</span>
@@ -308,10 +332,7 @@ export function LoginCard({
           </p>
         )}
         {auth.kind === "signedOut" ? (
-          <>
-            <OAuthButtons providers={auth.providers} nextPath={redirectTo} />
-            <LoginForm redirectTo={redirectTo} />
-          </>
+          <SignInOptions providers={auth.providers} embeddedBrowser={auth.embeddedBrowser} nextPath={redirectTo} />
         ) : (
           <SignInPreview />
         )}
@@ -403,10 +424,7 @@ export function AccountPanel({
               <p className="mt-1 text-sm text-[var(--text-secondary)]">{t("loginBody")}</p>
             </div>
             {auth.kind === "signedOut" ? (
-              <>
-                <OAuthButtons providers={auth.providers} />
-                <LoginForm />
-              </>
+              <SignInOptions providers={auth.providers} embeddedBrowser={auth.embeddedBrowser} />
             ) : (
               <SignInPreview />
             )}

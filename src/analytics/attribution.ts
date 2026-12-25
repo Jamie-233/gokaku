@@ -64,6 +64,13 @@ export function firstTouch(url: URL, referrer: string | null, country: string | 
   };
 }
 
+export function campaignParams(attribution: Attribution | null): Record<string, string> {
+  if (!attribution || attribution.source === "direct") return {};
+  const { source, medium, campaign, content, term } = attribution;
+  const params = { utm_source: source, utm_medium: medium, utm_campaign: campaign, utm_content: content, utm_term: term };
+  return Object.fromEntries(Object.entries(params).filter((entry): entry is [string, string] => entry[1] !== null));
+}
+
 export function encodeAttribution(attribution: Attribution): string {
   return JSON.stringify(attribution);
 }

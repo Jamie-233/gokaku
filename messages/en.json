@@ -426,6 +426,12 @@
       "rateLimited": "Too many requests. Please wait a minute and try again.",
       "oauthFailed": "Sign-in with that account didn't finish. Try again or use your email."
     },
+    "embedded": {
+      "hint": "Google sign-in doesn't work inside this app, so use email above or open this page in your normal browser from the ⋯ menu.",
+      "stays": "The diagnostic report and mistakes saved here won't appear in the other browser.",
+      "copyLink": "Copy link to this page",
+      "copied": "Link copied"
+    },
     "resend": "Resend code",
     "resendIn": "Resend in {seconds}s",
     "x": "Continue with X",
