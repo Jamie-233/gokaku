@@ -1,3 +1,5 @@
+import type { AccessResult, SendResult } from "./socialPublish";
+
 const AUTHORIZE_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const REVOKE_URL = "https://oauth2.googleapis.com/revoke";
@@ -74,8 +76,6 @@ export async function exchangeYoutubeCode(client: YoutubeClient, code: string, r
   return accessToken && refreshToken ? { ok: true, accessToken, refreshToken } : { ok: false, reason: "failed" };
 }
 
-export type AccessResult = { ok: true; accessToken: string } | { ok: false; revoked: boolean };
-
 export async function refreshYoutubeAccess(client: YoutubeClient, refreshToken: string, request: Request = fetch): Promise<AccessResult> {
   const response = await postForm(request, TOKEN_URL, {
     client_id: client.clientId,
@@ -109,8 +109,6 @@ export async function readYoutubeChannel(accessToken: string, request: Request =
   return id ? { kind: "channel", channel: { id, name: text(items?.[0]?.snippet?.title) ?? id } } : { kind: "none" };
 }
 
-export type UploadResult = { ok: true; videoId: string } | { ok: false; confirmed: boolean; reason: string };
-
 type Step = { kind: "done"; videoId: string } | { kind: "rejected"; reason: string } | { kind: "partial"; offset: number } | { kind: "unclear" };
 
 async function readStep(sending: Promise<Response>): Promise<Step> {
@@ -134,7 +132,7 @@ export async function uploadYoutubeVideo(
   bytes: Uint8Array<ArrayBuffer>,
   video: YoutubeVideo,
   request: Request = fetch,
-): Promise<UploadResult> {
+): Promise<SendResult> {
   const authorization = { Authorization: `Bearer ${accessToken}` };
   const started = await request(UPLOAD_URL, {
     method: "POST",
@@ -177,7 +175,7 @@ export async function uploadYoutubeVideo(
       answerLost = true;
       step = await send(`bytes */${bytes.length}`);
     }
-    if (step.kind === "done") return { ok: true, videoId: step.videoId };
+    if (step.kind === "done") return { ok: true, externalId: step.videoId };
     if (step.kind === "rejected") return { ok: false, confirmed: !answerLost, reason: step.reason };
     if (step.kind === "partial") offset = Math.min(step.offset, bytes.length - 1);
     else return { ok: false, confirmed: false, reason: "no_answer" };

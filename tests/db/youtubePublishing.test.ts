@@ -151,7 +151,7 @@ describe("publishing", () => {
   });
 
   it("publishes a day once however often it runs", async () => {
-    expect(await publishYoutubeDay(DAY)).toEqual({ status: "published", videoId: "video-1" });
+    expect(await publishYoutubeDay(DAY)).toEqual({ status: "published", externalId: "video-1" });
     expect(await publishYoutubeDay(DAY)).toEqual({ status: "already_published" });
     expect(google.uploads).toBe(1);
   });
