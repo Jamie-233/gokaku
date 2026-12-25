@@ -490,8 +490,8 @@
   },
   "seo": {
     "home": {
-      "title": "gokaku.me · JLPT & TOEIC Practice Tests Online, Free to Start",
-      "description": "Practice JLPT N5–N1 and TOEIC L&R by topic, take mock exams and review mistakes. Start free on your phone.",
+      "title": "JLPT & TOEIC Practice Tests, Free to Start · gokaku.me",
+      "description": "Practice JLPT N5–N1 and TOEIC L&R, 10 questions a day, each with an explanation. Missed questions come back after 4 hours, 1 day, 3 days and 7 days.",
       "organization": "Gokaku (gokaku.me) — JLPT and TOEIC practice with explanations, free to start"
     },
     "jlpt": {
@@ -533,6 +533,20 @@
     "scoring": {
       "title": "JLPT Scoring & Pass Marks for N1–N5 Explained · gokaku.me",
       "description": "Why a high enough JLPT total can still fail: sectional pass marks for N1–N5, a same-score N2 example and a checker for your own scores, with the official source."
+    },
+    "examScoring": {
+      "toeic": {
+        "title": "TOEIC Score Range 10–990: Is There a Pass Mark? · gokaku.me",
+        "description": "TOEIC Listening & Reading has no pass mark. See how the 10–990 score works, the questions and minutes per section, and what the score report shows."
+      },
+      "itpassport": {
+        "title": "IT Passport Pass Mark: 600 Total, 300 per Field · gokaku.me",
+        "description": "A 600 total is not enough to pass Japan's IT Passport exam: each of the three fields also needs 300. Format, an example and the April 2027 change."
+      },
+      "eiken": {
+        "title": "Eiken Pass Marks for Every Grade (CSE Score) · gokaku.me",
+        "description": "Eiken first- and second-stage pass marks for Grades 1 to 5, with questions and time per grade, and why first-stage points cannot help in the second."
+      }
     },
     "toeic": {
       "title": "TOEIC L&R Practice Questions & Mock Exam · gokaku.me",
@@ -1161,6 +1175,8 @@
       "toeic": "TOEIC",
       "textbooks": "Textbooks",
       "schedule": "Exam Dates",
+      "scoring": "Scoring",
+      "examScoring": "{exam} scoring",
       "pricing": "Pricing",
       "privacy": "Privacy",
       "terms": "Terms",
@@ -1858,6 +1874,136 @@
     "practiceLink": "Practice {level}",
     "source": "Source: {title}",
     "estimateNote": "Official scores are scaled scores. Mock exam scores here are estimates from the share of correct answers in each section."
+  },
+  "examScoring": {
+    "toeic": {
+      "title": "TOEIC L&R scoring: 10 to 990, no pass mark",
+      "question": "What is a passing TOEIC score?",
+      "answer": "There isn't one. The TOEIC Listening & Reading Test gives a score from {totalMin} to {totalMax}, not a pass or a fail. Listening and Reading are each scored from {sectionMin} to {sectionMax}, in steps of {step}. If a school or an employer asks for a certain score, they set that line, not the test.",
+      "exampleCaption": "Example: two different results, both {exampleTotal}",
+      "exampleNote": "Made-up examples by gokaku.me. The total is the two section scores added together, and neither section has a minimum.",
+      "rule1": "The test has {questions} questions: {listeningQuestions} Listening questions in about {listeningMinutes} minutes and {readingQuestions} Reading questions in {readingMinutes} minutes.",
+      "rule2": "The score is a scaled score. It is not the number of correct answers, and each correct answer is not worth a fixed 5 points.",
+      "rule3": "Wrong answers do not cost points, so answer every question.",
+      "formatTitle": "Questions, time and score range",
+      "formatNote": "Part 7 has 29 questions on single passages and 25 on multiple passages.",
+      "faq": {
+        "q1": "How many correct answers do I need for a certain score?",
+        "a1": "There is no simple rule. The score comes from a statistical process called equating, which keeps the scoring standard the same from one test to the next. Results on gokaku.me show your share of correct answers, not a TOEIC score.",
+        "q2": "What does the score report show?",
+        "a2": "Your Listening, Reading and total scores, a percentile rank (the share of test takers who scored below you), a description of your level, and the percentage of correct answers for five Listening and five Reading abilities.",
+        "q3": "If I get 25% right by guessing, do I get 25% of the points?",
+        "a3": "No. IIBC, which runs the test in Japan, gives this example: about 50 correct answers out of {questions} by guessing does not give 250 points but a much lower score, about 17% of the maximum.",
+        "q4": "Do TOEIC scores expire?",
+        "a4": "IIBC says that scores do not expire and that it can reissue a certificate for up to two years after the test date. A school or an employer may have its own rule, so check with them first."
+      }
+    },
+    "itpassport": {
+      "title": "IT Passport scoring: total score and field minimums",
+      "question": "Is {total} points enough to pass?",
+      "answer": "Not on its own. You need a total of at least {total} out of {max} and also at least {field} out of {max} in each of the three fields: Strategy, Management and Technology. If one field is below {field}, you do not pass, however high the total is.",
+      "exampleCaption": "Example: the same total of {exampleTotal}, different results",
+      "exampleNote": "Made-up examples by gokaku.me. The total is a separate score out of {max}, not the sum of the three field scores.",
+      "rule1": "The test has {questions} four-choice questions in {minutes} minutes and is taken on a computer at a test center.",
+      "rule2": "The total is based on {scored} of the {questions} questions. The other {trial} are used to evaluate questions for future tests.",
+      "rule3": "Scores are worked out with item response theory (IRT), so no question has a fixed number of points.",
+      "formatTitle": "Fields, questions and minimums",
+      "formatNote": "IPA, which runs the exam, published the new rules on December 22, 2026 and plans to start them in April 2027.",
+      "faq": {
+        "q1": "What changes in April 2027?",
+        "a1": "The three fields become Business, Technology, and Security & Ethics. The test still has {questions} questions in {minutes} minutes, and the pass marks stay the same: {total} in total and {field} in each field.",
+        "q2": "How many questions do I need to get right?",
+        "a2": "There is no fixed number, because scores are worked out with IRT. Getting 60% of the questions right is not the same as scoring {total}.",
+        "q3": "Can a strong field make up for a weak one?",
+        "a3": "Only for the total. A field below {field} means you do not pass, even when the total is {total} or more.",
+        "q4": "Can I practice for the IT Passport exam on gokaku.me?",
+        "a4": "Not yet. We are still preparing the question bank. Open now: {openExams}."
+      }
+    },
+    "eiken": {
+      "title": "Eiken scoring: pass marks by grade and stage",
+      "question": "Can a high first-stage score make up for the speaking test?",
+      "answer": "No. Eiken has a fixed pass mark for each grade and each stage. Grade 3 and above have two stages, and you have to reach the pass mark in both. Extra points from the first stage do not count in the second.",
+      "exampleCaption": "Grade 2 example: the higher first-stage score still fails",
+      "exampleNote": "Made-up examples by gokaku.me. The first stage adds up the reading, writing and listening scores. The second stage looks only at the speaking score.",
+      "rule1": "Grade 3 and above: reading, writing and listening in the first stage, then speaking in the second stage.",
+      "rule2": "Grades 4 and 5: the grade depends only on the first stage, which tests reading and listening. The speaking test is separate and does not affect the grade.",
+      "rule3": "Within a grade, every skill has the same maximum score even though the number of questions differs. In Grade 2 it is {skillMax} per skill.",
+      "formatTitle": "Pass marks, questions and time",
+      "formatNote": "The first-stage maximum is the maximum per skill added up: three skills for Grade 3 and above, two for Grades 4 and 5. Time is reading and writing plus listening. Question counts and times are for the paper-based test.",
+      "faq": {
+        "q1": "What is the pass mark for Eiken Grade 2?",
+        "a1": "{firstMark} out of {firstMax} in the first stage and {secondMark} out of {secondMax} in the second. Pass marks are fixed and do not change from one session to the next.",
+        "q2": "How many correct answers do I need?",
+        "a2": "There is no fixed number. Scores are calculated statistically after all answer sheets have been marked, so the same number of correct answers can give a different score in another session.",
+        "q3": "What if I pass the first stage but fail the second?",
+        "a3": "When you apply again, you can ask to skip the first stage. You can do this up to the same session of the next fiscal year. The same applies if you miss the second stage.",
+        "q4": "Can I practice for Eiken on gokaku.me?",
+        "a4": "Not yet. We are still preparing the question bank. Open now: {openExams}."
+      }
+    },
+    "labels": {
+      "listening": "Listening",
+      "reading": "Reading",
+      "writing": "Writing",
+      "speaking": "Speaking (second stage)",
+      "total": "Total",
+      "firstStage": "First stage total",
+      "strategy": "Strategy",
+      "management": "Management",
+      "technology": "Technology",
+      "business": "Business",
+      "securityEthics": "Security & Ethics",
+      "grade1": "Grade 1",
+      "gradePre1": "Grade Pre-1",
+      "grade2": "Grade 2",
+      "gradePre2Plus": "Grade Pre-2 Plus",
+      "gradePre2": "Grade Pre-2",
+      "grade3": "Grade 3",
+      "grade4": "Grade 4",
+      "grade5": "Grade 5"
+    },
+    "columns": {
+      "section": "Section",
+      "part": "Part",
+      "field": "Field",
+      "grade": "Grade",
+      "questions": "Questions",
+      "scored": "Scored",
+      "time": "Time",
+      "score": "Score",
+      "minimum": "Minimum",
+      "firstStage": "First stage",
+      "secondStage": "Second stage",
+      "reading": "Reading",
+      "writing": "Writing",
+      "listening": "Listening"
+    },
+    "tables": {
+      "toeicSections": "Sections",
+      "toeicParts": "Questions in each part",
+      "itpassportCurrent": "Fields until March 2027",
+      "itpassportNext": "Fields from April 2027 (planned)",
+      "eikenPassMarks": "Pass mark and maximum (CSE score)",
+      "eikenFormat": "First stage: questions and time"
+    },
+    "cells": {
+      "aboutCount": "about {value}",
+      "minutes": "{value} min",
+      "aboutMinutes": "about {value} min",
+      "splitMinutes": "{written} + ~{listening} min",
+      "range": "{min}–{max}",
+      "mark": "{mark} / {max}",
+      "none": "None"
+    },
+    "openTitle": "Practice {exam} here",
+    "openBody": "Every practice question comes with an explanation, and you can start without an account.",
+    "soonTitle": "{exam} practice is not open yet",
+    "soonBody": "We are preparing the {exam} question bank. You can practice these exams now:",
+    "practiceLink": "Practice {exam}",
+    "sourcesTitle": "Official sources",
+    "checked": "We checked these pages on {date}. If anything differs, follow the official site.",
+    "independent": "gokaku.me is an independent study site. It is not affiliated with or endorsed by the organizations that run this exam."
   },
   "exams": {
     "jlpt": "JLPT",

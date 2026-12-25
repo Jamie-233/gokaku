@@ -42,6 +42,14 @@ function current(Component: Navigation) {
     .map(([tag]) => /href="([^"]+)"/.exec(tag)?.[1]);
 }
 
+const SCORING_GUIDES = ["/jlpt/scoring", "/toeic/scoring", "/itpassport/scoring", "/eiken/scoring"];
+
+function footerLinks() {
+  const footer = links(SiteFooter);
+  expect(footer).toEqual(expect.arrayContaining(SCORING_GUIDES));
+  return footer.filter((href) => !SCORING_GUIDES.includes(href));
+}
+
 beforeEach(() => {
   route.pathname = "/";
   route.remembered = null;
@@ -52,7 +60,7 @@ describe("exam navigation", () => {
     route.pathname = "/toeic";
     const top = links(ExamNavLinks);
     expect(top).toEqual(["/#exams", "/toeic", "/today", "/toeic/mistakes", "/toeic/stats"]);
-    const footer = links(SiteFooter);
+    const footer = footerLinks();
     expect(footer).toEqual(expect.arrayContaining(["/toeic", "/privacy", "/terms", "/tokushoho"]));
     expect([...top, ...footer].some((href) => /^\/(pricing|jlpt)/.test(href))).toBe(false);
     expect(links(BottomNav)).toEqual(["/", "/toeic", "/today", "/toeic/mistakes", "/account"]);
@@ -62,7 +70,7 @@ describe("exam navigation", () => {
     route.pathname = "/jlpt/n2";
     expect(links(ExamNavLinks)).toEqual(["/#exams", "/jlpt", "/today", "/jlpt/mistakes", "/jlpt/stats", "/pricing?exam=jlpt", "/pricing?exam=jlpt"]);
     expect(links(BottomNav)).toEqual(["/", "/jlpt", "/today", "/jlpt/mistakes", "/account"]);
-    const footer = links(SiteFooter);
+    const footer = footerLinks();
     expect(footer).toEqual(expect.arrayContaining(["/jlpt", "/jlpt/schedule", "/jlpt/textbooks", "/pricing?exam=jlpt", "/privacy", "/terms"]));
     expect(footer).not.toContain("/toeic");
   });
@@ -70,8 +78,8 @@ describe("exam navigation", () => {
   it("offers exam selection without assuming an exam on a fresh visit", () => {
     expect(links(ExamNavLinks)).toEqual(["/#exams", "/today", "/mistakes"]);
     expect(links(BottomNav)).toEqual(["/", "/#exams", "/today", "/mistakes", "/account"]);
-    expect(links(SiteFooter)).toEqual(expect.arrayContaining(["/#exams", "/privacy", "/terms"]));
-    const all = [...links(ExamNavLinks), ...links(BottomNav), ...links(SiteFooter)];
+    expect(footerLinks()).toEqual(expect.arrayContaining(["/#exams", "/privacy", "/terms"]));
+    const all = [...links(ExamNavLinks), ...links(BottomNav), ...footerLinks()];
     expect(all.some((href) => /^\/(pricing|jlpt|toeic)/.test(href))).toBe(false);
   });
 

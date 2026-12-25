@@ -490,8 +490,8 @@
   },
   "seo": {
     "home": {
-      "title": "gokaku.me · Luyện thi JLPT N5–N1 và TOEIC online, bắt đầu miễn phí",
-      "description": "Luyện thi JLPT N1–N5 và TOEIC L&R theo từng phần, làm đề thi thử và ôn lại câu sai. Bắt đầu miễn phí trên điện thoại.",
+      "title": "Luyện thi JLPT và TOEIC online, bắt đầu miễn phí · gokaku.me",
+      "description": "Luyện JLPT N5–N1 và TOEIC L&R, mỗi ngày 10 câu, câu nào cũng có giải thích. Câu sai sẽ quay lại sau 4 giờ, 1 ngày, 3 ngày và 7 ngày.",
       "organization": "Gokaku (gokaku.me) — Luyện đề JLPT và TOEIC có giải thích, bắt đầu miễn phí"
     },
     "jlpt": {
@@ -533,6 +533,20 @@
     "scoring": {
       "title": "Cách tính điểm JLPT và điểm đỗ N1–N5 · gokaku.me",
       "description": "Vì sao đủ tổng điểm JLPT vẫn không đỗ? Ví dụ N2 cùng điểm, điểm đỗ và điểm sàn N1–N5, công cụ kiểm tra điểm của bạn, kèm nguồn chính thức."
+    },
+    "examScoring": {
+      "toeic": {
+        "title": "TOEIC bao nhiêu điểm là đỗ? Cách tính điểm 10–990 · gokaku.me",
+        "description": "TOEIC Listening & Reading không có điểm đỗ. Xem cách tính điểm 10–990, số câu và thời gian từng phần, phiếu điểm có gì, kèm nguồn chính thức."
+      },
+      "itpassport": {
+        "title": "Điểm đỗ IT Passport: tổng 600, mỗi lĩnh vực 300 · gokaku.me",
+        "description": "Đạt tổng 600 điểm vẫn chưa đủ để đỗ IT Passport của Nhật: cả ba lĩnh vực đều cần 300. Có cấu trúc đề, ví dụ và thay đổi từ tháng 4/2027."
+      },
+      "eiken": {
+        "title": "Điểm đỗ Eiken các cấp 1 đến 5 (điểm CSE) · gokaku.me",
+        "description": "Điểm đỗ vòng 1 và vòng 2 của Eiken từ cấp 1 đến cấp 5, số câu và thời gian từng cấp, và vì sao điểm vòng 1 cao không bù được phần nói."
+      }
     },
     "toeic": {
       "title": "Luyện thi TOEIC L&R & Đề thi thử (Part 1–7) · gokaku.me",
@@ -1161,6 +1175,8 @@
       "toeic": "TOEIC",
       "textbooks": "Giáo trình",
       "schedule": "Lịch thi",
+      "scoring": "Cách tính điểm",
+      "examScoring": "Cách tính điểm {exam}",
       "pricing": "Bảng giá",
       "privacy": "Chính sách bảo mật",
       "terms": "Điều khoản",
@@ -1858,6 +1874,136 @@
     "practiceLink": "Luyện {level}",
     "source": "Nguồn: {title}",
     "estimateNote": "Điểm chính thức là điểm quy đổi theo thang chuẩn hóa. Điểm bài thi thử tại đây là ước tính theo tỷ lệ đúng của từng phần."
+  },
+  "examScoring": {
+    "toeic": {
+      "title": "Cách tính điểm TOEIC L&R: không có điểm đỗ",
+      "question": "TOEIC bao nhiêu điểm là đỗ?",
+      "answer": "Không có điểm đỗ. Bài thi TOEIC Listening & Reading cho điểm từ {totalMin} đến {totalMax}, không xét đỗ hay trượt. Phần Nghe và phần Đọc mỗi phần từ {sectionMin} đến {sectionMax} điểm, theo bước {step} điểm. Nếu trường học hay công ty yêu cầu một mức điểm, đó là mức do họ tự đặt ra.",
+      "exampleCaption": "Ví dụ: hai kết quả khác nhau, cùng {exampleTotal} điểm",
+      "exampleNote": "Ví dụ do gokaku.me tự đặt. Tổng điểm là điểm hai phần cộng lại, và không phần nào có điểm tối thiểu.",
+      "rule1": "Bài thi có {questions} câu: {listeningQuestions} câu Nghe trong khoảng {listeningMinutes} phút và {readingQuestions} câu Đọc trong {readingMinutes} phút.",
+      "rule2": "Điểm thi là điểm quy đổi, không phải số câu đúng, và mỗi câu đúng không có giá trị cố định là 5 điểm.",
+      "rule3": "Trả lời sai không bị trừ điểm, vì vậy hãy trả lời mọi câu.",
+      "formatTitle": "Số câu, thời gian và thang điểm",
+      "formatNote": "Part 7 có 29 câu về một văn bản và 25 câu về nhiều văn bản.",
+      "faq": {
+        "q1": "Cần đúng bao nhiêu câu để đạt mức điểm mong muốn?",
+        "a1": "Không có cách tính đơn giản. Điểm được xử lý thống kê bằng phương pháp gọi là equating để giữ cùng một chuẩn chấm giữa các lần thi. Kết quả trên gokaku.me là tỷ lệ câu đúng, không phải điểm TOEIC.",
+        "q2": "Phiếu điểm cho biết những gì?",
+        "a2": "Điểm Nghe, điểm Đọc và tổng điểm, thứ hạng phần trăm (tỷ lệ thí sinh có điểm thấp hơn bạn), mô tả trình độ, và tỷ lệ câu đúng của 5 kỹ năng Nghe và 5 kỹ năng Đọc.",
+        "q3": "Đoán mò đúng 25% thì có được 25% số điểm không?",
+        "a3": "Không. IIBC, đơn vị tổ chức thi tại Nhật, đưa ra ví dụ: đoán đúng khoảng 50 trong {questions} câu không được 250 điểm mà thấp hơn nhiều, khoảng 17% điểm tối đa.",
+        "q4": "Điểm TOEIC có hết hạn không?",
+        "a4": "IIBC cho biết điểm không hết hạn và có thể cấp lại chứng nhận trong vòng 2 năm kể từ ngày thi. Trường học hoặc công ty có thể có quy định riêng, nên hãy hỏi họ trước."
+      }
+    },
+    "itpassport": {
+      "title": "Cách tính điểm IT Passport: tổng điểm và điểm từng lĩnh vực",
+      "question": "Đạt {total} điểm là đỗ chưa?",
+      "answer": "Chưa chắc. Bạn cần tổng điểm từ {total} trên {max}, đồng thời mỗi lĩnh vực Chiến lược, Quản lý và Công nghệ phải từ {field} trên {max}. Chỉ cần một lĩnh vực dưới {field} là không đỗ, dù tổng điểm cao đến đâu.",
+      "exampleCaption": "Ví dụ: cùng tổng {exampleTotal} điểm, kết quả khác nhau",
+      "exampleNote": "Ví dụ do gokaku.me tự đặt. Tổng điểm là một điểm riêng trên thang {max}, không phải điểm ba lĩnh vực cộng lại.",
+      "rule1": "Bài thi có {questions} câu trắc nghiệm bốn lựa chọn trong {minutes} phút, làm trên máy tính tại điểm thi.",
+      "rule2": "Tổng điểm được tính từ {scored} trong {questions} câu. {trial} câu còn lại dùng để đánh giá câu hỏi cho các kỳ thi sau.",
+      "rule3": "Điểm được tính theo lý thuyết ứng đáp câu hỏi (IRT), nên không câu nào có số điểm cố định.",
+      "formatTitle": "Lĩnh vực, số câu và điểm tối thiểu",
+      "formatNote": "IPA, đơn vị tổ chức kỳ thi, công bố quy định mới ngày 22/12/2026 và dự kiến áp dụng từ tháng 4/2027.",
+      "faq": {
+        "q1": "Từ tháng 4/2027 có gì thay đổi?",
+        "a1": "Ba lĩnh vực đổi thành Kinh doanh, Công nghệ, và Bảo mật & Đạo đức. Bài thi vẫn có {questions} câu trong {minutes} phút, và mức đỗ giữ nguyên: tổng {total}, mỗi lĩnh vực {field}.",
+        "q2": "Cần đúng bao nhiêu câu để đỗ?",
+        "a2": "Không có con số cố định vì điểm được tính theo IRT. Đúng 60% số câu không có nghĩa là được {total} điểm.",
+        "q3": "Lĩnh vực mạnh có bù được lĩnh vực yếu không?",
+        "a3": "Chỉ giúp tăng tổng điểm. Có lĩnh vực dưới {field} là không đỗ, kể cả khi tổng điểm từ {total} trở lên.",
+        "q4": "Có thể luyện thi IT Passport trên gokaku.me không?",
+        "a4": "Chưa. Chúng tôi vẫn đang chuẩn bị ngân hàng câu hỏi. Hiện đã mở: {openExams}."
+      }
+    },
+    "eiken": {
+      "title": "Cách tính điểm Eiken: điểm đỗ theo cấp và từng vòng",
+      "question": "Điểm vòng 1 cao có bù được phần thi nói không?",
+      "answer": "Không. Eiken có điểm đỗ cố định cho từng cấp và từng vòng. Từ cấp 3 trở lên có hai vòng và phải đạt điểm đỗ ở cả hai. Điểm dư ở vòng 1 không được cộng sang vòng 2.",
+      "exampleCaption": "Ví dụ cấp 2: điểm vòng 1 cao hơn nhưng vẫn không đỗ",
+      "exampleNote": "Ví dụ do gokaku.me tự đặt. Vòng 1 cộng điểm Đọc, Viết và Nghe. Vòng 2 chỉ xét điểm Nói.",
+      "rule1": "Từ cấp 3 trở lên: vòng 1 thi Đọc, Viết và Nghe, vòng 2 thi Nói.",
+      "rule2": "Cấp 4 và cấp 5: kết quả chỉ dựa vào vòng 1, gồm Đọc và Nghe. Bài thi nói được tổ chức riêng và không ảnh hưởng đến kết quả của cấp.",
+      "rule3": "Trong cùng một cấp, các kỹ năng có điểm tối đa bằng nhau dù số câu khác nhau. Ở cấp 2, mỗi kỹ năng tối đa {skillMax} điểm.",
+      "formatTitle": "Điểm đỗ, số câu và thời gian",
+      "formatNote": "Điểm tối đa vòng 1 là điểm tối đa của các kỹ năng cộng lại: ba kỹ năng từ cấp 3 trở lên, hai kỹ năng ở cấp 4 và 5. Thời gian gồm phần Đọc và Viết, cộng phần Nghe. Số câu và thời gian áp dụng cho bài thi trên giấy.",
+      "faq": {
+        "q1": "Điểm đỗ Eiken cấp 2 là bao nhiêu?",
+        "a1": "Vòng 1 là {firstMark} trên {firstMax}, vòng 2 là {secondMark} trên {secondMax}. Điểm đỗ cố định, không thay đổi giữa các đợt thi.",
+        "q2": "Cần đúng bao nhiêu câu để đỗ?",
+        "a2": "Không có con số cố định. Điểm được tính bằng phương pháp thống kê sau khi chấm toàn bộ bài thi, nên cùng số câu đúng có thể cho điểm khác nhau ở đợt thi khác.",
+        "q3": "Đỗ vòng 1 nhưng trượt vòng 2 thì sao?",
+        "a3": "Khi đăng ký lại, bạn có thể xin miễn vòng 1 và thi thẳng vòng 2. Quyền này dùng được đến đợt thi cùng kỳ của năm tài chính sau. Người vắng mặt ở vòng 2 cũng được áp dụng.",
+        "q4": "Có thể luyện thi Eiken trên gokaku.me không?",
+        "a4": "Chưa. Chúng tôi vẫn đang chuẩn bị ngân hàng câu hỏi. Hiện đã mở: {openExams}."
+      }
+    },
+    "labels": {
+      "listening": "Nghe",
+      "reading": "Đọc",
+      "writing": "Viết",
+      "speaking": "Nói (vòng 2)",
+      "total": "Tổng điểm",
+      "firstStage": "Tổng vòng 1",
+      "strategy": "Chiến lược",
+      "management": "Quản lý",
+      "technology": "Công nghệ",
+      "business": "Kinh doanh",
+      "securityEthics": "Bảo mật & Đạo đức",
+      "grade1": "Cấp 1",
+      "gradePre1": "Cấp Pre-1",
+      "grade2": "Cấp 2",
+      "gradePre2Plus": "Cấp Pre-2 Plus",
+      "gradePre2": "Cấp Pre-2",
+      "grade3": "Cấp 3",
+      "grade4": "Cấp 4",
+      "grade5": "Cấp 5"
+    },
+    "columns": {
+      "section": "Phần thi",
+      "part": "Part",
+      "field": "Lĩnh vực",
+      "grade": "Cấp",
+      "questions": "Số câu",
+      "scored": "Tính điểm",
+      "time": "Thời gian",
+      "score": "Điểm",
+      "minimum": "Tối thiểu",
+      "firstStage": "Vòng 1",
+      "secondStage": "Vòng 2",
+      "reading": "Đọc",
+      "writing": "Viết",
+      "listening": "Nghe"
+    },
+    "tables": {
+      "toeicSections": "Các phần thi",
+      "toeicParts": "Số câu từng Part",
+      "itpassportCurrent": "Lĩnh vực đến tháng 3/2027",
+      "itpassportNext": "Lĩnh vực từ tháng 4/2027 (dự kiến)",
+      "eikenPassMarks": "Điểm đỗ và điểm tối đa (điểm CSE)",
+      "eikenFormat": "Vòng 1: số câu và thời gian"
+    },
+    "cells": {
+      "aboutCount": "khoảng {value}",
+      "minutes": "{value} phút",
+      "aboutMinutes": "khoảng {value} phút",
+      "splitMinutes": "{written} + ~{listening} phút",
+      "range": "{min}–{max}",
+      "mark": "{mark} / {max}",
+      "none": "Không có"
+    },
+    "openTitle": "Luyện {exam} tại đây",
+    "openBody": "Câu luyện tập nào cũng có giải thích, và bạn có thể bắt đầu mà không cần tài khoản.",
+    "soonTitle": "Phần luyện thi {exam} chưa mở",
+    "soonBody": "Chúng tôi đang chuẩn bị ngân hàng câu hỏi {exam}. Hiện bạn có thể luyện các kỳ thi sau:",
+    "practiceLink": "Luyện {exam}",
+    "sourcesTitle": "Nguồn chính thức",
+    "checked": "Chúng tôi đã kiểm tra các trang này vào {date}. Nếu có khác biệt, hãy theo trang chính thức.",
+    "independent": "gokaku.me là trang tự học độc lập, không liên kết với đơn vị tổ chức kỳ thi này và không được đơn vị đó bảo trợ."
   },
   "exams": {
     "jlpt": "JLPT",

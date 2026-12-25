@@ -10,7 +10,9 @@ import { SCORING_RULES, SCORING_SOURCE } from "@/domain/jlptScore";
 import { LEVEL_COLORS } from "@/domain/jlptStage";
 import { resolveLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
+import { breadcrumbList } from "@/seo/breadcrumbs";
 import { scoringFaq } from "@/seo/jlptFaq";
+import { JsonLd } from "@/seo/JsonLd";
 import { pageMetadata } from "@/seo/metadata";
 
 export async function generateMetadata({
@@ -34,10 +36,19 @@ export default async function JlptScoringPage({
   const level = await getTranslations({ locale, namespace: "level" });
   const categories = await getTranslations({ locale, namespace: "mock.result.categories" });
   const faq = await getTranslations({ locale, namespace: "faq" });
+  const nav = await getTranslations({ locale, namespace: "nav" });
+  const names = await getTranslations({ locale, namespace: "play.exams" });
   const faqItems = await scoringFaq(locale);
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-8">
+      <JsonLd
+        data={breadcrumbList(locale, [
+          { name: nav("home"), path: "/" },
+          { name: names("jlpt"), path: "/jlpt" },
+          { name: t("title"), path: "/jlpt/scoring" },
+        ])}
+      />
       <header className="flex flex-col gap-4">
         <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t("title")}</h1>
         <section aria-labelledby="why-title" className="flex flex-col gap-3">
