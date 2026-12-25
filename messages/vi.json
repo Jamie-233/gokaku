@@ -1289,7 +1289,7 @@
         },
         "payment": {
           "title": "Phương thức & Thời điểm thanh toán",
-          "body": "Thẻ ngân hàng, Apple Pay và Google Pay xử lý bảo mật qua Stripe. Gói một lần được thanh toán ngay khi xác nhận đơn hàng và không tự động gia hạn. Các gói đăng ký theo tháng hoặc theo năm tự gia hạn theo chu kỳ cho đến khi bạn hủy."
+          "body": "Thẻ ngân hàng, Apple Pay và Google Pay xử lý bảo mật qua Stripe. Gói một lần được thanh toán ngay khi xác nhận đơn hàng và không tự động gia hạn."
         },
         "delivery": {
           "title": "Thời điểm cung cấp dịch vụ",
@@ -1297,7 +1297,7 @@
         },
         "refunds": {
           "title": "Hoàn tiền 14 ngày & Hủy gói",
-          "body": "Hoàn tiền 14 ngày: Gửi email từ địa chỉ mua hàng tới {email} trong vòng 14 ngày để được hoàn đủ tiền về phương thức thanh toán ban đầu qua Stripe.\n\nGói một lần không cần thao tác hủy; gói đăng ký có thể hủy bất cứ lúc nào tại Tài khoản → Quản lý thanh toán."
+          "body": "Hoàn tiền 14 ngày: Gửi email từ địa chỉ mua hàng tới {email} trong vòng 14 ngày để được hoàn đủ tiền về phương thức thanh toán ban đầu qua Stripe.\n\nGói một lần không cần thao tác hủy."
         },
         "environment": {
           "title": "Môi trường khuyến nghị",
@@ -1384,6 +1384,7 @@
     "checkoutPending": "Cảm ơn bạn. Quyền truy cập sẽ được mở ngay khi thanh toán được xác nhận. Nếu vừa thanh toán bằng thẻ, hãy đợi một phút rồi tải lại trang; bạn không cần mua lại.",
     "checkoutCanceled": "Đã hủy thanh toán. Bạn chưa bị trừ tiền.",
     "checkoutError": "Không thể khởi tạo thanh toán. Vui lòng thử lại.",
+    "planUnavailable": "Gói này đã ngừng bán. Hãy tải lại trang để xem các gói hiện có.",
     "earlyBirdClosed": "Ưu đãi sớm đã kết thúc (hết suất hoặc đã quá hạn). Hãy tải lại trang để xem giá hiện tại.",
     "alreadyPermanent": "Bạn đã có quyền sử dụng vĩnh viễn gói này nên trang thanh toán không được mở. Bạn chưa bị trừ tiền.",
     "alreadySubscribed": "Bạn đang có gói đăng ký còn hiệu lực bao gồm gói này nên trang thanh toán không được mở. Hãy dùng “Quản lý gói” để thay đổi.",
@@ -1391,7 +1392,8 @@
     "subscriptionOpen": "Gói đăng ký của bạn còn khoản thanh toán chưa hoàn tất nên trang đăng ký mới không được mở. Hãy dùng “Quản lý gói” để cập nhật phương thức thanh toán. Bạn vẫn có thể mua gói một lần.",
     "paymentPending": "Một khoản thanh toán cho gói này đang được xử lý nên trang thanh toán thứ hai không được mở. Gói sẽ có hiệu lực khi khoản thanh toán đó được xác nhận. Nếu bạn chọn trả tiền tại cửa hàng tiện lợi, hãy dùng thông tin thanh toán đã nhận hoặc mua lại sau khi thông tin đó hết hạn.",
     "ctaOpenVoucher": "Xem thông tin thanh toán",
-    "note": "Thanh toán được xử lý an toàn qua Stripe (thẻ, Apple Pay và Google Pay). Gói đăng ký tính phí theo tháng hoặc theo năm tự động gia hạn cho đến khi bạn hủy. Ngày gia hạn hiển thị theo giờ Nhật (JST).",
+    "note": "Thanh toán được xử lý an toàn qua Stripe (thẻ, Apple Pay và Google Pay). Ngày hết hạn hiển thị theo giờ Nhật (JST).",
+    "noteSubscription": "Gói đăng ký tính phí theo tháng hoặc theo năm tự động gia hạn cho đến khi bạn hủy.",
     "catalogSummary": "{questions} câu hỏi luyện tập · {vocab} từ vựng · {grammar} mẫu ngữ pháp",
     "selectedPlanHint": "Đã đăng nhập. Gói bạn đã chọn đang được làm nổi bật bên dưới.",
     "plans": {
@@ -1534,7 +1536,8 @@
     "ctaOneTime": "Mua gói một lần",
     "guaranteeTitle": "Cam kết minh bạch & hoàn tiền",
     "guaranteeRefund": "Hoàn tiền 100% trong 14 ngày: gửi email tới support@gokaku.me trong vòng 14 ngày sau khi mua để được hoàn đủ tiền, không cần nêu lý do.",
-    "guaranteeNoAutoRenew": "Gói một lần không bao giờ tự động gia hạn: bạn chỉ bị trừ tiền một lần. Gói đăng ký theo tháng hoặc theo năm tự động gia hạn cho đến khi bạn hủy.",
+    "guaranteeNoAutoRenew": "Gói một lần không bao giờ tự động gia hạn: bạn chỉ bị trừ tiền một lần.",
+    "guaranteeSubscription": "Gói đăng ký theo tháng hoặc theo năm tự động gia hạn cho đến khi bạn hủy.",
     "tokushohoLink": "Công bố thương mại & chính sách hoàn tiền (Tokushoho)"
   },
   "mock": {
