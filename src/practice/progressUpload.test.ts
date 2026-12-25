@@ -82,7 +82,7 @@ describe("uploading answers saved in the browser", () => {
     expect(browser.store.get(`gokaku:synced:v2:${userB}`)).toBe(`${second}:1`);
   });
 
-  it("sends nothing for an account the page does not belong to", async () => {
+  it("never sends the answers of one account as those of another", async () => {
     const page = await openPage(userA);
     page.solve(first);
     expect(await page.uploadLocalProgress(userB)).toBe(0);

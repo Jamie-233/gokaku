@@ -1,5 +1,5 @@
 import { syncLocalProgress } from "@/server/practiceActions";
-import { localOwner, localSetting, settleLocalRecords } from "./localRecords";
+import { localSetting, settleLocalRecords } from "./localRecords";
 import { buildLocalSyncEntries, buildSyncSignature, syncMarkerKey } from "./localSync";
 import { readProgress } from "./useLearner";
 
@@ -7,7 +7,7 @@ const uploading = new Set<string>();
 
 export async function uploadLocalProgress(userId: string): Promise<number> {
   settleLocalRecords();
-  if (localOwner() !== userId || uploading.has(userId)) return 0;
+  if (uploading.has(userId)) return 0;
   const entries = buildLocalSyncEntries(readProgress(userId));
   if (entries.length === 0) return 0;
   const marker = localSetting(syncMarkerKey(userId));

@@ -18,7 +18,7 @@ class FakeStorageEvent extends Event {
 }
 
 export function fakeBrowser(store = new Map<string, string>()) {
-  const document = { cookie: "", visibilityState: "visible" };
+  const document = Object.assign(new EventTarget(), { cookie: "", visibilityState: "visible" });
   const browser = {
     store,
     document,
