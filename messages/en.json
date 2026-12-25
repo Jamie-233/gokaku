@@ -1112,7 +1112,7 @@
       "sections": {
         "service": {
           "title": "The service",
-          "body": "The service offers practice questions, explanations and progress tracking for the JLPT. Other exams such as TOEIC, IT Passport and Eiken may be added later and are not part of the service until they launch. The questions and explanations are original content of this site.\n\nThe service is not affiliated with the organizers of any exam. Exam names belong to their respective owners."
+          "body": "The service offers practice questions, explanations and progress tracking for the JLPT and TOEIC Listening & Reading. Other exams such as IT Passport and Eiken may be added later and are not part of the service until they launch. The questions and explanations are original content of this site.\n\nThe service is not affiliated with the organizers of any exam. Exam names belong to their respective owners."
         },
         "account": {
           "title": "Your account",
@@ -1166,7 +1166,7 @@
         },
         "refunds": {
           "title": "Refunds, Cancellation & Pass-or-Extend Pledge",
-          "body": "14-Day Refund: You may request a full refund within 14 days of purchase by emailing {email} with your receipt email. Refunds are issued back to your original payment method via Stripe.\n\nPass-or-Extend Pledge: For the July 2027 JLPT N2 Exam Pass, learners who complete at least 30 daily tasks and 2 timed mock exams and submit an official non-pass score notice after results release receive free extension through December 31, 2027.\n\nOne-time passes require no cancellation; subscriptions can be canceled anytime from Account → Manage Billing."
+          "body": "14-Day Refund: You may request a full refund within 14 days of purchase by emailing {email} with your receipt email. Refunds are issued back to your original payment method via Stripe.\n\nPass-or-Extend Pledge: For the July 2027 Exam Pass, learners who complete at least 30 days of daily tasks and 2 timed mock exams, do not pass the July 2027 JLPT N2, and submit the official score notice after results are released receive a free extension through December 31, 2027.\n\nOne-time passes require no cancellation; subscriptions can be canceled anytime from Account → Manage Billing."
         },
         "environment": {
           "title": "Recommended Environment",
@@ -1238,6 +1238,7 @@
     "ctaManage": "Manage billing",
     "previewNotice": "Online checkout opens soon. Launch plans are shown below.",
     "checkoutSuccess": "Payment received. Your membership is now active.",
+    "checkoutPending": "Thank you. Your access starts as soon as the payment is confirmed. If you just paid by card, reload this page in a minute; there is no need to buy again.",
     "checkoutCanceled": "Checkout was canceled. You were not charged.",
     "checkoutError": "Couldn't start checkout. Please try again.",
     "earlyBirdClosed": "Early-bird pricing has ended (spots filled or deadline passed). Refresh the page to see the current price.",
@@ -1272,8 +1273,8 @@
         "name": "July 2027 Exam Pass",
         "tagline": "One-time pass through July 31, 2027 — no auto-renewal",
         "feature1": "All JLPT N5–N1 mock exams (#2 & #3+) and unlimited timed Exam Mode",
-        "feature2": "Weakness breakdown by question type synced with daily tasks",
-        "feature3": "14-day full refund + free Dec 2027 extension if you complete 30 daily tasks & 2 timed mocks"
+        "feature2": "Weakness breakdown by question type for your mock exams",
+        "feature3": "14-day full refund + free Dec 2027 extension if you complete 30 days of daily tasks & 2 timed mocks but do not pass the July 2027 N2"
       },
       "annualSubscription": {
         "name": "Annual Pro",
@@ -1385,8 +1386,8 @@
     "validDurationMonths": "Valid for {months} months · No auto-renewal",
     "ctaOneTime": "Get one-time pass",
     "guaranteeTitle": "Transparent guarantee & quality promise",
-    "guaranteeRefund": "14-day full refund: if our explanations are not clearer than your current app or book, email support@gokaku.me within 14 days for a full refund.",
-    "guaranteeExtend": "Pass-or-Extend pledge: finish at least 30 daily tasks and 2 timed mocks; if you do not pass the July 2027 N2 exam, send your official score notice for free December 2027 access.",
+    "guaranteeRefund": "14-day full refund: email support@gokaku.me within 14 days of purchase for a full refund, no reason needed.",
+    "guaranteeExtend": "Pass-or-Extend pledge for the July 2027 Exam Pass: finish at least 30 days of daily tasks and 2 timed mocks; if you do not pass the July 2027 N2 exam, send your official score notice for free December 2027 access.",
     "guaranteeNoAutoRenew": "One-time passes never auto-renew: you are charged once. Monthly and yearly subscriptions renew until you cancel.",
     "tokushohoLink": "Commercial Disclosure (Tokushoho / Refund & Operator Info)"
   },
@@ -1498,7 +1499,7 @@
       },
       "exam": {
         "name": "Exam mode",
-        "summary": "Real JLPT conditions and a real score.",
+        "summary": "Real JLPT conditions and an estimated score.",
         "pointTime": "Each part has its official time limit",
         "pointNav": "Finished parts lock, and the exam submits itself at the end",
         "pointAudio": "Listening audio plays once, with no pause or replay",
