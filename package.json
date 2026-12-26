@@ -15,6 +15,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "check:supabase-env": "node scripts/check-supabase-env.ts",
+    "check:font-preloads": "node scripts/check-font-preloads.ts",
     "validate:content": "node scripts/validate-content.ts",
     "report:n2-coverage": "node scripts/n2-coverage.ts",
     "import:questions": "node scripts/import-questions.ts",

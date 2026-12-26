@@ -123,7 +123,7 @@ export function VocabDeck({ entries, initialProgress, lockedCount, signedIn }: V
             <span className="text-xs font-extrabold tracking-wide text-[var(--text-muted)]">
               {t("syntaxLabel")}
             </span>
-            <span className="w-fit rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2.5 py-1 text-xs font-bold text-[var(--text-primary)]">
+            <span lang="ja" className="w-fit rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2.5 py-1 text-xs font-bold text-[var(--text-primary)]">
               {entry.partOfSpeech}
             </span>
           </div>

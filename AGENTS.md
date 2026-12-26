@@ -152,6 +152,7 @@ gokaku.me 是多语言备考站。当前工作看 `docs/BACKLOG.md`，对外口�
 - `NODE_ENV=production pnpm build` — 生产构建（显式指定 `NODE_ENV=production`，避免 shell 环境变量为 `development` 时构建报错）
 - `pnpm lint` / `pnpm typecheck` / `pnpm test` — 提交前必须通过（CI 跑同样的命令）
 - `pnpm check:supabase-env [--mode auto|app|script] [--json]` — 只读自检当前 Supabase 环境与目标库配置（零网络请求、输出脱敏；`pnpm build` 自动前置执行）
+- `pnpm check:font-preloads [--dir <dir>]` — 检查构建后的各语言首页预加载的字体文件不超过 8 个（CI 在 build 之后执行）。`next/font` 每个字重单独调用一次：多字重合并调用 M PLUS Rounded 1c 时，日文分片会全部被标成预加载，手机首屏要多下载约 4 MB
 - `pnpm test:e2e` — Playwright E2E 测试
 - `pnpm validate:content` — 校验 `content/` 下的题目 CSV；`--base <git-ref>` 检查已有 ID 未被删除，`--root <dir>` 指定其他内容目录
 - `pnpm import:questions` — 把 `content/` 下的题目 upsert 到数据库

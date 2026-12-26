@@ -26,8 +26,7 @@ body:has(.home-scene) {
 }
 
 html:lang(zh) body:has(.home-scene) {
-  --font-heading: "Gokaku Heading", "Yuanti SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
-  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --font-heading: "Gokaku Heading", "Yuanti SC", var(--font-chinese);
 }
 
 body:has(.home-scene) > nav,
@@ -90,16 +89,8 @@ main:has(.home-scene) > footer {
 }
 
 .scene-body {
-  font-family: var(--font-sans);
+  font-family: var(--font-body);
   letter-spacing: 0;
-}
-
-html:lang(zh) .scene-body {
-  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
-}
-
-html:lang(zh) .home-scene :lang(ja) {
-  font-family: var(--font-round), var(--font-jp), "Hiragino Sans", "Yu Gothic", sans-serif;
 }
 
 .home-scene :is(h1, h2):lang(ja),
