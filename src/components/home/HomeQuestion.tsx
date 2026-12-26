@@ -193,7 +193,13 @@ export function HomeQuestion({ samples: initialSamples = [] }: { samples?: HomeS
       {samples.map((sample) => (
         <Question key={sample.exam} sample={sample} hidden={selected?.exam !== sample.exam} onBite={() => setBites((count) => count + 1)} />
       ))}
-      {!selected && (
+      {!selected && !loadingSample && (
+        <Link href={firstSetHref(current)} className="scene-button min-h-[50px] px-5 text-[1.03rem]">
+          {t("start")}
+          <ArrowRight className="size-5" strokeWidth={2.8} aria-hidden />
+        </Link>
+      )}
+      {!selected && loadingSample && (
         <div className="space-y-3 py-4" aria-hidden>
           <div className="h-7 w-4/5 rounded-xl bg-[var(--scene-quiet)]" />
           <div className="h-14 rounded-[20px] bg-[var(--scene-quiet)]" />

@@ -128,6 +128,13 @@ describe("home samples beyond the first three live exams", () => {
     expect(html).toMatch(/<div hidden=""><span[^>]*><span>JLPT-UNIQUE-STEM/);
   });
 
+  it("offers the first set instead of an endless placeholder when no sample can be shown", () => {
+    const html = renderHome(THREE_LEADING_SAMPLES, createElement(HomeQuestion));
+    expect(html).toMatch(new RegExp(`<a [^>]*>${messages.home.start}`));
+    expect(html).not.toContain("aria-busy");
+    expect(html).not.toContain("space-y-3 py-4");
+  });
+
   it("does not silently display the first exam sample in RetestTrack when the fourth live exam is selected", () => {
     const html = renderHome(THREE_LEADING_SAMPLES, createElement(RetestTrack));
     expect(html).not.toContain("JLPT-UNIQUE-STEM");
