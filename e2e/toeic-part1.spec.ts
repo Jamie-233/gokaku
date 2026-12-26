@@ -20,6 +20,13 @@ const SPOKEN_SNIPPETS = [
   "Someone is tending shrubs near a paved path.",
 ];
 
+const FIRST_QUESTION_SPOKEN_CHOICES = [
+  "She is typing on a laptop computer.",
+  SPOKEN_SNIPPETS[0],
+  "She is hanging framed drawings on a wall.",
+  "She is rolling up papers to pack into a box.",
+];
+
 test("TOEIC Part 1 practice protects pre-answer privacy, retries failures, deduplicates queries, clears text on switch, and restores blind local review", async ({
   page,
   request,
@@ -71,6 +78,10 @@ test("TOEIC Part 1 practice protects pre-answer privacy, retries failures, dedup
   await expect(page.locator(`#${panelId}`)).toContainText("rolled-out floor plan");
   await expect(img).toHaveAttribute("aria-describedby", panelId as string);
   expect(scenePostCount).toBe(2);
+  const practiceSceneHtml = await page.locator("main").innerHTML();
+  for (const spoken of FIRST_QUESTION_SPOKEN_CHOICES) {
+    expect(practiceSceneHtml).not.toContain(spoken);
+  }
 
   let blockSecondImage = true;
   await page.route("**/*TOEIC-LIS-0086*", async (route) => {
@@ -150,6 +161,10 @@ test("TOEIC Part 1 practice protects pre-answer privacy, retries failures, dedup
   await reviewToggle.click();
   await expect(page.getByText(/rolled-out floor plan/)).toBeVisible();
   expect(reviewPosts).toBe(0);
+  const reviewSceneHtml = await page.locator("main").innerHTML();
+  for (const spoken of FIRST_QUESTION_SPOKEN_CHOICES) {
+    expect(reviewSceneHtml).not.toContain(spoken);
+  }
 
   await page.getByRole("button", { name: "Answer A" }).click();
   await expect(page.getByRole("button", { name: "Answer B" })).toContainText("She is looking over a blueprint on a table.");
@@ -236,6 +251,10 @@ test("TOEIC mock exam hides Part 1 text before submit, resets on switch, and sho
 
   await page.getByRole("button", { name: en.practice.scene.show }).click();
   await expect(page.getByText(/rolled-out floor plan/)).toBeVisible();
+  const mockSceneHtml = await page.locator("main").innerHTML();
+  for (const spoken of FIRST_QUESTION_SPOKEN_CHOICES) {
+    expect(mockSceneHtml).not.toContain(spoken);
+  }
 
   await page.getByRole("button", { name: "Answer B" }).click();
   await page.getByRole("button", { name: en.mock.next, exact: true }).click();
@@ -248,6 +267,15 @@ test("TOEIC mock exam hides Part 1 text before submit, resets on switch, and sho
   await page.getByRole("button", { name: en.mock.confirmYes }).click();
 
   await expect(page.getByText(en.mock.result.reviewTitle)).toBeVisible();
+  const parts = page.getByRole("region", { name: en.mock.result.toeic.partsTitle });
+  await expect(parts.getByRole("link")).toHaveCount(7);
+  for (const [part, { name }] of Object.entries(en.toeic.parts)) {
+    const practiceLink = parts.getByRole("link").filter({ hasText: name });
+    await expect(practiceLink).toHaveAttribute("href", `/toeic/practice/part-${part}`);
+  }
+  await expect(page.getByRole("link", { name: en.practice.unlockCta })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: en.mock.examAccess.unlockCta })).toHaveCount(0);
+
   const firstReview = page.locator("main li", { hasText: "TOEIC-LIS-0085" }).first();
   await expect(firstReview.locator("figure img")).toBeVisible();
   await expect(firstReview).toContainText("She is looking over a blueprint on a table.");

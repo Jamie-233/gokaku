@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import en from "../messages/en.json" with { type: "json" };
 import ja from "../messages/ja.json" with { type: "json" };
 import vi from "../messages/vi.json" with { type: "json" };
@@ -311,38 +311,96 @@ test("all exams section filters by category and search terms and keeps upcoming 
   await expect(hub).toContainText(fill(zh.home.searchEmpty, { query: "基本情報" }));
 });
 
-async function standsOver(figure: Locator, step: Locator) {
-  const [figureBox, stepBox] = await Promise.all([figure.boundingBox(), step.boundingBox()]);
-  if (!figureBox || !stepBox) return false;
-  const middle = figureBox.x + figureBox.width / 2;
-  return middle > stepBox.x && middle < stepBox.x + stepBox.width;
+for (const { locale, path } of locales) {
+  test(`home omits the removed retest demo section and transitions exams cloud edge to teal in ${locale}`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.locator('section[aria-labelledby="retest-title"]')).toHaveCount(0);
+
+    const sections = await page.locator(".home-scene > section").evaluateAll((nodes) =>
+      nodes.map((node) => ({ id: node.id, labelledBy: node.getAttribute("aria-labelledby") })),
+    );
+    const examsIndex = sections.findIndex((section) => section.id === "exams");
+    expect(examsIndex).toBeGreaterThan(0);
+    expect(sections[examsIndex + 1]?.labelledBy).toBe("mock-title");
+
+    const colors = await page.evaluate(() => {
+      const cloud = document.querySelector("#exams > svg");
+      const mockSection = document.querySelector('section[aria-labelledby="mock-title"]');
+      if (!cloud || !mockSection) return null;
+      return {
+        cloudColor: getComputedStyle(cloud).color,
+        mockBackground: getComputedStyle(mockSection).backgroundColor,
+      };
+    });
+    expect(colors).not.toBeNull();
+    expect(colors!.cloudColor).toBe(colors!.mockBackground);
+  });
 }
 
-test("retest track updates status text and monster when tapping steps", async ({ page }) => {
-  await page.goto("/zh");
-  const section = page.locator('section[aria-labelledby="retest-title"]');
-  const status = section.getByRole("status");
-  const monster = section.locator("svg.wasure-sticker");
-  const trackSteps = [
-    { label: zh.home.retestSteps.first, expected: zh.home.retestStart },
-    { label: zh.home.retestSteps.second, expected: fill(zh.home.retestProgress, { done: 1, left: 3 }) },
-    { label: zh.home.retestSteps.fourth, expected: fill(zh.home.retestProgress, { done: 3, left: 1 }) },
-  ];
+test("snack SVG level labels cannot be selected while body text remains selectable and parent links still work", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/ja");
 
-  await expect(section.getByRole("button", { name: zh.home.retestSteps.third, exact: true })).toHaveAttribute("aria-pressed", "true");
-  await expect(status).toHaveText(fill(zh.home.retestProgress, { done: 2, left: 2 }));
-  const seenArt = new Set([await monster.innerHTML()]);
+  const picker = page.getByRole("group", { name: ja.home.pickLabel });
+  await picker.getByLabel(ja.home.levelLabel).selectOption("900");
+  await expect(mouthWith(page, ja, "TOEIC 900")).toBeVisible();
 
-  for (const step of trackSteps) {
-    const button = section.getByRole("button", { name: step.label, exact: true });
-    await button.click();
-    await expect(button).toHaveAttribute("aria-pressed", "true");
-    await expect(status).toHaveText(step.expected);
-    await expect.poll(() => standsOver(monster, button)).toBe(true);
-    seenArt.add(await monster.innerHTML());
+  const mouthLabel = page.locator(".monster-food svg text").first();
+  await expect(mouthLabel).toHaveText("900");
+  const hubLabel = page.locator("#exams svg text", { hasText: "900" }).first();
+  await expect(hubLabel).toBeVisible();
+
+  for (const label of [mouthLabel, hubLabel]) {
+    const styles = await label.evaluate((node) => {
+      const computed = getComputedStyle(node);
+      return {
+        userSelect: computed.userSelect,
+        webkitUserSelect: computed.webkitUserSelect,
+        pointerEvents: computed.pointerEvents,
+        className: node.getAttribute("class") ?? "",
+      };
+    });
+    expect(styles.userSelect).toBe("none");
+    expect(styles.webkitUserSelect).toBe("none");
+    expect(styles.pointerEvents).toBe("none");
+    expect(styles.className).toContain("[-webkit-touch-callout:none]");
   }
 
-  expect(seenArt.size).toBe(4);
+  const mouthBox = (await mouthLabel.boundingBox())!;
+  await page.mouse.move(mouthBox.x - 6, mouthBox.y + mouthBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(mouthBox.x + mouthBox.width + 6, mouthBox.y + mouthBox.height / 2, { steps: 6 });
+  await page.mouse.up();
+  expect(await page.evaluate(() => window.getSelection()?.toString() ?? "")).toBe("");
+
+  await page.mouse.dblclick(mouthBox.x + mouthBox.width / 2, mouthBox.y + mouthBox.height / 2);
+  expect(await page.evaluate(() => window.getSelection()?.toString() ?? "")).not.toContain("900");
+
+  const mouthSelected = await page.locator(".monster-food").evaluate((node) => {
+    const selection = window.getSelection();
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+    return selection?.toString().trim() ?? "";
+  });
+  expect(mouthSelected).toBe("");
+
+  const headingSelected = await page.getByRole("heading", { level: 1 }).evaluate((node) => {
+    const selection = window.getSelection();
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+    return selection?.toString().trim() ?? "";
+  });
+  expect(headingSelected).toBe(ja.home.title);
+
+  const toeic900Link = page.locator("#exams a", { has: page.locator("svg text", { hasText: "900" }) }).first();
+  await expect(toeic900Link).toHaveAttribute("aria-label", "TOEIC 900");
+  await expect(toeic900Link).toHaveAttribute("href", "/ja/toeic");
+  await toeic900Link.click();
+  await expect(page).toHaveURL(/\/ja\/toeic$/);
 });
 
 for (const { locale, path } of locales) {

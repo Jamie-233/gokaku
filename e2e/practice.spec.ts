@@ -99,9 +99,10 @@ test("listening practice renders audio player when populated or empty state in s
   await expect(playButton.or(emptyHeading)).toBeVisible();
 });
 
-test("the furigana setting on the account page applies to practice", async ({ page }) => {
-  await page.goto("/vi/account");
-  await page.getByRole("switch", { name: vi.account.furigana }).uncheck();
+test("toggling furigana in practice persists across practice pages", async ({ page }) => {
+  await page.goto("/vi/jlpt/n5/practice/voc");
+  await page.getByRole("button", { name: vi.practice.furiganaHide }).click();
+  await expect(page.getByRole("button", { name: vi.practice.furiganaShow })).toBeVisible();
   await page.goto("/vi/jlpt/n5/practice/rea");
   await expect(page.locator("rt").first()).toHaveCSS("opacity", "0");
   await expect(page.getByRole("button", { name: vi.practice.furiganaShow })).toBeVisible();
