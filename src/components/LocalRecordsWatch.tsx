@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect } from "react";
+import { uploadClaimedRecords } from "@/practice/claimedUpload";
 import { ownerChangedElsewhere, refreshLocalOwner } from "@/practice/localRecords";
 
 export function LocalRecordsWatch() {
@@ -9,6 +10,10 @@ export function LocalRecordsWatch() {
 
   useLayoutEffect(() => {
     refreshLocalOwner();
+  }, [pathname]);
+
+  useEffect(() => {
+    void uploadClaimedRecords();
   }, [pathname]);
 
   useEffect(() => {

@@ -133,6 +133,8 @@
   "diagMissedTypeCount": "{total} 問中 {missed} 問ミス",
   "diagMistakesSavedNote": "今回間違えた {count} 問を間違いノートに自動追加しました（4時間・1日・3日・7日間隔で復習）。",
   "diagOpenMistakesCta": "間違いノートを見る",
+  "diagSignInNote": "ログインすると、今回の間違いがアカウントに保存され、別の端末でも復習を続けられます。",
+  "diagSignInCta": "無料ログインで保存",
   "diagTryMockCta": "{level} 無料模試 第1回に挑戦",
   "diagGradeError": "採点リクエストに失敗しました。通信状況を確認してもう一度選択肢を押してください。",
   "diagN2Faq1Q": "N2診断の所要時間は？登録は必要ですか？",
