@@ -6,6 +6,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const { ignoreCommand } = JSON.parse(readFileSync("vercel.json", "utf8")) as { ignoreCommand: string };
 
+const SKIP = 0;
+const BUILD = 1;
+
 const inheritedEnv = Object.fromEntries(
   Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_") && !name.startsWith("VERCEL")),
 ) as NodeJS.ProcessEnv;
@@ -38,7 +41,8 @@ function skipsBuild(current: string, previous?: string): boolean {
       ...(previous === undefined ? {} : { VERCEL_GIT_PREVIOUS_SHA: previous }),
     },
   });
-  return status === 0;
+  expect([SKIP, BUILD]).toContain(status);
+  return status === SKIP;
 }
 
 describe("Vercel ignored build step", () => {
@@ -70,5 +74,11 @@ describe("Vercel ignored build step", () => {
     expect(skipsBuild(source, docsOnly)).toBe(false);
     expect(skipsBuild(source, base)).toBe(false);
     expect(skipsBuild(source)).toBe(false);
+  });
+
+  it("builds when the last deployed commit is not in the clone", () => {
+    const missing = "0".repeat(39) + "1";
+    expect(skipsBuild(source, missing)).toBe(false);
+    expect(skipsBuild(docsOnly, missing)).toBe(false);
   });
 });
