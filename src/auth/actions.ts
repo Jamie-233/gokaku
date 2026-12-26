@@ -7,6 +7,7 @@ import { parseProvider, resolveOAuthCallbackUrl } from "./oauth";
 import { headers } from "next/headers";
 import { isLanguageCode } from "@/i18n/languages";
 import { recordSignIn } from "@/server/attribution";
+import { retireDiagnosticFinish } from "@/server/diagnosticFinish";
 import { reserveSignInRequest, returnSignInRequest } from "@/server/signInRequests";
 
 export type AuthResult =
@@ -51,6 +52,7 @@ export async function verifyCode(rawEmail: unknown, rawCode: unknown, rawLocale:
 
 export async function signOut(): Promise<void> {
   const supabase = await createSupabaseServer();
+  await retireDiagnosticFinish();
   await supabase?.auth.signOut();
 }
 

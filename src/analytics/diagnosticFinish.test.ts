@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { campaignLabel, decodeDiagnosticFinish, encodeDiagnosticFinish, networkGroup } from "./diagnosticFinish";
+import {
+  campaignLabel,
+  claimTokenDigest,
+  createClaimToken,
+  decodeDiagnosticFinish,
+  DIAGNOSTIC_FINISH_MAX_AGE_SECONDS,
+  encodeDiagnosticFinish,
+  networkGroup,
+} from "./diagnosticFinish";
 
 const now = new Date("2026-12-26T03:00:00Z");
 
@@ -17,11 +25,73 @@ describe("campaignLabel", () => {
 });
 
 describe("diagnostic finish cookie", () => {
-  const finish = { finishedOn: "2026-12-26", campaign: "n2_trial_01", locale: "zh" } as const;
+  const expiresAt = Date.parse("2027-03-25T15:00:00Z") / 1000;
+  const claim = "abcdefghijklmnopqrstuvwxyz012345";
+  const finish = { finishedOn: "2026-12-26", campaign: "n2_trial_01", locale: "zh", claimed: false, expiresAt, claim } as const;
 
-  it("holds only the date, campaign and language", () => {
-    expect(JSON.parse(encodeDiagnosticFinish(finish))).toEqual({ finished: "2026-12-26", campaign: "n2_trial_01", locale: "zh" });
+  it("creates unique random claim tokens and 64-hex digests", () => {
+    const first = createClaimToken();
+    const second = createClaimToken();
+    expect(first).not.toBe(second);
+    expect(first).toMatch(/^[A-Za-z0-9_-]{32,64}$/);
+    expect(claimTokenDigest(first)).toMatch(/^[0-9a-f]{64}$/);
+    expect(claimTokenDigest(first)).not.toContain(first);
+  });
+
+  it("keeps the one-time claim token only while unclaimed and strips it once claimed", () => {
+    expect(JSON.parse(encodeDiagnosticFinish(finish))).toEqual({
+      finished: "2026-12-26",
+      campaign: "n2_trial_01",
+      locale: "zh",
+      claimed: false,
+      expiresAt,
+      claim,
+    });
     expect(decodeDiagnosticFinish(encodeDiagnosticFinish(finish), now)).toEqual(finish);
+    expect(JSON.parse(encodeDiagnosticFinish({ ...finish, claimed: true }))).toEqual({
+      finished: "2026-12-26",
+      campaign: "n2_trial_01",
+      locale: "zh",
+      claimed: true,
+      expiresAt,
+    });
+    expect(decodeDiagnosticFinish(encodeDiagnosticFinish({ ...finish, claimed: true }), now)).toEqual({
+      ...finish,
+      claimed: true,
+      claim: null,
+    });
+  });
+
+  it("treats legacy cookies without a claim token conservatively as already claimed with conservative expiry", () => {
+    expect(decodeDiagnosticFinish(JSON.stringify({ finished: "2026-12-26", campaign: "n2_trial_01", locale: "zh" }), now)).toEqual({
+      ...finish,
+      claimed: true,
+      claim: null,
+    });
+    expect(
+      decodeDiagnosticFinish(
+        JSON.stringify({ finished: "2026-12-26", campaign: "n2_trial_01", locale: "zh", claimed: false, expiresAt }),
+        now,
+      ),
+    ).toEqual({
+      ...finish,
+      claimed: true,
+      claim: null,
+    });
+  });
+
+  it("ignores expired markers and invalid expiry dates", () => {
+    expect(decodeDiagnosticFinish(encodeDiagnosticFinish(finish), new Date(expiresAt * 1000))).toBeNull();
+    expect(decodeDiagnosticFinish(encodeDiagnosticFinish({ ...finish, expiresAt: expiresAt + 86400 }), now)).toBeNull();
+    expect(decodeDiagnosticFinish(encodeDiagnosticFinish({ ...finish, expiresAt: expiresAt - 1 }), now)).toBeNull();
+  });
+
+  it("keeps a marker written on the afternoon of its finish date", () => {
+    const laterNow = new Date("2026-12-26T23:59:59+09:00");
+    const written = { ...finish, expiresAt: laterNow.getTime() / 1000 + DIAGNOSTIC_FINISH_MAX_AGE_SECONDS };
+    expect(decodeDiagnosticFinish(encodeDiagnosticFinish(written), laterNow)).toEqual(written);
+    expect(decodeDiagnosticFinish(encodeDiagnosticFinish(written), new Date("2027-03-26T23:59:58+09:00"))).toEqual(written);
+    expect(decodeDiagnosticFinish(encodeDiagnosticFinish(written), new Date("2027-03-26T23:59:59+09:00"))).toBeNull();
   });
 
   it.each([
@@ -31,6 +101,9 @@ describe("diagnostic finish cookie", () => {
     JSON.stringify({ campaign: "n2_trial_01", locale: "zh" }),
     JSON.stringify({ finished: "2026-02-31", campaign: "n2_trial_01", locale: "zh" }),
     JSON.stringify({ finished: "2026-12-27", campaign: "n2_trial_01", locale: "zh" }),
+    JSON.stringify({ finished: "2026-12-26", campaign: "n2_trial_01", locale: "zh", claimed: "user-id" }),
+    JSON.stringify({ finished: "2026-12-26", campaign: "n2_trial_01", locale: "zh", claim: "too-short" }),
+    JSON.stringify({ finished: "2026-12-26", campaign: "n2_trial_01", locale: "zh", claim: 12345 }),
     JSON.stringify({ finished: "2026-12-26", campaign: "n2_trial_01", locale: "xx" }),
   ])("ignores %s", (raw) => {
     expect(decodeDiagnosticFinish(raw, now)).toBeNull();
