@@ -356,6 +356,16 @@ for (const { locale, path } of locales) {
   });
 }
 
+for (const { locale, path, messages } of locales) {
+  test(`exam tab scrolls to the exam list in ${locale}`, async ({ page }) => {
+    await page.goto(path);
+    const list = page.locator("#exams");
+    await expect(list).not.toBeInViewport();
+    await page.getByRole("navigation", { name: messages.nav.main }).getByRole("link", { name: messages.nav.exams, exact: true }).click();
+    await expect.poll(async () => Math.abs((await list.boundingBox())?.y ?? Infinity)).toBeLessThan(100);
+  });
+}
+
 test("mobile navigation shows bottom bar items, header sign-in for guests, and theme switch in footer", async ({ page }) => {
   await page.goto("/en");
   const bottomNav = page.getByRole("navigation", { name: en.nav.main });
