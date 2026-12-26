@@ -38,6 +38,7 @@ export async function POST(request: Request) {
 
   let outcome: WebhookOutcome;
   try {
+    await recordPayment(candidate as StripeEvent);
     outcome = await processStripeEvent(candidate as StripeEvent, store);
   } catch {
     console.error(`stripe webhook failed: ${candidate.id} ${candidate.type}`);
@@ -45,6 +46,5 @@ export async function POST(request: Request) {
   }
   const purchase = outcome === "processed" ? purchaseAnalytics(candidate as StripeEvent) : null;
   if (purchase) after(() => captureUserEvent("purchase_completed", purchase.userId, purchase.properties));
-  recordPayment(candidate as StripeEvent);
   return NextResponse.json({ received: true, outcome });
 }

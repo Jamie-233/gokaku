@@ -27,7 +27,9 @@ function createMemoryStore(subscription: StripeSubscriptionState | null = active
       return processed.has(eventId);
     },
     async recordEvent(eventId) {
+      const recorded = !processed.has(eventId);
       processed.add(eventId);
+      return recorded;
     },
     async upsertCheckoutEntitlement(input) {
       checkouts.push(input);
