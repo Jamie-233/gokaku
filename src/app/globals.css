@@ -3,8 +3,22 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-sans:
-    var(--font-round), var(--font-jp), ui-rounded, ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-body);
+}
+
+:root {
+  --font-chinese: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", system-ui, sans-serif;
+}
+
+:root,
+html:lang(zh) :lang(ja) {
+  --font-body: var(--font-round), var(--font-jp), ui-rounded, ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-round-heading), var(--font-round), var(--font-jp), ui-rounded, system-ui, sans-serif;
+}
+
+html:lang(zh) {
+  --font-body: var(--font-chinese);
+  --font-heading: var(--font-round-heading), var(--font-chinese);
 }
 
 @theme {
@@ -47,8 +61,6 @@
   --color-danger-50: oklch(0.97 0.02 22);
   --color-danger-500: oklch(0.62 0.21 22);
   --color-danger-600: oklch(0.56 0.21 22);
-
-  --font-heading: var(--font-round-heading), var(--font-round), var(--font-jp), ui-rounded, system-ui, sans-serif;
 
   --radius-card: 1.5rem;
 
@@ -530,6 +542,10 @@
     transition: background-color 0.2s ease, color 0.2s ease;
   }
 
+  :where(html:lang(zh) :lang(ja)) {
+    font-family: var(--font-body);
+  }
+
   h1,
   h2,
   h3 {
@@ -629,8 +645,7 @@
 }
 
 html:lang(zh) .home-type {
-  --font-heading: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", system-ui, sans-serif;
-  font-family: var(--font-heading);
+  --font-heading: var(--font-chinese);
 }
 
 .home-type:lang(ja) {

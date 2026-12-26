@@ -129,7 +129,7 @@ export default async function TextbookDetailPage({
                                 </span>
                               )}
                               {word.partOfSpeech && (
-                                <span className="rounded-md bg-[var(--surface-card)] px-2 py-0.5 text-[11px] font-bold text-[var(--text-secondary)]">
+                                <span lang="ja" className="rounded-md bg-[var(--surface-card)] px-2 py-0.5 text-[11px] font-bold text-[var(--text-secondary)]">
                                   {word.partOfSpeech}
                                 </span>
                               )}
