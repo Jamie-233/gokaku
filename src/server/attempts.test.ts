@@ -9,37 +9,32 @@ const database = vi.hoisted(() => ({
   questions: [] as { id: string }[],
   attempts: [] as StoredAttempt[],
   failing: null as string | null,
-  largestLookup: 0,
+  largestBatch: 0,
   user: { id: "guest" } as { id: string } | null,
 }));
 
 vi.mock("./access", () => ({ hasAccess: vi.fn(), getSignedInUser: async () => database.user }));
 vi.mock("./admin", () => ({
   createServiceClient: () => ({
-    from: (table: "questions" | "attempts") => ({
-      select: () => {
-        const filters: ((row: Record<string, unknown>) => boolean)[] = [];
-        const query = {
-          eq: (column: string, value: unknown) => (filters.push((row) => row[column] === value), query),
-          in: (column: string, values: unknown[]) => {
-            database.largestLookup = Math.max(database.largestLookup, values.length);
-            filters.push((row) => values.includes(row[column]));
-            return query;
-          },
-          then: (resolve: (result: { data: unknown[] | null; error: { code: string } | null }) => unknown) =>
-            resolve(
-              database.failing === table
-                ? { data: null, error: { code: "57014" } }
-                : { data: database[table].filter((row) => filters.every((matches) => matches(row))), error: null },
-            ),
-        };
-        return query;
-      },
-      insert: async (rows: StoredAttempt[]) => {
-        database.attempts.push(...rows);
-        return { error: null };
-      },
-    }),
+    rpc: async (_function: string, { p_user_id, p_entries }: {
+      p_user_id: string;
+      p_entries: Omit<StoredAttempt, "user_id">[];
+    }) => {
+      database.largestBatch = Math.max(database.largestBatch, p_entries.length);
+      if (database.failing) return { data: null, error: { code: "57014" } };
+      const rows = p_entries.filter(({ question_id }) =>
+        database.questions.some(({ id }) => id === question_id) &&
+        !database.attempts.some((row) => row.user_id === p_user_id && row.question_id === question_id),
+      );
+      database.attempts.push(...rows.map(({ question_id, choice, is_correct, answered_at }) => ({
+        user_id: p_user_id,
+        question_id,
+        choice,
+        is_correct,
+        answered_at: answered_at ?? new Date().toISOString(),
+      })));
+      return { data: rows.length, error: null };
+    },
   }),
 }));
 
@@ -48,7 +43,7 @@ describe("mergeLocalAttempts", () => {
     database.questions = [{ id: "N5-VOC-0001" }, { id: "N5-VOC-0002" }];
     database.attempts = [];
     database.failing = null;
-    database.largestLookup = 0;
+    database.largestBatch = 0;
     database.user = { id: "guest" };
   });
 
@@ -62,18 +57,18 @@ describe("mergeLocalAttempts", () => {
     const entries = ids.map((questionId) => ({ questionId, choice: 3, correct: false }));
     expect(await mergeLocalAttempts("guest", entries)).toEqual({ synced: 450, ok: true });
     expect(new Set(database.attempts.map((row) => row.question_id)).size).toBe(450);
-    expect(database.largestLookup).toBeLessThanOrEqual(200);
+    expect(database.largestBatch).toBeLessThanOrEqual(200);
     expect(await mergeLocalAttempts("guest", entries)).toEqual({ synced: 0, ok: true });
   });
 
-  it("looks nothing up when the upload is larger than the whole question bank", async () => {
+  it("sends no batches when the upload is larger than the whole question bank", async () => {
     const entries = Array.from({ length: 5001 }, (_, index) => ({ questionId: `N2-VOC-${index}`, choice: 1, correct: true }));
     expect(await mergeLocalAttempts("guest", entries)).toEqual({ synced: 0, ok: false });
-    expect(database.largestLookup).toBe(0);
+    expect(database.largestBatch).toBe(0);
   });
 
-  it.each(["questions", "attempts"])("reports failure and stores nothing when the %s lookup fails", async (table) => {
-    database.failing = table;
+  it("reports failure and can retry when the database rejects the batch", async () => {
+    database.failing = "merge_guest_progress";
     const entries = [{ questionId: "N5-VOC-0001", choice: 3, correct: false }];
     expect(await mergeLocalAttempts("guest", entries)).toEqual({ synced: 0, ok: false });
     expect(database.attempts).toEqual([]);
@@ -137,7 +132,7 @@ describe("syncLocalProgress", () => {
     database.questions = Array.from({ length: 7 }, (_, index) => ({ id: `N5-VOC-${String(index + 1).padStart(4, "0")}` }));
     database.attempts = [];
     database.failing = null;
-    database.largestLookup = 0;
+    database.largestBatch = 0;
     database.user = { id: "guest" };
   });
 
@@ -254,6 +249,23 @@ describe("deriveCloudMistakes", () => {
       const { stage, dueAt, misses } = progress.reviews["N3-VOC-0001"];
       expect(deriveCloudMistakes(rows)).toMatchObject([{ stage, dueAt, misses }]);
     }
+  });
+
+  it("replays a same-timestamp miss after a checkpoint and ignores a same-timestamp early recall", () => {
+    const at = start + REVIEW_INTERVALS[0];
+    const checkpoint = {
+      question_id: "N3-VOC-0001",
+      stage: 1,
+      due_at: new Date(at + REVIEW_INTERVALS[1]).toISOString(),
+      misses: 1,
+      progressed_at: new Date(at).toISOString(),
+    };
+    expect(deriveCloudMistakes([attempt("N3-VOC-0001", at, true)], [checkpoint])).toMatchObject([
+      { stage: 1, dueAt: at + REVIEW_INTERVALS[1], misses: 1 },
+    ]);
+    expect(deriveCloudMistakes([attempt("N3-VOC-0001", at, false)], [checkpoint])).toMatchObject([
+      { stage: 0, dueAt: at + REVIEW_INTERVALS[0], misses: 2 },
+    ]);
   });
 });
 

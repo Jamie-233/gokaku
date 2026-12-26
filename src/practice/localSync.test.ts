@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildLocalSyncEntries, buildSyncSignature, syncMarkerKey } from "./localSync";
-import { REVIEW_INTERVALS, emptyProgress, recordAnswer, type AnsweredQuestion, type Progress } from "./progress";
+import { REVIEW_INTERVALS, emptyProgress, mergeProgress, recordAnswer, type AnsweredQuestion, type Progress } from "./progress";
 
 const HOUR = 60 * 60 * 1000;
 const start = Date.parse("2026-12-25T03:00:00Z");
@@ -103,8 +103,43 @@ describe("buildLocalSyncEntries", () => {
     const wrong = recordAnswer(emptyProgress, missed("N5-VOC-0001", 1, 3), t1);
     const recalled = recordAnswer(wrong, { ...missed("N5-VOC-0001", 1, 1), correct: true }, t2);
     expect(buildLocalSyncEntries(recalled)).toEqual([
-      { questionId: "N5-VOC-0001", choice: 3, correct: false, answeredAt: new Date(t1).toISOString() },
+      {
+        questionId: "N5-VOC-0001",
+        choice: 3,
+        correct: false,
+        answeredAt: new Date(t1).toISOString(),
+        checkpoint: {
+          stage: 1,
+          dueAt: new Date(t2 + REVIEW_INTERVALS[1]).toISOString(),
+          misses: 1,
+          progressedAt: new Date(t2).toISOString(),
+        },
+      },
     ]);
+  });
+
+  it.each([1, 2, 3])("preserves the due time reached at review stage %i without inventing attempts", (targetStage) => {
+    let at = start;
+    let progress = recordAnswer(emptyProgress, missed("N5-VOC-0001", 1, 3), at);
+    for (let stage = 0; stage < targetStage; stage += 1) {
+      at += REVIEW_INTERVALS[stage];
+      progress = recordAnswer(progress, { ...missed("N5-VOC-0001", 1, 1), correct: true }, at);
+    }
+    expect(buildLocalSyncEntries(progress)).toEqual([
+      {
+        questionId: "N5-VOC-0001",
+        choice: 3,
+        correct: false,
+        answeredAt: startIso,
+        checkpoint: {
+          stage: targetStage,
+          dueAt: new Date(at + REVIEW_INTERVALS[targetStage]).toISOString(),
+          misses: 1,
+          progressedAt: new Date(at).toISOString(),
+        },
+      },
+    ]);
+    expect(buildLocalSyncEntries(progress)).toHaveLength(1);
   });
 
   it("uses the final correct answer time once a missed question graduates out of reviews", () => {
@@ -117,6 +152,34 @@ describe("buildLocalSyncEntries", () => {
     expect(buildLocalSyncEntries(progress)).toEqual([
       { questionId: "N5-VOC-0001", choice: 1, correct: true, answeredAt: new Date(now).toISOString() },
     ]);
+  });
+
+  it("uploads a legacy review without attributing the fallback choice to a historical answer", () => {
+    const questionId = "N5-VOC-0001";
+    const recall = start + REVIEW_INTERVALS[0];
+    const progress = recordAnswer(withMiss(missed(questionId, 1)), { ...missed(questionId, 1, 1), correct: true }, recall);
+    expect(buildLocalSyncEntries(progress)).toEqual([{
+      questionId,
+      choice: 2,
+      correct: false,
+      checkpoint: {
+        stage: 1,
+        dueAt: new Date(recall + REVIEW_INTERVALS[1]).toISOString(),
+        misses: 1,
+        progressedAt: new Date(recall).toISOString(),
+      },
+    }]);
+  });
+
+  it("keeps guest progress made after the account's last local mistake when claiming records", () => {
+    const questionId = "N5-VOC-0001";
+    const recall = start + REVIEW_INTERVALS[0];
+    const guest = recordAnswer(withMiss(missed(questionId, 1, 3)), { ...missed(questionId, 1, 1), correct: true }, recall);
+    const own = recordAnswer(emptyProgress, missed(questionId, 1, 2), recall - 1);
+    expect(buildLocalSyncEntries(mergeProgress(guest, own))).toMatchObject([{
+      questionId,
+      checkpoint: { stage: 1, dueAt: new Date(recall + REVIEW_INTERVALS[1]).toISOString(), misses: 2 },
+    }]);
   });
 
   it("uses the latest wrong answer time when missed again", () => {
@@ -161,14 +224,38 @@ describe("buildLocalSyncEntries", () => {
     expect(entries).toEqual([{ questionId: "N5-VOC-0001", choice: 2, correct: false }]);
     expect(entries[0]).not.toHaveProperty("answeredAt");
   });
+
+  it("handles a damaged old review snapshot missing choices without throwing", () => {
+    const base = withMiss(missed("N5-VOC-0001", 1, 2));
+    const damaged: Progress = {
+      ...base,
+      reviews: {
+        "N5-VOC-0001": {
+          ...base.reviews["N5-VOC-0001"],
+          snapshot: { stem: "s", answer: 1, explanation: "e", passage: null } as unknown as Progress["reviews"][string]["snapshot"],
+        },
+      },
+    };
+    expect(buildLocalSyncEntries(damaged)).toEqual([
+      { questionId: "N5-VOC-0001", choice: 2, correct: false, answeredAt: startIso },
+    ]);
+  });
 });
 
 describe("buildSyncSignature", () => {
-  it("still matches the marker stored when the same mistakes were uploaded without answeredAt", () => {
+  it("still matches the marker stored when the same first-step mistakes were uploaded", () => {
     const entries = buildLocalSyncEntries(withMiss(missed("N5-VOC-0001", 1, 3)));
     expect(buildSyncSignature(entries)).toBe("N5-VOC-0001:0");
     expect(buildSyncSignature(entries)).toBe(buildSyncSignature([{ questionId: "N5-VOC-0001", correct: false }]));
     expect(syncMarkerKey("u1")).toBe("gokaku:synced:v2:u1");
+  });
+
+  it("changes when a review advances or is scheduled at a different time", () => {
+    const wrong = withMiss(missed("N5-VOC-0001", 1, 3));
+    const reviewed = recordAnswer(wrong, { ...missed("N5-VOC-0001", 1, 1), correct: true }, start + REVIEW_INTERVALS[0]);
+    const later = recordAnswer(wrong, { ...missed("N5-VOC-0001", 1, 1), correct: true }, start + REVIEW_INTERVALS[0] + HOUR);
+    const signatures = [wrong, reviewed, later].map((progress) => buildSyncSignature(buildLocalSyncEntries(progress)));
+    expect(new Set(signatures).size).toBe(3);
   });
 
   it("changes when a new mistake is added", () => {
