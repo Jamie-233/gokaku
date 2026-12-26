@@ -63,4 +63,23 @@ describe("monsters", () => {
     expect(new Set(figures).size).toBe(4);
     expect(new Set(figures.map((figure) => /viewBox="([^"]+)"/.exec(figure)?.[1]))).toEqual(new Set(["14 12 212 224"]));
   });
+
+  it("marks every dark-outlined monster and plate with wasure-sticker for dark themes", () => {
+    const outlined = [
+      hungry,
+      createElement(PeekMonster),
+      ...STEPS.map((step) => createElement(RetestMonster, { step })),
+      createElement(ForkMonster),
+      createElement(FlatMonster),
+      createElement(PlateSections),
+      createElement(PlateTime),
+      createElement(PlateScore),
+    ].map((element) => renderToStaticMarkup(element));
+
+    for (const markup of outlined) {
+      const svgs = markup.match(/<svg\b[^>]*>/g) ?? [];
+      expect(svgs.length).toBeGreaterThan(0);
+      expect(svgs.every((svg) => svg.includes("wasure-sticker"))).toBe(true);
+    }
+  });
 });

@@ -37,9 +37,9 @@ export function ExamFinder() {
       onKeyDown={(event) => {
         if (event.key === "Escape") setOpen(false);
       }}
-      className="relative hidden w-[290px] lg:block"
+      className="relative hidden lg:block lg:min-w-[200px] lg:max-w-[290px] lg:flex-1 xl:w-[290px] xl:flex-none"
     >
-      <div className="scene-field h-13 ps-5">
+      <div className="scene-field h-13 ps-5 pe-1">
         <input
           type="search"
           value={query}
@@ -54,14 +54,14 @@ export function ExamFinder() {
           enterKeyHint="search"
           className="scene-input"
         />
-        <button type="submit" aria-label={t("searchButton")} className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-[var(--scene-accent)] text-[var(--scene-on-accent)]">
+        <button type="submit" aria-label={t("searchButton")} className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-[var(--scene-accent)] text-[var(--scene-on-accent)]">
           <Search className="size-[19px]" strokeWidth={3} aria-hidden />
         </button>
       </div>
       <p role="status" className="sr-only">{open && asked && t("foundCount", { count: matches.length })}</p>
       <div id={listId}>
         {open && asked && (
-          <div className="scene-card absolute inset-x-0 top-full z-20 mt-2 rounded-3xl p-2 text-start">
+          <div className="scene-card absolute inset-x-0 top-full z-30 mt-2 rounded-3xl p-2 text-start">
             {matches.length === 0 ? (
               <p className="px-3 py-2 text-[0.95rem] text-[var(--scene-soft)]">{t("searchEmpty", { query: query.trim() })}</p>
             ) : (

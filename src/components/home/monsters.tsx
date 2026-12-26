@@ -74,7 +74,7 @@ function Tooth({ d }: { d: string }) {
 function PhoneMonster({ className }: { className: string }) {
   const mouthId = useId();
   return (
-    <Art viewBox="0 0 390 244" className={className}>
+    <Art viewBox="0 0 390 244" className={`wasure-sticker ${className}`}>
       <path d={`${PHONE.body}Z`} fill={MONSTER_COLORS.body} transform="translate(6 5)" />
       <Lines d={PHONE.body} width={4.6} />
       <Lines d="M190 12C179 -5 196 -21 210 -11C219 -3 208 8 199 1" width={4.6} />
@@ -98,7 +98,7 @@ function PhoneMonster({ className }: { className: string }) {
 function DesktopMonster({ className }: { className: string }) {
   const mouthId = useId();
   return (
-    <Art viewBox="0 0 390 452" className={className}>
+    <Art viewBox="0 0 390 452" className={`wasure-sticker ${className}`}>
       <path d={DESKTOP.body} fill={MONSTER_COLORS.body} transform="translate(7 5)" />
       <Lines d="M190 34C326 26 398 118 402 246C405 352 392 440 396 520M-6 520C-2 440 -15 352 -12 246C-8 118 60 42 190 34" width={5} />
       <Lines d="M184 34C172 12 194 -6 210 6C220 15 208 28 198 20" width={5} />
@@ -286,7 +286,7 @@ export function CloudEdge({ className = "" }: { className?: string }) {
 
 function Plate({ className, children }: { className: string; children: ReactNode }) {
   return (
-    <Art viewBox="0 0 120 116" className={`block overflow-visible ${className}`}>
+    <Art viewBox="0 0 120 116" className={`wasure-sticker block overflow-visible ${className}`}>
       <circle cx="63" cy="61" r="50" fill={MONSTER_COLORS.white} />
       <circle cx="60" cy="58" r="50" stroke={INK} strokeWidth="3.8" />
       <circle cx="60" cy="58" r="38" fill={MONSTER_COLORS.plate} />

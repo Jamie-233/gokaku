@@ -53,7 +53,7 @@ function useCurrent({ href, excludePrefixes }: NavTarget): "page" | undefined {
   return isActive(usePathname(), href.split("?")[0], excludePrefixes) ? "page" : undefined;
 }
 
-const BOTTOM_ITEM = "pressable group flex min-w-0 flex-col items-center gap-0.5 text-[11.5px] leading-tight font-extrabold whitespace-nowrap";
+const BOTTOM_ITEM = "pressable group flex min-w-0 flex-col items-center gap-0.5 text-[10px] leading-tight font-extrabold whitespace-nowrap min-[360px]:text-[11.5px]";
 
 export function NavLink({ icon, variant, ...target }: NavLinkProps) {
   const Icon = NAV_ICONS[icon];
@@ -64,7 +64,7 @@ export function NavLink({ icon, variant, ...target }: NavLinkProps) {
       <Link
         href={target.href}
         aria-current={current}
-        className="pressable group inline-flex h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 text-[11px] leading-tight font-semibold whitespace-nowrap text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)] aria-[current=page]:bg-[var(--highlight-bg)] aria-[current=page]:text-[var(--highlight-text)] lg:h-10 lg:flex-row lg:gap-1.5 lg:px-2 lg:text-sm"
+        className="pressable group inline-flex h-12 min-w-11 flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 text-[11px] leading-tight font-semibold whitespace-nowrap text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)] aria-[current=page]:bg-[var(--highlight-bg)] aria-[current=page]:text-[var(--highlight-text)] lg:h-11 lg:flex-row lg:gap-1.5 lg:px-2 lg:text-sm"
       >
         <Icon className="size-[19px] shrink-0" aria-hidden />
         {target.label}
@@ -82,8 +82,8 @@ export function NavLink({ icon, variant, ...target }: NavLinkProps) {
 
 export function TodayNavLink({ count, ...target }: NavTarget & { count: number }) {
   return (
-    <Link href={target.href} aria-current={useCurrent(target)} className={`${BOTTOM_ITEM} -mt-5 text-[var(--text-primary)]`}>
-      <span className="grid size-[50px] place-items-center rounded-full border-[length:3px] border-transparent bg-[var(--scene-accent)] font-[family-name:var(--font-heading)] text-2xl leading-none text-[var(--scene-on-accent)] shadow-[0_0_0_5px_var(--surface-card)] group-aria-[current=page]:border-[var(--scene-on-accent)]">
+    <Link href={target.href} aria-current={useCurrent(target)} className={`${BOTTOM_ITEM} -mt-4 min-[360px]:-mt-5 text-[var(--text-primary)]`}>
+      <span className="relative grid size-[46px] place-items-center rounded-full border-[length:3px] border-transparent bg-[var(--scene-accent)] font-[family-name:var(--font-heading)] text-2xl leading-none text-[var(--scene-on-accent)] shadow-[0_0_0_5px_var(--surface-card)] before:pointer-events-none before:absolute before:-inset-[8px] before:rounded-full before:shadow-[var(--fab-outer-ring)] before:[clip-path:inset(-4px_-4px_75%_-4px)] group-aria-[current=page]:border-[var(--text-primary)] min-[360px]:size-[50px] min-[360px]:before:[clip-path:inset(-4px_-4px_69%_-4px)]">
         {count}
       </span>
       {target.label}

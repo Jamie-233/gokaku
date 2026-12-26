@@ -37,7 +37,7 @@ export function ExamNavLinks() {
       {!onHome && (
         <Link
           href={EXAM_LIST_HREF}
-          className="pressable inline-flex h-11 shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl bg-[var(--highlight-bg)] px-1.5 text-[11px] leading-tight font-bold whitespace-nowrap sm:h-10 sm:flex-row sm:gap-1 sm:px-2.5 sm:text-xs text-[var(--highlight-text)]"
+          className="pressable inline-flex h-11 min-w-11 shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl bg-[var(--highlight-bg)] px-1.5 text-[11px] leading-tight font-bold whitespace-nowrap sm:min-h-11 sm:flex-row sm:gap-1 sm:px-2.5 sm:text-xs text-[var(--highlight-text)]"
         >
           <ArrowLeftRight className="size-4 shrink-0" aria-hidden />
           {labels(exam ? "switch" : "choose")}
@@ -65,7 +65,7 @@ export function ExamNavLinks() {
       {pricingHref && (
         <Link
           href={pricingHref}
-          className="pressable inline-flex h-11 shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[11px] leading-tight font-semibold whitespace-nowrap text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)] sm:h-10 sm:flex-row sm:gap-1 sm:px-2 sm:text-xs md:hidden"
+          className="pressable inline-flex h-11 min-w-11 shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[11px] leading-tight font-semibold whitespace-nowrap text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text-primary)] sm:min-h-11 sm:flex-row sm:gap-1 sm:px-2 sm:text-xs md:hidden"
         >
           <Crown className="size-4 shrink-0" aria-hidden />
           {t("pricing")}

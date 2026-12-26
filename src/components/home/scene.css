@@ -42,6 +42,11 @@ body:has(.home-scene) > header > div > :not([popover]) {
   --logo-suffix: var(--scene-text);
 }
 
+html[data-theme="arcade"] body:has(.home-scene) > header > div > :not([popover]) {
+  --border-subtle: color-mix(in srgb, var(--scene-line) 55%, transparent);
+  --surface-card: var(--scene-card);
+}
+
 body:has(.home-scene) > header {
   position: relative;
   border-bottom: 0;
@@ -49,14 +54,27 @@ body:has(.home-scene) > header {
   backdrop-filter: none;
 }
 
-body:has(.home-scene) > header [data-logo] {
-  zoom: 1.12;
-}
-
 body:has(.home-scene) > header > div {
   max-width: 72.5rem;
   height: 3.25rem;
   padding-inline: 1.25rem;
+}
+
+@media (width < 390px) {
+  body:has(.home-scene) > header > div {
+    padding-inline: 0.75rem;
+  }
+}
+
+@media (min-width: 390px) and (max-width: 63.99rem) {
+  body:has(.home-scene) > header [data-logo-mark] {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  body:has(.home-scene) > header [data-logo-word] {
+    font-size: 1.25rem;
+  }
 }
 
 main:has(.home-scene) {
@@ -74,6 +92,12 @@ main:has(.home-scene) > footer {
 
 .home-scene {
   color: var(--scene-text);
+}
+
+.home-scene :focus-visible:not(.scene-input),
+body:has(.home-scene) > header :focus-visible {
+  outline: 3px solid var(--scene-right-mark);
+  outline-offset: 2px;
 }
 
 .scene-wrap {
@@ -99,28 +123,28 @@ main:has(.home-scene) > footer {
 }
 
 .scene-title {
-  font-size: 2.5rem;
+  font-size: clamp(2.05rem, 10.26vw, 2.5rem);
   line-height: 1.16;
   white-space: pre-line;
 }
 
 .scene-title:is(:lang(en), :lang(vi)) {
-  font-size: 2.2rem;
+  font-size: clamp(1.75rem, 9.03vw, 2.2rem);
 }
 
 .scene-title:lang(ja) {
-  font-size: 2.25rem;
+  font-size: clamp(1.75rem, 9.24vw, 2.25rem);
   line-height: 1.24;
 }
 
 .scene-subtitle {
-  font-size: 2.06rem;
+  font-size: clamp(1.65rem, 8.46vw, 2.06rem);
   line-height: 1.3;
   white-space: pre-line;
 }
 
 .scene-subtitle:is(:lang(en), :lang(vi), :lang(ja)) {
-  font-size: 1.85rem;
+  font-size: clamp(1.5rem, 7.6vw, 1.85rem);
 }
 
 .scene-outline {
@@ -130,6 +154,18 @@ main:has(.home-scene) > footer {
 .scene-card {
   background: var(--scene-card);
   box-shadow: var(--scene-card-shadow);
+}
+
+.scene-tile {
+  background: var(--scene-card);
+}
+
+html[data-theme="pop"] .scene-tile {
+  box-shadow: 0 0 0 2.5px var(--scene-line), 0 6px 0 2.5px var(--scene-line);
+}
+
+html[data-theme="pop"] .scene-rows {
+  row-gap: 1.25rem;
 }
 
 .scene-field {
@@ -193,11 +229,12 @@ main:has(.home-scene) > footer {
 
 .scene-bitten {
   --bite: 17px;
+  --bite-middle: min(47px, 50%);
   padding-inline-end: 3.6rem;
   mask:
-    radial-gradient(circle var(--bite) at calc(100% - 4px) 22px, #0000 96%, #000),
-    radial-gradient(circle calc(var(--bite) + 2px) at calc(100% - 16px) 47px, #0000 96%, #000),
-    radial-gradient(circle var(--bite) at calc(100% - 1px) 72px, #0000 96%, #000);
+    radial-gradient(circle var(--bite) at calc(100% - 4px) calc(var(--bite-middle) - 25px), #0000 96%, #000),
+    radial-gradient(circle calc(var(--bite) + 2px) at calc(100% - 16px) var(--bite-middle), #0000 96%, #000),
+    radial-gradient(circle var(--bite) at calc(100% - 1px) calc(var(--bite-middle) + 25px), #0000 96%, #000);
   mask-composite: intersect;
   animation: scene-bite 0.45s steps(3);
 }
@@ -257,9 +294,29 @@ main:has(.home-scene) > footer {
   transform: scale(0.985);
 }
 
+.scene-retest-mover {
+  --figure: 132px;
+  --overhang: -10px;
+  left: max(var(--overhang), calc((var(--retest-step) * 2 + 1) * 12.5% - var(--figure) / 2));
+  width: var(--figure);
+  transition: left 0.5s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+@media (min-width: 390px) {
+  .scene-retest-mover {
+    --figure: 150px;
+  }
+}
+
 @media (max-width: 63.99rem) {
   body:has(.home-scene) > header [popovertarget="locale-menu"] svg {
     display: none;
+  }
+}
+
+@media (min-width: 48rem) {
+  body:has(.home-scene) > header > div {
+    height: 4rem;
   }
 }
 
@@ -289,20 +346,25 @@ main:has(.home-scene) > footer {
     padding-bottom: 3rem;
   }
 
+  .scene-retest-mover {
+    --figure: 216px;
+    --overhang: -40px;
+  }
+
   .scene-title {
-    font-size: 4.625rem;
+    font-size: clamp(3.1rem, 5.79vw, 4.625rem);
   }
 
   .scene-title:is(:lang(en), :lang(vi)) {
-    font-size: 3.75rem;
+    font-size: clamp(2.55rem, 4.7vw, 3.75rem);
   }
 
   .scene-title:lang(ja) {
-    font-size: 3.7rem;
+    font-size: clamp(2.5rem, 4.65vw, 3.7rem);
   }
 
   .scene-subtitle {
-    font-size: 2.875rem;
+    font-size: clamp(2.25rem, 3.6vw, 2.875rem);
   }
 
   .scene-subtitle:is(:lang(en), :lang(vi)) {

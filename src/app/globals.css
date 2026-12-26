@@ -391,10 +391,13 @@ html:lang(zh) {
     --scene-hover: #fff0e6;
     --scene-continue: #ffd3ba;
     --scene-wrong: #ffd8d2;
-    --scene-wrong-mark: #d8402f;
+    --scene-wrong-mark: #cc3727;
     --scene-right: #cbede6;
     --scene-right-mark: #00757b;
     --scene-note: #4d423e;
+    --scene-filter-badge: var(--scene-blue);
+    --logo-suffix: var(--color-brand-600);
+    --fab-outer-ring: none;
   }
 
   html[data-theme="pop"] {
@@ -457,10 +460,13 @@ html:lang(zh) {
     --scene-hover: #fff4e0;
     --scene-continue: #ffb703;
     --scene-wrong: #ffd8d2;
-    --scene-wrong-mark: #d8402f;
+    --scene-wrong-mark: #cc3727;
     --scene-right: #cbede6;
     --scene-right-mark: #00757b;
     --scene-note: #3f4a61;
+    --scene-filter-badge: var(--scene-blue);
+    --logo-suffix: var(--color-brand-600);
+    --fab-outer-ring: 0 0 0 2.5px var(--border-nav);
   }
 
   html[data-theme="arcade"] {
@@ -527,6 +533,9 @@ html:lang(zh) {
     --scene-right: #17494b;
     --scene-right-mark: #7fe0d3;
     --scene-note: #d5ddee;
+    --scene-filter-badge: #3a4870;
+    --logo-suffix: var(--color-brand-500);
+    --fab-outer-ring: 0 0 0 1.5px var(--border-nav);
   }
 
   html {
