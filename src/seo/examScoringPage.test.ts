@@ -115,7 +115,7 @@ describe.each(routing.locales)("%s open exam list", (locale) => {
 
   it("provides translated TOEIC overview FAQs with official sources", async () => {
     const items = await toeicOverviewFaq(locale);
-    expect(items).toHaveLength(2);
+    expect(items).toHaveLength(1);
     for (const item of items) {
       expect(item.question.trim().length).toBeGreaterThan(0);
       expect(item.answer.trim().length).toBeGreaterThan(0);

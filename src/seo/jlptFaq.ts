@@ -5,11 +5,12 @@ import type { OfficialSource } from "@/domain/examScoring";
 import { LEVELS, type Level } from "@/domain/jlpt";
 import { EXAM_STRUCTURE, EXAM_STRUCTURE_SOURCE, totalMinutes } from "@/domain/jlptExam";
 import {
+  JEES_SITE,
   JLPT_2026_SESSIONS,
-  JLPT_OFFICIAL_SOURCES,
+  JLPT_JULY_2027,
   formatJstDate,
+  isPastJstDate,
   upcomingJlptSessions,
-  type JlptSessionSchedule,
 } from "@/domain/jlptSchedule";
 import { SCORING_RULES } from "@/domain/jlptScore";
 import { LANGUAGES } from "@/i18n/languages";
@@ -22,11 +23,6 @@ const JEES_TEST_PAPERS_SOURCE: OfficialSource = {
 const JEES_RESULTS_SOURCE: OfficialSource = {
   title: "JEES: 日本語能力試験 試験結果FAQ",
   url: "https://info.jees-jlpt.jp/faq/results.html",
-};
-
-const JEES_2026_GUIDE_SOURCE: OfficialSource = {
-  title: "JEES: 2026年第2回 日本語能力試験 受験案内 (PDF)",
-  url: "https://info.jees-jlpt.jp/wp-content/uploads/2026/08/b92865887d388bbca695d63db085a843.pdf",
 };
 
 function partMinutesText(level: Level): string {
@@ -60,28 +56,30 @@ export async function jlptOverviewFaq(locale: Locale): Promise<FaqItem[]> {
   ];
 }
 
-export async function scheduleFaq(locale: Locale): Promise<FaqItem[]> {
-  const t = await getTranslations({ locale, namespace: "faq" });
-  const list = listFormatter(locale);
-  const dateLocale = LANGUAGES[locale].hreflang;
-  const dates = list(JLPT_2026_SESSIONS.map((session) => formatJstDate(session.examDateIso, dateLocale)));
-  return [
-    {
-      question: t("scheduleFrequencyQ"),
-      answer: t("scheduleFrequencyA", { dates }),
-      sources: [EXAM_STRUCTURE_SOURCE],
-    },
-    {
-      question: t("scheduleMultiLevelQ"),
-      answer: t("scheduleMultiLevelA"),
-      sources: [JEES_2026_GUIDE_SOURCE],
-    },
-  ];
-}
-
 function listFormatter(locale: Locale) {
   const format = new Intl.ListFormat(LANGUAGES[locale].hreflang, { type: "conjunction" });
   return (items: string[]) => format.format(items);
+}
+
+async function levelDates(locale: Locale, now: Date): Promise<Pick<FaqItem, "answer" | "sources">> {
+  const t = await getTranslations({ locale, namespace: "faq" });
+  const show = (isoDate: string) => formatJstDate(isoDate, LANGUAGES[locale].hreflang);
+  const examDates = (sessions: readonly { examDateIso: string }[]) =>
+    listFormatter(locale)(sessions.map(({ examDateIso }) => show(examDateIso)));
+  const upcoming = upcomingJlptSessions(now.getTime());
+  if (upcoming.length > 0) return { answer: t("levelDatesA", { dates: examDates(upcoming) }) };
+  if (isPastJstDate(JLPT_JULY_2027.examDateIso, now)) {
+    return { answer: t("levelDatesFinishedA", { dates: examDates(JLPT_2026_SESSIONS), site: new URL(JEES_SITE).host }) };
+  }
+  const [{ registrationStartIso, registrationEndIso }] = JLPT_2026_SESSIONS;
+  return {
+    answer: t("levelDatesNextA", {
+      date: show(JLPT_JULY_2027.examDateIso),
+      from: show(registrationStartIso),
+      until: show(registrationEndIso),
+    }),
+    sources: [JLPT_JULY_2027.source],
+  };
 }
 
 export async function levelFaq(locale: Locale, level: Level, now: Date = new Date()): Promise<FaqItem[]> {
@@ -89,25 +87,12 @@ export async function levelFaq(locale: Locale, level: Level, now: Date = new Dat
   const parts = await getTranslations({ locale, namespace: "level.examParts" });
   const categories = await getTranslations({ locale, namespace: "mock.result.categories" });
   const list = listFormatter(locale);
-  const dateLocale = LANGUAGES[locale].hreflang;
   const name = level.toUpperCase();
   const rule = SCORING_RULES[level];
   const structure = EXAM_STRUCTURE[level];
-  const upcoming = upcomingJlptSessions(now.getTime());
-  const examDates = (sessions: readonly JlptSessionSchedule[]) =>
-    list(sessions.map((session) => formatJstDate(session.examDateIso, dateLocale)));
 
   return [
-    {
-      question: t("levelDatesQ", { level: name }),
-      answer:
-        upcoming.length > 0
-          ? t("levelDatesA", { dates: examDates(upcoming) })
-          : t("levelDatesFinishedA", {
-              dates: examDates(JLPT_2026_SESSIONS),
-              site: new URL(JLPT_OFFICIAL_SOURCES.jees).host,
-            }),
-    },
+    { question: t("levelDatesQ", { level: name }), ...(await levelDates(locale, now)) },
     {
       question: t("levelTimeQ", { level: name }),
       answer: t("levelTimeA", {

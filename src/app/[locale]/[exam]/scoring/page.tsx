@@ -1,19 +1,18 @@
-import { ArrowRight, CheckCircle2, Info } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { ExamPracticeCard } from "@/components/exams/ExamPracticeCard";
 import { Faq } from "@/components/Faq";
-import { OfficialSourceLink } from "@/components/OfficialSourceLink";
+import { OfficialSources } from "@/components/OfficialSources";
 import { ScoreComparison } from "@/components/scoring/ScoreComparison";
 import { ScoringFactsTable } from "@/components/scoring/ScoringFactsTable";
 import { EXAM_SCORING, GUIDE_EXAMS, parseGuideExam, type GuideExam } from "@/domain/examScoring";
 import { EXAMS } from "@/domain/exams";
-import { orderedExams } from "@/domain/examUi";
 import { resolveLocale } from "@/i18n/locale";
-import { Link } from "@/i18n/navigation";
 import { examHomeHref, examScoringHref } from "@/practice/examContext";
 import { breadcrumbList } from "@/seo/breadcrumbs";
-import { examScoringFaq, formatCheckedOn } from "@/seo/examScoringFaq";
+import { examScoringFaq } from "@/seo/examScoringFaq";
 import { JsonLd } from "@/seo/JsonLd";
 import { pageMetadata } from "@/seo/metadata";
 
@@ -52,7 +51,6 @@ export default async function ExamScoringPage({ params }: PageProps<"/[locale]/[
   ]);
   const { facts, example, tables, sources, checkedOn } = EXAM_SCORING[exam];
   const isOpen = EXAMS[exam].status === "live";
-  const practiceExams = isOpen ? [exam] : orderedExams(locale).live;
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-8">
@@ -102,46 +100,11 @@ export default async function ExamScoringPage({ params }: PageProps<"/[locale]/[
         <p className="text-xs leading-relaxed text-[var(--text-muted)]">{t(`${exam}.formatNote`, facts)}</p>
       </section>
 
-      <section aria-labelledby="practice-title" className="card flex flex-col gap-3 p-5">
-        <h2 id="practice-title" className="text-lg font-bold tracking-tight">
-          {t(isOpen ? "openTitle" : "soonTitle", { exam: names(exam) })}
-        </h2>
-        <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-          {t(isOpen ? "openBody" : "soonBody", { exam: names(exam) })}
-        </p>
-        <div className="flex flex-wrap gap-2.5">
-          {practiceExams.map((id) => (
-            <Link
-              key={id}
-              href={examHomeHref(id)}
-              className="pressable pop inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brand-500 px-4 text-sm font-bold text-white"
-            >
-              {t("practiceLink", { exam: names(id) })}
-              <ArrowRight className="size-4 shrink-0" aria-hidden />
-            </Link>
-          ))}
-        </div>
-      </section>
+      <ExamPracticeCard exam={exam} />
 
       <Faq title={faq("title")} items={faqItems} />
 
-      <section aria-labelledby="sources-title" className="card flex flex-col gap-2 p-5 text-sm text-[var(--text-secondary)]">
-        <h2 id="sources-title" className="text-lg font-bold tracking-tight text-[var(--text-primary)]">
-          {t("sourcesTitle")}
-        </h2>
-        <ul className="flex flex-col">
-          {sources.map((source) => (
-            <li key={source.url}>
-              <OfficialSourceLink {...source} />
-            </li>
-          ))}
-        </ul>
-        <p className="flex items-start gap-2">
-          <Info className="mt-0.5 size-4 shrink-0 text-brand-500" aria-hidden />
-          <span>{t("checked", { date: formatCheckedOn(locale, checkedOn) })}</span>
-        </p>
-        <p className="text-xs leading-relaxed text-[var(--text-muted)]">{t("independent")}</p>
-      </section>
+      <OfficialSources sources={sources} checkedOn={checkedOn} />
     </div>
   );
 }

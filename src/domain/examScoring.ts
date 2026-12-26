@@ -70,11 +70,11 @@ export type OfficialSource = { title: string; url: string };
 
 export type ExamFaqKeyMap = {
   toeic: "1" | "2" | "3" | "4" | "5" | "6";
-  itpassport: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+  itpassport: "1" | "2" | "3" | "4" | "5" | "6";
   eiken: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8";
 };
 
-export type ToeicOverviewFaqKey = "1" | "2";
+export type ToeicOverviewFaqKey = "1";
 
 export type ExamFaqSpec<K extends string = string> = { key: K; sources: readonly OfficialSource[] };
 
@@ -138,14 +138,8 @@ const TOEIC_ETS_FAQ_SOURCE: OfficialSource = {
   url: "https://www.ets.org/toeic/about/faq/test-taker-related-faq.html",
 };
 
-const TOEIC_APPLICATION_JP_SOURCE: OfficialSource = {
-  title: "IIBC: TOEIC L&R 受験申込ガイド",
-  url: "https://www.iibc-global.org/toeic/test/lr/guide01.html",
-};
-
 export const TOEIC_OVERVIEW_FAQ: readonly ExamFaqSpec<ToeicOverviewFaqKey>[] = [
   { key: "1", sources: [TOEIC_ETS_FAQ_SOURCE] },
-  { key: "2", sources: [TOEIC_APPLICATION_JP_SOURCE] },
 ];
 
 const toeic: ExamScoring<ExamFaqKeyMap["toeic"]> = {
@@ -243,11 +237,6 @@ const ITPASSPORT_OUTLINE_SOURCE: OfficialSource = {
   url: "https://www.ipa.go.jp/shiken/syllabus/dbu78f00000061ay-att/shiken_youkou_ver2_1_0.pdf",
 };
 
-const ITPASSPORT_RESTART_SOURCE: OfficialSource = {
-  title: "IPA: 2027年1月以降の実施予定について",
-  url: "https://www.ipa.go.jp/shiken/2026/cbt-202701-yotei.html",
-};
-
 const ITPASSPORT_OLD_SITE_SOURCE: OfficialSource = {
   title: "IPA: ITパスポート試験専用サイト終了のお知らせ",
   url: "https://www.ipa.go.jp/news/2026/shiken_20261224.html",
@@ -307,7 +296,6 @@ const itpassport: ExamScoring<ExamFaqKeyMap["itpassport"]> = {
     ITPASSPORT_OUTLINE_SOURCE,
     ITPASSPORT_SUMMARY_SOURCE,
     ITPASSPORT_FAQ_SOURCE,
-    ITPASSPORT_RESTART_SOURCE,
     ITPASSPORT_OLD_SITE_SOURCE,
   ],
   faq: [
@@ -315,11 +303,8 @@ const itpassport: ExamScoring<ExamFaqKeyMap["itpassport"]> = {
     { key: "2", sources: [ITPASSPORT_RANGE_SOURCE] },
     { key: "3", sources: [ITPASSPORT_RANGE_SOURCE] },
     { key: "4", sources: [] },
-    { key: "5", sources: [ITPASSPORT_RESTART_SOURCE, ITPASSPORT_SUMMARY_SOURCE] },
-    { key: "6", sources: [ITPASSPORT_SUMMARY_SOURCE] },
-    { key: "7", sources: [ITPASSPORT_SUMMARY_SOURCE, ITPASSPORT_OLD_SITE_SOURCE] },
-    { key: "8", sources: [ITPASSPORT_FAQ_SOURCE] },
-    { key: "9", sources: [ITPASSPORT_FAQ_SOURCE] },
+    { key: "5", sources: [ITPASSPORT_SUMMARY_SOURCE, ITPASSPORT_OLD_SITE_SOURCE] },
+    { key: "6", sources: [ITPASSPORT_FAQ_SOURCE] },
   ],
   checkedOn: "2026-12-26",
 };

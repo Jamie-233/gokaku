@@ -514,10 +514,6 @@
       "title": "Bảng giá · gokaku.me",
       "description": "Gói luyện thi JLPT N5–N1, mỗi gói ghi rõ giá, thời hạn và quy tắc gia hạn. Hoàn tiền trong 14 ngày và chẩn đoán N2 miễn phí trước khi mua."
     },
-    "schedule": {
-      "title": "Lịch thi & hạn đăng ký JLPT chính thức (JST) · gokaku.me",
-      "description": "Lịch thi, thời hạn đăng ký và ngày công bố điểm JLPT chính thức theo giờ Nhật (JST)."
-    },
     "vocab": {
       "title": "Từ vựng JLPT {level} theo tần suất & âm thanh · gokaku.me",
       "description": "Học từ vựng JLPT {level} tần suất cao, trung bình và thấp kèm âm thanh, ngữ cảnh sử dụng và ví dụ."
@@ -555,6 +551,24 @@
     "tokushoho": {
       "title": "Công bố thương mại (Tokushoho) · gokaku.me",
       "description": "Thông tin công bố theo Luật Giao dịch Thương mại Đặc thù Nhật Bản, giá bán, thanh toán và chính sách hoàn tiền của gokaku.me."
+    },
+    "examSchedule": {
+      "jlpt": {
+        "title": "Lịch thi JLPT 2027, đăng ký và ngày có điểm · gokaku.me",
+        "description": "Kỳ thi JLPT đầu tiên năm 2027 là ngày 4/7 (Chủ nhật), theo Quỹ Giao lưu Quốc tế Nhật Bản tại Sydney. Xem tình hình đăng ký tại Nhật và ngày có điểm tháng 12."
+      },
+      "toeic": {
+        "title": "Lịch thi TOEIC 2027 tại Nhật và hạn đăng ký · gokaku.me",
+        "description": "Toàn bộ ngày thi TOEIC L&R công khai tại Nhật năm 2027, hạn đăng ký và ngày có chứng nhận điện tử từ tháng 1 đến tháng 3, lệ phí và giờ thi."
+      },
+      "itpassport": {
+        "title": "Lịch thi IT Passport 2027: tạm dừng và thi lại · gokaku.me",
+        "description": "IT Passport tạm dừng thi từ 28/12/2026, dự kiến nhận đăng ký lại từ 12/1/2027 và thi lại từ 19/1/2027. Xem thêm lệ phí, cách đổi ngày và thi lại."
+      },
+      "eiken": {
+        "title": "Lịch thi Eiken 2027, đăng ký và lệ phí · gokaku.me",
+        "description": "Thời gian đăng ký, ngày thi vòng 1 và vòng 2 của ba đợt Eiken năm tài chính 2027, ngày thi S-CBT tháng 2 và tháng 3, cùng lệ phí từng cấp."
+      }
     }
   },
   "admin": {
@@ -1176,6 +1190,7 @@
       "textbooks": "Giáo trình",
       "schedule": "Lịch thi",
       "scoring": "Cách tính điểm",
+      "examSchedule": "Lịch thi {exam}",
       "examScoring": "Cách tính điểm {exam}",
       "pricing": "Bảng giá",
       "privacy": "Chính sách bảo mật",
@@ -1678,27 +1693,6 @@
     "practiceLabel": "HOÀN THÀNH LUYỆN TẬP",
     "streakLabel": "Chuỗi đúng dài nhất: {count}"
   },
-  "schedule": {
-    "title": "Lịch thi JLPT chính thức",
-    "description": "Ngày thi và thời hạn đăng ký do JEES công bố. Mọi mốc thời gian hiển thị theo giờ Nhật Bản (JST).",
-    "timezoneBadge": "Giờ Nhật Bản (JST · Asia/Tokyo)",
-    "session2026_1": "Đợt 1 năm 2026 (Tại Nhật)",
-    "session2026_2": "Đợt 2 năm 2026 (Tại Nhật)",
-    "session2027": "Lịch thi năm 2027",
-    "examDate": "Ngày thi",
-    "registration": "Thời hạn đăng ký",
-    "results": "Xem điểm MyJLPT",
-    "certificates": "Gửi chứng chỉ",
-    "statusCompleted": "Đã kết thúc",
-    "statusUpcoming": "Sắp diễn ra",
-    "statusPending": "Chưa công bố",
-    "pendingBody": "JEES chưa công bố chính thức ngày thi và thời hạn đăng ký năm 2027. Hãy kiểm tra trang chính thức để cập nhật.",
-    "overseasNote": "Ngoài Nhật Bản, hạn đăng ký thay đổi tùy từng đơn vị tổ chức tại địa phương.",
-    "officialJees": "Trang chính thức JEES (Tại Nhật)",
-    "officialJlpt": "Trang chính thức JLPT toàn cầu",
-    "quickLevels": "Chọn cấp độ luyện ngay",
-    "practiceCta": "Bắt đầu luyện thi ngay"
-  },
   "study": {
     "vocabPageTitle": "Từ vựng JLPT {level} theo tần suất",
     "vocabPageDesc": "Phân loại tần suất cao/trung bình/thấp kèm âm thanh, ký hiệu ngữ pháp và ngữ cảnh.",
@@ -1785,7 +1779,9 @@
     "date": "{date} (JST)",
     "today": "Hôm nay là ngày thi",
     "scheduleLink": "Lịch thi",
-    "scoringLink": "Cách tính điểm"
+    "scoringLink": "Cách tính điểm",
+    "session2026_1": "Đợt 1 năm 2026 (Tại Nhật)",
+    "session2026_2": "Đợt 2 năm 2026 (Tại Nhật)"
   },
   "faq": {
     "title": "Câu hỏi thường gặp",
@@ -1794,6 +1790,7 @@
     "levelMark": "{level} {mark}/180",
     "levelDatesQ": "Khi nào thi JLPT {level}?",
     "levelDatesA": "Các ngày thi tại Nhật đã công bố: {dates} (JST). Ngày mới sẽ được bổ sung khi JEES công bố.",
+    "levelDatesNextA": "Kỳ thi JLPT tiếp theo là {date}, theo công bố của Quỹ Giao lưu Quốc tế Nhật Bản tại Sydney. JEES chưa công bố lịch thi tại Nhật. Để tham khảo, kỳ thi tháng 7/2026 tại Nhật nhận đăng ký từ {from} đến {until}.",
     "levelDatesFinishedA": "Các ngày thi tại Nhật được liệt kê trên trang này ({dates}, JST) đã kết thúc. Ngày thi tiếp theo sẽ được bổ sung sau khi JEES công bố. Hãy xem thông báo trên trang chính thức của JEES ({site}).",
     "levelTimeQ": "Bài thi JLPT {level} kéo dài bao lâu?",
     "levelTimeA": "Tổng cộng {minutes} phút, gồm {count} phần: {parts}.",
@@ -1815,10 +1812,6 @@
     "jlptLevelsA": "JLPT có năm cấp độ từ N1 đến N5. Trong đó N1 là cấp độ khó nhất và N5 là cấp độ cơ bản nhất.",
     "jlptDurationQ": "Thời gian làm bài thi JLPT của từng cấp độ là bao lâu?",
     "jlptDurationA": "Theo lịch thi năm 2026, tổng thời gian làm bài là N1 {n1Total} phút, N2 {n2Total} phút, N3 {n3Total} phút, N4 {n4Total} phút và N5 {n5Total} phút. N1 ({n1Parts} phút) và N2 ({n2Parts} phút) chia thành 2 ca làm bài, còn N3 ({n3Parts} phút), N4 ({n4Parts} phút) và N5 ({n5Parts} phút) chia thành 3 ca.",
-    "scheduleFrequencyQ": "JLPT tổ chức mấy lần mỗi năm?",
-    "scheduleFrequencyA": "Tại Nhật Bản, JLPT được tổ chức hai lần mỗi năm, vào tháng 7 và tháng 12. Hai đợt gần nhất là {dates} (JST). Lịch thi năm 2027 sẽ được cập nhật sau khi JEES công bố.",
-    "scheduleMultiLevelQ": "Có thể đăng ký hai cấp độ JLPT trong cùng một đợt thi không?",
-    "scheduleMultiLevelA": "Không. Mỗi đợt thi bạn chỉ được đăng ký một cấp độ, dù giờ thi các cấp không trùng nhau: tại Nhật vào tháng 12/2026, N1 và N2 bắt đầu lúc 9:10, còn N3, N4, N5 bắt đầu lúc 15:10 (JST).",
     "vocabScopeQ": "JLPT {level} có danh sách từ vựng chính thức không?",
     "vocabScopeA": "Không. Ban tổ chức JLPT không công bố danh sách từ vựng chính thức cho {level}. Bộ từ vựng này phân loại từ {level} theo tần suất cao, trung bình và thấp kèm cách đọc, từ loại, ngữ cảnh, ví dụ và âm thanh.",
     "vocabStudyQ": "Học từ vựng JLPT {level} trên gokaku.me như thế nào?",
@@ -1913,9 +1906,7 @@
       },
       "overviewFaq": {
         "q1": "Cần trình độ tiếng Anh đầu vào nào để thi TOEIC Listening & Reading?",
-        "a1": "Không cần trình độ tiếng Anh tối thiểu nào trước khi dự thi. ETS thiết kế bài thi để đánh giá tiếng Anh nơi làm việc từ sơ cấp đến cao cấp, tương ứng CEFR A1 đến C1.",
-        "q2": "Sau khi đăng ký thi TOEIC công khai tại Nhật, có đổi lịch hoặc hoàn phí được không?",
-        "a2": "Không, theo quy định năm 2026 của IIBC, sau khi hoàn tất đăng ký bạn không thể đổi ngày thi, đổi thí sinh hoặc hoàn lệ phí. Hãy kiểm tra kỹ ngày thi và khu vực thi trước khi thanh toán."
+        "a1": "Không cần trình độ tiếng Anh tối thiểu nào trước khi dự thi. ETS thiết kế bài thi để đánh giá tiếng Anh nơi làm việc từ sơ cấp đến cao cấp, tương ứng CEFR A1 đến C1."
       }
     },
     "itpassport": {
@@ -1938,16 +1929,10 @@
         "a3": "Chỉ giúp tăng tổng điểm. Có lĩnh vực dưới {field} là không đỗ, kể cả khi tổng điểm từ {total} trở lên.",
         "q4": "Có thể luyện thi IT Passport trên gokaku.me không?",
         "a4": "Chưa. Chúng tôi vẫn đang chuẩn bị ngân hàng câu hỏi. Hiện đã mở: {openExams}.",
-        "q5": "Kỳ thi IT Passport tổ chức khi nào và có đổi lịch thi được không?",
-        "a5": "Đây là bài thi trên máy tính, tổ chức quanh năm tại các điểm thi trên khắp Nhật Bản. IPA đang chuyển sang trang đăng ký mới nên tạm dừng thi từ 28/12/2026; dự kiến nhận đăng ký lại từ 12/1/2027 và thi lại từ 19/1/2027. Theo quy định năm 2026, bạn có thể đổi ngày, giờ hoặc địa điểm muộn nhất 3 ngày trước ngày thi, nhưng không thể hủy để lấy lại lệ phí.",
-        "q6": "Lệ phí thi IT Passport là bao nhiêu?",
-        "a6": "Lệ phí thi là 7.500 yên đã bao gồm thuế (áp dụng năm 2026). Bạn có thể thanh toán bằng thẻ tín dụng, tại cửa hàng tiện lợi hoặc bằng phiếu dự thi, và lệ phí không được hoàn lại sau khi nộp.",
-        "q7": "Thi IT Passport sau bao lâu thì biết điểm?",
-        "a7": "Tổng điểm và điểm từng lĩnh vực hiện ngay trên màn hình khi bạn làm bài xong. Bạn có thể tải báo cáo điểm trong vòng 1 năm sau khi thi. Trang IT Passport cũ sẽ đóng lúc 19:00 (JST) ngày 28/1/2027, vì vậy hãy tải các báo cáo lưu ở đó trước thời điểm này.",
-        "q8": "Người mới bắt đầu có thi IT Passport được không và có giới hạn số lần thi lại không?",
-        "a8": "Được. Kỳ thi không giới hạn tuổi, quốc tịch hay kinh nghiệm IT, và bạn có thể thi bao nhiêu lần tùy ý. Bạn đặt được lần thi tiếp theo từ ngày hôm sau của lần thi trước.",
-        "q9": "Chứng chỉ IT Passport có hết hạn không?",
-        "a9": "Không, sau khi đỗ thì chứng chỉ IT Passport không có thời hạn hết hiệu lực. Chỉ có thời hạn tải báo cáo điểm trực tuyến là 1 năm kể từ ngày thi."
+        "q5": "Thi IT Passport sau bao lâu thì biết điểm?",
+        "a5": "Tổng điểm và điểm từng lĩnh vực hiện ngay trên màn hình khi bạn làm bài xong. Bạn có thể tải báo cáo điểm trong vòng 1 năm sau khi thi. Trang IT Passport cũ sẽ đóng lúc 19:00 (JST) ngày 28/1/2027, vì vậy hãy tải các báo cáo lưu ở đó trước thời điểm này.",
+        "q6": "Chứng chỉ IT Passport có hết hạn không?",
+        "a6": "Không, sau khi đỗ thì chứng chỉ IT Passport không có thời hạn hết hiệu lực. Chỉ có thời hạn tải báo cáo điểm trực tuyến là 1 năm kể từ ngày thi."
       }
     },
     "eiken": {
@@ -2210,5 +2195,204 @@
     "moreCta": "Làm thêm {goal} câu",
     "plan": "Xem kế hoạch học hôm nay",
     "examHome": "Đến trang {exam}"
+  },
+  "examSchedule": {
+    "basis": "Lịch thi tại Nhật Bản. Mọi giờ đều là giờ Nhật Bản (JST).",
+    "weekday": "{weekday}",
+    "period": "<date>{from}</date> đến <date>{until}</date>",
+    "signUpOpen": "Đang mở, hạn chót <date>{until}</date>",
+    "signUpClosed": "Đã hết hạn đăng ký",
+    "late": "Cuối {month}",
+    "dayRange": "{from}–{until}",
+    "daySeparator": ", ",
+    "leads": {
+      "open": {
+        "title": "Đang nhận đăng ký cho kỳ thi <date>{test}</date>",
+        "detail": "Hạn chót: <date>{until}</date>."
+      },
+      "next": {
+        "title": "Đợt đăng ký tiếp theo mở vào <date>{from}</date>",
+        "detail": "Hạn chót: <date>{until}</date>. Ngày thi: <date>{test}</date>."
+      },
+      "closed": {
+        "title": "Kỳ thi tiếp theo: <date>{test}</date>",
+        "detail": "Kỳ thi này đã hết hạn đăng ký."
+      },
+      "pending": {
+        "title": "Kỳ thi tiếp theo: <date>{test}</date>",
+        "detail": "Thời gian đăng ký chưa được công bố."
+      },
+      "over": {
+        "title": "Các kỳ thi ở đây đều đã kết thúc",
+        "detail": "Hãy xem lịch mới trên các trang chính thức ở cuối trang này."
+      }
+    },
+    "columns": {
+      "testDate": "Ngày thi",
+      "signUp": "Đăng ký",
+      "session": "Đợt thi",
+      "item": "Nội dung",
+      "when": "Thời gian"
+    },
+    "labels": {
+      "notAnnounced": "Chưa công bố",
+      "session1": "Đợt 1",
+      "session2": "Đợt 2",
+      "session3": "Đợt 3"
+    },
+    "jlpt": {
+      "title": "Lịch thi JLPT 2027 và thời gian đăng ký",
+      "leads": {
+        "pending": {
+          "title": "Kỳ JLPT tiếp theo: <date>{test}</date>",
+          "detail": "Ngày thi này do Quỹ Giao lưu Quốc tế Nhật Bản tại Sydney công bố. JEES chưa công bố ngày thi và thời gian đăng ký tại Nhật."
+        }
+      },
+      "columns": {
+        "signUpJapan": "Đăng ký tại Nhật",
+        "signUpLastYear": "Thời gian đăng ký năm 2026 (tham khảo)"
+      },
+      "labels": {
+        "session1": "Đợt 1 năm 2027 (tháng 7)",
+        "session2": "Đợt 2 năm 2027 (tháng 12)",
+        "resultsOnline": "Xem điểm trên MyJLPT",
+        "resultsMail": "Gửi phiếu điểm và chứng chỉ"
+      },
+      "sections": {
+        "tests": {
+          "title": "Hai đợt thi năm 2027",
+          "note": "Ngoài Nhật Bản, mỗi đơn vị tổ chức tự đặt thời gian đăng ký, và có nơi đóng sớm khi đủ chỗ."
+        },
+        "results": {
+          "title": "Kết quả kỳ thi tháng 12/2026",
+          "note": "Lịch này dành cho người thi tại Nhật. JEES sẽ thông báo ngày cụ thể vào cuối tháng 1. Nếu thi ở nước khác, bạn hãy theo thông báo của đơn vị tổ chức tại đó."
+        }
+      },
+      "faq": {
+        "q1": "JLPT tổ chức mấy lần mỗi năm?",
+        "a1": "Tại Nhật Bản, kỳ thi diễn ra hai lần mỗi năm, vào Chủ nhật đầu tiên của tháng 7 và tháng 12. Có nước chỉ thi một lần, ví dụ ở Mỹ chỉ có kỳ thi tháng 12.",
+        "q2": "Có thể đăng ký hai cấp độ JLPT trong cùng một đợt thi không?",
+        "a2": "Không. Mỗi đợt thi bạn chỉ được đăng ký một cấp độ, dù giờ thi các cấp không trùng nhau: tại Nhật vào tháng 12/2026, N1 và N2 bắt đầu lúc 9:10, còn N3, N4, N5 bắt đầu lúc 15:10 (JST)."
+      }
+    },
+    "toeic": {
+      "title": "Lịch thi TOEIC 2027 tại Nhật Bản",
+      "columns": {
+        "certificate": "Chứng nhận điện tử"
+      },
+      "sections": {
+        "tests": {
+          "title": "Các kỳ thi từ tháng 1 đến tháng 3/2027",
+          "note": "Khu vực thi khác nhau theo từng ngày, nên hãy xem trang IIBC trước khi đăng ký. Ở nước khác, lịch thi do đơn vị tổ chức tại đó quyết định."
+        },
+        "later": {
+          "title": "Ngày thi từ tháng 4 đến tháng 12/2027",
+          "note": "IIBC dự kiến công bố khu vực thi và thời gian đăng ký của các ngày này trong tháng 1/2027."
+        }
+      },
+      "faq": {
+        "q1": "Lệ phí thi TOEIC L&R tại Nhật là bao nhiêu?",
+        "a1": "{paper} nếu nhận chứng nhận điểm bản giấy, {digital} nếu không nhận bản giấy. Cả hai mức đều đã gồm thuế.",
+        "q2": "Kỳ thi TOEIC công khai tại Nhật bắt đầu lúc mấy giờ?",
+        "a2": "Mỗi ngày có hai ca. Ca sáng: điểm danh 9:25–9:55, thi 10:20–12:20. Ca chiều: điểm danh 14:05–14:35, thi 15:00–17:00.",
+        "q3": "Sau khi đăng ký thi TOEIC công khai tại Nhật, có đổi lịch hoặc hoàn phí được không?",
+        "a3": "Không. Theo quy định năm 2026 của IIBC, sau khi đăng ký xong bạn không thể đổi ngày thi, đổi thí sinh hay lấy lại lệ phí. Hãy kiểm tra kỹ ngày thi và khu vực thi trước khi trả tiền."
+      }
+    },
+    "itpassport": {
+      "title": "Lịch thi IT Passport và đăng ký",
+      "leads": {
+        "paused": {
+          "title": "Tạm dừng thi từ <date>{pause}</date>, dự kiến thi lại từ <date>{resume}</date>",
+          "detail": "IPA đang chuyển sang trang đăng ký mới và dự kiến nhận đăng ký lại từ <date>{reopen}</date>."
+        },
+        "beforeChange": {
+          "title": "Thi quanh năm, bạn tự chọn ngày và địa điểm",
+          "detail": "Bạn có thể chọn ngày thi đến hết tháng thứ ba sau tháng đăng ký. Nội dung thi sẽ thay đổi từ <date>{change}</date>, nên hãy chọn ngày sớm hơn nếu muốn thi theo nội dung hiện tại."
+        },
+        "allYear": {
+          "title": "Thi quanh năm, bạn tự chọn ngày và địa điểm",
+          "detail": "Bạn có thể chọn ngày thi đến hết tháng thứ ba sau tháng đăng ký."
+        }
+      },
+      "labels": {
+        "pause": "Tạm dừng thi",
+        "newSite": "Mở trang đăng ký mới",
+        "reopen": "Nhận đăng ký lại",
+        "resume": "Thi trở lại",
+        "oldSiteCloses": "Đóng trang cũ"
+      },
+      "sections": {
+        "siteChange": {
+          "title": "Lịch chuyển sang trang đăng ký mới",
+          "intro": "Ngày mở trang mới, nhận đăng ký lại và thi trở lại là ngày dự kiến do IPA công bố.",
+          "note": "Hãy tải báo cáo điểm và biên lai trên trang cũ trước khi trang này đóng. Trang cũ bảo trì từ 18:00 ngày 28/12/2026 đến 10:00 ngày 5/1/2027. Địa chỉ trang mới có trong thông báo của IPA và mở được từ ngày 7/1."
+        }
+      },
+      "faq": {
+        "q1": "Có đổi được ngày thi IT Passport sau khi đăng ký không?",
+        "a1": "Được. Theo quy định năm 2026, bạn có thể đổi ngày, giờ hoặc địa điểm trên trang web muộn nhất 3 ngày trước ngày thi, nhưng không thể hủy để lấy lại lệ phí.",
+        "q2": "Lệ phí thi IT Passport là bao nhiêu?",
+        "a2": "{fee}, đã gồm thuế (năm 2026). Bạn có thể trả bằng thẻ tín dụng, tại cửa hàng tiện lợi hoặc bằng phiếu dự thi (voucher). Lệ phí không được hoàn lại.",
+        "q3": "Người mới bắt đầu có thi IT Passport được không và có giới hạn số lần thi lại không?",
+        "a3": "Được. Kỳ thi không giới hạn tuổi, quốc tịch hay kinh nghiệm IT, và bạn có thể thi bao nhiêu lần tùy ý. Bạn đặt được lần thi tiếp theo từ ngày hôm sau của lần thi trước."
+      }
+    },
+    "eiken": {
+      "title": "Lịch thi Eiken năm tài chính 2027",
+      "leads": {
+        "open": {
+          "title": "Đang nhận đăng ký, vòng 1 thi <date>{test}</date>",
+          "detail": "Hạn chót khi trả bằng thẻ tín dụng: <date>{until}</date>."
+        },
+        "next": {
+          "title": "Đợt đăng ký tiếp theo mở vào <date>{from}</date>",
+          "detail": "Hạn chót khi trả bằng thẻ tín dụng: <date>{until}</date>. Vòng 1 thi <date>{test}</date>."
+        }
+      },
+      "columns": {
+        "firstStage": "Vòng 1",
+        "secondStageA": "Vòng 2, lịch A",
+        "secondStageB": "Vòng 2, lịch B",
+        "testDays": "Ngày thi",
+        "grade": "Cấp",
+        "venueFee": "Thi thường (điểm thi chính)",
+        "scbtFee": "S-CBT"
+      },
+      "labels": {
+        "grade1": "Cấp 1",
+        "gradePre1": "Pre-1",
+        "grade2": "Cấp 2",
+        "gradePre2Plus": "Pre-2 Plus",
+        "gradePre2": "Pre-2",
+        "grade3": "Cấp 3",
+        "grade4": "Cấp 4",
+        "grade5": "Cấp 5",
+        "notOffered": "Không tổ chức"
+      },
+      "sections": {
+        "tests": {
+          "title": "Lịch thi năm tài chính 2027 (đăng ký cá nhân)",
+          "note": "Hạn chót ở trên áp dụng khi trả bằng thẻ tín dụng. Nếu trả tại cửa hàng tiện lợi hoặc qua Pay-easy thì hạn chót sớm hơn 3 ngày. Đây là lịch của các điểm thi chính. Nếu đăng ký qua trường học, ngày thi vòng 1 do trường sắp xếp."
+        },
+        "scbt": {
+          "title": "S-CBT (thi trên máy tính) tháng 2 và tháng 3/2027",
+          "intro": "Thi nghe, nói, đọc, viết trong một ngày, cho các cấp Pre-1, 2, Pre-2 Plus, Pre-2 và 3.",
+          "note": "Ai đăng ký trước được trước. Nếu trả tại cửa hàng tiện lợi hoặc qua Pay-easy thì hạn chót sớm hơn 4 ngày. Pre-1 và Pre-2 Plus chỉ thi vào Chủ nhật. Lịch từ tháng 4/2027 chưa được công bố."
+        },
+        "fees": {
+          "title": "Lệ phí (năm tài chính 2026, đã gồm thuế)",
+          "note": "Lệ phí năm tài chính 2027 chưa được công bố."
+        }
+      },
+      "faq": {
+        "q1": "Vòng 2 của Eiken chia lịch A và lịch B như thế nào?",
+        "a1": "Năm tài chính 2027 chia theo ngày sinh: sinh từ ngày 1/4/2006 trở về trước thi lịch A, sinh từ ngày 2/4/2006 trở về sau thi lịch B. Điểm thi ở nước ngoài và một số điểm thi đặc biệt đều dùng lịch A.",
+        "q2": "Có còn đăng ký Eiken tại cửa hàng tiện lợi được không?",
+        "a2": "Từ năm tài chính 2027, cá nhân không còn đăng ký được trên máy ở cửa hàng tiện lợi mà chỉ đăng ký qua mạng. Bạn vẫn có thể trả tiền tại cửa hàng tiện lợi.",
+        "q3": "Thi Eiken S-CBT cần mang giấy tờ gì?",
+        "a3": "Bản gốc giấy tờ tùy thân có ảnh mà ban tổ chức chấp nhận. Từ kỳ thi tháng 1/2027, nếu không xuất trình được bản gốc trong ngày thi thì bạn không được dự thi."
+      }
+    }
   }
 }

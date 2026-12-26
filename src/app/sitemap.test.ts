@@ -11,7 +11,7 @@ describe("sitemap", () => {
     vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "");
     const entries = await sitemap();
     const urls = entries.map((entry) => entry.url);
-    expect(urls).toHaveLength(31 * 4 + 2);
+    expect(urls).toHaveLength(34 * 4 + 2);
     expect(new Set(urls).size).toBe(urls.length);
     expect(urls).toContain("https://gokaku.me/tokushoho");
     expect(urls).toContain("https://gokaku.me/ja/tokushoho");
@@ -25,10 +25,11 @@ describe("sitemap", () => {
     expect(urls).toContain("https://gokaku.me/ja/jlpt/textbooks/minna-1");
     expect(urls).toContain("https://gokaku.me/jlpt/textbooks/minna-2");
     expect(urls).toContain("https://gokaku.me/jlpt/textbooks/jlpt-core");
-    expect(urls).toContain("https://gokaku.me/jlpt/schedule");
-    expect(urls).toContain("https://gokaku.me/ja/jlpt/schedule");
     for (const exam of EXAM_IDS) {
-      for (const prefix of ["", "/ja", "/zh", "/vi"]) expect(urls).toContain(`https://gokaku.me${prefix}/${exam}/scoring`);
+      for (const prefix of ["", "/ja", "/zh", "/vi"]) {
+        expect(urls).toContain(`https://gokaku.me${prefix}/${exam}/schedule`);
+        expect(urls).toContain(`https://gokaku.me${prefix}/${exam}/scoring`);
+      }
     }
     expect(urls).not.toContain("https://gokaku.me/itpassport");
     expect(urls).not.toContain("https://gokaku.me/eiken");

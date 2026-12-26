@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { EXAM_IDS, type ExamId } from "@/domain/exams";
-import { examScoringHref } from "@/practice/examContext";
+import { examScheduleHref, examScoringHref } from "@/practice/examContext";
 import messages from "../../messages/zh.json";
 import { BottomNav } from "./BottomNav";
 import { ExamNavLinks } from "./ExamNavLinks";
@@ -37,6 +37,10 @@ function links(Component: Navigation) {
   return [...render(Component).matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
 }
 
+function isGuide(href: string) {
+  return /\/(schedule|scoring)$/.test(href);
+}
+
 function current(Component: Navigation) {
   return [...render(Component).matchAll(/<a [^>]*>/g)]
     .filter(([tag]) => tag.includes('aria-current="page"'))
@@ -54,7 +58,7 @@ describe("exam navigation", () => {
     const top = links(ExamNavLinks);
     expect(top).toEqual(["/#exams", "/toeic", "/today", "/toeic/mistakes", "/toeic/stats"]);
     const footer = links(SiteFooter);
-    expect(footer).toEqual(expect.arrayContaining(["/toeic", "/toeic/scoring", "/privacy", "/terms", "/tokushoho"]));
+    expect(footer).toEqual(expect.arrayContaining(["/toeic", "/toeic/schedule", "/toeic/scoring", "/privacy", "/terms", "/tokushoho"]));
     expect([...top, ...footer].some((href) => /^\/(pricing|jlpt)/.test(href))).toBe(false);
     expect(links(BottomNav)).toEqual(["/", "/toeic", "/today", "/toeic/mistakes", "/account"]);
   });
@@ -73,8 +77,8 @@ describe("exam navigation", () => {
     expect(links(BottomNav)).toEqual(["/", "/#exams", "/today", "/mistakes", "/account"]);
     const footer = links(SiteFooter);
     expect(footer).toEqual(expect.arrayContaining(["/#exams", "/privacy", "/terms"]));
-    expect(footer.filter((href) => href.endsWith("/scoring"))).toEqual(EXAM_IDS.map(examScoringHref));
-    const all = [...links(ExamNavLinks), ...links(BottomNav), ...footer.filter((href) => !href.endsWith("/scoring"))];
+    expect(footer.filter(isGuide)).toEqual([...EXAM_IDS.map(examScheduleHref), ...EXAM_IDS.map(examScoringHref)]);
+    const all = [...links(ExamNavLinks), ...links(BottomNav), ...footer.filter((href) => !isGuide(href))];
     expect(all.some((href) => /^\/(pricing|jlpt|toeic)/.test(href))).toBe(false);
   });
 
@@ -87,15 +91,18 @@ describe("exam navigation", () => {
     expect(links(ExamNavLinks)).toEqual(["/#exams", "/toeic", "/today", "/toeic/mistakes", "/toeic/stats"]);
   });
 
-  it("does not carry the remembered exam onto the pages of an exam that is not open", () => {
-    route.pathname = "/itpassport/scoring";
-    route.remembered = "toeic";
-    expect(links(ExamNavLinks)).toEqual(["/#exams", "/today", "/mistakes"]);
-    expect(links(BottomNav)).toEqual(["/", "/#exams", "/today", "/mistakes", "/account"]);
-    const footer = links(SiteFooter);
-    expect(footer).not.toContain("/toeic");
-    expect(footer.filter((href) => href.endsWith("/scoring"))).toEqual(EXAM_IDS.map(examScoringHref));
-  });
+  it.each(["/itpassport/scoring", "/itpassport/schedule", "/eiken/schedule"])(
+    "does not carry the remembered exam onto %s",
+    (path) => {
+      route.pathname = path;
+      route.remembered = "toeic";
+      expect(links(ExamNavLinks)).toEqual(["/#exams", "/today", "/mistakes"]);
+      expect(links(BottomNav)).toEqual(["/", "/#exams", "/today", "/mistakes", "/account"]);
+      const footer = links(SiteFooter);
+      expect(footer).not.toContain("/toeic");
+      expect(footer.filter(isGuide)).toEqual([...EXAM_IDS.map(examScheduleHref), ...EXAM_IDS.map(examScoringHref)]);
+    },
+  );
 
   it.each([
     ["/", "/"],
