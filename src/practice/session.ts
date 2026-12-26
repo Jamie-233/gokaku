@@ -1,4 +1,5 @@
 import type { LanguageCode } from "../i18n/languages.ts";
+import type { AnswerTerms } from "../study/answerTerms.ts";
 
 export type AnswerResult = {
   questionId: string;
@@ -12,6 +13,7 @@ export type AnswerResult = {
   scene?: string | null;
   optionNotes?: Record<string, string> | null;
   evidence?: string[];
+  terms?: AnswerTerms | null;
 };
 
 export type SessionState =

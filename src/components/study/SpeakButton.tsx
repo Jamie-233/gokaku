@@ -4,11 +4,11 @@ import { Volume2 } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { usePlaybackRate } from "@/components/audio/usePlaybackRate";
 
-function stripRubyMarkup(text: string): string {
-  return text
-    .replace(/\{([^|{}]+)\|([^|{}]+)\}/g, "$1")
-    .replace(/\[\[([^\]]+)\]\]/g, "$1")
-    .replace(/\s+/g, "");
+const VOICE_LOCALES: Readonly<Record<string, string>> = { ja: "ja-JP", en: "en-US" };
+
+function spokenText(text: string, lang: string): string {
+  const plain = text.replace(/\{([^|{}]+)\|([^|{}]+)\}/g, "$1").replace(/\[\[([^\]]+)\]\]/g, "$1");
+  return lang === "ja" ? plain.replace(/\s+/g, "") : plain;
 }
 
 type SpeakButtonProps = {
@@ -16,9 +16,10 @@ type SpeakButtonProps = {
   fallbackText: string;
   label: string;
   size?: "sm" | "md";
+  lang?: string;
 };
 
-export function SpeakButton({ audioId, fallbackText, label, size = "md" }: SpeakButtonProps) {
+export function SpeakButton({ audioId, fallbackText, label, size = "md", lang = "ja" }: SpeakButtonProps) {
   const [playing, setPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [rate] = usePlaybackRate();
@@ -30,8 +31,8 @@ export function SpeakButton({ audioId, fallbackText, label, size = "md" }: Speak
     }
     try {
       window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(stripRubyMarkup(text));
-      utterance.lang = "ja-JP";
+      const utterance = new SpeechSynthesisUtterance(spokenText(text, lang));
+      utterance.lang = VOICE_LOCALES[lang] ?? lang;
       utterance.rate = 0.92 * rate;
       utterance.onend = () => setPlaying(false);
       utterance.onerror = () => setPlaying(false);
@@ -40,7 +41,7 @@ export function SpeakButton({ audioId, fallbackText, label, size = "md" }: Speak
     } catch {
       setPlaying(false);
     }
-  }, [rate]);
+  }, [rate, lang]);
 
   const handlePlay = useCallback(() => {
     if (audioRef.current) {

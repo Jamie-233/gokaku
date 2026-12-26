@@ -7,9 +7,9 @@ const posthog = posthogHosts(posthogRegion());
 const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/[locale]": ["./samples/**/*"],
-    "/[locale]/today": ["./samples/**/*"],
-    "/[locale]/jlpt/[level]/practice/[section]": ["./samples/**/*"],
-    "/[locale]/jlpt/[level]/practice/[section]/*": ["./samples/**/*"],
+    "/[locale]/today": ["./content/jlpt/study/**/*", "./samples/**/*"],
+    "/[locale]/jlpt/[level]/practice/[section]": ["./content/jlpt/study/**/*", "./samples/**/*"],
+    "/[locale]/jlpt/[level]/practice/[section]/*": ["./content/jlpt/study/**/*", "./samples/**/*"],
     "/[locale]/jlpt/[level]/mock/[mockId]": ["./samples/**/*"],
     "/[locale]/jlpt/[level]": ["./content/jlpt/study/**/*", "./samples/**/*"],
     "/[locale]/jlpt/[level]/vocab": ["./content/jlpt/study/**/*"],

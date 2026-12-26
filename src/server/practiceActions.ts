@@ -4,6 +4,7 @@ import { hasLocale } from "next-intl";
 import { parseAttemptSource } from "@/domain/attemptSource";
 import { parseContentId } from "@/domain/exams";
 import { routing } from "@/i18n/routing";
+import type { AnswerTerms } from "@/study/answerTerms";
 import { getSignedInUser } from "./access";
 import { mergeLocalAttempts, parseAnsweredAt, type LocalAttemptInput } from "./attempts";
 import { gradeAnswer, loadQuestionScene, type GradedAnswer } from "./practiceContent";
@@ -19,6 +20,10 @@ export async function checkAnswer(
   if (typeof choice !== "number" || !Number.isInteger(choice) || choice < 1 || choice > 4) return null;
   if (typeof locale !== "string" || !hasLocale(routing.locales, locale)) return null;
   return gradeAnswer(questionId, choice, locale, parseAttemptSource(source) ?? "practice", learnerId);
+}
+
+export async function loadAnswerTerms(questionId: unknown, choice: unknown, locale: unknown): Promise<AnswerTerms | null> {
+  return (await checkAnswer(questionId, choice, locale, "mistakes", null))?.terms ?? null;
 }
 
 export async function revealScene(questionId: unknown): Promise<string | null> {

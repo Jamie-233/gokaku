@@ -102,6 +102,15 @@ describe("explanation details", () => {
     expect(Object.keys(before!)).not.toEqual(expect.arrayContaining(["evidence"]));
   });
 
+  it("adds the tested library word with examples only after grading", async () => {
+    const graded = await gradeAnswer("N5-VOC-0003", 1, "vi");
+    expect(graded?.terms?.focus).toEqual(["N5-WORD-0025"]);
+    expect(graded?.terms?.entries[0]).toMatchObject({ title: "学校", reading: "がっこう", examples: [{ audioId: "N5-WORD-0025-EX1" }] });
+    expect((await gradeAnswer("N5-VOC-0003", 1, "vi", "trial"))?.terms).toBeNull();
+    const set = await loadPracticeSet({ exam: "jlpt", level: "n5", section: "VOC", questionTypes: null });
+    expect(JSON.stringify(set)).not.toContain("N5-WORD-");
+  });
+
   it("keeps older questions without details working", async () => {
     const graded = await gradeAnswer("TOEIC-REA-0001", 1, "ja");
     expect(graded).toMatchObject({ correct: true, optionNotes: null, evidence: [] });

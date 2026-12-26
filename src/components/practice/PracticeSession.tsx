@@ -7,6 +7,7 @@ import {
   Quote,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   FileText,
   Flag,
   Flame,
@@ -24,7 +25,6 @@ import { WasureFace } from "@/components/wasure/WasureFace";
 import { OriginChip } from "./OriginChip";
 import { Markup } from "@/components/Markup";
 import { QuestionStem } from "@/components/QuestionStem";
-import { LANGUAGES } from "@/i18n/languages";
 import type { AttemptSource } from "@/domain/attemptSource";
 import { hidesTextBeforeAnswer, parseQuestionType, type QuestionType } from "@/content/questionTypes";
 import { EXAMS, examOfQuestion, parseExamId } from "@/domain/exams";
@@ -38,14 +38,17 @@ import { clearPracticeResume, practiceFilterAction, restorePractice, savePractic
 import { readProgress, updateProgress, useFurigana, useProgress } from "@/practice/useLearner";
 import { initialSession, sessionReducer, type AnswerResult } from "@/practice/session";
 import { highlightEvidence, parseMastered, readMastered, subscribeMastered, withoutMastered, writeMastered } from "@/practice/mastered";
-import { checkAnswer } from "@/server/practiceActions";
+import { checkAnswer, loadAnswerTerms } from "@/server/practiceActions";
+import type { AnswerTerms } from "@/study/answerTerms";
 import { AiFollowup } from "./AiFollowup";
+import { AnswerNotes } from "./AnswerNotes";
 import { AudioNotice } from "./AudioNotice";
 import { AudioPlayer } from "./AudioPlayer";
 import { GoalFollowup } from "./GoalFollowup";
 import { ChoiceButton, type ChoiceState } from "./ChoiceButton";
 import { SceneImage } from "./SceneImage";
 import { SessionResults } from "./SessionResults";
+import { activatesItself, isDialogOpen } from "./shortcuts";
 import type { SessionQuestion } from "./types";
 
 type PracticeSessionProps = {
@@ -243,6 +246,8 @@ function PracticeRound({
   const [shuffled, setShuffled] = useState(restored?.shuffled ?? false);
   const [retryingWrong, setRetryingWrong] = useState(false);
   const [largeText, setLargeText] = useState(false);
+  const [closedNotes, setClosedNotes] = useState<string | null>(null);
+  const [lateTerms, setLateTerms] = useState<Record<string, AnswerTerms | null>>({});
   const [sessionGeneration, setSessionGeneration] = useState(0);
   const [observePractice] = useState(() => createPracticeTracker());
   const [startedAt, setStartedAt] = useState(() => Date.now());
@@ -324,6 +329,7 @@ function PracticeRound({
     async (choice: number) => {
       if (!question || state.status !== "answering") return;
       setFailed(false);
+      setClosedNotes(null);
       dispatch({ type: "choose", choice });
       const result = await grade(question, choice, locale, source, owner);
       if (!result) {
@@ -332,6 +338,9 @@ function PracticeRound({
         return;
       }
       dispatch({ type: "resolved", result });
+      if (question.known) {
+        void loadAnswerTerms(question.id, choice, locale).then((terms) => setLateTerms((previous) => ({ ...previous, [question.id]: terms })), () => undefined);
+      }
       const answered = answeredQuestion(question, result);
       setGained(xpFor(progress, answered));
       recordProgress(answered);
@@ -395,7 +404,7 @@ function PracticeRound({
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.metaKey || event.ctrlKey || event.altKey || isDialogOpen()) return;
       const target = event.target as HTMLElement | null;
       if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT")) return;
       const markerIndex = question
@@ -408,10 +417,12 @@ function PracticeRound({
       } else if (question && canMaster && state.status === "revealed" && (event.key === "m" || event.key === "M")) {
         event.preventDefault();
         toggleMastered(question.id);
+      } else if (question && state.status === "revealed" && event.key === "Escape") {
+        setClosedNotes(question.id);
       } else if (state.status === "answering" && question && choice >= 1) {
         if (choice <= question.choices.length) void choose(choice);
       } else if (state.status === "revealed" && (event.key === "Enter" || event.key === " ")) {
-        if (target?.closest("button:not(:disabled), a[href], summary, [role='button']")) return;
+        if (activatesItself(target)) return;
         event.preventDefault();
         next();
       } else if (target?.getAttribute("role") === "separator") {
@@ -497,11 +508,18 @@ function PracticeRound({
   const questionTypeLabel = question.questionType === undefined ? null : parseQuestionType(question.questionType);
   const wide = Boolean(question.passage && !question.imageId);
   const evidence = revealed?.evidence ?? [];
-  let evidenceIndex = 0;
+  const notesClosed = revealed !== null && closedNotes === question.id;
+  const showEvidence = () => {
+    setClosedNotes(question.id);
+    window.requestAnimationFrame(() => {
+      const visible = [...document.querySelectorAll("[data-evidence]")].find((mark) => mark.getClientRects().length > 0);
+      visible?.scrollIntoView({ block: "center", behavior: "smooth" });
+    });
+  };
   const passageText = (text: string) =>
     highlightEvidence(text, evidence).map((part, index) =>
       part.evidence ? (
-        <mark key={index} id={`evidence-${evidenceIndex++}`} className="rounded-sm bg-[var(--evidence)] text-inherit">
+        <mark key={index} data-evidence className="rounded-sm bg-[var(--evidence)] text-inherit">
           <Markup text={part.text} lang={questionLanguage} />
         </mark>
       ) : (
@@ -521,7 +539,7 @@ function PracticeRound({
   };
 
   return (
-    <div className={`mx-auto flex w-full flex-col gap-5 ${wide ? "max-w-2xl lg:max-w-6xl" : "max-w-2xl"} ${furiganaVisible ? "" : "furigana-hidden"}`}>
+    <div className={`mx-auto flex w-full flex-col gap-5 ${wide ? "max-w-2xl lg:max-w-6xl" : "max-w-2xl"} ${furiganaVisible ? "" : "furigana-hidden"} ${revealed ? "pb-24 md:pb-0" : ""}`}>
       <div className="flex items-center gap-2 sm:gap-3">
         <Link
           href={exitHref}
@@ -822,9 +840,9 @@ function PracticeRound({
         </div>
         </div>
       {state.status === "revealed" && (
-        <div className="fixed inset-x-0 bottom-0 z-50 animate-sheet md:static md:z-auto">
-          <div className="mx-auto max-h-[78dvh] max-w-2xl overflow-y-auto rounded-t-3xl border-[length:var(--card-border-width)] border-b-0 border-[var(--border-strong)] bg-[var(--surface-card)] px-5 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] md:max-h-none md:overflow-visible md:rounded-3xl md:border-b-[length:var(--card-border-width)] md:pb-5 md:shadow-[var(--card-shadow)]">
-            <div className="flex items-start gap-3">
+        <div className={`fixed inset-x-0 bottom-0 z-50 animate-sheet md:static md:z-auto ${notesClosed ? "hidden md:block" : ""}`}>
+          <div className="mx-auto flex max-h-[78dvh] max-w-2xl flex-col rounded-t-3xl border-[length:var(--card-border-width)] border-b-0 border-[var(--border-strong)] bg-[var(--surface-card)] md:max-h-none md:rounded-3xl md:border-b-[length:var(--card-border-width)] md:shadow-[var(--card-shadow)]">
+            <div className="flex items-start gap-3 px-5 pt-5 pb-3">
               <WasureFace
                 mood={state.result.correct ? "hungry" : "happy"}
                 className={`size-12 shrink-0 origin-bottom ${state.result.correct ? "animate-wasure-starve" : "wasure-chomp animate-wasure-gulp"}`}
@@ -844,91 +862,104 @@ function PracticeRound({
                   <span>+{play("goal.xp", { count: gained })}</span>
                 </span>
               )}
+              <button
+                type="button"
+                onClick={() => setClosedNotes(question.id)}
+                aria-label={t("hideNotes")}
+                title={t("hideNotes")}
+                className="pressable -me-2 -mt-1 grid size-11 shrink-0 place-items-center rounded-full bg-[var(--surface-subtle)] text-[var(--text-primary)] md:hidden"
+              >
+                <X className="size-5" aria-hidden />
+              </button>
             </div>
-            <div className="mt-3 rounded-2xl bg-[var(--sheet-correct)] px-4 py-3 text-[15px] leading-relaxed text-[var(--text-primary)]">
-              {state.result.explanationLanguage !== locale && (
-                <span className="mb-1 block text-xs font-semibold text-[var(--text-muted)]">
-                  {t("explanationIn", { language: LANGUAGES[state.result.explanationLanguage].nativeName })}
-                </span>
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-4 md:overflow-visible">
+              <AnswerNotes
+                key={state.result.questionId}
+                result={state.result}
+                terms={state.result.terms ?? lateTerms[question.id] ?? null}
+                markers={exam.choiceMarkers}
+                questionLanguage={questionLanguage}
+              >
+                {evidence.length > 0 && question.passage && (
+                  <button
+                    type="button"
+                    onClick={showEvidence}
+                    className="mt-2 flex min-h-11 items-center gap-1.5 text-sm font-bold text-[var(--text-primary)] underline decoration-[var(--evidence)] decoration-4 underline-offset-4"
+                  >
+                    <Quote className="size-4" aria-hidden />
+                    {t("evidence")}
+                  </button>
+                )}
+              </AnswerNotes>
+              {state.result.transcript && (
+                <details
+                  key={state.result.questionId}
+                  className="mt-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3.5 py-2.5"
+                >
+                  <summary className="flex cursor-pointer list-none items-center gap-2 text-xs font-bold text-[var(--text-secondary)]">
+                    <FileText className="size-3.5 text-brand-500" aria-hidden />
+                    {t("transcript")}
+                  </summary>
+                  <Markup
+                    text={state.result.transcript}
+                    lang={questionLanguage}
+                    className="mt-2 block max-h-44 overflow-y-auto whitespace-pre-line text-sm leading-relaxed text-[var(--text-primary)]"
+                  />
+                </details>
               )}
-              <Markup text={state.result.explanation} lang={state.result.explanationLanguage} />
-              {(state.result.evidence?.length ?? 0) > 0 && question.passage && (
+              {aiFollowup && <AiFollowup key={state.result.questionId} questionId={state.result.questionId} />}
+              {canMaster && <p className="mt-3 text-xs text-[var(--text-secondary)]">{t(mastered.has(question.id) ? "masteredOn" : "masteredHint")}</p>}
+            </div>
+            <div className="flex items-stretch gap-2 border-t border-[var(--border-subtle)] px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:border-t-0 md:pt-0 md:pb-5">
+              <button
+                type="button"
+                onClick={next}
+                ref={focusQuietly}
+                className={`pressable pop flex h-14 min-w-0 flex-1 items-center justify-center gap-2 rounded-2xl text-lg font-bold text-white ${
+                  state.result.correct ? "bg-success-500" : "bg-brand-500"
+                }`}
+              >
+                {state.index + 1 >= questions.length ? t("finish") : t("next")}
+                <ArrowRight className="size-5" aria-hidden />
+              </button>
+              {canMaster && (
                 <button
                   type="button"
-                  onClick={() => document.getElementById("evidence-0")?.scrollIntoView({ block: "center", behavior: "smooth" })}
-                  className="mt-2 flex min-h-11 items-center gap-1.5 text-sm font-bold text-[var(--text-primary)] underline decoration-[var(--evidence)] decoration-4 underline-offset-4"
+                  onClick={() => toggleMastered(question.id)}
+                  aria-pressed={mastered.has(question.id)}
+                  className={`pressable inline-flex h-14 max-w-1/2 items-center justify-center gap-2 rounded-2xl border-2 px-3 text-sm leading-tight font-bold sm:px-4 sm:text-base ${
+                    mastered.has(question.id)
+                      ? "border-success-600 bg-[var(--sheet-correct)] text-success-600"
+                      : "border-[var(--border-strong)] bg-[var(--surface-card)] text-[var(--text-primary)]"
+                  }`}
                 >
-                  <Quote className="size-4" aria-hidden />
-                  {t("evidence")}
+                  <Check className="size-5 shrink-0" strokeWidth={3} aria-hidden />
+                  {mastered.has(question.id) ? t("unmaster") : t("master")}
                 </button>
               )}
             </div>
-            {state.result.optionNotes && Object.keys(state.result.optionNotes).length > 0 && (
-              <div className="mt-3 rounded-2xl border border-[var(--border-subtle)] px-4 py-3">
-                <p className="text-sm font-extrabold">{t("otherOptions")}</p>
-                <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-sm leading-relaxed">
-                  {Object.entries(state.result.optionNotes)
-                    .sort(([a], [b]) => Number(a) - Number(b))
-                    .map(([number, note]) => (
-                      <Fragment key={number}>
-                        <dt className={`font-extrabold ${Number(number) === state.result.choice ? "text-[var(--text-danger)]" : "text-[var(--text-secondary)]"}`}>
-                          {exam.choiceMarkers[Number(number) - 1]}
-                        </dt>
-                        <dd lang={LANGUAGES[state.result.explanationLanguage].hreflang}>
-                          <Markup text={note} lang={state.result.explanationLanguage} />
-                        </dd>
-                      </Fragment>
-                    ))}
-                </dl>
-              </div>
-            )}
-            {state.result.transcript && (
-              <details
-                key={state.result.questionId}
-                className="mt-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3.5 py-2.5"
-              >
-                <summary className="flex cursor-pointer list-none items-center gap-2 text-xs font-bold text-[var(--text-secondary)]">
-                  <FileText className="size-3.5 text-brand-500" aria-hidden />
-                  {t("transcript")}
-                </summary>
-                <Markup
-                  text={state.result.transcript}
-                  lang={questionLanguage}
-                  className="mt-2 block max-h-44 overflow-y-auto whitespace-pre-line text-sm leading-relaxed text-[var(--text-primary)]"
-                />
-              </details>
-            )}
-            {aiFollowup && <AiFollowup key={state.result.questionId} questionId={state.result.questionId} />}
-            <div className="mt-4 flex flex-wrap items-stretch gap-2">
-            <button
-              type="button"
-              onClick={next}
-              ref={focusQuietly}
-              className={`pressable pop flex h-14 min-w-48 flex-1 items-center justify-center gap-2 rounded-2xl text-lg font-bold text-white ${
-                state.result.correct ? "bg-success-500" : "bg-brand-500"
-              }`}
-            >
-              {state.index + 1 >= questions.length ? t("finish") : t("next")}
-              <ArrowRight className="size-5" aria-hidden />
-            </button>
-            {canMaster && (
-              <button
-                type="button"
-                onClick={() => toggleMastered(question.id)}
-                aria-pressed={mastered.has(question.id)}
-                className={`pressable inline-flex h-14 items-center justify-center gap-2 rounded-2xl border-2 px-4 font-bold ${
-                  mastered.has(question.id)
-                    ? "border-success-600 bg-[var(--sheet-correct)] text-success-600"
-                    : "border-[var(--border-strong)] bg-[var(--surface-card)] text-[var(--text-primary)]"
-                }`}
-              >
-                <Check className="size-5" strokeWidth={3} aria-hidden />
-                {mastered.has(question.id) ? t("unmaster") : t("master")}
-              </button>
-            )}
-            </div>
-            {canMaster && <p className="mt-2 text-xs text-[var(--text-secondary)]">{t(mastered.has(question.id) ? "masteredOn" : "masteredHint")}</p>}
           </div>
+        </div>
+      )}
+      {notesClosed && (
+        <div className="fixed inset-x-0 bottom-0 z-50 flex animate-sheet gap-2 border-t-[length:var(--card-border-width)] border-[var(--border-strong)] bg-[var(--surface-card)] px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:hidden">
+          <button
+            type="button"
+            onClick={() => setClosedNotes(null)}
+            className="pressable inline-flex h-14 flex-1 items-center justify-center gap-2 rounded-2xl border-2 border-[var(--border-strong)] bg-[var(--surface-card)] px-3 font-bold text-[var(--text-primary)]"
+          >
+            <ChevronUp className="size-5" aria-hidden />
+            {t("showNotes")}
+          </button>
+          <button
+            type="button"
+            onClick={next}
+            ref={focusQuietly}
+            className="pressable pop inline-flex h-14 flex-1 items-center justify-center gap-2 rounded-2xl bg-brand-500 px-3 text-lg font-bold text-white"
+          >
+            {state.status === "revealed" && state.index + 1 >= questions.length ? t("finish") : t("next")}
+            <ArrowRight className="size-5" aria-hidden />
+          </button>
         </div>
       )}
         </div>

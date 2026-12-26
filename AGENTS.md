@@ -73,6 +73,7 @@ gokaku.me 是多语言备考站。当前工作看 `docs/BACKLOG.md`，对外口�
 - 吉祥物是橙色小怪兽「ワスレ」（专吃忘掉的题，中文界面叫「忘题怪」）。胖瘦只表示进度，一处只画一个，不并排展示。插画不用红点，饭团和便当上用芝麻。品牌图标与吉祥物（`src/app/icon.svg`、`src/app/[locale]/jlpt/icon.svg`、`src/components/Logo.tsx`、`src/components/wasure/`、`src/assets/wasure/`）统一使用矢量 SVG，不引入位图自动描边 SVG。全站图标用不带考试文字的中性版，各考试页面用该考试的图标。品牌主色为橙色（`--color-brand-*`），合格印章保持红色（`--color-stamp-*`）。
 - 考区首页避免向无记录的新用户展示全零的空统计条，进度卡在产生学习记录或夜间提示时再呈现。
 - 做题和听力页面要能单手操作，按钮足够大。
+- 答题后的讲解统一用 `src/components/practice/AnswerNotes.tsx`：显示考点例句，讲解里出现的词库词条可以点开详情（`src/study/answerTerms.ts`）。考点由题目标签 `point:{词条 ID}` 指定，没有标签时按正确答案匹配词库。手机上讲解可以收起。
 - 每日任务先出没做对过的题，并保留每级第 03 套模拟卷（`RESERVED_MOCK_SET`）不出，让学习者至少有一套没见过的卷子；已到期的复习题除外。扩大保留范围前先跑 `src/study/dailyTaskSupply.test.ts`，听力和阅读在模拟卷以外的题很少。
 - 音频播放器支持暂停、拖动进度和重播。例外：模拟考试的实战模式按正式考试，听力音频只播放一次，不能暂停、拖动、重播或调速。
 - 模拟考试分学习模式和实战模式（`src/domain/mockMode.ts`）。实战模式每个科目按 `EXAM_STRUCTURE` 的官方时间单独计时，服务端在 `started_at` + 该级别总时长 + 宽限期之后不再接受提交的答案，只计入科目结束时保存的答案。

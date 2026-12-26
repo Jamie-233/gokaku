@@ -40,6 +40,7 @@ ID 格式见 `AGENTS.md`（例如 `ITPASS-STR-0001`、`TOEIC-REA-G001`、`toeic-
 | `image_id` | 否 | 配图 ID，对应 R2 上的 `{image_id}.png`。例外：`src/content/localImages.ts` 登记的配图随仓库放在 `public/images/toeic/{image_id}.jpg`，目前只有 TOEIC Part 1 的 6 道免费题（`TOEIC-LIS-0085`～`0090`），只能填在与配图同 ID 的免费题行上。这类题在作答前不下发所属题组的 `body`（文字场景）和选项文字，文字场景由考生点按后加载。 |
 | `is_free` | 是 | `true` / `false`。免费题未登录也可以看到题干，但作答仍需登录。 |
 | `is_active` | 是 | `true` / `false`。不再使用的题设为 `false`，不要删除行。 |
+| `tags` | 否 | 逗号分隔。`point:{词条 ID}` 指定这道题的考点，例如 `point:N2-GRAM-0011`，可以写多个；作答后显示该词条的例句和详情。词条必须在 `content/{exam}/study/` 中存在（`tests/scripts/pointTags.test.ts` 检查）。 |
 
 ## 文章和音频组（passages.csv）
 

@@ -13,11 +13,13 @@ import { jstDay } from "@/practice/progress";
 import { lowerAdjacentLevel, mixPracticeQuestions, upperAdjacentLevel, type PracticeMixConfig } from "@/practice/mixMode";
 import { targetTags, type TargetCounts } from "@/practice/shortSet";
 import { GOAL_OPTIONS } from "@/practice/studyGoal";
+import { selectAnswerTerms, type AnswerTerms, type LibraryTerm, type TestedQuestion } from "@/study/answerTerms";
 import { toeicPartOfQuestionType } from "@/domain/toeic";
 import { createServiceClient } from "./admin";
 import { getSignedInUser, hasAccess } from "./access";
 import { recordAttempt } from "./attempts";
 import { loadPracticeMixConfig } from "./practiceSettings";
+import { loadOpenTerms } from "./studyTerms";
 import { contentScope } from "@/domain/access";
 import { parseExamId, type ExamId } from "@/domain/exams";
 
@@ -63,10 +65,14 @@ type DbGradeRow = {
   id: string;
   exam: string;
   level: Level;
+  section: string;
+  question_type: string;
   group_id: string | null;
   image_id: string | null;
+  stem: string | null;
   choices: string[];
   answer: number;
+  tags: string[] | null;
   is_free: boolean;
   is_active: boolean;
 };
@@ -421,7 +427,19 @@ export type GradedAnswer = {
   scene: string | null;
   optionNotes: Record<string, string> | null;
   evidence: string[];
+  terms: AnswerTerms | null;
 };
+
+function termsShown(
+  library: readonly LibraryTerm[],
+  question: TestedQuestion,
+  explanation: { language: LanguageCode; text: string },
+  optionNotes: Record<string, string> | null,
+  reader: LanguageCode,
+): AnswerTerms | null {
+  const texts = [explanation.text, ...Object.values(optionNotes ?? {})];
+  return selectAnswerTerms(library, question, texts.map((text) => ({ text, language: explanation.language })), reader);
+}
 
 function notesOf(raw: unknown): Record<string, string> | null {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
@@ -448,7 +466,7 @@ export async function gradeAnswer(
   if (service && (await hasDatabaseQuestions())) {
     const { data: questionRow, error: questionError } = await service
       .from("questions")
-      .select("id, exam, level, group_id, image_id, choices, answer, is_free, is_active")
+      .select("id, exam, level, section, question_type, group_id, image_id, stem, choices, answer, tags, is_free, is_active")
       .eq("id", questionId)
       .eq("is_active", true)
       .maybeSingle();
@@ -460,12 +478,13 @@ export async function gradeAnswer(
       if (!exam) return null;
       if (!question.is_free && !(await hasAccess(user, contentScope({ exam, level: question.level })))) return null;
 
-      const [{ data: explanationRows }, { data: passageRow }, evidence] = await Promise.all([
+      const [{ data: explanationRows }, { data: passageRow }, evidence, library] = await Promise.all([
         service.from("question_explanations").select("*").eq("question_id", questionId),
         question.group_id
           ? service.from("passages").select("body, transcript").eq("id", question.group_id).maybeSingle()
           : Promise.resolve({ data: null }),
         question.group_id ? loadEvidence(service, questionId) : Promise.resolve([]),
+        source === "trial" ? [] : loadOpenTerms(exam, user),
       ]);
       const explanations: Explanations = {};
       const notesByLanguage: Partial<Record<LanguageCode, Record<string, string> | null>> = {};
@@ -478,6 +497,7 @@ export async function gradeAnswer(
       if (!explanation) return null;
 
       const correct = choice === question.answer;
+      const optionNotes = notesByLanguage[explanation.language] ?? null;
       const passage = passageRow as { body: string | null; transcript: string | null } | null;
       if (user && (learnerId === undefined || learnerId === user.id)) {
         await recordAttempt(user.id, questionId, choice, correct, source);
@@ -493,8 +513,24 @@ export async function gradeAnswer(
         transcript: passage?.transcript ?? null,
         choices: question.choices,
         scene: isLocalImageId(question.image_id) ? (passage?.body ?? null) : null,
-        optionNotes: notesByLanguage[explanation.language] ?? null,
+        optionNotes,
         evidence,
+        terms: termsShown(
+          library,
+          {
+            exam,
+            level: question.level,
+            section: question.section,
+            questionType: question.question_type,
+            stem: question.stem ?? "",
+            choices: question.choices,
+            answer: question.answer,
+            tags: question.tags ?? [],
+          },
+          explanation,
+          optionNotes,
+          locale,
+        ),
       };
     }
   }
@@ -506,6 +542,8 @@ export async function gradeAnswer(
   const explanation = pickExplanation(question.explanations, locale);
   if (!explanation) return null;
   const passage = content.passages.find((candidate) => candidate.id === question.group?.id);
+  const optionNotes = question.optionNotes[explanation.language] ?? null;
+  const library = source === "trial" ? [] : await loadOpenTerms(question.exam, user);
   return {
     questionId,
     choice,
@@ -516,8 +554,9 @@ export async function gradeAnswer(
     transcript: passage?.transcript ?? null,
     choices: question.choices,
     scene: isLocalImageId(question.imageId) ? (passage?.body ?? null) : null,
-    optionNotes: question.optionNotes[explanation.language] ?? null,
+    optionNotes,
     evidence: question.evidence,
+    terms: termsShown(library, question, explanation, optionNotes, locale),
   };
 }
 
