@@ -894,7 +894,7 @@ function PracticeRound({
                 <Markup
                   text={state.result.transcript}
                   lang={questionLanguage}
-                  className={`mt-2 block max-h-44 overflow-y-auto whitespace-pre-line text-sm leading-relaxed text-[var(--text-primary)] ${questionLanguage === "ja" ? "font-jp" : ""}`}
+                  className="mt-2 block max-h-44 overflow-y-auto whitespace-pre-line text-sm leading-relaxed text-[var(--text-primary)]"
                 />
               </details>
             )}
