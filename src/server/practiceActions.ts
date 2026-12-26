@@ -2,12 +2,18 @@
 
 import { hasLocale } from "next-intl";
 import { parseAttemptSource } from "@/domain/attemptSource";
-import { parseContentId } from "@/domain/exams";
+import { parseContentId, parseExamId } from "@/domain/exams";
 import { routing } from "@/i18n/routing";
 import type { AnswerTerms } from "@/study/answerTerms";
 import { getSignedInUser } from "./access";
 import { mergeLocalAttempts, parseAnsweredAt, type LocalAttemptInput } from "./attempts";
-import { gradeAnswer, loadQuestionScene, type GradedAnswer } from "./practiceContent";
+import { gradeAnswer, loadHomeSample, loadQuestionScene, type GradedAnswer, type HomeSampleData } from "./practiceContent";
+
+export async function fetchHomeSample(exam: unknown): Promise<HomeSampleData | null> {
+  if (typeof exam !== "string") return null;
+  const id = parseExamId(exam);
+  return id ? loadHomeSample(id) : null;
+}
 
 export async function checkAnswer(
   questionId: unknown,

@@ -72,6 +72,49 @@ describe("todayView", () => {
     const progress = { ...SOLVED_N2, reviews: { "N2-GRA-0002": review("N2-GRA-0002", NOW - 1) } };
     expect(view({ progress, cloud: { answeredToday: 4, latest: {}, mistakes: [] } })).toMatchObject({ kind: "set" });
   });
+
+  it("picks the next section set for single-level and multi-level non-JLPT exams from EXAMS", () => {
+    const tempExams = {
+      ...EXAMS,
+      itpassport: {
+        ...EXAMS.itpassport,
+        firstSet: () => "/itpassport/practice/str?set=10",
+      },
+    };
+    expect(
+      todayView(
+        { exam: "itpassport", now: NOW, progress: emptyProgress, cloud: null, goal: null, resumeHref: null, diagnosed: null, counts: {} },
+        tempExams,
+      ),
+    ).toMatchObject({ kind: "first", target: null, href: "/itpassport/practice/str?set=10" });
+
+    const itProgress = progressOf({
+      solved: { "ITPASS-STR-0001": true },
+      solvedAt: { "ITPASS-STR-0001": NOW - HOUR },
+      reviews: {
+        "ITPASS-MGT-0001": { ...review("ITPASS-MGT-0001", NOW + HOUR, "all"), section: "MGT", misses: 3 },
+      },
+      days: { [jstDay(NOW)]: 10 },
+    });
+    expect(view({ exam: "itpassport", progress: itProgress })).toMatchObject({
+      kind: "set",
+      target: null,
+      href: "/itpassport/practice/mgt?set=10&round=1",
+    });
+
+    const eikenProgress = progressOf({
+      solved: { "EIKEN-PRE2-REA-0001": true },
+      solvedAt: { "EIKEN-PRE2-REA-0001": NOW - HOUR },
+      reviews: {
+        "EIKEN-PRE2-WRI-0001": { ...review("EIKEN-PRE2-WRI-0001", NOW + HOUR, "pre2"), section: "WRI", misses: 3 },
+      },
+      days: { [jstDay(NOW)]: 4 },
+    });
+    expect(view({ exam: "eiken", progress: eikenProgress })).toMatchObject({
+      kind: "set",
+      href: "/eiken/pre2/practice/wri?set=10",
+    });
+  });
 });
 
 describe("account schedule", () => {

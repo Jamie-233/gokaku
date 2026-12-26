@@ -6,6 +6,7 @@ import { NextIntlClientProvider, createTranslator, type Locale } from "next-intl
 import { describe, expect, it, vi } from "vitest";
 import { EXAM_SCORING, GUIDE_EXAMS } from "@/domain/examScoring";
 import { EXAMS } from "@/domain/exams";
+import { orderedExams } from "@/domain/examUi";
 import { routing } from "@/i18n/routing";
 
 function loadMessages(locale: Locale) {
@@ -100,9 +101,10 @@ describe("exam scoring routes", () => {
 
 describe.each(routing.locales)("%s open exam list", (locale) => {
   it("lists only open exams in order", async () => {
+    const { live } = orderedExams(locale);
     const { itemListElement } = await openExamList(locale);
-    expect(itemListElement.map(({ position }) => position)).toEqual([1, 2]);
-    expect(itemListElement.map(({ url }) => url.split("/").at(-1)).sort()).toEqual(["jlpt", "toeic"]);
+    expect(itemListElement.map(({ position }) => position)).toEqual(live.map((_, index) => index + 1));
+    expect(itemListElement.map(({ url }) => url.split("/").at(-1))).toEqual(live);
   });
 
   it("names the open exams and the review intervals in the home description", () => {

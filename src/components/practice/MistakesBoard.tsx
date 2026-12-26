@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { EmptyState } from "@/components/EmptyState";
 import { examOfQuestion, type ExamId } from "@/domain/exams";
+import { parseSection } from "@/domain/jlpt";
 import { Link } from "@/i18n/navigation";
 import { examHomeHref } from "@/practice/examContext";
 import {
@@ -54,10 +55,19 @@ function TypeFilter({
       </Link>
       {filters.map((filter) => {
         const selected = filterEquals(filter, active);
+        const sectionName =
+          filter.exam === "toeic"
+            ? toeicT(`parts.${filter.part}.name`)
+            : (() => {
+                const known = parseSection(filter.section);
+                return known ? sections(`${known}.name`) : filter.section;
+              })();
         const label =
-          filter.exam === "jlpt"
-            ? `${filter.level.toUpperCase()} · ${sections(`${filter.section}.name`)}`
-            : toeicT(`parts.${filter.part}.name`);
+          filter.exam === "toeic"
+            ? sectionName
+            : filter.level === "all"
+              ? sectionName
+              : `${filter.level.toUpperCase()} · ${sectionName}`;
         return (
           <Link
             key={mistakeFilterKey(filter)}

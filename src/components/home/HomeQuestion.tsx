@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { track } from "@/analytics/client";
 import { Markup } from "@/components/Markup";
 import { firstSetHref } from "@/domain/currentExam";
-import { EXAMS, parseContentId, type ExamId } from "@/domain/exams";
+import { EXAMS, parseContentId } from "@/domain/exams";
 import { LANGUAGES } from "@/i18n/languages";
 import { Link } from "@/i18n/navigation";
 import { answeredQuestion } from "@/practice/answeredQuestion";
@@ -14,12 +14,13 @@ import { saveActiveExam } from "@/practice/examContext";
 import { useLocalOwner } from "@/practice/localRecords";
 import { useProgress } from "@/practice/useLearner";
 import { checkAnswer } from "@/server/practiceActions";
-import type { GradedAnswer, PracticeQuestion } from "@/server/practiceContent";
+import type { GradedAnswer } from "@/server/practiceContent";
 import { BlankStem } from "./BlankStem";
 import { useHomeExam } from "./HomeExam";
+import type { HomeSample } from "./homeSamples";
 import { PeekMonster } from "./monsters";
 
-export type HomeSample = { exam: ExamId; label: string; question: PracticeQuestion };
+export type { HomeSample } from "./homeSamples";
 
 const REVEAL_AFTER_MS = 1500;
 
@@ -155,32 +156,57 @@ function Question({ sample, hidden, onBite }: { sample: HomeSample; hidden: bool
   );
 }
 
-export function HomeQuestion({ samples }: { samples: HomeSample[] }) {
+export function HomeQuestion({ samples: initialSamples = [] }: { samples?: HomeSample[] }) {
   const t = useTranslations("home");
-  const { current, pick } = useHomeExam();
+  const { current, card, pick, samples: contextSamples, activeSample, loadingSample } = useHomeExam();
   const [bites, setBites] = useState(0);
-  const known = samples.findIndex(({ exam }) => exam === current.exam);
-  const shown = known === -1 ? 0 : known;
+  const samples = contextSamples.length > 0 ? contextSamples : initialSamples;
+  const selected = activeSample ?? samples.find(({ exam }) => exam === current.exam) ?? null;
+  const pendingLabel = !selected ? (EXAMS[current.exam].sample?.label ?? card.name) : null;
 
   return (
-    <section aria-label={t("sampleLabel")} className="scene-card relative min-w-0 rounded-[32px] px-4 py-[18px] lg:p-7">
+    <section aria-label={t("sampleLabel")} aria-busy={loadingSample || undefined} className="scene-card relative min-w-0 rounded-[32px] px-4 py-[18px] lg:p-7">
       <PeekMonster key={bites} chewing={bites > 0} className="absolute -top-[50px] -right-0.5 h-[117px] lg:-top-[72px] lg:right-3.5 lg:h-40" />
       <div className="mb-4 flex flex-wrap gap-2 pe-[92px] lg:pe-36">
-        {samples.map(({ exam, label }, index) => (
+        {samples.map(({ exam, label }) => (
           <button
             key={exam}
             type="button"
-            aria-pressed={index === shown}
+            aria-pressed={selected?.exam === exam}
             onClick={() => pick(exam, null, "home_trial")}
             className="scene-heading min-h-11 cursor-pointer rounded-full bg-[var(--scene-quiet)] px-3.5 text-[0.94rem] text-[var(--scene-soft)] aria-pressed:bg-[var(--scene-accent)] aria-pressed:text-[var(--scene-on-accent)]"
           >
             {label}
           </button>
         ))}
+        {pendingLabel && (
+          <button
+            type="button"
+            aria-pressed
+            onClick={() => pick(current.exam, null, "home_trial")}
+            className="scene-heading min-h-11 cursor-pointer rounded-full bg-[var(--scene-quiet)] px-3.5 text-[0.94rem] text-[var(--scene-soft)] aria-pressed:bg-[var(--scene-accent)] aria-pressed:text-[var(--scene-on-accent)]"
+          >
+            {pendingLabel}
+          </button>
+        )}
       </div>
-      {samples.map((sample, index) => (
-        <Question key={sample.exam} sample={sample} hidden={index !== shown} onBite={() => setBites((count) => count + 1)} />
+      {samples.map((sample) => (
+        <Question key={sample.exam} sample={sample} hidden={selected?.exam !== sample.exam} onBite={() => setBites((count) => count + 1)} />
       ))}
+      {!selected && !loadingSample && (
+        <Link href={firstSetHref(current)} className="scene-button min-h-[50px] px-5 text-[1.03rem]">
+          {t("start")}
+          <ArrowRight className="size-5" strokeWidth={2.8} aria-hidden />
+        </Link>
+      )}
+      {!selected && loadingSample && (
+        <div className="space-y-3 py-4" aria-hidden>
+          <div className="h-7 w-4/5 rounded-xl bg-[var(--scene-quiet)]" />
+          <div className="h-14 rounded-[20px] bg-[var(--scene-quiet)]" />
+          <div className="h-14 rounded-[20px] bg-[var(--scene-quiet)]" />
+          <div className="h-14 rounded-[20px] bg-[var(--scene-quiet)]" />
+        </div>
+      )}
     </section>
   );
 }

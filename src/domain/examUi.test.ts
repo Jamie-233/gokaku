@@ -3,8 +3,13 @@ import { GOAL_OPTIONS, supportsGoal } from "../practice/studyGoal";
 import { EXAM_CATEGORIES, EXAM_IDS, EXAMS, type ExamCategory, type ExamId } from "./exams";
 import { categoriesOf, examTargets, orderedExams, searchExams, targetHref, type ExamCard, type ExamStatuses } from "./examUi";
 
-const JLPT_ONLY: ExamStatuses = { jlpt: "live", toeic: "coming_soon", itpassport: "coming_soon", eiken: "coming_soon" };
-const JLPT_AND_TOEIC: ExamStatuses = { ...JLPT_ONLY, toeic: "live" };
+function statusesOf(live: readonly ExamId[]): ExamStatuses {
+  return Object.fromEntries(EXAM_IDS.map((exam) => [exam, live.includes(exam) ? "live" : "coming_soon"])) as ExamStatuses;
+}
+
+const JLPT_ONLY: ExamStatuses = statusesOf(["jlpt"]);
+const JLPT_AND_TOEIC: ExamStatuses = statusesOf(["jlpt", "toeic"]);
+const OTHER_EXAMS = EXAM_IDS.filter((exam) => exam !== "jlpt" && exam !== "toeic");
 
 function card(id: string, name: string, fullName: string, category: ExamCategory, extra: Partial<ExamCard> = {}): ExamCard {
   return { id: id as ExamId, category, live: true, name, fullName, scale: "", rule: "", facts: null, targets: [], terms: [], ...extra };
@@ -32,17 +37,17 @@ const found = (query: string) => searchExams(query, TWELVE).map(({ card: { name 
 
 describe("orderedExams", () => {
   it("puts TOEIC first and JLPT right after it as an equal exam for Japanese", () => {
-    expect(orderedExams("ja", JLPT_AND_TOEIC)).toEqual({ live: ["toeic", "jlpt"], upcoming: ["itpassport", "eiken"] });
+    expect(orderedExams("ja", JLPT_AND_TOEIC)).toEqual({ live: ["toeic", "jlpt"], upcoming: OTHER_EXAMS });
   });
 
   it("puts JLPT first for the other languages", () => {
     for (const locale of ["en", "zh", "vi"]) {
-      expect(orderedExams(locale, JLPT_AND_TOEIC)).toEqual({ live: ["jlpt", "toeic"], upcoming: ["itpassport", "eiken"] });
+      expect(orderedExams(locale, JLPT_AND_TOEIC)).toEqual({ live: ["jlpt", "toeic"], upcoming: OTHER_EXAMS });
     }
   });
 
   it("never lists an exam that is not open as live", () => {
-    expect(orderedExams("ja", JLPT_ONLY)).toEqual({ live: ["jlpt"], upcoming: ["toeic", "itpassport", "eiken"] });
+    expect(orderedExams("ja", JLPT_ONLY)).toEqual({ live: ["jlpt"], upcoming: ["toeic", ...OTHER_EXAMS] });
   });
 
   it("lists every registered exam once", () => {
@@ -87,8 +92,12 @@ describe("searchExams", () => {
   });
 
   it("finds upcoming exams without opening them", () => {
-    for (const query of ["証券", "英検", "it passport"]) {
-      const matches = searchExams(query, TWELVE);
+    const cards = [
+      ...TWELVE,
+      card("exam13", "情報処理安全確保支援士", "情報処理安全確保支援士試験", "it", { live: false, terms: ["sc exam", "支援士"] }),
+    ];
+    for (const query of ["証券", "支援士", "sc exam"]) {
+      const matches = searchExams(query, cards);
       expect(matches).toHaveLength(1);
       expect(matches[0]).toMatchObject({ target: null, card: { live: false } });
     }

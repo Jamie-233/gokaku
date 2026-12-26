@@ -12,11 +12,12 @@ import { RetestMonster, type RetestStep } from "./monsters";
 const STOPS = ["first", "second", "third", "fourth"] as const;
 const SHOWN_FIRST: RetestStep = 2;
 
-export function RetestTrack({ samples }: { samples: HomeSample[] }) {
+export function RetestTrack({ samples: initialSamples = [] }: { samples?: HomeSample[] }) {
   const t = useTranslations("home");
-  const { current } = useHomeExam();
+  const { current, samples: contextSamples, activeSample } = useHomeExam();
   const [step, setStep] = useState<RetestStep>(SHOWN_FIRST);
-  const sample = samples.find(({ exam }) => exam === current.exam) ?? samples[0];
+  const samples = contextSamples.length > 0 ? contextSamples : initialSamples;
+  const sample = activeSample ?? samples.find(({ exam }) => exam === current.exam) ?? null;
 
   return (
     <div className="scene-card min-w-0 rounded-[32px] px-[18px] py-5 lg:px-[30px] lg:py-7">
