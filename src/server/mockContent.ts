@@ -7,6 +7,7 @@ import type { Content } from "@/content/model";
 import { parseQuestionType, type QuestionType } from "@/content/questionTypes";
 import { validateContent } from "@/content/validate";
 import { preAnswerImage, withheldChoices } from "@/content/localImages";
+import type { ExamLevel } from "@/domain/exams";
 import { isFreeMock, reservedMockId, type MockAccess } from "@/domain/mockAccess";
 import {
   gradeMock,
@@ -340,7 +341,7 @@ export async function listMocks({ exam, level }: { exam: MockExamId; level: stri
     .flatMap(([mockId, count]) => mockSummary(mockId, count, "sample"));
 }
 
-export async function listReservedMockQuestionIds(owner: { exam: MockExamId; level: string }): Promise<string[]> {
+export async function listReservedMockQuestionIds(owner: ExamLevel): Promise<string[]> {
   const mockId = reservedMockId(owner);
   const service = createServiceClient();
   if (service) {

@@ -5,7 +5,8 @@ import { preload } from "react-dom";
 import { ExamHub } from "@/components/home/ExamHub";
 import { ExamPicker } from "@/components/home/ExamPicker";
 import { HomeExamProvider } from "@/components/home/HomeExam";
-import { HomeQuestion, type HomeSample } from "@/components/home/HomeQuestion";
+import { HomeQuestion } from "@/components/home/HomeQuestion";
+import { leadingSampleExams, SAMPLE_EXAMS, type HomeSample } from "@/components/home/homeSamples";
 import { CloudEdge, FlatMonster, ForkMonster, PlateScore, PlateSections, PlateTime } from "@/components/home/monsters";
 import { Mouth } from "@/components/home/Mouth";
 import { RetestTrack } from "@/components/home/RetestTrack";
@@ -19,13 +20,11 @@ import { openExamList } from "@/seo/examList";
 import { JsonLd } from "@/seo/JsonLd";
 import { pageMetadata } from "@/seo/metadata";
 import { BRAND_NAME, OFFICIAL_PROFILES, SITE_NAME, SITE_URL, absoluteUrl } from "@/seo/site";
-import { loadExamFacts, loadHomeQuestion } from "@/server/practiceContent";
+import { loadExamFacts, loadHomeSample } from "@/server/practiceContent";
 import "@/components/home/art.css";
 import "@/components/home/scene.css";
 
 export const revalidate = 3600;
-
-const SAMPLE_EXAMS = 3;
 
 const PLATES = [
   { key: "mockSections", Plate: PlateSections },
@@ -61,13 +60,7 @@ async function examCards(locale: LanguageCode, live: readonly ExamId[], upcoming
 }
 
 async function homeSamples(live: readonly ExamId[]): Promise<HomeSample[]> {
-  const samples = await Promise.all(
-    live.slice(0, SAMPLE_EXAMS).map(async (exam) => {
-      const sample = EXAMS[exam].sample;
-      const question = sample && (await loadHomeQuestion(sample.questionId));
-      return sample && question ? { exam, label: sample.label, question } : null;
-    }),
-  );
+  const samples = await Promise.all(leadingSampleExams(live, SAMPLE_EXAMS).map((exam) => loadHomeSample(exam)));
   return samples.filter((sample) => sample !== null);
 }
 
@@ -83,8 +76,10 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   ]);
   if (locale === "zh") preload(HEADING_ZH_URL, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
 
+  const hasTrial = samples.length > 0 || live.some((exam) => EXAMS[exam].sample !== null);
+
   return (
-    <HomeExamProvider cards={cards}>
+    <HomeExamProvider cards={cards} samples={samples}>
       {locale === "zh" && <style>{HEADING_ZH_FACE}</style>}
       <JsonLd
         data={{
@@ -121,7 +116,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           <CloudEdge className="-bottom-px left-[9%] text-[var(--scene-paper)]" />
         </section>
 
-        {samples.length > 0 && (
+        {hasTrial && (
           <section aria-labelledby="trial-title" className="relative overflow-x-clip bg-[var(--scene-paper)] pt-[52px] pb-[74px] lg:pt-[104px] lg:pb-[116px]">
             <div className="scene-wrap grid gap-[62px] lg:grid-cols-[1fr_1.16fr] lg:items-start lg:gap-11">
               <div className="min-w-0">

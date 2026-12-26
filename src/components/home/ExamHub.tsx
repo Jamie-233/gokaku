@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { firstSetHref, resolveCurrentExam, savedTarget } from "@/domain/currentExam";
 import { examOfQuestion, type ExamCategory } from "@/domain/exams";
+import { parseSection } from "@/domain/jlpt";
 import { categoriesOf, searchExams, type ExamCard } from "@/domain/examUi";
 import { Link } from "@/i18n/navigation";
 import type { Progress } from "@/practice/progress";
@@ -49,14 +50,23 @@ function ContinueLink({ card }: { card: ExamCard }) {
   const own = savedTarget(start, {}, goal && goal !== "skip" ? goal.target : null);
   const row = "scene-heading scene-outline mt-3.5 flex min-h-[50px] items-center justify-between gap-2.5 rounded-[18px] px-4 text-[1.03rem] hover:bg-[var(--scene-accent)] hover:text-[var(--scene-on-accent)]";
   const resumed = saved && place;
+  const placeLabel =
+    place &&
+    ("part" in place
+      ? goals("part", { n: place.part })
+      : (() => {
+          const known = parseSection(place.section);
+          const sectionName = known ? sections(`${known}.name`) : place.section;
+          return place.level === "all" ? sectionName : `${place.level.toUpperCase()} ${sectionName}`;
+        })());
   return (
     <Link
       href={resumed ? saved.href : firstSetHref(own)}
       onClick={() => rememberExamChoice(card.id, null, userId, "home_hub")}
       className={`${row} ${resumed ? "bg-[var(--scene-continue)]" : "bg-[var(--scene-card)]"}`}
     >
-      {resumed
-        ? t("resume", { place: "part" in place ? goals("part", { n: place.part }) : `${place.level.toUpperCase()} ${sections(`${place.section}.name`)}`, position: saved.index + 1 })
+      {resumed && placeLabel
+        ? t("resume", { place: placeLabel, position: saved.index + 1 })
         : t(hasPracticed(progress, card.id) ? "again" : "fresh")}
       <ArrowRight className="size-5 shrink-0" strokeWidth={2.8} aria-hidden />
     </Link>
@@ -65,9 +75,9 @@ function ContinueLink({ card }: { card: ExamCard }) {
 
 function Fact({ label, children, nowrap = false, className = "" }: { label: string; children: ReactNode; nowrap?: boolean; className?: string }) {
   return (
-    <div className={`min-w-0 ${nowrap ? "whitespace-nowrap" : ""} ${className}`}>
+    <div className={`min-w-0 ${nowrap ? "shrink-0 whitespace-nowrap" : ""} ${className}`}>
       <dt className="text-[0.78rem] leading-[1.4] font-semibold text-[var(--scene-soft)] lg:text-[0.85rem]">{label}</dt>
-      <dd className="scene-heading text-base leading-[1.4] lg:text-lg">{children}</dd>
+      <dd className={`scene-heading text-base leading-[1.4] lg:text-lg ${nowrap ? "tabular-nums whitespace-nowrap" : ""}`}>{children}</dd>
     </div>
   );
 }
@@ -75,6 +85,15 @@ function Fact({ label, children, nowrap = false, className = "" }: { label: stri
 function BigCard({ card }: { card: ExamCard }) {
   const t = useTranslations("home");
   const { userId } = useHomeExam();
+  const hasQuestions = Boolean(card.facts && card.facts.questions > 0);
+  const hasMocks = Boolean(card.facts && card.facts.mocks > 0);
+  const factColumns =
+    hasQuestions && hasMocks
+      ? "grid-cols-2 min-[360px]:grid-cols-[auto_auto_minmax(0,1fr)]"
+      : hasQuestions || hasMocks
+        ? "grid-cols-[auto_minmax(0,1fr)]"
+        : "grid-cols-1";
+  const targetLayout = card.targets.length <= 3 ? "justify-start gap-2.5" : "justify-between gap-0.5";
   return (
     <li className="scene-tile relative flex min-w-0 flex-col rounded-[32px] px-[18px] pt-5 pb-[18px] lg:p-7">
       <Snack name={EXAM_SNACKS[card.id].snack} className="absolute -top-[42px] right-3.5 w-[108px] lg:-top-[58px] lg:right-6 lg:w-[140px]" />
@@ -85,7 +104,7 @@ function BigCard({ card }: { card: ExamCard }) {
       </h3>
       <p className="pe-28 text-[0.94rem] text-[var(--scene-soft)] lg:pe-36">{card.fullName}</p>
       {card.targets.length > 0 && (
-        <ul className="mt-4 -mx-1 mb-3.5 flex justify-between gap-0.5">
+        <ul className={`mt-4 -mx-1 mb-3.5 flex ${targetLayout}`}>
           {card.targets.map(({ value, label, href }, index) => (
             <li key={value} className="max-w-[76px] flex-1">
               <Link href={href} aria-label={`${card.name} ${label}`} onClick={() => rememberExamChoice(card.id, value, userId, "home_hub")} className="scene-hop block">
@@ -95,10 +114,10 @@ function BigCard({ card }: { card: ExamCard }) {
           ))}
         </ul>
       )}
-      <dl className="mt-auto grid grid-cols-2 gap-x-4 gap-y-2 border-t-2 border-dotted border-[var(--scene-rule)] pt-3 min-[360px]:grid-cols-[auto_auto_minmax(0,1fr)] min-[360px]:gap-x-5 lg:gap-x-[34px]">
-        {card.facts && card.facts.questions > 0 && <Fact label={t("factQuestions")} nowrap>{card.facts.questions}</Fact>}
-        {card.facts && card.facts.mocks > 0 && <Fact label={t("factMocks")} nowrap>{t("mockCount", { count: card.facts.mocks })}</Fact>}
-        <Fact label={t("factRule")} className="max-[359px]:col-span-2">{card.rule}</Fact>
+      <dl className={`mt-auto grid ${factColumns} gap-x-4 gap-y-2 border-t-2 border-dotted border-[var(--scene-rule)] pt-3 min-[360px]:gap-x-5 lg:gap-x-[34px]`}>
+        {hasQuestions && card.facts && <Fact label={t("factQuestions")} nowrap>{card.facts.questions}</Fact>}
+        {hasMocks && card.facts && <Fact label={t("factMocks")} nowrap>{t("mockCount", { count: card.facts.mocks })}</Fact>}
+        <Fact label={t("factRule")} className={hasQuestions && hasMocks ? "max-[359px]:col-span-2" : ""}>{card.rule}</Fact>
       </dl>
       <ContinueLink card={card} />
     </li>
@@ -156,9 +175,9 @@ function SoonRows({ cards, folded }: { cards: ExamCard[]; folded: boolean }) {
   return (
     <details className="scene-tile group mt-3.5 rounded-[26px] px-[18px]">
       <summary className="scene-heading flex min-h-[62px] cursor-pointer list-none items-center gap-2.5 text-[1.06rem] [&::-webkit-details-marker]:hidden">
-        {cards.slice(0, 3).map((card) => <Snack key={card.id} name={EXAM_SNACKS[card.id].snack} className="w-[42px]" />)}
-        {t("soonCount", { count: cards.length })}
-        <ChevronDown className="ms-auto size-[22px] transition-transform group-open:rotate-180" strokeWidth={2.8} aria-hidden />
+        {cards.slice(0, 3).map((card) => <Snack key={card.id} name={EXAM_SNACKS[card.id].snack} className="w-[42px] shrink-0" />)}
+        <span className="whitespace-nowrap">{t("soonCount", { count: cards.length })}</span>
+        <ChevronDown className="ms-auto size-[22px] shrink-0 transition-transform group-open:rotate-180" strokeWidth={2.8} aria-hidden />
       </summary>
       <div className="pb-3 [&_li>div]:px-0 [&_li>div]:shadow-none">{rows}</div>
     </details>
@@ -225,7 +244,7 @@ export function ExamHub() {
         {cut && (
           <div className="mt-6 flex justify-center lg:hidden">
             <button type="button" onClick={() => setExpanded(true)} className="scene-button">
-              {t("showAll", { count: shown.length })}
+              {t("showAll", { count: big.length + open.length })}
               <ArrowRight className="size-5" strokeWidth={2.8} aria-hidden />
             </button>
           </div>

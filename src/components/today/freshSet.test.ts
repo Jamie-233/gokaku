@@ -23,7 +23,17 @@ describe("parseSetHref", () => {
   it("accepts only short sets of registered practice pages", () => {
     expect(request("/jlpt/n2/practice/gra?set=10&round=2").scope).toEqual({ exam: "jlpt", level: "n2", section: "GRA", questionTypes: null });
     expect(request("/toeic/practice/part-5?set=10&target=700")).toMatchObject({ target: "700", scope: { exam: "toeic", level: "all", section: "REA" } });
-    for (const href of ["/jlpt/n2/practice/gra", "/jlpt/n9/practice/gra?set=10", "/toeic/practice/part-9?set=10", "https://example.com/?set=10"]) {
+    expect(request("/itpassport/practice/str?set=10").scope).toEqual({ exam: "itpassport", level: "all", section: "STR", questionTypes: null });
+    expect(request("/itpassport/all/practice/mgt?set=10").scope).toEqual({ exam: "itpassport", level: "all", section: "MGT", questionTypes: null });
+    expect(request("/eiken/pre2/practice/rea?set=10&round=2").scope).toEqual({ exam: "eiken", level: "pre2", section: "REA", questionTypes: null });
+    for (const href of [
+      "/jlpt/n2/practice/gra",
+      "/jlpt/n9/practice/gra?set=10",
+      "/toeic/practice/part-9?set=10",
+      "/itpassport/practice/voc?set=10",
+      "/eiken/n2/practice/rea?set=10",
+      "https://example.com/?set=10",
+    ]) {
       expect(parseSetHref(href)).toBeNull();
     }
   });
