@@ -1289,7 +1289,7 @@
         },
         "payment": {
           "title": "支付方式与扣款时机",
-          "body": "通过 Stripe 支持银行卡、Apple Pay 与 Google Pay。一次性通行证在确认结账时即时扣款，绝不自动续费；按月或按年的订阅将按周期自动续费，直至在账单门户取消。"
+          "body": "通过 Stripe 支持银行卡、Apple Pay 与 Google Pay。一次性通行证在确认结账时即时扣款，绝不自动续费。"
         },
         "delivery": {
           "title": "服务开通时间",
@@ -1297,7 +1297,7 @@
         },
         "refunds": {
           "title": "14 天退款与取消",
-          "body": "14 天全额退款：购买后 14 天内将付款邮箱发送至 {email}，我们将通过 Stripe 原路全额退还。\n\n一次性通行证无需手动取消；订阅用户可随时在「账户 → 管理订阅」取消续费。"
+          "body": "14 天全额退款：购买后 14 天内将付款邮箱发送至 {email}，我们将通过 Stripe 原路全额退还。\n\n一次性通行证无需手动取消。"
         },
         "environment": {
           "title": "建议运行环境",
@@ -1384,6 +1384,7 @@
     "checkoutPending": "谢谢。付款确认后权限会立即生效。如果刚用银行卡付款，请等一分钟再刷新本页，不需要重复购买。",
     "checkoutCanceled": "已取消结账，未产生任何扣款。",
     "checkoutError": "无法启动结账流程，请稍后再试。",
+    "planUnavailable": "这个方案已停售，请刷新页面查看当前方案。",
     "earlyBirdClosed": "早鸟优惠已结束（名额已满或已过截止时间），请刷新页面查看最新价格。",
     "alreadyPermanent": "你已拥有此通行证的永久权限，因此没有打开结账页面，也没有扣款。",
     "alreadySubscribed": "你已有覆盖此通行证的有效订阅，因此没有打开结账页面。如需变更，请使用“管理订阅”。",
@@ -1391,7 +1392,8 @@
     "subscriptionOpen": "此通行证的订阅还有未完成的付款，因此没有打开新的订阅结账页面。请使用“管理订阅”更新付款方式。一次性通行证仍可购买。",
     "paymentPending": "此通行证已有一笔付款正在处理，因此没有再次打开结账页面。付款确认后通行证即会生效。如果你选择了便利店付款，请按已收到的付款信息付款，或等它过期后再购买。",
     "ctaOpenVoucher": "查看付款信息",
-    "note": "支付由 Stripe 安全处理，支持银行卡、Apple Pay 和 Google Pay。按月或按年计费的订阅会自动续费，直到你取消。到期时间按日本时间（JST）显示。",
+    "note": "支付由 Stripe 安全处理，支持银行卡、Apple Pay 和 Google Pay。到期时间按日本时间（JST）显示。",
+    "noteSubscription": "按月或按年计费的订阅会自动续费，直到你取消。",
     "catalogSummary": "{questions} 道练习题 · {vocab} 条核心词汇 · {grammar} 条原创语法",
     "selectedPlanHint": "已登录，已为你高亮之前选择的方案。",
     "plans": {
@@ -1534,7 +1536,8 @@
     "ctaOneTime": "获取一次性通行证",
     "guaranteeTitle": "透明保障与无套路承诺",
     "guaranteeRefund": "14 天无理由全额退款：购后 14 天内发邮件至 support@gokaku.me 即可全额退款，无需说明原因。",
-    "guaranteeNoAutoRenew": "一次性通行证绝不自动续费：只扣款一次。按月或按年的订阅会自动续费，直到你取消。",
+    "guaranteeNoAutoRenew": "一次性通行证绝不自动续费：只扣款一次。",
+    "guaranteeSubscription": "按月或按年的订阅会自动续费，直到你取消。",
     "tokushohoLink": "商业披露与退款说明（特定商取引法）"
   },
   "mock": {

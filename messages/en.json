@@ -1289,7 +1289,7 @@
         },
         "payment": {
           "title": "Payment Methods & Timing",
-          "body": "Credit/debit cards, Apple Pay, and Google Pay processed securely via Stripe. One-time passes are charged immediately upon checkout confirmation and do not auto-renew. Monthly and yearly subscriptions renew per billing interval until canceled via the Billing Portal."
+          "body": "Credit/debit cards, Apple Pay, and Google Pay processed securely via Stripe. One-time passes are charged immediately upon checkout confirmation and do not auto-renew."
         },
         "delivery": {
           "title": "Delivery Timing",
@@ -1297,7 +1297,7 @@
         },
         "refunds": {
           "title": "Refunds & Cancellation",
-          "body": "14-Day Refund: You may request a full refund within 14 days of purchase by emailing {email} with your receipt email. Refunds are issued back to your original payment method via Stripe.\n\nOne-time passes require no cancellation; subscriptions can be canceled anytime from Account → Manage Billing."
+          "body": "14-Day Refund: You may request a full refund within 14 days of purchase by emailing {email} with your receipt email. Refunds are issued back to your original payment method via Stripe.\n\nOne-time passes require no cancellation."
         },
         "environment": {
           "title": "Recommended Environment",
@@ -1384,6 +1384,7 @@
     "checkoutPending": "Thank you. Your access starts as soon as the payment is confirmed. If you just paid by card, reload this page in a minute; there is no need to buy again.",
     "checkoutCanceled": "Checkout was canceled. You were not charged.",
     "checkoutError": "Couldn't start checkout. Please try again.",
+    "planUnavailable": "This plan is no longer on sale. Refresh the page to see the current plans.",
     "earlyBirdClosed": "Early-bird pricing has ended (spots filled or deadline passed). Refresh the page to see the current price.",
     "alreadyPermanent": "You already have permanent access to this pass, so checkout was not opened. You were not charged.",
     "alreadySubscribed": "You already have an active subscription that covers this pass, so checkout was not opened. Use Manage billing to change it.",
@@ -1391,7 +1392,8 @@
     "subscriptionOpen": "You still have a subscription for this pass with a payment to sort out, so a second subscription was not opened. Use Manage billing to update your payment method. One-time passes are still available.",
     "paymentPending": "A payment for this pass is already in progress, so a second checkout was not opened. Your pass starts once that payment is confirmed. If you chose to pay at a convenience store, use the payment details you already received, or buy again after they expire.",
     "ctaOpenVoucher": "See payment details",
-    "note": "Payments are processed securely by Stripe (cards, Apple Pay and Google Pay). Subscriptions priced per month or per year renew automatically until you cancel. Renewal dates are shown in JST.",
+    "note": "Payments are processed securely by Stripe (cards, Apple Pay and Google Pay). Expiry dates are shown in JST.",
+    "noteSubscription": "Subscriptions priced per month or per year renew automatically until you cancel.",
     "catalogSummary": "{questions} practice questions · {vocab} vocabulary entries · {grammar} grammar notes",
     "selectedPlanHint": "You're signed in. Your chosen plan is highlighted below.",
     "plans": {
@@ -1534,7 +1536,8 @@
     "ctaOneTime": "Get one-time pass",
     "guaranteeTitle": "Transparent guarantee & quality promise",
     "guaranteeRefund": "14-day full refund: email support@gokaku.me within 14 days of purchase for a full refund, no reason needed.",
-    "guaranteeNoAutoRenew": "One-time passes never auto-renew: you are charged once. Monthly and yearly subscriptions renew until you cancel.",
+    "guaranteeNoAutoRenew": "One-time passes never auto-renew: you are charged once.",
+    "guaranteeSubscription": "Monthly and yearly subscriptions renew until you cancel.",
     "tokushohoLink": "Commercial Disclosure (Tokushoho / Refund & Operator Info)"
   },
   "mock": {
