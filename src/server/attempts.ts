@@ -5,13 +5,21 @@ import { hasAccess } from "./access";
 import { contentScope } from "@/domain/access";
 import { isFreeExam, parseExamId, type ExamId } from "@/domain/exams";
 import { preAnswerImage, withheldChoices } from "@/content/localImages";
-import { nextReviewState, type ReviewState } from "@/practice/progress";
+import { nextReviewState, REVIEW_INTERVALS, type ReviewState } from "@/practice/progress";
 
 export type AttemptRow = {
   question_id: string;
   choice: number;
   is_correct: boolean;
   answered_at: string;
+};
+
+export type ReviewCheckpointRow = {
+  question_id: string;
+  stage: number;
+  due_at: string;
+  misses: number;
+  progressed_at: string;
 };
 
 export type CloudMistakeSummary = {
@@ -48,11 +56,19 @@ export type UnavailableMistake = {
 
 export type CloudMistakeBook = { items: CloudMistakeItem[]; unavailable: UnavailableMistake[] };
 
+export type LocalReviewCheckpointInput = {
+  stage: number;
+  dueAt: string;
+  misses: number;
+  progressedAt: string;
+};
+
 export type LocalAttemptInput = {
   questionId: string;
   choice: number;
   correct: boolean;
   answeredAt?: string;
+  checkpoint?: unknown;
   source?: AttemptSource;
 };
 
@@ -63,25 +79,40 @@ function attemptTime(row: AttemptRow): number {
   return Number.isNaN(timestamp) ? 0 : timestamp;
 }
 
-function replayAttempts(rows: readonly AttemptRow[]): ReplayedMistake | null {
+function replayAttempts(rows: readonly AttemptRow[], initial: ReplayedMistake | null = null): ReplayedMistake | null {
   return rows.reduce<ReplayedMistake | null>((current, row) => {
     const next = nextReviewState(current, row.is_correct, attemptTime(row));
     return next && { stage: next.stage, dueAt: next.dueAt, misses: (current?.misses ?? 0) + (row.is_correct ? 0 : 1) };
-  }, null);
+  }, initial);
 }
 
-export function deriveCloudMistakes(rows: readonly AttemptRow[]): CloudMistakeSummary[] {
+function checkpointState(row: ReviewCheckpointRow | undefined): ReplayedMistake | null {
+  if (!row) return null;
+  const dueAt = Date.parse(row.due_at);
+  const progressedAt = Date.parse(row.progressed_at);
+  if (!Number.isInteger(row.stage) || row.stage < 0 || row.stage >= REVIEW_INTERVALS.length) return null;
+  if (!Number.isInteger(row.misses) || row.misses < 1 || !Number.isFinite(dueAt) || !Number.isFinite(progressedAt)) return null;
+  return { stage: row.stage, dueAt, misses: row.misses };
+}
+
+export function deriveCloudMistakes(rows: readonly AttemptRow[], checkpoints: readonly ReviewCheckpointRow[] = []): CloudMistakeSummary[] {
   const byQuestion = new Map<string, AttemptRow[]>();
+  const savedCheckpoints = new Map(checkpoints.map((checkpoint) => [checkpoint.question_id, checkpoint]));
+  const questionIds = new Set([...rows.map((row) => row.question_id), ...savedCheckpoints.keys()]);
   const inOrder = [...rows].sort((a, b) => attemptTime(a) - attemptTime(b) || Number(b.is_correct) - Number(a.is_correct));
   for (const row of inOrder) {
     const history = byQuestion.get(row.question_id);
     if (history) history.push(row);
     else byQuestion.set(row.question_id, [row]);
   }
-  return [...byQuestion.entries()]
-    .flatMap(([questionId, history]) => {
-      const mistake = replayAttempts(history);
-      return mistake ? [{ questionId, ...mistake, lastAnsweredAt: history[history.length - 1].answered_at }] : [];
+  return [...questionIds]
+    .flatMap((questionId) => {
+      const checkpoint = savedCheckpoints.get(questionId);
+      const progressedAt = checkpoint ? Date.parse(checkpoint.progressed_at) : Number.NEGATIVE_INFINITY;
+      const history = (byQuestion.get(questionId) ?? []).filter((row) => attemptTime(row) >= progressedAt);
+      const mistake = replayAttempts(history, checkpointState(checkpoint));
+      const lastAnsweredAt = history[history.length - 1]?.answered_at ?? checkpoint?.progressed_at;
+      return mistake && lastAnsweredAt ? [{ questionId, ...mistake, lastAnsweredAt }] : [];
     })
     .sort((a, b) => a.dueAt - b.dueAt || a.questionId.localeCompare(b.questionId));
 }
@@ -118,6 +149,21 @@ export function parseAnsweredAt(value: unknown, nowMs = Date.now()): string | un
   return new Date(ms).toISOString();
 }
 
+function parseReviewCheckpoint(value: unknown, nowMs: number, answeredAt: string | undefined): LocalReviewCheckpointInput | undefined {
+  if (typeof value !== "object" || value === null) return undefined;
+  const candidate = value as { stage?: unknown; dueAt?: unknown; misses?: unknown; progressedAt?: unknown };
+  if (typeof candidate.stage !== "number" || !Number.isInteger(candidate.stage) || candidate.stage < 1 || candidate.stage >= REVIEW_INTERVALS.length) return undefined;
+  if (typeof candidate.misses !== "number" || !Number.isInteger(candidate.misses) || candidate.misses < 1 || candidate.misses > 1_000_000) return undefined;
+  const dueAt = parseAnsweredAt(candidate.dueAt, nowMs + REVIEW_INTERVALS[candidate.stage]);
+  const progressedAt = parseAnsweredAt(candidate.progressedAt, nowMs);
+  if (!dueAt || !progressedAt) return undefined;
+  const progressedMs = Date.parse(progressedAt);
+  if (Date.parse(dueAt) - progressedMs !== REVIEW_INTERVALS[candidate.stage]) return undefined;
+  const elapsedMinimum = REVIEW_INTERVALS.slice(0, candidate.stage).reduce((total, interval) => total + interval, 0);
+  if (answeredAt && progressedMs - Date.parse(answeredAt) < elapsedMinimum) return undefined;
+  return { stage: candidate.stage, dueAt, misses: candidate.misses, progressedAt };
+}
+
 type SyncOutcome = { synced: number; ok: boolean };
 
 export async function mergeLocalAttempts(userId: string, entries: readonly LocalAttemptInput[]): Promise<SyncOutcome> {
@@ -144,31 +190,30 @@ async function mergeAttemptBatch(
   userId: string,
   entries: readonly LocalAttemptInput[],
 ): Promise<SyncOutcome> {
-  const questionIds = entries.map((entry) => entry.questionId);
-  const [questions, attempts] = await Promise.all([
-    service.from("questions").select("id").in("id", questionIds),
-    service.from("attempts").select("question_id").eq("user_id", userId).in("question_id", questionIds),
-  ]);
-  if (questions.error || attempts.error) return { synced: 0, ok: false };
-
-  const validIds = new Set(questions.data.map((row) => String(row.id)));
-  const alreadyRecorded = new Set(attempts.data.map((row) => String(row.question_id)));
   const nowMs = Date.now();
-  const fallbackIso = new Date(nowMs).toISOString();
-  const toInsert = entries
-    .filter((entry) => validIds.has(entry.questionId) && !alreadyRecorded.has(entry.questionId))
-    .map((entry) => ({
-      user_id: userId,
+  const rows = entries.flatMap((entry) => {
+    const answeredAt = parseAnsweredAt(entry.answeredAt, nowMs);
+    const hasInvalidAnsweredAt = entry.answeredAt !== undefined && !answeredAt;
+    const checkpoint =
+      entry.correct || hasInvalidAnsweredAt
+        ? undefined
+        : parseReviewCheckpoint(entry.checkpoint, nowMs, answeredAt);
+    if (entry.checkpoint && !checkpoint && !answeredAt) return [];
+    return [{
       question_id: entry.questionId,
       choice: entry.choice,
       is_correct: entry.correct,
-      source: entry.source ?? "practice",
-      answered_at: parseAnsweredAt(entry.answeredAt, nowMs) ?? fallbackIso,
-    }));
-
-  if (toInsert.length === 0) return { synced: 0, ok: true };
-  const { error } = await service.from("attempts").insert(toInsert);
-  return error ? { synced: 0, ok: false } : { synced: toInsert.length, ok: true };
+      source: entry.source === "mock" ? "practice" : (entry.source ?? "practice"),
+      answered_at: answeredAt ?? null,
+      stage: checkpoint?.stage ?? null,
+      due_at: checkpoint?.dueAt ?? null,
+      misses: checkpoint?.misses ?? null,
+      progressed_at: checkpoint?.progressedAt ?? null,
+    }];
+  });
+  if (rows.length === 0) return { synced: 0, ok: true };
+  const { data, error } = await service.rpc("merge_guest_progress", { p_user_id: userId, p_entries: rows });
+  return error || typeof data !== "number" ? { synced: 0, ok: false } : { synced: data, ok: true };
 }
 
 export type DbQuestionRow = {
@@ -264,6 +309,26 @@ async function loadMistakePassages(service: Service, ids: readonly string[]): Pr
   return new Map(results.flatMap(({ data }) => (data ?? []) as DbPassageRow[]).map((passage) => [passage.id, passage]));
 }
 
+export async function loadReviewCheckpoints(userId: string): Promise<ReviewCheckpointRow[] | null> {
+  const service = createServiceClient();
+  if (!service) return null;
+  const rows: ReviewCheckpointRow[] = [];
+  for (;;) {
+    const previous = rows.at(-1)?.question_id;
+    const query = service
+      .from("review_checkpoints")
+      .select("question_id, stage, due_at, misses, progressed_at")
+      .eq("user_id", userId)
+      .order("question_id", { ascending: true })
+      .range(0, ATTEMPT_PAGE_SIZE - 1);
+    const { data, error } = await (previous ? query.gte("question_id", previous) : query);
+    if (!previous && (error?.code === "42P01" || error?.code === "PGRST205")) return [];
+    if (error || !data) return null;
+    rows.push(...(data as ReviewCheckpointRow[]).filter((row) => row.question_id !== previous));
+    if (data.length < ATTEMPT_PAGE_SIZE) return rows;
+  }
+}
+
 export async function loadCloudMistakes(userId: string, examFilter?: ExamId): Promise<CloudMistakeBook | null> {
   const service = createServiceClient();
   if (!service) return null;
@@ -274,10 +339,12 @@ export async function loadCloudMistakes(userId: string, examFilter?: ExamId): Pr
     .eq("is_active", true);
   if (countError || !questionCount) return null;
 
+  const checkpoints = await loadReviewCheckpoints(userId);
+  if (!checkpoints) return null;
   const attempts = await loadAttempts(userId);
   if (!attempts) return null;
 
-  const summaries = deriveCloudMistakes(attempts);
+  const summaries = deriveCloudMistakes(attempts, checkpoints);
   if (summaries.length === 0) return { items: [], unavailable: [] };
 
   const questionRows = await loadMistakeQuestions(service, summaries.map((item) => item.questionId), examFilter);

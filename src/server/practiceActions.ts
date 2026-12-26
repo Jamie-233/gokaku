@@ -6,7 +6,7 @@ import { parseContentId, parseExamId } from "@/domain/exams";
 import { routing } from "@/i18n/routing";
 import type { AnswerTerms } from "@/study/answerTerms";
 import { getSignedInUser } from "./access";
-import { mergeLocalAttempts, parseAnsweredAt, type LocalAttemptInput } from "./attempts";
+import { mergeLocalAttempts, type LocalAttemptInput } from "./attempts";
 import { gradeAnswer, loadHomeSample, loadQuestionScene, type GradedAnswer, type HomeSampleData } from "./practiceContent";
 
 export async function fetchHomeSample(exam: unknown): Promise<HomeSampleData | null> {
@@ -40,11 +40,17 @@ export async function revealScene(questionId: unknown): Promise<string | null> {
 export async function syncLocalProgress(rawEntries: unknown, learnerId: unknown): Promise<{ synced: number; ok: boolean }> {
   const user = await getSignedInUser();
   if (!user || user.id !== learnerId || !Array.isArray(rawEntries)) return { synced: 0, ok: false };
-  const nowMs = Date.now();
   const entries: LocalAttemptInput[] = [];
   for (const item of rawEntries) {
     if (typeof item !== "object" || item === null) continue;
-    const candidate = item as { questionId?: unknown; choice?: unknown; correct?: unknown; answeredAt?: unknown; source?: unknown };
+    const candidate = item as {
+      questionId?: unknown;
+      choice?: unknown;
+      correct?: unknown;
+      answeredAt?: unknown;
+      checkpoint?: unknown;
+      source?: unknown;
+    };
     if (typeof candidate.questionId !== "string" || parseContentId(candidate.questionId)?.kind !== "question") continue;
     if (typeof candidate.choice !== "number" || !Number.isInteger(candidate.choice) || candidate.choice < 1 || candidate.choice > 4) continue;
     if (typeof candidate.correct !== "boolean") continue;
@@ -52,7 +58,8 @@ export async function syncLocalProgress(rawEntries: unknown, learnerId: unknown)
       questionId: candidate.questionId,
       choice: candidate.choice,
       correct: candidate.correct,
-      answeredAt: parseAnsweredAt(candidate.answeredAt, nowMs),
+      answeredAt: typeof candidate.answeredAt === "string" ? candidate.answeredAt : undefined,
+      checkpoint: candidate.checkpoint,
       source: parseAttemptSource(candidate.source) ?? "practice",
     });
   }
