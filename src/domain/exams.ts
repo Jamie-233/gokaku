@@ -2,8 +2,20 @@ export const EXAM_IDS = ["jlpt", "toeic", "itpassport", "eiken"] as const;
 
 export type ExamId = (typeof EXAM_IDS)[number];
 
+export const EXAM_CATEGORIES = ["language", "it", "finance", "qualification", "admission"] as const;
+
+export type ExamCategory = (typeof EXAM_CATEGORIES)[number];
+
+export type ExamSample = { questionId: string; label: string };
+
 export type ExamDefinition = {
   id: ExamId;
+  category: ExamCategory;
+  searchTerms: readonly string[];
+  sample: ExamSample | null;
+  targets: readonly string[];
+  startingTarget: string | null;
+  firstSet: ((target: string) => string) | null;
   questionLanguage: "ja" | "en";
   status: "live" | "coming_soon";
   pricing: "free" | "paid";
@@ -22,6 +34,12 @@ const KATAKANA_MARKERS = ["ア", "イ", "ウ", "エ"] as const;
 export const EXAMS: Record<ExamId, ExamDefinition> = {
   jlpt: {
     id: "jlpt",
+    category: "language",
+    searchTerms: ["日语", "日本語", "日本語能力試験", "日语能力考", "能力考", "日检", "日檢", "japanese", "tiếng nhật", "nhật ngữ"],
+    sample: { questionId: "N2-GRA-0001", label: "JLPT N2" },
+    targets: ["n5", "n4", "n3", "n2", "n1"],
+    startingTarget: "n2",
+    firstSet: (target) => `/jlpt/${target}/practice/gra?set=10`,
     questionLanguage: "ja",
     status: "live",
     pricing: "paid",
@@ -34,6 +52,12 @@ export const EXAMS: Record<ExamId, ExamDefinition> = {
   },
   toeic: {
     id: "toeic",
+    category: "language",
+    searchTerms: ["托业", "多益", "英语", "英語", "トーイック", "english", "tiếng anh"],
+    sample: { questionId: "TOEIC-REA-0002", label: "TOEIC Part 5" },
+    targets: ["500", "600", "700", "800", "900"],
+    startingTarget: "700",
+    firstSet: (target) => `/toeic/practice/part-5?set=10&target=${target}`,
     questionLanguage: "en",
     status: "live",
     pricing: "free",
@@ -46,6 +70,12 @@ export const EXAMS: Record<ExamId, ExamDefinition> = {
   },
   itpassport: {
     id: "itpassport",
+    category: "it",
+    searchTerms: ["ITパスポート", "iパス", "it护照", "信息技术"],
+    sample: null,
+    targets: [],
+    startingTarget: null,
+    firstSet: null,
     questionLanguage: "ja",
     status: "coming_soon",
     pricing: "free",
@@ -58,6 +88,12 @@ export const EXAMS: Record<ExamId, ExamDefinition> = {
   },
   eiken: {
     id: "eiken",
+    category: "language",
+    searchTerms: ["英检", "英検", "英檢", "実用英語技能検定", "英语", "英語", "english", "tiếng anh"],
+    sample: null,
+    targets: [],
+    startingTarget: null,
+    firstSet: null,
     questionLanguage: "en",
     status: "coming_soon",
     pricing: "paid",

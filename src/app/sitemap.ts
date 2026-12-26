@@ -1,16 +1,17 @@
 import type { MetadataRoute } from "next";
+import { EXAM_IDS, EXAMS } from "@/domain/exams";
 import { LEVELS } from "@/domain/jlpt";
 import { LANGUAGES } from "@/i18n/languages";
 import { routing } from "@/i18n/routing";
+import { examHomeHref, examScheduleHref, examScoringHref } from "@/practice/examContext";
 import { absoluteUrl, languageAlternates } from "@/seo/site";
 import { listTextbookSlugs } from "@/server/studyContent";
 
 const PUBLIC_PATHS = [
   "/",
-  "/jlpt",
-  "/toeic",
-  "/jlpt/schedule",
-  "/jlpt/scoring",
+  ...EXAM_IDS.filter((exam) => EXAMS[exam].status === "live").map(examHomeHref),
+  ...EXAM_IDS.map(examScoringHref),
+  ...EXAM_IDS.map(examScheduleHref),
   "/jlpt/textbooks",
   ...LEVELS.flatMap((level) => [`/jlpt/${level}`, `/jlpt/${level}/vocab`, `/jlpt/${level}/grammar`]),
   "/pricing",

@@ -16,8 +16,11 @@ import { useLocale, useTranslations } from "next-intl";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Markup } from "@/components/Markup";
 import { QuestionStem } from "@/components/QuestionStem";
+import { AnswerNotes } from "@/components/practice/AnswerNotes";
 import { AudioPlayer } from "@/components/practice/AudioPlayer";
+import { activatesItself, isDialogOpen } from "@/components/practice/shortcuts";
 import { parseQuestionType } from "@/content/questionTypes";
+import { EXAMS } from "@/domain/exams";
 import type { Level, Section } from "@/domain/jlpt";
 import { Link } from "@/i18n/navigation";
 import { answeredQuestion } from "@/practice/answeredQuestion";
@@ -203,14 +206,14 @@ export function DailyTaskRunner({
     if (view !== "running" || !current) return;
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
-      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
+      if (isDialogOpen() || (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA"))) return;
       if (!graded && ["1", "2", "3", "4"].includes(event.key)) {
         const idx = Number(event.key) - 1;
         if (idx < current.choices.length) {
           event.preventDefault();
           void choose(idx);
         }
-      } else if (graded && event.key === "Enter") {
+      } else if (graded && event.key === "Enter" && !activatesItself(target)) {
         event.preventDefault();
         advance();
       }
@@ -326,7 +329,6 @@ export function DailyTaskRunner({
   const progressPercent = Math.round(((index + (graded ? 1 : 0)) / questions.length) * 100);
   const bucket = latestRecord.buckets[current.id] ?? "supplement";
   const shownChoices = graded?.choices ?? current.choices;
-  const optionNotes = graded?.optionNotes ? Object.entries(graded.optionNotes).sort(([a], [b]) => Number(a) - Number(b)) : [];
   const evidence = graded?.evidence ?? [];
   const isMastered = mastered.has(current.id);
 
@@ -451,7 +453,7 @@ export function DailyTaskRunner({
         )}
 
         {graded && (
-          <div className="flex flex-col gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-4">
+          <div className="flex flex-col gap-3 border-t border-[var(--border-subtle)] pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-sm font-extrabold">
                 {graded.correct ? (
@@ -481,25 +483,7 @@ export function DailyTaskRunner({
               </button>
             </div>
 
-            {graded.explanation && (
-              <p className="text-xs leading-relaxed whitespace-pre-line text-[var(--text-secondary)]">
-                {graded.explanation}
-              </p>
-            )}
-
-            {optionNotes.length > 0 && (
-              <div className="flex flex-col gap-1.5 border-t border-[var(--border-subtle)] pt-2.5">
-                <p className="text-xs font-extrabold text-[var(--text-primary)]">{practiceT("otherOptions")}</p>
-                <ul className="flex flex-col gap-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-                  {optionNotes.map(([choiceNumber, reason]) => (
-                    <li key={choiceNumber}>
-                      <span className="font-bold text-[var(--text-primary)]">{choiceNumber}. </span>
-                      <Markup text={reason} lang={graded.explanationLanguage} />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
+            <AnswerNotes key={current.id} result={graded} terms={graded.terms} markers={EXAMS.jlpt.choiceMarkers} questionLanguage={EXAMS.jlpt.questionLanguage} />
 
             {graded.transcript && (
               <p className="border-t border-[var(--border-subtle)] pt-2.5 text-xs leading-relaxed whitespace-pre-line text-[var(--text-muted)]">

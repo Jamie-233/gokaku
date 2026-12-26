@@ -7,9 +7,6 @@ test("N2 diagnostic SEO indexing, draft resume, mistake saving, and credible 100
 
   await page.setViewportSize({ width: 390, height: 844 });
 
-  await page.goto("/zh");
-  await expect(page.getByRole("link", { name: studyZh.diagN2HomeLink })).toBeVisible();
-
   await page.goto("/zh/jlpt/n2");
   await expect(page.getByRole("link", { name: new RegExp(studyZh.diagN2EntryTitle) })).toBeVisible();
 
@@ -55,6 +52,7 @@ test("N2 diagnostic SEO indexing, draft resume, mistake saving, and credible 100
   await expect(page.getByText(studyZh.diagSampleDisclaimer)).toBeVisible();
   await expect(page.getByText(studyZh.diagMissedTypesTitle)).toBeVisible();
   await expect(page.getByRole("link", { name: studyZh.diagOpenMistakesCta })).toBeVisible();
+  await expect(page.getByRole("link", { name: studyZh.diagSignInCta })).toHaveAttribute("href", /\/zh\/login\?next=%2Fzh%2Fjlpt%2Fmistakes$/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
   await page.getByRole("button", { name: studyZh.diagRetakeCta }).click();

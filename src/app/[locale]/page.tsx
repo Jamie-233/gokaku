@@ -1,53 +1,86 @@
+import type { Metadata } from "next";
+import { ArrowRight } from "lucide-react";
+import { getTranslations } from "next-intl/server";
+import { preload } from "react-dom";
+import { ExamHub } from "@/components/home/ExamHub";
+import { ExamPicker } from "@/components/home/ExamPicker";
+import { HomeExamProvider } from "@/components/home/HomeExam";
+import { HomeQuestion } from "@/components/home/HomeQuestion";
+import { leadingSampleExams, SAMPLE_EXAMS, type HomeSample } from "@/components/home/homeSamples";
+import { CloudEdge, FlatMonster, ForkMonster, PlateScore, PlateSections, PlateTime } from "@/components/home/monsters";
+import { Mouth } from "@/components/home/Mouth";
+import { RetestTrack } from "@/components/home/RetestTrack";
+import { StartLink } from "@/components/home/StartLink";
+import { EXAMS, type ExamId } from "@/domain/exams";
+import { examTargets, orderedExams, type ExamCard } from "@/domain/examUi";
+import { HEADING_ZH_FACE, HEADING_ZH_URL } from "@/fonts/headingZh";
+import { LANGUAGES, type LanguageCode } from "@/i18n/languages";
+import { resolveLocale } from "@/i18n/locale";
+import { openExamList } from "@/seo/examList";
 import { JsonLd } from "@/seo/JsonLd";
 import { pageMetadata } from "@/seo/metadata";
 import { BRAND_NAME, OFFICIAL_PROFILES, SITE_NAME, SITE_URL, absoluteUrl } from "@/seo/site";
-import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
-import { ArrowDown } from "lucide-react";
-import { ExamGuide } from "@/components/home/ExamGuide";
-import { Band, Feature, FreeScope, MockVisual, WeakVisual } from "@/components/home/HomeSections";
-import { TrialQuestion } from "@/components/home/TrialQuestion";
-import { homeExams } from "@/domain/examUi";
-import { LANGUAGES } from "@/i18n/languages";
-import { resolveLocale } from "@/i18n/locale";
-import { getSignedInUser } from "@/server/access";
-import { countAllQuestions, loadHomeQuestion } from "@/server/practiceContent";
+import { loadExamFacts, loadHomeSample } from "@/server/practiceContent";
+import "@/components/home/art.css";
+import "@/components/home/scene.css";
 
-const TRIAL = {
-  toeic: { id: "TOEIC-REA-0004", tag: "TOEIC · Part 5", practice: "/toeic/practice/part-5", weak: "/toeic", mock: "/toeic/mock/toeic-01" },
-  jlpt: { id: "N2-GRA-0001", tag: "JLPT N2", practice: "/jlpt/n2/practice/gra", weak: "/jlpt/n2", mock: "/jlpt/n2/mock/n2-01" },
-} as const;
+export const revalidate = 3600;
 
-export async function generateMetadata({
-  params,
-}: PageProps<"/[locale]">): Promise<Metadata> {
+const PLATES = [
+  { key: "mockSections", Plate: PlateSections },
+  { key: "mockTime", Plate: PlateTime },
+  { key: "mockScore", Plate: PlateScore },
+] as const;
+
+export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
   const locale = await resolveLocale(params);
   const t = await getTranslations({ locale, namespace: "seo.home" });
-  return pageMetadata({
-    locale,
-    path: "/",
-    title: t("title"),
-    description: t("description"),
-  });
+  return pageMetadata({ locale, path: "/", title: t("title"), description: t("description") });
+}
+
+async function examCards(locale: LanguageCode, live: readonly ExamId[], upcoming: readonly ExamId[]): Promise<ExamCard[]> {
+  const t = await getTranslations({ locale, namespace: "play" });
+  return Promise.all(
+    [...live, ...upcoming].map(async (id): Promise<ExamCard> => {
+      const open = live.includes(id);
+      return {
+        id,
+        category: EXAMS[id].category,
+        live: open,
+        name: t(`exams.${id}`),
+        fullName: t(`exams.${id}Sub`),
+        scale: t(`examScale.${id}`),
+        rule: t(`examRule.${id}`),
+        facts: open ? await loadExamFacts(id) : null,
+        targets: open ? examTargets(id) : [],
+        terms: EXAMS[id].searchTerms,
+      };
+    }),
+  );
+}
+
+async function homeSamples(live: readonly ExamId[]): Promise<HomeSample[]> {
+  const samples = await Promise.all(leadingSampleExams(live, SAMPLE_EXAMS).map((exam) => loadHomeSample(exam)));
+  return samples.filter((sample) => sample !== null);
 }
 
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const locale = await resolveLocale(params);
-  const { choices, aside, upcoming, focus } = homeExams(locale);
-  const show = focus === "toeic" ? TRIAL.toeic : TRIAL.jlpt;
-  const showExam = focus === "toeic" ? "toeic" : "jlpt";
-  const [seo, t, names, totals, user, trial] = await Promise.all([
+  const { live, upcoming } = orderedExams(locale);
+  const [seo, t, cards, samples, examList] = await Promise.all([
     getTranslations({ locale, namespace: "seo.home" }),
     getTranslations({ locale, namespace: "home" }),
-    getTranslations({ locale, namespace: "play.exams" }),
-    countAllQuestions(),
-    getSignedInUser(),
-    loadHomeQuestion(show.id),
+    examCards(locale, live, upcoming),
+    homeSamples(live),
+    openExamList(locale),
   ]);
-  const chips = [t("chip1"), t("chip2"), t("chip3")];
+  if (locale === "zh") preload(HEADING_ZH_URL, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
+
+  const hasTrial = samples.length > 0 || live.some((exam) => EXAMS[exam].sample !== null);
 
   return (
-    <div className="home-type -mt-6 -mb-16">
+    <HomeExamProvider cards={cards} samples={samples}>
+      {locale === "zh" && <style>{HEADING_ZH_FACE}</style>}
       <JsonLd
         data={{
           "@type": "WebSite",
@@ -65,54 +98,89 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           },
         }}
       />
-      <section className="home-field mx-[calc(50%-50vw)] overflow-x-clip">
-        <div className="mx-auto grid max-w-5xl gap-x-12 gap-y-8 px-4 pt-8 pb-12 md:grid-cols-[1.05fr_1fr] md:items-center md:pt-16 md:pb-16">
-          <div>
-            <p className="text-sm font-extrabold tracking-wide">{t(showExam === "toeic" ? "kickerToeic" : "kickerJlpt")}</p>
-            <h1 className="mt-3 text-[2rem] leading-[1.2] font-extrabold whitespace-pre-line md:text-[3rem]">{t("title")}</h1>
-            <p className="mt-4 max-w-md leading-relaxed text-pretty md:text-lg">{t("description")}</p>
-            <ul className="mt-5 flex flex-wrap gap-2">
-              {chips.map((chip) => (
-                <li key={chip} className="rounded-full border-2 border-[var(--guide-line)] bg-[var(--surface-card)] px-3 py-1 text-sm font-extrabold text-[var(--text-primary)]">{chip}</li>
-              ))}
-            </ul>
-            <a href="#features" className="pressable mt-6 inline-flex min-h-14 items-center gap-2 rounded-full bg-[var(--field-button)] px-7 text-lg font-bold text-[var(--field-button-text)]">
-              {t(showExam === "toeic" ? "heroCtaToeic" : "heroCtaJlpt")}
-              <ArrowDown className="size-5" aria-hidden />
-            </a>
-            <p className="mt-3 text-sm font-semibold">{t(showExam === "toeic" ? "heroSubToeic" : "heroSubJlpt")}</p>
+      <JsonLd data={examList} />
+      <div className="home-scene">
+        <section aria-labelledby="home-title" className="relative overflow-x-clip bg-[var(--scene-hero)]">
+          <div className="scene-wrap lg:grid lg:grid-cols-[minmax(0,1fr)_390px] lg:items-center lg:gap-8 xl:grid-cols-[1fr_500px] xl:gap-10">
+            <div className="min-w-0 lg:pb-16">
+              <p className="scene-heading scene-outline inline-block rounded-full bg-[var(--scene-card)] px-3.5 py-[3px] text-[0.9rem] lg:px-[18px] lg:py-[5px] lg:text-lg">{t("kicker")}</p>
+              <h1 id="home-title" className="scene-title mt-2 lg:mt-4">{t("title")}</h1>
+              <p className="mt-1.5 max-w-[27em] text-[0.94rem] leading-[1.52] whitespace-pre-line lg:mt-3.5 lg:text-[1.2rem]">{t("lead")}</p>
+              <div className="mt-[11px] lg:mt-7">
+                <ExamPicker />
+              </div>
+              <StartLink className="mt-2 w-full sm:w-auto lg:mt-4 lg:min-h-[62px] lg:px-10 lg:text-[1.3rem]" />
+            </div>
+            <Mouth className="-mx-5 mt-5 w-[calc(100%+2.5rem)] [clip-path:inset(-100px_-100px_0_-100px)] min-[440px]:mx-auto lg:mt-0 lg:w-full lg:self-end" />
           </div>
-          <ExamGuide choices={choices} aside={aside} userId={user?.id ?? null} totals={totals} />
-        </div>
-      </section>
-      <Band id="features">
-        <div className="flex flex-col gap-20 md:gap-28">
-          {trial && (
-            <Feature index={1} title={t("s1Title")} body={t("s1Body")} cta={t("s1Cta")} href={show.practice}>
-              <TrialQuestion question={trial} tag={show.tag} practiceHref={show.practice} />
-            </Feature>
-          )}
-          <Feature index={2} flip title={t("s2Title")} body={t(showExam === "toeic" ? "s2BodyToeic" : "s2BodyJlpt")} cta={t("s2Cta")} href={show.weak}>
-            <WeakVisual locale={locale} exam={showExam} />
-          </Feature>
-          <Feature
-            index={3}
-            title={t(showExam === "toeic" ? "s3TitleToeic" : "s3TitleJlpt")}
-            body={t(showExam === "toeic" ? "s3BodyToeic" : "s3BodyJlpt")}
-            note={t(showExam === "toeic" ? "s3NoteToeic" : "s3NoteJlpt")}
-            cta={t("s3Cta")}
-            href={show.mock}
-          >
-            <MockVisual locale={locale} exam={showExam} />
-          </Feature>
-        </div>
-      </Band>
-      <FreeScope
-        locale={locale}
-        exams={choices}
-        upcoming={upcoming.map((exam) => names(exam)).join(locale === "ja" || locale === "zh" ? "・" : ", ")}
-        href={locale === "ja" ? "/toeic" : "/#exams"}
-      />
-    </div>
+          <CloudEdge className="-bottom-px left-[9%] text-[var(--scene-paper)]" />
+        </section>
+
+        {hasTrial && (
+          <section aria-labelledby="trial-title" className="relative overflow-x-clip bg-[var(--scene-paper)] pt-[52px] pb-[74px] lg:pt-[104px] lg:pb-[116px]">
+            <div className="scene-wrap grid gap-[62px] lg:grid-cols-[1fr_1.16fr] lg:items-start lg:gap-11">
+              <div className="min-w-0">
+                <h2 id="trial-title" className="scene-subtitle lg:pt-9">{t("trialTitle")}</h2>
+                <p className="mt-2 max-w-[27em] text-[1.06rem] text-pretty lg:text-balance text-[var(--scene-soft)] lg:text-[1.2rem]">{t("trialBody")}</p>
+              </div>
+              <HomeQuestion samples={samples} />
+            </div>
+            <CloudEdge className="-bottom-px left-[min(70%,calc(100%-104px))] text-[var(--scene-blue)]" />
+          </section>
+        )}
+
+        <section id="exams" aria-labelledby="exams-title" className="relative bg-[var(--scene-blue)] pt-[60px] pb-[82px] lg:pt-[92px] lg:pb-[104px]">
+          <div className="scene-wrap">
+            <h2 id="exams-title" className="scene-subtitle">{t("examsTitle")}</h2>
+            <p className="mt-2 text-[1.06rem] text-[var(--scene-soft-blue)] lg:text-[1.2rem]">{t("examsBody")}</p>
+            <ExamHub />
+          </div>
+          <CloudEdge className="-bottom-px left-[12%] text-[var(--scene-paper)]" />
+        </section>
+
+        <section aria-labelledby="retest-title" className="relative overflow-x-clip bg-[var(--scene-paper)] pt-16 pb-[66px] lg:py-[104px]">
+          <div className="scene-wrap grid gap-[26px] lg:grid-cols-[1fr_1.16fr] lg:items-start lg:gap-11">
+            <div className="min-w-0">
+              <h2 id="retest-title" className="scene-subtitle lg:pt-9">{t("retestTitle")}</h2>
+              <p className="mt-2 max-w-[27em] text-[1.06rem] text-pretty lg:text-balance text-[var(--scene-soft)] lg:text-[1.2rem]">{t("retestBody")}</p>
+            </div>
+            <RetestTrack samples={samples} />
+          </div>
+          <CloudEdge className="-bottom-px left-[min(66%,calc(100%-104px))] text-[var(--scene-teal)]" />
+        </section>
+
+        <section aria-labelledby="mock-title" className="relative overflow-hidden bg-[var(--scene-teal)] pt-[62px] lg:pt-24">
+          <div className="scene-wrap grid gap-1 lg:grid-cols-[1.25fr_0.75fr] lg:items-end lg:gap-10">
+            <div className="min-w-0 lg:pb-[88px]">
+              <h2 id="mock-title" className="scene-subtitle">{t("mockTitle")}</h2>
+              <p className="mt-2 max-w-[27em] text-[1.06rem] text-pretty lg:text-balance text-[var(--scene-soft-teal)] lg:text-[1.2rem]">{t("mockBody")}</p>
+              <ul className="mt-[22px] flex gap-2.5 lg:mt-[30px] lg:gap-[26px]">
+                {PLATES.map(({ key, Plate }) => (
+                  <li key={key} className="scene-heading max-w-[170px] min-w-0 flex-1 text-center text-base leading-[1.3] lg:max-w-40 lg:text-[1.2rem]">
+                    <Plate className="mb-2 w-full" />
+                    {t(key)}
+                  </li>
+                ))}
+              </ul>
+              <a href="#exams" className="scene-button mt-[22px]">
+                {t("mockCta")}
+                <ArrowRight className="size-5" strokeWidth={2.8} aria-hidden />
+              </a>
+            </div>
+            <ForkMonster className="mx-auto mt-3.5 -mb-1.5 h-[226px] lg:mt-0 lg:-mb-2.5 lg:h-[370px]" />
+          </div>
+          <CloudEdge className="-bottom-px left-[8%] text-[var(--scene-hero)]" />
+        </section>
+
+        <section aria-labelledby="end-title" className="bg-[var(--scene-hero)] pt-[60px] pb-20 text-center lg:pt-[86px] lg:pb-24">
+          <div className="scene-wrap flex flex-col items-center">
+            <FlatMonster className="mb-4 w-[270px] lg:w-[380px]" />
+            <h2 id="end-title" className="scene-subtitle">{t("endTitle")}</h2>
+            <p className="mt-3 mb-6 text-[1.06rem]">{t("endBody")}</p>
+            <StartLink />
+          </div>
+        </section>
+      </div>
+    </HomeExamProvider>
   );
 }

@@ -3,11 +3,10 @@
 import { BookOpen, Calendar, Flame, HelpCircle, Lock, Search, Sparkles } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useMemo, useState } from "react";
-import { exampleAudioId } from "@/audio/keys";
 import { PlaybackRateButton } from "@/components/audio/PlaybackRateButton";
-import { Markup } from "@/components/Markup";
 import type { LanguageCode } from "@/i18n/languages";
 import { Link } from "@/i18n/navigation";
+import { entryExamples } from "@/study/answerTerms";
 import { pickLocalizedText, type FrequencyTier, type GrammarEntry, type StudyStatus } from "@/study/model";
 import {
   buildSrsQueue,
@@ -19,7 +18,7 @@ import {
 } from "@/study/srs";
 import { useStudyProgress } from "@/study/useStudyProgress";
 import { useStudySrs, useStudyUrlMode } from "@/study/useStudySrs";
-import { SpeakButton } from "./SpeakButton";
+import { ExampleList } from "./ExampleList";
 import { SrsReviewPanel } from "./SrsReviewPanel";
 import { StudyQuizPanel } from "./StudyQuizPanel";
 
@@ -324,30 +323,7 @@ export function GrammarList({ entries, initialProgress, lockedCount, signedIn }:
                       <span className="text-xs font-extrabold tracking-wide text-[var(--text-muted)]">
                         {t("examplesLabel")}
                       </span>
-                      <ul className="flex flex-col gap-2">
-                        {entry.examples.map((example, idx) => {
-                          const translation = pickLocalizedText(example.translations, locale);
-                          return (
-                            <li
-                              key={`${entry.id}-ex-${idx}`}
-                              className="flex items-start gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3"
-                            >
-                              <SpeakButton
-                                audioId={exampleAudioId(entry.id, idx)}
-                                fallbackText={example.ja}
-                                label={t("listenExample")}
-                                size="sm"
-                              />
-                              <div className="min-w-0 flex-1">
-                                <Markup text={example.ja} className="block text-base leading-relaxed font-medium" />
-                                {translation && (
-                                  <p className="mt-1 text-sm text-[var(--text-secondary)]">{translation}</p>
-                                )}
-                              </div>
-                            </li>
-                          );
-                        })}
-                      </ul>
+                      <ExampleList examples={entryExamples(entry.id, entry.examples, locale)} />
                     </div>
                   )}
                 </div>

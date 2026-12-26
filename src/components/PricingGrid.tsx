@@ -36,10 +36,11 @@ type PricingGridProps = {
   catalogStats?: { questions: number; vocab: number; grammar: number };
 };
 
-type CheckoutError = "checkoutError" | "earlyBirdClosed" | CheckoutRefusal;
+type CheckoutError = "checkoutError" | "planUnavailable" | "earlyBirdClosed" | CheckoutRefusal;
 
 function checkoutErrorKey(reason: Extract<CheckoutActionResult, { ok: false }>["reason"]): CheckoutError {
-  return reason === "unauthenticated" || reason === "unavailable" || reason === "invalidPrice" || reason === "failed" ? "checkoutError" : reason;
+  if (reason === "invalidPrice") return "planUnavailable";
+  return reason === "unauthenticated" || reason === "unavailable" || reason === "failed" ? "checkoutError" : reason;
 }
 
 function planCopy(
@@ -107,6 +108,7 @@ export function PricingGrid({
   const passExpiresAt = membership.permanent ? null : membership.passExpiresAt;
   const hasAccessNow = membership.permanent || membership.subscribed || membership.passExpiresAt !== null;
   const monthlyPlan = plans.find((plan) => plan.tier === "monthly");
+  const mentionsSubscriptions = membership.subscribed || plans.some((plan) => plan.mode === "subscription");
 
   const launchCheckout = (priceId: string) => {
     setError(null);
@@ -188,7 +190,7 @@ export function PricingGrid({
           {t("checkoutCanceled")}
         </p>
       )}
-      {signedIn && selectedPlan && (
+      {signedIn && plans.some((plan) => plan.tier === selectedPlan) && (
         <p
           role="status"
           className="mx-auto max-w-xl rounded-2xl border border-[var(--border-strong)] bg-[var(--highlight-bg)] px-5 py-3 text-center text-sm font-bold text-[var(--highlight-text)]"
@@ -431,21 +433,22 @@ export function PricingGrid({
             <Check className="mt-1 size-4 shrink-0 text-success-600 dark:text-success-500" aria-hidden />
             <span>{t("guaranteeRefund")}</span>
           </li>
-          {passKey === "jlpt" && plans.some((plan) => plan.tier === "cycle") && (
-            <li className="flex items-start gap-2.5">
-              <Check className="mt-1 size-4 shrink-0 text-success-600 dark:text-success-500" aria-hidden />
-              <span>{t("guaranteeExtend")}</span>
-            </li>
-          )}
           <li className="flex items-start gap-2.5">
             <Check className="mt-1 size-4 shrink-0 text-success-600 dark:text-success-500" aria-hidden />
             <span>{t("guaranteeNoAutoRenew")}</span>
           </li>
+          {mentionsSubscriptions && (
+            <li className="flex items-start gap-2.5">
+              <Check className="mt-1 size-4 shrink-0 text-success-600 dark:text-success-500" aria-hidden />
+              <span>{t("guaranteeSubscription")}</span>
+            </li>
+          )}
         </ul>
       </section>
 
       <div className="mx-auto flex max-w-2xl flex-col items-center gap-2 text-center text-xs leading-relaxed text-[var(--text-muted)]">
         <p>{t("note")}</p>
+        {mentionsSubscriptions && <p>{t("noteSubscription")}</p>}
         <Link href="/tokushoho" className="underline underline-offset-4 hover:text-[var(--text-primary)]">
           {t("tokushohoLink")}
         </Link>

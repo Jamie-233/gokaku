@@ -3,7 +3,7 @@ import { checkCronAuth } from "@/server/cronAuth";
 import { publishInstagramDay } from "@/server/instagramAccount";
 import { isHealthy, type DayResult } from "@/server/socialPublish";
 import { publishYoutubeDay } from "@/server/youtubeAccount";
-import { todayInTokyo } from "@/social/pick";
+import { todayInTokyo } from "@/social/dates";
 
 export const dynamic = "force-dynamic";
 

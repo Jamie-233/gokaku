@@ -5,8 +5,7 @@
   },
   "examNavigation": {
     "choose": "选择考试",
-    "switch": "切换考试",
-    "features": "功能"
+    "switch": "切换考试"
   },
   "nav": {
     "main": "主导航",
@@ -15,7 +14,13 @@
     "mistakes": "错题本",
     "pricing": "价格",
     "account": "账户",
-    "stats": "学习统计"
+    "stats": "学习统计",
+    "exams": "考试",
+    "today": "今日题",
+    "todayTen": "今日 10 题",
+    "mistakesShort": "错题",
+    "me": "我的",
+    "signIn": "登录"
   },
   "localeSwitcher": {
     "label": "语言"
@@ -36,68 +41,73 @@
     }
   },
   "home": {
-    "levelsTitle": "JLPT · 选择级别",
-    "toeicTitle": "托业 TOEIC L&R · 按 Part 练习",
-    "toeicMock": "模拟考试",
-    "toeicMockDetail": "200 题 · 120 分钟",
-    "askExam": "你正在准备什么考试？",
-    "undecided": "还没想好",
-    "asideJlpt": "学日语的同学请看 JLPT N5～N1",
     "switchExam": "换一门考试",
-    "jlptFree": "全部练习题和解析\n错题本复习\n每个级别的第 1 套模拟考试（学习模式）",
-    "jlptPass": "购买 JLPT 通行证后，可以使用第 2、3 套模拟考试、不限次数的实战模式和按题型的分析。",
-    "seePricing": "查看价格",
-    "kickerToeic": "JLPT / TOEIC 在线备考",
-    "kickerJlpt": "JLPT / TOEIC 在线备考",
-    "title": "会的题跳过，\n只练不会的。",
-    "description": "不只告诉你答案，更讲清每个选项为什么对、为什么错。",
-    "chip1": "免费开始",
-    "chip2": "练习无需注册",
-    "chip3": "无需安装",
-    "heroCtaToeic": "免费做一道题",
-    "heroCtaJlpt": "免费做一道题",
-    "heroSubToeic": "第 1 套模拟考试也免费，打开浏览器就能用。",
-    "heroSubJlpt": "每个级别的第 1 套模拟考试也免费，打开浏览器就能用。",
-    "freeBadge": "目前全部免费",
-    "examInfo": {
-      "toeic": "按 Part 专项练习 · 200 题完整模考",
-      "jlpt": "N5–N1 · 四种语言的解析"
+    "title": "每天 10 题，\n饿扁忘题怪。",
+    "start": "免费做 10 题",
+    "kicker": "语言 · IT · 资格考 在线备考",
+    "lead": "忘一道题，它就吃一口。\n做错的题隔几天再考你，直到它没得吃。",
+    "pickLabel": "选你要考的",
+    "levelLabel": "选级别或目标分",
+    "mouthLabel": "忘题怪正张嘴等着吃 {exam}",
+    "searchShort": "搜考试",
+    "searchPlaceholder": "搜别的考试",
+    "searchLabel": "搜索考试",
+    "searchButton": "搜索",
+    "searchEmpty": "没找到“{query}”，换个名字试试。",
+    "trialTitle": "先做一题试试。\n错在哪，当场讲明白。",
+    "trialBody": "每个选项都讲：为什么对，为什么错。",
+    "sampleLabel": "例题",
+    "tapHint": "点一个答案，马上看讲解",
+    "firstWrong": "先看这个选项错在哪。",
+    "firstWrongNote": "正确答案马上揭晓。",
+    "answeredRight": "答对了。",
+    "answeredRightNote": "接着做，每天 10 题。",
+    "answeredWrong": "这题已放进错题本。",
+    "answeredWrongNote": "4 小时后再考你一次。",
+    "again": "再做 10 题",
+    "examsTitle": "全部考试",
+    "examsBody": "选好就能开练。练习和解析免费，第 1 套模考也免费。",
+    "categoryLabel": "按类别看考试",
+    "allCategories": "全部",
+    "categories": {
+      "language": "语言",
+      "it": "IT",
+      "finance": "金融商科",
+      "qualification": "国家资格",
+      "admission": "升学"
     },
-    "trialTag": "免费体验题",
-    "trialHint": "点一个选项，马上看到解析，不用注册。",
-    "trialMore": "继续做带解析的题",
-    "s1Title": "做一道题，\n看看解析有什么不同。",
-    "s1Body": "不只说正确答案，也讲清每个干扰项错在哪。",
-    "s1Cta": "免费开始练习",
-    "s2Title": "哪里薄弱，\n就重点练哪里。",
-    "s2BodyToeic": "按 Part 看正确率，最弱的 Part 每次出 10 道题。会了的题标“已掌握”，普通练习就不再出。",
-    "s2BodyJlpt": "按科目看正确率，最弱的一科每次出 10 道题。会了的题标“已掌握”，普通练习就不再出。",
-    "s2Cta": "开始专项练习",
-    "s3TitleToeic": "用全真形式的模考，\n检验备考成果。",
-    "s3TitleJlpt": "用全真形式的模考，\n检验备考成果。",
-    "s3BodyToeic": "第 1 套 200 题、120 分钟，免费。交卷后看各 Part 成绩，回到最弱的 Part 接着练。",
-    "s3BodyJlpt": "每个级别第 1 套免费，按正式考试的科目分别计时。",
-    "s3NoteToeic": "学习模式不用注册。限时的实战模式需要免费登录。",
-    "s3NoteJlpt": "学习模式不用注册。实战模式需要免费登录，每个级别可做 1 次；按题型的详细分析属于 JLPT 通行证。",
-    "s3Cta": "做免费模拟考试",
-    "priceTitle": "托业目前全部免费",
-    "priceTitleAll": "免费备考权益",
-    "toeicFree": "目前开放的全部练习题和解析\n错题本复习\n第 1 套模拟考试（200 题）\n各 Part 成绩",
-    "freeCta": "选择考试，免费开始",
-    "upcoming": "{exams} 等考试陆续上线。",
-    "sampleScreen": "画面示例",
-    "byPart": "各 Part 正确率",
-    "bySection": "各科正确率",
-    "weakest": "最弱的一项",
-    "weakSetToeic": "Part 5，练 10 题",
-    "weakSetJlpt": "N2 语法，练 10 题",
-    "start": "开始",
-    "masteredNote": "错题本 · 今天要复习 3 题。标记为“已掌握”的题不会出现在普通练习里。",
-    "mockNameToeic": "TOEIC 模拟考试 第 1 套 · 实战模式",
-    "mockNameJlpt": "JLPT N2 模拟考试 第 1 套 · 实战模式",
-    "timeLeft": "剩余",
-    "answered": "已答 {done}/{total}",
-    "minutesUnit": " 分钟"
+    "filterPlaceholder": "搜考试名",
+    "factQuestions": "题量",
+    "factMocks": "模考",
+    "factRule": "判分",
+    "mockCount": "{count} 套",
+    "resume": "继续 {place}，第 {position} 题",
+    "fresh": "还没开始，先做 10 题",
+    "ruleLine": "判分：{rule}",
+    "open": "开始",
+    "soon": "准备中",
+    "soonCount": "准备中 {count} 门",
+    "showAll": "查看全部 {count} 个",
+    "retestTitle": "记住一次，\n它就瘦一圈。",
+    "retestBody": "做错的题自动进错题本，按 4 小时 / 1 天 / 3 天 / 7 天复测，连续答对 4 次移出。",
+    "retestTag": "错题本",
+    "retestSteps": {
+      "first": "4 小时",
+      "second": "1 天",
+      "third": "3 天",
+      "fourth": "7 天"
+    },
+    "retestStart": "刚做错，4 小时后再考你一次。",
+    "retestProgress": "记住 {done} 次了，再对 {left} 次就移出。",
+    "mockTitle": "考前来一场，\n真刀真叉。",
+    "mockBody": "科目、时间、规则都跟正式考试一样。交卷后，看还差哪一科。",
+    "mockSections": "正式科目",
+    "mockTime": "正式时间",
+    "mockScore": "正式规则",
+    "mockCta": "选考试，免费做第 1 套",
+    "endTitle": "合格那天，\n它就饿扁了。",
+    "endBody": "不用注册，打开就能做。",
+    "foundCount": "找到 {count} 门考试"
   },
   "studyGoal": {
     "part": "Part {n}",
@@ -233,7 +243,7 @@
     "error": "无法判定答案，请再试一次。",
     "sample": "示例题",
     "emptyTitle": "题目准备中",
-    "emptyBody": "这个部分还没有题目，ワスレ正饿着肚子等呢。",
+    "emptyBody": "这个部分还没有题目，忘题怪正饿着肚子等呢。",
     "lockedTitle": "会员专属题库",
     "lockedBody": "开通 {pass}，解锁本部分全部 {count} 道题。",
     "unlockCta": "查看方案",
@@ -314,6 +324,8 @@
     "keyMastered": "已掌握",
     "evidence": "查看原文依据",
     "otherOptions": "其他选项为什么不对",
+    "hideNotes": "收起讲解",
+    "showNotes": "看讲解",
     "master": "标记为已掌握",
     "unmaster": "已掌握 · 撤销",
     "masteredHint": "标记为“已掌握”的题不会出现在普通练习里，不影响模拟考试。",
@@ -371,8 +383,6 @@
     "misses": "答错 {count} 次",
     "localNote": "保存在当前浏览器中，登录后会同步到账户。",
     "cloudNote": "已同步到你的账户，跨设备保持一致。",
-    "cloudDescription": "最近一次答错的题会留在错题本，再次答对后自动移出。",
-    "cloudCount": "待攻克 {count} 题",
     "emptyTitle": "还没有错题",
     "emptyBody": "答错的题会出现在这里。",
     "startPractice": "开始练习",
@@ -470,11 +480,11 @@
   },
   "eggs": {
     "sakura": "你发现了樱花！",
-    "konami": "ワスレ在跳舞！"
+    "konami": "忘题怪在跳舞！"
   },
   "wasure": {
-    "name": "ワスレ",
-    "tagline": "专吃你忘掉的单词。",
+    "name": "忘题怪",
+    "tagline": "专吃你忘掉的题。",
     "eatWords": "你昨天背的单词，真香～",
     "wrongAnswer": "拼错的我不吃，原样拉给你。",
     "allCorrect": "一个都没忘？……那我吃什么。",
@@ -482,12 +492,12 @@
   },
   "seo": {
     "home": {
-      "title": "gokaku.me · JLPT 日语能力考与托业 TOEIC 模拟题在线刷题，可免费试做",
-      "description": "在线练习 JLPT N5–N1 和托业 TOEIC L&R，按题型刷题、参加模拟考试、复习错题。手机可免费开始。",
+      "title": "JLPT 日语能力考・托业 TOEIC 在线刷题，每题有解析 · gokaku.me",
+      "description": "在线练习 JLPT N5–N1 和托业 TOEIC L&R，每天 10 题，每题都有解析。做错的题会在 4 小时、1 天、3 天、7 天后再出现。手机可免费开始。",
       "organization": "Gokaku（gokaku.me）— 带多语解析的 JLPT 与托业刷题网站，可免费试做"
     },
     "jlpt": {
-      "title": "JLPT N5–N1 模拟题 · 日语能力考在线刷题 选择级别 · gokaku.me",
+      "title": "JLPT 日语能力考 N5–N1 模拟题・在线刷题 · gokaku.me",
       "description": "选择 N1、N2、N3、N4、N5 级别，在线刷日语能力考模拟题：文字词汇、语法、阅读、听力分项练习，免费开始。"
     },
     "level": {
@@ -506,10 +516,6 @@
       "title": "价格方案 · gokaku.me",
       "description": "JLPT N5～N1 通行证，每个方案都写明价格、有效期和续费规则。支持 14 天全额退款，购买前可先免费做 N2 水平诊断。"
     },
-    "schedule": {
-      "title": "JLPT 官方考试日期与报名期限（JST） · gokaku.me",
-      "description": "按日本时间（JST）查看 JEES 官方公布的 JLPT 考试日期、报名时间与查分日程。"
-    },
     "vocab": {
       "title": "JLPT {level} 高频词汇库与音频详解 · gokaku.me",
       "description": "按高频、中频、低频学习 JLPT {level} 核心词汇，包含发音音频、语法符号、使用语境与原创例句。"
@@ -526,13 +532,45 @@
       "title": "JLPT 合格线与计分方式详解（N1–N5） · gokaku.me",
       "description": "JLPT 总分够了为什么还不合格？用 N2 同分示例说明基准分，列出 N1 到 N5 的合格线，并可检查自己的各项得分，附官方来源链接。"
     },
+    "examScoring": {
+      "toeic": {
+        "title": "托业 TOEIC 多少分算及格？10–990 分计分方式 · gokaku.me",
+        "description": "托业 TOEIC 听力与阅读没有及格线。说明 10–990 分怎么算、两个部分的题数和时间、成绩单上有哪些内容，附官方来源链接。"
+      },
+      "itpassport": {
+        "title": "IT Passport 合格线：总分 600，三个领域各 300 · gokaku.me",
+        "description": "日本 IT Passport 考试总分到 600 还不够，三个领域都要达到 300 分。附题数、时间、计分示例和 2027 年 4 月的领域变化。"
+      },
+      "eiken": {
+        "title": "英検（英检）各级合格分数线：1 级到 5 级 · gokaku.me",
+        "description": "英检 1 级到 5 级第一次、第二次考试的合格分数线，各级题数和时间，并用 2 级示例说明第一次考试的高分为什么补不了口语。"
+      }
+    },
     "toeic": {
-      "title": "TOEIC L&R 练习题与模拟考试（Part 1–7） · gokaku.me",
-      "description": "按 Part 1–7 练习 TOEIC 听力与阅读，含多语解析和 200 题模拟考试。Part 1 使用本站原创场景图，可按需查看文字描述。"
+      "title": "托业 TOEIC 模拟题・在线刷题（Part 1–7） · gokaku.me",
+      "description": "按 Part 1–7 练习托业（多益）TOEIC 听力与阅读，含多语解析和 200 题模拟考试。Part 1 使用本站原创场景图，可按需查看文字描述。"
     },
     "tokushoho": {
       "title": "特定商取引法商业披露 · gokaku.me",
-      "description": "gokaku.me 付费数字通行证的运营者信息、价格、支付时间与 14 天退款及延期保障说明。"
+      "description": "gokaku.me 付费数字通行证的运营者信息、价格、支付时间与 14 天退款说明。"
+    },
+    "examSchedule": {
+      "jlpt": {
+        "title": "JLPT 2027 年考试时间、报名时间和出分日期 · gokaku.me",
+        "description": "2027 年第一次 JLPT 是 7 月 4 日（周日），由日本国际交流基金会悉尼办事处公布。这里有日本国内报名的最新情况、2026 年的报名期，以及 12 月考试的出分时间。"
+      },
+      "toeic": {
+        "title": "托业 TOEIC 2027 年日本考试日期与报名时间 · gokaku.me",
+        "description": "日本托业 L&R 公开考试 2027 年的全部日期，1–3 月场次的报名截止时间和电子版成绩证书日期，以及考试费和上午场、下午场的时间。"
+      },
+      "itpassport": {
+        "title": "IT Passport 2027 考试时间：停考与恢复日程 · gokaku.me",
+        "description": "IT Passport 从 2026 年 12 月 28 日起暂停考试，预计 2027 年 1 月 12 日恢复报名，1 月 19 日恢复考试。这里还有考试费、改期和重考的规定。"
+      },
+      "eiken": {
+        "title": "英检（英検）2027 年度考试日期、报名与费用 · gokaku.me",
+        "description": "英检 2027 年度三次考试的报名期、第一次和第二次考试日期，S-CBT 2–3 月的考试日和报名截止时间，以及各级别的考试费。"
+      }
     }
   },
   "admin": {
@@ -1153,11 +1191,14 @@
       "toeic": "托业 TOEIC",
       "textbooks": "教材伴学",
       "schedule": "考试日程",
+      "scoring": "计分方式",
+      "examSchedule": "{exam} 考试日程",
+      "examScoring": "{exam} 计分方式",
       "pricing": "价格方案",
       "privacy": "隐私政策",
       "terms": "服务条款",
       "tokushoho": "商业披露与退款政策",
-      "trademarkNote": "gokaku.me 为独立备考学习平台。JLPT 与 TOEIC 为各自权利人的注册商标，本站与官方考试机构无隶属或背书关系。"
+      "trademarkNote": "gokaku.me 为独立备考学习平台。JLPT、TOEIC 与英検为各自权利人的注册商标，本站与官方考试机构无隶属或背书关系。"
     },
     "updated": "更新日期：{date}",
     "privacy": {
@@ -1250,15 +1291,15 @@
         },
         "payment": {
           "title": "支付方式与扣款时机",
-          "body": "通过 Stripe 支持银行卡、Apple Pay 与 Google Pay。一次性通行证在确认结账时即时扣款，绝不自动续费；按月或按年的订阅将按周期自动续费，直至在账单门户取消。"
+          "body": "通过 Stripe 支持银行卡、Apple Pay 与 Google Pay。一次性通行证在确认结账时即时扣款，绝不自动续费。"
         },
         "delivery": {
           "title": "服务开通时间",
           "body": "Stripe 确认支付完成后，对应账号权限将立即生效。"
         },
         "refunds": {
-          "title": "14 天退款、取消与未过免费延期",
-          "body": "14 天全额退款：购买后 14 天内将付款邮箱发送至 {email}，我们将通过 Stripe 原路全额退还。\n\n未过免费延期：购买「2027 年 7 月考期通行证」并完成至少 30 天每日固定任务及 2 套计时模考者，若 2027 年 7 月 JLPT N2 未通过，可发送官方成绩通知至 {email} 免费延长至 2027 年 12 月 31 日。\n\n一次性通行证无需手动取消；订阅用户可随时在「账户 → 管理订阅」取消续费。"
+          "title": "14 天退款与取消",
+          "body": "14 天全额退款：购买后 14 天内将付款邮箱发送至 {email}，我们将通过 Stripe 原路全额退还。\n\n一次性通行证无需手动取消。"
         },
         "environment": {
           "title": "建议运行环境",
@@ -1298,18 +1339,30 @@
     },
     "exams": {
       "jlpt": "JLPT",
-      "jlptSub": "日本语能力测试 N5–N1",
+      "jlptSub": "日本语能力测试",
       "toeic": "TOEIC",
-      "toeicSub": "职场英语",
+      "toeicSub": "托业听力与阅读",
       "itpassport": "IT Passport",
       "itpassportSub": "日本的 IT 国家考试",
-      "eiken": "英検",
+      "eiken": "英检",
       "eikenSub": "实用英语技能检定"
     },
     "revival": {
       "title": "七転び八起き",
       "body": "这道题放进了复活道场。之后再答对，经验值翻倍。",
       "double": "复活 ×2"
+    },
+    "examScale": {
+      "jlpt": "N5～N1",
+      "toeic": "10～990 分",
+      "itpassport": "满分 1000",
+      "eiken": "5 级～1 级（含准级）"
+    },
+    "examRule": {
+      "jlpt": "总分和单科都要过线",
+      "toeic": "没有合格线，看分数",
+      "itpassport": "总分 600，三科各 300",
+      "eiken": "按级合格，3 级起有二次"
     }
   },
   "pricing": {
@@ -1333,6 +1386,7 @@
     "checkoutPending": "谢谢。付款确认后权限会立即生效。如果刚用银行卡付款，请等一分钟再刷新本页，不需要重复购买。",
     "checkoutCanceled": "已取消结账，未产生任何扣款。",
     "checkoutError": "无法启动结账流程，请稍后再试。",
+    "planUnavailable": "这个方案已停售，请刷新页面查看当前方案。",
     "earlyBirdClosed": "早鸟优惠已结束（名额已满或已过截止时间），请刷新页面查看最新价格。",
     "alreadyPermanent": "你已拥有此通行证的永久权限，因此没有打开结账页面，也没有扣款。",
     "alreadySubscribed": "你已有覆盖此通行证的有效订阅，因此没有打开结账页面。如需变更，请使用“管理订阅”。",
@@ -1340,7 +1394,8 @@
     "subscriptionOpen": "此通行证的订阅还有未完成的付款，因此没有打开新的订阅结账页面。请使用“管理订阅”更新付款方式。一次性通行证仍可购买。",
     "paymentPending": "此通行证已有一笔付款正在处理，因此没有再次打开结账页面。付款确认后通行证即会生效。如果你选择了便利店付款，请按已收到的付款信息付款，或等它过期后再购买。",
     "ctaOpenVoucher": "查看付款信息",
-    "note": "支付由 Stripe 安全处理，支持银行卡、Apple Pay 和 Google Pay。按月或按年计费的订阅会自动续费，直到你取消。到期时间按日本时间（JST）显示。",
+    "note": "支付由 Stripe 安全处理，支持银行卡、Apple Pay 和 Google Pay。到期时间按日本时间（JST）显示。",
+    "noteSubscription": "按月或按年计费的订阅会自动续费，直到你取消。",
     "catalogSummary": "{questions} 道练习题 · {vocab} 条核心词汇 · {grammar} 条原创语法",
     "selectedPlanHint": "已登录，已为你高亮之前选择的方案。",
     "plans": {
@@ -1370,7 +1425,7 @@
         "tagline": "一次付款用到 2027 年 7 月 31 日，绝不自动续费",
         "feature1": "JLPT 全级别第 2、3 套模拟考试与不限次实战计时模式",
         "feature2": "模拟考试的按题型弱项分析",
-        "feature3": "14 天全额退款 + 完成 30 天每日任务与 2 套计时模考后，2027 年 7 月 N2 未通过可免费延至 12 月考期"
+        "feature3": "14 天全额退款"
       },
       "annualSubscription": {
         "name": "年度会员",
@@ -1483,8 +1538,8 @@
     "ctaOneTime": "获取一次性通行证",
     "guaranteeTitle": "透明保障与无套路承诺",
     "guaranteeRefund": "14 天无理由全额退款：购后 14 天内发邮件至 support@gokaku.me 即可全额退款，无需说明原因。",
-    "guaranteeExtend": "达标未过免费延期（2027 年 7 月考期通行证）：完成 30 天每日固定任务 + 2 套计时模考后，若 2027 年 7 月 N2 未通过，凭官方成绩通知免费延长至 2027 年 12 月考期。",
-    "guaranteeNoAutoRenew": "一次性通行证绝不自动续费：只扣款一次。按月或按年的订阅会自动续费，直到你取消。",
+    "guaranteeNoAutoRenew": "一次性通行证绝不自动续费：只扣款一次。",
+    "guaranteeSubscription": "按月或按年的订阅会自动续费，直到你取消。",
     "tokushohoLink": "商业披露与退款说明（特定商取引法）"
   },
   "mock": {
@@ -1643,27 +1698,6 @@
     "practiceLabel": "刷题完成",
     "streakLabel": "最长连对：{count}"
   },
-  "schedule": {
-    "title": "JLPT 官方考试日期",
-    "description": "依据日本国际教育支援协会（JEES）官方公告整理，所有日期与截止时间均按日本时间（JST）显示。",
-    "timezoneBadge": "日本时间（JST · Asia/Tokyo）",
-    "session2026_1": "2026 年第 1 回（日本国内）",
-    "session2026_2": "2026 年第 2 回（日本国内）",
-    "session2027": "2027 年日程",
-    "examDate": "考试日期",
-    "registration": "报名期限",
-    "results": "MyJLPT 查分",
-    "certificates": "证书寄送",
-    "statusCompleted": "已结束",
-    "statusUpcoming": "即将举行",
-    "statusPending": "尚未公布",
-    "pendingBody": "JEES 尚未正式公布 2027 年考试日期和报名期限，请关注官方公告。",
-    "overseasNote": "日本以外考区的报名开放时间以当地考点官方通知为准。",
-    "officialJees": "JEES 日本国内官方报名站",
-    "officialJlpt": "JLPT 全球官方网站",
-    "quickLevels": "按级别立即开练",
-    "practiceCta": "立即开始刷题"
-  },
   "study": {
     "vocabPageTitle": "JLPT {level} 频次词汇库",
     "vocabPageDesc": "按高频、中频、低频分类，支持音频点读、详解记忆与掌握标记。",
@@ -1693,6 +1727,8 @@
     "usageLabel": "使用语境",
     "connectionLabel": "接续方式",
     "examplesLabel": "例句",
+    "termDetails": "详情",
+    "closeTerm": "关闭",
     "listenWord": "播放单词发音",
     "listenExample": "播放例句发音",
     "revealDetails": "展开详解",
@@ -1750,7 +1786,9 @@
     "date": "{date}（JST）",
     "today": "今天就是考试日",
     "scheduleLink": "考试日程",
-    "scoringLink": "计分方式"
+    "scoringLink": "计分方式",
+    "session2026_1": "2026 年第 1 回（日本国内）",
+    "session2026_2": "2026 年第 2 回（日本国内）"
   },
   "faq": {
     "title": "常见问题",
@@ -1759,6 +1797,7 @@
     "levelMark": "{level} {mark} 分",
     "levelDatesQ": "JLPT {level} 什么时候考？",
     "levelDatesA": "已公布的日本国内考试日期：{dates}（JST）。JEES 公布新日期后会在这里补充。",
+    "levelDatesNextA": "下一次 JLPT 是 {date}，由日本国际交流基金会悉尼办事处公布。日本国内的日程，JEES 还没有公布。参考：2026 年 7 月考试在日本的报名期是 {from} 至 {until}。",
     "levelDatesFinishedA": "本站列出的日本国内考试日期（{dates}，JST）均已结束。下一次日期会在 JEES 公布后补充，请以 JEES 官方网站（{site}）的公告为准。",
     "levelTimeQ": "JLPT {level} 考试多长时间？",
     "levelTimeA": "共 {minutes} 分钟，分为 {count} 个科目：{parts}。",
@@ -1774,6 +1813,12 @@
     "scoringMarksA": "总分合格线（满分 180 分）：{marks}。60 分的得分项目基准分为 19 分，N4、N5 的 120 分得分项目基准分为 38 分。",
     "scoringScaledQ": "JLPT 的分数就是答对的题数吗？",
     "scoringScaledA": "不是。官方 JLPT 分数是尺度得分，不是答对题数。gokaku.me 模拟考试的分数是按各得分项目的正确率折算的推定分。",
+    "scoringExpiryQ": "JLPT 合格证书有有效期吗？",
+    "scoringExpiryA": "没有，日本语能力认定书本身永久有效。但部分学校或企业可能会要求提交近几年的考试成绩，提交前请以对方规定为准。",
+    "jlptLevelsQ": "JLPT 日语能力考共有几个级别？",
+    "jlptLevelsA": "共有 N1 到 N5 五个级别。其中 N1 难度最高，N5 最基础。",
+    "jlptDurationQ": "JLPT 各级别的考试时间有多长？",
+    "jlptDurationA": "按 2026 年官方考试安排，各级别总作答时间为 N1 {n1Total} 分钟、N2 {n2Total} 分钟、N3 {n3Total} 分钟、N4 {n4Total} 分钟、N5 {n5Total} 分钟。其中 N1（{n1Parts} 分钟）和 N2（{n2Parts} 分钟）分 2 个时段，N3（{n3Parts} 分钟）、N4（{n4Parts} 分钟）和 N5（{n5Parts} 分钟）分 3 个时段。",
     "vocabScopeQ": "JLPT {level} 有官方公布的词汇表吗？",
     "vocabScopeA": "没有。JLPT 官方不公布固定的 {level} 词汇表。本词库将 {level} 核心词汇按高频、中频、低频分类，并提供读音、词性、使用语境、例句与音频。",
     "vocabStudyQ": "如何在 gokaku.me 高效背诵 JLPT {level} 词汇？",
@@ -1839,6 +1884,156 @@
     "practiceLink": "练习 {level}",
     "source": "来源：{title}",
     "estimateNote": "官方分数为尺度得分。本站模拟考试的分数按各得分项目的正确率折算，属于推定分。"
+  },
+  "examScoring": {
+    "toeic": {
+      "title": "托业 TOEIC L&R 计分方式：没有及格线",
+      "question": "托业多少分算及格？",
+      "answer": "没有及格线。托业听力与阅读考试给出 {totalMin}–{totalMax} 分的成绩，不分合格与不合格。听力和阅读各 {sectionMin}–{sectionMax} 分，以 {step} 分为一档。学校或公司要求的分数由它们自己决定。",
+      "exampleCaption": "示例：两种成绩，总分都是 {exampleTotal}",
+      "exampleNote": "示例为本站自拟。总分是两个部分的分数相加，每个部分都没有最低分要求。",
+      "rule1": "全卷 {questions} 题：听力 {listeningQuestions} 题，约 {listeningMinutes} 分钟；阅读 {readingQuestions} 题，{readingMinutes} 分钟。",
+      "rule2": "成绩是换算后的分数，不是答对的题数，也不是每题固定 5 分。",
+      "rule3": "答错不扣分，所以每道题都要作答。",
+      "formatTitle": "题数、时间和分数范围",
+      "formatNote": "Part 7 有 29 题是单篇阅读，25 题是多篇阅读。",
+      "faq": {
+        "q1": "要答对多少题才能拿到目标分数？",
+        "a1": "没有简单的算法。分数经过名为 equating（等化）的统计处理，使每次考试的评分标准一致。本站显示的是正确率，不是托业分数。",
+        "q2": "成绩单上有哪些内容？",
+        "a2": "听力、阅读和总分，百分位排名（分数比你低的考生比例），对应水平的说明，以及听力 5 项、阅读 5 项能力的正确率。",
+        "q3": "靠猜答对 25%，能拿到 25% 的分数吗？",
+        "a3": "不能。日本的主办方 IIBC 举例说明：{questions} 题里靠猜答对约 50 题，得到的不是 250 分，而是低得多的分数，约为满分的 17%。",
+        "q4": "托业成绩会过期吗？",
+        "a4": "IIBC 表示分数本身没有有效期，成绩证书可在考试日起 2 年内补发。学校或公司可能另有要求，请先向对方确认。",
+        "q5": "日本托业公开考试考后几天能查分？",
+        "a5": "按 2026 年 IIBC 的规定，考后第 17 天可以在线查分，遇节假日可能推迟。电子版官方成绩证书约在考后 19 天签发。纸质证书在 30 天内寄出，但只寄给报名时选了需要的人。",
+        "q6": "托业 L&R 分数对应 CEFR 哪个等级？",
+        "a6": "ETS 是按听力、阅读分别定下限的，不看总分。听力：A1 60、A2 110、B1 275、B2 400、C1 490。阅读：A1 60、A2 115、B1 275、B2 385、C1 455。所以总分 785 不一定是 B2，要听力满 400、阅读满 385 才算。托业 L&R 不测 C2。"
+      },
+      "overviewFaq": {
+        "q1": "报考托业 L&R 有英语水平门槛吗？",
+        "a1": "没有，ETS 不对考生设置前置英语水平要求。托业 L&R 用于衡量从初级到高级（CEFR A1 至 C1）的职场英语能力，任何阶段都可以报考。"
+      }
+    },
+    "itpassport": {
+      "title": "IT Passport 计分方式：总分和各领域最低分",
+      "question": "考到 {total} 分就能合格吗？",
+      "answer": "只看总分还不够。总分要达到 {total} 分（满分 {max}），战略、管理、技术三个领域也都要达到 {field} 分（满分各 {max}）。只要有一个领域低于 {field} 分，总分再高也不合格。",
+      "exampleCaption": "示例：总分同为 {exampleTotal}，结果不同",
+      "exampleNote": "示例为本站自拟。总分是另外计算的分数，满分 {max}，不是三个领域分数之和。",
+      "rule1": "共 {questions} 道四选一的题，时间 {minutes} 分钟，在考点用电脑作答。",
+      "rule2": "总分只按 {questions} 题中的 {scored} 题计算，另外 {trial} 题用来评估今后要出的题。",
+      "rule3": "分数按项目反应理论（IRT）计算，所以每道题没有固定分值。",
+      "formatTitle": "领域、题数和最低分",
+      "formatNote": "主办方 IPA 于 2026 年 12 月 22 日公布了新制度，计划从 2027 年 4 月开始实施。",
+      "faq": {
+        "q1": "2027 年 4 月起有什么变化？",
+        "a1": "2027 年 3 月底前沿用战略、管理、技术三个领域，2027 年 4 月起改为商务、技术、安全与伦理（IPA 于 2026 年 12 月 22 日公布）。考试仍是 {questions} 题、{minutes} 分钟，合格标准也不变：总分 {total}，每个领域 {field}。",
+        "q2": "要答对多少题才能合格？",
+        "a2": "没有固定题数。分数按 IRT 计算，答对 60% 不等于得到 {total} 分。",
+        "q3": "强项能弥补弱项吗？",
+        "a3": "只能帮你提高总分。只要有领域低于 {field} 分，总分达到 {total} 也不合格。",
+        "q4": "能在 gokaku.me 练习 IT Passport 吗？",
+        "a4": "现在还不能，题库正在准备。目前开放的考试：{openExams}。",
+        "q5": "IT Passport 考完多久能看到成绩？",
+        "a5": "交卷后，屏幕上当场显示总分和各领域得分。成绩报告在考后 1 年内可以下载。旧的 IT Passport 专用网站将于 2027 年 1 月 28 日 19:00（JST）关闭，存在旧网站上的成绩报告请在那之前下载。",
+        "q6": "IT Passport 合格证书会过期吗？",
+        "a6": "不会，合格资格本身没有有效期，也无需续期。仅有在线下载成绩报告的期限为考后 1 年。"
+      }
+    },
+    "eiken": {
+      "title": "英検（英检）计分方式：各级、各阶段的合格线",
+      "question": "第一次考试分数高，能弥补口语吗？",
+      "answer": "不能。英检每个级别、每个阶段都有固定的合格线。3 级以上分两个阶段，两次都要达到合格线，第一次考试多出的分数不会计入第二次。",
+      "exampleCaption": "2 级示例：第一次考试分数更高，仍不合格",
+      "exampleNote": "示例为本站自拟。第一次考试看阅读、写作、听力的分数之和，第二次考试只看口语分数。",
+      "rule1": "3 级以上：第一次考试考阅读、写作和听力，第二次考试考口语。",
+      "rule2": "4 级和 5 级：是否合格只看第一次考试，内容是阅读和听力。口语测试另外进行，不影响级别的合格结果。",
+      "rule3": "同一级别里，各项技能的题数不同，但满分相同。2 级每项 {skillMax} 分。",
+      "formatTitle": "合格线、题数和时间",
+      "formatNote": "第一次考试的满分是各项技能满分之和：3 级以上为三项，4 级和 5 级为两项。时间为“阅读和写作 + 听力”。题数和时间以纸笔考试为准。",
+      "faq": {
+        "q1": "英检 2 级的合格线是多少？",
+        "a1": "第一次考试 {firstMark} 分（满分 {firstMax}），第二次考试 {secondMark} 分（满分 {secondMax}）。合格线固定，不会随考试场次变化。",
+        "q2": "要答对多少题才能合格？",
+        "a2": "没有固定题数。分数在全部答卷批改后用统计方法算出，答对同样多的题，不同场次的分数也可能不同。",
+        "q3": "第一次考试合格、第二次没通过怎么办？",
+        "a3": "再次报名时可以申请免考第一次考试，直接参加第二次考试，最晚可用到下一年度的同一场次。缺席第二次考试的人也一样。",
+        "q4": "能在 gokaku.me 练习英检吗？",
+        "a4": "现在还不能，题库正在准备。目前开放的考试：{openExams}。",
+        "q5": "英检“准 2 级 Plus（準2級プラス）”是什么级别？",
+        "a5": "准 2 级 Plus 位于准 2 级与 2 级之间，目标水平为高中高年级程度。一次考试为阅读与写作 85 分钟加听力约 25 分钟（合格线 1402/1875），二次考试为约 7 分钟的英语面试（合格线 427/625）。",
+        "q6": "英检 S-CBT 和传统英检有什么区别？",
+        "a6": "英检 S-CBT 是机考方式，一天内考完听说读写四项，获得的级别资格与英检 CSE 分数和传统纸笔考试完全相同。该方式面向 3 级、准 2 级、准 2 级 Plus、2 级和准 1 级，原则上每周周末开考，同一考季同一级别最多可考 3 次。",
+        "q7": "成绩单上的英检 Band（如 +1、-1）是什么意思？",
+        "a7": "英检 Band 以各阶段固定 CSE 合格线为基准，每 25 分为一档表示你与合格线的差距。高出合格线的第一档为 +1，低于合格线则用负数标示。",
+        "q8": "英检 CSE 分数如何对应 CEFR 等级？",
+        "a8": "英检官方按四项技能合计的 CSE 分数对应：A1 1400、A2 1700、B1 1950、B2 2300、C1 2600。3 级及以上的成绩单会标出 CEFR 等级，前提是四项技能都考过，并且达到该级别规定的最低分。"
+      }
+    },
+    "labels": {
+      "listening": "听力",
+      "reading": "阅读",
+      "writing": "写作",
+      "speaking": "口语（第二次考试）",
+      "total": "总分",
+      "firstStage": "第一次考试合计",
+      "strategy": "战略",
+      "management": "管理",
+      "technology": "技术",
+      "business": "商务",
+      "securityEthics": "安全与伦理",
+      "grade1": "1 级",
+      "gradePre1": "准 1 级",
+      "grade2": "2 级",
+      "gradePre2Plus": "准 2 级 Plus",
+      "gradePre2": "准 2 级",
+      "grade3": "3 级",
+      "grade4": "4 级",
+      "grade5": "5 级"
+    },
+    "columns": {
+      "section": "部分",
+      "part": "Part",
+      "field": "领域",
+      "grade": "级别",
+      "questions": "题数",
+      "scored": "计分题",
+      "time": "时间",
+      "score": "分数",
+      "minimum": "最低分",
+      "firstStage": "第一次考试",
+      "secondStage": "第二次考试",
+      "reading": "阅读",
+      "writing": "写作",
+      "listening": "听力"
+    },
+    "tables": {
+      "toeicSections": "各部分",
+      "toeicParts": "各 Part 题数",
+      "itpassportCurrent": "2027 年 3 月前的领域",
+      "itpassportNext": "2027 年 4 月起的领域（计划）",
+      "eikenPassMarks": "合格线和满分（英检 CSE 分数）",
+      "eikenFormat": "第一次考试的题数和时间"
+    },
+    "cells": {
+      "aboutCount": "约 {value}",
+      "minutes": "{value} 分钟",
+      "aboutMinutes": "约 {value} 分钟",
+      "splitMinutes": "{written} + 约 {listening} 分钟",
+      "range": "{min}–{max}",
+      "mark": "{mark} / {max}",
+      "none": "无"
+    },
+    "openTitle": "练习 {exam}",
+    "openBody": "每道练习题都有解析，不用注册就能开始。",
+    "soonTitle": "{exam} 练习尚未开放",
+    "soonBody": "我们正在准备 {exam} 题库。现在可以练习的考试：",
+    "practiceLink": "练习 {exam}",
+    "sourcesTitle": "官方来源",
+    "checked": "以上页面核对于 {date}。如有出入，以官方网站为准。",
+    "independent": "gokaku.me 是独立的备考网站，与本考试的主办机构没有隶属关系，也未获其认可或推荐。"
   },
   "exams": {
     "jlpt": "JLPT",
@@ -1933,7 +2128,7 @@
     "email": {
       "subject": "今天已做 {done}/{target} 题，{exam} 再加把劲",
       "heading": "今日目标：{target} 题",
-      "body": "你今天已经做了 {done} 题，距离 {exam} 还有 {days} 天。现在再做几题，别让ワスレ把学过的吃掉。",
+      "body": "你今天已经做了 {done} 题，距离 {exam} 还有 {days} 天。现在再做几题，别让忘题怪把学过的吃掉。",
       "cta": "现在去练习",
       "footer": "你在 gokaku.me 开启了学习提醒，所以会收到这封邮件。",
       "unsubscribe": "退订"
@@ -1985,5 +2180,226 @@
     "daysLeft": "距离考试还有 {count} 天。",
     "seePlan": "查看每天的学习计划",
     "seeNext": "看看接下来练什么"
+  },
+  "today": {
+    "title": "今日 10 题",
+    "pickTitle": "你在准备哪个考试？",
+    "pickBody": "选好就能开始做题。",
+    "firstTitle": "先来 {goal} 题。",
+    "firstBody": "每题都有讲解，做错的之后再考你。",
+    "firstCta": "开始做 {goal} 题",
+    "progress": "今天 {done} / {goal} 题",
+    "fresh": "今天的 {goal} 题，开始吧。",
+    "left": "今天还差 {left} 题。",
+    "leftBody": "做完这些，忘题怪就饿扁了。",
+    "done": "今天的 {goal} 题做完了。",
+    "doneBody": "忘题怪饿扁了。明天再来。",
+    "reviewTitle": "有 {count} 道错题该重做了。",
+    "reviewBody": "先做错题，再做新题。",
+    "reviewCta": "先做错题",
+    "startCta": "开始做题",
+    "continueCta": "接着做",
+    "moreCta": "再做 {goal} 题",
+    "plan": "看今天的学习计划",
+    "examHome": "去 {exam} 首页"
+  },
+  "examSchedule": {
+    "basis": "日本考区的日程，时间都是日本时间（JST）。",
+    "weekday": "（{weekday}）",
+    "period": "<date>{from}</date>至<date>{until}</date>",
+    "signUpOpen": "报名中，<date>{until}</date>截止",
+    "signUpClosed": "报名已截止",
+    "late": "{month}下旬",
+    "dayRange": "{from}–{until}",
+    "daySeparator": "、",
+    "leads": {
+      "open": {
+        "title": "正在报名：<date>{test}</date>的考试",
+        "detail": "<date>{until}</date>截止。"
+      },
+      "next": {
+        "title": "下一次报名从<date>{from}</date>开始",
+        "detail": "<date>{until}</date>截止，考试日是<date>{test}</date>。"
+      },
+      "closed": {
+        "title": "下一场考试：<date>{test}</date>",
+        "detail": "这一场的报名已经截止。"
+      },
+      "pending": {
+        "title": "下一场考试：<date>{test}</date>",
+        "detail": "报名时间还没有公布。"
+      },
+      "over": {
+        "title": "这里列出的考试都已结束",
+        "detail": "新的日程请看页面下方的官方网站。"
+      }
+    },
+    "columns": {
+      "testDate": "考试日期",
+      "signUp": "报名",
+      "session": "考次",
+      "item": "事项",
+      "when": "时间"
+    },
+    "labels": {
+      "notAnnounced": "还没有公布",
+      "session1": "第 1 回",
+      "session2": "第 2 回",
+      "session3": "第 3 回"
+    },
+    "jlpt": {
+      "title": "JLPT 2027 年考试日期与报名时间",
+      "leads": {
+        "pending": {
+          "title": "下一次 JLPT：<date>{test}</date>",
+          "detail": "这个日期由日本国际交流基金会悉尼办事处公布。日本国内的考试日期和报名时间，JEES 还没有公布。"
+        }
+      },
+      "columns": {
+        "signUpJapan": "日本国内报名",
+        "signUpLastYear": "2026 年的报名期（参考）"
+      },
+      "labels": {
+        "session1": "2027 年第 1 回（7 月）",
+        "session2": "2027 年第 2 回（12 月）",
+        "resultsOnline": "在 MyJLPT 查成绩",
+        "resultsMail": "寄出成绩单和合格证书"
+      },
+      "sections": {
+        "tests": {
+          "title": "2027 年的两次考试",
+          "note": "日本以外的报名由当地主办方安排，时间各不相同，有的考点名额满了就提前截止。"
+        },
+        "results": {
+          "title": "2026 年 12 月考试的成绩",
+          "note": "这是在日本国内考试的人的安排，具体日期 JEES 会在 1 月下旬公布。在其他国家和地区考试的人，请看当地主办方的通知。"
+        }
+      },
+      "faq": {
+        "q1": "JLPT 每年考几次？",
+        "a1": "日本每年考两次，在 7 月和 12 月的第一个周日。有的国家一年只考一次，例如美国只有 12 月的考试。",
+        "q2": "同一次考试可以同时报考两个 JLPT 级别吗？",
+        "a2": "不可以。每次考试只能报一个级别，虽然各级别的时间并不冲突：2026 年 12 月的日本考区，N1、N2 是 9:10 开考，N3～N5 是 15:10 开考（JST）。"
+      }
+    },
+    "toeic": {
+      "title": "托业 TOEIC 2027 年日本考试日期与报名",
+      "columns": {
+        "certificate": "电子版成绩证书"
+      },
+      "sections": {
+        "tests": {
+          "title": "2027 年 1–3 月的考试",
+          "note": "每场开放的考试地区不同，报名前请在 IIBC 网站确认。其他国家和地区的考试日期由当地主办方安排。"
+        },
+        "later": {
+          "title": "2027 年 4–12 月的考试日期",
+          "note": "这些场次的考试地区和报名时间，IIBC 预计 2027 年 1 月公布。"
+        }
+      },
+      "faq": {
+        "q1": "在日本考托业 L&R 要多少钱？",
+        "a1": "要纸质官方成绩证书是 {paper}，不要纸质证书是 {digital}，都含税。",
+        "q2": "托业公开考试几点开始？",
+        "a2": "一天有两场。上午场 9:25–9:55 签到，10:20–12:20 考试；下午场 14:05–14:35 签到，15:00–17:00 考试。",
+        "q3": "在日本报名托业公开考试后，可以改期或退费吗？",
+        "a3": "不可以。按 2026 年 IIBC 的规定，报名完成后不能更改考试日期或更换考生，也不退费。付款前请确认考试日期和考区。"
+      }
+    },
+    "itpassport": {
+      "title": "IT Passport 考试日期与报名",
+      "leads": {
+        "paused": {
+          "title": "<date>{pause}</date>起停考，预计<date>{resume}</date>恢复",
+          "detail": "IPA 正在更换报名网站，预计<date>{reopen}</date>恢复报名。"
+        },
+        "beforeChange": {
+          "title": "全年都能考，自己选日期和考场",
+          "detail": "报名时最远可以选到 3 个月后的月底。<date>{change}</date>起改用新的出题范围，想按现在的范围考，请选在那之前的日期。"
+        },
+        "allYear": {
+          "title": "全年都能考，自己选日期和考场",
+          "detail": "报名时最远可以选到 3 个月后的月底。"
+        }
+      },
+      "labels": {
+        "pause": "暂停考试",
+        "newSite": "新报名网站开放",
+        "reopen": "恢复报名",
+        "resume": "恢复考试",
+        "oldSiteCloses": "旧网站关闭"
+      },
+      "sections": {
+        "siteChange": {
+          "title": "更换报名网站的日程",
+          "intro": "新网站开放、恢复报名和恢复考试的日期，是 IPA 公布的预定日期。",
+          "note": "旧网站上的成绩报告和收据，请在关闭前下载。旧网站从 2026 年 12 月 28 日 18:00 到 2027 年 1 月 5 日 10:00 维护，这段时间打不开。新网站的地址写在 IPA 的公告里，1 月 7 日起才能打开。"
+        }
+      },
+      "faq": {
+        "q1": "报名 IT Passport 后可以改考试日期吗？",
+        "a1": "可以。按 2026 年的规定，最晚在考试日 3 天前，可以在网站上更改日期、时间或考场，但不能取消退费。",
+        "q2": "IT Passport 考试费是多少？",
+        "a2": "{fee}（含税，2026 年标准）。可以用信用卡、便利店付款或代金券，付款后不退。",
+        "q3": "零基础可以报考 IT Passport 吗？重考有次数限制吗？",
+        "a3": "可以。报考没有年龄、国籍或 IT 经验的限制，也不限次数。考完的第二天起就能预约下一次。"
+      }
+    },
+    "eiken": {
+      "title": "英检 2027 年度考试日期与报名",
+      "leads": {
+        "open": {
+          "title": "正在报名：第一次考试在<date>{test}</date>",
+          "detail": "用信用卡付款，<date>{until}</date>截止。"
+        },
+        "next": {
+          "title": "下一次报名从<date>{from}</date>开始",
+          "detail": "用信用卡付款，<date>{until}</date>截止。第一次考试在<date>{test}</date>。"
+        }
+      },
+      "columns": {
+        "firstStage": "第一次考试",
+        "secondStageA": "第二次考试 A 日程",
+        "secondStageB": "第二次考试 B 日程",
+        "testDays": "考试日",
+        "grade": "级别",
+        "venueFee": "传统考试（正式考场）",
+        "scbtFee": "S-CBT"
+      },
+      "labels": {
+        "grade1": "1 级",
+        "gradePre1": "准 1 级",
+        "grade2": "2 级",
+        "gradePre2Plus": "准 2 级 Plus",
+        "gradePre2": "准 2 级",
+        "grade3": "3 级",
+        "grade4": "4 级",
+        "grade5": "5 级",
+        "notOffered": "不开设"
+      },
+      "sections": {
+        "tests": {
+          "title": "2027 年度的考试日程（个人报名）",
+          "note": "报名截止日适用于信用卡付款，便利店或 Pay-easy 付款要早 3 天。以上是正式考场（本会场）的日期。通过学校或培训班报名的人，第一次考试的日期由对方安排。"
+        },
+        "scbt": {
+          "title": "S-CBT（机考）2027 年 2–3 月的考试日",
+          "intro": "一天考完听说读写，开设准 1 级、2 级、准 2 级 Plus、准 2 级和 3 级。",
+          "note": "先到先得。便利店或 Pay-easy 付款要早 4 天截止。准 1 级和准 2 级 Plus 只在周日考。2027 年 4 月以后的考试日还没有公布。"
+        },
+        "fees": {
+          "title": "考试费（2026 年度，含税）",
+          "note": "2027 年度的费用还没有公布。"
+        }
+      },
+      "faq": {
+        "q1": "英检第二次考试的 A 日程和 B 日程怎么区分？",
+        "a1": "2027 年度按出生日期分：2006 年 4 月 1 日及以前出生的考 A 日程，2006 年 4 月 2 日及以后出生的考 B 日程。海外等特别考场都是 A 日程。",
+        "q2": "还能在便利店报名英检吗？",
+        "a2": "2027 年度起，个人不能再用便利店的终端报名，只能在网上报名。付款仍然可以在便利店。",
+        "q3": "考英检 S-CBT 要带什么证件？",
+        "a3": "要带主办方认可的、有照片的身份证件原件。从 2027 年 1 月的考试起，当天拿不出原件就不能考。"
+      }
+    }
   }
 }

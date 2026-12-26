@@ -1,13 +1,10 @@
 import { parseMarkup, type MarkupNode } from "../content/markup.ts";
-import type { JlptQuestion } from "../content/model.ts";
-import { QUESTION_TYPES, type JlptQuestionType } from "../content/questionTypes.ts";
 import { DEFAULT_LANGUAGE, type LanguageCode } from "../i18n/languages.ts";
-import en from "../../messages/en.json" with { type: "json" };
-import vi from "../../messages/vi.json" with { type: "json" };
-import zh from "../../messages/zh.json" with { type: "json" };
-import { CARD_COPY, SECTION_TAGS, VIDEO_COPY } from "./copy.ts";
+import { VIDEO_COPY, XIAOHONGSHU_FOLLOW } from "./copy.ts";
 import { IMAGE_SETS, slidePath, videoPath, type ImageSet } from "./files.ts";
 import type { CardQuestion, DailyPlan, VideoPlan, VideoQuestion } from "./pick.ts";
+import { cardCopy, profileOf, questionSlug, type VideoLanguage } from "./profile.ts";
+import { X_LIMIT, xLength } from "./xLength.ts";
 
 export const SITE_ORIGIN = "https://gokaku.me";
 
@@ -21,25 +18,26 @@ export type Phase = "post" | "answer";
 
 export type Caption = { platform: Platform; language: LanguageCode; phase: Phase; label: string; text: string };
 
-export const X_LIMIT = 280;
-
 export const X_POLL_OPTION_LIMIT = 25;
 
-const TYPE_LABELS: Record<"en" | "zh" | "vi", Record<JlptQuestionType, string>> = {
-  en: en.practice.types,
-  zh: zh.practice.types,
-  vi: vi.practice.types,
-};
-
-export function practiceUrl(language: LanguageCode, question: JlptQuestion, source?: UtmSource): string {
+export function siteUrl(language: LanguageCode, path: string, source: UtmSource | null, campaign: string, content?: string): string {
   const prefix = language === DEFAULT_LANGUAGE ? "" : `/${language}`;
-  const url = new URL(`${SITE_ORIGIN}${prefix}/jlpt/${question.level}/practice/${question.section.toLowerCase()}`);
+  const url = new URL(`${SITE_ORIGIN}${prefix}${path}`);
   if (source) {
     url.searchParams.set("utm_source", source);
     url.searchParams.set("utm_medium", "social");
-    url.searchParams.set("utm_campaign", "daily");
+    url.searchParams.set("utm_campaign", campaign);
+    if (content) url.searchParams.set("utm_content", content);
   }
   return url.toString();
+}
+
+export function practiceUrl(language: LanguageCode, question: CardQuestion, source?: UtmSource): string {
+  return siteUrl(language, profileOf(question).practicePath(question), source ?? null, "daily");
+}
+
+export function hashtags(tags: readonly string[]): string {
+  return tags.map((tag) => `#${tag}`).join(" ");
 }
 
 function nodesToText(nodes: readonly MarkupNode[]): string {
@@ -57,9 +55,11 @@ export function plainText(markup: string): string {
   return parsed.ok ? nodesToText(parsed.nodes) : markup;
 }
 
+const FIRST_SENTENCE = /^.+?(?:[。！？]|(?<!\b(?:Mr|Ms|Mrs|Dr|sth|sb)|\.\.)[.!?](?=\s|$))/u;
+
 export function oneLine(text: string, maxLength = 90): string {
   const plain = plainText(text).replace(/\s+/g, " ").trim();
-  const sentence = /^.+?(?:[。！？]|[.!?](?=\s|$))/u.exec(plain)?.[0] ?? plain;
+  const sentence = FIRST_SENTENCE.exec(plain)?.[0] ?? plain;
   const chars = [...sentence];
   if (chars.length <= maxLength) return sentence;
   let cut = chars.slice(0, maxLength - 1).join("");
@@ -70,46 +70,39 @@ export function oneLine(text: string, maxLength = 90): string {
   return `${cut.trimEnd()}…`;
 }
 
-const URL_PATTERN = /https?:\/\/\S+/g;
-
-const X_URL_WEIGHT = 23;
-
-function xCharWeight(codePoint: number): number {
-  const light =
-    codePoint <= 0x10ff ||
-    (codePoint >= 0x2000 && codePoint <= 0x200d) ||
-    (codePoint >= 0x2010 && codePoint <= 0x201f) ||
-    (codePoint >= 0x2032 && codePoint <= 0x2037);
-  return light ? 1 : 2;
-}
-
-export function xLength(text: string): number {
-  const urls = text.match(URL_PATTERN) ?? [];
-  const rest = text.replace(URL_PATTERN, "");
-  return urls.length * X_URL_WEIGHT + [...rest].reduce((sum, char) => sum + xCharWeight(char.codePointAt(0) ?? 0), 0);
-}
-
 function firstFitting(drafts: readonly string[]): string {
   return drafts.find((draft) => xLength(draft) <= X_LIMIT) ?? drafts[drafts.length - 1];
 }
 
-function choiceLines(question: JlptQuestion): string[] {
+function choiceLines(question: CardQuestion): string[] {
   return question.choices.map((choice, index) => `${CHOICE_LABELS[index]}) ${plainText(choice)}`);
 }
 
-function answerLine(question: JlptQuestion): string {
+function answerLine(question: CardQuestion): string {
   return `${CHOICE_LABELS[question.answer - 1]}) ${plainText(question.choices[question.answer - 1])}`;
 }
 
-function levelTag(question: JlptQuestion): string {
-  return question.level.toUpperCase();
+function typeName(question: CardQuestion, language: LanguageCode): string {
+  const profile = profileOf(question);
+  const official = profile.officialTypeName(question);
+  const local = profile.typeLabel(question, language);
+  return official === null ? local : `${official}（${local}）`;
 }
 
-function typeName(question: JlptQuestion, language: "en" | "zh" | "vi"): string {
-  return `${QUESTION_TYPES[question.questionType].name}（${TYPE_LABELS[language][question.questionType]}）`;
+function shortTypeName(question: CardQuestion, language: LanguageCode): string {
+  const profile = profileOf(question);
+  return profile.officialTypeName(question) ?? profile.typeLabel(question, language);
 }
 
-export function pollOptions(question: JlptQuestion): string[] {
+function xHeading(question: CardQuestion, language: "en" | "ja"): string {
+  const profile = profileOf(question);
+  if (language === "ja") return `${profile.label(question)}・${shortTypeName(question, language)}`;
+  const official = profile.officialTypeName(question);
+  const local = profile.typeLabel(question, language);
+  return `${profile.label(question)} · ${official === null ? local : `${local} (${official})`}`;
+}
+
+export function pollOptions(question: CardQuestion): string[] {
   return question.choices.map((choice, index) => {
     const option = `${CHOICE_LABELS[index]} ${plainText(choice)}`;
     const chars = [...option];
@@ -118,15 +111,10 @@ export function pollOptions(question: JlptQuestion): string[] {
 }
 
 function xPost(question: CardQuestion, language: "en" | "ja"): string {
-  const level = levelTag(question);
-  const hook = CARD_COPY[question.questionType].hook[language];
-  const header =
-    language === "en"
-      ? `JLPT ${level} · ${TYPE_LABELS.en[question.questionType]} (${QUESTION_TYPES[question.questionType].name})\n${hook}`
-      : `JLPT ${level}・${QUESTION_TYPES[question.questionType].name}\n${hook}`;
+  const header = `${xHeading(question, language)}\n${cardCopy(question).hook[language]}`;
   const call = language === "en" ? "Reply A, B, C or D. Answer in the thread." : "A〜Dで答えてね。答えはスレッドで。";
   const choicesInImage = language === "en" ? "Choices A–D are in the image." : "選択肢A〜Dは画像で。";
-  const tags = language === "en" ? `#JLPT #JLPT${level} #LearnJapanese` : `#JLPT #日本語能力試験 #JLPT${level}`;
+  const tags = hashtags(profileOf(question).tags.x[language](question));
   const stem = plainText(question.stem);
   const choices = choiceLines(question).join("\n");
   return firstFitting([
@@ -139,10 +127,10 @@ function xPost(question: CardQuestion, language: "en" | "ja"): string {
 
 function xAnswer(question: CardQuestion, language: "en" | "ja"): string {
   const url = practiceUrl(language, question, "x");
-  const level = levelTag(question);
+  const label = profileOf(question).label(question);
   const explanation = question.explanations[language];
   const head = language === "en" ? `Answer: ${answerLine(question)}` : `正解：${answerLine(question)}`;
-  const more = language === "en" ? `More free JLPT ${level} practice: ${url}` : `JLPT ${level}の練習問題（無料）：${url}`;
+  const more = language === "en" ? `More free ${label} practice: ${url}` : `${label}の練習問題（無料）：${url}`;
   return firstFitting([
     explanation ? `${head}\n${oneLine(explanation)}\n\n${more}` : `${head}\n\n${more}`,
     explanation ? `${head}\n${oneLine(explanation, 60)}\n\n${more}` : `${head}\n\n${more}`,
@@ -151,40 +139,35 @@ function xAnswer(question: CardQuestion, language: "en" | "ja"): string {
 }
 
 export function xiaohongshuTitle(question: CardQuestion): string {
-  return `${levelTag(question)} ${CARD_COPY[question.questionType].hook.zh}`;
-}
-
-function xiaohongshuTags(question: JlptQuestion): string {
-  return ["#日语学习", "#JLPT", `#日语${levelTag(question)}`, "#日语能力考", "#每日一题", SECTION_TAGS[question.section].zh, "#日语打卡"].join(
-    " ",
-  );
+  return `${profileOf(question).xiaohongshuLabel(question)} ${cardCopy(question).hook.zh}`;
 }
 
 function xiaohongshuBody(question: CardQuestion): string {
+  const profile = profileOf(question);
   return [
-    `每日一题 · JLPT ${levelTag(question)} · ${typeName(question, "zh")}`,
+    `每日一题 · ${profile.label(question)} · ${typeName(question, "zh")}`,
     "",
     "📌 第 2 张是题目，先自己选，再滑到第 3 张看答案和解析",
     "✍️ 评论区留下你的答案：A / B / C / D",
     "💡 第 4 张是这类题的小技巧",
     "",
-    "每天一题，陪你备考到考试日。免费练习网站：主页简介有网址",
+    `${XIAOHONGSHU_FOLLOW}，陪你备考到考试日。`,
     "",
-    xiaohongshuTags(question),
+    hashtags(profile.tags.xiaohongshu(question)),
   ].join("\n");
 }
 
 function instagramBody(question: CardQuestion): string {
-  const level = levelTag(question);
+  const profile = profileOf(question);
   return [
-    `${CARD_COPY[question.questionType].hook.en} Daily JLPT ${level} question · ${typeName(question, "en")}`,
+    `${cardCopy(question).hook.en} Daily ${profile.label(question)} question · ${typeName(question, "en")}`,
     "",
     "Swipe for the question, then the answer and a quick tip.",
     "Comment A, B, C or D before you check slide 3.",
     "",
     "Free practice questions: link in bio.",
     "",
-    `#JLPT #JLPT${level} #LearnJapanese #Japanese #JapaneseLanguage ${SECTION_TAGS[question.section].en} #StudyJapanese`,
+    hashtags(profile.tags.instagram(question)),
   ].join("\n");
 }
 
@@ -201,41 +184,38 @@ export function cardCaptions(question: CardQuestion): Caption[] {
   ];
 }
 
-type VideoLanguage = "en" | "zh" | "vi";
-
-const VIDEO_LINES: Record<VideoLanguage, { comment: string; bio: string; more: string; tags: (level: string) => string }> = {
+const VIDEO_LINES: Record<VideoLanguage, { comment: string; bio: string; more: string }> = {
   en: {
     comment: "Comment your answer before the reveal.",
     bio: "Free practice: link in bio.",
     more: "Free practice:",
-    tags: (level) => `#JLPT #JLPT${level} #LearnJapanese #JapaneseListening #Japanese`,
   },
   zh: {
     comment: "先在评论区写下答案，再看揭晓。",
     bio: "免费练习：主页简介有网址。",
     more: "免费练习：",
-    tags: (level) => `#日语听力 #JLPT #日语${level} #日语学习 #每日一题`,
   },
   vi: {
     comment: "Bình luận đáp án trước khi xem kết quả.",
     bio: "Luyện tập miễn phí: link ở bio.",
     more: "Luyện tập miễn phí:",
-    tags: (level) => `#JLPT #JLPT${level} #HocTiengNhat #TiengNhat #NgheTiengNhat`,
   },
 };
 
 const VIDEO_LANGUAGES: readonly VideoLanguage[] = ["en", "zh", "vi"];
 
 function videoHead(question: VideoQuestion, language: VideoLanguage): string {
-  return `${VIDEO_COPY[question.questionType].hook[language]} JLPT ${levelTag(question)} · ${typeName(question, language)}`;
+  return `${VIDEO_COPY[question.questionType].hook[language]} ${profileOf(question).label(question)} · ${typeName(question, language)}`;
 }
 
 export function videoCaptions(question: VideoQuestion): Caption[] {
-  const level = levelTag(question);
+  const { listening } = profileOf(question);
+  if (!listening) return [];
   return VIDEO_LANGUAGES.flatMap((language): Caption[] => {
+    const tags = hashtags(listening.tags[language](question));
     const lines = VIDEO_LINES[language];
     const head = videoHead(question, language);
-    const short = `${head}\n${lines.comment}\n${lines.bio}\n\n${lines.tags(level)}`;
+    const short = `${head}\n${lines.comment}\n${lines.bio}\n\n${tags}`;
     const shortsUrl = practiceUrl(language, question, "youtube");
     return [
       { platform: "tiktok", language, phase: "post", label: "Caption", text: short },
@@ -246,7 +226,7 @@ export function videoCaptions(question: VideoQuestion): Caption[] {
         language,
         phase: "post",
         label: "Description",
-        text: `${lines.comment}\n${lines.more} ${shortsUrl}\n\n${lines.tags(level)}`,
+        text: `${lines.comment}\n${lines.more} ${shortsUrl}\n\n${tags}`,
       },
     ];
   });
@@ -274,18 +254,18 @@ function captionSections(captions: readonly Caption[]): string[] {
 }
 
 function imageList(question: CardQuestion, set: ImageSet): string {
-  return IMAGE_SETS[set].slides.map((slide) => slidePath(question.level, set, slide)).join("、");
+  return IMAGE_SETS[set].slides.map((slide) => slidePath(questionSlug(question), set, slide)).join("、");
 }
 
 function xThreadLine(question: CardQuestion, set: ImageSet, label: string): string {
-  return `- ${label}：Post 1 配 ${slidePath(question.level, set, "question")}；几小时后 Reply 配 ${slidePath(question.level, set, "answer")}`;
+  return `- ${label}：Post 1 配 ${slidePath(questionSlug(question), set, "question")}；几小时后 Reply 配 ${slidePath(questionSlug(question), set, "answer")}`;
 }
 
 function videoSection(video: VideoPlan): string[] {
   if (video.kind === "skipped") return ["## 听力短视频", "", `今天不发视频：${video.reason}`, ""];
   const { question } = video.listening;
   return [
-    `## 听力短视频 · JLPT ${levelTag(question)} · ${QUESTION_TYPES[question.questionType].name} · ${question.id}`,
+    `## 听力短视频 · ${profileOf(question).label(question)} · ${shortTypeName(question, "zh")} · ${question.id}`,
     "",
     `- TikTok / YouTube Shorts / Instagram Reels：${videoPath(question.id)}`,
     "",
@@ -297,7 +277,7 @@ export function captionsMarkdown(plan: DailyPlan, video: VideoPlan): string {
   const lines = [`# 每日一题 ${plan.date}`, ""];
   for (const question of plan.cards) {
     lines.push(
-      `## JLPT ${levelTag(question)} · ${QUESTION_TYPES[question.questionType].name} · ${question.id}`,
+      `## ${profileOf(question).label(question)} · ${shortTypeName(question, "zh")} · ${question.id}`,
       "",
       `- 小红书（图文，按顺序上传）：${imageList(question, "xiaohongshu")}`,
       `- Instagram（轮播，按顺序上传）：${imageList(question, "instagram")}`,

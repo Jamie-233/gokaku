@@ -2,14 +2,18 @@ import { expect, test } from "@playwright/test";
 import en from "../messages/en.json" with { type: "json" };
 import ja from "../messages/ja.json" with { type: "json" };
 
-test("switches between all three themes and persists across reload", async ({ page }) => {
+test("switches between all three themes from the footer and persists across reload", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
 
   await page.goto("/en");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "zen");
 
-  await page.getByRole("button", { name: en.themeSwitcher.label }).click();
+  await expect(page.locator("header").first().getByRole("button", { name: en.themeSwitcher.label })).toHaveCount(0);
+  const themeButton = page.locator("footer").getByRole("button", { name: en.themeSwitcher.label });
+  await expect(themeButton).toBeVisible();
+
+  await themeButton.click();
   await page.getByRole("button", { name: new RegExp(en.themeSwitcher.arcade.name) }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "arcade");
   await expect(page.locator("html")).toHaveClass(/dark/);
@@ -17,12 +21,15 @@ test("switches between all three themes and persists across reload", async ({ pa
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "arcade");
 
-  await page.getByRole("button", { name: en.themeSwitcher.label }).click();
+  await page.locator("footer").getByRole("button", { name: en.themeSwitcher.label }).click();
   await page.getByRole("button", { name: new RegExp(en.themeSwitcher.pop.name) }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "pop");
-  await expect(page.getByRole("region", { name: en.home.askExam })).toBeVisible();
-  await expect(page.getByRole("navigation", { name: en.nav.main }).getByRole("link", { name: en.examNavigation.choose })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(en.home.title);
+  await expect(page.getByRole("navigation", { name: en.nav.main }).getByRole("link", { name: en.nav.exams })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "pop");
   expect(errors).toEqual([]);
 });
 

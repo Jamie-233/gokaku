@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { isValidElement, type ReactNode } from "react";
 import { createTranslator, type Locale } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
 import { LEVELS } from "@/domain/jlpt";
@@ -8,8 +7,7 @@ import { LANGUAGES } from "@/i18n/languages";
 import { routing } from "@/i18n/routing";
 import type { GrammarEntry, VocabEntry } from "@/study/model";
 import { DEFINED_TERM_LIMIT, grammarDefinedTermSet, vocabDefinedTermSet } from "./definedTermSet";
-import { grammarFaq, vocabFaq } from "./jlptFaq";
-import { JsonLd } from "./JsonLd";
+import { grammarFaq, jlptOverviewFaq, scoringFaq, vocabFaq } from "./jlptFaq";
 
 vi.mock("next-intl/server", () => ({
   setRequestLocale: () => {},
@@ -34,9 +32,7 @@ const { generateMetadata: levelMetadata } = await import("@/app/[locale]/jlpt/[l
 const { generateMetadata: vocabMetadata } = await import("@/app/[locale]/jlpt/[level]/vocab/page");
 const { generateMetadata: grammarMetadata } = await import("@/app/[locale]/jlpt/[level]/grammar/page");
 const { generateMetadata: scoringMetadata } = await import("@/app/[locale]/jlpt/scoring/page");
-const { generateMetadata: scheduleMetadata, default: SchedulePage } = await import(
-  "@/app/[locale]/jlpt/schedule/page"
-);
+const { generateMetadata: scheduleMetadata } = await import("@/app/[locale]/jlpt/schedule/page");
 const { generateMetadata: diagnosticMetadata } = await import(
   "@/app/[locale]/jlpt/[level]/diagnostic/page"
 );
@@ -116,22 +112,27 @@ function absoluteTitle(title: unknown): string {
   return (title as { absolute: string }).absolute;
 }
 
-function jsonLdTypes(node: ReactNode): string[] {
-  if (Array.isArray(node)) return node.flatMap(jsonLdTypes);
-  if (!isValidElement<{ children?: ReactNode; data?: { "@type": string } }>(node)) return [];
-  const own = node.type === JsonLd && node.props.data ? [node.props.data["@type"]] : [];
-  return [...own, ...jsonLdTypes(node.props.children)];
-}
-
 describe.each(routing.locales)("%s page SEO", (locale) => {
   it.each(pages(locale))("%s title ends with the site suffix", async (_path, load, params) => {
     const metadata = await load({ params: Promise.resolve(params) } as never);
     expect(absoluteTitle(metadata.title)).toMatch(/\S · gokaku\.me$/);
   });
 
-  it("schedule page emits no Event JSON-LD", async () => {
-    const page = await SchedulePage({ params: Promise.resolve({ locale }) } as never);
-    expect(jsonLdTypes(page)).not.toContain("Event");
+  it("provides translated JLPT overview and scoring FAQs with official sources", async () => {
+    const [overview, scoring] = await Promise.all([jlptOverviewFaq(locale), scoringFaq(locale)]);
+    expect(overview).toHaveLength(2);
+    expect(scoring).toHaveLength(5);
+    for (const item of [...overview, ...scoring]) {
+      expect(item.question.trim().length).toBeGreaterThan(0);
+      expect(item.answer.trim().length).toBeGreaterThan(0);
+      expect(item.question).not.toMatch(/\{[^}]+\}|faq\./);
+      expect(item.answer).not.toMatch(/\{[^}]+\}|faq\./);
+      if (locale === "en") expect(item.answer).not.toMatch(/\bbest\b/i);
+    }
+    for (const item of [...overview, scoring[4]]) {
+      expect(item.sources?.length).toBeGreaterThan(0);
+      for (const { url } of item.sources ?? []) expect(new URL(url).host).toMatch(/^(info\.jees-jlpt|www\.jlpt)\.jp$/);
+    }
   });
 
   it("vocabFaq returns 4 level-aware items without unresolved placeholders", async () => {

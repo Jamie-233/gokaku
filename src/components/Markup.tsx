@@ -1,6 +1,6 @@
 import { parseMarkup, type MarkupNode } from "@/content/markup";
 
-function renderNodes(nodes: MarkupNode[]) {
+export function renderNodes(nodes: readonly MarkupNode[]) {
   return nodes.map((node, index) => {
     if (node.kind === "text") return <span key={index}>{node.text}</span>;
     if (node.kind === "ruby") {

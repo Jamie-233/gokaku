@@ -19,18 +19,22 @@ function markSynced(sent: StudyPlan | null, plan: StudyPlan | null, owner: strin
   );
 }
 
+export async function syncPlan(owner: string): Promise<void> {
+  syncedOwner = owner;
+  settleLocalRecords();
+  const { plan, planDirty } = readProgress(owner);
+  try {
+    const result = await syncStudyPlan(plan, planDirty, timezone(), owner);
+    if (result) markSynced(plan, result.plan, owner);
+  } catch {
+    return;
+  }
+}
+
 export function usePlanSync() {
   const owner = useLocalOwner();
   useEffect(() => {
-    if (!owner || syncedOwner === owner) return;
-    syncedOwner = owner;
-    settleLocalRecords();
-    const { plan, planDirty } = readProgress(owner);
-    void syncStudyPlan(plan, planDirty, timezone(), owner)
-      .then((result) => {
-        if (result) markSynced(plan, result.plan, owner);
-      })
-      .catch(() => undefined);
+    if (owner && syncedOwner !== owner) void syncPlan(owner);
   }, [owner]);
 }
 

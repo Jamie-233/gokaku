@@ -22,6 +22,14 @@ describe("parseMistakeFilter", () => {
     expect(parseMistakeFilter("toeic", { part: "8" })).toBeNull();
     expect(parseMistakeFilter("toeic", { level: "n3", section: "VOC" })).toBeNull();
   });
+
+  it("parses levels and sections from EXAMS for other registered exams", () => {
+    expect(parseMistakeFilter("itpassport", { level: "all", section: "STR" })).toEqual({ exam: "itpassport", level: "all", section: "STR" });
+    expect(parseMistakeFilter("itpassport", { section: "TEC" })).toEqual({ exam: "itpassport", level: "all", section: "TEC" });
+    expect(parseMistakeFilter("itpassport", { level: "n2", section: "STR" })).toBeNull();
+    expect(parseMistakeFilter("eiken", { level: "pre2", section: "WRI" })).toEqual({ exam: "eiken", level: "pre2", section: "WRI" });
+    expect(parseMistakeFilter("eiken", { level: "n2", section: "WRI" })).toBeNull();
+  });
 });
 
 describe("mistakeFiltersForExam", () => {
@@ -46,6 +54,24 @@ describe("mistakeFiltersForExam", () => {
     expect(mistakeFiltersForExam("toeic", mixed)).toEqual([
       { exam: "toeic", part: 5 },
       { exam: "toeic", part: 7 },
+    ]);
+  });
+
+  it("extracts filters for other exams in EXAMS level and section order", () => {
+    const other = [
+      ...mixed,
+      { questionId: "ITPASS-TEC-0001", level: "all", section: "TEC", questionType: "itpassport_technology" },
+      { questionId: "ITPASS-STR-0001", level: "all", section: "STR", questionType: "itpassport_strategy" },
+      { questionId: "EIKEN-2-WRI-0001", level: "2", section: "WRI", questionType: null },
+      { questionId: "EIKEN-PRE2-REA-0001", level: "pre2", section: "REA", questionType: null },
+    ];
+    expect(mistakeFiltersForExam("itpassport", other)).toEqual([
+      { exam: "itpassport", level: "all", section: "STR" },
+      { exam: "itpassport", level: "all", section: "TEC" },
+    ]);
+    expect(mistakeFiltersForExam("eiken", other)).toEqual([
+      { exam: "eiken", level: "pre2", section: "REA" },
+      { exam: "eiken", level: "2", section: "WRI" },
     ]);
   });
 });

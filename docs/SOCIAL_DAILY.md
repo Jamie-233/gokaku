@@ -2,14 +2,23 @@
 
 `pnpm social:daily` 从 `content/` 的题库里每天挑题，生成各平台的图片、听力短视频和文案。同一天重复运行结果相同。
 
+## 每天推哪门考试
+
+- 一天只推一门考试。JLPT 每周五天，TOEIC 每周二和周五（东京时间），在 `src/social/rotation.ts` 的 `EXAM_BY_WEEKDAY` 改。图片、短片、后台排期草稿都按这一张表。
+- 只推 `src/domain/exams.ts` 里已开放（`live`）的考试。未开放的考试没有推广资料，传给 `--exam` 会报错，文案测试会检查它们没有出现。
+- 每个平台每天最多自动发一条，与考试数量无关。
+- 每门考试各自计算用过的题，一门考试的题用完一轮才重复。
+- 考试之间的差别（出题范围、图上的标签、练习链接、话题标签、技巧、怪兽手里的零食）都在 `src/social/exams/{考试}.ts`。TOEIC 只出 Part 5：英文句子，四个选项，选项标记 A～D，练习链接是 `/toeic/practice/part-5?set=10`。
+
 ## 命令
 
 ```bash
-pnpm social:daily [--date YYYY-MM-DD] [--level n3] [--out .social]
+pnpm social:daily [--date YYYY-MM-DD] [--exam toeic] [--level n3] [--out .social]
 ```
 
 - `--date`：默认是东京时间的今天。
-- `--level`：只出一个级别；默认 N5～N1 各一题。听力视频也只从这个级别里选。
+- `--exam`：指定考试（`jlpt` 或 `toeic`），默认按当天轮到的考试。
+- `--level`：只出一个级别；默认 N5～N1 各一题。听力视频也只从这个级别里选。不写 `--exam` 时按 JLPT 处理。TOEIC 不分级别，每次一题。
 - `--out`：输出根目录，默认 `.social/`（已在 `.gitignore` 中）。
 
 ## 输出
@@ -23,17 +32,18 @@ pnpm social:daily [--date YYYY-MM-DD] [--level n3] [--out .social]
     n3/instagram/1-cover.png …    Instagram 4 张（英文，带 gokaku.me）
     n3/x-ja/2-question.png        X 日文帖的题目图和答案图（日文）
     n3/x-ja/3-answer.png
+    toeic/xiaohongshu/1-cover.png …  TOEIC 日的图片，文件名与上面相同
     listening/N4-LIS-0009.mp4     听力短视频（1080×1920，H.264 + AAC，≤ 20 秒）
 ```
 
-图片 1080×1350。视频只从压缩停顿后能放进 20 秒的听力题里选（音频 + 倒计时 + 答案页，时长规则在 `src/social/timeline.ts`）；当天没有合适的题时不生成视频，`captions.md` 里会写明原因。
+图片 1080×1350。视频只从压缩停顿后能放进 20 秒的听力题里选（音频 + 倒计时 + 答案页，时长规则在 `src/social/timeline.ts`）；当天没有合适的题时不生成视频，`captions.md` 里会写明原因。TOEIC 日没有听力短视频。
 
 ## 各平台怎么发
 
 | 平台 | 文件 | 做法 |
 | --- | --- | --- |
-| 小红书 | `{级别}/xiaohongshu/1～4` | 图文笔记，按 1→4 顺序上传；标题和正文用 `captions.md` 的「小红书」段。正文和图片都不放网址，只说「主页简介有网址」。 |
-| Instagram | `{级别}/instagram/1～4` | 轮播帖，按 1→4 顺序上传；用「Instagram」段的 Caption。 |
+| 小红书 | `{级别或 toeic}/xiaohongshu/1～4` | 图文笔记，按 1→4 顺序上传；标题和正文用 `captions.md` 的「小红书」段。正文和图片都不放网址，也不说网址在哪里，只请人关注和评论。个人简介里也不要放网址：小红书 2025-03-12 起施行的《交易导流违规管理细则》把用户资料列为常见违规位置（[光明网转载](https://m.gmw.cn/2025-03/12/content_1303989067.htm)，2026-12-26 核对）。 |
+| Instagram | `{级别或 toeic}/instagram/1～4` | 轮播帖，按 1→4 顺序上传；用「Instagram」段的 Caption。 |
 | X（英文） | `instagram/2-question.png`，`instagram/3-answer.png` | 先发 Post 1 配题目图（或改用投票选项）；几个小时后在同一串里回复，配答案图，回复里才有答案和练习链接。 |
 | X（日文） | `x-ja/2-question.png`，`x-ja/3-answer.png` | 同上，用「X（ja）」段的文案。 |
 | TikTok / YouTube Shorts / Instagram Reels | `listening/{ID}.mp4` | 竖屏视频，按语言用对应段落的文案；只有 Shorts 的说明里放带 UTM 的链接。 |
@@ -56,21 +66,32 @@ pnpm social:daily [--date YYYY-MM-DD] [--level n3] [--out .social]
 
 ## 动画短片
 
-`pnpm social:munch` 用一套模板生成竖屏动画：ワスレ吃掉三个错误选项，剩下的就是正解，最后引导到该级别的免费诊断。换题、换语言都不用改动画。
+`pnpm social:munch` 用一套模板生成竖屏动画：ワスレ吃掉三个错误选项，剩下的就是正解，最后一屏写「每天 10 题，饿扁忘题怪。」（各语言版本见 `src/social/copy.ts`），并引导到免费练习：JLPT 是该级别的诊断，TOEIC 是 Part 5 十题。怪兽拿着当天考试的零食，零食上写级别或 Part：JLPT 是芝麻饭团，TOEIC 是甜甜圈。换题、换语言都不用改动画。
 
 ```bash
-pnpm social:munch [--date YYYY-MM-DD] [--language en] [--level n2] [--question ID] [--stills 0,5,11]
+pnpm social:munch [--date YYYY-MM-DD] [--exam toeic] [--language en] [--level n2] [--question ID] [--stills 0,5,11]
 ```
 
-- 同一天四种语言用同一道题，标题、题型、说明、解析和结尾按语言切换，题干和选项保持日语。`--language` 可重复，默认全部语言。
-- 选题在 `src/social/munch/pick.ts`：公开免费、四个短选项、短题干、四种语言都有短解析。合格的题按级别数量均匀穿插，全部用完才重复。每天的定时任务按 `social_videos` 里的记录选没用过的题，题库增减题目不影响；不带 `--upload` 时只按日期推算。
+- 同一天四种语言用同一道题，标题、题型、说明、解析和结尾按语言切换，题干和选项保持考试本身的语言。`--language` 可重复，默认全部语言。
+- 选题在 `src/social/munch/pick.ts`：公开免费、四个短选项、短题干、四种语言都有短解析。字数上限按考试设定。合格的题按级别数量均匀穿插，全部用完才重复。每天的定时任务按 `social_videos` 里的记录选没用过的题，题库增减题目不影响；不带 `--upload` 时只按日期推算。
+- `--exam`、`--level`、`--question` 只用于本地预览，不能和 `--upload` 一起用。
 - 文案在 `src/social/munch/copy.ts`，时长随题干和解析长度变化，上限 20 秒。
 - 文字放不下、字体没加载、尺寸或时长不对、没有声音时脚本报错，不留下可发布的清单。
 - 输出 `munch/{版本}-{ID}.mp4` 和 `munch/manifest.json`（时长和各平台文案）。版本是四种语言，加上画面和文案都不出现网址的 `zh-plain`（小红书用）。说明里的链接带 `utm_campaign=munch` 和题目 ID，不写答案。
 - 每天 JST 06:00 自动生成并存好。打开 `/admin/social` 的「一键发布」，选语言、点平台：手机打开系统分享面板并带上视频和文案，文案同时复制到剪贴板；电脑下载视频、复制文案并打开该平台的发布页。最后的发布由站长点。
 - 不用脚本登录或操作各平台的网页，以免违反平台规则导致账号被封。能自动发布的平台只走官方接口。
 - 声音由脚本合成，不使用外部素材。
-- 本机没有 ffmpeg 时，在 GitHub 的 Actions 里手动运行 `Social video`，从 artifact 下载成片。
+- 本机没有 ffmpeg 时，在 GitHub 的 Actions 里手动运行 `Social video`（可填日期、考试和语言），从 artifact 下载成片。
+
+## 新增考试
+
+考试在 `src/domain/exams.ts` 开放之后才做：
+
+1. 在 `src/social/exams/` 新建一个 `SocialProfile`，写明出哪些题型、图上的标签、练习链接、各平台话题标签、技巧、短片的字数上限和引导文字。没有听力短视频时 `listening` 填 `null`。
+2. 在 `src/social/profile.ts` 的 `SOCIAL_PROFILES` 把该考试的 `null` 换成它。
+3. 需要新的零食图案时加到 `src/social/snacks.ts`。画面里不用红色圆点。
+4. 在 `src/social/rotation.ts` 的 `EXAM_BY_WEEKDAY` 给它分配星期，并更新 `src/social/profile.test.ts` 里的星期表。
+5. 运行 `pnpm test`，再用 `--exam` 出图，短片加 `--stills 1,6,9,12,16`，逐张看有没有放不下或断行难看的地方。
 
 ## YouTube 自动发布
 

@@ -53,6 +53,11 @@ function writeSrsLocal(kind: "vocab" | "grammar", map: SrsMap, owner: LocalOwner
   writeRecord(SRS_STORAGE_KEYS[kind], JSON.stringify(map), owner);
 }
 
+export async function syncSrs(kind: "vocab" | "grammar", owner: string): Promise<void> {
+  cloudSyncedOwner[kind] = owner;
+  await syncSrsWithCloud(kind, owner).catch(() => undefined);
+}
+
 async function syncSrsWithCloud(kind: "vocab" | "grammar", owner: string): Promise<void> {
   const { ok, cards } = await loadStudySrsCards(kind, owner);
   if (!ok) return;
@@ -78,9 +83,7 @@ export function useStudySrs(
   );
 
   useEffect(() => {
-    if (!signedIn || !owner || cloudSyncedOwner[kind] === owner) return;
-    cloudSyncedOwner[kind] = owner;
-    void syncSrsWithCloud(kind, owner).catch(() => undefined);
+    if (signedIn && owner && cloudSyncedOwner[kind] !== owner) void syncSrs(kind, owner);
   }, [kind, owner, signedIn]);
 
   const review = useCallback(

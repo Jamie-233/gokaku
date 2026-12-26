@@ -15,6 +15,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "check:supabase-env": "node scripts/check-supabase-env.ts",
+    "check:font-preloads": "node scripts/check-font-preloads.ts",
     "validate:content": "node scripts/validate-content.ts",
     "report:n2-coverage": "node scripts/n2-coverage.ts",
     "import:questions": "node scripts/import-questions.ts",
@@ -24,7 +25,8 @@
     "import:study": "node scripts/import-study.ts",
     "generate:audio": "node scripts/generate-audio.ts",
     "social:daily": "node --env-file-if-exists=.env.local scripts/social-daily.ts",
-    "social:munch": "node scripts/social-munch.ts"
+    "social:munch": "node scripts/social-munch.ts",
+    "share:cards": "node scripts/share-cards.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

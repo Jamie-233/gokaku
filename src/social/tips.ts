@@ -1,9 +1,7 @@
 import { parseMarkup, type MarkupNode } from "../content/markup.ts";
 import type { JlptQuestion } from "../content/model.ts";
-import type { CardLanguage } from "./files.ts";
-import type { CardQuestion } from "./pick.ts";
-
-export type TipText = Record<CardLanguage, string>;
+import type { JlptCardQuestion } from "./exams/jlpt.ts";
+import type { TipText } from "./profile.ts";
 
 type MarkupText = { all: string; underlined: string };
 
@@ -84,7 +82,7 @@ function wordFormationTip(question: JlptQuestion): TipText {
   };
 }
 
-export function tipFor(question: CardQuestion): TipText {
+export function tipFor(question: JlptCardQuestion): TipText {
   switch (question.questionType) {
     case "kanji_reading":
       return turnsOnSoundDetails(question)

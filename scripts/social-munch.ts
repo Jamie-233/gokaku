@@ -7,19 +7,21 @@ import { parseArgs } from "node:util";
 import { chromium, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { SupabaseConfigError, supabaseScriptConfig } from "../src/auth/config.ts";
-import { jlptContent, loadContent } from "../src/content/model.ts";
+import { loadContent, type Content } from "../src/content/model.ts";
 import { readWorkingSnapshot } from "../src/content/snapshotFs.ts";
-import { LEVELS, parseLevel } from "../src/domain/jlpt.ts";
+import { EXAMS, examOfQuestion, type ExamId } from "../src/domain/exams.ts";
 import { LANGUAGE_CODES, isLanguageCode } from "../src/i18n/languages.ts";
 import { readR2SignConfig, uploadR2Object } from "../src/server/r2Sign.ts";
+import { parseIsoDate, todayInTokyo } from "../src/social/dates.ts";
 import { MUNCH_MANIFEST_FILE, munchVideoKey, munchVideoPath } from "../src/social/files.ts";
 import { munchPosts, type MunchPost } from "../src/social/munch/caption.ts";
 import { MUNCH_EDITIONS, type MunchEdition } from "../src/social/munch/editions.ts";
-import { munchSequence, nextMunch, pickMunch, type MunchQuestion } from "../src/social/munch/pick.ts";
+import { munchSequence, nextMunchOfDay, pickMunch, type MunchHistory, type MunchQuestion } from "../src/social/munch/pick.ts";
 import { MUNCH_FONT_FAMILIES, isSolved, munchFrame, munchPage, munchScene, type MunchScene, type Paint } from "../src/social/munch/scene.ts";
 import { munchSound } from "../src/social/munch/sound.ts";
 import { MAX_MUNCH_SECONDS, MUNCH_FPS } from "../src/social/munch/timeline.ts";
-import { parseIsoDate, todayInTokyo } from "../src/social/pick.ts";
+import { SOCIAL_EXAMS, parseSocialExam } from "../src/social/profile.ts";
+import { examOfDay } from "../src/social/rotation.ts";
 import { READY_SELECTOR, VIDEO_SIZE } from "../src/social/templates.ts";
 
 declare global {
@@ -32,6 +34,7 @@ const { values } = parseArgs({
   options: {
     date: { type: "string" },
     language: { type: "string", multiple: true },
+    exam: { type: "string" },
     level: { type: "string" },
     question: { type: "string" },
     out: { type: "string", default: ".social" },
@@ -46,11 +49,9 @@ function fail(message: string): never {
 }
 
 const date = values.date === undefined ? todayInTokyo() : (parseIsoDate(values.date) ?? fail("--date must be YYYY-MM-DD"));
-const levels =
-  values.level === undefined ? LEVELS : [parseLevel(values.level.toLowerCase()) ?? fail("--level must be n1 to n5")];
 for (const code of values.language ?? []) if (!isLanguageCode(code)) fail(`--language must be one of ${LANGUAGE_CODES.join(", ")}`);
 const editions = MUNCH_EDITIONS.filter((edition) => values.language?.includes(edition.language) ?? true);
-if (values.upload && (values.language || values.level || values.question || values.stills)) fail("--upload stores the whole day; combine it with --date only");
+if (values.upload && (values.language || values.exam || values.level || values.question || values.stills)) fail("--upload stores the whole day; combine it with --date only");
 const stills = values.stills?.split(",").map((part) => {
   const time = Number(part);
   return Number.isFinite(time) && time >= 0 ? time : fail("--stills must be seconds separated by commas");
@@ -59,7 +60,6 @@ const outDir = join(resolve(process.cwd(), values.out), date);
 
 const { content, errors } = loadContent(await readWorkingSnapshot(process.cwd()));
 if (errors.length > 0) fail(`content has ${errors.length} errors; run pnpm validate:content`);
-const sequence = munchSequence(jlptContent(content), levels);
 
 function openStore() {
   try {
@@ -73,22 +73,45 @@ function openStore() {
 
 const store = values.upload ? openStore() : null;
 
-async function chooseQuestion(): Promise<MunchQuestion | null> {
-  if (values.question !== undefined) return sequence.find((item) => item.id === values.question) ?? null;
-  if (!store) return pickMunch(sequence, date);
-  const { data, error } = await store.supabase
+type Store = NonNullable<typeof store>;
+
+async function readHistory({ supabase }: Store): Promise<MunchHistory> {
+  const { data, error } = await supabase
     .from("social_videos")
     .select("question_id, post_date")
     .eq("edition", MUNCH_EDITIONS[0].id)
     .order("post_date", { ascending: false })
     .limit(1000);
   if (error) fail(`reading social_videos failed: ${error.message}`);
-  const history = new Map([...data].reverse().map((row) => [String(row.question_id), String(row.post_date)]));
-  return nextMunch(sequence, history, date);
+  return new Map([...data].reverse().map((row) => [String(row.question_id), String(row.post_date)]));
+}
+
+function requestedExam(): ExamId {
+  if (values.exam !== undefined) {
+    return parseSocialExam(values.exam.toLowerCase()) ?? fail(`--exam must be one of ${SOCIAL_EXAMS.join(", ")}`);
+  }
+  if (values.question !== undefined) return examOfQuestion(values.question);
+  return values.level === undefined ? examOfDay(date) : "jlpt";
+}
+
+function requestedLevels(exam: ExamId): readonly string[] {
+  const { levels } = EXAMS[exam];
+  if (values.level === undefined) return levels;
+  const level = values.level.toLowerCase();
+  return levels.includes(level) ? [level] : fail(`--level must be one of ${levels.join(", ")}`);
+}
+
+async function chooseQuestion(bank: Content): Promise<MunchQuestion | null> {
+  if (store) return nextMunchOfDay(bank, await readHistory(store), date);
+  const exam = requestedExam();
+  if (!SOCIAL_EXAMS.includes(exam)) return null;
+  const sequence = munchSequence(bank, exam, requestedLevels(exam));
+  if (values.question !== undefined) return sequence.find((item) => item.id === values.question) ?? null;
+  return pickMunch(sequence, date);
 }
 
 const question: MunchQuestion =
-  (await chooseQuestion()) ??
+  (await chooseQuestion(content)) ??
   fail("no question fits the video; it needs four short choices, a short stem and a short explanation in every language");
 
 async function openScene(page: Page, edition: MunchEdition): Promise<MunchScene> {

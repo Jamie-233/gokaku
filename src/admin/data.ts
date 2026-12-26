@@ -1,12 +1,13 @@
 import path from "node:path";
 import { aiProviderConfig } from "@/ai/chatStream";
 import { readWorkingSnapshot } from "@/content/snapshotFs";
-import { jlptContent } from "@/content/model";
 import { validateContent } from "@/content/validate";
 import { EXAM_IDS, EXAMS, type ExamId } from "@/domain/exams";
-import type { Level, Section } from "@/domain/jlpt";
-import { isLanguageCode, type Explanations } from "@/i18n/languages";
+import { LANGUAGE_CODES, isLanguageCode, type Explanations } from "@/i18n/languages";
 import { createServiceClient } from "@/server/admin";
+import { todayInTokyo } from "@/social/dates";
+import { SOCIAL_EXAMS, socialProfile, type LevelRef } from "@/social/profile";
+import { examOfDay } from "@/social/rotation";
 import { buildGrowthFunnel, buildOmikujiMetrics, buildRetention, buildSegmentFunnel, cohortStart, withLandingLocale, type AttributionRow, type SegmentRow, type GrowthFunnel, type GrowthInput, type OmikujiMetrics, type RetentionRow } from "./growth";
 import { aiUsageCap, aiUsageSince, summarizeAiUsage, type AiUsageCap, type AiUsageDay, type AiUsageRow } from "./aiUsage";
 import type { SocialQuestion } from "./social";
@@ -316,16 +317,48 @@ export async function loadUsers(page: number): Promise<{ rows: UserRow[]; total:
   return { rows, total };
 }
 
+const STUDIO_QUESTIONS_PER_EXAM = 50;
+
+type StudioRow = { id: string; level: string; question_type: string; group_id: string | null; stem: string | null; choices: string[]; answer: number };
+
+function studioExams(): ExamId[] {
+  const today = examOfDay(todayInTokyo());
+  return [today, ...SOCIAL_EXAMS.filter((exam) => exam !== today)];
+}
+
+function studioTypes(exam: ExamId): string[] {
+  const { cards, listening } = socialProfile(exam);
+  return [...cards.map((card) => card.type), ...(listening?.types ?? [])];
+}
+
+function studioIdentity(exam: ExamId, level: string): Pick<SocialQuestion, "exam" | "label" | "tags" | "markers"> {
+  const { label, munch } = socialProfile(exam);
+  const ref = { level } as LevelRef;
+  return {
+    exam,
+    label: label(ref),
+    tags: Object.fromEntries(LANGUAGE_CODES.map((language) => [language, munch.tags[language](ref)])) as SocialQuestion["tags"],
+    markers: EXAMS[exam].choiceMarkers,
+  };
+}
+
+async function studioRows(service: ServiceClient, exam: ExamId): Promise<(StudioRow & { exam: ExamId })[]> {
+  const { data } = await service
+    .from("questions")
+    .select("id, level, question_type, group_id, stem, choices, answer")
+    .eq("exam", exam)
+    .eq("is_active", true)
+    .in("question_type", studioTypes(exam))
+    .order("id")
+    .limit(STUDIO_QUESTIONS_PER_EXAM);
+  return ((data ?? []) as StudioRow[]).map((row) => ({ ...row, exam }));
+}
+
 export async function loadSocialQuestions(): Promise<SocialQuestion[]> {
   const service = createServiceClient();
   if (service) {
-    const { data: qRows } = await service
-      .from("questions")
-      .select("id, level, section, question_type, group_id, stem, choices, answer")
-      .eq("is_active", true)
-      .order("id")
-      .limit(100);
-    if (qRows && qRows.length > 0) {
+    const qRows = (await Promise.all(studioExams().map((exam) => studioRows(service, exam)))).flat();
+    if (qRows.length > 0) {
       const ids = qRows.map((row) => String(row.id));
       const groupIds = [...new Set(qRows.map((row) => row.group_id).filter((v): v is string => typeof v === "string"))];
       const [{ data: expRows }, { data: passRows }] = await Promise.all([
@@ -344,20 +377,9 @@ export async function loadSocialQuestions(): Promise<SocialQuestion[]> {
       const transcriptByGroup = new Map<string, string | null>(
         ((passRows ?? []) as { id: string; transcript?: string | null }[]).map((row) => [row.id, row.transcript ?? null]),
       );
-      return (qRows as {
-        id: string;
-        level: Level;
-        section: Section;
-        question_type: string;
-        group_id: string | null;
-        stem: string | null;
-        choices: string[];
-        answer: number;
-      }[]).map((row) => ({
+      return qRows.map((row) => ({
+        ...studioIdentity(row.exam, row.level),
         id: row.id,
-        level: row.level,
-        section: row.section,
-        questionType: row.question_type,
         stem: row.stem ?? "",
         choices: row.choices,
         answer: row.answer,
@@ -368,20 +390,19 @@ export async function loadSocialQuestions(): Promise<SocialQuestion[]> {
   }
 
   const { content } = validateContent(await readWorkingSnapshot(path.join(process.cwd(), "samples")), null, null);
-  const sample = jlptContent(content);
-  const passages = new Map(sample.passages.map((p) => [p.id, p]));
-  return sample.questions
-    .filter((q) => q.isActive)
-    .slice(0, 100)
-    .map((q) => ({
-      id: q.id,
-      level: q.level,
-      section: q.section,
-      questionType: q.questionType,
-      stem: q.stem,
-      choices: q.choices,
-      answer: q.answer,
-      explanations: q.explanations,
-      transcript: q.group ? (passages.get(q.group.id)?.transcript ?? null) : null,
-    }));
+  const passages = new Map(content.passages.map((p) => [p.id, p]));
+  return studioExams().flatMap((exam) =>
+    content.questions
+      .filter((q) => q.exam === exam && q.isActive && studioTypes(exam).includes(q.questionType))
+      .slice(0, STUDIO_QUESTIONS_PER_EXAM)
+      .map((q) => ({
+        ...studioIdentity(q.exam, q.level),
+        id: q.id,
+        stem: q.stem,
+        choices: q.choices,
+        answer: q.answer,
+        explanations: q.explanations,
+        transcript: q.group ? (passages.get(q.group.id)?.transcript ?? null) : null,
+      })),
+  );
 }

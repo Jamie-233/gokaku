@@ -5,8 +5,7 @@
   },
   "examNavigation": {
     "choose": "Choose exam",
-    "switch": "Switch exam",
-    "features": "Features"
+    "switch": "Switch exam"
   },
   "nav": {
     "main": "Main",
@@ -15,7 +14,13 @@
     "mistakes": "Mistakes",
     "pricing": "Pricing",
     "account": "Account",
-    "stats": "Stats"
+    "stats": "Stats",
+    "exams": "Exams",
+    "today": "Today",
+    "todayTen": "Today's 10",
+    "mistakesShort": "Mistakes",
+    "me": "Me",
+    "signIn": "Sign in"
   },
   "localeSwitcher": {
     "label": "Language"
@@ -36,68 +41,73 @@
     }
   },
   "home": {
-    "levelsTitle": "JLPT · Choose your level",
-    "toeicTitle": "TOEIC L&R · Practice by Part",
-    "toeicMock": "Mock test",
-    "toeicMockDetail": "200 questions · 120 min",
-    "askExam": "Which exam are you preparing for?",
-    "undecided": "Not sure yet",
-    "asideJlpt": "Learning Japanese? See JLPT N5–N1",
     "switchExam": "Choose another exam",
-    "jlptFree": "Every practice question with its explanation\nMistake review\nMock test 1 for each level, in study mode",
-    "jlptPass": "The JLPT pass adds mock tests 2 and 3, unlimited exam mode and analysis by question type.",
-    "seePricing": "See pricing",
-    "kickerToeic": "JLPT / TOEIC exam prep",
-    "kickerJlpt": "JLPT / TOEIC exam prep",
-    "title": "Skip what you know.\nPractice what you don't.",
-    "description": "See why the right answer is right, and why every other option is wrong.",
-    "chip1": "Free to start",
-    "chip2": "No sign-up to practice",
-    "chip3": "Nothing to install",
-    "heroCtaToeic": "Try a free question",
-    "heroCtaJlpt": "Try a free question",
-    "heroSubToeic": "Mock test 1 is free too. Start right in your browser.",
-    "heroSubJlpt": "Mock test 1 of every level is free too. Start right in your browser.",
-    "freeBadge": "Free for now",
-    "examInfo": {
-      "toeic": "Practice by part · full 200-question mock",
-      "jlpt": "N5–N1 · explanations in four languages"
+    "title": "10 questions a day.\nStarve Wasure.",
+    "start": "Try 10 questions free",
+    "kicker": "Language, IT & certification prep",
+    "lead": "Wasure eats the questions you forget.\nMissed ones come back days later, until it has nothing left to eat.",
+    "pickLabel": "Choose your exam",
+    "levelLabel": "Choose a level or target score",
+    "mouthLabel": "Wasure with its mouth wide open, ready to eat {exam}",
+    "searchShort": "Find exam",
+    "searchPlaceholder": "Find another exam",
+    "searchLabel": "Search exams",
+    "searchButton": "Search",
+    "searchEmpty": "Nothing found for “{query}”. Try another name.",
+    "trialTitle": "Try one question.\nSee exactly why.",
+    "trialBody": "Every option is explained: why it's right, or why it's wrong.",
+    "sampleLabel": "Sample question",
+    "tapHint": "Tap an answer to see why",
+    "firstWrong": "First, see why this one is wrong.",
+    "firstWrongNote": "Correct answer coming up.",
+    "answeredRight": "Correct.",
+    "answeredRightNote": "Keep going, 10 questions a day.",
+    "answeredWrong": "Saved to Mistakes.",
+    "answeredWrongNote": "We'll ask you again in 4 hours.",
+    "again": "Do 10 more",
+    "examsTitle": "All exams",
+    "examsBody": "Pick one and start right away. Practice, explanations and mock test 1 are free.",
+    "categoryLabel": "Filter exams by category",
+    "allCategories": "All",
+    "categories": {
+      "language": "Languages",
+      "it": "IT",
+      "finance": "Finance",
+      "qualification": "Certifications",
+      "admission": "Admissions"
     },
-    "trialTag": "Free question",
-    "trialHint": "Pick an option to see the explanation right away. No sign-up.",
-    "trialMore": "More questions with explanations",
-    "s1Title": "Try one question.\nSee how we explain it.",
-    "s1Body": "We don't stop at the right answer. Each wrong option gets its own reason.",
-    "s1Cta": "Start practicing free",
-    "s2Title": "Focus on\nwhat you're weak at.",
-    "s2BodyToeic": "See your accuracy by part, then practice your weakest part 10 questions at a time. Mark a question as mastered and it leaves regular practice.",
-    "s2BodyJlpt": "See your accuracy by section, then practice your weakest section 10 questions at a time. Mark a question as mastered and it leaves regular practice.",
-    "s2Cta": "Practice your weak spots",
-    "s3TitleToeic": "Check yourself with\na full-length mock.",
-    "s3TitleJlpt": "Check yourself with\na full-length mock.",
-    "s3BodyToeic": "Mock test 1 is free: 200 questions in 120 minutes. Afterwards, see your score by part and go straight to your weakest one.",
-    "s3BodyJlpt": "Mock test 1 of every level is free, timed section by section like the real exam.",
-    "s3NoteToeic": "Study mode needs no account. Timed exam mode needs a free sign-in.",
-    "s3NoteJlpt": "Study mode needs no account. Exam mode needs a free sign-in and is available once per level; detailed analysis by question type comes with the JLPT pass.",
-    "s3Cta": "Take a free mock test",
-    "priceTitle": "TOEIC is currently free",
-    "priceTitleAll": "What's free",
-    "toeicFree": "All current practice questions with explanations\nMistake review\nMock test 1 (200 questions)\nScore by part",
-    "freeCta": "Start for free",
-    "upcoming": "{exams} are on the way.",
-    "sampleScreen": "Example screen",
-    "byPart": "Accuracy by part",
-    "bySection": "Accuracy by section",
-    "weakest": "Your weakest area",
-    "weakSetToeic": "10 questions: Part 5",
-    "weakSetJlpt": "10 questions: N2 Grammar",
-    "start": "Start",
-    "masteredNote": "Mistakes · 3 to review today. Questions you mark as mastered stay out of regular practice.",
-    "mockNameToeic": "TOEIC mock test 1 · Exam mode",
-    "mockNameJlpt": "JLPT N2 mock test 1 · Exam mode",
-    "timeLeft": "Left",
-    "answered": "Answered {done}/{total}",
-    "minutesUnit": " min"
+    "filterPlaceholder": "Search by name",
+    "factQuestions": "Questions",
+    "factMocks": "Mocks",
+    "factRule": "Scoring",
+    "mockCount": "{count, plural, one {# test} other {# tests}}",
+    "resume": "Continue {place}, Q{position}",
+    "fresh": "Start with 10 questions",
+    "ruleLine": "Scoring: {rule}",
+    "open": "Start",
+    "soon": "Coming soon",
+    "soonCount": "{count} coming soon",
+    "showAll": "See all {count}",
+    "retestTitle": "Remember one.\nWasure gets thinner.",
+    "retestBody": "Questions you miss go to Mistakes and come back after 4 hours, 1 day, 3 days and 7 days. Get one right 4 times in a row and it's off the list.",
+    "retestTag": "Mistakes",
+    "retestSteps": {
+      "first": "4 hours",
+      "second": "1 day",
+      "third": "3 days",
+      "fourth": "7 days"
+    },
+    "retestStart": "You just missed this one. It's back in 4 hours.",
+    "retestProgress": "{done} right so far. {left} more and it's off the list.",
+    "mockTitle": "Take a full mock.\nJust like exam day.",
+    "mockBody": "Same sections, time limits and rules as the real exam. When you finish, you'll see which section still needs work.",
+    "mockSections": "Real sections",
+    "mockTime": "Real timing",
+    "mockScore": "Real rules",
+    "mockCta": "Try mock test 1 free",
+    "endTitle": "The day you pass,\nWasure goes hungry.",
+    "endBody": "No sign-up. Just open it and start.",
+    "foundCount": "{count, plural, =0 {No exams found} one {# exam found} other {# exams found}}"
   },
   "studyGoal": {
     "part": "Part {n}",
@@ -314,6 +324,8 @@
     "keyMastered": "mastered",
     "evidence": "Show the evidence in the passage",
     "otherOptions": "Why the other options are wrong",
+    "hideNotes": "Close the explanation",
+    "showNotes": "Explanation",
     "master": "Mark as mastered",
     "unmaster": "Mastered · Undo",
     "masteredHint": "Mastered questions are left out of regular practice. Mock tests are not affected.",
@@ -371,8 +383,6 @@
     "misses": "Missed {count}×",
     "localNote": "Saved in this browser. It will sync to your account once you sign in.",
     "cloudNote": "Synced to your account across devices.",
-    "cloudDescription": "Questions whose latest answer was wrong stay here. Answer one correctly to clear it.",
-    "cloudCount": "{count, plural, one {# question to clear} other {# questions to clear}}",
     "emptyTitle": "No mistakes yet",
     "emptyBody": "Questions you miss appear here.",
     "startPractice": "Start practicing",
@@ -474,7 +484,7 @@
   },
   "wasure": {
     "name": "Wasure",
-    "tagline": "It eats the words you forget.",
+    "tagline": "It eats the questions you forget.",
     "eatWords": "The words you learned yesterday? Delicious~",
     "wrongAnswer": "I don't eat the misspelled ones. Sending them right back out.",
     "allCorrect": "You didn't forget a single one? …So what am I supposed to eat?",
@@ -482,12 +492,12 @@
   },
   "seo": {
     "home": {
-      "title": "gokaku.me · JLPT & TOEIC Practice Tests Online, Free to Start",
-      "description": "Practice JLPT N5–N1 and TOEIC L&R by topic, take mock exams and review mistakes. Start free on your phone.",
+      "title": "JLPT & TOEIC Practice Tests, Free to Start · gokaku.me",
+      "description": "Practice JLPT N5–N1 and TOEIC L&R, 10 questions a day, each with an explanation. Missed questions come back after 4 hours, 1 day, 3 days and 7 days.",
       "organization": "Gokaku (gokaku.me) — JLPT and TOEIC practice with explanations, free to start"
     },
     "jlpt": {
-      "title": "JLPT N5, N4, N3, N2, N1 Practice Tests · Choose your level · gokaku.me",
+      "title": "JLPT Practice Tests & Mock Exams, N5 to N1 · gokaku.me",
       "description": "Pick JLPT N1, N2, N3, N4 or N5 and practice vocabulary, grammar, reading and listening online. Free to start."
     },
     "level": {
@@ -506,10 +516,6 @@
       "title": "Pricing · gokaku.me",
       "description": "JLPT N5–N1 pass options, each showing its price, term and renewal rule. 14-day full refund and a free N2 diagnostic before you pay."
     },
-    "schedule": {
-      "title": "JLPT Exam Dates & Registration Deadlines (JST) · gokaku.me",
-      "description": "Official JLPT exam dates, registration windows and result schedules in Japan Standard Time (JST)."
-    },
     "vocab": {
       "title": "JLPT {level} High-Frequency Vocabulary & Audio · gokaku.me",
       "description": "Study JLPT {level} high, medium and low frequency vocabulary with audio, syntax tags, usage context and examples."
@@ -526,13 +532,45 @@
       "title": "JLPT Scoring & Pass Marks for N1–N5 Explained · gokaku.me",
       "description": "Why a high enough JLPT total can still fail: sectional pass marks for N1–N5, a same-score N2 example and a checker for your own scores, with the official source."
     },
+    "examScoring": {
+      "toeic": {
+        "title": "TOEIC Score Range 10–990: Is There a Pass Mark? · gokaku.me",
+        "description": "TOEIC Listening & Reading has no pass mark. See how the 10–990 score works, the questions and minutes per section, and what the score report shows."
+      },
+      "itpassport": {
+        "title": "IT Passport Pass Mark: 600 Total, 300 per Field · gokaku.me",
+        "description": "A 600 total is not enough to pass Japan's IT Passport exam: each of the three fields also needs 300. Format, an example and the April 2027 change."
+      },
+      "eiken": {
+        "title": "Eiken Pass Marks for Every Grade (CSE Score) · gokaku.me",
+        "description": "Eiken first- and second-stage pass marks for Grades 1 to 5, with questions and time per grade, and why first-stage points cannot help in the second."
+      }
+    },
     "toeic": {
-      "title": "TOEIC L&R Practice Questions & Mock Exam · gokaku.me",
+      "title": "Free TOEIC Practice Test & Mock Exam, Parts 1–7 · gokaku.me",
       "description": "Practice TOEIC Listening and Reading Parts 1–7 with audio, explanations and a 200-question mock exam. Part 1 uses original scene pictures, with a written description on request."
     },
     "tokushoho": {
       "title": "Commercial Disclosure (Tokushoho) · gokaku.me",
       "description": "Legal disclosure under Japan's Specified Commercial Transactions Act, pricing, payment timing, and refund policy for gokaku.me."
+    },
+    "examSchedule": {
+      "jlpt": {
+        "title": "JLPT 2027 Test Dates, Registration and Results · gokaku.me",
+        "description": "The first JLPT of 2027 is on July 4 (Sunday), as published by the Japan Foundation, Sydney. See sign-up news for Japan and when December 2026 scores come out."
+      },
+      "toeic": {
+        "title": "TOEIC 2027 Test Dates in Japan and Sign-Up Deadlines · gokaku.me",
+        "description": "All TOEIC L&R public test dates in Japan for 2027, sign-up deadlines and digital certificate dates for January to March, plus the fee and session times."
+      },
+      "itpassport": {
+        "title": "IT Passport 2027 Exam Dates: Pause and Restart · gokaku.me",
+        "description": "IT Passport tests stop on December 28, 2026. IPA plans to reopen booking on January 12 and tests on January 19, 2027. Also: fee, date changes and retakes."
+      },
+      "eiken": {
+        "title": "Eiken 2027 Test Dates, Registration and Fees · gokaku.me",
+        "description": "Sign-up periods and first- and second-stage dates for all three Eiken sessions of fiscal 2027, S-CBT days in February and March, and the fee for each grade."
+      }
     }
   },
   "admin": {
@@ -1153,11 +1191,14 @@
       "toeic": "TOEIC",
       "textbooks": "Textbooks",
       "schedule": "Exam Dates",
+      "scoring": "Scoring",
+      "examSchedule": "{exam} exam dates",
+      "examScoring": "{exam} scoring",
       "pricing": "Pricing",
       "privacy": "Privacy",
       "terms": "Terms",
       "tokushoho": "Commercial Disclosure",
-      "trademarkNote": "gokaku.me is an independent study platform. JLPT and TOEIC are registered trademarks of their respective owners, with no affiliation or endorsement."
+      "trademarkNote": "gokaku.me is an independent study platform. JLPT, TOEIC and EIKEN are registered trademarks of their respective owners, with no affiliation or endorsement."
     },
     "updated": "Last updated: {date}",
     "privacy": {
@@ -1250,15 +1291,15 @@
         },
         "payment": {
           "title": "Payment Methods & Timing",
-          "body": "Credit/debit cards, Apple Pay, and Google Pay processed securely via Stripe. One-time passes are charged immediately upon checkout confirmation and do not auto-renew. Monthly and yearly subscriptions renew per billing interval until canceled via the Billing Portal."
+          "body": "Credit/debit cards, Apple Pay, and Google Pay processed securely via Stripe. One-time passes are charged immediately upon checkout confirmation and do not auto-renew."
         },
         "delivery": {
           "title": "Delivery Timing",
           "body": "Digital access to paid features is unlocked immediately after Stripe payment confirmation."
         },
         "refunds": {
-          "title": "Refunds, Cancellation & Pass-or-Extend Pledge",
-          "body": "14-Day Refund: You may request a full refund within 14 days of purchase by emailing {email} with your receipt email. Refunds are issued back to your original payment method via Stripe.\n\nPass-or-Extend Pledge: For the July 2027 Exam Pass, learners who complete at least 30 days of daily tasks and 2 timed mock exams, do not pass the July 2027 JLPT N2, and submit the official score notice after results are released receive a free extension through December 31, 2027.\n\nOne-time passes require no cancellation; subscriptions can be canceled anytime from Account → Manage Billing."
+          "title": "Refunds & Cancellation",
+          "body": "14-Day Refund: You may request a full refund within 14 days of purchase by emailing {email} with your receipt email. Refunds are issued back to your original payment method via Stripe.\n\nOne-time passes require no cancellation."
         },
         "environment": {
           "title": "Recommended Environment",
@@ -1298,9 +1339,9 @@
     },
     "exams": {
       "jlpt": "JLPT",
-      "jlptSub": "Japanese-Language Proficiency Test N5–N1",
+      "jlptSub": "Japanese-Language Proficiency Test",
       "toeic": "TOEIC",
-      "toeicSub": "English for work",
+      "toeicSub": "Listening & Reading",
       "itpassport": "IT Passport",
       "itpassportSub": "Japan's national IT exam",
       "eiken": "Eiken",
@@ -1310,6 +1351,18 @@
       "title": "七転び八起き",
       "body": "This question went to the comeback dojo. Get it right later for double XP.",
       "double": "Comeback ×2"
+    },
+    "examScale": {
+      "jlpt": "N5–N1",
+      "toeic": "10–990 points",
+      "itpassport": "Out of 1,000",
+      "eiken": "8 grades, 5 to 1"
+    },
+    "examRule": {
+      "jlpt": "Pass overall and in every section",
+      "toeic": "No pass mark, just a score",
+      "itpassport": "600 overall, 300 in each of 3 fields",
+      "eiken": "Pass mark per grade, interview for Grade 3+"
     }
   },
   "pricing": {
@@ -1333,6 +1386,7 @@
     "checkoutPending": "Thank you. Your access starts as soon as the payment is confirmed. If you just paid by card, reload this page in a minute; there is no need to buy again.",
     "checkoutCanceled": "Checkout was canceled. You were not charged.",
     "checkoutError": "Couldn't start checkout. Please try again.",
+    "planUnavailable": "This plan is no longer on sale. Refresh the page to see the current plans.",
     "earlyBirdClosed": "Early-bird pricing has ended (spots filled or deadline passed). Refresh the page to see the current price.",
     "alreadyPermanent": "You already have permanent access to this pass, so checkout was not opened. You were not charged.",
     "alreadySubscribed": "You already have an active subscription that covers this pass, so checkout was not opened. Use Manage billing to change it.",
@@ -1340,7 +1394,8 @@
     "subscriptionOpen": "You still have a subscription for this pass with a payment to sort out, so a second subscription was not opened. Use Manage billing to update your payment method. One-time passes are still available.",
     "paymentPending": "A payment for this pass is already in progress, so a second checkout was not opened. Your pass starts once that payment is confirmed. If you chose to pay at a convenience store, use the payment details you already received, or buy again after they expire.",
     "ctaOpenVoucher": "See payment details",
-    "note": "Payments are processed securely by Stripe (cards, Apple Pay and Google Pay). Subscriptions priced per month or per year renew automatically until you cancel. Renewal dates are shown in JST.",
+    "note": "Payments are processed securely by Stripe (cards, Apple Pay and Google Pay). Expiry dates are shown in JST.",
+    "noteSubscription": "Subscriptions priced per month or per year renew automatically until you cancel.",
     "catalogSummary": "{questions} practice questions · {vocab} vocabulary entries · {grammar} grammar notes",
     "selectedPlanHint": "You're signed in. Your chosen plan is highlighted below.",
     "plans": {
@@ -1370,7 +1425,7 @@
         "tagline": "One-time pass through July 31, 2027 — no auto-renewal",
         "feature1": "All JLPT N5–N1 mock exams (#2 & #3+) and unlimited timed Exam Mode",
         "feature2": "Weakness breakdown by question type for your mock exams",
-        "feature3": "14-day full refund + free Dec 2027 extension if you complete 30 days of daily tasks & 2 timed mocks but do not pass the July 2027 N2"
+        "feature3": "14-day full refund"
       },
       "annualSubscription": {
         "name": "Annual Pro",
@@ -1483,8 +1538,8 @@
     "ctaOneTime": "Get one-time pass",
     "guaranteeTitle": "Transparent guarantee & quality promise",
     "guaranteeRefund": "14-day full refund: email support@gokaku.me within 14 days of purchase for a full refund, no reason needed.",
-    "guaranteeExtend": "Pass-or-Extend pledge for the July 2027 Exam Pass: finish at least 30 days of daily tasks and 2 timed mocks; if you do not pass the July 2027 N2 exam, send your official score notice for free December 2027 access.",
-    "guaranteeNoAutoRenew": "One-time passes never auto-renew: you are charged once. Monthly and yearly subscriptions renew until you cancel.",
+    "guaranteeNoAutoRenew": "One-time passes never auto-renew: you are charged once.",
+    "guaranteeSubscription": "Monthly and yearly subscriptions renew until you cancel.",
     "tokushohoLink": "Commercial Disclosure (Tokushoho / Refund & Operator Info)"
   },
   "mock": {
@@ -1643,27 +1698,6 @@
     "practiceLabel": "PRACTICE COMPLETE",
     "streakLabel": "Best streak: {count}"
   },
-  "schedule": {
-    "title": "JLPT Official Exam Dates",
-    "description": "Verified dates and registration deadlines published by JEES. All times are Japan Standard Time (JST).",
-    "timezoneBadge": "Japan Standard Time (JST · Asia/Tokyo)",
-    "session2026_1": "2026 1st Session (Japan)",
-    "session2026_2": "2026 2nd Session (Japan)",
-    "session2027": "2027 Sessions",
-    "examDate": "Exam date",
-    "registration": "Registration window",
-    "results": "MyJLPT online results",
-    "certificates": "Certificates mailed",
-    "statusCompleted": "Completed",
-    "statusUpcoming": "Scheduled",
-    "statusPending": "Not yet announced",
-    "pendingBody": "JEES has not yet officially announced the 2027 exam dates or registration windows. Check the official JEES and JLPT websites for updates.",
-    "overseasNote": "Outside Japan, registration dates vary by local test host institution.",
-    "officialJees": "JEES Official JLPT Site (Japan)",
-    "officialJlpt": "JLPT Worldwide Official Site",
-    "quickLevels": "Jump straight into practice",
-    "practiceCta": "Start practicing now"
-  },
   "study": {
     "vocabPageTitle": "JLPT {level} High-Frequency Vocabulary",
     "vocabPageDesc": "Ranked by frequency with audio, grammar tags, usage context and examples.",
@@ -1693,6 +1727,8 @@
     "usageLabel": "Usage & context",
     "connectionLabel": "Connection",
     "examplesLabel": "Examples",
+    "termDetails": "Details",
+    "closeTerm": "Close",
     "listenWord": "Play word audio",
     "listenExample": "Play example audio",
     "revealDetails": "Show details",
@@ -1750,7 +1786,9 @@
     "date": "{date} (JST)",
     "today": "Test day is today",
     "scheduleLink": "Exam dates",
-    "scoringLink": "How scoring works"
+    "scoringLink": "How scoring works",
+    "session2026_1": "2026 1st Session (Japan)",
+    "session2026_2": "2026 2nd Session (Japan)"
   },
   "faq": {
     "title": "Frequently asked questions",
@@ -1759,6 +1797,7 @@
     "levelMark": "{level} {mark}/180",
     "levelDatesQ": "When is the JLPT {level} test?",
     "levelDatesA": "Announced test dates in Japan: {dates} (JST). New dates are added once JEES announces them.",
+    "levelDatesNextA": "The next JLPT is on {date}, as published by the Japan Foundation, Sydney. JEES has not announced the dates for Japan yet. For reference, sign-up in Japan for the July 2026 test ran from {from} to {until}.",
     "levelDatesFinishedA": "The test dates in Japan listed on this site ({dates}, JST) have passed. The next dates will be added once JEES announces them. Check the official JEES site ({site}) for announcements.",
     "levelTimeQ": "How long is the JLPT {level} test?",
     "levelTimeA": "{minutes} minutes in total, in {count} parts: {parts}.",
@@ -1774,6 +1813,12 @@
     "scoringMarksA": "Overall pass marks: {marks}. The sectional pass mark is 19 for each 60-point section and 38 for the 120-point section of N4 and N5.",
     "scoringScaledQ": "Is the JLPT score the number of correct answers?",
     "scoringScaledA": "No. Official JLPT scores are scaled scores, not a count of correct answers. Mock exam scores on gokaku.me are estimates based on the share of correct answers in each section.",
+    "scoringExpiryQ": "Does a JLPT certificate expire?",
+    "scoringExpiryA": "No, the JLPT Certificate of Japanese-Language Proficiency has no expiration date. However, individual schools or employers may require a score from a recent test year, so check their rules before submitting.",
+    "jlptLevelsQ": "How many levels does the JLPT have?",
+    "jlptLevelsA": "The JLPT has five levels, from N1 to N5. N1 is the most difficult level and N5 is the easiest.",
+    "jlptDurationQ": "How long is the JLPT exam for each level?",
+    "jlptDurationA": "Under the 2026 test format, total answer time is {n1Total} minutes for N1, {n2Total} for N2, {n3Total} for N3, {n4Total} for N4, and {n5Total} for N5. N1 ({n1Parts} min) and N2 ({n2Parts} min) have two timed sections, while N3 ({n3Parts} min), N4 ({n4Parts} min), and N5 ({n5Parts} min) have three.",
     "vocabScopeQ": "Is there an official JLPT {level} vocabulary list?",
     "vocabScopeA": "No. JEES does not publish an official JLPT {level} word list. This deck organizes {level} vocabulary by high, medium, and low frequency with readings, parts of speech, usage notes, example sentences, and audio.",
     "vocabStudyQ": "How can I study JLPT {level} vocabulary on gokaku.me?",
@@ -1839,6 +1884,156 @@
     "practiceLink": "Practice {level}",
     "source": "Source: {title}",
     "estimateNote": "Official scores are scaled scores. Mock exam scores here are estimates from the share of correct answers in each section."
+  },
+  "examScoring": {
+    "toeic": {
+      "title": "TOEIC L&R scoring: 10 to 990, no pass mark",
+      "question": "What is a passing TOEIC score?",
+      "answer": "There isn't one. The TOEIC Listening & Reading Test gives a score from {totalMin} to {totalMax}, not a pass or a fail. Listening and Reading are each scored from {sectionMin} to {sectionMax}, in steps of {step}. If a school or an employer asks for a certain score, they set that line, not the test.",
+      "exampleCaption": "Example: two different results, both {exampleTotal}",
+      "exampleNote": "Made-up examples by gokaku.me. The total is the two section scores added together, and neither section has a minimum.",
+      "rule1": "The test has {questions} questions: {listeningQuestions} Listening questions in about {listeningMinutes} minutes and {readingQuestions} Reading questions in {readingMinutes} minutes.",
+      "rule2": "The score is a scaled score. It is not the number of correct answers, and each correct answer is not worth a fixed 5 points.",
+      "rule3": "Wrong answers do not cost points, so answer every question.",
+      "formatTitle": "Questions, time and score range",
+      "formatNote": "Part 7 has 29 questions on single passages and 25 on multiple passages.",
+      "faq": {
+        "q1": "How many correct answers do I need for a certain score?",
+        "a1": "There is no simple rule. The score comes from a statistical process called equating, which keeps the scoring standard the same from one test to the next. Results on gokaku.me show your share of correct answers, not a TOEIC score.",
+        "q2": "What does the score report show?",
+        "a2": "Your Listening, Reading and total scores, a percentile rank (the share of test takers who scored below you), a description of your level, and the percentage of correct answers for five Listening and five Reading abilities.",
+        "q3": "If I get 25% right by guessing, do I get 25% of the points?",
+        "a3": "No. IIBC, which runs the test in Japan, gives this example: about 50 correct answers out of {questions} by guessing does not give 250 points but a much lower score, about 17% of the maximum.",
+        "q4": "Do TOEIC scores expire?",
+        "a4": "IIBC says that scores do not expire and that it can reissue a certificate for up to two years after the test date. A school or an employer may have its own rule, so check with them first.",
+        "q5": "When do TOEIC L&R scores come out for public tests in Japan?",
+        "a5": "Under the 2026 IIBC rules, scores appear online 17 days after the test date, or later around public holidays. The digital Official Score Certificate follows about 19 days after the test. A paper certificate is mailed within 30 days, but only if you asked for one when you registered.",
+        "q6": "How do TOEIC L&R scores map to CEFR levels?",
+        "a6": "ETS sets a minimum for each section, not for the total. Listening: A1 60, A2 110, B1 275, B2 400, C1 490. Reading: A1 60, A2 115, B1 275, B2 385, C1 455. A total of 785 is therefore B2 only when Listening is at least 400 and Reading at least 385. TOEIC L&R does not measure C2."
+      },
+      "overviewFaq": {
+        "q1": "What English level do I need before taking TOEIC Listening & Reading?",
+        "a1": "No specific English level is required before taking the TOEIC Listening & Reading Test. ETS designs the test to measure workplace English from beginner to advanced, covering CEFR levels A1 to C1."
+      }
+    },
+    "itpassport": {
+      "title": "IT Passport scoring: total score and field minimums",
+      "question": "Is {total} points enough to pass?",
+      "answer": "Not on its own. You need a total of at least {total} out of {max} and also at least {field} out of {max} in each of the three fields: Strategy, Management and Technology. If one field is below {field}, you do not pass, however high the total is.",
+      "exampleCaption": "Example: the same total of {exampleTotal}, different results",
+      "exampleNote": "Made-up examples by gokaku.me. The total is a separate score out of {max}, not the sum of the three field scores.",
+      "rule1": "The test has {questions} four-choice questions in {minutes} minutes and is taken on a computer at a test center.",
+      "rule2": "The total is based on {scored} of the {questions} questions. The other {trial} are used to evaluate questions for future tests.",
+      "rule3": "Scores are worked out with item response theory (IRT), so no question has a fixed number of points.",
+      "formatTitle": "Fields, questions and minimums",
+      "formatNote": "IPA, which runs the exam, published the new rules on December 22, 2026 and plans to start them in April 2027.",
+      "faq": {
+        "q1": "What changes in April 2027?",
+        "a1": "Through March 2027 the three fields are Strategy, Management, and Technology; from April 2027 they become Business, Technology, and Security & Ethics (announced by IPA on December 22, 2026). The test still has {questions} questions in {minutes} minutes, and the pass marks stay the same: {total} in total and {field} in each field.",
+        "q2": "How many questions do I need to get right?",
+        "a2": "There is no fixed number, because scores are worked out with IRT. Getting 60% of the questions right is not the same as scoring {total}.",
+        "q3": "Can a strong field make up for a weak one?",
+        "a3": "Only for the total. A field below {field} means you do not pass, even when the total is {total} or more.",
+        "q4": "Can I practice for the IT Passport exam on gokaku.me?",
+        "a4": "Not yet. We are still preparing the question bank. Open now: {openExams}.",
+        "q5": "When do you get your IT Passport exam score?",
+        "a5": "Your total and field scores appear on the screen as soon as you finish. You can download the score report for one year after the test. The old IT Passport site closes on January 28, 2027 at 19:00 JST, so download any report stored there before then.",
+        "q6": "Does the IT Passport certification expire?",
+        "a6": "No, once you pass, the IT Passport certification has no expiration date. Only the online score report download window ends one year after your exam date."
+      }
+    },
+    "eiken": {
+      "title": "Eiken scoring: pass marks by grade and stage",
+      "question": "Can a high first-stage score make up for the speaking test?",
+      "answer": "No. Eiken has a fixed pass mark for each grade and each stage. Grade 3 and above have two stages, and you have to reach the pass mark in both. Extra points from the first stage do not count in the second.",
+      "exampleCaption": "Grade 2 example: the higher first-stage score still fails",
+      "exampleNote": "Made-up examples by gokaku.me. The first stage adds up the reading, writing and listening scores. The second stage looks only at the speaking score.",
+      "rule1": "Grade 3 and above: reading, writing and listening in the first stage, then speaking in the second stage.",
+      "rule2": "Grades 4 and 5: the grade depends only on the first stage, which tests reading and listening. The speaking test is separate and does not affect the grade.",
+      "rule3": "Within a grade, every skill has the same maximum score even though the number of questions differs. In Grade 2 it is {skillMax} per skill.",
+      "formatTitle": "Pass marks, questions and time",
+      "formatNote": "The first-stage maximum is the maximum per skill added up: three skills for Grade 3 and above, two for Grades 4 and 5. Time is reading and writing plus listening. Question counts and times are for the paper-based test.",
+      "faq": {
+        "q1": "What is the pass mark for Eiken Grade 2?",
+        "a1": "{firstMark} out of {firstMax} in the first stage and {secondMark} out of {secondMax} in the second. Pass marks are fixed and do not change from one session to the next.",
+        "q2": "How many correct answers do I need?",
+        "a2": "There is no fixed number. Scores are calculated statistically after all answer sheets have been marked, so the same number of correct answers can give a different score in another session.",
+        "q3": "What if I pass the first stage but fail the second?",
+        "a3": "When you apply again, you can ask to skip the first stage. You can do this up to the same session of the next fiscal year. The same applies if you miss the second stage.",
+        "q4": "Can I practice for Eiken on gokaku.me?",
+        "a4": "Not yet. We are still preparing the question bank. Open now: {openExams}.",
+        "q5": "What is Eiken Grade Pre-2 Plus?",
+        "a5": "Grade Pre-2 Plus sits between Grade Pre-2 and Grade 2 at an upper high-school target level. Its first stage lasts 85 minutes for Reading and Writing plus about 25 minutes for Listening (pass mark 1402/1875), followed by a second-stage speaking interview of about 7 minutes (pass mark 427/625).",
+        "q6": "How is Eiken S-CBT different from traditional Eiken?",
+        "a6": "Eiken S-CBT is a computer-based test that covers all four skills in one day and awards the exact same grade, qualification, and CSE score as traditional Eiken. It is offered for Grades 3, Pre-2, Pre-2 Plus, 2, and Pre-1 on most weekends, and you can take the same grade up to three times per test period.",
+        "q7": "What does the Eiken Band (+1, -1) on a score report mean?",
+        "a7": "The Eiken Band shows how far your CSE score is above or below each stage's fixed pass mark in 25-point steps. Positive bands starting at +1 show your margin above passing, while negative bands show how far short of passing you scored.",
+        "q8": "How do Eiken CSE scores map to CEFR levels?",
+        "a8": "The official four-skill CSE totals are 1400 for A1, 1700 for A2, 1950 for B1, 2300 for B2, and 2600 for C1. Score reports for Grade 3 and above show a CEFR level only when you have taken all four skills and reached the minimum set for your grade."
+      }
+    },
+    "labels": {
+      "listening": "Listening",
+      "reading": "Reading",
+      "writing": "Writing",
+      "speaking": "Speaking (second stage)",
+      "total": "Total",
+      "firstStage": "First stage total",
+      "strategy": "Strategy",
+      "management": "Management",
+      "technology": "Technology",
+      "business": "Business",
+      "securityEthics": "Security & Ethics",
+      "grade1": "Grade 1",
+      "gradePre1": "Grade Pre-1",
+      "grade2": "Grade 2",
+      "gradePre2Plus": "Grade Pre-2 Plus",
+      "gradePre2": "Grade Pre-2",
+      "grade3": "Grade 3",
+      "grade4": "Grade 4",
+      "grade5": "Grade 5"
+    },
+    "columns": {
+      "section": "Section",
+      "part": "Part",
+      "field": "Field",
+      "grade": "Grade",
+      "questions": "Questions",
+      "scored": "Scored",
+      "time": "Time",
+      "score": "Score",
+      "minimum": "Minimum",
+      "firstStage": "First stage",
+      "secondStage": "Second stage",
+      "reading": "Reading",
+      "writing": "Writing",
+      "listening": "Listening"
+    },
+    "tables": {
+      "toeicSections": "Sections",
+      "toeicParts": "Questions in each part",
+      "itpassportCurrent": "Fields until March 2027",
+      "itpassportNext": "Fields from April 2027 (planned)",
+      "eikenPassMarks": "Pass mark and maximum (CSE score)",
+      "eikenFormat": "First stage: questions and time"
+    },
+    "cells": {
+      "aboutCount": "about {value}",
+      "minutes": "{value} min",
+      "aboutMinutes": "about {value} min",
+      "splitMinutes": "{written} + ~{listening} min",
+      "range": "{min}–{max}",
+      "mark": "{mark} / {max}",
+      "none": "None"
+    },
+    "openTitle": "Practice {exam} here",
+    "openBody": "Every practice question comes with an explanation, and you can start without an account.",
+    "soonTitle": "{exam} practice is not open yet",
+    "soonBody": "We are preparing the {exam} question bank. You can practice these exams now:",
+    "practiceLink": "Practice {exam}",
+    "sourcesTitle": "Official sources",
+    "checked": "We checked these pages on {date}. If anything differs, follow the official site.",
+    "independent": "gokaku.me is an independent study site. It is not affiliated with or endorsed by the organizations that run this exam."
   },
   "exams": {
     "jlpt": "JLPT",
@@ -1985,5 +2180,226 @@
     "daysLeft": "{count, plural, one {# day until your exam.} other {# days until your exam.}}",
     "seePlan": "See your daily plan",
     "seeNext": "See what to practice next"
+  },
+  "today": {
+    "title": "Today's 10 questions",
+    "pickTitle": "Which exam are you taking?",
+    "pickBody": "Pick one and start right away.",
+    "firstTitle": "Start with {goal} questions.",
+    "firstBody": "Every question is explained. The ones you miss come back later.",
+    "firstCta": "Do {goal} questions",
+    "progress": "{done} / {goal} today",
+    "fresh": "Ready for today's {goal}?",
+    "left": "{left, plural, one {# question to go today.} other {# questions to go today.}}",
+    "leftBody": "Finish them and Wasure goes hungry.",
+    "done": "Today's {goal} are done.",
+    "doneBody": "Nothing left for Wasure today. See you tomorrow.",
+    "reviewTitle": "{count, plural, one {# mistake is ready to retry.} other {# mistakes are ready to retry.}}",
+    "reviewBody": "Do these before any new questions.",
+    "reviewCta": "Retry mistakes",
+    "startCta": "Start",
+    "continueCta": "Continue",
+    "moreCta": "Do {goal} more",
+    "plan": "See today's study plan",
+    "examHome": "Go to {exam}"
+  },
+  "examSchedule": {
+    "basis": "Dates for Japan. All times are Japan Standard Time (JST).",
+    "weekday": "{weekday}",
+    "period": "<date>{from}</date> to <date>{until}</date>",
+    "signUpOpen": "Open until <date>{until}</date>",
+    "signUpClosed": "Sign-up closed",
+    "late": "Late {month}",
+    "dayRange": "{from}–{until}",
+    "daySeparator": ", ",
+    "leads": {
+      "open": {
+        "title": "Sign-up is open for the test on <date>{test}</date>",
+        "detail": "It closes on <date>{until}</date>."
+      },
+      "next": {
+        "title": "The next sign-up opens on <date>{from}</date>",
+        "detail": "It closes on <date>{until}</date>. The test is on <date>{test}</date>."
+      },
+      "closed": {
+        "title": "Next test: <date>{test}</date>",
+        "detail": "Sign-up for this test has closed."
+      },
+      "pending": {
+        "title": "Next test: <date>{test}</date>",
+        "detail": "The sign-up period has not been announced yet."
+      },
+      "over": {
+        "title": "All the tests listed here have taken place",
+        "detail": "See the official sites at the bottom of this page for new dates."
+      }
+    },
+    "columns": {
+      "testDate": "Test date",
+      "signUp": "Sign-up",
+      "session": "Session",
+      "item": "What",
+      "when": "When"
+    },
+    "labels": {
+      "notAnnounced": "Not announced yet",
+      "session1": "1st session",
+      "session2": "2nd session",
+      "session3": "3rd session"
+    },
+    "jlpt": {
+      "title": "JLPT 2027 Test Dates and Registration",
+      "leads": {
+        "pending": {
+          "title": "Next JLPT: <date>{test}</date>",
+          "detail": "The Japan Foundation, Sydney has published this date. JEES has not announced the test dates or sign-up periods for Japan yet."
+        }
+      },
+      "columns": {
+        "signUpJapan": "Sign-up in Japan",
+        "signUpLastYear": "Sign-up in 2026 (for reference)"
+      },
+      "labels": {
+        "session1": "July 2027",
+        "session2": "December 2027",
+        "resultsOnline": "Scores on MyJLPT",
+        "resultsMail": "Score reports and certificates mailed"
+      },
+      "sections": {
+        "tests": {
+          "title": "The two tests in 2027",
+          "note": "Outside Japan, each local host sets its own sign-up period, and some test sites close early when they are full."
+        },
+        "results": {
+          "title": "Results of the December 2026 test",
+          "note": "This is for tests taken in Japan. JEES will announce the exact dates in late January. If you took the test in another country, follow your local host."
+        }
+      },
+      "faq": {
+        "q1": "How many times a year is the JLPT held?",
+        "a1": "Twice a year in Japan, on the first Sunday of July and December. Some countries hold it only once a year. In the United States, for example, there is only a December test.",
+        "q2": "Can I take two JLPT levels in the same test session?",
+        "a2": "No. You can apply for only one JLPT level per test session, even though the levels are held at different times: in Japan in December 2026, N1 and N2 started at 9:10 and N3, N4, and N5 at 15:10 (JST)."
+      }
+    },
+    "toeic": {
+      "title": "TOEIC 2027 Test Dates in Japan",
+      "columns": {
+        "certificate": "Digital certificate"
+      },
+      "sections": {
+        "tests": {
+          "title": "Tests from January to March 2027",
+          "note": "Not every test area is open on every date, so check the IIBC site before you sign up. Outside Japan, the local TOEIC office sets the dates."
+        },
+        "later": {
+          "title": "Test dates from April to December 2027",
+          "note": "IIBC plans to announce the test areas and sign-up periods for these dates in January 2027."
+        }
+      },
+      "faq": {
+        "q1": "How much does the TOEIC L&R test cost in Japan?",
+        "a1": "{paper} with a paper Official Score Certificate, or {digital} without one. Both prices include tax.",
+        "q2": "What time does the TOEIC public test start in Japan?",
+        "a2": "There are two sessions a day. Morning: check-in 9:25–9:55, test 10:20–12:20. Afternoon: check-in 14:05–14:35, test 15:00–17:00.",
+        "q3": "Can I reschedule or get a refund after registering for a TOEIC public test in Japan?",
+        "a3": "No. Under the 2026 IIBC rules, you cannot change the test date, switch test takers, or get a refund once you have registered. Check the date and test area before you pay."
+      }
+    },
+    "itpassport": {
+      "title": "IT Passport Exam Dates and Booking",
+      "leads": {
+        "paused": {
+          "title": "Tests stop on <date>{pause}</date> and are due to resume on <date>{resume}</date>",
+          "detail": "IPA is moving to a new booking site and plans to reopen booking on <date>{reopen}</date>."
+        },
+        "beforeChange": {
+          "title": "Take it any time of year, on the date and at the venue you choose",
+          "detail": "You can book up to the end of the month three months ahead. The exam content changes from <date>{change}</date>, so choose an earlier date if you want the current content."
+        },
+        "allYear": {
+          "title": "Take it any time of year, on the date and at the venue you choose",
+          "detail": "You can book up to the end of the month three months ahead."
+        }
+      },
+      "labels": {
+        "pause": "Tests stop",
+        "newSite": "New booking site opens",
+        "reopen": "Booking reopens",
+        "resume": "Tests resume",
+        "oldSiteCloses": "Old site closes"
+      },
+      "sections": {
+        "siteChange": {
+          "title": "Timeline of the site change",
+          "intro": "The dates for the new site, booking, and tests are the ones IPA is planning.",
+          "note": "Download your score reports and receipts from the old site before it closes. The old site is down for maintenance from 18:00 on December 28, 2026 to 10:00 on January 5, 2027. IPA's notice has the address of the new site, which opens on January 7."
+        }
+      },
+      "faq": {
+        "q1": "Can I change my IT Passport test date after booking?",
+        "a1": "Yes. Under the 2026 rules, you can change the date, time, or venue on the website up to three days before the test. You cannot cancel for a refund.",
+        "q2": "How much does the IT Passport exam cost?",
+        "a2": "{fee}, tax included (as of 2026). You can pay by credit card, at a convenience store, or with a voucher. The fee is not refunded.",
+        "q3": "Who can take the IT Passport exam, and can I retake it?",
+        "a3": "Anyone can take it. There are no limits on age, nationality, or IT experience, and you can take it as many times as you like. You can book the next test from the day after your last one."
+      }
+    },
+    "eiken": {
+      "title": "Eiken 2027 Test Dates and Registration",
+      "leads": {
+        "open": {
+          "title": "Sign-up is open for the first stage on <date>{test}</date>",
+          "detail": "If you pay by credit card, it closes on <date>{until}</date>."
+        },
+        "next": {
+          "title": "The next sign-up opens on <date>{from}</date>",
+          "detail": "If you pay by credit card, it closes on <date>{until}</date>. The first stage is on <date>{test}</date>."
+        }
+      },
+      "columns": {
+        "firstStage": "First stage",
+        "secondStageA": "Second stage, schedule A",
+        "secondStageB": "Second stage, schedule B",
+        "testDays": "Test days",
+        "grade": "Grade",
+        "venueFee": "Standard test (main venue)",
+        "scbtFee": "S-CBT"
+      },
+      "labels": {
+        "grade1": "Grade 1",
+        "gradePre1": "Grade Pre-1",
+        "grade2": "Grade 2",
+        "gradePre2Plus": "Grade Pre-2 Plus",
+        "gradePre2": "Grade Pre-2",
+        "grade3": "Grade 3",
+        "grade4": "Grade 4",
+        "grade5": "Grade 5",
+        "notOffered": "Not offered"
+      },
+      "sections": {
+        "tests": {
+          "title": "Test dates for fiscal 2027 (individual sign-up)",
+          "note": "The deadlines are for credit card payment. If you pay at a convenience store or by Pay-easy, sign-up closes three days earlier. These are the dates at the main venues. If you sign up through a school, the school decides the date of the first stage."
+        },
+        "scbt": {
+          "title": "S-CBT (computer test) in February and March 2027",
+          "intro": "Listening, speaking, reading, and writing in one day, for Grades Pre-1, 2, Pre-2 Plus, Pre-2, and 3.",
+          "note": "Places are first come, first served. If you pay at a convenience store or by Pay-easy, sign-up closes four days earlier. Grades Pre-1 and Pre-2 Plus are held only on Sundays. Test days from April 2027 have not been announced yet."
+        },
+        "fees": {
+          "title": "Fees (fiscal 2026, tax included)",
+          "note": "The fees for fiscal 2027 have not been announced yet."
+        }
+      },
+      "faq": {
+        "q1": "Who takes schedule A and schedule B in the second stage of Eiken?",
+        "a1": "In fiscal 2027 it depends on your date of birth. If you were born on or before April 1, 2006, you take schedule A. If you were born on or after April 2, 2006, you take schedule B. Overseas and other special venues always use schedule A.",
+        "q2": "Can I still sign up for Eiken at a convenience store?",
+        "a2": "From fiscal 2027, individuals can no longer sign up at a convenience store terminal, only online. You can still pay at a convenience store.",
+        "q3": "What ID do I need for Eiken S-CBT?",
+        "a3": "Bring the original of a photo ID that Eiken accepts. Starting with the January 2027 tests, you cannot take the test if you do not show the original on the day."
+      }
+    }
   }
 }

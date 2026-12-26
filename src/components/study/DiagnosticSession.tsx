@@ -12,13 +12,16 @@ import {
   Target,
   XCircle,
 } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useLocale, useTranslations, type Locale } from "next-intl";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { reportDiagnosticFinish, track } from "@/analytics/client";
 import { Markup } from "@/components/Markup";
 import { QuestionStem } from "@/components/QuestionStem";
+import { AnswerNotes } from "@/components/practice/AnswerNotes";
 import { AudioPlayer } from "@/components/practice/AudioPlayer";
+import { activatesItself, isDialogOpen } from "@/components/practice/shortcuts";
 import { parseQuestionType } from "@/content/questionTypes";
+import { EXAMS } from "@/domain/exams";
 import type { Level, Section } from "@/domain/jlpt";
 import { Link } from "@/i18n/navigation";
 import { answeredQuestion } from "@/practice/answeredQuestion";
@@ -28,6 +31,7 @@ import { highlightEvidence } from "@/practice/mastered";
 import { uploadLocalProgress } from "@/practice/progressUpload";
 import { SHORT_SET_SIZE, shortSetQuery } from "@/practice/shortSet";
 import { useProgress } from "@/practice/useLearner";
+import { localizedPath } from "@/seo/site";
 import { checkAnswer } from "@/server/practiceActions";
 import type { GradedAnswer } from "@/server/practiceContent";
 import {
@@ -327,14 +331,14 @@ export function DiagnosticSession({
     if (stage !== "running" || !current) return;
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
-      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
+      if (isDialogOpen() || (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA"))) return;
       if (!graded && ["1", "2", "3", "4"].includes(event.key)) {
         const idx = Number(event.key) - 1;
         if (idx < current.choices.length) {
           event.preventDefault();
           void choose(idx);
         }
-      } else if (graded && event.key === "Enter") {
+      } else if (graded && event.key === "Enter" && !activatesItself(target)) {
         event.preventDefault();
         advance();
       }
@@ -672,6 +676,18 @@ export function DiagnosticSession({
             </div>
           )}
 
+          {!userId && (
+            <div className="flex flex-wrap items-center justify-between gap-x-3 rounded-xl border border-brand-500/40 bg-brand-500/10 px-4 pb-1 pt-3">
+              <p className="min-w-0 flex-1 basis-48 text-sm font-semibold text-[var(--text-primary)]">{t("diagSignInNote")}</p>
+              <Link
+                href={`/login?next=${encodeURIComponent(localizedPath(locale as Locale, missedCount > 0 ? "/jlpt/mistakes" : `/jlpt/${level}`))}`}
+                className="pressable inline-flex h-12 items-center text-sm font-extrabold text-brand-600 underline underline-offset-4 dark:text-brand-200"
+              >
+                {t("diagSignInCta")}
+              </Link>
+            </div>
+          )}
+
           <div className="mt-2 flex flex-wrap gap-3">
             {primaryWeak && weakestSet ? (
               <Link
@@ -717,7 +733,6 @@ export function DiagnosticSession({
 
   const progressPercent = Math.round(((index + (graded ? 1 : 0)) / questions.length) * 100);
   const evidenceQuotes = graded?.evidence ?? [];
-  const optionNotes = graded?.optionNotes ?? null;
 
   return (
     <section
@@ -824,28 +839,11 @@ export function DiagnosticSession({
         )}
 
         {graded && (
-          <div className="mt-1 flex flex-col gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-4">
+          <div className="mt-1 flex flex-col gap-3 border-t border-[var(--border-subtle)] pt-4">
             <p className="text-xs font-extrabold uppercase tracking-wider text-brand-500">
               {graded.correct ? t("diagCorrectBadge") : t("diagWrongBadge")}
             </p>
-            <Markup
-              text={graded.explanation}
-              lang={graded.explanationLanguage}
-              className="block text-sm leading-relaxed whitespace-pre-wrap text-[var(--text-secondary)]"
-            />
-            {optionNotes && (
-              <div className="flex flex-col gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] p-3 text-xs">
-                <p className="font-extrabold text-[var(--text-primary)]">{practiceT("otherOptions")}</p>
-                <ul className="flex flex-col gap-1 text-[var(--text-secondary)]">
-                  {Object.entries(optionNotes).map(([num, note]) => (
-                    <li key={num} className="leading-relaxed">
-                      <span className="font-bold text-[var(--text-primary)]">{num}. </span>
-                      <Markup text={note} lang={graded.explanationLanguage} />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
+            <AnswerNotes key={current.id} result={graded} terms={graded.terms} markers={EXAMS.jlpt.choiceMarkers} questionLanguage={EXAMS.jlpt.questionLanguage} />
             {graded.transcript && (
               <Markup
                 text={graded.transcript}

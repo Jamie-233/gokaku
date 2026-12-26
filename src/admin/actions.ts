@@ -135,6 +135,7 @@ export async function importContent(formData: FormData): Promise<ImportReport> {
   }
   revalidatePath("/admin");
   revalidatePath("/admin/questions");
+  revalidatePath("/[locale]", "page");
   return { ok: true, imported: true, counts, preview, audio: await readAudioStatusSafely(contentAudioSources(content)) };
 }
 
@@ -153,6 +154,7 @@ export async function toggleQuestionFlag(
   if (error) return { ok: false };
   revalidatePath("/admin");
   revalidatePath("/admin/questions");
+  revalidatePath("/[locale]", "page");
   return { ok: true };
 }
 

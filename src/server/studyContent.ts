@@ -168,6 +168,10 @@ const loadAllStudyBundle = cache(async (): Promise<{ source: "database" | "local
   };
 });
 
+export async function loadStudyLibrary(): Promise<StudyBundle> {
+  return (await loadAllStudyBundle()).bundle;
+}
+
 const hasDatabaseStudy = cache(async (): Promise<boolean> => {
   const service = createServiceClient();
   if (!service) return false;

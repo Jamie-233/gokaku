@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { jlptContent, loadContent, type JlptContent, type JlptQuestion } from "../content/model";
+import { loadContent, type Content, type JlptQuestion } from "../content/model";
 import { readWorkingSnapshot } from "../content/snapshotFs";
 import { planDaily } from "../social/pick";
 import { buildAiMentionDraft, buildDailyQuestionDraft, buildSeoIndexDraft, buildSwappedDailyQuestionDraft } from "./generators";
@@ -29,7 +29,7 @@ function sampleQuestion(overrides: Partial<JlptQuestion> & Pick<JlptQuestion, "i
   };
 }
 
-const sampleContent: JlptContent = {
+const sampleContent: Content = {
   questions: [
     sampleQuestion({ id: "N3-VOC-0001", level: "n3", section: "VOC", questionType: "kanji_reading" }),
     sampleQuestion({ id: "N3-VOC-0002", level: "n3", section: "VOC", questionType: "contextual_definition", stem: "昨日、友達と（　）話した。" }),
@@ -48,9 +48,11 @@ const sampleContent: JlptContent = {
   mockEntries: [],
 };
 
+const { content } = loadContent(await readWorkingSnapshot(process.cwd()));
+
 describe("buildDailyQuestionDraft", () => {
   it("generates compliant multi-platform blocks for the day's question", () => {
-    const draft = buildDailyQuestionDraft(sampleContent, "2026-12-08");
+    const draft = buildDailyQuestionDraft(sampleContent, "2026-12-07");
     expect(draft.questionId).toMatch(/^N3-VOC-000[12]$/);
     expect(draft.payload.level).toBe("n3");
     expect(draft.payload.blocks.some((block) => block.platform === "x")).toBe(true);
@@ -68,13 +70,12 @@ describe("buildDailyQuestionDraft", () => {
     expect(issues).toEqual([]);
   });
 
-  it("picks the same question pnpm social:daily renders for that date and rotates through N5 to N3", async () => {
-    const content = jlptContent(loadContent(await readWorkingSnapshot(process.cwd())).content);
-    const dates = ["2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2027-03-01", "2027-07-05"];
+  it("picks the same question pnpm social:daily renders for that date and rotates through N5 to N3", () => {
+    const dates = ["2026-12-07", "2026-12-09", "2026-12-12", "2026-12-14", "2027-03-01", "2027-07-05"];
     const levels = new Set<string>();
     for (const date of dates) {
       const draft = buildDailyQuestionDraft(content, date);
-      const cliCard = planDaily(content, date).cards.find((card) => card.level === draft.payload.level);
+      const cliCard = planDaily(content, "jlpt", date).cards.find((card) => card.level === draft.payload.level);
       expect(draft.questionId).not.toBeNull();
       expect(draft.questionId).toBe(cliCard?.id);
       levels.add(draft.payload.level ?? "");
@@ -83,12 +84,24 @@ describe("buildDailyQuestionDraft", () => {
   });
 });
 
+describe("buildDailyQuestionDraft on a TOEIC day", () => {
+  it("names the exam in the title and in every caption, without a listening video", () => {
+    const draft = buildDailyQuestionDraft(content, "2026-12-08");
+    expect(draft.title).toContain("TOEIC Part 5");
+    expect(draft.payload.exam).toBe("toeic");
+    expect(draft.questionId).toBe(planDaily(content, "toeic", "2026-12-08").cards[0].id);
+    expect(draft.payload.blocks.some((block) => block.platform === "youtube_shorts")).toBe(false);
+    expect(draft.payload.blocks.map((block) => block.text).join("\n")).not.toContain("JLPT");
+    expect(validateTaskCompliance({ kind: "daily_question", platforms: ["x", "xiaohongshu", "instagram"], payload: draft.payload })).toEqual([]);
+  });
+});
+
 describe("buildSwappedDailyQuestionDraft", () => {
   it("picks another question of the requested level and returns null when none is left", () => {
-    const swapped = buildSwappedDailyQuestionDraft(sampleContent, "2026-12-08", "n3", new Set(["N3-VOC-0001"]));
+    const swapped = buildSwappedDailyQuestionDraft(sampleContent, "2026-12-08", "jlpt", "n3", new Set(["N3-VOC-0001"]));
     expect(swapped?.questionId).toBe("N3-VOC-0002");
-    expect(buildSwappedDailyQuestionDraft(sampleContent, "2026-12-08", "n2", new Set())?.questionId).toBe("N2-GRA-0001");
-    expect(buildSwappedDailyQuestionDraft(sampleContent, "2026-12-08", "n3", new Set(["N3-VOC-0001", "N3-VOC-0002"]))).toBeNull();
+    expect(buildSwappedDailyQuestionDraft(sampleContent, "2026-12-08", "jlpt", "n2", new Set())?.questionId).toBe("N2-GRA-0001");
+    expect(buildSwappedDailyQuestionDraft(sampleContent, "2026-12-08", "jlpt", "n3", new Set(["N3-VOC-0001", "N3-VOC-0002"]))).toBeNull();
   });
 });
 

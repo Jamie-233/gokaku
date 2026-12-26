@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { question } from "../../tests/fixtures/social.ts";
-import type { CardQuestion } from "./pick.ts";
+import type { JlptCardQuestion } from "./exams/jlpt.ts";
 import { tipFor } from "./tips.ts";
 
-function card(fields: Parameters<typeof question>[0]): CardQuestion {
-  return question(fields) as CardQuestion;
+function card(fields: Parameters<typeof question>[0]): JlptCardQuestion {
+  return question(fields) as JlptCardQuestion;
 }
 
-function allText(item: CardQuestion): string {
+function allText(item: JlptCardQuestion): string {
   return Object.values(tipFor(item)).join("\n");
 }
 

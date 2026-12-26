@@ -36,7 +36,6 @@ function DaysBadge({ daysLeft }: { daysLeft: number }) {
 function useCountdownDisplay(plan: StudyPlan | null, now: number | null): Display | null {
   const t = useTranslations("countdown");
   const planT = useTranslations("plan");
-  const schedule = useTranslations("schedule");
   const locale = useLocale();
 
   if (now === null) return null;
@@ -65,10 +64,10 @@ function useCountdownDisplay(plan: StudyPlan | null, now: number | null): Displa
   if (next.daysLeft === 0) {
     return { title: t("title"), badge: <CalendarCheck className="size-6" aria-hidden />, headline: t("today"), detail: date };
   }
-  return { title: t("title"), badge: <DaysBadge daysLeft={next.daysLeft} />, headline: date, detail: schedule(next.session.messageKey) };
+  return { title: t("title"), badge: <DaysBadge daysLeft={next.daysLeft} />, headline: date, detail: t(next.session.messageKey) };
 }
 
-export function ExamCountdown() {
+export function ExamCountdown({ linksToSchedule = true }: { linksToSchedule?: boolean }) {
   const t = useTranslations("countdown");
   const planT = useTranslations("plan");
   usePlanSync();
@@ -114,13 +113,15 @@ export function ExamCountdown() {
             <Target className="size-4" aria-hidden />
             {plan ? planT("edit") : planT("set")}
           </button>
-          <Link
-            href="/jlpt/schedule"
-            className="inline-flex min-h-8 items-center gap-1.5 text-brand-500 underline-offset-4 hover:underline"
-          >
-            <CalendarDays className="size-4" aria-hidden />
-            {t("scheduleLink")}
-          </Link>
+          {linksToSchedule && (
+            <Link
+              href="/jlpt/schedule"
+              className="inline-flex min-h-8 items-center gap-1.5 text-brand-500 underline-offset-4 hover:underline"
+            >
+              <CalendarDays className="size-4" aria-hidden />
+              {t("scheduleLink")}
+            </Link>
+          )}
           <Link
             href="/jlpt/scoring"
             className="inline-flex min-h-8 items-center gap-1.5 text-brand-500 underline-offset-4 hover:underline"

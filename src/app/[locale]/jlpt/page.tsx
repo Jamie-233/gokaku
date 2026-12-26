@@ -8,10 +8,12 @@ import { getTranslations } from "next-intl/server";
 import { DailyCard } from "@/components/DailyCard";
 import { EXAM_ICONS } from "@/components/exams/examIcons";
 import { ExamWorkspaceBar } from "@/components/exams/ExamWorkspaceBar";
+import { Faq } from "@/components/Faq";
 import { LevelCard } from "@/components/LevelCard";
 import { LEVELS } from "@/domain/jlpt";
 import { resolveLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
+import { jlptOverviewFaq } from "@/seo/jlptFaq";
 import { countAllQuestions } from "@/server/practiceContent";
 
 export async function generateMetadata({
@@ -31,13 +33,15 @@ export default async function JlptPage({
   params,
 }: PageProps<"/[locale]/jlpt">) {
   const locale = await resolveLocale(params);
-  const [t, levelT, homeT, totals, goalT, user] = await Promise.all([
+  const [t, levelT, homeT, totals, goalT, user, faq, faqItems] = await Promise.all([
     getTranslations({ locale, namespace: "jlpt" }),
     getTranslations({ locale, namespace: "level" }),
     getTranslations({ locale, namespace: "home" }),
     countAllQuestions(),
     getTranslations({ locale, namespace: "studyGoal" }),
     getSignedInUser(),
+    getTranslations({ locale, namespace: "faq" }),
+    jlptOverviewFaq(locale),
   ]);
 
   return (
@@ -119,6 +123,7 @@ export default async function JlptPage({
           />
         </Link>
       </div>
+      <Faq title={faq("title")} items={faqItems} />
     </div>
   );
 }

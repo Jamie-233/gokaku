@@ -67,7 +67,15 @@ const JULY_CYCLE_PASS: RawStripePrice = {
   metadata: { scope: "exam:jlpt", plan: "cycle", expires_at: "2027-07-31T23:59:59+09:00" },
 };
 
+const FREE_EXTENSION = /extend|extension|延期|延至|延长|顺延|延長|gia hạn miễn phí|dec(ember)? 2027|2027\s?年\s?12\s?月|12\/2027/i;
+
+type GridOverrides = Partial<ComponentProps<typeof PricingGrid>>;
+
 function pricingText(locale: Locale, messages: typeof en, ...prices: RawStripePrice[]): string {
+  return gridText(locale, messages, { plans: parseStripePrices(prices) });
+}
+
+function gridText(locale: Locale, messages: typeof en, overrides: GridOverrides): string {
   const intl: ComponentProps<typeof NextIntlClientProvider> = {
     locale,
     messages,
@@ -75,12 +83,13 @@ function pricingText(locale: Locale, messages: typeof en, ...prices: RawStripePr
     children: createElement(PricingGrid, {
       passKey: "jlpt",
       passKeys: ["jlpt"],
-      plans: parseStripePrices(prices),
+      plans: [],
       live: true,
       signedIn: false,
       membership: NO_MEMBERSHIP,
       lifetimeClaims: {},
       checkoutStatus: null,
+      ...overrides,
     }),
   };
   return renderToStaticMarkup(createElement(NextIntlClientProvider, intl)).replaceAll("&#x27;", "'").replaceAll("&amp;", "&");
@@ -117,15 +126,16 @@ describe.each(LOCALES)("pricing copy in %s", (locale, messages) => {
     expect(full).toContain(plans.lifetime.name);
     expect(full).toContain(plans.lifetime.feature1);
     expect(full).not.toContain(passes.jlpt.lifetimeFeature1);
-    expect(full).not.toContain(messages.pricing.guaranteeExtend);
   });
 
-  it("centers the July pass when it is the only plan and includes its extension pledge", () => {
+  it("centers the July pass when it is the only plan and promises no free extension", () => {
     const single = pricingText(locale, messages, JULY_CYCLE_PASS);
     expect(single).toContain(plans.cycle.name);
     expect(single).toContain("max-w-xl grid-cols-1");
     expect(single).not.toContain("md:grid-cols-3");
-    expect(single).toContain(messages.pricing.guaranteeExtend);
+    expect(single).toContain(plans.cycle.feature3);
+    expect(single).not.toMatch(FREE_EXTENSION);
+    expect(JSON.stringify([messages.legal.tokushoho, messages.seo.tokushoho])).not.toMatch(FREE_EXTENSION);
 
     const pair = pricingText(locale, messages, JULY_CYCLE_PASS, TWELVE_MONTH_PASS);
     expect(pair).toContain("md:grid-cols-2");
@@ -133,5 +143,31 @@ describe.each(LOCALES)("pricing copy in %s", (locale, messages) => {
 
     const triple = pricingText(locale, messages, JULY_CYCLE_PASS, TWELVE_MONTH_PASS, TWENTY_FOUR_MONTH_PASS);
     expect(triple).toContain("md:grid-cols-3");
+  });
+
+  it("mentions subscription renewal only to buyers and holders of a subscription", () => {
+    const { noteSubscription, guaranteeSubscription, note, guaranteeNoAutoRenew } = messages.pricing;
+    const passOnly = pricingText(locale, messages, JULY_CYCLE_PASS);
+    expect(passOnly).toContain(note);
+    expect(passOnly).toContain(guaranteeNoAutoRenew);
+    expect(passOnly).not.toContain(noteSubscription);
+    expect(passOnly).not.toContain(guaranteeSubscription);
+
+    const subscription = pricingText(locale, messages, ANNUAL_SUBSCRIPTION);
+    expect(subscription).toContain(noteSubscription);
+    expect(subscription).toContain(guaranteeSubscription);
+
+    const subscriber = gridText(locale, messages, {
+      plans: parseStripePrices([JULY_CYCLE_PASS]),
+      membership: { ...NO_MEMBERSHIP, subscribed: true },
+    });
+    expect(subscriber).toContain(noteSubscription);
+  });
+
+  it("says a chosen plan is highlighted only when that plan is listed", () => {
+    const plans = parseStripePrices([JULY_CYCLE_PASS]);
+    const hint = messages.pricing.selectedPlanHint;
+    expect(gridText(locale, messages, { plans, signedIn: true, selectedPlan: "cycle" })).toContain(hint);
+    expect(gridText(locale, messages, { plans, signedIn: true, selectedPlan: "annual" })).not.toContain(hint);
   });
 });

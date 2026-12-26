@@ -2,22 +2,42 @@ import { parseDailyLimit } from "./dailySet.ts";
 import { jstDay } from "./progress.ts";
 import { parseRound, parseShortSet, parseToeicTarget } from "./shortSet.ts";
 import { parseQuestionType, questionTypeBelongs } from "../content/questionTypes.ts";
-import { parseContentId, type ExamId } from "../domain/exams.ts";
-import { parseLevel, parseSection } from "../domain/jlpt.ts";
-import { parseToeicPartSlug, TOEIC_PARTS, toeicPartOfQuestionType, toeicPartSlug } from "../domain/toeic.ts";
+import { EXAMS, parseContentId, type ExamDefinition, type ExamId } from "../domain/exams.ts";
+import { parseToeicPartSlug, TOEIC_PARTS, toeicPartOfQuestionType, toeicPartSlug, type ToeicPartNumber } from "../domain/toeic.ts";
 
 export type PracticeScope = { exam: ExamId; href: string; userId: string | null };
 type Bookmark = { ids: string[]; index: number; activeType: string; shuffled: boolean; flags: string[] };
 type ResumeLink = { href: string; index: number; total: number };
+type ResumeExamSpec = Pick<ExamDefinition, "levels" | "sections">;
 
-function sectionOf({ exam, href }: PracticeScope): string | null {
-  if (exam === "jlpt") {
-    const match = /^\/jlpt\/(n[1-5])\/practice\/([a-z]+)(?:\?(?:daily=(\d+)|set=(\d+)(?:&round=(\d+))?))?$/.exec(href);
-    if (match?.[3] && !parseDailyLimit(match[3])) return null;
-    if (match?.[4] && !parseShortSet(match[4])) return null;
-    if (match?.[5] && !parseRound(match[5])) return null;
-    return match && parseLevel(match[1]) ? parseSection(match[2].toUpperCase()) : null;
+export type PracticePlace = { level: string; section: string } | { part: ToeicPartNumber };
+
+export function practicePlace(href: string, exams: Readonly<Record<string, ResumeExamSpec>> = EXAMS): PracticePlace | null {
+  const segments = href.split("?")[0].split("/");
+  if (segments[0] !== "") return null;
+  if (segments.length === 4 && segments[2] === "practice") {
+    const [, exam, , slug] = segments;
+    if (exam === "toeic") {
+      const part = parseToeicPartSlug(slug);
+      return part ? { part } : null;
+    }
+    const definition = exams[exam];
+    const section = slug.toUpperCase();
+    return definition && definition.levels.length === 1 && definition.sections.includes(section)
+      ? { level: definition.levels[0], section }
+      : null;
   }
+  if (segments.length === 5 && segments[3] === "practice") {
+    const [, exam, level, , slug] = segments;
+    if (exam === "toeic") return null;
+    const definition = exams[exam];
+    const section = slug.toUpperCase();
+    return definition && definition.levels.includes(level) && definition.sections.includes(section) ? { level, section } : null;
+  }
+  return null;
+}
+
+function sectionOf({ exam, href }: PracticeScope, exams: Readonly<Record<string, ResumeExamSpec>> = EXAMS): string | null {
   if (exam === "toeic") {
     const match = /^\/toeic\/practice\/(part-\d)(?:\?set=(\d+)(?:&target=(\d+))?(?:&round=(\d+))?)?$/.exec(href);
     if (match?.[2] && !parseShortSet(match[2])) return null;
@@ -25,6 +45,26 @@ function sectionOf({ exam, href }: PracticeScope): string | null {
     if (match?.[4] && !parseRound(match[4])) return null;
     const part = match && parseToeicPartSlug(match[1]);
     return part ? TOEIC_PARTS[part].section : null;
+  }
+  const definition = exams[exam];
+  if (!definition) return null;
+  const match = /^([^?#]+)(?:\?(?:daily=(\d+)|set=(\d+)(?:&round=(\d+))?))?$/.exec(href);
+  if (!match) return null;
+  const [, path, daily, shortSet, round] = match;
+  if (daily && !parseDailyLimit(daily)) return null;
+  if (shortSet && !parseShortSet(shortSet)) return null;
+  if (round && !parseRound(round)) return null;
+  const segments = path.split("/");
+  if (segments[0] !== "" || segments[1] !== exam) return null;
+  if (segments.length === 4 && segments[2] === "practice" && definition.levels.length === 1) {
+    const slug = segments[3];
+    const section = slug.toUpperCase();
+    return slug === slug.toLowerCase() && definition.sections.includes(section) ? section : null;
+  }
+  if (segments.length === 5 && segments[3] === "practice") {
+    const [, , level, , slug] = segments;
+    const section = slug.toUpperCase();
+    return slug === slug.toLowerCase() && definition.levels.includes(level) && definition.sections.includes(section) ? section : null;
   }
   return null;
 }

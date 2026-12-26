@@ -4,9 +4,9 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { chromium, type Page } from "@playwright/test";
-import { jlptContent, loadContent } from "../src/content/model.ts";
+import { loadContent } from "../src/content/model.ts";
 import { readWorkingSnapshot } from "../src/content/snapshotFs.ts";
-import { LEVELS, parseLevel } from "../src/domain/jlpt.ts";
+import { EXAMS } from "../src/domain/exams.ts";
 import { readR2SignConfig, signR2GetUrl } from "../src/server/r2Sign.ts";
 import { captionsMarkdown } from "../src/social/captions.ts";
 import {
@@ -20,15 +20,16 @@ import {
   type ImageSetSpec,
   type Slide,
 } from "../src/social/files.ts";
+import { parseIsoDate, todayInTokyo } from "../src/social/dates.ts";
 import {
   listeningCandidates,
-  parseIsoDate,
   pickListening,
   planDaily,
-  todayInTokyo,
   type CardQuestion,
   type DailyListening,
 } from "../src/social/pick.ts";
+import { SOCIAL_EXAMS, parseSocialExam, questionSlug, socialProfile } from "../src/social/profile.ts";
+import { examOfDay } from "../src/social/rotation.ts";
 import {
   CARD_SIZE,
   FONT_FAMILIES,
@@ -49,6 +50,7 @@ const SHORTEN_PAUSES = "silenceremove=stop_periods=-1:stop_threshold=-45dB:stop_
 const { values } = parseArgs({
   options: {
     date: { type: "string" },
+    exam: { type: "string" },
     level: { type: "string" },
     out: { type: "string", default: ".social" },
   },
@@ -60,18 +62,18 @@ function fail(message: string): never {
 }
 
 const date = values.date === undefined ? todayInTokyo() : (parseIsoDate(values.date) ?? fail("--date must be YYYY-MM-DD"));
-const levels =
-  values.level === undefined ? LEVELS : [parseLevel(values.level.toLowerCase()) ?? fail("--level must be n1 to n5")];
+const exam = values.exam === undefined ? values.level === undefined ? examOfDay(date) : "jlpt" : (parseSocialExam(values.exam.toLowerCase()) ?? fail(`--exam must be one of ${SOCIAL_EXAMS.join(", ")}`));
+if (values.level !== undefined && !EXAMS[exam].levels.includes(values.level.toLowerCase())) fail(`--level must be one of ${EXAMS[exam].levels.join(", ")}`);
+const levels = values.level === undefined ? EXAMS[exam].levels : [values.level.toLowerCase()];
 const root = process.cwd();
 const outRoot = resolve(root, values.out);
 const outDir = join(outRoot, date);
 const secondsCachePath = join(outRoot, AUDIO_SECONDS_CACHE_FILE);
 
-const { content: loadedContent, errors } = loadContent(await readWorkingSnapshot(root));
-const content = jlptContent(loadedContent);
+const { content, errors } = loadContent(await readWorkingSnapshot(root));
 if (errors.length > 0) fail(`content has ${errors.length} errors; run pnpm validate:content`);
 
-const plan = planDaily(content, date, levels);
+const plan = planDaily(content, exam, date, levels);
 const brand: Brand = { markSvg: await readFile(join(root, BRAND_MARK_FILE), "utf8") };
 
 async function screenshot(page: Page, html: string, size: { width: number; height: number }, path: string) {
@@ -96,12 +98,12 @@ function slideHtml(question: CardQuestion, slide: Slide, set: ImageSetSpec): str
 }
 
 async function renderImages(page: Page, question: CardQuestion): Promise<string[]> {
-  await rm(join(outDir, question.level), { recursive: true, force: true });
+  await rm(join(outDir, questionSlug(question)), { recursive: true, force: true });
   const written: string[] = [];
   for (const name of IMAGE_SET_NAMES) {
     const set = IMAGE_SETS[name];
     for (const slide of set.slides) {
-      const path = join(outDir, slidePath(question.level, name, slide));
+      const path = join(outDir, slidePath(questionSlug(question), name, slide));
       await screenshot(page, slideHtml(question, slide, set), CARD_SIZE, path);
       written.push(path);
     }
@@ -158,7 +160,8 @@ function secondsLabel(seconds: number): string {
 }
 
 async function chooseVideo(work: string): Promise<VideoChoice> {
-  const candidates = listeningCandidates(content, levels);
+  if (!socialProfile(exam).listening) return { kind: "skipped", reason: `${socialProfile(exam).name} 只发图片和动画短片。` };
+  const candidates = listeningCandidates(content, exam, levels);
   if (candidates.length === 0) return { kind: "skipped", reason: "所选级别没有可公开、选项为文字的听力题。" };
   if (!readR2SignConfig()) return { kind: "skipped", reason: "没有设置 R2 凭据，下载不到听力音频。" };
   const cache = await readSecondsCache();

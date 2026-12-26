@@ -38,6 +38,7 @@ const MERGES: readonly (readonly [RegExp, Merge])[] = [
 let pageOwner: LocalOwner = null;
 let ownerRead = false;
 let settled = false;
+let claimedOwner: string | null = null;
 
 function cookieOwner(): LocalOwner {
   try {
@@ -220,10 +221,17 @@ export function settleLocalRecords(): void {
     const labelled = labelRecords();
     const claimed = owner ? claimGuestRecords(owner) : false;
     settled = true;
+    if (owner && claimed) claimedOwner = owner;
     if (labelled || claimed) announceChange();
   } catch {
     return;
   }
+}
+
+export function takeClaimedOwner(): string | null {
+  const owner = claimedOwner;
+  claimedOwner = null;
+  return owner;
 }
 
 export function refreshLocalOwner(): void {

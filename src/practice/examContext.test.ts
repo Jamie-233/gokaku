@@ -2,11 +2,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   ACTIVE_EXAM_KEY,
   clearActiveExam,
+  examEntryHref,
   examFromPathname,
   examHomeHref,
   examMistakesHref,
   examPricingHref,
   examStatsHref,
+  isFocusRoute,
+  mistakesEntryHref,
   readActiveExam,
   saveActiveExam,
   subscribeActiveExam,
@@ -36,6 +39,20 @@ describe("exam route builders", () => {
     expect(examMistakesHref("toeic")).toBe("/toeic/mistakes");
     expect(examStatsHref("jlpt")).toBe("/jlpt/stats");
     expect(examPricingHref("jlpt")).toBe("/pricing?exam=jlpt");
+  });
+});
+
+describe("navigation without an exam", () => {
+  it("falls back to the exam list and the shared mistakes page", () => {
+    expect(examEntryHref(null)).toBe("/#exams");
+    expect(mistakesEntryHref(null)).toBe("/mistakes");
+    expect(examEntryHref("jlpt")).toBe("/jlpt");
+    expect(mistakesEntryHref("toeic")).toBe("/toeic/mistakes");
+  });
+
+  it("treats answering pages as focus routes", () => {
+    expect(["/jlpt/n2/practice/gra", "/toeic/mock/toeic-01", "/toeic/mistakes/review"].every(isFocusRoute)).toBe(true);
+    expect(["/", "/today", "/jlpt/mistakes", "/toeic"].some(isFocusRoute)).toBe(false);
   });
 });
 

@@ -2,7 +2,7 @@ import path from "node:path";
 import { cache } from "react";
 import type { Locale } from "next-intl";
 import { readWorkingSnapshot } from "@/content/snapshotFs";
-import { jlptContent, type Content, type JlptPassage, type Passage, type Question } from "@/content/model";
+import { jlptContent, type Content, type Passage, type Question } from "@/content/model";
 import { isLocalImageId, preAnswerImage, withheldChoices } from "@/content/localImages";
 import { validateContent } from "@/content/validate";
 import { isLanguageCode, pickExplanation, type Explanations, type LanguageCode } from "@/i18n/languages";
@@ -13,13 +13,15 @@ import { jstDay } from "@/practice/progress";
 import { lowerAdjacentLevel, mixPracticeQuestions, upperAdjacentLevel, type PracticeMixConfig } from "@/practice/mixMode";
 import { targetTags, type TargetCounts } from "@/practice/shortSet";
 import { GOAL_OPTIONS } from "@/practice/studyGoal";
+import { selectAnswerTerms, type AnswerTerms, type LibraryTerm, type TestedQuestion } from "@/study/answerTerms";
 import { toeicPartOfQuestionType } from "@/domain/toeic";
 import { createServiceClient } from "./admin";
 import { getSignedInUser, hasAccess } from "./access";
 import { recordAttempt } from "./attempts";
 import { loadPracticeMixConfig } from "./practiceSettings";
+import { loadOpenTerms } from "./studyTerms";
 import { contentScope } from "@/domain/access";
-import { parseExamId, type ExamId } from "@/domain/exams";
+import { EXAMS, parseExamId, type ExamDefinition, type ExamId } from "@/domain/exams";
 
 export type PracticeQuestion = {
   id: string;
@@ -63,10 +65,14 @@ type DbGradeRow = {
   id: string;
   exam: string;
   level: Level;
+  section: string;
+  question_type: string;
   group_id: string | null;
   image_id: string | null;
+  stem: string | null;
   choices: string[];
   answer: number;
+  tags: string[] | null;
   is_free: boolean;
   is_active: boolean;
 };
@@ -370,51 +376,28 @@ export async function loadTodaySet(level: Level): Promise<DailyQuestion[]> {
   return picked.flatMap((id) => open.filter((question) => question.id === id));
 }
 
-export const loadTrialQuestionsByLevel = cache(async (): Promise<Partial<Record<Level, DailyQuestion>>> => {
-  const service = createServiceClient();
-  if (service && (await hasDatabaseQuestions())) {
-    const emptyPassages = new Map<string, DbPassageRow>();
-    const entries = await Promise.all(
-      LEVELS.map(async (level) => {
-        const { data, error } = await service
-          .from("questions")
-          .select("id, level, section, question_type, group_id, group_order, stem, choices, audio_id, image_id, is_free, is_active")
-          .eq("level", level)
-          .eq("is_active", true)
-          .eq("is_free", true)
-          .is("group_id", null)
-          .is("audio_id", null)
-          .order("id", { ascending: true })
-          .limit(1);
-        if (error || !data || data.length === 0) return null;
-        const row = data[0] as DbQuestionListRow;
-        return [
-          level,
-          { ...toDbPracticeQuestion(row, emptyPassages), level, section: row.section },
-        ] as const;
-      }),
-    );
-    return Object.fromEntries(entries.filter((entry): entry is readonly [Level, DailyQuestion] => entry !== null));
-  }
+export type ExamFacts = { questions: number; mocks: number };
 
-  const content = await loadJlptSampleContent();
-  const emptyPassages = new Map<string, JlptPassage>();
-  const trials: Partial<Record<Level, DailyQuestion>> = {};
-  for (const level of LEVELS) {
-    const match = content.questions.find(
-      (question) =>
-        question.isActive && question.level === level && question.isFree && !question.group && !question.audioId,
-    );
-    if (match) {
-      trials[level] = { ...toSamplePracticeQuestion(match, emptyPassages), level, section: match.section };
-    }
+export const loadExamFacts = cache(async (exam: ExamId): Promise<ExamFacts> => {
+  const service = createServiceClient();
+  if (service) {
+    const [questions, mocks] = await Promise.all([
+      service.from("questions").select("id", { count: "exact", head: true }).eq("exam", exam).eq("is_active", true),
+      service.from("mocks").select("id", { count: "exact", head: true }).eq("exam", exam).eq("is_active", true),
+    ]);
+    if (questions.error || mocks.error) throw new Error(`exam facts for ${exam} are unavailable`);
+    return { questions: questions.count ?? 0, mocks: mocks.count ?? 0 };
   }
-  return trials;
+  const content = await loadSampleContent();
+  return {
+    questions: content.questions.filter((question) => question.exam === exam && question.isActive).length,
+    mocks: new Set(content.mockEntries.filter((entry) => entry.exam === exam).map((entry) => entry.mockId)).size,
+  };
 });
 
 export async function loadHomeQuestion(id: string): Promise<PracticeQuestion | null> {
   const service = createServiceClient();
-  if (service && (await hasDatabaseQuestions())) {
+  if (service) {
     const { data, error } = await service
       .from("questions")
       .select("id, level, section, question_type, group_id, group_order, stem, choices, audio_id, image_id, is_free, is_active")
@@ -423,15 +406,26 @@ export async function loadHomeQuestion(id: string): Promise<PracticeQuestion | n
       .eq("is_free", true)
       .is("group_id", null)
       .maybeSingle();
-    return error || !data ? null : toDbPracticeQuestion(data as DbQuestionListRow, new Map());
+    if (error) throw new Error(`home question ${id} is unavailable`);
+    if (data) return toDbPracticeQuestion(data as DbQuestionListRow, new Map());
+    if (await hasDatabaseQuestions()) return null;
   }
   const content = await loadSampleContent();
   const question = content.questions.find((item) => item.id === id && item.isActive && item.isFree && !item.group);
   return question ? toSamplePracticeQuestion(question, new Map()) : null;
 }
 
-export async function loadTrialQuestion(): Promise<DailyQuestion | null> {
-  return (await loadTrialQuestionsByLevel()).n5 ?? null;
+export type HomeSampleData = { exam: ExamId; label: string; question: PracticeQuestion };
+
+export async function loadHomeSample(
+  exam: ExamId,
+  exams: Readonly<Record<string, Pick<ExamDefinition, "status" | "sample">>> = EXAMS,
+  loadQuestion: (id: string) => Promise<PracticeQuestion | null> = loadHomeQuestion,
+): Promise<HomeSampleData | null> {
+  const definition = exams[exam];
+  if (!definition || definition.status !== "live" || !definition.sample) return null;
+  const question = await loadQuestion(definition.sample.questionId);
+  return question ? { exam, label: definition.sample.label, question } : null;
 }
 
 export type GradedAnswer = {
@@ -446,7 +440,19 @@ export type GradedAnswer = {
   scene: string | null;
   optionNotes: Record<string, string> | null;
   evidence: string[];
+  terms: AnswerTerms | null;
 };
+
+function termsShown(
+  library: readonly LibraryTerm[],
+  question: TestedQuestion,
+  explanation: { language: LanguageCode; text: string },
+  optionNotes: Record<string, string> | null,
+  reader: LanguageCode,
+): AnswerTerms | null {
+  const texts = [explanation.text, ...Object.values(optionNotes ?? {})];
+  return selectAnswerTerms(library, question, texts.map((text) => ({ text, language: explanation.language })), reader);
+}
 
 function notesOf(raw: unknown): Record<string, string> | null {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
@@ -473,7 +479,7 @@ export async function gradeAnswer(
   if (service && (await hasDatabaseQuestions())) {
     const { data: questionRow, error: questionError } = await service
       .from("questions")
-      .select("id, exam, level, group_id, image_id, choices, answer, is_free, is_active")
+      .select("id, exam, level, section, question_type, group_id, image_id, stem, choices, answer, tags, is_free, is_active")
       .eq("id", questionId)
       .eq("is_active", true)
       .maybeSingle();
@@ -485,12 +491,13 @@ export async function gradeAnswer(
       if (!exam) return null;
       if (!question.is_free && !(await hasAccess(user, contentScope({ exam, level: question.level })))) return null;
 
-      const [{ data: explanationRows }, { data: passageRow }, evidence] = await Promise.all([
+      const [{ data: explanationRows }, { data: passageRow }, evidence, library] = await Promise.all([
         service.from("question_explanations").select("*").eq("question_id", questionId),
         question.group_id
           ? service.from("passages").select("body, transcript").eq("id", question.group_id).maybeSingle()
           : Promise.resolve({ data: null }),
         question.group_id ? loadEvidence(service, questionId) : Promise.resolve([]),
+        source === "trial" ? [] : loadOpenTerms(exam, user),
       ]);
       const explanations: Explanations = {};
       const notesByLanguage: Partial<Record<LanguageCode, Record<string, string> | null>> = {};
@@ -503,6 +510,7 @@ export async function gradeAnswer(
       if (!explanation) return null;
 
       const correct = choice === question.answer;
+      const optionNotes = notesByLanguage[explanation.language] ?? null;
       const passage = passageRow as { body: string | null; transcript: string | null } | null;
       if (user && (learnerId === undefined || learnerId === user.id)) {
         await recordAttempt(user.id, questionId, choice, correct, source);
@@ -518,8 +526,24 @@ export async function gradeAnswer(
         transcript: passage?.transcript ?? null,
         choices: question.choices,
         scene: isLocalImageId(question.image_id) ? (passage?.body ?? null) : null,
-        optionNotes: notesByLanguage[explanation.language] ?? null,
+        optionNotes,
         evidence,
+        terms: termsShown(
+          library,
+          {
+            exam,
+            level: question.level,
+            section: question.section,
+            questionType: question.question_type,
+            stem: question.stem ?? "",
+            choices: question.choices,
+            answer: question.answer,
+            tags: question.tags ?? [],
+          },
+          explanation,
+          optionNotes,
+          locale,
+        ),
       };
     }
   }
@@ -531,6 +555,8 @@ export async function gradeAnswer(
   const explanation = pickExplanation(question.explanations, locale);
   if (!explanation) return null;
   const passage = content.passages.find((candidate) => candidate.id === question.group?.id);
+  const optionNotes = question.optionNotes[explanation.language] ?? null;
+  const library = source === "trial" ? [] : await loadOpenTerms(question.exam, user);
   return {
     questionId,
     choice,
@@ -541,8 +567,9 @@ export async function gradeAnswer(
     transcript: passage?.transcript ?? null,
     choices: question.choices,
     scene: isLocalImageId(question.imageId) ? (passage?.body ?? null) : null,
-    optionNotes: question.optionNotes[explanation.language] ?? null,
+    optionNotes,
     evidence: question.evidence,
+    terms: termsShown(library, question, explanation, optionNotes, locale),
   };
 }
 

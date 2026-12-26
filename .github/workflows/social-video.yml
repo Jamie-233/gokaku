@@ -7,6 +7,10 @@ on:
         description: Date in YYYY-MM-DD; empty uses today in Tokyo
         required: false
         default: ""
+      exam:
+        description: One open exam such as jlpt or toeic; empty uses the exam of the day
+        required: false
+        default: ""
       language:
         description: One language code; empty renders every language
         required: false
@@ -15,7 +19,7 @@ on:
     paths:
       - .github/workflows/social-video.yml
       - scripts/social-munch.ts
-      - src/social/munch/**
+      - src/social/**
 
 permissions:
   contents: read
@@ -41,10 +45,12 @@ jobs:
       - run: |
           options=()
           if [ -n "$DATE" ]; then options+=(--date "$DATE"); fi
+          if [ -n "$EXAM" ]; then options+=(--exam "$EXAM"); fi
           if [ -n "$VIDEO_LANGUAGE" ]; then options+=(--language "$VIDEO_LANGUAGE"); fi
           pnpm social:munch "${options[@]}"
         env:
           DATE: ${{ inputs.date }}
+          EXAM: ${{ inputs.exam }}
           VIDEO_LANGUAGE: ${{ inputs.language }}
       - uses: actions/upload-artifact@v7
         with:

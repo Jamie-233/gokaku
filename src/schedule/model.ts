@@ -1,6 +1,6 @@
-import type { Level } from "../domain/jlpt.ts";
-import { X_LIMIT, xLength } from "../social/captions.ts";
-import { parseIsoDate } from "../social/pick.ts";
+import type { ExamId } from "../domain/exams.ts";
+import { parseIsoDate } from "../social/dates.ts";
+import { X_LIMIT, xLength } from "../social/xLength.ts";
 
 export const TASK_KINDS = ["daily_question", "ai_mention_check", "seo_index_check"] as const;
 
@@ -97,7 +97,8 @@ export type ChecklistItem = {
 };
 
 export type TaskPayload = {
-  level?: Level;
+  exam?: ExamId;
+  level?: string;
   questionType?: string;
   blocks: PlatformContentBlock[];
   checklist?: ChecklistItem[];

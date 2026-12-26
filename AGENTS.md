@@ -3,9 +3,10 @@
 gokaku.me 是多语言备考站。当前工作看 `docs/BACKLOG.md`，对外口径看 `docs/brand-facts.md`。旧规划、交接和审查记录只提供历史背景，不代表当前功能、授权或待办。考试状态和免费策略以 `src/domain/exams.ts` 为准，题库格式见 `docs/QUESTION_FORMAT.md`。
 
 ## 产品要点
-- 首页先说明这是备考网站，再询问学习者在准备什么考试和目标，不在首页放做题。日语首页主推面向日本考生的考试（目前为 TOEIC），JLPT 只保留一行文字入口，其他语言 JLPT 与 TOEIC 并列，规则在 `src/domain/examUi.ts` 的 `homeExams()`。未开放的考试标“准备中”且不可点。JLPT 按级别与科目，TOEIC L&R 按 Part。直接访问考试内页时以 URL 为准，导航、错题、复习、学习统计与薄弱项按考试隔离。除首页展示顺序外，不要按界面语言推断考试、国籍或付费意愿。
+- 首页一眼要看出是备考网站，概念是“每天 10 题，饿扁忘题怪”。首屏只有一个主按钮，选考试和级别后直接做 10 题。整页跟着一个“当前考试”走：怪兽嘴里只放这门考试的一个零食，例题、按钮和选择器同步变化。规则在 `src/domain/currentExam.ts`：先看地址里的 `?exam=&level=`，再看上次打开的考试，最后取该语言 `orderedExams()` 里第一门已开放的考试。日语首页先列面向日本考生的考试（目前为 TOEIC），其他语言先列 JLPT。未开放的考试标“准备中”且不可点。新增考试按 `docs/ADDING_AN_EXAM.md` 操作，不改首页组件。首页是静态页，每小时重新生成一次：服务端不读 Cookie 和地址参数，登录状态、上次的考试和 `?exam=&level=` 都在浏览器端读取；数据库出错时保留上一次生成的页面。JLPT 按级别与科目，TOEIC L&R 按 Part。直接访问考试内页时以 URL 为准，导航、错题、复习、学习统计与薄弱项按考试隔离。除首页展示顺序外，不要按界面语言推断考试、国籍或付费意愿。
 - 界面与解析支持英语、日语、中文、越南语。语言在 `src/i18n/languages.ts` 登记，新增语言按 `docs/ADDING_A_LANGUAGE.md` 操作。
 - 免登录可用免费练习、解析、本地错题本和第 01 套学习模式。云端记录与实战需要登录。
+- 错题按 4 小时、1 天、3 天、7 天复测，每次到期后答对进一步，四次后移出，答错回到第一步。登录与未登录用同一规则（`src/practice/progress.ts`）。
 - JLPT 免费用户每级可用第 01 套实战一次。第 02、03 套、无限实战和完整题型分析按权限开放。通行证按考试售卖，不承诺覆盖未上线的考试。价格和名额以实际结账配置为准。
 - TOEIC 当前免费，登录后实战不限次，按 Part 的分析免费。不要套用 JLPT 的次数或付费提示。
 - 题目须原创。可查阅公开知识点，不复制、改写或还原试题。AI 起草的题目和解析单独提 PR，须经站长审核后合并。来源存疑时保留追溯信息，按 `docs/CONTENT_RULES.md` 复核。
@@ -59,6 +60,7 @@ gokaku.me 是多语言备考站。当前工作看 `docs/BACKLOG.md`，对外口�
 - 界面上的所有文字都放进 `messages/{en,ja,zh,vi}.json`，不要写死在组件里。所有语言文件的 key 必须一致。
 - 解析（explanation）每种语言一列 `explanation_{语言代码}`，数据库存在 `question_explanations` 表（每题每种语言一行）。读者语言没有解析时依次回退到英语、任意已有语言，并在界面上标明解析语言。不要在代码里写死语言列表。
 - 日语文字要保证字体能正确显示假名和汉字；振り仮名用 `<ruby>`。
+- 中文标题字体由 `/heading-zh.woff2` 在构建时生成，只含 `src/fonts/headingZh.ts` 所列文案用到的字，新的中文大标题要放进这些命名空间。
 - 字体必须能正确显示越南语的声调符号。
 - 数据库结构变更一律用 Supabase migration 文件，不要手动改线上库。
 - 服务端密钥（Stripe、R2、Supabase service role）只在服务端使用，永远不要以 `NEXT_PUBLIC_` 开头。
@@ -67,10 +69,11 @@ gokaku.me 是多语言备考站。当前工作看 `docs/BACKLOG.md`，对外口�
 ## 界面
 - 移动端优先：所有页面先按手机屏幕设计和测试，再适配桌面。
 - 主题系统：支持 `zen`（默认，和风手账）、`pop`（达摩波普）、`arcade`（暗夜街机深色）三套可切换主题（配置见 `src/theme/themes.ts`）。所有页面和组件必须使用 `src/app/globals.css` 中的主题语义变量（`--surface-*`、`--text-*`、`--border-*`、`--highlight-*`）和 `card` / `pop` 工具类，禁止写死仅适配浅色或单一风格的 `bg-white`、`text-ink-900`、`border-ink-900`。
-- 导航栏（桌面顶栏和移动端底栏）必须同时展示图标和清晰文字标签，不做纯图标盲猜入口。
-- 吉祥物是橙色小怪兽「ワスレ」（专吃忘掉的单词）。品牌图标与吉祥物（`src/app/icon.svg`、`src/app/[locale]/jlpt/icon.svg`、`src/components/Logo.tsx`、`src/components/wasure/`、`src/assets/wasure/`）统一使用矢量 SVG，不引入位图自动描边 SVG。全站图标用不带考试文字的中性版，各考试页面用该考试的图标。品牌主色为橙色（`--color-brand-*`），合格印章保持红色（`--color-stamp-*`）。
+- 导航栏（桌面顶栏和移动端底栏）必须同时展示图标和清晰文字标签，不做纯图标盲猜入口。底栏固定为首页、考试、今日题、错题、我的，主题切换在页脚和账户页。
+- 吉祥物是橙色小怪兽「ワスレ」（专吃忘掉的题，中文界面叫「忘题怪」）。胖瘦只表示进度，一处只画一个，不并排展示。插画不用红点，饭团和便当上用芝麻。品牌图标与吉祥物（`src/app/icon.svg`、`src/app/[locale]/jlpt/icon.svg`、`src/components/Logo.tsx`、`src/components/wasure/`、`src/assets/wasure/`）统一使用矢量 SVG，不引入位图自动描边 SVG。全站图标用不带考试文字的中性版，各考试页面用该考试的图标。品牌主色为橙色（`--color-brand-*`），合格印章保持红色（`--color-stamp-*`）。
 - 考区首页避免向无记录的新用户展示全零的空统计条，进度卡在产生学习记录或夜间提示时再呈现。
 - 做题和听力页面要能单手操作，按钮足够大。
+- 答题后的讲解统一用 `src/components/practice/AnswerNotes.tsx`：显示考点例句，讲解里出现的词库词条可以点开详情（`src/study/answerTerms.ts`）。考点由题目标签 `point:{词条 ID}` 指定，没有标签时按正确答案匹配词库。手机上讲解可以收起。
 - 每日任务先出没做对过的题，并保留每级第 03 套模拟卷（`RESERVED_MOCK_SET`）不出，让学习者至少有一套没见过的卷子；已到期的复习题除外。扩大保留范围前先跑 `src/study/dailyTaskSupply.test.ts`，听力和阅读在模拟卷以外的题很少。
 - 音频播放器支持暂停、拖动进度和重播。例外：模拟考试的实战模式按正式考试，听力音频只播放一次，不能暂停、拖动、重播或调速。
 - 模拟考试分学习模式和实战模式（`src/domain/mockMode.ts`）。实战模式每个科目按 `EXAM_STRUCTURE` 的官方时间单独计时，服务端在 `started_at` + 该级别总时长 + 宽限期之后不再接受提交的答案，只计入科目结束时保存的答案。
@@ -126,7 +129,7 @@ gokaku.me 是多语言备考站。当前工作看 `docs/BACKLOG.md`，对外口�
   - `.github/workflows/content-import.yml`：`content/` 有变更并合并到 `main` 时，自动执行 `pnpm import:questions` 导入生产库
   - `.github/workflows/audio-generate.yml`：内容导入成功后、每天一次（UTC 18:30）以及手动触发（可填 ID）时执行 `pnpm generate:audio --upload`，只生成缺失或脚本变化的音频
   - `.github/workflows/schedule-dispatch.yml`：每天 JST 08:00 和 20:00 及手动触发时调用 `/api/cron/schedule`，生成 `/admin/schedule` 的当日草稿并发送审核与发布提醒邮件；不自动发布到任何平台（未设置 `CRON_SECRET` 时安全跳过）
-  - `.github/workflows/social-video.yml`：手动触发（可填日期和语言）或 PR 改到动画模板时执行 `pnpm social:munch`，成片作为 artifact 保留 14 天；不发布到任何平台
+  - `.github/workflows/social-video.yml`：手动触发（可填日期、考试和语言）或 PR 改到 `src/social/` 时执行 `pnpm social:munch`，成片作为 artifact 保留 14 天；不发布到任何平台
   - `.github/workflows/social-video-daily.yml`：每天 JST 06:00 及手动触发时执行 `pnpm social:munch --upload`，把当天的短片存到 R2 `social/{日期}/munch/` 并写入 `social_videos`（仅 service role 可读写），供 `/admin/social` 的「一键发布」使用；随后调用 `/api/cron/social-publish`（`CRON_SECRET` 鉴权），把英语版公开发布到后台已连接的 YouTube 频道和 Instagram 账号（Reel），每个平台每天最多一条，未配置或未连接时跳过，两个平台互不影响，任一发布失败时任务失败。连接信息在 `social_accounts`，发布记录在 `social_posts`，两表仅 service role 可读写
   - `/api/cron/study-reminder`（`CRON_SECRET` 鉴权，需每小时调用一次，由站长添加 `.github/workflows/study-reminder-dispatch.yml`，写法同 `schedule-dispatch.yml`）：给 `study_plans.reminder_enabled = true` 且当地时间到达 `reminder_hour`、当日未达标的用户发学习提醒邮件（发件人 `study@gokaku.me`，`reminder_sends` 保证每人每天最多一封，退订走 `/unsubscribe?token=` 和 `List-Unsubscribe` 一键退订）。总开关是 `app_settings` 中 key 为 `study_reminders` 的行，默认没有这行即关闭，接口只返回 `enabled: false`、不发信。站长在 Resend 验证 `study@gokaku.me` 并审定隐私条款后，在 Supabase SQL Editor 执行 `insert into public.app_settings (key, value) values ('study_reminders', '{"enabled": true}') on conflict (key) do update set value = excluded.value;` 开启；把 `enabled` 改为 `false` 即关闭
 - **环境变量**：
@@ -150,11 +153,13 @@ gokaku.me 是多语言备考站。当前工作看 `docs/BACKLOG.md`，对外口�
 - `NODE_ENV=production pnpm build` — 生产构建（显式指定 `NODE_ENV=production`，避免 shell 环境变量为 `development` 时构建报错）
 - `pnpm lint` / `pnpm typecheck` / `pnpm test` — 提交前必须通过（CI 跑同样的命令）
 - `pnpm check:supabase-env [--mode auto|app|script] [--json]` — 只读自检当前 Supabase 环境与目标库配置（零网络请求、输出脱敏；`pnpm build` 自动前置执行）
+- `pnpm check:font-preloads [--dir <dir>]` — 检查构建后的各语言首页：预加载的字体文件不超过 8 个，阻塞渲染的 CSS 压缩后不超过 90 KB（CI 在 build 之后执行）。M PLUS Rounded 1c 的四个字重在 `src/app/fonts.ts` 里合并成一次调用，并设 `preload: false`：每个字重单独调用会把同一张日文分片表重复四遍，CSS 多约 85 KB；合并调用但不关预加载，日文分片会全部被预加载，手机首屏多下载约 4 MB
 - `pnpm test:e2e` — Playwright E2E 测试
 - `pnpm validate:content` — 校验 `content/` 下的题目 CSV；`--base <git-ref>` 检查已有 ID 未被删除，`--root <dir>` 指定其他内容目录
 - `pnpm import:questions` — 把 `content/` 下的题目 upsert 到数据库
 - `pnpm build:mocks [--sets 3] [--check]` — 按官方构成从题库组出每级的模拟考试并写入 `mocks.csv`；`--check` 不写文件，已上线考试缺套时退出非零
 - `pnpm blind:review sheet|grade --mock n3-01` — 生成不含答案的模拟考试答卷供盲答复核，或把盲答结果与答案对比
-- `pnpm social:daily [--date YYYY-MM-DD] [--level n3] [--out .social]` — 生成当天的社媒素材：小红书、Instagram、X 的题目图片，≤ 20 秒的听力短视频和各平台文案，写入 `.social/{日期}/`。需要 ffmpeg、Playwright Chromium、R2 凭据和网络（Google Fonts），用法和发布顺序见 `docs/SOCIAL_DAILY.md`
-- `pnpm social:munch [--date YYYY-MM-DD] [--language en] [--level n2] [--question N2-GRA-0100] [--stills 0,5,11]` — 用同一套模板把当天的一道题生成英、日、中、越四条竖屏动画短片（ワスレ吃掉错误选项）和一条不带网址的小红书版，写入 `.social/{日期}/munch/`。题库里合格的题用完一轮之前不重复。`--stills` 只截指定秒数的画面。需要 ffmpeg、Playwright Chromium 和网络，不需要任何密钥；`--upload` 存到 R2 和 `social_videos`，按已用记录选题，需要 R2 和 Supabase 密钥
+- `pnpm social:daily [--date YYYY-MM-DD] [--exam toeic] [--level n3] [--out .social]` — 生成当天的社媒素材，考试按 `src/social/rotation.ts` 轮换，只推已开放的考试：小红书、Instagram、X 的题目图片，≤ 20 秒的听力短视频和各平台文案，写入 `.social/{日期}/`。需要 ffmpeg、Playwright Chromium、R2 凭据和网络（Google Fonts），用法和发布顺序见 `docs/SOCIAL_DAILY.md`
+- `pnpm social:munch [--date YYYY-MM-DD] [--exam toeic] [--language en] [--level n2] [--question N2-GRA-0100] [--stills 0,5,11]` — 用同一套模板把当天的一道题生成英、日、中、越四条竖屏动画短片（ワスレ吃掉错误选项）和一条不带网址的小红书版，写入 `.social/{日期}/munch/`。考试按同一张表轮换，每门考试合格的题用完一轮之前不重复。`--stills` 只截指定秒数的画面。需要 ffmpeg、Playwright Chromium 和网络，不需要任何密钥；`--upload` 存到 R2 和 `social_videos`，按已用记录选题，需要 R2 和 Supabase 密钥
+- `pnpm share:cards [--out <dir>]` — 按 `messages/` 的文案和首页插画生成链接分享图（首页和每门已开放的考试，每种语言各一张，1200×630），写入 `src/assets/share/`。改首页标语、零食或开放考试后运行。需要 Playwright Chromium 和网络（Google Fonts）
 - `pnpm generate:audio [--kind listening|reading|word|example] [--level n3] [ID ...] [--upload]` — 从数据库读取内容，用 Google Cloud Text-to-Speech（Chirp 3 HD）生成音频。默认写入 `.audio/` 供试听；`--upload` 只生成 R2 中缺失或脚本已变化的音频并上传。ID 可以是音频 ID（如 `N5-WORD-0001-EX1`）或词条/文章 ID（包含其例句）

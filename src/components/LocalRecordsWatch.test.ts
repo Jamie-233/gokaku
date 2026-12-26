@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeBrowser, type FakeBrowser } from "../../tests/fixtures/browser";
 
+vi.mock("@/practice/claimedUpload", () => ({ uploadClaimedRecords: async () => undefined }));
+
 vi.mock("react", () => ({
   useEffect: (run: () => void) => run(),
   useLayoutEffect: (run: () => void) => run(),

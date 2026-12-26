@@ -1,5 +1,5 @@
 import { jstWeekday, type ScheduleDefault, type ScheduledTask, type TaskKind } from "@/schedule/model";
-import { todayInTokyo } from "@/social/pick";
+import { todayInTokyo } from "@/social/dates";
 import type { NotifyMode, NotifyResult } from "./scheduleNotify";
 
 export type ScheduleTickPorts = {

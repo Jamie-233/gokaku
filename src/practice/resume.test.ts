@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   clearPracticeResume,
   practiceFilterAction,
+  practicePlace,
   readPracticeResume,
   restorePractice,
   savePracticeResume,
@@ -260,6 +261,23 @@ describe("practice position", () => {
     }
   });
 
+  it("supports non-JLPT exams driven by EXAMS levels and sections", () => {
+    const itScope: PracticeScope = { exam: "itpassport", href: "/itpassport/practice/str?set=10", userId: null };
+    const itQuestions = [{ id: "ITPASS-STR-0001", questionType: "itpassport_strategy" }];
+    savePracticeResume(itScope, { ids: ["ITPASS-STR-0001"], index: 0, activeType: "all", shuffled: false, flags: [] });
+    expect(readPracticeResume("itpassport")).toEqual({ href: itScope.href, index: 0, total: 1 });
+    expect(restorePractice(itScope, itQuestions)?.index).toBe(0);
+
+    const eikenScope: PracticeScope = { exam: "eiken", href: "/eiken/pre2/practice/rea?set=10&round=2", userId: null };
+    const eikenQuestions = [{ id: "EIKEN-PRE2-REA-0001" }];
+    savePracticeResume(eikenScope, { ids: ["EIKEN-PRE2-REA-0001"], index: 0, activeType: "all", shuffled: false, flags: [] });
+    expect(readPracticeResume("eiken")).toEqual({ href: eikenScope.href, index: 0, total: 1 });
+    expect(restorePractice(eikenScope, eikenQuestions)?.index).toBe(0);
+
+    savePracticeResume({ exam: "itpassport", href: "/itpassport/practice/voc?set=10", userId: null }, { ids: ["ITPASS-STR-0001"], index: 0, activeType: "all", shuffled: false, flags: [] });
+    expect(readPracticeResume("itpassport")?.href).toBe(itScope.href);
+  });
+
   it("falls back safely without usable storage", () => {
     vi.stubGlobal("window", { get localStorage() { throw new Error("storage blocked"); } });
     savePracticeResume(scope, bookmark);
@@ -279,5 +297,22 @@ describe("practice filter protection", () => {
     expect(practiceFilterAction(current, "all", true)).toBe("confirm");
     expect(practiceFilterAction(current, "quick_response", false)).toBe("confirm");
     expect(practiceFilterAction({ ...current, hasProgress: false }, "quick_response", false)).toBe("change");
+  });
+});
+
+describe("practicePlace", () => {
+  it("names the level and section of registered practice routes and the part of TOEIC practice", () => {
+    expect(practicePlace("/jlpt/n2/practice/gra?set=10")).toEqual({ level: "n2", section: "GRA" });
+    expect(practicePlace("/jlpt/n5/practice/lis")).toEqual({ level: "n5", section: "LIS" });
+    expect(practicePlace("/toeic/practice/part-5?set=10&target=700")).toEqual({ part: 5 });
+    expect(practicePlace("/itpassport/practice/str?set=10")).toEqual({ level: "all", section: "STR" });
+    expect(practicePlace("/itpassport/all/practice/tec")).toEqual({ level: "all", section: "TEC" });
+    expect(practicePlace("/eiken/pre2/practice/wri?set=10")).toEqual({ level: "pre2", section: "WRI" });
+  });
+
+  it("knows no place outside practice", () => {
+    for (const href of ["/", "/jlpt/n2", "/toeic/practice/part-9", "/jlpt/n9/practice/gra", "/itpassport/practice/voc", "/eiken/n2/practice/rea", ""]) {
+      expect(practicePlace(href)).toBeNull();
+    }
   });
 });

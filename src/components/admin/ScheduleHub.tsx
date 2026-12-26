@@ -26,7 +26,7 @@ import {
   updateScheduleDefaultAction,
   updateScheduledTaskAction,
 } from "@/admin/scheduleActions";
-import { LEVELS, type Level } from "@/domain/jlpt";
+import { EXAMS } from "@/domain/exams";
 import {
   availableActions,
   isOverdueUnconfirmed,
@@ -45,7 +45,7 @@ import {
   type TaskKind,
   type TaskStatus,
 } from "@/schedule/model";
-import { X_LIMIT, xLength } from "@/social/captions";
+import { X_LIMIT, xLength } from "@/social/xLength";
 
 type DraftEditorState = {
   title: string;
@@ -453,7 +453,8 @@ function TaskCard({
   const platformLabel = usePlatformLabel();
   const actions = availableActions(task.status);
   const [editor, setEditor] = useState<DraftEditorState>(() => taskToEditor(task));
-  const [swapLevel, setSwapLevel] = useState<Level | "">((task.payload.level as Level | undefined) ?? "");
+  const [swapLevel, setSwapLevel] = useState(task.payload.level ?? "");
+  const swapLevels = EXAMS[task.payload.exam ?? "jlpt"].levels;
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -663,21 +664,23 @@ function TaskCard({
 
             {task.kind === "daily_question" && task.status === "pending_review" && (
               <div className="flex items-end gap-2">
-                <label className="flex flex-col gap-1">
-                  <span className="text-xs font-bold text-[var(--text-muted)]">{t("fields.swapLevel")}</span>
-                  <select
-                    value={swapLevel}
-                    onChange={(event) => setSwapLevel(event.target.value as Level | "")}
-                    className="h-9 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-input)] px-2.5 text-xs font-bold"
-                  >
-                    <option value="">{t("fields.autoLevel")}</option>
-                    {LEVELS.map((level) => (
-                      <option key={level} value={level}>
-                        {level.toUpperCase()}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                {swapLevels.length > 1 && (
+                  <label className="flex flex-col gap-1">
+                    <span className="text-xs font-bold text-[var(--text-muted)]">{t("fields.swapLevel")}</span>
+                    <select
+                      value={swapLevel}
+                      onChange={(event) => setSwapLevel(event.target.value)}
+                      className="h-9 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-input)] px-2.5 text-xs font-bold"
+                    >
+                      <option value="">{t("fields.autoLevel")}</option>
+                      {swapLevels.map((level) => (
+                        <option key={level} value={level}>
+                          {level.toUpperCase()}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
                 <button
                   type="button"
                   disabled={isPending}

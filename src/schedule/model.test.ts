@@ -50,7 +50,7 @@ describe("validateTaskCompliance", () => {
           { platform: "x", label: "Post 1", phase: "post", text: "JLPT N3 question. Reply A-D." },
           { platform: "x", label: "Reply", phase: "answer", text: "Answer: A) 読む https://gokaku.me/jlpt/n3/practice/voc" },
           { platform: "xiaohongshu", label: "标题", phase: "post", text: "N3 这道题90%的人选错" },
-          { platform: "xiaohongshu", label: "正文", phase: "post", text: "每天一题，主页简介有网址" },
+          { platform: "xiaohongshu", label: "正文", phase: "post", text: "关注我，每天一题" },
         ],
       },
     });

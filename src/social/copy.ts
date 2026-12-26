@@ -1,13 +1,21 @@
 import type { Section } from "../domain/jlpt.ts";
-import type { CardType, VideoType } from "./pick.ts";
+import type { LanguageCode } from "../i18n/languages.ts";
+import type { JlptCardType, VideoType } from "./exams/jlpt.ts";
 
-type Lines = { en: string; ja: string; zh: string; vi: string };
+type Lines = Record<LanguageCode, string>;
 
-export type CardCopy = { promptJa: string; hook: Lines };
+export const CLOSING_LINE: Readonly<Record<LanguageCode, readonly [string, string]>> = {
+  en: ["10 questions a day.", "Starve Wasure."],
+  ja: ["1日10問、", "ワスレを腹ペコに。"],
+  zh: ["每天 10 题，", "饿扁忘题怪。"],
+  vi: ["Mỗi ngày 10 câu.", "Bỏ đói Wasure."],
+};
 
-export const CARD_COPY: Readonly<Record<CardType, CardCopy>> = {
+export const XIAOHONGSHU_FOLLOW = "关注我，每天一题";
+
+export const CARD_COPY: Readonly<Record<JlptCardType, { prompt: string; hook: Lines }>> = {
   kanji_reading: {
-    promptJa: "下線のことばの読み方は？",
+    prompt: "下線のことばの読み方は？",
     hook: {
       en: "How do you read this kanji?",
       ja: "この漢字、読めますか？",
@@ -16,7 +24,7 @@ export const CARD_COPY: Readonly<Record<CardType, CardCopy>> = {
     },
   },
   orthography: {
-    promptJa: "下線のことばを漢字で書くと？",
+    prompt: "下線のことばを漢字で書くと？",
     hook: {
       en: "Which kanji spelling is right?",
       ja: "正しい漢字はどれ？",
@@ -25,7 +33,7 @@ export const CARD_COPY: Readonly<Record<CardType, CardCopy>> = {
     },
   },
   word_formation: {
-    promptJa: "（　）に入るものは？",
+    prompt: "（　）に入るものは？",
     hook: {
       en: "Which prefix or suffix fits?",
       ja: "（　）に入るのはどれ？",
@@ -34,7 +42,7 @@ export const CARD_COPY: Readonly<Record<CardType, CardCopy>> = {
     },
   },
   contextual_definition: {
-    promptJa: "（　）に入れるのに最もよいものは？",
+    prompt: "（　）に入れるのに最もよいものは？",
     hook: {
       en: "Which word fills the blank?",
       ja: "（　）に入ることばは？",
@@ -43,7 +51,7 @@ export const CARD_COPY: Readonly<Record<CardType, CardCopy>> = {
     },
   },
   paraphrase: {
-    promptJa: "下線のことばに意味が最も近いものは？",
+    prompt: "下線のことばに意味が最も近いものは？",
     hook: {
       en: "Which one means the same?",
       ja: "意味が近いのはどれ？",
@@ -52,7 +60,7 @@ export const CARD_COPY: Readonly<Record<CardType, CardCopy>> = {
     },
   },
   usage: {
-    promptJa: "このことばの使い方として最もよいものは？",
+    prompt: "このことばの使い方として最もよいものは？",
     hook: {
       en: "Which sentence uses the word correctly?",
       ja: "正しい使い方はどれ？",
@@ -61,7 +69,7 @@ export const CARD_COPY: Readonly<Record<CardType, CardCopy>> = {
     },
   },
   grammar_form: {
-    promptJa: "（　）に入れるのに最もよいものは？",
+    prompt: "（　）に入れるのに最もよいものは？",
     hook: {
       en: "Which grammar form fits?",
       ja: "（　）に入る文法は？",
@@ -70,7 +78,7 @@ export const CARD_COPY: Readonly<Record<CardType, CardCopy>> = {
     },
   },
   sentence_composition: {
-    promptJa: "★に入るものは？",
+    prompt: "★に入るものは？",
     hook: {
       en: "Which piece goes in the ★?",
       ja: "★に入るのはどれ？",
@@ -104,8 +112,8 @@ export const VIDEO_COPY: Readonly<Record<VideoType, VideoCopy>> = {
 };
 
 export const SECTION_TAGS: Readonly<Record<Section, { zh: string; en: string }>> = {
-  VOC: { zh: "#日语单词", en: "#JapaneseVocabulary" },
-  GRA: { zh: "#日语语法", en: "#JapaneseGrammar" },
-  REA: { zh: "#日语阅读", en: "#JapaneseReading" },
-  LIS: { zh: "#日语听力", en: "#JapaneseListening" },
+  VOC: { zh: "日语单词", en: "JapaneseVocabulary" },
+  GRA: { zh: "日语语法", en: "JapaneseGrammar" },
+  REA: { zh: "日语阅读", en: "JapaneseReading" },
+  LIS: { zh: "日语听力", en: "JapaneseListening" },
 };

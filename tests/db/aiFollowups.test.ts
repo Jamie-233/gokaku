@@ -35,7 +35,8 @@ async function reserve(userId: string, limit: number, siteUsd = 5, prices: [numb
   });
 }
 
-async function databaseTime(): Promise<string> {
+async function startNextDay(): Promise<string> {
+  await db.query("update public.ai_followups set created_at = created_at - interval '1 day'");
   const { rows } = await db.query<{ at: string }>("select clock_timestamp()::text as at");
   return rows[0].at;
 }
@@ -94,7 +95,7 @@ describe("ai_followups", () => {
 
   it("counts requests still being answered at their reserved cost", async () => {
     await db.query("insert into auth.users (id) values ($1)", [userD]);
-    const start = await databaseTime();
+    const start = await startNextDay();
     const reserveAt = async (siteUsd: number) => {
       const { rows } = await db.query<{ result: Reserve }>(
         "select public.reserve_ai_followup($1, 'N5-GRA-0001', 'en', 'why?', 'model', 100, 100, $2, 1, 1, $3, 1000, 400000, 600000) as result",
@@ -113,7 +114,7 @@ describe("ai_followups", () => {
   });
 
   it("admits only as many simultaneous requests as the site budget covers", async () => {
-    const start = await databaseTime();
+    const start = await startNextDay();
     const statuses = await Promise.all(
       Array.from({ length: 5 }, async () => {
         const { rows } = await db.query<{ result: Reserve }>(

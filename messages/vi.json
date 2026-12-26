@@ -5,8 +5,7 @@
   },
   "examNavigation": {
     "choose": "Chọn kỳ thi",
-    "switch": "Đổi kỳ thi",
-    "features": "Tính năng"
+    "switch": "Đổi kỳ thi"
   },
   "nav": {
     "main": "Điều hướng chính",
@@ -15,7 +14,13 @@
     "mistakes": "Câu sai",
     "pricing": "Bảng giá",
     "account": "Tài khoản",
-    "stats": "Thống kê"
+    "stats": "Thống kê",
+    "exams": "Kỳ thi",
+    "today": "Hôm nay",
+    "todayTen": "10 câu hôm nay",
+    "mistakesShort": "Câu sai",
+    "me": "Cá nhân",
+    "signIn": "Đăng nhập"
   },
   "localeSwitcher": {
     "label": "Ngôn ngữ"
@@ -36,68 +41,73 @@
     }
   },
   "home": {
-    "levelsTitle": "JLPT · Chọn cấp độ",
-    "toeicTitle": "TOEIC L&R · Luyện theo Part",
-    "toeicMock": "Đề thi thử",
-    "toeicMockDetail": "200 câu · 120 phút",
-    "askExam": "Bạn đang ôn cho kỳ thi nào?",
-    "undecided": "Chưa quyết định",
-    "asideJlpt": "Bạn học tiếng Nhật? Xem JLPT N5–N1",
     "switchExam": "Chọn kỳ thi khác",
-    "jlptFree": "Toàn bộ câu luyện tập kèm giải thích\nÔn lại câu sai\nĐề thi thử số 1 của mỗi cấp độ (chế độ luyện tập)",
-    "jlptPass": "Thẻ JLPT mở thêm đề thi thử số 2 và 3, chế độ thi thật không giới hạn và phân tích theo dạng câu hỏi.",
-    "seePricing": "Xem bảng giá",
-    "kickerToeic": "Luyện thi JLPT / TOEIC online",
-    "kickerJlpt": "Luyện thi JLPT / TOEIC online",
-    "title": "Câu đã biết thì bỏ qua,\nchỉ luyện câu chưa biết.",
-    "description": "Không chỉ cho biết đáp án, mà còn giải thích vì sao từng phương án đúng hay sai.",
-    "chip1": "Bắt đầu miễn phí",
-    "chip2": "Luyện không cần đăng ký",
-    "chip3": "Không cần cài đặt",
-    "heroCtaToeic": "Làm thử một câu miễn phí",
-    "heroCtaJlpt": "Làm thử một câu miễn phí",
-    "heroSubToeic": "Đề thi thử số 1 cũng miễn phí. Mở trình duyệt là dùng được.",
-    "heroSubJlpt": "Đề thi thử số 1 của mọi cấp độ cũng miễn phí. Mở trình duyệt là dùng được.",
-    "freeBadge": "Hiện miễn phí",
-    "examInfo": {
-      "toeic": "Luyện theo Part · đề thi thử đủ 200 câu",
-      "jlpt": "N5–N1 · giải thích bằng 4 thứ tiếng"
+    "title": "Mỗi ngày 10 câu.\nBỏ đói Wasure.",
+    "start": "Làm 10 câu miễn phí",
+    "kicker": "Luyện thi ngoại ngữ, IT, chứng chỉ",
+    "lead": "Wasure là quái vật chuyên ăn những câu bạn quên.\nCâu làm sai sẽ quay lại sau vài ngày, đến khi nó hết cái ăn.",
+    "pickLabel": "Chọn kỳ thi của bạn",
+    "levelLabel": "Chọn cấp độ hoặc điểm mục tiêu",
+    "mouthLabel": "Wasure há to miệng chờ ăn {exam}",
+    "searchShort": "Tìm kỳ thi",
+    "searchPlaceholder": "Tìm kỳ thi khác",
+    "searchLabel": "Tìm kỳ thi",
+    "searchButton": "Tìm",
+    "searchEmpty": "Không tìm thấy “{query}”. Bạn thử tên khác nhé.",
+    "trialTitle": "Làm thử một câu.\nSai đâu, hiểu đó.",
+    "trialBody": "Lựa chọn nào cũng được giải thích: vì sao đúng, vì sao sai.",
+    "sampleLabel": "Câu mẫu",
+    "tapHint": "Chọn một đáp án để xem giải thích",
+    "firstWrong": "Xem lựa chọn này sai ở đâu trước nhé.",
+    "firstWrongNote": "Đáp án đúng sẽ hiện ngay.",
+    "answeredRight": "Đúng rồi.",
+    "answeredRightNote": "Làm tiếp nhé, mỗi ngày 10 câu.",
+    "answeredWrong": "Đã lưu vào mục Câu sai.",
+    "answeredWrongNote": "4 giờ nữa bạn sẽ gặp lại câu này.",
+    "again": "Làm thêm 10 câu",
+    "examsTitle": "Tất cả kỳ thi",
+    "examsBody": "Chọn xong là luyện được ngay. Câu luyện tập, giải thích và đề thi thử số 1 đều miễn phí.",
+    "categoryLabel": "Lọc kỳ thi theo nhóm",
+    "allCategories": "Tất cả",
+    "categories": {
+      "language": "Ngoại ngữ",
+      "it": "IT",
+      "finance": "Tài chính",
+      "qualification": "Chứng chỉ",
+      "admission": "Tuyển sinh"
     },
-    "trialTag": "Câu hỏi miễn phí",
-    "trialHint": "Chọn một phương án để xem giải thích ngay, không cần đăng ký.",
-    "trialMore": "Làm thêm câu có giải thích",
-    "s1Title": "Làm thử một câu,\nxem cách giải thích.",
-    "s1Body": "Không dừng ở đáp án đúng. Mỗi phương án sai đều có lý do riêng.",
-    "s1Cta": "Bắt đầu luyện miễn phí",
-    "s2Title": "Yếu ở đâu,\nluyện ở đó.",
-    "s2BodyToeic": "Xem tỷ lệ đúng theo Part, rồi luyện Part yếu nhất, mỗi lần 10 câu. Câu đã đánh dấu thành thạo sẽ không xuất hiện khi luyện thường.",
-    "s2BodyJlpt": "Xem tỷ lệ đúng theo kỹ năng, rồi luyện kỹ năng yếu nhất, mỗi lần 10 câu. Câu đã đánh dấu thành thạo sẽ không xuất hiện khi luyện thường.",
-    "s2Cta": "Luyện phần còn yếu",
-    "s3TitleToeic": "Kiểm tra bằng\nđề thi thử như thật.",
-    "s3TitleJlpt": "Kiểm tra bằng\nđề thi thử như thật.",
-    "s3BodyToeic": "Đề số 1 miễn phí: 200 câu trong 120 phút. Làm xong xem điểm theo Part và luyện tiếp Part yếu nhất.",
-    "s3BodyJlpt": "Đề số 1 của mọi cấp độ đều miễn phí, tính giờ theo từng phần thi như kỳ thi thật.",
-    "s3NoteToeic": "Chế độ luyện tập không cần đăng ký. Chế độ thi thật có tính giờ cần đăng nhập miễn phí.",
-    "s3NoteJlpt": "Chế độ luyện tập không cần đăng ký. Chế độ thi thật cần đăng nhập miễn phí, mỗi cấp độ được 1 lần; phân tích chi tiết theo dạng câu hỏi thuộc thẻ JLPT.",
-    "s3Cta": "Làm đề thi thử miễn phí",
-    "priceTitle": "TOEIC hiện đang miễn phí",
-    "priceTitleAll": "Những gì miễn phí",
-    "toeicFree": "Toàn bộ câu luyện tập hiện có kèm giải thích\nÔn lại câu sai\nĐề thi thử số 1 (200 câu)\nĐiểm theo Part",
-    "freeCta": "Bắt đầu miễn phí",
-    "upcoming": "{exams} sẽ sớm có.",
-    "sampleScreen": "Màn hình minh họa",
-    "byPart": "Tỷ lệ đúng theo Part",
-    "bySection": "Tỷ lệ đúng theo kỹ năng",
-    "weakest": "Phần yếu nhất",
-    "weakSetToeic": "10 câu: Part 5",
-    "weakSetJlpt": "10 câu: N2 Ngữ pháp",
-    "start": "Bắt đầu",
-    "masteredNote": "Câu sai · hôm nay cần ôn 3 câu. Câu đã đánh dấu thành thạo sẽ không xuất hiện khi luyện thường.",
-    "mockNameToeic": "Đề thi thử TOEIC số 1 · Thi thật",
-    "mockNameJlpt": "Đề thi thử JLPT N2 số 1 · Thi thật",
-    "timeLeft": "Còn",
-    "answered": "Đã làm {done}/{total}",
-    "minutesUnit": " phút"
+    "filterPlaceholder": "Tìm theo tên kỳ thi",
+    "factQuestions": "Số câu",
+    "factMocks": "Thi thử",
+    "factRule": "Tiêu chí",
+    "mockCount": "{count} đề",
+    "resume": "Làm tiếp {place}, câu {position}",
+    "fresh": "Bắt đầu với 10 câu",
+    "ruleLine": "Tiêu chí: {rule}",
+    "open": "Bắt đầu",
+    "soon": "Sắp ra mắt",
+    "soonCount": "{count} kỳ thi sắp ra mắt",
+    "showAll": "Xem tất cả {count} kỳ thi",
+    "retestTitle": "Mỗi lần bạn nhớ,\nWasure lại gầy đi.",
+    "retestBody": "Câu làm sai tự động vào mục Câu sai và quay lại sau 4 giờ, 1 ngày, 3 ngày, 7 ngày. Đúng 4 lần liên tiếp là được gỡ khỏi danh sách.",
+    "retestTag": "Câu sai",
+    "retestSteps": {
+      "first": "4 giờ",
+      "second": "1 ngày",
+      "third": "3 ngày",
+      "fourth": "7 ngày"
+    },
+    "retestStart": "Vừa làm sai, 4 giờ nữa gặp lại nhé.",
+    "retestProgress": "Đã nhớ {done} lần. Đúng thêm {left} lần nữa là xong.",
+    "mockTitle": "Trước ngày thi,\nthử sức như thật.",
+    "mockBody": "Phần thi, thời gian và tiêu chí theo đúng kỳ thi thật. Nộp bài xong là biết mình còn yếu phần nào.",
+    "mockSections": "Cấu trúc thật",
+    "mockTime": "Thời gian thật",
+    "mockScore": "Tiêu chí thật",
+    "mockCta": "Thi thử đề 1 miễn phí",
+    "endTitle": "Ngày bạn đỗ,\nWasure đói dẹp lép.",
+    "endBody": "Không cần đăng ký, mở ra là làm được.",
+    "foundCount": "Tìm thấy {count} kỳ thi"
   },
   "studyGoal": {
     "part": "Part {n}",
@@ -314,6 +324,8 @@
     "keyMastered": "thành thạo",
     "evidence": "Xem căn cứ trong bài",
     "otherOptions": "Vì sao các đáp án khác sai",
+    "hideNotes": "Đóng phần giải thích",
+    "showNotes": "Giải thích",
     "master": "Đánh dấu thành thạo",
     "unmaster": "Đã thành thạo · Hoàn tác",
     "masteredHint": "Câu đã thành thạo sẽ không xuất hiện khi luyện thường. Không ảnh hưởng đề thi thử.",
@@ -371,8 +383,6 @@
     "misses": "Sai {count} lần",
     "localNote": "Được lưu trên trình duyệt này. Sau khi đăng nhập sẽ đồng bộ vào tài khoản.",
     "cloudNote": "Đã đồng bộ với tài khoản trên mọi thiết bị.",
-    "cloudDescription": "Các câu bạn trả lời sai ở lần gần nhất sẽ ở lại đây cho đến khi bạn trả lời đúng.",
-    "cloudCount": "{count} câu cần vượt qua",
     "emptyTitle": "Chưa có câu sai",
     "emptyBody": "Câu bạn làm sai sẽ hiện ở đây.",
     "startPractice": "Bắt đầu luyện tập",
@@ -474,7 +484,7 @@
   },
   "wasure": {
     "name": "Wasure",
-    "tagline": "Chuyên ăn những từ bạn quên.",
+    "tagline": "Chuyên ăn những câu bạn quên.",
     "eatWords": "Từ hôm qua bạn học à? Ngon quá~",
     "wrongAnswer": "Từ sai chính tả thì tôi không ăn, trả nguyên lại cho bạn.",
     "allCorrect": "Không quên từ nào à? …Thế tôi ăn gì đây.",
@@ -482,12 +492,12 @@
   },
   "seo": {
     "home": {
-      "title": "gokaku.me · Luyện thi JLPT N5–N1 và TOEIC online, bắt đầu miễn phí",
-      "description": "Luyện thi JLPT N1–N5 và TOEIC L&R theo từng phần, làm đề thi thử và ôn lại câu sai. Bắt đầu miễn phí trên điện thoại.",
+      "title": "Luyện thi JLPT và TOEIC online, bắt đầu miễn phí · gokaku.me",
+      "description": "Luyện JLPT N5–N1 và TOEIC L&R, mỗi ngày 10 câu, câu nào cũng có giải thích. Câu sai sẽ quay lại sau 4 giờ, 1 ngày, 3 ngày và 7 ngày.",
       "organization": "Gokaku (gokaku.me) — Luyện đề JLPT và TOEIC có giải thích, bắt đầu miễn phí"
     },
     "jlpt": {
-      "title": "Đề thi thử JLPT N5, N4, N3, N2, N1 online · Chọn cấp độ · gokaku.me",
+      "title": "Luyện thi JLPT online N5–N1 và đề thi thử · gokaku.me",
       "description": "Chọn cấp độ N1, N2, N3, N4, N5 và luyện đề JLPT online theo từng phần: từ vựng, ngữ pháp, đọc hiểu, nghe hiểu. Miễn phí."
     },
     "level": {
@@ -506,10 +516,6 @@
       "title": "Bảng giá · gokaku.me",
       "description": "Gói luyện thi JLPT N5–N1, mỗi gói ghi rõ giá, thời hạn và quy tắc gia hạn. Hoàn tiền trong 14 ngày và chẩn đoán N2 miễn phí trước khi mua."
     },
-    "schedule": {
-      "title": "Lịch thi & hạn đăng ký JLPT chính thức (JST) · gokaku.me",
-      "description": "Lịch thi, thời hạn đăng ký và ngày công bố điểm JLPT chính thức theo giờ Nhật (JST)."
-    },
     "vocab": {
       "title": "Từ vựng JLPT {level} theo tần suất & âm thanh · gokaku.me",
       "description": "Học từ vựng JLPT {level} tần suất cao, trung bình và thấp kèm âm thanh, ngữ cảnh sử dụng và ví dụ."
@@ -526,13 +532,45 @@
       "title": "Cách tính điểm JLPT và điểm đỗ N1–N5 · gokaku.me",
       "description": "Vì sao đủ tổng điểm JLPT vẫn không đỗ? Ví dụ N2 cùng điểm, điểm đỗ và điểm sàn N1–N5, công cụ kiểm tra điểm của bạn, kèm nguồn chính thức."
     },
+    "examScoring": {
+      "toeic": {
+        "title": "TOEIC bao nhiêu điểm là đỗ? Cách tính điểm 10–990 · gokaku.me",
+        "description": "TOEIC Listening & Reading không có điểm đỗ. Xem cách tính điểm 10–990, số câu và thời gian từng phần, phiếu điểm có gì, kèm nguồn chính thức."
+      },
+      "itpassport": {
+        "title": "Điểm đỗ IT Passport: tổng 600, mỗi lĩnh vực 300 · gokaku.me",
+        "description": "Đạt tổng 600 điểm vẫn chưa đủ để đỗ IT Passport của Nhật: cả ba lĩnh vực đều cần 300. Có cấu trúc đề, ví dụ và thay đổi từ tháng 4/2027."
+      },
+      "eiken": {
+        "title": "Điểm đỗ Eiken các cấp 1 đến 5 (điểm CSE) · gokaku.me",
+        "description": "Điểm đỗ vòng 1 và vòng 2 của Eiken từ cấp 1 đến cấp 5, số câu và thời gian từng cấp, và vì sao điểm vòng 1 cao không bù được phần nói."
+      }
+    },
     "toeic": {
-      "title": "Luyện thi TOEIC L&R & Đề thi thử (Part 1–7) · gokaku.me",
+      "title": "Thi thử TOEIC online miễn phí, Part 1–7 · gokaku.me",
       "description": "Luyện TOEIC L&R Part 1–7 với âm thanh, lời giải và đề thi thử 200 câu. Part 1 dùng hình ảnh bối cảnh do trang tự tạo, có thể mở mô tả bằng chữ khi cần."
     },
     "tokushoho": {
       "title": "Công bố thương mại (Tokushoho) · gokaku.me",
       "description": "Thông tin công bố theo Luật Giao dịch Thương mại Đặc thù Nhật Bản, giá bán, thanh toán và chính sách hoàn tiền của gokaku.me."
+    },
+    "examSchedule": {
+      "jlpt": {
+        "title": "Lịch thi JLPT 2027, đăng ký và ngày có điểm · gokaku.me",
+        "description": "Kỳ thi JLPT đầu tiên năm 2027 là ngày 4/7 (Chủ nhật), theo Quỹ Giao lưu Quốc tế Nhật Bản tại Sydney. Xem tình hình đăng ký tại Nhật và ngày có điểm tháng 12."
+      },
+      "toeic": {
+        "title": "Lịch thi TOEIC 2027 tại Nhật và hạn đăng ký · gokaku.me",
+        "description": "Toàn bộ ngày thi TOEIC L&R công khai tại Nhật năm 2027, hạn đăng ký và ngày có chứng nhận điện tử từ tháng 1 đến tháng 3, lệ phí và giờ thi."
+      },
+      "itpassport": {
+        "title": "Lịch thi IT Passport 2027: tạm dừng và thi lại · gokaku.me",
+        "description": "IT Passport tạm dừng thi từ 28/12/2026, dự kiến nhận đăng ký lại từ 12/1/2027 và thi lại từ 19/1/2027. Xem thêm lệ phí, cách đổi ngày và thi lại."
+      },
+      "eiken": {
+        "title": "Lịch thi Eiken 2027, đăng ký và lệ phí · gokaku.me",
+        "description": "Thời gian đăng ký, ngày thi vòng 1 và vòng 2 của ba đợt Eiken năm tài chính 2027, ngày thi S-CBT tháng 2 và tháng 3, cùng lệ phí từng cấp."
+      }
     }
   },
   "admin": {
@@ -1153,11 +1191,14 @@
       "toeic": "TOEIC",
       "textbooks": "Giáo trình",
       "schedule": "Lịch thi",
+      "scoring": "Cách tính điểm",
+      "examSchedule": "Lịch thi {exam}",
+      "examScoring": "Cách tính điểm {exam}",
       "pricing": "Bảng giá",
       "privacy": "Chính sách bảo mật",
       "terms": "Điều khoản",
       "tokushoho": "Công bố thương mại",
-      "trademarkNote": "gokaku.me là nền tảng tự học độc lập. JLPT và TOEIC là nhãn hiệu đã đăng ký của các đơn vị chủ quản và không liên kết với gokaku.me."
+      "trademarkNote": "gokaku.me là nền tảng tự học độc lập. JLPT, TOEIC và EIKEN là nhãn hiệu đã đăng ký của các đơn vị chủ quản và không liên kết với gokaku.me."
     },
     "updated": "Cập nhật: {date}",
     "privacy": {
@@ -1250,15 +1291,15 @@
         },
         "payment": {
           "title": "Phương thức & Thời điểm thanh toán",
-          "body": "Thẻ ngân hàng, Apple Pay và Google Pay xử lý bảo mật qua Stripe. Gói một lần được thanh toán ngay khi xác nhận đơn hàng và không tự động gia hạn. Các gói đăng ký theo tháng hoặc theo năm tự gia hạn theo chu kỳ cho đến khi bạn hủy."
+          "body": "Thẻ ngân hàng, Apple Pay và Google Pay xử lý bảo mật qua Stripe. Gói một lần được thanh toán ngay khi xác nhận đơn hàng và không tự động gia hạn."
         },
         "delivery": {
           "title": "Thời điểm cung cấp dịch vụ",
           "body": "Quyền truy cập tính năng trả phí được mở khóa ngay sau khi Stripe xác nhận thanh toán."
         },
         "refunds": {
-          "title": "Hoàn tiền 14 ngày, Hủy gói & Gia hạn miễn phí",
-          "body": "Hoàn tiền 14 ngày: Gửi email từ địa chỉ mua hàng tới {email} trong vòng 14 ngày để được hoàn đủ tiền về phương thức thanh toán ban đầu qua Stripe.\n\nGia hạn miễn phí: Với Gói Kỳ Thi Tháng 7/2027, nếu bạn hoàn thành tối thiểu 30 ngày nhiệm vụ hàng ngày và 2 đề bấm giờ nhưng chưa đỗ JLPT N2 kỳ tháng 7/2027, hãy gửi thông báo điểm chính thức về {email} để được gia hạn miễn phí đến 31/12/2027.\n\nGói một lần không cần thao tác hủy; gói đăng ký có thể hủy bất cứ lúc nào tại Tài khoản → Quản lý thanh toán."
+          "title": "Hoàn tiền 14 ngày & Hủy gói",
+          "body": "Hoàn tiền 14 ngày: Gửi email từ địa chỉ mua hàng tới {email} trong vòng 14 ngày để được hoàn đủ tiền về phương thức thanh toán ban đầu qua Stripe.\n\nGói một lần không cần thao tác hủy."
         },
         "environment": {
           "title": "Môi trường khuyến nghị",
@@ -1298,9 +1339,9 @@
     },
     "exams": {
       "jlpt": "JLPT",
-      "jlptSub": "Kỳ thi năng lực tiếng Nhật N5–N1",
+      "jlptSub": "Kỳ thi năng lực tiếng Nhật",
       "toeic": "TOEIC",
-      "toeicSub": "Tiếng Anh công việc",
+      "toeicSub": "Nghe và Đọc",
       "itpassport": "IT Passport",
       "itpassportSub": "Kỳ thi CNTT quốc gia Nhật Bản",
       "eiken": "Eiken",
@@ -1310,6 +1351,18 @@
       "title": "七転び八起き",
       "body": "Câu này đã vào võ đường hồi sinh. Lần sau trả lời đúng được gấp đôi XP.",
       "double": "Hồi sinh ×2"
+    },
+    "examScale": {
+      "jlpt": "N5–N1",
+      "toeic": "10–990 điểm",
+      "itpassport": "Thang điểm 1000",
+      "eiken": "Cấp 5–1 (8 cấp)"
+    },
+    "examRule": {
+      "jlpt": "Đủ điểm tổng và điểm sàn từng phần",
+      "toeic": "Không xét đỗ trượt, chỉ tính điểm",
+      "itpassport": "Tổng từ 600, cả 3 lĩnh vực đều từ 300",
+      "eiken": "Theo từng cấp, cấp 3 trở lên có phỏng vấn"
     }
   },
   "pricing": {
@@ -1333,6 +1386,7 @@
     "checkoutPending": "Cảm ơn bạn. Quyền truy cập sẽ được mở ngay khi thanh toán được xác nhận. Nếu vừa thanh toán bằng thẻ, hãy đợi một phút rồi tải lại trang; bạn không cần mua lại.",
     "checkoutCanceled": "Đã hủy thanh toán. Bạn chưa bị trừ tiền.",
     "checkoutError": "Không thể khởi tạo thanh toán. Vui lòng thử lại.",
+    "planUnavailable": "Gói này đã ngừng bán. Hãy tải lại trang để xem các gói hiện có.",
     "earlyBirdClosed": "Ưu đãi sớm đã kết thúc (hết suất hoặc đã quá hạn). Hãy tải lại trang để xem giá hiện tại.",
     "alreadyPermanent": "Bạn đã có quyền sử dụng vĩnh viễn gói này nên trang thanh toán không được mở. Bạn chưa bị trừ tiền.",
     "alreadySubscribed": "Bạn đang có gói đăng ký còn hiệu lực bao gồm gói này nên trang thanh toán không được mở. Hãy dùng “Quản lý gói” để thay đổi.",
@@ -1340,7 +1394,8 @@
     "subscriptionOpen": "Gói đăng ký của bạn còn khoản thanh toán chưa hoàn tất nên trang đăng ký mới không được mở. Hãy dùng “Quản lý gói” để cập nhật phương thức thanh toán. Bạn vẫn có thể mua gói một lần.",
     "paymentPending": "Một khoản thanh toán cho gói này đang được xử lý nên trang thanh toán thứ hai không được mở. Gói sẽ có hiệu lực khi khoản thanh toán đó được xác nhận. Nếu bạn chọn trả tiền tại cửa hàng tiện lợi, hãy dùng thông tin thanh toán đã nhận hoặc mua lại sau khi thông tin đó hết hạn.",
     "ctaOpenVoucher": "Xem thông tin thanh toán",
-    "note": "Thanh toán được xử lý an toàn qua Stripe (thẻ, Apple Pay và Google Pay). Gói đăng ký tính phí theo tháng hoặc theo năm tự động gia hạn cho đến khi bạn hủy. Ngày gia hạn hiển thị theo giờ Nhật (JST).",
+    "note": "Thanh toán được xử lý an toàn qua Stripe (thẻ, Apple Pay và Google Pay). Ngày hết hạn hiển thị theo giờ Nhật (JST).",
+    "noteSubscription": "Gói đăng ký tính phí theo tháng hoặc theo năm tự động gia hạn cho đến khi bạn hủy.",
     "catalogSummary": "{questions} câu hỏi luyện tập · {vocab} từ vựng · {grammar} mẫu ngữ pháp",
     "selectedPlanHint": "Đã đăng nhập. Gói bạn đã chọn đang được làm nổi bật bên dưới.",
     "plans": {
@@ -1370,7 +1425,7 @@
         "tagline": "Trả một lần dùng đến 31/07/2027 — không tự động gia hạn",
         "feature1": "Mở khóa đề thi thử số 2 & 3 mọi cấp độ JLPT và chế độ thi bấm giờ không giới hạn",
         "feature2": "Phân tích điểm yếu theo dạng câu hỏi cho các đề thi thử",
-        "feature3": "Hoàn tiền 14 ngày + gia hạn miễn phí kỳ tháng 12/2027 nếu hoàn thành 30 ngày nhiệm vụ & 2 đề bấm giờ mà chưa đỗ N2 tháng 7/2027"
+        "feature3": "Hoàn tiền đầy đủ trong 14 ngày"
       },
       "annualSubscription": {
         "name": "Hội viên năm",
@@ -1483,8 +1538,8 @@
     "ctaOneTime": "Mua gói một lần",
     "guaranteeTitle": "Cam kết minh bạch & hoàn tiền",
     "guaranteeRefund": "Hoàn tiền 100% trong 14 ngày: gửi email tới support@gokaku.me trong vòng 14 ngày sau khi mua để được hoàn đủ tiền, không cần nêu lý do.",
-    "guaranteeExtend": "Cam kết Đỗ hoặc Gia hạn miễn phí (Gói Kỳ Thi Tháng 7/2027): hoàn thành tối thiểu 30 ngày nhiệm vụ hàng ngày và 2 đề thi thử bấm giờ; nếu chưa đỗ kỳ N2 tháng 7/2027, gửi bảng điểm chính thức để được gia hạn miễn phí sang kỳ tháng 12/2027.",
-    "guaranteeNoAutoRenew": "Gói một lần không bao giờ tự động gia hạn: bạn chỉ bị trừ tiền một lần. Gói đăng ký theo tháng hoặc theo năm tự động gia hạn cho đến khi bạn hủy.",
+    "guaranteeNoAutoRenew": "Gói một lần không bao giờ tự động gia hạn: bạn chỉ bị trừ tiền một lần.",
+    "guaranteeSubscription": "Gói đăng ký theo tháng hoặc theo năm tự động gia hạn cho đến khi bạn hủy.",
     "tokushohoLink": "Công bố thương mại & chính sách hoàn tiền (Tokushoho)"
   },
   "mock": {
@@ -1643,27 +1698,6 @@
     "practiceLabel": "HOÀN THÀNH LUYỆN TẬP",
     "streakLabel": "Chuỗi đúng dài nhất: {count}"
   },
-  "schedule": {
-    "title": "Lịch thi JLPT chính thức",
-    "description": "Ngày thi và thời hạn đăng ký do JEES công bố. Mọi mốc thời gian hiển thị theo giờ Nhật Bản (JST).",
-    "timezoneBadge": "Giờ Nhật Bản (JST · Asia/Tokyo)",
-    "session2026_1": "Đợt 1 năm 2026 (Tại Nhật)",
-    "session2026_2": "Đợt 2 năm 2026 (Tại Nhật)",
-    "session2027": "Lịch thi năm 2027",
-    "examDate": "Ngày thi",
-    "registration": "Thời hạn đăng ký",
-    "results": "Xem điểm MyJLPT",
-    "certificates": "Gửi chứng chỉ",
-    "statusCompleted": "Đã kết thúc",
-    "statusUpcoming": "Sắp diễn ra",
-    "statusPending": "Chưa công bố",
-    "pendingBody": "JEES chưa công bố chính thức ngày thi và thời hạn đăng ký năm 2027. Hãy kiểm tra trang chính thức để cập nhật.",
-    "overseasNote": "Ngoài Nhật Bản, hạn đăng ký thay đổi tùy từng đơn vị tổ chức tại địa phương.",
-    "officialJees": "Trang chính thức JEES (Tại Nhật)",
-    "officialJlpt": "Trang chính thức JLPT toàn cầu",
-    "quickLevels": "Chọn cấp độ luyện ngay",
-    "practiceCta": "Bắt đầu luyện thi ngay"
-  },
   "study": {
     "vocabPageTitle": "Từ vựng JLPT {level} theo tần suất",
     "vocabPageDesc": "Phân loại tần suất cao/trung bình/thấp kèm âm thanh, ký hiệu ngữ pháp và ngữ cảnh.",
@@ -1693,6 +1727,8 @@
     "usageLabel": "Ngữ cảnh sử dụng",
     "connectionLabel": "Cách kết nối",
     "examplesLabel": "Ví dụ",
+    "termDetails": "Chi tiết",
+    "closeTerm": "Đóng",
     "listenWord": "Nghe phát âm từ",
     "listenExample": "Nghe phát âm ví dụ",
     "revealDetails": "Xem giải thích chi tiết",
@@ -1750,7 +1786,9 @@
     "date": "{date} (JST)",
     "today": "Hôm nay là ngày thi",
     "scheduleLink": "Lịch thi",
-    "scoringLink": "Cách tính điểm"
+    "scoringLink": "Cách tính điểm",
+    "session2026_1": "Đợt 1 năm 2026 (Tại Nhật)",
+    "session2026_2": "Đợt 2 năm 2026 (Tại Nhật)"
   },
   "faq": {
     "title": "Câu hỏi thường gặp",
@@ -1759,6 +1797,7 @@
     "levelMark": "{level} {mark}/180",
     "levelDatesQ": "Khi nào thi JLPT {level}?",
     "levelDatesA": "Các ngày thi tại Nhật đã công bố: {dates} (JST). Ngày mới sẽ được bổ sung khi JEES công bố.",
+    "levelDatesNextA": "Kỳ thi JLPT tiếp theo là {date}, theo công bố của Quỹ Giao lưu Quốc tế Nhật Bản tại Sydney. JEES chưa công bố lịch thi tại Nhật. Để tham khảo, kỳ thi tháng 7/2026 tại Nhật nhận đăng ký từ {from} đến {until}.",
     "levelDatesFinishedA": "Các ngày thi tại Nhật được liệt kê trên trang này ({dates}, JST) đã kết thúc. Ngày thi tiếp theo sẽ được bổ sung sau khi JEES công bố. Hãy xem thông báo trên trang chính thức của JEES ({site}).",
     "levelTimeQ": "Bài thi JLPT {level} kéo dài bao lâu?",
     "levelTimeA": "Tổng cộng {minutes} phút, gồm {count} phần: {parts}.",
@@ -1774,6 +1813,12 @@
     "scoringMarksA": "Điểm đỗ tổng: {marks}. Điểm sàn là 19 cho mỗi phần 60 điểm và 38 cho phần 120 điểm của N4, N5.",
     "scoringScaledQ": "Điểm JLPT có phải là số câu đúng không?",
     "scoringScaledA": "Không. Điểm JLPT chính thức là điểm quy đổi theo thang chuẩn hóa, không phải số câu đúng. Điểm bài thi thử trên gokaku.me là ước tính theo tỷ lệ đúng của từng phần.",
+    "scoringExpiryQ": "Chứng chỉ JLPT có thời hạn không?",
+    "scoringExpiryA": "Không, chứng chỉ JLPT không có thời hạn sử dụng. Tuy nhiên, một số trường học hoặc công ty có thể yêu cầu chứng chỉ thi trong những năm gần đây, nên hãy kiểm tra trước khi nộp.",
+    "jlptLevelsQ": "Kỳ thi JLPT có bao nhiêu cấp độ?",
+    "jlptLevelsA": "JLPT có năm cấp độ từ N1 đến N5. Trong đó N1 là cấp độ khó nhất và N5 là cấp độ cơ bản nhất.",
+    "jlptDurationQ": "Thời gian làm bài thi JLPT của từng cấp độ là bao lâu?",
+    "jlptDurationA": "Theo lịch thi năm 2026, tổng thời gian làm bài là N1 {n1Total} phút, N2 {n2Total} phút, N3 {n3Total} phút, N4 {n4Total} phút và N5 {n5Total} phút. N1 ({n1Parts} phút) và N2 ({n2Parts} phút) chia thành 2 ca làm bài, còn N3 ({n3Parts} phút), N4 ({n4Parts} phút) và N5 ({n5Parts} phút) chia thành 3 ca.",
     "vocabScopeQ": "JLPT {level} có danh sách từ vựng chính thức không?",
     "vocabScopeA": "Không. Ban tổ chức JLPT không công bố danh sách từ vựng chính thức cho {level}. Bộ từ vựng này phân loại từ {level} theo tần suất cao, trung bình và thấp kèm cách đọc, từ loại, ngữ cảnh, ví dụ và âm thanh.",
     "vocabStudyQ": "Học từ vựng JLPT {level} trên gokaku.me như thế nào?",
@@ -1839,6 +1884,156 @@
     "practiceLink": "Luyện {level}",
     "source": "Nguồn: {title}",
     "estimateNote": "Điểm chính thức là điểm quy đổi theo thang chuẩn hóa. Điểm bài thi thử tại đây là ước tính theo tỷ lệ đúng của từng phần."
+  },
+  "examScoring": {
+    "toeic": {
+      "title": "Cách tính điểm TOEIC L&R: không có điểm đỗ",
+      "question": "TOEIC bao nhiêu điểm là đỗ?",
+      "answer": "Không có điểm đỗ. Bài thi TOEIC Listening & Reading cho điểm từ {totalMin} đến {totalMax}, không xét đỗ hay trượt. Phần Nghe và phần Đọc mỗi phần từ {sectionMin} đến {sectionMax} điểm, theo bước {step} điểm. Nếu trường học hay công ty yêu cầu một mức điểm, đó là mức do họ tự đặt ra.",
+      "exampleCaption": "Ví dụ: hai kết quả khác nhau, cùng {exampleTotal} điểm",
+      "exampleNote": "Ví dụ do gokaku.me tự đặt. Tổng điểm là điểm hai phần cộng lại, và không phần nào có điểm tối thiểu.",
+      "rule1": "Bài thi có {questions} câu: {listeningQuestions} câu Nghe trong khoảng {listeningMinutes} phút và {readingQuestions} câu Đọc trong {readingMinutes} phút.",
+      "rule2": "Điểm thi là điểm quy đổi, không phải số câu đúng, và mỗi câu đúng không có giá trị cố định là 5 điểm.",
+      "rule3": "Trả lời sai không bị trừ điểm, vì vậy hãy trả lời mọi câu.",
+      "formatTitle": "Số câu, thời gian và thang điểm",
+      "formatNote": "Part 7 có 29 câu về một văn bản và 25 câu về nhiều văn bản.",
+      "faq": {
+        "q1": "Cần đúng bao nhiêu câu để đạt mức điểm mong muốn?",
+        "a1": "Không có cách tính đơn giản. Điểm được xử lý thống kê bằng phương pháp gọi là equating để giữ cùng một chuẩn chấm giữa các lần thi. Kết quả trên gokaku.me là tỷ lệ câu đúng, không phải điểm TOEIC.",
+        "q2": "Phiếu điểm cho biết những gì?",
+        "a2": "Điểm Nghe, điểm Đọc và tổng điểm, thứ hạng phần trăm (tỷ lệ thí sinh có điểm thấp hơn bạn), mô tả trình độ, và tỷ lệ câu đúng của 5 kỹ năng Nghe và 5 kỹ năng Đọc.",
+        "q3": "Đoán mò đúng 25% thì có được 25% số điểm không?",
+        "a3": "Không. IIBC, đơn vị tổ chức thi tại Nhật, đưa ra ví dụ: đoán đúng khoảng 50 trong {questions} câu không được 250 điểm mà thấp hơn nhiều, khoảng 17% điểm tối đa.",
+        "q4": "Điểm TOEIC có hết hạn không?",
+        "a4": "IIBC cho biết điểm không hết hạn và có thể cấp lại chứng nhận trong vòng 2 năm kể từ ngày thi. Trường học hoặc công ty có thể có quy định riêng, nên hãy hỏi họ trước.",
+        "q5": "Thi TOEIC công khai tại Nhật sau bao lâu thì có điểm?",
+        "a5": "Theo quy định năm 2026 của IIBC, bạn xem được điểm trên mạng sau ngày thi 17 ngày, có thể muộn hơn nếu trúng ngày lễ. Chứng nhận điểm chính thức bản điện tử có sau khoảng 19 ngày. Bản giấy được gửi trong vòng 30 ngày, nhưng chỉ khi bạn chọn nhận lúc đăng ký.",
+        "q6": "Điểm TOEIC L&R tương ứng với các mức CEFR nào?",
+        "a6": "ETS đặt mức tối thiểu riêng cho từng phần, không tính theo tổng điểm. Nghe: A1 60, A2 110, B1 275, B2 400, C1 490. Đọc: A1 60, A2 115, B1 275, B2 385, C1 455. Vì vậy tổng 785 chỉ là B2 khi Nghe từ 400 và Đọc từ 385 trở lên. TOEIC L&R không đo bậc C2."
+      },
+      "overviewFaq": {
+        "q1": "Cần trình độ tiếng Anh đầu vào nào để thi TOEIC Listening & Reading?",
+        "a1": "Không cần trình độ tiếng Anh tối thiểu nào trước khi dự thi. ETS thiết kế bài thi để đánh giá tiếng Anh nơi làm việc từ sơ cấp đến cao cấp, tương ứng CEFR A1 đến C1."
+      }
+    },
+    "itpassport": {
+      "title": "Cách tính điểm IT Passport: tổng điểm và điểm từng lĩnh vực",
+      "question": "Đạt {total} điểm là đỗ chưa?",
+      "answer": "Chưa chắc. Bạn cần tổng điểm từ {total} trên {max}, đồng thời mỗi lĩnh vực Chiến lược, Quản lý và Công nghệ phải từ {field} trên {max}. Chỉ cần một lĩnh vực dưới {field} là không đỗ, dù tổng điểm cao đến đâu.",
+      "exampleCaption": "Ví dụ: cùng tổng {exampleTotal} điểm, kết quả khác nhau",
+      "exampleNote": "Ví dụ do gokaku.me tự đặt. Tổng điểm là một điểm riêng trên thang {max}, không phải điểm ba lĩnh vực cộng lại.",
+      "rule1": "Bài thi có {questions} câu trắc nghiệm bốn lựa chọn trong {minutes} phút, làm trên máy tính tại điểm thi.",
+      "rule2": "Tổng điểm được tính từ {scored} trong {questions} câu. {trial} câu còn lại dùng để đánh giá câu hỏi cho các kỳ thi sau.",
+      "rule3": "Điểm được tính theo lý thuyết ứng đáp câu hỏi (IRT), nên không câu nào có số điểm cố định.",
+      "formatTitle": "Lĩnh vực, số câu và điểm tối thiểu",
+      "formatNote": "IPA, đơn vị tổ chức kỳ thi, công bố quy định mới ngày 22/12/2026 và dự kiến áp dụng từ tháng 4/2027.",
+      "faq": {
+        "q1": "Từ tháng 4/2027 có gì thay đổi?",
+        "a1": "Đến hết tháng 3/2027 kỳ thi vẫn dùng ba lĩnh vực Chiến lược, Quản lý, Công nghệ; từ tháng 4/2027 sẽ đổi thành Kinh doanh, Công nghệ, và Bảo mật & Đạo đức (IPA công bố ngày 22/12/2026). Bài thi vẫn có {questions} câu trong {minutes} phút, và mức đỗ giữ nguyên: tổng {total}, mỗi lĩnh vực {field}.",
+        "q2": "Cần đúng bao nhiêu câu để đỗ?",
+        "a2": "Không có con số cố định vì điểm được tính theo IRT. Đúng 60% số câu không có nghĩa là được {total} điểm.",
+        "q3": "Lĩnh vực mạnh có bù được lĩnh vực yếu không?",
+        "a3": "Chỉ giúp tăng tổng điểm. Có lĩnh vực dưới {field} là không đỗ, kể cả khi tổng điểm từ {total} trở lên.",
+        "q4": "Có thể luyện thi IT Passport trên gokaku.me không?",
+        "a4": "Chưa. Chúng tôi vẫn đang chuẩn bị ngân hàng câu hỏi. Hiện đã mở: {openExams}.",
+        "q5": "Thi IT Passport sau bao lâu thì biết điểm?",
+        "a5": "Tổng điểm và điểm từng lĩnh vực hiện ngay trên màn hình khi bạn làm bài xong. Bạn có thể tải báo cáo điểm trong vòng 1 năm sau khi thi. Trang IT Passport cũ sẽ đóng lúc 19:00 (JST) ngày 28/1/2027, vì vậy hãy tải các báo cáo lưu ở đó trước thời điểm này.",
+        "q6": "Chứng chỉ IT Passport có hết hạn không?",
+        "a6": "Không, sau khi đỗ thì chứng chỉ IT Passport không có thời hạn hết hiệu lực. Chỉ có thời hạn tải báo cáo điểm trực tuyến là 1 năm kể từ ngày thi."
+      }
+    },
+    "eiken": {
+      "title": "Cách tính điểm Eiken: điểm đỗ theo cấp và từng vòng",
+      "question": "Điểm vòng 1 cao có bù được phần thi nói không?",
+      "answer": "Không. Eiken có điểm đỗ cố định cho từng cấp và từng vòng. Từ cấp 3 trở lên có hai vòng và phải đạt điểm đỗ ở cả hai. Điểm dư ở vòng 1 không được cộng sang vòng 2.",
+      "exampleCaption": "Ví dụ cấp 2: điểm vòng 1 cao hơn nhưng vẫn không đỗ",
+      "exampleNote": "Ví dụ do gokaku.me tự đặt. Vòng 1 cộng điểm Đọc, Viết và Nghe. Vòng 2 chỉ xét điểm Nói.",
+      "rule1": "Từ cấp 3 trở lên: vòng 1 thi Đọc, Viết và Nghe, vòng 2 thi Nói.",
+      "rule2": "Cấp 4 và cấp 5: kết quả chỉ dựa vào vòng 1, gồm Đọc và Nghe. Bài thi nói được tổ chức riêng và không ảnh hưởng đến kết quả của cấp.",
+      "rule3": "Trong cùng một cấp, các kỹ năng có điểm tối đa bằng nhau dù số câu khác nhau. Ở cấp 2, mỗi kỹ năng tối đa {skillMax} điểm.",
+      "formatTitle": "Điểm đỗ, số câu và thời gian",
+      "formatNote": "Điểm tối đa vòng 1 là điểm tối đa của các kỹ năng cộng lại: ba kỹ năng từ cấp 3 trở lên, hai kỹ năng ở cấp 4 và 5. Thời gian gồm phần Đọc và Viết, cộng phần Nghe. Số câu và thời gian áp dụng cho bài thi trên giấy.",
+      "faq": {
+        "q1": "Điểm đỗ Eiken cấp 2 là bao nhiêu?",
+        "a1": "Vòng 1 là {firstMark} trên {firstMax}, vòng 2 là {secondMark} trên {secondMax}. Điểm đỗ cố định, không thay đổi giữa các đợt thi.",
+        "q2": "Cần đúng bao nhiêu câu để đỗ?",
+        "a2": "Không có con số cố định. Điểm được tính bằng phương pháp thống kê sau khi chấm toàn bộ bài thi, nên cùng số câu đúng có thể cho điểm khác nhau ở đợt thi khác.",
+        "q3": "Đỗ vòng 1 nhưng trượt vòng 2 thì sao?",
+        "a3": "Khi đăng ký lại, bạn có thể xin miễn vòng 1 và thi thẳng vòng 2. Quyền này dùng được đến đợt thi cùng kỳ của năm tài chính sau. Người vắng mặt ở vòng 2 cũng được áp dụng.",
+        "q4": "Có thể luyện thi Eiken trên gokaku.me không?",
+        "a4": "Chưa. Chúng tôi vẫn đang chuẩn bị ngân hàng câu hỏi. Hiện đã mở: {openExams}.",
+        "q5": "Cấp độ Eiken Pre-2 Plus (準2級プラス) là gì?",
+        "a5": "Pre-2 Plus nằm giữa Pre-2 và Cấp 2, tương ứng mục tiêu trình độ THPT nâng cao. Vòng 1 gồm Đọc và Viết 85 phút cùng Nghe khoảng 25 phút (điểm đỗ 1402/1875), tiếp theo là vòng 2 phỏng vấn Nói khoảng 7 phút (điểm đỗ 427/625).",
+        "q6": "Eiken S-CBT khác gì với kỳ thi Eiken truyền thống?",
+        "a6": "Eiken S-CBT là hình thức thi trên máy tính hoàn thành cả 4 kỹ năng trong một ngày, với bằng cấp, chứng nhận và điểm CSE hoàn toàn tương đương Eiken truyền thống. Kỳ thi áp dụng cho các cấp 3, Pre-2, Pre-2 Plus, 2 và Pre-1 vào hầu hết các cuối tuần, cho phép thi cùng một cấp tối đa 3 lần mỗi đợt.",
+        "q7": "Chỉ số Eiken Band (+1, -1) trên phiếu điểm có ý nghĩa gì?",
+        "a7": "Eiken Band cho biết điểm CSE của bạn cao hơn hay thấp hơn mức điểm đỗ cố định bao nhiêu theo từng nấc 25 điểm. Mức dương bắt đầu từ +1 thể hiện khoảng vượt chuẩn, còn số âm cho thấy bạn còn thiếu bao xa để đạt mức đỗ.",
+        "q8": "Điểm Eiken CSE tương ứng với các mức CEFR nào?",
+        "a8": "Theo tổng điểm CSE của 4 kỹ năng, mức tối thiểu chính thức là 1400 cho A1, 1700 cho A2, 1950 cho B1, 2300 cho B2 và 2600 cho C1. Phiếu điểm từ Cấp 3 trở lên ghi bậc CEFR, nhưng chỉ khi bạn đã thi đủ 4 kỹ năng và đạt mức tối thiểu của cấp mình thi."
+      }
+    },
+    "labels": {
+      "listening": "Nghe",
+      "reading": "Đọc",
+      "writing": "Viết",
+      "speaking": "Nói (vòng 2)",
+      "total": "Tổng điểm",
+      "firstStage": "Tổng vòng 1",
+      "strategy": "Chiến lược",
+      "management": "Quản lý",
+      "technology": "Công nghệ",
+      "business": "Kinh doanh",
+      "securityEthics": "Bảo mật & Đạo đức",
+      "grade1": "Cấp 1",
+      "gradePre1": "Cấp Pre-1",
+      "grade2": "Cấp 2",
+      "gradePre2Plus": "Cấp Pre-2 Plus",
+      "gradePre2": "Cấp Pre-2",
+      "grade3": "Cấp 3",
+      "grade4": "Cấp 4",
+      "grade5": "Cấp 5"
+    },
+    "columns": {
+      "section": "Phần thi",
+      "part": "Part",
+      "field": "Lĩnh vực",
+      "grade": "Cấp",
+      "questions": "Số câu",
+      "scored": "Tính điểm",
+      "time": "Thời gian",
+      "score": "Điểm",
+      "minimum": "Tối thiểu",
+      "firstStage": "Vòng 1",
+      "secondStage": "Vòng 2",
+      "reading": "Đọc",
+      "writing": "Viết",
+      "listening": "Nghe"
+    },
+    "tables": {
+      "toeicSections": "Các phần thi",
+      "toeicParts": "Số câu từng Part",
+      "itpassportCurrent": "Lĩnh vực đến tháng 3/2027",
+      "itpassportNext": "Lĩnh vực từ tháng 4/2027 (dự kiến)",
+      "eikenPassMarks": "Điểm đỗ và điểm tối đa (điểm CSE)",
+      "eikenFormat": "Vòng 1: số câu và thời gian"
+    },
+    "cells": {
+      "aboutCount": "khoảng {value}",
+      "minutes": "{value} phút",
+      "aboutMinutes": "khoảng {value} phút",
+      "splitMinutes": "{written} + ~{listening} phút",
+      "range": "{min}–{max}",
+      "mark": "{mark} / {max}",
+      "none": "Không có"
+    },
+    "openTitle": "Luyện {exam} tại đây",
+    "openBody": "Câu luyện tập nào cũng có giải thích, và bạn có thể bắt đầu mà không cần tài khoản.",
+    "soonTitle": "Phần luyện thi {exam} chưa mở",
+    "soonBody": "Chúng tôi đang chuẩn bị ngân hàng câu hỏi {exam}. Hiện bạn có thể luyện các kỳ thi sau:",
+    "practiceLink": "Luyện {exam}",
+    "sourcesTitle": "Nguồn chính thức",
+    "checked": "Chúng tôi đã kiểm tra các trang này vào {date}. Nếu có khác biệt, hãy theo trang chính thức.",
+    "independent": "gokaku.me là trang tự học độc lập, không liên kết với đơn vị tổ chức kỳ thi này và không được đơn vị đó bảo trợ."
   },
   "exams": {
     "jlpt": "JLPT",
@@ -1985,5 +2180,226 @@
     "daysLeft": "Còn {count} ngày đến kỳ thi.",
     "seePlan": "Xem kế hoạch học mỗi ngày",
     "seeNext": "Xem nên luyện gì tiếp"
+  },
+  "today": {
+    "title": "10 câu hôm nay",
+    "pickTitle": "Bạn đang ôn kỳ thi nào?",
+    "pickBody": "Chọn xong là làm bài được ngay.",
+    "firstTitle": "Bắt đầu với {goal} câu nhé.",
+    "firstBody": "Câu nào cũng có giải thích. Câu sai sẽ được hỏi lại sau.",
+    "firstCta": "Làm {goal} câu",
+    "progress": "Hôm nay {done} / {goal} câu",
+    "fresh": "Bắt đầu {goal} câu hôm nay nhé.",
+    "left": "Hôm nay còn {left} câu nữa.",
+    "leftBody": "Làm xong là Wasure đói dẹp lép.",
+    "done": "Bạn đã làm xong {goal} câu hôm nay.",
+    "doneBody": "Wasure đói dẹp lép rồi. Hẹn bạn ngày mai.",
+    "reviewTitle": "Có {count} câu sai cần làm lại.",
+    "reviewBody": "Làm lại câu sai trước, rồi mới làm câu mới.",
+    "reviewCta": "Làm lại câu sai",
+    "startCta": "Bắt đầu",
+    "continueCta": "Làm tiếp",
+    "moreCta": "Làm thêm {goal} câu",
+    "plan": "Xem kế hoạch học hôm nay",
+    "examHome": "Đến trang {exam}"
+  },
+  "examSchedule": {
+    "basis": "Lịch thi tại Nhật Bản. Mọi giờ đều là giờ Nhật Bản (JST).",
+    "weekday": "{weekday}",
+    "period": "<date>{from}</date> đến <date>{until}</date>",
+    "signUpOpen": "Đang mở, hạn chót <date>{until}</date>",
+    "signUpClosed": "Đã hết hạn đăng ký",
+    "late": "Cuối {month}",
+    "dayRange": "{from}–{until}",
+    "daySeparator": ", ",
+    "leads": {
+      "open": {
+        "title": "Đang nhận đăng ký cho kỳ thi <date>{test}</date>",
+        "detail": "Hạn chót: <date>{until}</date>."
+      },
+      "next": {
+        "title": "Đợt đăng ký tiếp theo mở vào <date>{from}</date>",
+        "detail": "Hạn chót: <date>{until}</date>. Ngày thi: <date>{test}</date>."
+      },
+      "closed": {
+        "title": "Kỳ thi tiếp theo: <date>{test}</date>",
+        "detail": "Kỳ thi này đã hết hạn đăng ký."
+      },
+      "pending": {
+        "title": "Kỳ thi tiếp theo: <date>{test}</date>",
+        "detail": "Thời gian đăng ký chưa được công bố."
+      },
+      "over": {
+        "title": "Các kỳ thi ở đây đều đã kết thúc",
+        "detail": "Hãy xem lịch mới trên các trang chính thức ở cuối trang này."
+      }
+    },
+    "columns": {
+      "testDate": "Ngày thi",
+      "signUp": "Đăng ký",
+      "session": "Đợt thi",
+      "item": "Nội dung",
+      "when": "Thời gian"
+    },
+    "labels": {
+      "notAnnounced": "Chưa công bố",
+      "session1": "Đợt 1",
+      "session2": "Đợt 2",
+      "session3": "Đợt 3"
+    },
+    "jlpt": {
+      "title": "Lịch thi JLPT 2027 và thời gian đăng ký",
+      "leads": {
+        "pending": {
+          "title": "Kỳ JLPT tiếp theo: <date>{test}</date>",
+          "detail": "Ngày thi này do Quỹ Giao lưu Quốc tế Nhật Bản tại Sydney công bố. JEES chưa công bố ngày thi và thời gian đăng ký tại Nhật."
+        }
+      },
+      "columns": {
+        "signUpJapan": "Đăng ký tại Nhật",
+        "signUpLastYear": "Thời gian đăng ký năm 2026 (tham khảo)"
+      },
+      "labels": {
+        "session1": "Đợt 1 năm 2027 (tháng 7)",
+        "session2": "Đợt 2 năm 2027 (tháng 12)",
+        "resultsOnline": "Xem điểm trên MyJLPT",
+        "resultsMail": "Gửi phiếu điểm và chứng chỉ"
+      },
+      "sections": {
+        "tests": {
+          "title": "Hai đợt thi năm 2027",
+          "note": "Ngoài Nhật Bản, mỗi đơn vị tổ chức tự đặt thời gian đăng ký, và có nơi đóng sớm khi đủ chỗ."
+        },
+        "results": {
+          "title": "Kết quả kỳ thi tháng 12/2026",
+          "note": "Lịch này dành cho người thi tại Nhật. JEES sẽ thông báo ngày cụ thể vào cuối tháng 1. Nếu thi ở nước khác, bạn hãy theo thông báo của đơn vị tổ chức tại đó."
+        }
+      },
+      "faq": {
+        "q1": "JLPT tổ chức mấy lần mỗi năm?",
+        "a1": "Tại Nhật Bản, kỳ thi diễn ra hai lần mỗi năm, vào Chủ nhật đầu tiên của tháng 7 và tháng 12. Có nước chỉ thi một lần, ví dụ ở Mỹ chỉ có kỳ thi tháng 12.",
+        "q2": "Có thể đăng ký hai cấp độ JLPT trong cùng một đợt thi không?",
+        "a2": "Không. Mỗi đợt thi bạn chỉ được đăng ký một cấp độ, dù giờ thi các cấp không trùng nhau: tại Nhật vào tháng 12/2026, N1 và N2 bắt đầu lúc 9:10, còn N3, N4, N5 bắt đầu lúc 15:10 (JST)."
+      }
+    },
+    "toeic": {
+      "title": "Lịch thi TOEIC 2027 tại Nhật Bản",
+      "columns": {
+        "certificate": "Chứng nhận điện tử"
+      },
+      "sections": {
+        "tests": {
+          "title": "Các kỳ thi từ tháng 1 đến tháng 3/2027",
+          "note": "Khu vực thi khác nhau theo từng ngày, nên hãy xem trang IIBC trước khi đăng ký. Ở nước khác, lịch thi do đơn vị tổ chức tại đó quyết định."
+        },
+        "later": {
+          "title": "Ngày thi từ tháng 4 đến tháng 12/2027",
+          "note": "IIBC dự kiến công bố khu vực thi và thời gian đăng ký của các ngày này trong tháng 1/2027."
+        }
+      },
+      "faq": {
+        "q1": "Lệ phí thi TOEIC L&R tại Nhật là bao nhiêu?",
+        "a1": "{paper} nếu nhận chứng nhận điểm bản giấy, {digital} nếu không nhận bản giấy. Cả hai mức đều đã gồm thuế.",
+        "q2": "Kỳ thi TOEIC công khai tại Nhật bắt đầu lúc mấy giờ?",
+        "a2": "Mỗi ngày có hai ca. Ca sáng: điểm danh 9:25–9:55, thi 10:20–12:20. Ca chiều: điểm danh 14:05–14:35, thi 15:00–17:00.",
+        "q3": "Sau khi đăng ký thi TOEIC công khai tại Nhật, có đổi lịch hoặc hoàn phí được không?",
+        "a3": "Không. Theo quy định năm 2026 của IIBC, sau khi đăng ký xong bạn không thể đổi ngày thi, đổi thí sinh hay lấy lại lệ phí. Hãy kiểm tra kỹ ngày thi và khu vực thi trước khi trả tiền."
+      }
+    },
+    "itpassport": {
+      "title": "Lịch thi IT Passport và đăng ký",
+      "leads": {
+        "paused": {
+          "title": "Tạm dừng thi từ <date>{pause}</date>, dự kiến thi lại từ <date>{resume}</date>",
+          "detail": "IPA đang chuyển sang trang đăng ký mới và dự kiến nhận đăng ký lại từ <date>{reopen}</date>."
+        },
+        "beforeChange": {
+          "title": "Thi quanh năm, bạn tự chọn ngày và địa điểm",
+          "detail": "Bạn có thể chọn ngày thi đến hết tháng thứ ba sau tháng đăng ký. Nội dung thi sẽ thay đổi từ <date>{change}</date>, nên hãy chọn ngày sớm hơn nếu muốn thi theo nội dung hiện tại."
+        },
+        "allYear": {
+          "title": "Thi quanh năm, bạn tự chọn ngày và địa điểm",
+          "detail": "Bạn có thể chọn ngày thi đến hết tháng thứ ba sau tháng đăng ký."
+        }
+      },
+      "labels": {
+        "pause": "Tạm dừng thi",
+        "newSite": "Mở trang đăng ký mới",
+        "reopen": "Nhận đăng ký lại",
+        "resume": "Thi trở lại",
+        "oldSiteCloses": "Đóng trang cũ"
+      },
+      "sections": {
+        "siteChange": {
+          "title": "Lịch chuyển sang trang đăng ký mới",
+          "intro": "Ngày mở trang mới, nhận đăng ký lại và thi trở lại là ngày dự kiến do IPA công bố.",
+          "note": "Hãy tải báo cáo điểm và biên lai trên trang cũ trước khi trang này đóng. Trang cũ bảo trì từ 18:00 ngày 28/12/2026 đến 10:00 ngày 5/1/2027. Địa chỉ trang mới có trong thông báo của IPA và mở được từ ngày 7/1."
+        }
+      },
+      "faq": {
+        "q1": "Có đổi được ngày thi IT Passport sau khi đăng ký không?",
+        "a1": "Được. Theo quy định năm 2026, bạn có thể đổi ngày, giờ hoặc địa điểm trên trang web muộn nhất 3 ngày trước ngày thi, nhưng không thể hủy để lấy lại lệ phí.",
+        "q2": "Lệ phí thi IT Passport là bao nhiêu?",
+        "a2": "{fee}, đã gồm thuế (năm 2026). Bạn có thể trả bằng thẻ tín dụng, tại cửa hàng tiện lợi hoặc bằng phiếu dự thi (voucher). Lệ phí không được hoàn lại.",
+        "q3": "Người mới bắt đầu có thi IT Passport được không và có giới hạn số lần thi lại không?",
+        "a3": "Được. Kỳ thi không giới hạn tuổi, quốc tịch hay kinh nghiệm IT, và bạn có thể thi bao nhiêu lần tùy ý. Bạn đặt được lần thi tiếp theo từ ngày hôm sau của lần thi trước."
+      }
+    },
+    "eiken": {
+      "title": "Lịch thi Eiken năm tài chính 2027",
+      "leads": {
+        "open": {
+          "title": "Đang nhận đăng ký, vòng 1 thi <date>{test}</date>",
+          "detail": "Hạn chót khi trả bằng thẻ tín dụng: <date>{until}</date>."
+        },
+        "next": {
+          "title": "Đợt đăng ký tiếp theo mở vào <date>{from}</date>",
+          "detail": "Hạn chót khi trả bằng thẻ tín dụng: <date>{until}</date>. Vòng 1 thi <date>{test}</date>."
+        }
+      },
+      "columns": {
+        "firstStage": "Vòng 1",
+        "secondStageA": "Vòng 2, lịch A",
+        "secondStageB": "Vòng 2, lịch B",
+        "testDays": "Ngày thi",
+        "grade": "Cấp",
+        "venueFee": "Thi thường (điểm thi chính)",
+        "scbtFee": "S-CBT"
+      },
+      "labels": {
+        "grade1": "Cấp 1",
+        "gradePre1": "Pre-1",
+        "grade2": "Cấp 2",
+        "gradePre2Plus": "Pre-2 Plus",
+        "gradePre2": "Pre-2",
+        "grade3": "Cấp 3",
+        "grade4": "Cấp 4",
+        "grade5": "Cấp 5",
+        "notOffered": "Không tổ chức"
+      },
+      "sections": {
+        "tests": {
+          "title": "Lịch thi năm tài chính 2027 (đăng ký cá nhân)",
+          "note": "Hạn chót ở trên áp dụng khi trả bằng thẻ tín dụng. Nếu trả tại cửa hàng tiện lợi hoặc qua Pay-easy thì hạn chót sớm hơn 3 ngày. Đây là lịch của các điểm thi chính. Nếu đăng ký qua trường học, ngày thi vòng 1 do trường sắp xếp."
+        },
+        "scbt": {
+          "title": "S-CBT (thi trên máy tính) tháng 2 và tháng 3/2027",
+          "intro": "Thi nghe, nói, đọc, viết trong một ngày, cho các cấp Pre-1, 2, Pre-2 Plus, Pre-2 và 3.",
+          "note": "Ai đăng ký trước được trước. Nếu trả tại cửa hàng tiện lợi hoặc qua Pay-easy thì hạn chót sớm hơn 4 ngày. Pre-1 và Pre-2 Plus chỉ thi vào Chủ nhật. Lịch từ tháng 4/2027 chưa được công bố."
+        },
+        "fees": {
+          "title": "Lệ phí (năm tài chính 2026, đã gồm thuế)",
+          "note": "Lệ phí năm tài chính 2027 chưa được công bố."
+        }
+      },
+      "faq": {
+        "q1": "Vòng 2 của Eiken chia lịch A và lịch B như thế nào?",
+        "a1": "Năm tài chính 2027 chia theo ngày sinh: sinh từ ngày 1/4/2006 trở về trước thi lịch A, sinh từ ngày 2/4/2006 trở về sau thi lịch B. Điểm thi ở nước ngoài và một số điểm thi đặc biệt đều dùng lịch A.",
+        "q2": "Có còn đăng ký Eiken tại cửa hàng tiện lợi được không?",
+        "a2": "Từ năm tài chính 2027, cá nhân không còn đăng ký được trên máy ở cửa hàng tiện lợi mà chỉ đăng ký qua mạng. Bạn vẫn có thể trả tiền tại cửa hàng tiện lợi.",
+        "q3": "Thi Eiken S-CBT cần mang giấy tờ gì?",
+        "a3": "Bản gốc giấy tờ tùy thân có ảnh mà ban tổ chức chấp nhận. Từ kỳ thi tháng 1/2027, nếu không xuất trình được bản gốc trong ngày thi thì bạn không được dự thi."
+      }
+    }
   }
 }

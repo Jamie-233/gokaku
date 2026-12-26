@@ -1,6 +1,6 @@
-import { jlptContent, loadContent, type JlptContent } from "@/content/model";
+import { loadContent, type Content } from "@/content/model";
 import { readWorkingSnapshot } from "@/content/snapshotFs";
-import { parseLevel, type Level } from "@/domain/jlpt";
+import { examOfQuestion, isExamLevel, parseExamId } from "@/domain/exams";
 import {
   buildAiMentionDraft,
   buildDailyQuestionDraft,
@@ -22,7 +22,8 @@ import {
   type TaskPayload,
   type TaskStatus,
 } from "@/schedule/model";
-import { DAILY_QUESTION_LEVELS, todayInTokyo } from "@/social/pick";
+import { todayInTokyo } from "@/social/dates";
+import { parseSocialExam, socialProfile } from "@/social/profile";
 import { createServiceClient } from "./admin";
 import { sendScheduleNotification } from "./scheduleNotify";
 import { runTick, type ScheduleTickPorts, type TickSummary } from "./scheduleTick";
@@ -89,10 +90,12 @@ function parsePayload(raw: unknown): TaskPayload {
         }))
     : undefined;
 
-  const level = typeof record.level === "string" ? (parseLevel(record.level) ?? undefined) : undefined;
+  const exam = typeof record.exam === "string" ? parseExamId(record.exam) : null;
+  const level = typeof record.level === "string" && isExamLevel(exam ?? "jlpt", record.level) ? record.level : undefined;
   const questionType = typeof record.questionType === "string" ? record.questionType : undefined;
 
   return {
+    ...(exam ? { exam } : {}),
     ...(level ? { level } : {}),
     ...(questionType ? { questionType } : {}),
     blocks,
@@ -203,8 +206,8 @@ export async function loadScheduledTaskById(id: string): Promise<ScheduledTask |
   return data ? toTask(data as TaskRow) : null;
 }
 
-async function loadDailyContent(): Promise<JlptContent> {
-  return jlptContent(loadContent(await readWorkingSnapshot(process.cwd())).content);
+async function loadDailyContent(): Promise<Content> {
+  return loadContent(await readWorkingSnapshot(process.cwd())).content;
 }
 
 async function loadExcludedQuestionIds(service: ServiceClient): Promise<Set<string>> {
@@ -283,7 +286,7 @@ export async function generateDraftForKind(
   return { task: toTask(data as TaskRow), created };
 }
 
-export async function swapDailyQuestion(taskId: string, level?: Level): Promise<ScheduledTask | null> {
+export async function swapDailyQuestion(taskId: string, requestedLevel?: string): Promise<ScheduledTask | null> {
   const service = createServiceClient();
   if (!service) return null;
 
@@ -293,12 +296,12 @@ export async function swapDailyQuestion(taskId: string, level?: Level): Promise<
   const excluded = await loadExcludedQuestionIds(service);
   if (existing.questionId) excluded.add(existing.questionId);
 
-  const draft = buildSwappedDailyQuestionDraft(
-    await loadDailyContent(),
-    existing.scheduledDate,
-    level ?? existing.payload.level ?? DAILY_QUESTION_LEVELS[0],
-    excluded,
-  );
+  const exam = parseSocialExam(existing.payload.exam ?? examOfQuestion(existing.questionId ?? ""));
+  if (!exam) return null;
+  const level = requestedLevel ?? existing.payload.level ?? socialProfile(exam).draftLevels[0];
+  if (!isExamLevel(exam, level)) return null;
+
+  const draft = buildSwappedDailyQuestionDraft(await loadDailyContent(), existing.scheduledDate, exam, level, excluded);
   if (!draft) return null;
 
   const { data, error } = await service

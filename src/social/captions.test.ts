@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { content, passage, question } from "../../tests/fixtures/social.ts";
-import { captionsMarkdown, cardCaptions, oneLine, practiceUrl, videoCaptions, X_LIMIT, xLength, type Caption } from "./captions.ts";
+import { captionsMarkdown, cardCaptions, oneLine, practiceUrl, videoCaptions, type Caption } from "./captions.ts";
+import { XIAOHONGSHU_FOLLOW } from "./copy.ts";
 import { planDaily, type CardQuestion, type VideoQuestion } from "./pick.ts";
+import { X_LIMIT, xLength } from "./xLength.ts";
 
 const kanji = question({ id: "N3-VOC-0001" }) as CardQuestion;
 
@@ -91,10 +93,10 @@ describe("post captions never reveal the answer", () => {
 describe("小红书 captions", () => {
   const captions = find(cardCaptions(kanji), "xiaohongshu", "zh", "post");
 
-  it("points to the profile instead of an external link", () => {
+  it("asks for a follow and never points to a site or to the profile", () => {
     const text = captions.map((caption) => caption.text).join("\n");
-    expect(text).not.toMatch(/https?:|gokaku\.me/);
-    expect(text).toContain("主页简介有网址");
+    expect(text).not.toMatch(/https?:|gokaku|网址|简介/);
+    expect(text).toContain(XIAOHONGSHU_FOLLOW);
   });
 
   it("ends with five to eight hashtags and keeps the title within 20 characters", () => {
@@ -129,6 +131,11 @@ describe("oneLine", () => {
     expect(oneLine("It means X. Then more.")).toBe("It means X.");
   });
 
+  it("does not end a sentence at a title, an abbreviation or an ellipsis", () => {
+    expect(oneLine("Ms. Tanaka is the subject. The rest is extra.")).toBe("Ms. Tanaka is the subject.");
+    expect(oneLine("Use 'so ... that' here. Then more.")).toBe("Use 'so ... that' here.");
+  });
+
   it("avoids cutting an English word in half when truncating", () => {
     expect(oneLine("Verb た-form + まま means leaving a state unchanged: slept with the light still online", 82)).toBe(
       "Verb た-form + まま means leaving a state unchanged: slept with the light still…",
@@ -140,7 +147,7 @@ describe("captionsMarkdown", () => {
   it("lists every asset path and caption block for the day", () => {
     const bank = content({ questions: [kanji, quickResponse], passages: [passage({ id: "N3-LIS-G001" })] });
     const listening = { question: quickResponse, audioKey: "audio/jlpt/n3/listening/N3-LIS-G001.mp3", spokenPrompt: null };
-    const markdown = captionsMarkdown(planDaily(bank, "2026-12-07"), { kind: "ready", listening });
+    const markdown = captionsMarkdown(planDaily(bank, "jlpt", "2026-12-07"), { kind: "ready", listening });
     expect(markdown).toContain("n3/xiaohongshu/1-cover.png");
     expect(markdown).toContain("n3/instagram/3-answer.png");
     expect(markdown).toContain("listening/N3-LIS-0001.mp4");
@@ -149,13 +156,13 @@ describe("captionsMarkdown", () => {
   });
 
   it("gives the Japanese X thread the Japanese question and answer images", () => {
-    const markdown = captionsMarkdown(planDaily(content({ questions: [kanji] }), "2026-12-07"), { kind: "skipped", reason: "none" });
+    const markdown = captionsMarkdown(planDaily(content({ questions: [kanji] }), "jlpt", "2026-12-07"), { kind: "skipped", reason: "none" });
     expect(markdown).toContain("X（ja）：Post 1 配 n3/x-ja/2-question.png；几小时后 Reply 配 n3/x-ja/3-answer.png");
     expect(markdown).toContain("X（en）：Post 1 配 n3/instagram/2-question.png；几小时后 Reply 配 n3/instagram/3-answer.png");
   });
 
   it("says why there is no video when it was skipped", () => {
-    const markdown = captionsMarkdown(planDaily(content({ questions: [kanji] }), "2026-12-07"), {
+    const markdown = captionsMarkdown(planDaily(content({ questions: [kanji] }), "jlpt", "2026-12-07"), {
       kind: "skipped",
       reason: "没有一道听力题能放进 20 秒的视频。",
     });
@@ -171,5 +178,73 @@ describe("hashtags", () => {
       .flatMap((caption) => caption.text.match(/#[A-Za-z]\S*/g) ?? []);
     expect(tags.length).toBeGreaterThan(0);
     for (const tag of tags) expect(tag).toMatch(/^#[A-Z0-9]/);
+  });
+});
+
+describe("JLPT captions", () => {
+  it("keep their wording for a card", () => {
+    expect(cardCaptions(kanji).map((caption) => caption.text).join("\n---\n")).toMatchInlineSnapshot(`
+      "N3 这个汉字怎么读？
+      ---
+      每日一题 · JLPT N3 · 漢字読み（汉字读音）
+
+      📌 第 2 张是题目，先自己选，再滑到第 3 张看答案和解析
+      ✍️ 评论区留下你的答案：A / B / C / D
+      💡 第 4 张是这类题的小技巧
+
+      关注我，每天一题，陪你备考到考试日。
+
+      #日语学习 #JLPT #日语N3 #日语能力考 #每日一题 #日语单词 #日语打卡
+      ---
+      How do you read this kanji? Daily JLPT N3 question · 漢字読み（Kanji reading）
+
+      Swipe for the question, then the answer and a quick tip.
+      Comment A, B, C or D before you check slide 3.
+
+      Free practice questions: link in bio.
+
+      #JLPT #JLPTN3 #LearnJapanese #Japanese #JapaneseLanguage #JapaneseVocabulary #StudyJapanese
+      ---
+      JLPT N3 · Kanji reading (漢字読み)
+      How do you read this kanji?
+
+      駅までの【距離】を調べた。
+
+      A) きょり
+      B) きより
+      C) きゅうり
+      D) ちょり
+
+      Reply A, B, C or D. Answer in the thread.
+      #JLPT #JLPTN3 #LearnJapanese
+      ---
+      A きょり
+      B きより
+      C きゅうり
+      D ちょり
+      ---
+      Answer: A) きょり
+      距離 is read きょり.
+
+      More free JLPT N3 practice: https://gokaku.me/jlpt/n3/practice/voc?utm_source=x&utm_medium=social&utm_campaign=daily
+      ---
+      JLPT N3・漢字読み
+      この漢字、読めますか？
+
+      駅までの【距離】を調べた。
+
+      A) きょり
+      B) きより
+      C) きゅうり
+      D) ちょり
+
+      A〜Dで答えてね。答えはスレッドで。
+      #JLPT #日本語能力試験 #JLPTN3
+      ---
+      正解：A) きょり
+      距離は「きょり」と読みます。
+
+      JLPT N3の練習問題（無料）：https://gokaku.me/ja/jlpt/n3/practice/voc?utm_source=x&utm_medium=social&utm_campaign=daily"
+    `);
   });
 });
