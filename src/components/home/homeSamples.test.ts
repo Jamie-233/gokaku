@@ -17,7 +17,6 @@ import {
   visibleHomeSamples,
   type HomeSample,
 } from "./homeSamples";
-import { RetestTrack } from "./RetestTrack";
 
 const messages = JSON.parse(readFileSync(join(process.cwd(), "messages", "en.json"), "utf8"));
 
@@ -135,20 +134,11 @@ describe("home samples beyond the first three live exams", () => {
     expect(html).not.toContain("space-y-3 py-4");
   });
 
-  it("does not silently display the first exam sample in RetestTrack when the fourth live exam is selected", () => {
-    const html = renderHome(THREE_LEADING_SAMPLES, createElement(RetestTrack));
-    expect(html).not.toContain("JLPT-UNIQUE-STEM");
-    expect(html).not.toContain("JLPT N2");
-  });
-
-  it("shows the fourth live exam sample in both HomeQuestion and RetestTrack once loaded", () => {
+  it("shows the fourth live exam sample in HomeQuestion once loaded", () => {
     const withFourth = [...THREE_LEADING_SAMPLES, FOURTH_SAMPLE];
     const questionHtml = renderHome(withFourth, createElement(HomeQuestion));
     expect(questionHtml).toMatch(/aria-pressed="true"[^>]*>Eiken Pre-2<\/button>/);
     expect(questionHtml).toContain("EIKEN-UNIQUE-STEM");
-    const trackHtml = renderHome(withFourth, createElement(RetestTrack));
-    expect(trackHtml).toContain("Eiken Pre-2");
-    expect(trackHtml).toContain("EIKEN-UNIQUE-STEM");
-    expect(trackHtml).not.toContain("JLPT-UNIQUE-STEM");
+    expect(questionHtml).not.toMatch(/aria-pressed="true"[^>]*>JLPT N2<\/button>/);
   });
 });

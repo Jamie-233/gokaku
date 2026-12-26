@@ -45,14 +45,19 @@ describe("snack icons", () => {
 });
 
 describe("level labels", () => {
-  const cases: [ExamId, string][] = [["jlpt", "N2"], ["toeic", "700"]];
+  const cases: [ExamId, string][] = [["jlpt", "N2"], ["toeic", "700"], ["toeic", "900"]];
 
-  it.each(cases)("writes the level on the %s snacks", (exam, label) => {
+  it.each(cases)("writes a non-selectable level on the %s snacks", (exam, label) => {
     const big = renderToStaticMarkup(createElement(ExamSnack, { exam, label }));
     const small = renderToStaticMarkup(createElement(LevelSnack, { exam, label, index: 0 }));
     for (const markup of [big, small]) {
       expect(markup).toContain('aria-hidden="true"');
       expect(markup).toContain(`>${label}</text>`);
+      const textTag = /<text\b([^>]*)>/.exec(markup)?.[1] ?? "";
+      expect(textTag).toContain("select-none");
+      expect(textTag).toContain("[-webkit-user-select:none]");
+      expect(textTag).toContain("[-webkit-touch-callout:none]");
+      expect(textTag).toContain("pointer-events-none");
     }
   });
 

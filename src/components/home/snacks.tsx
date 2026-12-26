@@ -96,7 +96,14 @@ type LabelSpot = { y: number; size: number; color: string };
 
 function Label({ spot, children }: { spot: LabelSpot; children: string }) {
   return (
-    <text x="60" y={spot.y} textAnchor="middle" fontSize={spot.size} fill={spot.color} className="font-[family-name:var(--font-heading)] font-extrabold">
+    <text
+      x="60"
+      y={spot.y}
+      textAnchor="middle"
+      fontSize={spot.size}
+      fill={spot.color}
+      className="pointer-events-none select-none font-[family-name:var(--font-heading)] font-extrabold [-webkit-touch-callout:none] [-webkit-user-select:none]"
+    >
       {children}
     </text>
   );
