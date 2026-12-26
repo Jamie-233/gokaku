@@ -133,6 +133,8 @@
   "diagMissedTypeCount": "Missed {missed} / {total}",
   "diagMistakesSavedNote": "{count} missed questions were automatically added to your mistake notebook (4h, 1d, 3d, 7d review intervals).",
   "diagOpenMistakesCta": "Open mistake notebook",
+  "diagSignInNote": "Sign in to keep these mistakes in your account and review them on any device.",
+  "diagSignInCta": "Sign in free to save",
   "diagTryMockCta": "Try free {level} Mock #1",
   "diagGradeError": "Grading request failed. Check your connection and click your answer again.",
   "diagN2Faq1Q": "How long does the N2 diagnostic take? Do I need an account?",

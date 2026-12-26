@@ -12,7 +12,7 @@ import {
   Target,
   XCircle,
 } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useLocale, useTranslations, type Locale } from "next-intl";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { reportDiagnosticFinish, track } from "@/analytics/client";
 import { Markup } from "@/components/Markup";
@@ -31,6 +31,7 @@ import { highlightEvidence } from "@/practice/mastered";
 import { uploadLocalProgress } from "@/practice/progressUpload";
 import { SHORT_SET_SIZE, shortSetQuery } from "@/practice/shortSet";
 import { useProgress } from "@/practice/useLearner";
+import { localizedPath } from "@/seo/site";
 import { checkAnswer } from "@/server/practiceActions";
 import type { GradedAnswer } from "@/server/practiceContent";
 import {
@@ -671,6 +672,18 @@ export function DiagnosticSession({
               <Link href="/jlpt/mistakes" className="inline-flex items-center gap-1 font-extrabold text-brand-500 hover:underline">
                 <BookOpen className="size-3.5" aria-hidden />
                 {t("diagOpenMistakesCta")}
+              </Link>
+            </div>
+          )}
+
+          {!userId && (
+            <div className="flex flex-wrap items-center justify-between gap-x-3 rounded-xl border border-brand-500/40 bg-brand-500/10 px-4 pb-1 pt-3">
+              <p className="min-w-0 flex-1 basis-48 text-sm font-semibold text-[var(--text-primary)]">{t("diagSignInNote")}</p>
+              <Link
+                href={`/login?next=${encodeURIComponent(localizedPath(locale as Locale, missedCount > 0 ? "/jlpt/mistakes" : `/jlpt/${level}`))}`}
+                className="pressable inline-flex h-12 items-center text-sm font-extrabold text-brand-600 underline underline-offset-4 dark:text-brand-200"
+              >
+                {t("diagSignInCta")}
               </Link>
             </div>
           )}
