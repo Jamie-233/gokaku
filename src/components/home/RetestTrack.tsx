@@ -2,7 +2,7 @@
 
 import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { EXAMS } from "@/domain/exams";
 import { BlankStem } from "./BlankStem";
 import { useHomeExam } from "./HomeExam";
@@ -29,9 +29,9 @@ export function RetestTrack({ samples }: { samples: HomeSample[] }) {
           <BlankStem stem={sample.question.stem} lang={EXAMS[sample.exam].questionLanguage} className="mt-1.5 text-[1.06rem] leading-[1.7] lg:text-xl" />
         </>
       )}
-      <div className="relative mt-2 pt-[172px] lg:pt-[216px]">
-        <div className="absolute top-0 left-0 flex h-44 w-1/4 items-end justify-center transition-transform duration-500 ease-[cubic-bezier(0.3,1.4,0.5,1)] lg:h-[220px]" style={{ transform: `translateX(${step * 100}%)` }}>
-          <RetestMonster step={step} className="h-[172px] w-auto max-w-none shrink-0 lg:h-[216px]" />
+      <div className="relative mt-2 pt-[136px] min-[390px]:pt-[154px] lg:pt-[216px]">
+        <div className="scene-retest-mover absolute top-0 flex h-[136px] items-end justify-center min-[390px]:h-[154px] lg:h-[220px]" style={{ "--retest-step": step } as CSSProperties}>
+          <RetestMonster step={step} className="h-[132px] w-auto max-w-none shrink-0 min-[390px]:h-[150px] lg:h-[216px]" />
         </div>
         <ol className="scene-track relative grid grid-cols-4">
           {STOPS.map((stop, index) => (

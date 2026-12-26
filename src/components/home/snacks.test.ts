@@ -24,6 +24,7 @@ describe("snack icons", () => {
     const inkWidths = new Set(shapes.filter(({ stroke }) => stroke === INK).map(({ width }) => width));
 
     expect(markup).toContain('aria-hidden="true"');
+    expect(markup).toContain("wasure-sticker");
     expect(markup).toContain('viewBox="0 0 120 112"');
     expect(colors.filter((color) => !palette.includes(color))).toEqual([]);
     expect(new Set(shapes.map(({ fill }) => fill).filter((fill) => fill !== null && fill !== "none")).size).toBeLessThanOrEqual(6);

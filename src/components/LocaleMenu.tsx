@@ -19,7 +19,7 @@ export function LocaleMenu() {
         popoverTarget="locale-menu"
         aria-label={`${t("label")}: ${LANGUAGES[current].nativeName}`}
         title={t("label")}
-        className="pressable inline-flex h-10 shrink-0 [anchor-name:--locale-menu] items-center gap-1 rounded-xl px-2 text-sm font-semibold whitespace-nowrap text-[var(--text-primary)] hover:bg-[var(--surface-subtle)]"
+        className="pressable inline-flex min-h-11 min-w-11 shrink-0 [anchor-name:--locale-menu] items-center justify-center gap-1 rounded-xl px-2 text-sm font-semibold whitespace-nowrap text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] max-[389px]:px-1.5 max-[389px]:text-[13px]"
       >
         {LANGUAGES[current].nativeName}
         <ChevronDown className="size-4 text-[var(--text-muted)]" aria-hidden />
@@ -41,7 +41,7 @@ export function LocaleMenu() {
                   document.cookie = languageChoiceCookie(locale);
                 }}
                 aria-current={locale === current ? "true" : undefined}
-                className="flex min-h-10 items-center justify-between gap-3 rounded-xl px-3 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] aria-[current]:bg-[var(--surface-subtle)] aria-[current]:text-brand-500"
+                className="flex min-h-11 items-center justify-between gap-3 rounded-xl px-3 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] aria-[current]:bg-[var(--surface-subtle)] aria-[current]:text-brand-500"
               >
                 {LANGUAGES[locale].nativeName}
                 {locale === current && <Check className="size-4" aria-hidden />}

@@ -29,7 +29,7 @@ const ROW: Record<Outcome, string> = {
   open: "scene-option",
   asking: "scene-option scene-option-picked",
   bitten: "scene-bitten bg-[var(--scene-wrong)]",
-  waiting: "scene-outline opacity-50",
+  waiting: "bg-[var(--scene-quiet)] opacity-50",
   right: "bg-[var(--scene-right)]",
   other: "bg-[var(--scene-quiet)]",
 };

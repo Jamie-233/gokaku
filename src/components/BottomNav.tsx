@@ -16,7 +16,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label={t("main")}
-      className="fixed inset-x-2.5 bottom-[max(0.625rem,env(safe-area-inset-bottom))] z-40 mx-auto grid h-[66px] max-w-md grid-cols-5 items-center rounded-[28px] border-[length:var(--card-border-width)] border-[var(--border-nav)] bg-[var(--surface-card)] px-1 shadow-[0_10px_30px_-8px_rgba(60,30,20,0.35)] md:hidden"
+      className="fixed inset-x-2.5 bottom-[max(0.625rem,env(safe-area-inset-bottom))] z-40 mx-auto grid h-[66px] max-w-md grid-cols-5 items-center rounded-[24px] border-[length:var(--card-border-width)] border-[var(--border-nav)] bg-[var(--surface-card)] px-2 shadow-[0_10px_30px_-8px_rgba(60,30,20,0.35)] min-[360px]:rounded-[28px] min-[360px]:px-1 md:hidden"
     >
       <NavLink href="/" label={t("home")} icon="home" variant="bottom" />
       <NavLink href={examEntryHref(exam)} label={t("exams")} icon="exams" variant="bottom" excludePrefixes={exam ? [examMistakesHref(exam)] : []} />

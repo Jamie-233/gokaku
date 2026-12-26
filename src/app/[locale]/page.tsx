@@ -105,8 +105,8 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       />
       <JsonLd data={examList} />
       <div className="home-scene">
-        <section aria-labelledby="home-title" className="relative overflow-hidden bg-[var(--scene-hero)]">
-          <div className="scene-wrap lg:grid lg:grid-cols-[1fr_500px] lg:items-center lg:gap-10">
+        <section aria-labelledby="home-title" className="relative overflow-x-clip bg-[var(--scene-hero)]">
+          <div className="scene-wrap lg:grid lg:grid-cols-[minmax(0,1fr)_390px] lg:items-center lg:gap-8 xl:grid-cols-[1fr_500px] xl:gap-10">
             <div className="min-w-0 lg:pb-16">
               <p className="scene-heading scene-outline inline-block rounded-full bg-[var(--scene-card)] px-3.5 py-[3px] text-[0.9rem] lg:px-[18px] lg:py-[5px] lg:text-lg">{t("kicker")}</p>
               <h1 id="home-title" className="scene-title mt-2 lg:mt-4">{t("title")}</h1>
@@ -114,23 +114,23 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
               <div className="mt-[11px] lg:mt-7">
                 <ExamPicker />
               </div>
-              <StartLink className="mt-2 w-full lg:mt-4 lg:min-h-[62px] lg:w-auto lg:px-10 lg:text-[1.3rem]" />
+              <StartLink className="mt-2 w-full sm:w-auto lg:mt-4 lg:min-h-[62px] lg:px-10 lg:text-[1.3rem]" />
             </div>
-            <Mouth className="-mx-5 mt-5 w-[calc(100%+2.5rem)] min-[440px]:mx-auto lg:mt-0 lg:w-full" />
+            <Mouth className="-mx-5 mt-5 w-[calc(100%+2.5rem)] [clip-path:inset(-100px_-100px_0_-100px)] min-[440px]:mx-auto lg:mt-0 lg:w-full lg:self-end" />
           </div>
           <CloudEdge className="-bottom-px left-[9%] text-[var(--scene-paper)]" />
         </section>
 
         {samples.length > 0 && (
-          <section aria-labelledby="trial-title" className="relative bg-[var(--scene-paper)] pt-[52px] pb-[74px] lg:pt-[104px] lg:pb-[116px]">
+          <section aria-labelledby="trial-title" className="relative overflow-x-clip bg-[var(--scene-paper)] pt-[52px] pb-[74px] lg:pt-[104px] lg:pb-[116px]">
             <div className="scene-wrap grid gap-[62px] lg:grid-cols-[1fr_1.16fr] lg:items-start lg:gap-11">
               <div className="min-w-0">
                 <h2 id="trial-title" className="scene-subtitle lg:pt-9">{t("trialTitle")}</h2>
-                <p className="mt-2 max-w-[27em] text-[1.06rem] lg:text-balance text-[var(--scene-soft)] lg:text-[1.2rem]">{t("trialBody")}</p>
+                <p className="mt-2 max-w-[27em] text-[1.06rem] text-pretty lg:text-balance text-[var(--scene-soft)] lg:text-[1.2rem]">{t("trialBody")}</p>
               </div>
               <HomeQuestion samples={samples} />
             </div>
-            <CloudEdge className="-bottom-px left-[70%] text-[var(--scene-blue)]" />
+            <CloudEdge className="-bottom-px left-[min(70%,calc(100%-104px))] text-[var(--scene-blue)]" />
           </section>
         )}
 
@@ -143,22 +143,22 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           <CloudEdge className="-bottom-px left-[12%] text-[var(--scene-paper)]" />
         </section>
 
-        <section aria-labelledby="retest-title" className="relative bg-[var(--scene-paper)] pt-16 pb-[66px] lg:py-[104px]">
+        <section aria-labelledby="retest-title" className="relative overflow-x-clip bg-[var(--scene-paper)] pt-16 pb-[66px] lg:py-[104px]">
           <div className="scene-wrap grid gap-[26px] lg:grid-cols-[1fr_1.16fr] lg:items-start lg:gap-11">
             <div className="min-w-0">
               <h2 id="retest-title" className="scene-subtitle lg:pt-9">{t("retestTitle")}</h2>
-              <p className="mt-2 max-w-[27em] text-[1.06rem] lg:text-balance text-[var(--scene-soft)] lg:text-[1.2rem]">{t("retestBody")}</p>
+              <p className="mt-2 max-w-[27em] text-[1.06rem] text-pretty lg:text-balance text-[var(--scene-soft)] lg:text-[1.2rem]">{t("retestBody")}</p>
             </div>
             <RetestTrack samples={samples} />
           </div>
-          <CloudEdge className="-bottom-px left-[66%] text-[var(--scene-teal)]" />
+          <CloudEdge className="-bottom-px left-[min(66%,calc(100%-104px))] text-[var(--scene-teal)]" />
         </section>
 
         <section aria-labelledby="mock-title" className="relative overflow-hidden bg-[var(--scene-teal)] pt-[62px] lg:pt-24">
           <div className="scene-wrap grid gap-1 lg:grid-cols-[1.25fr_0.75fr] lg:items-end lg:gap-10">
             <div className="min-w-0 lg:pb-[88px]">
               <h2 id="mock-title" className="scene-subtitle">{t("mockTitle")}</h2>
-              <p className="mt-2 max-w-[27em] text-[1.06rem] lg:text-balance text-[var(--scene-soft-teal)] lg:text-[1.2rem]">{t("mockBody")}</p>
+              <p className="mt-2 max-w-[27em] text-[1.06rem] text-pretty lg:text-balance text-[var(--scene-soft-teal)] lg:text-[1.2rem]">{t("mockBody")}</p>
               <ul className="mt-[22px] flex gap-2.5 lg:mt-[30px] lg:gap-[26px]">
                 {PLATES.map(({ key, Plate }) => (
                   <li key={key} className="scene-heading max-w-[170px] min-w-0 flex-1 text-center text-base leading-[1.3] lg:max-w-40 lg:text-[1.2rem]">

@@ -273,7 +273,7 @@ export const EXAM_SNACKS: Record<ExamId, { snack: SnackName; tile: string }> = {
 
 export function Snack({ name, className = "w-full" }: { name: SnackName; className?: string }) {
   return (
-    <svg viewBox={VIEW_BOX} aria-hidden className={`block overflow-visible ${className}`}>
+    <svg viewBox={VIEW_BOX} aria-hidden className={`wasure-sticker block overflow-visible ${className}`}>
       {SNACKS[name]}
     </svg>
   );
@@ -302,7 +302,7 @@ export function ExamSnack({ exam, label, className = "w-full" }: { exam: ExamId;
   const { snack } = EXAM_SNACKS[exam];
   const lettered = LETTERED_SNACKS[snack];
   return (
-    <svg viewBox={VIEW_BOX} aria-hidden className={`block overflow-visible ${className}`}>
+    <svg viewBox={VIEW_BOX} aria-hidden className={`wasure-sticker block overflow-visible ${className}`}>
       {lettered?.art ?? SNACKS[snack]}
       {label && (lettered ? <Label spot={lettered.label}>{label}</Label> : <LevelTag label={label} />)}
     </svg>
@@ -333,7 +333,7 @@ function LevelRing({ label, index }: { label: string; index: number }) {
 
 export function LevelSnack({ exam, label, index, className = "w-full" }: { exam: ExamId; label: string; index: number; className?: string }) {
   return (
-    <svg viewBox={VIEW_BOX} aria-hidden className={`block overflow-visible ${className}`}>
+    <svg viewBox={VIEW_BOX} aria-hidden className={`wasure-sticker block overflow-visible ${className}`}>
       {EXAM_SNACKS[exam].snack === "onigiri" ? <LevelRice label={label} /> : <LevelRing label={label} index={index} />}
     </svg>
   );
