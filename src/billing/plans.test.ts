@@ -203,6 +203,35 @@ describe("parseStripePrices", () => {
     ).toEqual([]);
   });
 
+  it("drops recurring prices whose charge interval is not the advertised month or year", () => {
+    expect(
+      soldIds(
+        { ...oneTime("price_weekly", { plan: "monthly" }), type: "recurring", recurring: { interval: "week" } },
+        { ...oneTime("price_quarterly", { plan: "monthly" }), type: "recurring", recurring: { interval: "month", interval_count: 3 } },
+        { ...oneTime("price_daily", { plan: "annual" }), type: "recurring", recurring: { interval: "day" } },
+        { ...oneTime("price_two_years", { plan: "annual" }), type: "recurring", recurring: { interval: "year", interval_count: 2 } },
+      ),
+    ).toEqual([]);
+  });
+
+  it("ignores recurring prices with null or missing recurring data in pricing preview", () => {
+    const plans = parseStripePrices([
+      { ...oneTime("price_null_recurring", { plan: "monthly" }), type: "recurring", recurring: null },
+      { ...oneTime("price_missing_recurring", { plan: "annual" }), type: "recurring" },
+    ]);
+    expect(selectPricingView(plans, "en", "jlpt", {}, new Date("2027-01-01T00:00:00Z"))).toMatchObject({
+      live: false,
+      active: { plans: [{ priceId: null, tier: "cycle" }] },
+    });
+  });
+
+  it("rejects recurring tiers that disagree with the billing interval", () => {
+    expect(soldIds(
+      { ...oneTime("price_month_as_annual", { plan: "annual" }), type: "recurring", recurring: { interval: "month" } },
+      { ...oneTime("price_year_as_monthly", { plan: "monthly" }), type: "recurring", recurring: { interval: "year" } },
+    )).toEqual([]);
+  });
+
   it("drops cycle prices without a valid expiry", () => {
     expect(
       soldIds(

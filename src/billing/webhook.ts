@@ -31,7 +31,7 @@ export type SubscriptionEntitlementUpdate = {
 
 export type StripeWebhookStore = {
   hasProcessedEvent(eventId: string): Promise<boolean>;
-  recordEvent(eventId: string, type: string): Promise<void>;
+  recordEvent(eventId: string, type: string): Promise<boolean>;
   upsertCheckoutEntitlement(input: CheckoutEntitlementUpdate): Promise<void>;
   upsertSubscriptionEntitlement(input: SubscriptionEntitlementUpdate): Promise<void>;
   fetchSubscription(subscriptionId: string): Promise<StripeSubscriptionState | "forbidden" | null>;
@@ -123,8 +123,7 @@ export async function processStripeEvent(
     const scope = rawScope ? parseScope(rawScope) : null;
     const sessionId = asString(object.id);
     if (!userId || !scope || !sessionId) {
-      await store.recordEvent(event.id, event.type);
-      return "ignored";
+      return (await store.recordEvent(event.id, event.type)) ? "ignored" : "duplicate";
     }
     const mode = asString(object.mode);
     const stripeCustomerId = asString(object.customer);
@@ -142,8 +141,7 @@ export async function processStripeEvent(
       stripeSubscriptionId,
       stripeCheckoutSessionId: sessionId,
     });
-    await store.recordEvent(event.id, event.type);
-    return "processed";
+    return (await store.recordEvent(event.id, event.type)) ? "processed" : "duplicate";
   }
 
   if (
@@ -153,8 +151,7 @@ export async function processStripeEvent(
   ) {
     const subscriptionId = asString(object.id);
     if (!subscriptionId) {
-      await store.recordEvent(event.id, event.type);
-      return "ignored";
+      return (await store.recordEvent(event.id, event.type)) ? "ignored" : "duplicate";
     }
     const metadata = asRecord(object.metadata);
     const userId = asString(metadata?.user_id);
@@ -173,20 +170,17 @@ export async function processStripeEvent(
       stripeCustomerId,
       stripeSubscriptionId: subscriptionId,
     });
-    await store.recordEvent(event.id, event.type);
-    return "processed";
+    return (await store.recordEvent(event.id, event.type)) ? "processed" : "duplicate";
   }
 
   if (event.type === "invoice.paid") {
     const subscriptionId = invoiceSubscriptionId(object);
     if (!subscriptionId) {
-      await store.recordEvent(event.id, event.type);
-      return "ignored";
+      return (await store.recordEvent(event.id, event.type)) ? "ignored" : "duplicate";
     }
     const expiresAt = activeUntil(await requireSubscription(store, subscriptionId));
     if (!expiresAt) {
-      await store.recordEvent(event.id, event.type);
-      return "ignored";
+      return (await store.recordEvent(event.id, event.type)) ? "ignored" : "duplicate";
     }
     await store.upsertSubscriptionEntitlement({
       userId: null,
@@ -195,12 +189,10 @@ export async function processStripeEvent(
       stripeCustomerId: asString(object.customer),
       stripeSubscriptionId: subscriptionId,
     });
-    await store.recordEvent(event.id, event.type);
-    return "processed";
+    return (await store.recordEvent(event.id, event.type)) ? "processed" : "duplicate";
   }
 
-  await store.recordEvent(event.id, event.type);
-  return "ignored";
+  return (await store.recordEvent(event.id, event.type)) ? "ignored" : "duplicate";
 }
 
 function throwOnError(operation: string, error: { code?: string } | null): void {
@@ -218,10 +210,12 @@ export function createSupabaseWebhookStore(): StripeWebhookStore | null {
       return Boolean(data);
     },
     async recordEvent(eventId, type) {
-      const { error } = await service
+      const { data, error } = await service
         .from("stripe_events")
-        .upsert({ id: eventId, type }, { onConflict: "id", ignoreDuplicates: true });
+        .upsert({ id: eventId, type }, { onConflict: "id", ignoreDuplicates: true })
+        .select("id");
       throwOnError("stripe event record", error);
+      return (data ?? []).length > 0;
     },
     async upsertCheckoutEntitlement(input) {
       if (input.stripeSubscriptionId) {

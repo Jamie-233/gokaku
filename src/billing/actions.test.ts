@@ -10,7 +10,7 @@ type EntitlementRow = {
 };
 
 const stripe = vi.hoisted(() => ({
-  prices: [] as unknown[],
+  prices: null as RawStripePrice[] | null,
   createCheckoutSession: vi.fn(async () => ({ id: "cs_1", url: "https://checkout.test/session" })),
   createBillingPortalSession: vi.fn(async (): Promise<string | null> => "https://portal.test/session"),
 }));
@@ -47,7 +47,7 @@ vi.mock("@/server/admin", () => ({
 vi.mock("./stripe", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./stripe")>()),
   stripeConfigured: () => true,
-  listStripePlans: async () => parseStripePrices(stripe.prices as RawStripePrice[]),
+  listStripePlans: async () => stripe.prices === null ? null : parseStripePrices(stripe.prices),
   subscriptionEnded: async () => true,
   createCheckoutSession: stripe.createCheckoutSession,
   createBillingPortalSession: stripe.createBillingPortalSession,
@@ -66,6 +66,9 @@ const PRICES: RawStripePrice[] = [
   { ...base, id: "price_permanent", type: "one_time", metadata: { scope: "exam:jlpt", plan: "lifetime" } },
   { ...base, id: "price_twelve_months", type: "one_time", metadata: { scope: "exam:jlpt", plan: "annual", duration_months: "12" } },
   { ...base, id: "price_cycle", type: "one_time", metadata: { scope: "exam:jlpt", plan: "cycle", expires_at: "2027-07-31T23:59:59+09:00" } },
+  { ...base, id: "price_unlaunched", type: "one_time", metadata: { scope: "exam:itpassport", plan: "lifetime" } },
+  { ...base, id: "price_inactive", active: false, type: "one_time", metadata: { scope: "exam:jlpt", plan: "lifetime" } },
+  { ...base, id: "price_invalid_copy", type: "one_time", metadata: { scope: "exam:jlpt", plan: "cycle", duration_months: "7" } },
 ];
 
 function row(overrides: Partial<EntitlementRow> = {}): EntitlementRow {
@@ -99,6 +102,17 @@ describe("startCheckout", () => {
   it("refuses a fixed-expiry pass after its expiry", async () => {
     vi.setSystemTime(Date.parse("2027-07-31T14:59:59Z"));
     expect(await startCheckout("price_cycle", "en")).toEqual({ ok: false, reason: "invalidPrice" });
+    expect(stripe.createCheckoutSession).not.toHaveBeenCalled();
+  });
+
+  it("does not create checkout when the live catalog cannot be read", async () => {
+    stripe.prices = null;
+    expect(await startCheckout("price_cycle", "en")).toEqual({ ok: false, reason: "invalidPrice" });
+    expect(stripe.createCheckoutSession).not.toHaveBeenCalled();
+  });
+
+  it.each(["preview-usd-cycle", "price_unlaunched", "price_invalid_copy", "price_inactive", "price_unknown"])("refuses %s before creating checkout", async (priceId) => {
+    expect(await startCheckout(priceId, "en")).toEqual({ ok: false, reason: "invalidPrice" });
     expect(stripe.createCheckoutSession).not.toHaveBeenCalled();
   });
 
