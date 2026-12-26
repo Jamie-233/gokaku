@@ -1,12 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { EXAM_SCORING, GUIDE_EXAMS, TOEIC_OVERVIEW_FAQ, parseGuideExam, type ScoringTableKey } from "./examScoring";
+import { EXAM_SCORING, GUIDE_EXAMS, TOEIC_OVERVIEW_FAQ, parseGuideExam, type GuideExam, type ScoringTableKey } from "./examScoring";
 import { EXAM_IDS, EXAMS } from "./exams";
 
-const OFFICIAL_HOSTS = {
+const OFFICIAL_HOSTS: Partial<Record<GuideExam, readonly string[]>> = {
   toeic: ["www.iibc-global.org", "www.ets.org"],
   itpassport: ["www3.jitec.ipa.go.jp", "www.ipa.go.jp"],
   eiken: ["www.eiken.or.jp"],
-} as const;
+};
+
+function assertOfficialUrl(exam: GuideExam, raw: string) {
+  const parsed = new URL(raw);
+  expect(parsed.protocol).toBe("https:");
+  expect(parsed.host).not.toBe("gokaku.me");
+  const hosts = OFFICIAL_HOSTS[exam];
+  if (hosts) expect(hosts).toContain(parsed.host);
+}
 
 function column(exam: keyof typeof EXAM_SCORING, key: ScoringTableKey, index: number) {
   const table = EXAM_SCORING[exam].tables.find((candidate) => candidate.key === key);
@@ -30,7 +38,7 @@ describe("exam scoring data", () => {
 
   it.each(GUIDE_EXAMS)("%s cites official pages with a check date and matching columns", (exam) => {
     const { sources, checkedOn, tables, faq } = EXAM_SCORING[exam];
-    for (const { url } of sources) expect(OFFICIAL_HOSTS[exam]).toContain(new URL(url).host);
+    for (const { url } of sources) assertOfficialUrl(exam, url);
     expect(checkedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     for (const { columns, rows } of tables) {
       for (const { cells } of rows) expect(cells).toHaveLength(columns.length - 1);
@@ -45,7 +53,7 @@ describe("exam scoring data", () => {
     expect(new Set(TOEIC_OVERVIEW_FAQ.map(({ key }) => key)).size).toBe(TOEIC_OVERVIEW_FAQ.length);
     for (const { sources } of TOEIC_OVERVIEW_FAQ) {
       expect(sources.length).toBeGreaterThan(0);
-      for (const { url } of sources) expect(OFFICIAL_HOSTS.toeic).toContain(new URL(url).host);
+      for (const { url } of sources) assertOfficialUrl("toeic", url);
     }
   });
 

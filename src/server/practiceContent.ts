@@ -21,7 +21,7 @@ import { recordAttempt } from "./attempts";
 import { loadPracticeMixConfig } from "./practiceSettings";
 import { loadOpenTerms } from "./studyTerms";
 import { contentScope } from "@/domain/access";
-import { parseExamId, type ExamId } from "@/domain/exams";
+import { EXAMS, parseExamId, type ExamDefinition, type ExamId } from "@/domain/exams";
 
 export type PracticeQuestion = {
   id: string;
@@ -413,6 +413,19 @@ export async function loadHomeQuestion(id: string): Promise<PracticeQuestion | n
   const content = await loadSampleContent();
   const question = content.questions.find((item) => item.id === id && item.isActive && item.isFree && !item.group);
   return question ? toSamplePracticeQuestion(question, new Map()) : null;
+}
+
+export type HomeSampleData = { exam: ExamId; label: string; question: PracticeQuestion };
+
+export async function loadHomeSample(
+  exam: ExamId,
+  exams: Readonly<Record<string, Pick<ExamDefinition, "status" | "sample">>> = EXAMS,
+  loadQuestion: (id: string) => Promise<PracticeQuestion | null> = loadHomeQuestion,
+): Promise<HomeSampleData | null> {
+  const definition = exams[exam];
+  if (!definition || definition.status !== "live" || !definition.sample) return null;
+  const question = await loadQuestion(definition.sample.questionId);
+  return question ? { exam, label: definition.sample.label, question } : null;
 }
 
 export type GradedAnswer = {
