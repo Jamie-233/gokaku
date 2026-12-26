@@ -1,7 +1,14 @@
 import type { PGlite } from "@electric-sql/pglite";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { ATTRIBUTION_COOKIE, encodeAttribution, firstTouch } from "@/analytics/attribution";
-import { DIAGNOSTIC_FINISH_COOKIE, FINISHES_PER_NETWORK_GROUP } from "@/analytics/diagnosticFinish";
+import {
+  createClaimToken,
+  decodeDiagnosticFinish,
+  DIAGNOSTIC_FINISH_COOKIE,
+  DIAGNOSTIC_FINISH_MAX_AGE_SECONDS,
+  encodeDiagnosticFinish,
+  FINISHES_PER_NETWORK_GROUP,
+} from "@/analytics/diagnosticFinish";
 import { seedUsers } from "../../../../../tests/db/mockFixtures";
 import { createTestDatabase } from "../../../../../tests/db/pglite";
 import { pgliteServiceClient } from "../../../../../tests/db/serviceClient";
@@ -27,6 +34,7 @@ vi.mock("next/headers", () => ({
 }));
 
 const learner = "00000000-0000-4000-8000-00000000000a";
+const other = "00000000-0000-4000-8000-00000000000d";
 const admin = "00000000-0000-4000-8000-00000000000b";
 const tester = "00000000-0000-4000-8000-00000000000c";
 const now = new Date("2026-12-26T16:00:00Z");
@@ -54,7 +62,7 @@ async function linked() {
 
 beforeAll(async () => {
   db = await createTestDatabase();
-  await seedUsers(db, learner, admin, tester);
+  await seedUsers(db, learner, other, admin, tester);
   await db.query("update public.profiles set role = 'admin' where user_id = $1", [admin]);
   await db.query("update public.profiles set is_test = true where user_id = $1", [tester]);
 }, 60_000);
@@ -65,7 +73,7 @@ afterAll(async () => {
 
 beforeEach(async () => {
   vi.useFakeTimers({ now, toFake: ["Date"] });
-  await db.exec("truncate public.diagnostic_finish_counts, public.diagnostic_finish_days, public.account_diagnostics");
+  await db.exec("truncate public.diagnostic_finish_counts, public.diagnostic_finish_days, public.diagnostic_finish_claims, public.account_diagnostics");
   await db.exec("grant insert on public.account_diagnostics to service_role");
   state.service = pgliteServiceClient(db);
   state.user = null;
@@ -75,12 +83,20 @@ beforeEach(async () => {
 });
 
 describe("POST /api/diagnostic/finish", () => {
-  it("counts a browser once, by Japan date, and remembers it for 90 days", async () => {
+  it("counts a browser once, by Japan date, issues a one-time claim token, and remembers it for 90 days", async () => {
     expect((await finish()).status).toBe(204);
     expect((await finish()).status).toBe(204);
     expect(await counted()).toEqual([{ day: "2026-12-27", campaign: "n2_trial_01", locale: "zh", finishers: 1 }]);
-    expect(JSON.parse(state.jar.get(DIAGNOSTIC_FINISH_COOKIE) ?? "")).toEqual({ finished: "2026-12-27", campaign: "n2_trial_01", locale: "zh" });
-    expect(state.cookieOptions).toMatchObject({ httpOnly: true, sameSite: "lax", secure: true, path: "/", maxAge: 90 * 24 * 60 * 60 });
+    const stored = JSON.parse(state.jar.get(DIAGNOSTIC_FINISH_COOKIE) ?? "") as Record<string, unknown>;
+    expect(stored).toMatchObject({
+      finished: "2026-12-27",
+      campaign: "n2_trial_01",
+      locale: "zh",
+      claimed: false,
+      expiresAt: now.getTime() / 1000 + DIAGNOSTIC_FINISH_MAX_AGE_SECONDS,
+    });
+    expect(stored.claim).toMatch(/^[A-Za-z0-9_-]{32,64}$/);
+    expect(state.cookieOptions).toMatchObject({ httpOnly: true, sameSite: "lax", secure: true, path: "/", expires: new Date(now.getTime() + 90 * 86400000) });
     expect(await linked()).toEqual([]);
   });
 
@@ -117,13 +133,58 @@ describe("POST /api/diagnostic/finish", () => {
     expect(state.jar.has(DIAGNOSTIC_FINISH_COOKIE)).toBe(false);
   });
 
-  it("marks a signed-in account at once and does not count it again in another browser", async () => {
+  it("marks a signed-in account at once without leaving a claim token and does not count it again in another browser", async () => {
     state.user = { id: learner, email: null };
     await finish();
     expect(await linked()).toEqual([{ user_id: learner, day: "2026-12-27", campaign: "n2_trial_01", locale: "zh" }]);
+    expect(decodeDiagnosticFinish(state.jar.get(DIAGNOSTIC_FINISH_COOKIE), now)).toMatchObject({ claimed: true, claim: null });
     state.jar.clear();
     await finish({ locale: "vi", campaign: null });
     expect(await counted()).toMatchObject([{ locale: "zh", finishers: 1 }]);
+  });
+
+  it("does not attach one signed-in diagnostic to another account on a later submission", async () => {
+    state.user = { id: learner, email: null };
+    await finish();
+    expect(decodeDiagnosticFinish(state.jar.get(DIAGNOSTIC_FINISH_COOKIE), now)?.claimed).toBe(true);
+    state.user = { id: other, email: null };
+    await finish({ locale: "vi" });
+    expect(await linked()).toEqual([{ user_id: learner, day: "2026-12-27", campaign: "n2_trial_01", locale: "zh" }]);
+  });
+
+  it("does not recount or link a legacy cookie without a claim token", async () => {
+    state.user = { id: learner, email: null };
+    state.jar.set(DIAGNOSTIC_FINISH_COOKIE, JSON.stringify({ finished: "2026-12-26", campaign: "n2_trial_01", locale: "zh" }));
+    await finish();
+    expect(await counted()).toEqual([]);
+    expect(await linked()).toEqual([]);
+  });
+
+  it("retries an interrupted signed-in link without linking a later account", async () => {
+    state.user = { id: learner, email: null };
+    const claim = createClaimToken();
+    state.jar.set(
+      DIAGNOSTIC_FINISH_COOKIE,
+      encodeDiagnosticFinish({
+        finishedOn: "2026-12-27",
+        campaign: "n2_trial_01",
+        locale: "zh",
+        claimed: false,
+        expiresAt: now.getTime() / 1000 + DIAGNOSTIC_FINISH_MAX_AGE_SECONDS,
+        claim,
+      }),
+    );
+    await db.exec("revoke insert on public.account_diagnostics from service_role");
+    await finish();
+    expect(await linked()).toEqual([]);
+    expect(decodeDiagnosticFinish(state.jar.get(DIAGNOSTIC_FINISH_COOKIE), now)).toMatchObject({ claimed: false, claim });
+    await db.exec("grant insert on public.account_diagnostics to service_role");
+    await finish();
+    expect(await linked()).toMatchObject([{ user_id: learner }]);
+    expect(decodeDiagnosticFinish(state.jar.get(DIAGNOSTIC_FINISH_COOKIE), now)).toMatchObject({ claimed: true, claim: null });
+    state.user = { id: other, email: null };
+    await finish();
+    expect(await linked()).toMatchObject([{ user_id: learner }]);
   });
 
   it("marks the account on a retake when the first try to save it failed", async () => {
@@ -131,9 +192,45 @@ describe("POST /api/diagnostic/finish", () => {
     await db.exec("revoke insert on public.account_diagnostics from service_role");
     expect((await finish()).status).toBe(204);
     expect(await linked()).toEqual([]);
+    expect(decodeDiagnosticFinish(state.jar.get(DIAGNOSTIC_FINISH_COOKIE), now)?.claimed).toBe(false);
     await db.exec("grant insert on public.account_diagnostics to service_role");
     await finish();
     expect(await linked()).toHaveLength(1);
+    expect(await counted()).toMatchObject([{ finishers: 1 }]);
+    expect(decodeDiagnosticFinish(state.jar.get(DIAGNOSTIC_FINISH_COOKIE), now)).toMatchObject({ claimed: true, claim: null });
+  });
+
+  it("keeps an unclaimed browser marker when the first signed-in count failed", async () => {
+    state.user = { id: learner, email: null };
+    state.service = { ...pgliteServiceClient(db), rpc: async () => ({ data: null, error: { code: "57014" } }) };
+    await finish();
+    expect(await counted()).toEqual([]);
+    expect(state.jar.size).toBe(0);
+    state.user = null;
+    state.service = pgliteServiceClient(db);
+    await finish();
+    expect(await counted()).toMatchObject([{ finishers: 1 }]);
+    expect(await linked()).toEqual([]);
+  });
+
+  it("deduplicates the account link across concurrent requests with a prior guest marker", async () => {
+    await finish();
+    state.user = { id: learner, email: null };
+    await Promise.all([finish(), finish({ locale: "vi" })]);
+    expect(await counted()).toEqual([{ day: "2026-12-27", campaign: "n2_trial_01", locale: "zh", finishers: 1 }]);
+    expect(await linked()).toEqual([{ user_id: learner, day: "2026-12-27", campaign: "n2_trial_01", locale: "zh" }]);
+  });
+
+  it.each([admin, tester])("retires a guest completion and consumes its claim without linking an excluded account (%s)", async (id) => {
+    await finish();
+    const guestCookie = state.jar.get(DIAGNOSTIC_FINISH_COOKIE)!;
+    state.user = { id, email: null };
+    await finish();
+    expect(decodeDiagnosticFinish(state.jar.get(DIAGNOSTIC_FINISH_COOKIE), now)).toMatchObject({ claimed: true, claim: null });
+    state.jar.set(DIAGNOSTIC_FINISH_COOKIE, guestCookie);
+    state.user = { id: other, email: null };
+    await finish();
+    expect(await linked()).toEqual([]);
     expect(await counted()).toMatchObject([{ finishers: 1 }]);
   });
 
@@ -148,7 +245,7 @@ describe("POST /api/diagnostic/finish", () => {
   it("answers normally and marks nothing when the database is missing or fails", async () => {
     state.service = null;
     expect((await finish()).status).toBe(204);
-    state.service = { rpc: async () => ({ data: null, error: { code: "57014" } }) };
+    state.service = { ...pgliteServiceClient(db), rpc: async () => ({ data: null, error: { code: "57014" } }) };
     expect((await finish()).status).toBe(204);
     expect(state.jar.size).toBe(0);
     expect(errorLog).toHaveBeenCalledWith("diagnostic finish count failed: 57014");

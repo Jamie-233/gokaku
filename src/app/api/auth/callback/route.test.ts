@@ -46,6 +46,13 @@ describe("return from a sign-in provider", () => {
     expect(session.recorded).toEqual([[{ id: "user-1", app_metadata: { provider: "google" } }, "google", "zh"]]);
   });
 
+  it.each(["zh", "vi"])("returns the %s diagnostic learner to their mistakes after OAuth", async (locale) => {
+    const next = `/${locale}/jlpt/mistakes`;
+    const target = await callback({ next, code: "ok" });
+    expect(target.pathname).toBe(next);
+    expect(session.recorded).toEqual([[{ id: "user-1", app_metadata: { provider: "google" } }, "google", locale]]);
+  });
+
   it.each([
     { reason: "the provider refused", params: { error: "access_denied" }, state: {} },
     { reason: "the code is rejected", params: { code: "used" }, state: { error: { code: "flow_state_expired" } } },
