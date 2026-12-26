@@ -72,6 +72,8 @@ describe.each(routing.locales)("%s scoring page", (locale) => {
     expect(html.match(/"FAQPage"/g)).toHaveLength(1);
     expect(html.match(/"BreadcrumbList"/g)).toHaveLength(1);
     expect(html).toContain(messages.faq.scoringSectionalA);
+    expect(html).toContain(messages.faq.scoringExpiryA);
+    expect(html).toContain('href="https://info.jees-jlpt.jp/faq/results.html"');
     for (const level of LEVELS) expect(html).toContain(`href="/jlpt/${level}"`);
     expect(html).toContain(`href="${SCORING_SOURCE.url}"`);
     expect(html).toMatch(new RegExp(`<label for="score-level"[^>]*>${messages.scoring.level}</label>`));

@@ -8,7 +8,7 @@ import { LANGUAGES } from "@/i18n/languages";
 import { routing } from "@/i18n/routing";
 import type { GrammarEntry, VocabEntry } from "@/study/model";
 import { DEFINED_TERM_LIMIT, grammarDefinedTermSet, vocabDefinedTermSet } from "./definedTermSet";
-import { grammarFaq, vocabFaq } from "./jlptFaq";
+import { grammarFaq, jlptOverviewFaq, scheduleFaq, scoringFaq, vocabFaq } from "./jlptFaq";
 import { JsonLd } from "./JsonLd";
 
 vi.mock("next-intl/server", () => ({
@@ -132,6 +132,28 @@ describe.each(routing.locales)("%s page SEO", (locale) => {
   it("schedule page emits no Event JSON-LD", async () => {
     const page = await SchedulePage({ params: Promise.resolve({ locale }) } as never);
     expect(jsonLdTypes(page)).not.toContain("Event");
+  });
+
+  it("provides translated JLPT overview, schedule and scoring FAQs with official sources", async () => {
+    const [overview, schedule, scoring] = await Promise.all([
+      jlptOverviewFaq(locale),
+      scheduleFaq(locale),
+      scoringFaq(locale),
+    ]);
+    expect(overview).toHaveLength(2);
+    expect(schedule).toHaveLength(2);
+    expect(scoring).toHaveLength(5);
+    for (const item of [...overview, ...schedule, ...scoring]) {
+      expect(item.question.trim().length).toBeGreaterThan(0);
+      expect(item.answer.trim().length).toBeGreaterThan(0);
+      expect(item.question).not.toMatch(/\{[^}]+\}|faq\./);
+      expect(item.answer).not.toMatch(/\{[^}]+\}|faq\./);
+      if (locale === "en") expect(item.answer).not.toMatch(/\bbest\b/i);
+    }
+    for (const item of [...overview, ...schedule, scoring[4]]) {
+      expect(item.sources?.length).toBeGreaterThan(0);
+      for (const { url } of item.sources ?? []) expect(new URL(url).host).toMatch(/^(info\.jees-jlpt|www\.jlpt)\.jp$/);
+    }
   });
 
   it("vocabFaq returns 4 level-aware items without unresolved placeholders", async () => {

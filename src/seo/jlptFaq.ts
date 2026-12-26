@@ -1,8 +1,9 @@
 import type { Locale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import type { FaqItem } from "@/components/Faq";
+import type { OfficialSource } from "@/domain/examScoring";
 import { LEVELS, type Level } from "@/domain/jlpt";
-import { EXAM_STRUCTURE, totalMinutes } from "@/domain/jlptExam";
+import { EXAM_STRUCTURE, EXAM_STRUCTURE_SOURCE, totalMinutes } from "@/domain/jlptExam";
 import {
   JLPT_2026_SESSIONS,
   JLPT_OFFICIAL_SOURCES,
@@ -12,6 +13,71 @@ import {
 } from "@/domain/jlptSchedule";
 import { SCORING_RULES } from "@/domain/jlptScore";
 import { LANGUAGES } from "@/i18n/languages";
+
+const JEES_TEST_PAPERS_SOURCE: OfficialSource = {
+  title: "JEES: 日本語能力試験 試験問題FAQ",
+  url: "https://info.jees-jlpt.jp/faq/test_papers.html",
+};
+
+const JEES_RESULTS_SOURCE: OfficialSource = {
+  title: "JEES: 日本語能力試験 試験結果FAQ",
+  url: "https://info.jees-jlpt.jp/faq/results.html",
+};
+
+const JEES_2026_GUIDE_SOURCE: OfficialSource = {
+  title: "JEES: 2026年第2回 日本語能力試験 受験案内 (PDF)",
+  url: "https://info.jees-jlpt.jp/wp-content/uploads/2026/08/b92865887d388bbca695d63db085a843.pdf",
+};
+
+function partMinutesText(level: Level): string {
+  return EXAM_STRUCTURE[level].map((part) => part.minutes).join(" + ");
+}
+
+export async function jlptOverviewFaq(locale: Locale): Promise<FaqItem[]> {
+  const t = await getTranslations({ locale, namespace: "faq" });
+  return [
+    {
+      question: t("jlptLevelsQ"),
+      answer: t("jlptLevelsA"),
+      sources: [JEES_TEST_PAPERS_SOURCE],
+    },
+    {
+      question: t("jlptDurationQ"),
+      answer: t("jlptDurationA", {
+        n1Total: totalMinutes("n1"),
+        n1Parts: partMinutesText("n1"),
+        n2Total: totalMinutes("n2"),
+        n2Parts: partMinutesText("n2"),
+        n3Total: totalMinutes("n3"),
+        n3Parts: partMinutesText("n3"),
+        n4Total: totalMinutes("n4"),
+        n4Parts: partMinutesText("n4"),
+        n5Total: totalMinutes("n5"),
+        n5Parts: partMinutesText("n5"),
+      }),
+      sources: [EXAM_STRUCTURE_SOURCE],
+    },
+  ];
+}
+
+export async function scheduleFaq(locale: Locale): Promise<FaqItem[]> {
+  const t = await getTranslations({ locale, namespace: "faq" });
+  const list = listFormatter(locale);
+  const dateLocale = LANGUAGES[locale].hreflang;
+  const dates = list(JLPT_2026_SESSIONS.map((session) => formatJstDate(session.examDateIso, dateLocale)));
+  return [
+    {
+      question: t("scheduleFrequencyQ"),
+      answer: t("scheduleFrequencyA", { dates }),
+      sources: [EXAM_STRUCTURE_SOURCE],
+    },
+    {
+      question: t("scheduleMultiLevelQ"),
+      answer: t("scheduleMultiLevelA"),
+      sources: [JEES_2026_GUIDE_SOURCE],
+    },
+  ];
+}
 
 function listFormatter(locale: Locale) {
   const format = new Intl.ListFormat(LANGUAGES[locale].hreflang, { type: "conjunction" });
@@ -83,6 +149,7 @@ export async function scoringFaq(locale: Locale): Promise<FaqItem[]> {
       }),
     },
     { question: t("scoringScaledQ"), answer: t("scoringScaledA") },
+    { question: t("scoringExpiryQ"), answer: t("scoringExpiryA"), sources: [JEES_RESULTS_SOURCE] },
   ];
 }
 

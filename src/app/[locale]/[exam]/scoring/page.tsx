@@ -1,8 +1,9 @@
-import { ArrowRight, CheckCircle2, ExternalLink, Info } from "lucide-react";
+import { ArrowRight, CheckCircle2, Info } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Faq } from "@/components/Faq";
+import { OfficialSourceLink } from "@/components/OfficialSourceLink";
 import { ScoreComparison } from "@/components/scoring/ScoreComparison";
 import { ScoringFactsTable } from "@/components/scoring/ScoringFactsTable";
 import { EXAM_SCORING, GUIDE_EXAMS, parseGuideExam, type GuideExam } from "@/domain/examScoring";
@@ -129,17 +130,9 @@ export default async function ExamScoringPage({ params }: PageProps<"/[locale]/[
           {t("sourcesTitle")}
         </h2>
         <ul className="flex flex-col">
-          {sources.map(({ title, url }) => (
-            <li key={url}>
-              <a
-                href={url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand-500 underline-offset-4 hover:underline"
-              >
-                <ExternalLink className="size-4 shrink-0" aria-hidden />
-                {title}
-              </a>
+          {sources.map((source) => (
+            <li key={source.url}>
+              <OfficialSourceLink {...source} />
             </li>
           ))}
         </ul>

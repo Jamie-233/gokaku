@@ -2,6 +2,7 @@ import { ArrowRight, CalendarDays, Clock, ExternalLink, Globe } from "lucide-rea
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { ExamCountdown } from "@/components/ExamCountdown";
+import { Faq } from "@/components/Faq";
 import { LEVELS } from "@/domain/jlpt";
 import { LEVEL_COLORS } from "@/domain/jlptStage";
 import {
@@ -14,6 +15,7 @@ import {
 import { LANGUAGES } from "@/i18n/languages";
 import { resolveLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
+import { scheduleFaq } from "@/seo/jlptFaq";
 import { pageMetadata } from "@/seo/metadata";
 
 export const revalidate = 3600;
@@ -35,7 +37,11 @@ export default async function JlptSchedulePage({
   params,
 }: PageProps<"/[locale]/jlpt/schedule">) {
   const locale = await resolveLocale(params);
-  const t = await getTranslations({ locale, namespace: "schedule" });
+  const [t, faq, faqItems] = await Promise.all([
+    getTranslations({ locale, namespace: "schedule" }),
+    getTranslations({ locale, namespace: "faq" }),
+    scheduleFaq(locale),
+  ]);
   const dateLocale = LANGUAGES[locale].hreflang;
 
   return (
@@ -166,6 +172,8 @@ export default async function JlptSchedulePage({
           ))}
         </div>
       </section>
+
+      <Faq title={faq("title")} items={faqItems} />
     </div>
   );
 }

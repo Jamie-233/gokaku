@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { EXAM_SCORING, GUIDE_EXAMS, parseGuideExam, type ScoringTableKey } from "./examScoring";
-import { EXAM_IDS } from "./exams";
+import { EXAM_SCORING, GUIDE_EXAMS, TOEIC_OVERVIEW_FAQ, parseGuideExam, type ScoringTableKey } from "./examScoring";
+import { EXAM_IDS, EXAMS } from "./exams";
 
 const OFFICIAL_HOSTS = {
-  toeic: ["www.iibc-global.org"],
+  toeic: ["www.iibc-global.org", "www.ets.org"],
   itpassport: ["www3.jitec.ipa.go.jp", "www.ipa.go.jp"],
   eiken: ["www.eiken.or.jp"],
 } as const;
@@ -29,11 +29,23 @@ describe("exam scoring data", () => {
   });
 
   it.each(GUIDE_EXAMS)("%s cites official pages with a check date and matching columns", (exam) => {
-    const { sources, checkedOn, tables } = EXAM_SCORING[exam];
+    const { sources, checkedOn, tables, faq } = EXAM_SCORING[exam];
     for (const { url } of sources) expect(OFFICIAL_HOSTS[exam]).toContain(new URL(url).host);
     expect(checkedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     for (const { columns, rows } of tables) {
       for (const { cells } of rows) expect(cells).toHaveLength(columns.length - 1);
+    }
+    expect(new Set(faq.map(({ key }) => key)).size).toBe(faq.length);
+    expect(faq.filter((entry) => entry.sources.length === 0)).toHaveLength(EXAMS[exam].status === "live" ? 0 : 1);
+    for (const source of faq.flatMap((entry) => entry.sources)) expect(sources).toContainEqual(source);
+  });
+
+  it("attaches official sources to every TOEIC overview FAQ item", () => {
+    expect(TOEIC_OVERVIEW_FAQ.length).toBeGreaterThan(0);
+    expect(new Set(TOEIC_OVERVIEW_FAQ.map(({ key }) => key)).size).toBe(TOEIC_OVERVIEW_FAQ.length);
+    for (const { sources } of TOEIC_OVERVIEW_FAQ) {
+      expect(sources.length).toBeGreaterThan(0);
+      for (const { url } of sources) expect(OFFICIAL_HOSTS.toeic).toContain(new URL(url).host);
     }
   });
 

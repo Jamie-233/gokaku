@@ -68,11 +68,22 @@ export type ScoringExampleRow = { label: ScoringLabel; min: number | null; score
 
 export type OfficialSource = { title: string; url: string };
 
-export type ExamScoring = {
+export type ExamFaqKeyMap = {
+  toeic: "1" | "2" | "3" | "4" | "5" | "6";
+  itpassport: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";
+  eiken: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8";
+};
+
+export type ToeicOverviewFaqKey = "1" | "2";
+
+export type ExamFaqSpec<K extends string = string> = { key: K; sources: readonly OfficialSource[] };
+
+export type ExamScoring<K extends string = string> = {
   facts: Readonly<Record<string, number>>;
   example: readonly ScoringExampleRow[];
   tables: readonly ScoringTable[];
   sources: readonly [OfficialSource, ...OfficialSource[]];
+  faq: readonly ExamFaqSpec<K>[];
   checkedOn: string;
 };
 
@@ -97,7 +108,47 @@ function toeicQuestions(section: "LIS" | "REA"): number {
 
 const [TOEIC_LISTENING, TOEIC_READING] = TOEIC_EXAM_STRUCTURE;
 
-const toeic: ExamScoring = {
+const TOEIC_RESULTS_EN_SOURCE: OfficialSource = {
+  title: "IIBC: TOEIC L&R Test Results",
+  url: "https://www.iibc-global.org/english/toeic/test/lr/guide05.html",
+};
+
+const TOEIC_CERT_FORMAT_SOURCE: OfficialSource = {
+  title: "IIBC: Official Score Certificate Format",
+  url: "https://www.iibc-global.org/english/toeic/test/lr/guide05/guide05_01.html",
+};
+
+const TOEIC_FAQ_SOURCE: OfficialSource = {
+  title: "IIBC: TOEIC L&R FAQ",
+  url: "https://www.iibc-global.org/english/toeic/test/lr/faq.html",
+};
+
+const TOEIC_RESULTS_JP_SOURCE: OfficialSource = {
+  title: "IIBC: TOEIC L&R テスト結果の確認",
+  url: "https://www.iibc-global.org/toeic/test/lr/guide04.html",
+};
+
+const TOEIC_CEFR_SOURCE: OfficialSource = {
+  title: "IIBC: TOEIC Program Scores and CEFR",
+  url: "https://www.iibc-global.org/toeic/official_data/toeic_cefr.html",
+};
+
+const TOEIC_ETS_FAQ_SOURCE: OfficialSource = {
+  title: "ETS: TOEIC Test-Taker FAQ",
+  url: "https://www.ets.org/toeic/about/faq/test-taker-related-faq.html",
+};
+
+const TOEIC_APPLICATION_JP_SOURCE: OfficialSource = {
+  title: "IIBC: TOEIC L&R 受験申込ガイド",
+  url: "https://www.iibc-global.org/toeic/test/lr/guide01.html",
+};
+
+export const TOEIC_OVERVIEW_FAQ: readonly ExamFaqSpec<ToeicOverviewFaqKey>[] = [
+  { key: "1", sources: [TOEIC_ETS_FAQ_SOURCE] },
+  { key: "2", sources: [TOEIC_APPLICATION_JP_SOURCE] },
+];
+
+const toeic: ExamScoring<ExamFaqKeyMap["toeic"]> = {
   facts: {
     questions: toeicQuestions("LIS") + toeicQuestions("REA"),
     listeningQuestions: toeicQuestions("LIS"),
@@ -149,10 +200,20 @@ const toeic: ExamScoring = {
     },
   ],
   sources: [
-    { title: "IIBC: TOEIC L&R Test Results", url: "https://www.iibc-global.org/english/toeic/test/lr/guide05.html" },
-    { title: "IIBC: Official Score Certificate Format", url: "https://www.iibc-global.org/english/toeic/test/lr/guide05/guide05_01.html" },
+    TOEIC_RESULTS_EN_SOURCE,
+    TOEIC_CERT_FORMAT_SOURCE,
     { title: `IIBC: ${TOEIC_FORMAT_SOURCE.title}`, url: TOEIC_FORMAT_SOURCE.url },
-    { title: "IIBC: TOEIC L&R FAQ", url: "https://www.iibc-global.org/english/toeic/test/lr/faq.html" },
+    TOEIC_FAQ_SOURCE,
+    TOEIC_RESULTS_JP_SOURCE,
+    TOEIC_CEFR_SOURCE,
+  ],
+  faq: [
+    { key: "1", sources: [TOEIC_RESULTS_EN_SOURCE] },
+    { key: "2", sources: [TOEIC_CERT_FORMAT_SOURCE] },
+    { key: "3", sources: [TOEIC_FAQ_SOURCE] },
+    { key: "4", sources: [TOEIC_FAQ_SOURCE] },
+    { key: "5", sources: [TOEIC_RESULTS_JP_SOURCE] },
+    { key: "6", sources: [TOEIC_CEFR_SOURCE] },
   ],
   checkedOn: "2026-12-26",
 };
@@ -162,7 +223,47 @@ const IT_PASSPORT_TOTAL_MARK = 600;
 const IT_PASSPORT_FIELD_MARK = 300;
 const IT_PASSPORT_FIELD_CELL: ScoringCell = { kind: "mark", mark: IT_PASSPORT_FIELD_MARK, max: IT_PASSPORT_MAX };
 
-const itpassport: ExamScoring = {
+const ITPASSPORT_RANGE_SOURCE: OfficialSource = {
+  title: "IPA: ITパスポート試験 試験内容・出題範囲",
+  url: "https://www3.jitec.ipa.go.jp/JitesCbt/html/about/range.html",
+};
+
+const ITPASSPORT_SYLLABUS_SOURCE: OfficialSource = {
+  title: "IPA: 試験要綱・シラバスについて",
+  url: "https://www.ipa.go.jp/shiken/syllabus/gaiyou.html",
+};
+
+const ITPASSPORT_2027_SOURCE: OfficialSource = {
+  title: "IPA: 2027年度以降の試験制度について",
+  url: "https://www.ipa.go.jp/shiken/syllabus/henkou/2026/20261222.html",
+};
+
+const ITPASSPORT_OUTLINE_SOURCE: OfficialSource = {
+  title: "IPA: 試験要綱 Ver.2.1.0 (PDF)",
+  url: "https://www.ipa.go.jp/shiken/syllabus/dbu78f00000061ay-att/shiken_youkou_ver2_1_0.pdf",
+};
+
+const ITPASSPORT_RESTART_SOURCE: OfficialSource = {
+  title: "IPA: 2027年1月以降の実施予定について",
+  url: "https://www.ipa.go.jp/shiken/2026/cbt-202701-yotei.html",
+};
+
+const ITPASSPORT_OLD_SITE_SOURCE: OfficialSource = {
+  title: "IPA: ITパスポート試験専用サイト終了のお知らせ",
+  url: "https://www.ipa.go.jp/news/2026/shiken_20261224.html",
+};
+
+const ITPASSPORT_SUMMARY_SOURCE: OfficialSource = {
+  title: "IPA: ITパスポート試験 試験の概要",
+  url: "https://www3.jitec.ipa.go.jp/JitesCbt/html/examination/exam_summary.html",
+};
+
+const ITPASSPORT_FAQ_SOURCE: OfficialSource = {
+  title: "IPA: ITパスポート試験 よくある質問",
+  url: "https://www3.jitec.ipa.go.jp/JitesCbt/html/reference/faq.html",
+};
+
+const itpassport: ExamScoring<ExamFaqKeyMap["itpassport"]> = {
   facts: {
     questions: 100,
     minutes: 120,
@@ -200,9 +301,25 @@ const itpassport: ExamScoring = {
     },
   ],
   sources: [
-    { title: "IPA: ITパスポート試験 試験内容・出題範囲", url: "https://www3.jitec.ipa.go.jp/JitesCbt/html/about/range.html" },
-    { title: "IPA: 試験要綱・シラバスについて", url: "https://www.ipa.go.jp/shiken/syllabus/gaiyou.html" },
-    { title: "IPA: 2027年度以降の試験制度について", url: "https://www.ipa.go.jp/shiken/syllabus/henkou/2026/20261222.html" },
+    ITPASSPORT_RANGE_SOURCE,
+    ITPASSPORT_SYLLABUS_SOURCE,
+    ITPASSPORT_2027_SOURCE,
+    ITPASSPORT_OUTLINE_SOURCE,
+    ITPASSPORT_SUMMARY_SOURCE,
+    ITPASSPORT_FAQ_SOURCE,
+    ITPASSPORT_RESTART_SOURCE,
+    ITPASSPORT_OLD_SITE_SOURCE,
+  ],
+  faq: [
+    { key: "1", sources: [ITPASSPORT_2027_SOURCE, ITPASSPORT_OUTLINE_SOURCE] },
+    { key: "2", sources: [ITPASSPORT_RANGE_SOURCE] },
+    { key: "3", sources: [ITPASSPORT_RANGE_SOURCE] },
+    { key: "4", sources: [] },
+    { key: "5", sources: [ITPASSPORT_RESTART_SOURCE, ITPASSPORT_SUMMARY_SOURCE] },
+    { key: "6", sources: [ITPASSPORT_SUMMARY_SOURCE] },
+    { key: "7", sources: [ITPASSPORT_SUMMARY_SOURCE, ITPASSPORT_OLD_SITE_SOURCE] },
+    { key: "8", sources: [ITPASSPORT_FAQ_SOURCE] },
+    { key: "9", sources: [ITPASSPORT_FAQ_SOURCE] },
   ],
   checkedOn: "2026-12-26",
 };
@@ -233,7 +350,37 @@ export function eikenFirstStageMax(grade: EikenGrade): number {
   return grade.skillMax * (grade.questions.writing > 0 ? 3 : 2);
 }
 
-const eiken: ExamScoring = {
+const EIKEN_ADMISSION_SOURCE: OfficialSource = {
+  title: "日本英語検定協会: 英検CSEスコアでの合否判定方法について",
+  url: "https://www.eiken.or.jp/eiken/result/eiken-cse_admission.html",
+};
+
+const EIKEN_CSE_SOURCE: OfficialSource = {
+  title: "日本英語検定協会: 英検CSEスコアとは",
+  url: "https://www.eiken.or.jp/cse/",
+};
+
+const EIKEN_EXAM_SOURCE: OfficialSource = {
+  title: "日本英語検定協会: 各級の過去問・試験内容",
+  url: "https://www.eiken.or.jp/eiken/exam/",
+};
+
+const EIKEN_EXEMPTION_SOURCE: OfficialSource = {
+  title: "日本英語検定協会: 一次試験免除について",
+  url: "https://www.eiken.or.jp/eiken/schedule/exemption_overview/",
+};
+
+const EIKEN_PRE2PLUS_SOURCE: OfficialSource = {
+  title: "日本英語検定協会: 準2級プラスについて",
+  url: "https://www.eiken.or.jp/eiken/exam/grade_p2plus/",
+};
+
+const EIKEN_SCBT_SOURCE: OfficialSource = {
+  title: "日本英語検定協会: 英検S-CBT",
+  url: "https://www.eiken.or.jp/s-cbt/",
+};
+
+const eiken: ExamScoring<ExamFaqKeyMap["eiken"]> = {
   facts: {
     skillMax: EIKEN_GRADE_2.skillMax,
     firstMark: EIKEN_GRADE_2.firstStage,
@@ -275,15 +422,27 @@ const eiken: ExamScoring = {
     },
   ],
   sources: [
-    { title: "日本英語検定協会: 英検CSEスコアでの合否判定方法について", url: "https://www.eiken.or.jp/eiken/result/eiken-cse_admission.html" },
-    { title: "日本英語検定協会: 英検CSEスコアとは", url: "https://www.eiken.or.jp/cse/" },
-    { title: "日本英語検定協会: 各級の過去問・試験内容", url: "https://www.eiken.or.jp/eiken/exam/" },
-    { title: "日本英語検定協会: 一次試験免除について", url: "https://www.eiken.or.jp/eiken/schedule/exemption_overview/" },
+    EIKEN_ADMISSION_SOURCE,
+    EIKEN_CSE_SOURCE,
+    EIKEN_EXAM_SOURCE,
+    EIKEN_EXEMPTION_SOURCE,
+    EIKEN_PRE2PLUS_SOURCE,
+    EIKEN_SCBT_SOURCE,
+  ],
+  faq: [
+    { key: "1", sources: [EIKEN_ADMISSION_SOURCE] },
+    { key: "2", sources: [EIKEN_CSE_SOURCE] },
+    { key: "3", sources: [EIKEN_EXEMPTION_SOURCE] },
+    { key: "4", sources: [] },
+    { key: "5", sources: [EIKEN_PRE2PLUS_SOURCE] },
+    { key: "6", sources: [EIKEN_SCBT_SOURCE] },
+    { key: "7", sources: [EIKEN_CSE_SOURCE] },
+    { key: "8", sources: [EIKEN_CSE_SOURCE] },
   ],
   checkedOn: "2026-12-26",
 };
 
-export const EXAM_SCORING: Record<GuideExam, ExamScoring> = { toeic, itpassport, eiken };
+export const EXAM_SCORING: { [E in GuideExam]: ExamScoring<ExamFaqKeyMap[E]> } = { toeic, itpassport, eiken };
 
 export const GUIDE_EXAMS = Object.keys(EXAM_SCORING) as GuideExam[];
 

@@ -8,11 +8,13 @@ import { getTranslations } from "next-intl/server";
 import { DailyCard } from "@/components/DailyCard";
 import { EXAM_ICONS } from "@/components/exams/examIcons";
 import { ExamWorkspaceBar } from "@/components/exams/ExamWorkspaceBar";
+import { Faq } from "@/components/Faq";
 import { SECTION_ICONS, SECTION_TINTS } from "@/components/SectionIcon";
 import { EXAMS } from "@/domain/exams";
 import { TOEIC_PART_NUMBERS, TOEIC_PARTS, toeicPartCount, toeicPartSlug, type ToeicPartNumber } from "@/domain/toeic";
 import { resolveLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
+import { toeicOverviewFaq } from "@/seo/examScoringFaq";
 import { PRIVATE_PAGE, pageMetadata } from "@/seo/metadata";
 import { listMocks, type MockSummary } from "@/server/mockContent";
 import { countQuestionTypes, countToeicTargets } from "@/server/practiceContent";
@@ -28,7 +30,7 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/toeic">)
 
 export default async function ToeicPage({ params }: PageProps<"/[locale]/toeic">) {
   const locale = await resolveLocale(params);
-  const [t, levelT, homeT, counts, mocks, goalT, user, targetCounts] = await Promise.all([
+  const [t, levelT, homeT, counts, mocks, goalT, user, targetCounts, faq, faqItems] = await Promise.all([
     getTranslations({ locale, namespace: "toeic" }),
     getTranslations({ locale, namespace: "level" }),
     getTranslations({ locale, namespace: "home" }),
@@ -37,6 +39,8 @@ export default async function ToeicPage({ params }: PageProps<"/[locale]/toeic">
     getTranslations({ locale, namespace: "studyGoal" }),
     getSignedInUser(),
     countToeicTargets(),
+    getTranslations({ locale, namespace: "faq" }),
+    toeicOverviewFaq(locale),
   ]);
   const groups = (["LIS", "REA"] as const).map((section) => ({
     section,
@@ -109,6 +113,8 @@ export default async function ToeicPage({ params }: PageProps<"/[locale]/toeic">
       <DailyCard exam="toeic" />
 
       {mocks.length > 0 && <MockList mocks={mocks} t={levelT} />}
+
+      <Faq title={faq("title")} items={faqItems} />
 
       <p className="text-xs text-[var(--text-muted)]">{t("trademark")}</p>
     </div>

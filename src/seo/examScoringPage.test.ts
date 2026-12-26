@@ -23,6 +23,7 @@ vi.mock("@/i18n/navigation", () => ({
 }));
 
 const { default: ExamScoringPage, generateMetadata, generateStaticParams } = await import("@/app/[locale]/[exam]/scoring/page");
+const { examScoringFaq, toeicOverviewFaq } = await import("./examScoringFaq");
 const { openExamList } = await import("./examList");
 
 function jsonLd(html: string) {
@@ -54,14 +55,24 @@ describe.each(cases)("%s %s scoring page", (locale, exam) => {
   });
 
   it("emits one FAQPage and a breadcrumb that only links to existing pages", async () => {
-    const data = jsonLd(await renderPage());
+    const html = await renderPage();
+    const data = jsonLd(html);
     expect(data.map((entry) => entry["@type"]).sort()).toEqual(["BreadcrumbList", "FAQPage"]);
     const faq = data.find((entry) => entry["@type"] === "FAQPage");
-    expect(faq.mainEntity).toHaveLength(4);
+    expect(faq.mainEntity).toHaveLength(EXAM_SCORING[exam].faq.length);
     expect(JSON.stringify(faq)).not.toMatch(/\{[a-zA-Z]+\}/);
-    const items = data.find((entry) => entry["@type"] === "BreadcrumbList").itemListElement;
-    expect(items).toHaveLength(EXAMS[exam].status === "live" ? 3 : 2);
-    expect(items.at(-1).item).toMatch(new RegExp(`/${exam}/scoring$`));
+    const items = await examScoringFaq(locale, exam);
+    for (const item of items) {
+      expect(item.question.trim().length).toBeGreaterThan(0);
+      expect(item.answer.trim().length).toBeGreaterThan(0);
+      expect(item.question).not.toMatch(/\{[^}]+\}|examScoring\./);
+      expect(item.answer).not.toMatch(/\{[^}]+\}|examScoring\./);
+      if (locale === "en") expect(item.answer).not.toMatch(/\bbest\b/i);
+      for (const { url } of item.sources ?? []) expect(html).toContain(`href="${url}"`);
+    }
+    const breadcrumbItems = data.find((entry) => entry["@type"] === "BreadcrumbList").itemListElement;
+    expect(breadcrumbItems).toHaveLength(EXAMS[exam].status === "live" ? 3 : 2);
+    expect(breadcrumbItems.at(-1).item).toMatch(new RegExp(`/${exam}/scoring$`));
   });
 
   it("links practice only for open exams", async () => {
@@ -100,5 +111,26 @@ describe.each(routing.locales)("%s open exam list", (locale) => {
     expect(title).toMatch(/ · gokaku\.me$/);
     expect(description).toMatch(/10.*4.*1.*3.*7/);
     expect(description.length).toBeLessThanOrEqual(160);
+  });
+
+  it("provides translated TOEIC overview FAQs with official sources", async () => {
+    const items = await toeicOverviewFaq(locale);
+    expect(items).toHaveLength(2);
+    for (const item of items) {
+      expect(item.question.trim().length).toBeGreaterThan(0);
+      expect(item.answer.trim().length).toBeGreaterThan(0);
+      expect(item.question).not.toMatch(/\{[^}]+\}|examScoring\./);
+      expect(item.answer).not.toMatch(/\{[^}]+\}|examScoring\./);
+      if (locale === "en") expect(item.answer).not.toMatch(/\bbest\b/i);
+      expect(item.sources?.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("states both the March 2027 and April 2027 IT Passport field versions", async () => {
+    const [aprilChange] = await examScoringFaq(locale, "itpassport");
+    expect(aprilChange.answer).toMatch(/2027/);
+    expect(aprilChange.answer).toMatch(/March 2027|2027年3月|2027 年 3 月|3\/2027/);
+    expect(aprilChange.answer).toMatch(/April 2027|2027年4月|2027 年 4 月|4\/2027/);
+    expect(aprilChange.sources?.map(({ url }) => url)).toContain("https://www.ipa.go.jp/shiken/syllabus/henkou/2026/20261222.html");
   });
 });
