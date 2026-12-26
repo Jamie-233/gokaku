@@ -514,10 +514,6 @@
       "title": "价格方案 · gokaku.me",
       "description": "JLPT N5～N1 通行证，每个方案都写明价格、有效期和续费规则。支持 14 天全额退款，购买前可先免费做 N2 水平诊断。"
     },
-    "schedule": {
-      "title": "JLPT 官方考试日期与报名期限（JST） · gokaku.me",
-      "description": "按日本时间（JST）查看 JEES 官方公布的 JLPT 考试日期、报名时间与查分日程。"
-    },
     "vocab": {
       "title": "JLPT {level} 高频词汇库与音频详解 · gokaku.me",
       "description": "按高频、中频、低频学习 JLPT {level} 核心词汇，包含发音音频、语法符号、使用语境与原创例句。"
@@ -555,6 +551,24 @@
     "tokushoho": {
       "title": "特定商取引法商业披露 · gokaku.me",
       "description": "gokaku.me 付费数字通行证的运营者信息、价格、支付时间与 14 天退款说明。"
+    },
+    "examSchedule": {
+      "jlpt": {
+        "title": "JLPT 2027 年考试时间、报名时间和出分日期 · gokaku.me",
+        "description": "2027 年第一次 JLPT 是 7 月 4 日（周日），由日本国际交流基金会悉尼办事处公布。这里有日本国内报名的最新情况、2026 年的报名期，以及 12 月考试的出分时间。"
+      },
+      "toeic": {
+        "title": "托业 TOEIC 2027 年日本考试日期与报名时间 · gokaku.me",
+        "description": "日本托业 L&R 公开考试 2027 年的全部日期，1–3 月场次的报名截止时间和电子版成绩证书日期，以及考试费和上午场、下午场的时间。"
+      },
+      "itpassport": {
+        "title": "IT Passport 2027 考试时间：停考与恢复日程 · gokaku.me",
+        "description": "IT Passport 从 2026 年 12 月 28 日起暂停考试，预计 2027 年 1 月 12 日恢复报名，1 月 19 日恢复考试。这里还有考试费、改期和重考的规定。"
+      },
+      "eiken": {
+        "title": "英检（英検）2027 年度考试日期、报名与费用 · gokaku.me",
+        "description": "英检 2027 年度三次考试的报名期、第一次和第二次考试日期，S-CBT 2–3 月的考试日和报名截止时间，以及各级别的考试费。"
+      }
     }
   },
   "admin": {
@@ -1176,6 +1190,7 @@
       "textbooks": "教材伴学",
       "schedule": "考试日程",
       "scoring": "计分方式",
+      "examSchedule": "{exam} 考试日程",
       "examScoring": "{exam} 计分方式",
       "pricing": "价格方案",
       "privacy": "隐私政策",
@@ -1678,27 +1693,6 @@
     "practiceLabel": "刷题完成",
     "streakLabel": "最长连对：{count}"
   },
-  "schedule": {
-    "title": "JLPT 官方考试日期",
-    "description": "依据日本国际教育支援协会（JEES）官方公告整理，所有日期与截止时间均按日本时间（JST）显示。",
-    "timezoneBadge": "日本时间（JST · Asia/Tokyo）",
-    "session2026_1": "2026 年第 1 回（日本国内）",
-    "session2026_2": "2026 年第 2 回（日本国内）",
-    "session2027": "2027 年日程",
-    "examDate": "考试日期",
-    "registration": "报名期限",
-    "results": "MyJLPT 查分",
-    "certificates": "证书寄送",
-    "statusCompleted": "已结束",
-    "statusUpcoming": "即将举行",
-    "statusPending": "尚未公布",
-    "pendingBody": "JEES 尚未正式公布 2027 年考试日期和报名期限，请关注官方公告。",
-    "overseasNote": "日本以外考区的报名开放时间以当地考点官方通知为准。",
-    "officialJees": "JEES 日本国内官方报名站",
-    "officialJlpt": "JLPT 全球官方网站",
-    "quickLevels": "按级别立即开练",
-    "practiceCta": "立即开始刷题"
-  },
   "study": {
     "vocabPageTitle": "JLPT {level} 频次词汇库",
     "vocabPageDesc": "按高频、中频、低频分类，支持音频点读、详解记忆与掌握标记。",
@@ -1785,7 +1779,9 @@
     "date": "{date}（JST）",
     "today": "今天就是考试日",
     "scheduleLink": "考试日程",
-    "scoringLink": "计分方式"
+    "scoringLink": "计分方式",
+    "session2026_1": "2026 年第 1 回（日本国内）",
+    "session2026_2": "2026 年第 2 回（日本国内）"
   },
   "faq": {
     "title": "常见问题",
@@ -1794,6 +1790,7 @@
     "levelMark": "{level} {mark} 分",
     "levelDatesQ": "JLPT {level} 什么时候考？",
     "levelDatesA": "已公布的日本国内考试日期：{dates}（JST）。JEES 公布新日期后会在这里补充。",
+    "levelDatesNextA": "下一次 JLPT 是 {date}，由日本国际交流基金会悉尼办事处公布。日本国内的日程，JEES 还没有公布。参考：2026 年 7 月考试在日本的报名期是 {from} 至 {until}。",
     "levelDatesFinishedA": "本站列出的日本国内考试日期（{dates}，JST）均已结束。下一次日期会在 JEES 公布后补充，请以 JEES 官方网站（{site}）的公告为准。",
     "levelTimeQ": "JLPT {level} 考试多长时间？",
     "levelTimeA": "共 {minutes} 分钟，分为 {count} 个科目：{parts}。",
@@ -1815,10 +1812,6 @@
     "jlptLevelsA": "共有 N1 到 N5 五个级别。其中 N1 难度最高，N5 最基础。",
     "jlptDurationQ": "JLPT 各级别的考试时间有多长？",
     "jlptDurationA": "按 2026 年官方考试安排，各级别总作答时间为 N1 {n1Total} 分钟、N2 {n2Total} 分钟、N3 {n3Total} 分钟、N4 {n4Total} 分钟、N5 {n5Total} 分钟。其中 N1（{n1Parts} 分钟）和 N2（{n2Parts} 分钟）分 2 个时段，N3（{n3Parts} 分钟）、N4（{n4Parts} 分钟）和 N5（{n5Parts} 分钟）分 3 个时段。",
-    "scheduleFrequencyQ": "JLPT 每年考几次？",
-    "scheduleFrequencyA": "JLPT 在日本每年举行两次，分别在 7 月和 12 月。最近两次是 {dates}（JST）。2027 年日程将在 JEES 公布后更新。",
-    "scheduleMultiLevelQ": "同一次考试可以同时报考两个 JLPT 级别吗？",
-    "scheduleMultiLevelA": "不可以。每次考试只能报一个级别，虽然各级别的时间并不冲突：2026 年 12 月的日本考区，N1、N2 是 9:10 开考，N3～N5 是 15:10 开考（JST）。",
     "vocabScopeQ": "JLPT {level} 有官方公布的词汇表吗？",
     "vocabScopeA": "没有。JLPT 官方不公布固定的 {level} 词汇表。本词库将 {level} 核心词汇按高频、中频、低频分类，并提供读音、词性、使用语境、例句与音频。",
     "vocabStudyQ": "如何在 gokaku.me 高效背诵 JLPT {level} 词汇？",
@@ -1913,9 +1906,7 @@
       },
       "overviewFaq": {
         "q1": "报考托业 L&R 有英语水平门槛吗？",
-        "a1": "没有，ETS 不对考生设置前置英语水平要求。托业 L&R 用于衡量从初级到高级（CEFR A1 至 C1）的职场英语能力，任何阶段都可以报考。",
-        "q2": "在日本报名托业公开考试后，可以改期或退费吗？",
-        "a2": "不可以，按 2026 年 IIBC 规定，报名完成后无法更改考试日期、更换考生或退还报名费。缴费前请务必确认考试日期与考区。"
+        "a1": "没有，ETS 不对考生设置前置英语水平要求。托业 L&R 用于衡量从初级到高级（CEFR A1 至 C1）的职场英语能力，任何阶段都可以报考。"
       }
     },
     "itpassport": {
@@ -1938,16 +1929,10 @@
         "a3": "只能帮你提高总分。只要有领域低于 {field} 分，总分达到 {total} 也不合格。",
         "q4": "能在 gokaku.me 练习 IT Passport 吗？",
         "a4": "现在还不能，题库正在准备。目前开放的考试：{openExams}。",
-        "q5": "IT Passport 什么时候可以考？能改期吗？",
-        "a5": "平时全年都能预约机考，日本各地都有考场。目前 IPA 正在更换报名网站，2026 年 12 月 28 日起暂停考试，预计 2027 年 1 月 12 日恢复报名，1 月 19 日恢复考试。按 2026 年的规定，最晚可在考试日 3 天前更改日期、时间或考场，但不能取消退费。",
-        "q6": "IT Passport 考试报名费是多少？",
-        "a6": "考试费为 7,500 日元（含税，2026 年标准）。支持信用卡、便利店付款或代金券缴费，缴费后不予退还。",
-        "q7": "IT Passport 考完多久能看到成绩？",
-        "a7": "交卷后，屏幕上当场显示总分和各领域得分。成绩报告在考后 1 年内可以下载。旧的 IT Passport 专用网站将于 2027 年 1 月 28 日 19:00（JST）关闭，存在旧网站上的成绩报告请在那之前下载。",
-        "q8": "零基础可以报考 IT Passport 吗？重考有次数限制吗？",
-        "a8": "可以。报考没有年龄、国籍或 IT 经验的限制，也不限次数。考完的第二天起就能预约下一次。",
-        "q9": "IT Passport 合格证书会过期吗？",
-        "a9": "不会，合格资格本身没有有效期，也无需续期。仅有在线下载成绩报告的期限为考后 1 年。"
+        "q5": "IT Passport 考完多久能看到成绩？",
+        "a5": "交卷后，屏幕上当场显示总分和各领域得分。成绩报告在考后 1 年内可以下载。旧的 IT Passport 专用网站将于 2027 年 1 月 28 日 19:00（JST）关闭，存在旧网站上的成绩报告请在那之前下载。",
+        "q6": "IT Passport 合格证书会过期吗？",
+        "a6": "不会，合格资格本身没有有效期，也无需续期。仅有在线下载成绩报告的期限为考后 1 年。"
       }
     },
     "eiken": {
@@ -2210,5 +2195,204 @@
     "moreCta": "再做 {goal} 题",
     "plan": "看今天的学习计划",
     "examHome": "去 {exam} 首页"
+  },
+  "examSchedule": {
+    "basis": "日本考区的日程，时间都是日本时间（JST）。",
+    "weekday": "（{weekday}）",
+    "period": "<date>{from}</date>至<date>{until}</date>",
+    "signUpOpen": "报名中，<date>{until}</date>截止",
+    "signUpClosed": "报名已截止",
+    "late": "{month}下旬",
+    "dayRange": "{from}–{until}",
+    "daySeparator": "、",
+    "leads": {
+      "open": {
+        "title": "正在报名：<date>{test}</date>的考试",
+        "detail": "<date>{until}</date>截止。"
+      },
+      "next": {
+        "title": "下一次报名从<date>{from}</date>开始",
+        "detail": "<date>{until}</date>截止，考试日是<date>{test}</date>。"
+      },
+      "closed": {
+        "title": "下一场考试：<date>{test}</date>",
+        "detail": "这一场的报名已经截止。"
+      },
+      "pending": {
+        "title": "下一场考试：<date>{test}</date>",
+        "detail": "报名时间还没有公布。"
+      },
+      "over": {
+        "title": "这里列出的考试都已结束",
+        "detail": "新的日程请看页面下方的官方网站。"
+      }
+    },
+    "columns": {
+      "testDate": "考试日期",
+      "signUp": "报名",
+      "session": "考次",
+      "item": "事项",
+      "when": "时间"
+    },
+    "labels": {
+      "notAnnounced": "还没有公布",
+      "session1": "第 1 回",
+      "session2": "第 2 回",
+      "session3": "第 3 回"
+    },
+    "jlpt": {
+      "title": "JLPT 2027 年考试日期与报名时间",
+      "leads": {
+        "pending": {
+          "title": "下一次 JLPT：<date>{test}</date>",
+          "detail": "这个日期由日本国际交流基金会悉尼办事处公布。日本国内的考试日期和报名时间，JEES 还没有公布。"
+        }
+      },
+      "columns": {
+        "signUpJapan": "日本国内报名",
+        "signUpLastYear": "2026 年的报名期（参考）"
+      },
+      "labels": {
+        "session1": "2027 年第 1 回（7 月）",
+        "session2": "2027 年第 2 回（12 月）",
+        "resultsOnline": "在 MyJLPT 查成绩",
+        "resultsMail": "寄出成绩单和合格证书"
+      },
+      "sections": {
+        "tests": {
+          "title": "2027 年的两次考试",
+          "note": "日本以外的报名由当地主办方安排，时间各不相同，有的考点名额满了就提前截止。"
+        },
+        "results": {
+          "title": "2026 年 12 月考试的成绩",
+          "note": "这是在日本国内考试的人的安排，具体日期 JEES 会在 1 月下旬公布。在其他国家和地区考试的人，请看当地主办方的通知。"
+        }
+      },
+      "faq": {
+        "q1": "JLPT 每年考几次？",
+        "a1": "日本每年考两次，在 7 月和 12 月的第一个周日。有的国家一年只考一次，例如美国只有 12 月的考试。",
+        "q2": "同一次考试可以同时报考两个 JLPT 级别吗？",
+        "a2": "不可以。每次考试只能报一个级别，虽然各级别的时间并不冲突：2026 年 12 月的日本考区，N1、N2 是 9:10 开考，N3～N5 是 15:10 开考（JST）。"
+      }
+    },
+    "toeic": {
+      "title": "托业 TOEIC 2027 年日本考试日期与报名",
+      "columns": {
+        "certificate": "电子版成绩证书"
+      },
+      "sections": {
+        "tests": {
+          "title": "2027 年 1–3 月的考试",
+          "note": "每场开放的考试地区不同，报名前请在 IIBC 网站确认。其他国家和地区的考试日期由当地主办方安排。"
+        },
+        "later": {
+          "title": "2027 年 4–12 月的考试日期",
+          "note": "这些场次的考试地区和报名时间，IIBC 预计 2027 年 1 月公布。"
+        }
+      },
+      "faq": {
+        "q1": "在日本考托业 L&R 要多少钱？",
+        "a1": "要纸质官方成绩证书是 {paper}，不要纸质证书是 {digital}，都含税。",
+        "q2": "托业公开考试几点开始？",
+        "a2": "一天有两场。上午场 9:25–9:55 签到，10:20–12:20 考试；下午场 14:05–14:35 签到，15:00–17:00 考试。",
+        "q3": "在日本报名托业公开考试后，可以改期或退费吗？",
+        "a3": "不可以。按 2026 年 IIBC 的规定，报名完成后不能更改考试日期或更换考生，也不退费。付款前请确认考试日期和考区。"
+      }
+    },
+    "itpassport": {
+      "title": "IT Passport 考试日期与报名",
+      "leads": {
+        "paused": {
+          "title": "<date>{pause}</date>起停考，预计<date>{resume}</date>恢复",
+          "detail": "IPA 正在更换报名网站，预计<date>{reopen}</date>恢复报名。"
+        },
+        "beforeChange": {
+          "title": "全年都能考，自己选日期和考场",
+          "detail": "报名时最远可以选到 3 个月后的月底。<date>{change}</date>起改用新的出题范围，想按现在的范围考，请选在那之前的日期。"
+        },
+        "allYear": {
+          "title": "全年都能考，自己选日期和考场",
+          "detail": "报名时最远可以选到 3 个月后的月底。"
+        }
+      },
+      "labels": {
+        "pause": "暂停考试",
+        "newSite": "新报名网站开放",
+        "reopen": "恢复报名",
+        "resume": "恢复考试",
+        "oldSiteCloses": "旧网站关闭"
+      },
+      "sections": {
+        "siteChange": {
+          "title": "更换报名网站的日程",
+          "intro": "新网站开放、恢复报名和恢复考试的日期，是 IPA 公布的预定日期。",
+          "note": "旧网站上的成绩报告和收据，请在关闭前下载。旧网站从 2026 年 12 月 28 日 18:00 到 2027 年 1 月 5 日 10:00 维护，这段时间打不开。新网站的地址写在 IPA 的公告里，1 月 7 日起才能打开。"
+        }
+      },
+      "faq": {
+        "q1": "报名 IT Passport 后可以改考试日期吗？",
+        "a1": "可以。按 2026 年的规定，最晚在考试日 3 天前，可以在网站上更改日期、时间或考场，但不能取消退费。",
+        "q2": "IT Passport 考试费是多少？",
+        "a2": "{fee}（含税，2026 年标准）。可以用信用卡、便利店付款或代金券，付款后不退。",
+        "q3": "零基础可以报考 IT Passport 吗？重考有次数限制吗？",
+        "a3": "可以。报考没有年龄、国籍或 IT 经验的限制，也不限次数。考完的第二天起就能预约下一次。"
+      }
+    },
+    "eiken": {
+      "title": "英检 2027 年度考试日期与报名",
+      "leads": {
+        "open": {
+          "title": "正在报名：第一次考试在<date>{test}</date>",
+          "detail": "用信用卡付款，<date>{until}</date>截止。"
+        },
+        "next": {
+          "title": "下一次报名从<date>{from}</date>开始",
+          "detail": "用信用卡付款，<date>{until}</date>截止。第一次考试在<date>{test}</date>。"
+        }
+      },
+      "columns": {
+        "firstStage": "第一次考试",
+        "secondStageA": "第二次考试 A 日程",
+        "secondStageB": "第二次考试 B 日程",
+        "testDays": "考试日",
+        "grade": "级别",
+        "venueFee": "传统考试（正式考场）",
+        "scbtFee": "S-CBT"
+      },
+      "labels": {
+        "grade1": "1 级",
+        "gradePre1": "准 1 级",
+        "grade2": "2 级",
+        "gradePre2Plus": "准 2 级 Plus",
+        "gradePre2": "准 2 级",
+        "grade3": "3 级",
+        "grade4": "4 级",
+        "grade5": "5 级",
+        "notOffered": "不开设"
+      },
+      "sections": {
+        "tests": {
+          "title": "2027 年度的考试日程（个人报名）",
+          "note": "报名截止日适用于信用卡付款，便利店或 Pay-easy 付款要早 3 天。以上是正式考场（本会场）的日期。通过学校或培训班报名的人，第一次考试的日期由对方安排。"
+        },
+        "scbt": {
+          "title": "S-CBT（机考）2027 年 2–3 月的考试日",
+          "intro": "一天考完听说读写，开设准 1 级、2 级、准 2 级 Plus、准 2 级和 3 级。",
+          "note": "先到先得。便利店或 Pay-easy 付款要早 4 天截止。准 1 级和准 2 级 Plus 只在周日考。2027 年 4 月以后的考试日还没有公布。"
+        },
+        "fees": {
+          "title": "考试费（2026 年度，含税）",
+          "note": "2027 年度的费用还没有公布。"
+        }
+      },
+      "faq": {
+        "q1": "英检第二次考试的 A 日程和 B 日程怎么区分？",
+        "a1": "2027 年度按出生日期分：2006 年 4 月 1 日及以前出生的考 A 日程，2006 年 4 月 2 日及以后出生的考 B 日程。海外等特别考场都是 A 日程。",
+        "q2": "还能在便利店报名英检吗？",
+        "a2": "2027 年度起，个人不能再用便利店的终端报名，只能在网上报名。付款仍然可以在便利店。",
+        "q3": "考英检 S-CBT 要带什么证件？",
+        "a3": "要带主办方认可的、有照片的身份证件原件。从 2027 年 1 月的考试起，当天拿不出原件就不能考。"
+      }
+    }
   }
 }

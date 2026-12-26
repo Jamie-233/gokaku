@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import en from "../messages/en.json" with { type: "json" };
 import ja from "../messages/ja.json" with { type: "json" };
 import vi from "../messages/vi.json" with { type: "json" };
@@ -311,15 +311,22 @@ test("all exams section filters by category and search terms and keeps upcoming 
   await expect(hub).toContainText(fill(zh.home.searchEmpty, { query: "基本情報" }));
 });
 
+async function standsOver(figure: Locator, step: Locator) {
+  const [figureBox, stepBox] = await Promise.all([figure.boundingBox(), step.boundingBox()]);
+  if (!figureBox || !stepBox) return false;
+  const middle = figureBox.x + figureBox.width / 2;
+  return middle > stepBox.x && middle < stepBox.x + stepBox.width;
+}
+
 test("retest track updates status text and monster when tapping steps", async ({ page }) => {
   await page.goto("/zh");
   const section = page.locator('section[aria-labelledby="retest-title"]');
   const status = section.getByRole("status");
   const monster = section.locator("svg.wasure-sticker");
   const trackSteps = [
-    { label: zh.home.retestSteps.first, expected: zh.home.retestStart, translate: "translateX(0%)" },
-    { label: zh.home.retestSteps.second, expected: fill(zh.home.retestProgress, { done: 1, left: 3 }), translate: "translateX(100%)" },
-    { label: zh.home.retestSteps.fourth, expected: fill(zh.home.retestProgress, { done: 3, left: 1 }), translate: "translateX(300%)" },
+    { label: zh.home.retestSteps.first, expected: zh.home.retestStart },
+    { label: zh.home.retestSteps.second, expected: fill(zh.home.retestProgress, { done: 1, left: 3 }) },
+    { label: zh.home.retestSteps.fourth, expected: fill(zh.home.retestProgress, { done: 3, left: 1 }) },
   ];
 
   await expect(section.getByRole("button", { name: zh.home.retestSteps.third, exact: true })).toHaveAttribute("aria-pressed", "true");
@@ -331,7 +338,7 @@ test("retest track updates status text and monster when tapping steps", async ({
     await button.click();
     await expect(button).toHaveAttribute("aria-pressed", "true");
     await expect(status).toHaveText(step.expected);
-    await expect(monster.locator("xpath=..")).toHaveAttribute("style", new RegExp(step.translate.replace(/[()]/g, "\\$&")));
+    await expect.poll(() => standsOver(monster, button)).toBe(true);
     seenArt.add(await monster.innerHTML());
   }
 

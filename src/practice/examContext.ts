@@ -34,6 +34,10 @@ export function examScoringHref(exam: ExamId): string {
   return `/${exam}/scoring`;
 }
 
+export function examScheduleHref(exam: ExamId): string {
+  return `/${exam}/schedule`;
+}
+
 export function examMistakesHref(exam: ExamId): string {
   return `/${exam}/mistakes`;
 }

@@ -5,8 +5,13 @@ import { ThemeMenu } from "@/components/ThemeMenu";
 import { WasureFace } from "@/components/wasure/WasureFace";
 import { EXAM_IDS } from "@/domain/exams";
 import { Link } from "@/i18n/navigation";
-import { examHomeHref, examPricingHref, examScoringHref } from "@/practice/examContext";
+import { examHomeHref, examPricingHref, examScheduleHref, examScoringHref } from "@/practice/examContext";
 import { useActiveExam } from "@/practice/useActiveExam";
+
+const GUIDES = [
+  { title: "schedule", label: "examSchedule", href: examScheduleHref },
+  { title: "scoring", label: "examScoring", href: examScoringHref },
+] as const;
 
 const linkClass = "inline-flex min-h-11 items-center underline-offset-4 hover:text-[var(--text-primary)] hover:underline";
 
@@ -33,27 +38,26 @@ export function SiteFooter() {
         <Link href="/#exams" className={linkClass}>{labels("choose")}</Link>
       )}
       {exam === "jlpt" && (
-        <>
-          <Link href="/jlpt/textbooks" className={linkClass}>{t("textbooks")}</Link>
-          <Link href="/jlpt/schedule" className={linkClass}>{t("schedule")}</Link>
-        </>
+        <Link href="/jlpt/textbooks" className={linkClass}>{t("textbooks")}</Link>
       )}
+      {exam && <Link href={examScheduleHref(exam)} className={linkClass}>{t("schedule")}</Link>}
       {exam && <Link href={examScoringHref(exam)} className={linkClass}>{t("scoring")}</Link>}
       {pricingHref && <Link href={pricingHref} className={linkClass}>{t("pricing")}</Link>}
       <Link href="/privacy" className={linkClass}>{t("privacy")}</Link>
       <Link href="/terms" className={linkClass}>{t("terms")}</Link>
       <Link href="/tokushoho" className={linkClass}>{t("tokushoho")}</Link>
       <ThemeMenu labelled />
-      {!exam && (
-        <nav aria-label={t("scoring")} className="flex w-full flex-wrap items-center justify-center gap-x-3">
-          <span className="text-xs text-[var(--text-muted)]">{t("scoring")}</span>
-          {EXAM_IDS.map((id) => (
-            <Link key={id} href={examScoringHref(id)} aria-label={t("examScoring", { exam: examsT(id) })} className={linkClass}>
-              {examsT(id)}
-            </Link>
-          ))}
-        </nav>
-      )}
+      {!exam &&
+        GUIDES.map(({ title, label, href }) => (
+          <nav key={title} aria-label={t(title)} className="flex w-full flex-wrap items-center justify-center gap-x-3">
+            <span className="text-xs text-[var(--text-muted)]">{t(title)}</span>
+            {EXAM_IDS.map((id) => (
+              <Link key={id} href={href(id)} aria-label={t(label, { exam: examsT(id) })} className={linkClass}>
+                {examsT(id)}
+              </Link>
+            ))}
+          </nav>
+        ))}
       <p className="mt-1 w-full text-center text-xs text-[var(--text-muted)]">{t("trademarkNote")}</p>
     </footer>
   );

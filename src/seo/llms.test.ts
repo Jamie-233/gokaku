@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createTranslator, type Locale } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
+import { EXAM_DATES } from "@/domain/examDates";
 import { EXAM_SCORING, GUIDE_EXAMS } from "@/domain/examScoring";
 import { EXAM_IDS, EXAMS } from "@/domain/exams";
 import { SCORING_SOURCE } from "@/domain/jlptScore";
@@ -42,6 +43,7 @@ describe("llms.txt", () => {
     expect(section?.includes("Not open yet.")).toBe(!isOpen);
     expect(section).toMatch(/\n- Scoring: \S/);
     for (const locale of routing.locales) {
+      expect(section).toContain(`(${absoluteUrl(locale, `/${exam}/schedule`)})`);
       expect(section).toContain(`(${absoluteUrl(locale, `/${exam}/scoring`)})`);
       expect(section?.includes(`(${absoluteUrl(locale, `/${exam}`)})`)).toBe(isOpen);
     }
@@ -56,9 +58,14 @@ describe("llms.txt", () => {
     expect(text).not.toMatch(/- (Scoring|Access): (Yes|No|Not on|There)\b/);
   });
 
-  it("links the official source of each scoring rule", async () => {
+  it("links the official source of each scoring and schedule rule", async () => {
     const { text } = await load();
-    expect(text).toContain(SCORING_SOURCE.url);
-    for (const exam of GUIDE_EXAMS) expect(text).toContain(EXAM_SCORING[exam].sources[0].url);
+    const linesOf = (label: string) => text.split("\n").filter((line) => line.startsWith(`- Official sources for ${label}: `));
+    const [scoring, dates] = [linesOf("scoring"), linesOf("dates")];
+    expect(scoring).toHaveLength(EXAM_IDS.length);
+    expect(dates).toHaveLength(EXAM_IDS.length);
+    expect(scoring.join()).toContain(SCORING_SOURCE.url);
+    for (const exam of GUIDE_EXAMS) expect(scoring.join()).toContain(EXAM_SCORING[exam].sources[0].url);
+    for (const exam of EXAM_IDS) expect(dates.join()).toContain(EXAM_DATES[exam].sources[0].url);
   });
 });

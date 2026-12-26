@@ -1,9 +1,10 @@
 import { getTranslations } from "next-intl/server";
-import { EXAM_SCORING, type GuideExam } from "@/domain/examScoring";
+import { EXAM_DATES } from "@/domain/examDates";
+import { EXAM_SCORING, type OfficialSource } from "@/domain/examScoring";
 import { EXAM_IDS, EXAMS, type ExamId } from "@/domain/exams";
 import { SCORING_SOURCE } from "@/domain/jlptScore";
 import { LANGUAGE_CODES, LANGUAGES } from "@/i18n/languages";
-import { examHomeHref, examScoringHref } from "@/practice/examContext";
+import { examHomeHref, examScheduleHref, examScoringHref } from "@/practice/examContext";
 import { formatCheckedOn } from "./examScoringFaq";
 import { scoringFaq } from "./jlptFaq";
 import { scoringCellText } from "./scoringCellText";
@@ -50,13 +51,15 @@ async function accessSummary(exam: ExamId): Promise<string> {
   return EXAMS[exam].pricing === "free" ? "Currently free." : "Some practice is free and a pass unlocks the rest.";
 }
 
+function sourceLinks(sources: readonly OfficialSource[], checkedOn?: string): string {
+  const links = sources.map(({ title, url }) => `[${title}](${url})`);
+  return [...links, ...(checkedOn ? [`checked on ${formatCheckedOn(locale, checkedOn)}`] : [])].join(", ");
+}
+
 function officialSources(exam: ExamId): string[] {
-  if (exam === "jlpt") return [`[${SCORING_SOURCE.title}](${SCORING_SOURCE.url})`];
-  const { sources, checkedOn } = EXAM_SCORING[exam satisfies GuideExam];
-  return [
-    ...sources.map(({ title, url }) => `[${title}](${url})`),
-    `checked on ${formatCheckedOn(locale, checkedOn)}`,
-  ];
+  const scoring = exam === "jlpt" ? sourceLinks([SCORING_SOURCE]) : sourceLinks(EXAM_SCORING[exam].sources, EXAM_SCORING[exam].checkedOn);
+  const { sources, checkedOn } = EXAM_DATES[exam];
+  return [`- Official sources for scoring: ${scoring}`, `- Official sources for dates: ${sourceLinks(sources, checkedOn)}`];
 }
 
 function pageLinks(label: string, path: string): string {
@@ -73,9 +76,10 @@ async function examSection(exam: ExamId): Promise<string> {
     `- Exam: ${OFFICIAL_NAMES[exam]}`,
     `- Access: ${await accessSummary(exam)}`,
     ...(await scoringLines(exam)),
-    `- Official source: ${officialSources(exam).join(", ")}`,
+    ...officialSources(exam),
     ...(isOpen ? [pageLinks("Practice", examHomeHref(exam))] : []),
     pageLinks("Scoring guide", examScoringHref(exam)),
+    pageLinks("Exam dates", examScheduleHref(exam)),
   ].join("\n");
 }
 
@@ -97,7 +101,6 @@ export async function llmsText(): Promise<string> {
   const more = [
     "## More pages",
     "",
-    pageLinks("JLPT exam dates", "/jlpt/schedule"),
     pageLinks("Pricing", "/pricing"),
     pageLinks("Terms", "/terms"),
     pageLinks("Privacy", "/privacy"),

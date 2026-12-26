@@ -1,6 +1,5 @@
 import { expect, test } from "@playwright/test";
 import en from "../messages/en.json" with { type: "json" };
-import ja from "../messages/ja.json" with { type: "json" };
 import vi from "../messages/vi.json" with { type: "json" };
 import zh from "../messages/zh.json" with { type: "json" };
 
@@ -56,19 +55,6 @@ for (const [locale, messages] of [["zh", zh], ["vi", vi]] as const) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 }
-
-test("JLPT schedule page shows JST badge and no horizontal overflow on mobile", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/en/jlpt/schedule");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(en.schedule.title);
-  await expect(page.getByText(en.schedule.timezoneBadge)).toBeVisible();
-  await expect(page.getByText(en.schedule.statusPending)).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-
-  await page.goto("/ja/jlpt/schedule");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ja.schedule.title);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-});
 
 test("drops a draft answered on an older paper and shows the result tally on a 375px screen in every theme", async ({ page }) => {
   const errors: string[] = [];

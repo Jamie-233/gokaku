@@ -5,7 +5,7 @@ import zh from "../messages/zh.json" with { type: "json" };
 
 test("a Japanese TOEIC learner chooses a focus and switches languages without a JLPT upsell", async ({ page }) => {
   await page.goto("/ja");
-  await expect(page.locator("header a[href*='/pricing'], footer a[href*='/pricing'], footer a[href*='/jlpt']:not([href$='/scoring'])")).toHaveCount(0);
+  await expect(page.locator("header a[href*='/pricing'], footer a[href*='/pricing'], footer a[href*='/jlpt']:not([href$='/scoring'], [href$='/schedule'])")).toHaveCount(0);
 
   await page.locator("#exams").getByRole("link", { name: ja.play.exams.toeic, exact: true }).click();
   await expect(page).toHaveURL(/\/ja\/toeic$/);
