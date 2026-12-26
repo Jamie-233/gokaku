@@ -18,7 +18,7 @@ function HomeIcon(props: IconProps) {
   return <LineIcon {...props}><path d="M4 11 12 4.5 20 11v8.5H4Z" className="group-aria-[current=page]:fill-current" /></LineIcon>;
 }
 
-function ExamsIcon(props: IconProps) {
+export function ExamsIcon(props: IconProps) {
   return <LineIcon {...props}><path d="M12 4c3 0 5 5 7 9s2 7-7 7-9-3-7-7 4-9 7-9ZM9 20v-6h6v6" /></LineIcon>;
 }
 
@@ -44,13 +44,13 @@ type NavTarget = { href: string; label: string; excludePrefixes?: readonly strin
 
 type NavLinkProps = NavTarget & { icon: keyof typeof NAV_ICONS; variant: "top" | "bottom" };
 
-function isActive(pathname: string, href: string, excludePrefixes: readonly string[] = []): boolean {
+export function isNavPathActive(pathname: string, href: string, excludePrefixes: readonly string[] = []): boolean {
   if (excludePrefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) return false;
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
 
 function useCurrent({ href, excludePrefixes }: NavTarget): "page" | undefined {
-  return isActive(usePathname(), href.split("?")[0], excludePrefixes) ? "page" : undefined;
+  return isNavPathActive(usePathname(), href.split("?")[0], excludePrefixes) ? "page" : undefined;
 }
 
 const BOTTOM_ITEM = "pressable group flex min-w-0 flex-col items-center gap-0.5 text-[10px] leading-tight font-extrabold whitespace-nowrap min-[360px]:text-[11.5px]";

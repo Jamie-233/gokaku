@@ -41,6 +41,8 @@ const oneTimeCheckout: TestEvent = {
       id: "cs_one_time",
       mode: "payment",
       payment_status: "paid",
+      amount_total: 1900,
+      payment_intent: "pi_one_time",
       customer: "cus_1",
       metadata: { user_id: userId, scope: "exam:jlpt", duration_months: "12" },
     },
@@ -173,7 +175,7 @@ async function recordedEvents(): Promise<string[]> {
 }
 
 const restorePrivileges = () =>
-  db.exec("grant select, insert, update on public.entitlements, public.stripe_events to service_role");
+  db.exec("grant select, insert, update on public.entitlements, public.stripe_events, public.purchases to service_role");
 
 beforeAll(async () => {
   db = await createTestDatabase();
@@ -186,7 +188,7 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await restorePrivileges();
-  await db.exec("truncate public.entitlements, public.stripe_events");
+  await db.exec("truncate public.entitlements, public.stripe_events, public.purchases");
   state.service = pgliteServiceClient(db);
   state.afterTasks.length = 0;
   state.captureUserEvent.mockReset();
@@ -215,10 +217,27 @@ describe("POST /api/stripe/webhook", () => {
     expect(state.captureUserEvent).toHaveBeenCalledTimes(1);
   });
 
+  it("counts a concurrent resend of the same event only once", async () => {
+    const responses = await Promise.all([deliver(oneTimeCheckout), deliver(oneTimeCheckout)]);
+    expect(await Promise.all(responses.map((response) => response.json()))).toEqual(expect.arrayContaining([
+      { received: true, outcome: "processed" },
+      { received: true, outcome: "duplicate" },
+    ]));
+    expect(await recordedEvents()).toEqual([oneTimeCheckout.id]);
+    await Promise.all(state.afterTasks.map((task) => task()));
+    expect(state.captureUserEvent).toHaveBeenCalledTimes(1);
+    expect(await entitlements()).toHaveLength(1);
+    expect((await db.query("select stripe_checkout_session_id from public.purchases")).rows).toEqual([
+      { stripe_checkout_session_id: "cs_one_time" },
+    ]);
+  });
+
   it.each([
-    { name: "the processed-event lookup", revoke: "select on public.stripe_events", event: oneTimeCheckout, existing: false },
+    { name: "the processed-event lookup", revoke: "select on public.stripe_events", event: subscriptionCheckout, existing: false },
+    { name: "the refund lookup for a paid checkout", revoke: "select on public.stripe_events", event: oneTimeCheckout, existing: false },
     { name: "the event record", revoke: "insert on public.stripe_events", event: oneTimeCheckout, existing: false },
     { name: "the checkout entitlement write", revoke: "insert on public.entitlements", event: oneTimeCheckout, existing: false },
+    { name: "the purchase ledger write", revoke: "insert on public.purchases", event: oneTimeCheckout, existing: false },
     { name: "the subscription checkout lookup", revoke: "select on public.entitlements", event: subscriptionCheckout, existing: true },
     { name: "the subscription checkout update", revoke: "update on public.entitlements", event: subscriptionCheckout, existing: true },
     { name: "the subscription lookup", revoke: "select on public.entitlements", event: subscriptionUpdated, existing: true },
@@ -248,6 +267,77 @@ describe("POST /api/stripe/webhook", () => {
         scope: "exam:jlpt",
         expires_at: event === oneTimeCheckout ? "2028-01-25T00:00:00.000Z" : periodEndIso,
       }),
+    ]);
+  });
+
+  it("retries a failed refund write without changing access", async () => {
+    const refund: TestEvent = {
+      id: "evt_refund",
+      type: "charge.refunded",
+      created: endedAt,
+      data: { object: { refunded: true, payment_intent: "pi_one_time", customer: "cus_1", created } },
+    };
+    expect((await deliver(oneTimeCheckout)).status).toBe(200);
+    const granted = await entitlements();
+    await db.exec("revoke update on public.purchases from service_role");
+    expect((await deliver(refund)).status).toBe(500);
+    expect(await recordedEvents()).not.toContain(refund.id);
+    expect(await entitlements()).toEqual(granted);
+
+    await restorePrivileges();
+    expect((await deliver(refund)).status).toBe(200);
+    expect(await (await deliver(refund)).json()).toEqual({ received: true, outcome: "duplicate" });
+    expect((await db.query("select refunded_at from public.purchases")).rows).toEqual([{ refunded_at: new Date(endedAtIso) }]);
+    expect(await entitlements()).toEqual(granted);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("links an acknowledged refund to the later fixed-expiry checkout for the same payment intent", async () => {
+    const refund: TestEvent = {
+      id: "evt_refund_before_checkout",
+      type: "charge.refunded",
+      created: endedAt,
+      data: { object: { refunded: true, payment_intent: "pi_one_time", customer: "cus_1", created } },
+    };
+    const cycleCheckout: TestEvent = {
+      ...oneTimeCheckout,
+      data: { object: {
+        ...oneTimeCheckout.data.object,
+        metadata: { user_id: userId, scope: "exam:jlpt", expires_at: "2027-07-31T14:59:59.000Z" },
+      } },
+    };
+    expect((await deliver(refund)).status).toBe(200);
+    expect((await deliver(cycleCheckout)).status).toBe(200);
+    expect(await (await deliver(refund)).json()).toEqual({ received: true, outcome: "duplicate" });
+    expect((await db.query("select refunded_at from public.purchases")).rows).toEqual([{ refunded_at: new Date(endedAtIso) }]);
+    expect(await entitlements()).toMatchObject([{
+      user_id: userId,
+      scope: "exam:jlpt",
+      expires_at: "2027-07-31T14:59:59.000Z",
+    }]);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("does not guess a legacy subscription refund that arrived before checkout or pollute stripe_events", async () => {
+    const legacySubscriptionCheckout = {
+      ...subscriptionCheckout,
+      data: { object: { ...subscriptionCheckout.data.object, amount_total: 1900 } },
+    };
+    const refund: TestEvent = {
+      id: "evt_legacy_refund_before_checkout",
+      type: "charge.refunded",
+      created: endedAt,
+      data: { object: { id: "ch_sub_initial", refunded: true, payment_intent: "pi_sub_initial", invoice: "in_initial", customer: "cus_1", created } },
+    };
+    expect((await deliver(refund)).status).toBe(200);
+    expect((await deliver(legacySubscriptionCheckout)).status).toBe(200);
+    expect((await db.query("select stripe_checkout_session_id, refunded_at from public.purchases")).rows).toEqual([
+      { stripe_checkout_session_id: "cs_sub", refunded_at: null },
+    ]);
+    expect((await db.query("select id, type from public.stripe_events order by id")).rows).toEqual([
+      { id: "evt_legacy_refund_before_checkout", type: "charge.refunded" },
+      { id: "evt_sub_checkout", type: "checkout.session.completed" },
+      { id: "refund:pi_sub_initial", type: "charge.refunded" },
     ]);
   });
 
@@ -325,7 +415,7 @@ describe("POST /api/stripe/webhook", () => {
   });
 
   it("grants both of two checkouts paid at the same moment", async () => {
-    const second = { ...oneTimeCheckout, id: "evt_second", data: { object: { ...oneTimeCheckout.data.object, id: "cs_second" } } };
+    const second = { ...oneTimeCheckout, id: "evt_second", data: { object: { ...oneTimeCheckout.data.object, id: "cs_second", payment_intent: "pi_second" } } };
     const responses = await Promise.all([deliver(oneTimeCheckout), deliver(second), deliver(oneTimeCheckout)]);
     expect(responses.map((response) => response.status)).toEqual([200, 200, 200]);
     expect((await entitlements()).map((row) => row.stripe_checkout_session_id).sort()).toEqual(["cs_one_time", "cs_second"]);

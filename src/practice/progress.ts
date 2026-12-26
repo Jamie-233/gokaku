@@ -82,6 +82,11 @@ export function isValidTimestamp(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value > 0 && value <= MAX_EPOCH_MS;
 }
 
+export function reviewProgressedAt(item: ReviewItem): number | undefined {
+  const at = item.dueAt - REVIEW_INTERVALS[item.stage];
+  return isValidTimestamp(at) ? at : undefined;
+}
+
 export type ReviewState = { stage: number; dueAt: number };
 
 export function nextReviewState(current: ReviewState | null, correct: boolean, answeredAt: number): ReviewState | null {
@@ -215,7 +220,10 @@ function mergeReviews(own: Progress["reviews"], incoming: Progress["reviews"]): 
       merged[id] = item;
       continue;
     }
-    const latest = (item.answeredAt ?? 0) >= (existing.answeredAt ?? 0) ? item : existing;
+    const revision = reviewProgressedAt(item) ?? item.answeredAt ?? 0;
+    const existingRevision = reviewProgressedAt(existing) ?? existing.answeredAt ?? 0;
+    const takesIncoming = revision > existingRevision || (revision === existingRevision && item.stage >= existing.stage);
+    const latest = takesIncoming ? item : existing;
     merged[id] = { ...latest, misses: existing.misses + item.misses };
   }
   return merged;

@@ -88,17 +88,6 @@
     "soon": "Sắp ra mắt",
     "soonCount": "{count} kỳ thi sắp ra mắt",
     "showAll": "Xem tất cả {count} kỳ thi",
-    "retestTitle": "Mỗi lần bạn nhớ,\nWasure lại gầy đi.",
-    "retestBody": "Câu làm sai tự động vào mục Câu sai và quay lại sau 4 giờ, 1 ngày, 3 ngày, 7 ngày. Đúng 4 lần liên tiếp là được gỡ khỏi danh sách.",
-    "retestTag": "Câu sai",
-    "retestSteps": {
-      "first": "4 giờ",
-      "second": "1 ngày",
-      "third": "3 ngày",
-      "fourth": "7 ngày"
-    },
-    "retestStart": "Vừa làm sai, 4 giờ nữa gặp lại nhé.",
-    "retestProgress": "Đã nhớ {done} lần. Đúng thêm {left} lần nữa là xong.",
     "mockTitle": "Trước ngày thi,\nthử sức như thật.",
     "mockBody": "Phần thi, thời gian và tiêu chí theo đúng kỳ thi thật. Nộp bài xong là biết mình còn yếu phần nào.",
     "mockSections": "Cấu trúc thật",

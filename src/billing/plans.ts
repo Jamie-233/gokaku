@@ -32,7 +32,7 @@ export type RawStripePrice = {
   unit_amount: number | null;
   currency: string;
   type: "recurring" | "one_time";
-  recurring?: { interval?: string | null } | null;
+  recurring?: { interval?: string | null; interval_count?: number | null } | null;
   metadata?: Record<string, string> | null;
 };
 
@@ -109,11 +109,17 @@ function parseInstant(raw: string | undefined): string | null {
 
 function resolveTier(price: RawStripePrice): PlanTier | null {
   const explicit = price.metadata?.plan;
+  if (price.type === "recurring") {
+    if ((price.recurring?.interval_count ?? 1) !== 1) return null;
+    const interval = price.recurring?.interval;
+    if (interval !== "month" && interval !== "year") return null;
+    const tier = interval === "month" ? "monthly" : "annual";
+    if (explicit === "cycle" || explicit === "lifetime") return null;
+    if ((explicit === "monthly" || explicit === "annual") && explicit !== tier) return null;
+    return tier;
+  }
   if (explicit === "cycle" || explicit === "monthly" || explicit === "annual" || explicit === "lifetime") return explicit;
-  if (price.type === "one_time") return "lifetime";
-  if (price.recurring?.interval === "year") return "annual";
-  if (price.recurring?.interval === "month") return "monthly";
-  return null;
+  return price.type === "one_time" ? "lifetime" : null;
 }
 
 export function planCopyKey(plan: Pick<DisplayPlan, "tier" | "mode" | "interval" | "expiresAt" | "durationMonths">): PlanCopyKey | null {

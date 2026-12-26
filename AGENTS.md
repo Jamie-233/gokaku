@@ -6,7 +6,7 @@ gokaku.me 是多语言备考站。当前工作看 `docs/BACKLOG.md`，对外口�
 - 首页一眼要看出是备考网站，概念是“每天 10 题，饿扁忘题怪”。首屏只有一个主按钮，选考试和级别后直接做 10 题。整页跟着一个“当前考试”走：怪兽嘴里只放这门考试的一个零食，例题、按钮和选择器同步变化。规则在 `src/domain/currentExam.ts`：先看地址里的 `?exam=&level=`，再看上次打开的考试，最后取该语言 `orderedExams()` 里第一门已开放的考试。日语首页先列面向日本考生的考试（目前为 TOEIC），其他语言先列 JLPT。未开放的考试标“准备中”且不可点。新增考试按 `docs/ADDING_AN_EXAM.md` 操作，不改首页组件。首页是静态页，每小时重新生成一次：服务端不读 Cookie 和地址参数，登录状态、上次的考试和 `?exam=&level=` 都在浏览器端读取；数据库出错时保留上一次生成的页面。JLPT 按级别与科目，TOEIC L&R 按 Part。直接访问考试内页时以 URL 为准，导航、错题、复习、学习统计与薄弱项按考试隔离。除首页展示顺序外，不要按界面语言推断考试、国籍或付费意愿。
 - 界面与解析支持英语、日语、中文、越南语。语言在 `src/i18n/languages.ts` 登记，新增语言按 `docs/ADDING_A_LANGUAGE.md` 操作。
 - 免登录可用免费练习、解析、本地错题本和第 01 套学习模式。云端记录与实战需要登录。
-- 错题按 4 小时、1 天、3 天、7 天复测，每次到期后答对进一步，四次后移出，答错回到第一步。登录与未登录用同一规则（`src/practice/progress.ts`）。
+- 错题按 4 小时、1 天、3 天、7 天复测，每次到期后答对进一步，四次后移出，答错回到第一步。登录与未登录用同一规则（`src/practice/progress.ts`）。未登录时的复测阶段和到期时间在登录同步时写入 `review_checkpoints`（本人只读，仅 service role 写入），之后的作答从该阶段继续推算，不补造答对记录。
 - JLPT 免费用户每级可用第 01 套实战一次。第 02、03 套、无限实战和完整题型分析按权限开放。通行证按考试售卖，不承诺覆盖未上线的考试。价格和名额以实际结账配置为准。
 - TOEIC 当前免费，登录后实战不限次，按 Part 的分析免费。不要套用 JLPT 的次数或付费提示。
 - 题目须原创。可查阅公开知识点，不复制、改写或还原试题。AI 起草的题目和解析单独提 PR，须经站长审核后合并。来源存疑时保留追溯信息，按 `docs/CONTENT_RULES.md` 复核。
@@ -80,7 +80,7 @@ gokaku.me 是多语言备考站。当前工作看 `docs/BACKLOG.md`，对外口�
 
 ## 统计和归因
 - 首次访问由 `src/proxy.ts` 写入 `gk_ft` Cookie（首次来源：UTM、来源网站、着陆页、Vercel 判定的国家/地区代码，不含身份标识，90 天）。新用户注册时写入 `user_attributions` 表（仅 service role 写入），结账时写入 Stripe Checkout metadata。
-- 做完 N2 水平诊断后由 `/api/diagnostic/finish` 写入 `gk_n2` Cookie（完成日期、来源活动、语言，不含身份标识，90 天），并按天累计到 `diagnostic_finish_counts`；登录或开始结账时写入 `account_diagnostics`。实付和退款记录在 `purchases`。计数表和 `purchases` 仅 service role 可读写，`account_diagnostics` 本人只读。`profiles.is_test = true` 的账号不计入诊断完成数。
+- 做完 N2 水平诊断后由 `/api/diagnostic/finish` 写入 `gk_n2` Cookie（完成日期、来源活动、语言，不含身份标识，90 天），并按天累计到 `diagnostic_finish_counts`；登录或开始结账时写入 `account_diagnostics`。未认领的 Cookie 带一次性随机凭据，认领或退出登录后移除；数据库只在 `diagnostic_finish_claims`（仅 service role 可读写）存其 SHA-256 摘要，保证一次诊断最多关联一个账号。实付和退款记录在 `purchases`。计数表和 `purchases` 仅 service role 可读写，`account_diagnostics` 本人只读。`profiles.is_test = true` 的账号不计入诊断完成数。
 - 渠道和国家对比看 `/admin/growth` 的"按来源渠道""按国家/地区"表（以数据库为准）；页面行为漏斗看 PostHog。新增埋点用 `src/analytics/client.ts` 的 `track()`，服务端用户事件用 `captureUserEvent()`，事件名用 `snake_case`。
 - 站长访问不计入统计：打开过 `/admin` 的浏览器会在本地写入 `gk_analytics_off`，之后不加载 PostHog；服务端事件经 `captureUserEvent()` 跳过 `profiles.role = admin` 的账号。新增服务端用户事件一律用 `captureUserEvent()`。
 - PostHog 前端用 cookieless 模式，不弹 Cookie 同意框（2026-12-11 站长确认）。cookieless 的匿名标识每天轮换、不带 GeoIP；国家看 Vercel Web Analytics、Stripe 账单国家和 `user_attributions.country`，已登录用户的留存按用户 ID 计算，不受影响。只有出现以下需求时才重新评估：对未登录访客做跨天 A/B 测试或回访分析（优先用自有第一方 Cookie 记分组，仍不需要同意框）；开始投放广告并需要广告平台像素或转化回传（此时必须加 Cookie 同意框，PostHog 改为 `cookieless_mode: "on_reject"`）。
