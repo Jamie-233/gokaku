@@ -91,7 +91,7 @@ export default async function AdminQuestionsPage({ searchParams }: PageProps<"/a
                   <tr key={row.id} className="border-t border-[var(--border-nav)]">
                     <td className="px-3 py-2.5 font-mono whitespace-nowrap">{row.id}</td>
                     <td className="px-3 py-2.5 whitespace-nowrap text-xs text-[var(--text-secondary)]">{row.question_type}</td>
-                    <td lang={EXAMS[exam].questionLanguage} className={`max-w-md px-3 py-2.5 ${EXAMS[exam].questionLanguage === "ja" ? "font-jp" : ""}`}>
+                    <td lang={EXAMS[exam].questionLanguage} className="max-w-md px-3 py-2.5">
                       <Markup text={row.stem ?? ""} className="line-clamp-2 block" />
                     </td>
                     <td className="px-3 py-2.5">

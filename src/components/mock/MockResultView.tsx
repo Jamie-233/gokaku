@@ -384,7 +384,7 @@ function MockReviewList({
                 <Markup
                   text={item.transcript}
                   lang={questionLanguage}
-                  className={`mt-2 block whitespace-pre-line text-sm leading-relaxed ${questionLanguage === "ja" ? "font-jp" : ""}`}
+                  className="mt-2 block whitespace-pre-line text-sm leading-relaxed"
                 />
               </details>
             )}

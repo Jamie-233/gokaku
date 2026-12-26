@@ -7,13 +7,14 @@
 }
 
 :root {
+  --font-japanese: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Noto Sans CJK JP";
   --font-chinese: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", system-ui, sans-serif;
 }
 
 :root,
 html:lang(zh) :lang(ja) {
-  --font-body: var(--font-round), var(--font-jp), ui-rounded, ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-round-heading), var(--font-round), var(--font-jp), ui-rounded, system-ui, sans-serif;
+  --font-body: var(--font-round), var(--font-japanese), ui-rounded, ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-round-heading), var(--font-round), var(--font-japanese), ui-rounded, system-ui, sans-serif;
 }
 
 html:lang(zh) {
