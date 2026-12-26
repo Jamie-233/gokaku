@@ -403,99 +403,126 @@ function ExamWorkspacesCard() {
   );
 }
 
-export function AccountPanel({
-  auth,
-}: {
-  auth: AuthState;
-}) {
+function AccountSettingsCard() {
   const t = useTranslations("account");
   const themes = useTranslations("themeSwitcher");
   const [furiganaVisible, setFuriganaVisible] = useFurigana();
   const [theme, setTheme] = useTheme();
 
   return (
-    <div className="mx-auto flex max-w-md flex-col gap-6">
-      <section className="card flex flex-col items-center gap-4 p-6 text-center">
-        <WasureArt scene={auth.kind === "signedIn" ? "hero" : "hungry-push"} className="size-28 origin-bottom animate-wasure-idle" />
-        {auth.kind === "signedIn" ? (
-          <SignedIn name={auth.name} admin={auth.admin} />
-        ) : (
-          <>
-            <div>
-              <h1 className="text-2xl font-extrabold tracking-tight">{t("loginTitle")}</h1>
-              <p className="mt-1 text-sm text-[var(--text-secondary)]">{t("loginBody")}</p>
-            </div>
-            {auth.kind === "signedOut" ? (
-              <SignInOptions providers={auth.providers} embeddedBrowser={auth.embeddedBrowser} />
-            ) : (
-              <SignInPreview />
-            )}
-          </>
-        )}
-      </section>
-
-      {auth.kind === "signedIn" && (
-        <MembershipCard
-          entitlements={auth.entitlements}
-          hasBillingCustomer={auth.hasBillingCustomer}
-        />
-      )}
-
-      <ExamWorkspacesCard />
-
-      {auth.kind === "signedIn" && <StudyReminderCard initial={auth.reminder} />}
-
-      <section className="card divide-y divide-[var(--border-nav)]">
-        <h2 className="px-5 pt-4 pb-3 text-sm font-semibold text-[var(--text-muted)]">{t("settings")}</h2>
-        <div className="flex flex-col gap-3 px-5 py-4">
-          <div className="flex items-center gap-3">
-            <Palette className="size-5 text-[var(--text-muted)]" aria-hidden />
-            <span className="font-medium">{t("theme")}</span>
-          </div>
-          <div className="grid grid-cols-3 gap-2">
-            {THEMES.map((candidate) => {
-              const swatch = THEME_SWATCHES[candidate];
-              const active = theme === candidate;
-              return (
-                <button
-                  key={candidate}
-                  type="button"
-                  onClick={() => setTheme(candidate)}
-                  aria-pressed={active}
-                  className={`pressable flex flex-col items-center gap-1.5 rounded-xl border px-2 py-2.5 text-xs font-bold transition-colors ${
-                    active
-                      ? "border-brand-500 bg-[var(--highlight-bg)] text-[var(--highlight-text)]"
-                      : "border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                  }`}
-                >
-                  <span
-                    className="grid size-6 place-items-center rounded-md border"
-                    style={{ backgroundColor: swatch.bg, borderColor: swatch.border }}
-                    aria-hidden
-                  >
-                    <span className="size-2.5 rounded-full" style={{ backgroundColor: swatch.accent }} />
-                  </span>
-                  <span className="truncate">{themes(`${candidate}.name`)}</span>
-                </button>
-              );
-            })}
-          </div>
+    <section className="card divide-y divide-[var(--border-nav)]">
+      <h2 className="px-5 pt-4 pb-3 text-sm font-semibold text-[var(--text-muted)]">{t("settings")}</h2>
+      <div className="flex flex-col gap-3 px-5 py-4">
+        <div className="flex items-center gap-3">
+          <Palette className="size-5 text-[var(--text-muted)]" aria-hidden />
+          <span className="font-medium">{t("theme")}</span>
         </div>
-        <label className="flex min-h-14 cursor-pointer items-center gap-3 px-5">
-          <FuriganaIcon visible={furiganaVisible} className="w-5 text-[var(--text-muted)]" />
-          <span className="flex-1 font-medium">{t("furigana")}</span>
-          <span className="relative inline-flex">
-            <input
-              type="checkbox"
-              role="switch"
-              checked={furiganaVisible}
-              onChange={(event) => setFuriganaVisible(event.target.checked)}
-              className="peer absolute inset-0 z-10 size-full cursor-pointer appearance-none rounded-full"
-            />
-            <span className="relative h-7 w-12 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] transition-colors peer-checked:border-success-500 peer-checked:bg-success-500 peer-focus-visible:outline-2 peer-focus-visible:outline-brand-500 after:absolute after:start-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-[#ffffff] after:shadow after:transition-transform peer-checked:after:translate-x-5" aria-hidden />
-          </span>
-        </label>
+        <div className="grid grid-cols-3 gap-2">
+          {THEMES.map((candidate) => {
+            const swatch = THEME_SWATCHES[candidate];
+            const active = theme === candidate;
+            return (
+              <button
+                key={candidate}
+                type="button"
+                onClick={() => setTheme(candidate)}
+                aria-pressed={active}
+                className={`pressable flex flex-col items-center gap-1.5 rounded-xl border px-2 py-2.5 text-xs font-bold transition-colors ${
+                  active
+                    ? "border-brand-500 bg-[var(--highlight-bg)] text-[var(--highlight-text)]"
+                    : "border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                <span
+                  className="grid size-6 place-items-center rounded-md border"
+                  style={{ backgroundColor: swatch.bg, borderColor: swatch.border }}
+                  aria-hidden
+                >
+                  <span className="size-2.5 rounded-full" style={{ backgroundColor: swatch.accent }} />
+                </span>
+                <span className="truncate">{themes(`${candidate}.name`)}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <label className="flex min-h-14 cursor-pointer items-center gap-3 px-5">
+        <FuriganaIcon visible={furiganaVisible} className="w-5 text-[var(--text-muted)]" />
+        <span className="flex-1 font-medium">{t("furigana")}</span>
+        <span className="relative inline-flex">
+          <input
+            type="checkbox"
+            role="switch"
+            checked={furiganaVisible}
+            onChange={(event) => setFuriganaVisible(event.target.checked)}
+            className="peer absolute inset-0 z-10 size-full cursor-pointer appearance-none rounded-full"
+          />
+          <span className="relative h-7 w-12 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-subtle)] transition-colors peer-checked:border-success-500 peer-checked:bg-success-500 peer-focus-visible:outline-2 peer-focus-visible:outline-brand-500 after:absolute after:start-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-[#ffffff] after:shadow after:transition-transform peer-checked:after:translate-x-5" aria-hidden />
+        </span>
+      </label>
+    </section>
+  );
+}
+
+function SignedOutAccount({
+  auth,
+}: {
+  auth: Extract<AuthState, { kind: "signedOut" | "unavailable" }>;
+}) {
+  const t = useTranslations("account");
+
+  return (
+    <div className="-mt-6 mb-[calc(66px+max(0.625rem,env(safe-area-inset-bottom)))] flex min-h-[calc(100dvh-4rem-var(--card-border-width)-66px-max(0.625rem,env(safe-area-inset-bottom)))] w-full flex-col items-center justify-center py-4 md:mb-0 md:min-h-[calc(100dvh-4rem-var(--card-border-width)-env(safe-area-inset-bottom))] md:py-6">
+      <section className="card flex w-full max-w-md flex-col items-center gap-5 p-6 text-center sm:p-7">
+        <div className="flex flex-col items-center gap-3">
+          <WasureArt scene="hungry-push" className="size-28 origin-bottom animate-wasure-idle" />
+          <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text-primary)]">{t("loginTitle")}</h1>
+        </div>
+        <div className="flex w-full flex-col items-center gap-3">
+          {auth.kind === "signedOut" ? (
+            <SignInOptions providers={auth.providers} embeddedBrowser={auth.embeddedBrowser} />
+          ) : (
+            <SignInPreview />
+          )}
+        </div>
       </section>
     </div>
   );
+}
+
+function SignedInAccount({
+  auth,
+}: {
+  auth: Extract<AuthState, { kind: "signedIn" }>;
+}) {
+  return (
+    <div className="mx-auto flex max-w-md flex-col gap-6">
+      <section className="card flex flex-col items-center gap-4 p-6 text-center">
+        <WasureArt scene="hero" className="size-28 origin-bottom animate-wasure-idle" />
+        <SignedIn name={auth.name} admin={auth.admin} />
+      </section>
+
+      <MembershipCard
+        entitlements={auth.entitlements}
+        hasBillingCustomer={auth.hasBillingCustomer}
+      />
+
+      <ExamWorkspacesCard />
+
+      <StudyReminderCard initial={auth.reminder} />
+
+      <AccountSettingsCard />
+    </div>
+  );
+}
+
+export function AccountPanel({
+  auth,
+}: {
+  auth: AuthState;
+}) {
+  if (auth.kind === "signedIn") {
+    return <SignedInAccount auth={auth} />;
+  }
+  return <SignedOutAccount auth={auth} />;
 }

@@ -88,17 +88,6 @@
     "soon": "准备中",
     "soonCount": "准备中 {count} 门",
     "showAll": "查看全部 {count} 个",
-    "retestTitle": "记住一次，\n它就瘦一圈。",
-    "retestBody": "做错的题自动进错题本，按 4 小时 / 1 天 / 3 天 / 7 天复测，连续答对 4 次移出。",
-    "retestTag": "错题本",
-    "retestSteps": {
-      "first": "4 小时",
-      "second": "1 天",
-      "third": "3 天",
-      "fourth": "7 天"
-    },
-    "retestStart": "刚做错，4 小时后再考你一次。",
-    "retestProgress": "记住 {done} 次了，再对 {left} 次就移出。",
     "mockTitle": "考前来一场，\n真刀真叉。",
     "mockBody": "科目、时间、规则都跟正式考试一样。交卷后，看还差哪一科。",
     "mockSections": "正式科目",

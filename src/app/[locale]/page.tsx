@@ -9,7 +9,6 @@ import { HomeQuestion } from "@/components/home/HomeQuestion";
 import { leadingSampleExams, SAMPLE_EXAMS, type HomeSample } from "@/components/home/homeSamples";
 import { CloudEdge, FlatMonster, ForkMonster, PlateScore, PlateSections, PlateTime } from "@/components/home/monsters";
 import { Mouth } from "@/components/home/Mouth";
-import { RetestTrack } from "@/components/home/RetestTrack";
 import { StartLink } from "@/components/home/StartLink";
 import { EXAMS, type ExamId } from "@/domain/exams";
 import { examTargets, orderedExams, type ExamCard } from "@/domain/examUi";
@@ -135,18 +134,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             <p className="mt-2 text-[1.06rem] text-[var(--scene-soft-blue)] lg:text-[1.2rem]">{t("examsBody")}</p>
             <ExamHub />
           </div>
-          <CloudEdge className="-bottom-px left-[12%] text-[var(--scene-paper)]" />
-        </section>
-
-        <section aria-labelledby="retest-title" className="relative overflow-x-clip bg-[var(--scene-paper)] pt-16 pb-[66px] lg:py-[104px]">
-          <div className="scene-wrap grid gap-[26px] lg:grid-cols-[1fr_1.16fr] lg:items-start lg:gap-11">
-            <div className="min-w-0">
-              <h2 id="retest-title" className="scene-subtitle lg:pt-9">{t("retestTitle")}</h2>
-              <p className="mt-2 max-w-[27em] text-[1.06rem] text-pretty lg:text-balance text-[var(--scene-soft)] lg:text-[1.2rem]">{t("retestBody")}</p>
-            </div>
-            <RetestTrack samples={samples} />
-          </div>
-          <CloudEdge className="-bottom-px left-[min(66%,calc(100%-104px))] text-[var(--scene-teal)]" />
+          <CloudEdge className="-bottom-px left-[12%] text-[var(--scene-teal)]" />
         </section>
 
         <section aria-labelledby="mock-title" className="relative overflow-hidden bg-[var(--scene-teal)] pt-[62px] lg:pt-24">

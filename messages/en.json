@@ -88,17 +88,6 @@
     "soon": "Coming soon",
     "soonCount": "{count} coming soon",
     "showAll": "See all {count}",
-    "retestTitle": "Remember one.\nWasure gets thinner.",
-    "retestBody": "Questions you miss go to Mistakes and come back after 4 hours, 1 day, 3 days and 7 days. Get one right 4 times in a row and it's off the list.",
-    "retestTag": "Mistakes",
-    "retestSteps": {
-      "first": "4 hours",
-      "second": "1 day",
-      "third": "3 days",
-      "fourth": "7 days"
-    },
-    "retestStart": "You just missed this one. It's back in 4 hours.",
-    "retestProgress": "{done} right so far. {left} more and it's off the list.",
     "mockTitle": "Take a full mock.\nJust like exam day.",
     "mockBody": "Same sections, time limits and rules as the real exam. When you finish, you'll see which section still needs work.",
     "mockSections": "Real sections",

@@ -15,6 +15,15 @@ describe("language registry", () => {
     expect(new Set(openGraph).size).toBe(LANGUAGE_CODES.length);
   });
 
+  it("maps each language to a unique flag code", () => {
+    expect(LANGUAGES.en.flag).toBe("US");
+    expect(LANGUAGES.ja.flag).toBe("JP");
+    expect(LANGUAGES.zh.flag).toBe("CN");
+    expect(LANGUAGES.vi.flag).toBe("VN");
+    const flags = LANGUAGE_CODES.map((code) => LANGUAGES[code].flag);
+    expect(new Set(flags).size).toBe(LANGUAGE_CODES.length);
+  });
+
   it.each(LANGUAGE_CODES)("%s is a code the database accepts", (code) => {
     expect(code).toMatch(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/);
   });

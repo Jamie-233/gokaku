@@ -88,17 +88,6 @@
     "soon": "準備中",
     "soonCount": "準備中の試験 {count}件",
     "showAll": "全{count}件を見る",
-    "retestTitle": "覚えるたびに、\nワスレがやせていく。",
-    "retestBody": "間違えた問題は自動で間違いノートへ。4時間後・1日後・3日後・7日後にもう一度出題し、4回続けて正解すると外れます。",
-    "retestTag": "間違いノート",
-    "retestSteps": {
-      "first": "4時間後",
-      "second": "1日後",
-      "third": "3日後",
-      "fourth": "7日後"
-    },
-    "retestStart": "間違えたばかり。4時間後にもう一度。",
-    "retestProgress": "{done}回正解。あと{left}回で卒業です。",
     "mockTitle": "試験の前に、\n模試で真剣勝負。",
     "mockBody": "科目も時間も判定ルールも本番と同じ。終わったら、あと一歩の科目がわかります。",
     "mockSections": "本番の科目",
